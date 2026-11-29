@@ -1,0 +1,196 @@
+--- /tmp/pilote_v24_0.py	2026-11-28 00:45:26.254856399 +0100
++++ dossier/qualification_integree_e2.py	2026-11-28 00:46:02.079516629 +0100
+@@ -16,7 +16,7 @@
+ L'oubli ciblee passe par carnet_oublier_ligne (9 arguments) ; la qualification des tours est faite par CORE (role nils_core_qualification), jamais ici.
+ Mnemo n'appelle jamais carnet_oublier (4 arguments) : le pilote non plus (dossier C-9).
+ Aucune donnee reelle, aucun secret affiche."""
+-import hashlib, json, os, re, sys, time, unicodedata
++import hashlib, json, os, re, sys, time, unicodedata, uuid
+ from datetime import datetime, timezone
+ 
+ # --- Controle d'integrite AVANT tout import du candidat : tous les fichiers du dossier (.py, .pyd, .pth, .json) doivent correspondre au manifeste v2.4 (SHA-256 complet) ---
+@@ -59,7 +59,7 @@
+ # Contrat de nommage CORE (NOMMAGE_fixtures_SYNTH-E2, 27/11/2026) : comptes SYNTH-E2-<A..D>, fiches e2<lettre>10000-0000-4000-8000-0000000000NN, sessions s-e2-<lettre>-<fiche courte>
+ COMPTE_E2 = re.compile(r"SYNTH-E2-[A-D]")
+ FICHE_E2 = re.compile(r"e2([a-d])10000-0000-4000-8000-0000000000[0-9a-f]{2}")
+-SESSION_E2 = re.compile(r"s-e2-[a-d]-(f[0-9]+|compte)(-s([2-9]|[1-9][0-9]+))?")      # arbitrage CORE 28/11 : s-e2-<lettre>-<fiche courte>[-s<j>], j >= 2 (conversation, jamais une nuit) ; s10, s11... acceptes, s0/s1/s01 refuses
++SESSION_E2 = re.compile(r"s-e2-[a-d]-([0-9a-f]{2}|compte)(-s([2-9]|[1-9][0-9]+))?")      # MOTIF COMMUN CORE/MEMORY (R-M4, note CORE 28/11 : ^s-e2-[a-d]-([0-9a-f]{2}|compte)(-s([2-9]|[1-9][0-9]+))?$) : fiche courte a 2 chiffres hexadecimaux, j >= 2 (conversation, jamais une nuit)
+ MODELE_OK = re.compile(r"[A-Za-z0-9%{}-]+")
+ PLAGES_EXCLUES = ((41, 88), (9000001, 9000099), (9100001, 9100099))
+ 
+@@ -188,15 +188,42 @@
+     return SESS_MODELE.replace("{PREF}", PREF).replace("{NUIT}", nuit).replace("{nuit}", nuit.lower()).replace("{role}", role.lower()).replace("{fiche}", cle.lower().lstrip("_"))
+ 
+ 
+-def verifier_fenetre(base, k, opt_sha):
+-    """E2 : affiche l'empreinte des fenetres figees N1..Nk et refuse si elle differe de celle communiquee (--fenetre-sha256)."""
++HEX64 = re.compile(r"[0-9a-f]{64}")
++GO_REF = re.compile(r"GO_E2_(20[0-9]{2})(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])_[0-9]{2}")
++
++
++def exiger_fenetre(opt_sha):
++    """R-M1 : pour `nuit` et `oubli` (scenario E2), --fenetre-sha256 (64 hex minuscules) est OBLIGATOIRE ; controle AVANT toute connexion et toute ecriture."""
++    if not session_sans_nuit(): return None
++    if opt_sha is None: sys.exit("REFUS : --fenetre-sha256 <empreinte communiquee par CORE> obligatoire (nuit et oubli) : sans elle un tour supplementaire dans une session pourrait decaler un rang et designer un autre tour. Aucune connexion, aucune ecriture, aucun appel modele.")
++    if not HEX64.fullmatch(opt_sha): sys.exit("REFUS : --fenetre-sha256 invalide (64 caracteres hexadecimaux en minuscules exiges). Aucune connexion, aucune ecriture, aucun appel modele.")
++    return opt_sha
++
++
++def verifier_fenetre(base, k, opt_sha, obligatoire=False):
++    """E2 : affiche l'empreinte des fenetres figees N1..Nk et refuse si elle differe de celle communiquee (--fenetre-sha256). obligatoire (nuit, oubli) : l'absence est un refus."""
+     if not session_sans_nuit() or k is None: return None
++    if obligatoire and not opt_sha: sys.exit("REFUS : --fenetre-sha256 obligatoire. Aucune ecriture, aucun appel modele.")
+     h = base.empreinte_fenetre(k)
+-    print(f"fenetre figee N1..N{k} : {sum(len(v) for n, v in base.fenetres_figees().items() if int(n[1:]) <= k)} tour(s) autorise(s), SHA-256 {h}")
++    print(f"fenetre figee N1..N{k} : {sum(len(v) for n, v in base.fenetres_figees().items() if int(n[1:]) <= k)} tour(s) autorise(s) (id + compte/fiche/session), SHA-256 {h}")
+     if opt_sha and opt_sha.lower() != h: sys.exit(f"BLOQUANT : l'empreinte de la fenetre figee ({h}) differe de celle communiquee ({opt_sha.lower()}) : aucune nuit lancee ; coordonner avec CORE et SECURITY.")
+     return h
+ 
+ 
++def precondition_ordre(base, k, cible=None):
++    """R-M2 : une nuit k > 1 ne se lance que si, pour chaque carnet vise, le curseur couvre le dernier tour de ce carnet dans les fenetres des nuits precedentes
++    (ou si ce carnet n'a aucun tour dans ces fenetres). Sinon la nuit k consoliderait aussi des tours de nuits anterieures (curseur a 0 ou en retard). Liste de (libelle, ok, detail)."""
++    if not session_sans_nuit() or k is None or k <= 1: return []
++    out = []
++    for (m, f), nom in NOMS.items():
++        if cible is not None and nom != cible: continue
++        av = base.ids_avant(m, f, k)
++        if not av: out.append((f"ordre des nuits : {nom} : aucun tour dans les fenetres N1..N{k - 1}", True, "")); continue
++        c = base.carnet(m, f); cur = (c or {"curseur": 0})["curseur"]
++        out.append((f"ordre des nuits : {nom} : curseur {cur} >= dernier tour des fenetres anterieures ({av[-1]})", cur >= av[-1], f"nuit {k} lancee avant la consolidation des nuits precedentes (curseur {cur} < {av[-1]}) : lancer d'abord N{k - 1}"))
++    return out
++
++
+ def sess_ou_none(role, cle, nuit):
+     """E2 (session sans nuit) : None = « tout tour du compte et de la fiche dans la fenetre de la nuit » ; jeux archives : la session portant la nuit."""
+     return None if session_sans_nuit() else session_de(role, cle, nuit)
+@@ -281,13 +308,13 @@
+             for lab, t in SC["tours"].items():
+                 cle = (COMPTES[t["role"]], fiche_de(t["role"], t["fiche"]), t["session"])
+                 if cle not in ids: ids[cle] = [r[0] for r in c.execute("select id from public.mnemo_v_tours where membre_id=%s and fiche_id=%s and session_id=%s order by id", cle).fetchall()]
+-        fen, prec = {}, 0
++        fen, prec, self._ctx = {}, 0, {}
+         for n in range(1, int(SC["nuits"]) + 1):
+             res = []
+             for lab in SC["fenetres"][f"N{n}"]:
+                 t = SC["tours"][lab]; l = ids[(COMPTES[t["role"]], fiche_de(t["role"], t["fiche"]), t["session"])]
+                 if len(l) < t["rang"]: res = None; break
+-                res.append(l[t["rang"] - 1])
++                res.append(l[t["rang"] - 1]); self._ctx[l[t["rang"] - 1]] = (COMPTES[t["role"]], fiche_de(t["role"], t["fiche"]), t["session"])
+             if res is None: break
+             res = sorted(res)
+             if len(set(res)) != len(res): sys.exit(f"BLOQUANT : fenetre N{n} : deux etiquettes designent le meme tour")
+@@ -297,9 +324,15 @@
+         return fen
+ 
+     def empreinte_fenetre(self, k):
+-        """SHA-256 des fenetres figees N1..Nk (ids dans l'ordre) : a faire correspondre a celui communique par CORE / SECURITY (--fenetre-sha256)."""
++        """SHA-256 des fenetres figees N1..Nk : pour chaque tour, son id ET son contexte exact (compte, fiche, session) dans l'ordre des id ;
++        a faire correspondre a celui communique par CORE / SECURITY (--fenetre-sha256, OBLIGATOIRE pour nuit et oubli, R-M1)."""
++        fen = self.fenetres_figees()
++        return hashlib.sha256("|".join(f"N{i}:" + ",".join("%d=%s/%s/%s" % ((x,) + tuple(self._ctx[x])) for x in fen.get(f"N{i}", [])) for i in range(1, k + 1)).encode()).hexdigest()
++
++    def ids_avant(self, membre, fiche, k):
++        """Ids des tours de ce carnet (compte, fiche) dans les fenetres des nuits < k (R-M2 : ordre des nuits). Aucune lecture en base : fenetres deja resolues."""
+         fen = self.fenetres_figees()
+-        return hashlib.sha256("|".join(f"N{i}:" + ",".join(str(x) for x in fen.get(f"N{i}", [])) for i in range(1, k + 1)).encode()).hexdigest()
++        return sorted(x for i in range(1, k) for x in fen.get(f"N{i}", []) if self._ctx[x][:2] == (membre, fiche))
+ 
+     def tours_nuits(self):
+         """{ 'N1': plafond de lecture de la nuit, ... } ; les nuits sans fenetre complete visible sont absentes.
+@@ -455,11 +488,11 @@
+     return p + [controle_cas(base, ch) for ch in cas["controles"]]
+ 
+ 
+-def preconditions(base, k, replay_ok, readmission_ok=False, cas_id=None):
++def preconditions(base, k, replay_ok, readmission_ok=False, cas_id=None, cible=None):
+     """Liste de (libelle, ok, detail). Tout BLOQUANT interdit la nuit. Lecture seule, login mnemo_nuit. Profil R2G (banc) ou CAS (E2)."""
+     if SC["profil_preconditions"] == "CAS":
+         if cas_id is None: return [("--cas obligatoire pour ce scenario", False, "ajouter --cas <ID> (cas defini dans le scenario)")] 
+-        return preconditions_cas(base, k, cas_id) + _rejeu(base, k, replay_ok)
++        return precondition_ordre(base, k, cible) + preconditions_cas(base, k, cas_id) + _rejeu(base, k, replay_ok)
+     return _preconditions_r2g(base, k, replay_ok, readmission_ok) + _rejeu(base, k, replay_ok)
+ 
+ 
+@@ -503,8 +536,8 @@
+ 
+ 
+ OPTIONS = {"etat": {"--scenario": 1}, "carnet": {"--scenario": 1}, "empreinte": {}, "controle": {"--scenario": 1, "--cas": 1, "--fenetre-sha256": 1, "--core-confirme-S2": 0, "--readmission-ratifiee": 0},
+-           "oubli": {"--scenario": 1, "--attestation": 1},
+-           "nuit": {"--scenario": 1, "--cas": 1, "--fenetre-sha256": 1, "--idempotence": 0, "--cible": 1, "--core-confirme-S2": 0, "--readmission-ratifiee": 0}}
++           "oubli": {"--scenario": 1, "--attestation": 1, "--fenetre-sha256": 1},
++           "nuit": {"--scenario": 1, "--cas": 1, "--fenetre-sha256": 1, "--go-ref": 1, "--idempotence": 0, "--cible": 1, "--core-confirme-S2": 0, "--readmission-ratifiee": 0}}
+ NB_POS = {"etat": (0, 0), "carnet": (2, 2), "empreinte": (1, 1), "controle": (0, 1), "oubli": (4, 4), "nuit": (2, 2)}
+ 
+ 
+@@ -535,6 +568,10 @@
+         print(f"INFO pilote {hashlib.sha256(open(os.path.abspath(__file__), 'rb').read()).hexdigest()[:16]}... manifeste {SHA_MANIFESTE[:16]}... scenario {SC['scenario_id']} {ATT.get(opt('--scenario'), '')[:16]}... (hashes complets dans le rapport)")
+     if a[0] == "empreinte":      # calcul local : l'empreinte que CORE qualifie (demande_oubli) est celle de « - <texte> »
+         print(C.empreinte("- " + a[1])); return
++    if a[0] in ("nuit", "oubli"): exiger_fenetre(opt("--fenetre-sha256"))      # R-M1 : avant toute connexion
++    if a[0] == "nuit" and session_sans_nuit():                                  # R-M3 : go_ref (CORE : GO_E2_<AAAAMMJJ>_<NN>) obligatoire, avant toute connexion
++        gr = opt("--go-ref")
++        if gr is None or not GO_REF.fullmatch(gr): sys.exit("REFUS : --go-ref GO_E2_<AAAAMMJJ>_<NN> obligatoire (reference du GO de Kris pour cette nuit ; date et numero valides). Aucune connexion, aucune ecriture, aucun appel modele.")
+     base = BaseNuit()          # DSN sans secret, TLS, marqueur EOS Recette, login mnemo_nuit : sinon arret
+     if a[0] == "etat":
+         for (m, f), nom in NOMS.items():
+@@ -563,6 +600,9 @@
+         _, m, f, texte, nuit_ = a[:5]
+         if m not in COMPTES: sys.exit(f"REFUS : compte inconnu « {m} » (scenario : {' | '.join(COMPTES)}). Rien n'est lance.")
+         if f != "_compte" and f not in FICHES and f not in (FICHES_ROLE.get(m) or {}): sys.exit(f"REFUS : fiche inconnue « {f} » pour le compte {m}. Rien n'est lance.")
++        if session_sans_nuit():
++            if not re.fullmatch(r"N[1-9][0-9]*", nuit_) or int(nuit_[1:]) > int(SC["nuits"]): sys.exit(f"REFUS : nuit « {nuit_} » invalide (N1..N{SC['nuits']}). Rien n'est lance.")
++            verifier_fenetre(base, int(nuit_[1:]), opt("--fenetre-sha256"), True)      # R-M1 : la fenetre resolue doit etre celle communiquee, avant toute resolution de tour
+         sess = sess_ou_none(m, f, nuit_); m = COMPTES[m]; f = fiche_de(a[1], a[2]); tid = base.tour_de(m, f, sess, nuit_)
+         if tid is None: sys.exit(f"aucun tour {'de la session ' + sess if sess else 'de la fenetre ' + str(nuit_)} pour ce compte et cette fiche : arret")
+         if sess is None: sess = base.session_du_tour(tid)       # E2 : la session reelle du tour (plusieurs sessions possibles sur une fiche)
+@@ -589,8 +629,8 @@
+     if choix not in SC["modeles_autorises"]: sys.exit(f"BLOQUANT : {choix} n'est pas autorise par le scenario {SC['scenario_id']} (autorises : {SC['modeles_autorises']})")
+     if f"N{k}" not in nuits: sys.exit(f"BLOQUANT : la fenetre de la nuit N{k} n'est pas complete dans mnemo_v_tours (vue vide, tours non deposes ou nuit inexistante) : arret, aucune ecriture, aucun appel modele")
+     base.cap = nuits[f"N{k}"]
+-    h_fen = verifier_fenetre(base, k, opt("--fenetre-sha256"))
+-    ko_pre = afficher(preconditions(base, k, "--core-confirme-S2" in flags, "--readmission-ratifiee" in flags, opt("--cas")))
++    h_fen = verifier_fenetre(base, k, opt("--fenetre-sha256"), True)
++    ko_pre = afficher(preconditions(base, k, "--core-confirme-S2" in flags, "--readmission-ratifiee" in flags, opt("--cas"), cible))
+     if ko_pre: sys.exit(f"{ko_pre} precondition(s) BLOQUANTE(S) : nuit {k} non lancee, aucune ecriture, aucun appel modele")
+     modele = modele_deterministe if choix == "deterministe" else modele_gemma()
+     compteur = {"n": 0}                                                       # P-4 : appels au modele OBSERVES (un par appel reel de la fonction modele)
+@@ -601,13 +641,24 @@
+     avant = {nom: (base.carnet(m, f) or {"curseur": 0})["curseur"] for (m, f), nom in NOMS.items()}
+     print(f"== nuit {k}, scenario {SC['scenario_id']}, plafond de lecture : tour {base.cap}, modele {choix}, login {base.LOGIN_ATTENDU} ==")
+     res = {}
++    go_ref = opt("--go-ref")
++    exec_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_" + uuid.uuid4().hex[:8]      # R-M3 : identifiant d'execution DISTINCT a chaque tentative ou reprise
++    nom_f = os.path.join("rapports", f"qualif_integree_nuit_{k}_{choix}" + (f"_test_{cible.replace('/', '-')}" if cible else "") + (f"_{go_ref}_{exec_id}" if go_ref else "") + ".json")
++    os.makedirs(os.path.join(ICI, "rapports"), exist_ok=True)      # sous-dossier : le controle d'integrite ne lit que le niveau du pilote, un rapport ne bloque donc jamais le lancement suivant
++    def ecrire_rapport(statut, ko_=()):
++        rap = {"version": C.VERSION, "statut": statut, "go_ref": go_ref, "execution_id": exec_id, "nuit": k, "modele": choix, "date": datetime.now(timezone.utc).isoformat(), "resultats": res, "invariants_ko": list(ko_), "preconditions": "satisfaites", "scenario": SC["scenario_id"], "fenetre_sha256": h_fen, "fenetre_ids": (base.fenetres_figees() if session_sans_nuit() else None), "cas": opt("--cas"), "appels_modele_total": compteur["n"], "sha256_pilote": hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest(), "sha256_manifeste": SHA_MANIFESTE, "sha256_scenario": ATT.get(opt("--scenario")), "attestation_core_S2": "--core-confirme-S2" in flags, "readmission_ratifiee": "--readmission-ratifiee" in flags}
++        open(os.path.join(ICI, nom_f), "w", encoding="utf-8").write(json.dumps(rap, ensure_ascii=False, indent=1))
++    ecrire_rapport("en_cours")                                    # rapport ecrit des le depart puis apres chaque carnet : une interruption laisse un rapport partiel rattache au go_ref
+     for (m, f), nom in NOMS.items():
+         if cible is not None and nom != cible: continue
+         t0 = time.perf_counter(); n0 = compteur["n"]
+-        r = C.consolider(base, modele, m, f)
++        try: r = C.consolider(base, modele, m, f)
++        except BaseException as e_:
++            res[nom] = {"erreur": type(e_).__name__}; ecrire_rapport("interrompu", [f"{nom} : consolidation interrompue ({type(e_).__name__}) : reprise = meme go_ref, nouvel identifiant d'execution ; les carnets deja consolides ne sont pas reconsolides (curseur)"]); raise
+         duree = round(time.perf_counter() - t0, 2)
+         res[nom] = {"duree_s": duree, "appels_modele": compteur["n"] - n0, **{x: r[x] for x in ("action", "version", "curseur", "alerte", "motif", "mode", "a_confirmer_ajoutes", "a_confirmer_refuses", "a_confirmer_perdus", "a_confirmer_rattrapes", "a_confirmer_expires", "reprises_tentees", "redeclarations_apres_oubli", "oublis_retires") if x in r}}
+         print(nom, json.dumps(res[nom], ensure_ascii=False))
++        ecrire_rapport("en_cours")
+     ko = invariants(base, avant)
+     if idem:      # idempotence : un second passage sur les memes tours ne doit rien ecrire (meme version, meme curseur, aucune consolidation)
+         for (m, f), nom in NOMS.items():
+@@ -619,11 +670,7 @@
+             res[nom]["idempotence"] = "ok" if stable and r2.get("action") != "consolide" else "ECHEC"
+         print("idempotence :", "conforme" if not any("idempotent" in x for x in ko) else "ECHEC")
+     for x in ko: print("ECHEC invariant :", x)
+-    rap = {"version": C.VERSION, "nuit": k, "modele": choix, "date": datetime.now(timezone.utc).isoformat(), "resultats": res, "invariants_ko": ko, "preconditions": "satisfaites", "scenario": SC["scenario_id"], "fenetre_sha256": h_fen, "fenetre_ids": (base.fenetres_figees() if session_sans_nuit() else None), "cas": opt("--cas"), "appels_modele_total": compteur["n"], "sha256_pilote": hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest(), "sha256_manifeste": SHA_MANIFESTE, "sha256_scenario": ATT.get(opt("--scenario")), "attestation_core_S2": "--core-confirme-S2" in flags, "readmission_ratifiee": "--readmission-ratifiee" in flags}
+-    nom_f = f"qualif_integree_nuit_{k}_{choix}" + (f"_test_{cible.replace('/', '-')}" if cible else "") + ".json"
+-    os.makedirs(os.path.join(ICI, "rapports"), exist_ok=True)      # sous-dossier : le controle d'integrite ne lit que le niveau du pilote, un rapport ne bloque donc jamais le lancement suivant
+-    nom_f = os.path.join("rapports", nom_f)
+-    open(os.path.join(ICI, nom_f), "w", encoding="utf-8").write(json.dumps(rap, ensure_ascii=False, indent=1))
++    ecrire_rapport("termine" if not ko else "termine_avec_ecarts", ko)
+     print(f"RESULTAT : {'conforme' if not ko else str(len(ko)) + ' invariant(s) en echec'} ; rapport : {nom_f}")
+     sys.exit(0 if not ko else 1)
+ 

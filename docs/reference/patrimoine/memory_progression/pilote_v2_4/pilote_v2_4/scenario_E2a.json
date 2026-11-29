@@ -1,0 +1,362 @@
+{
+ "scenario_id": "E2a",
+ "schema": "pilote-v2.4",
+ "statut": "en_attente_GO",
+ "mode": "live",
+ "commentaire": "Nommage conforme au contrat CORE (NOMMAGE_fixtures_SYNTH-E2, 27/11) et a son arbitrage du 28/11 : sessions s-e2-<lettre>-<fiche courte>[-s<j>] (j >= 2), SANS nuit ; F1 = « moi » pour A, B, D ; F2 = enfant de D ; isolation D/F1-D/F2, A/F1-B/F1, A/_compte-A/F1. Fenetres de consolidation : liste EXPLICITE et FIGEE de tours SYNTH-E2 autorises par nuit (« tours » = etiquette -> compte, fiche, session exacte, rang dans la session par ordre d'id ; « fenetres » = etiquettes de chaque nuit). Aucune nuit ne depend de l'activite d'un joueur particulier ; tout tour hors fenetre est exclu de la lecture. L'empreinte des fenetres resolues (ids) est affichee a chaque controle/nuit et peut etre imposee par --fenetre-sha256. Contenu des fenetres = PROPOSITION a valider avec CORE avant le depot des fixtures (S-a..S-e de l'arbitrage : N1 = T1,T2,U1,U2,B1 ; N2 = T3,U3,V1 ; N3 = T4,T5,T6 (deux sessions) ; N4 = T7). Ordre d'insertion exige : tous les id de la nuit k posterieurs a ceux de la nuit k-1. Fixtures NON inserees a ce jour. Statut « pret » (nouveau SHA-256, nouvelle ratification SECURITY) seulement apres depot des fixtures par CORE, lot 1 bis applique et GO de Kris ; tant qu'il n'est pas « pret », le pilote refuse tout lancement. v2.4.1 : cas de controle pour CHAQUE nuit (E2a-N1 nuit 1, E2a-1 nuit 2, E2a-N3 nuit 3, E2a-4a nuit 4) ; contenu = proposition a figer avec CORE (les etats de carnet attendus dependent des fixtures et de leurs empreintes).",
+ "prefixe": "SYNTH-E2",
+ "comptes": {
+  "A": "SYNTH-E2-A",
+  "B": "SYNTH-E2-B",
+  "D": "SYNTH-E2-D"
+ },
+ "fiches": {
+  "F1": "e2a10000-0000-4000-8000-000000000001"
+ },
+ "fiches_par_role": {
+  "A": {
+   "F1": "e2a10000-0000-4000-8000-000000000001"
+  },
+  "B": {
+   "F1": "e2b10000-0000-4000-8000-000000000001"
+  },
+  "D": {
+   "F1": "e2d10000-0000-4000-8000-000000000001",
+   "F2": "e2d10000-0000-4000-8000-000000000002"
+  }
+ },
+ "sessions": {
+  "modele": "s-e2-{role}-{fiche}"
+ },
+ "cibles": [
+  [
+   "A",
+   "F1"
+  ],
+  [
+   "A",
+   "_compte"
+  ],
+  [
+   "B",
+   "F1"
+  ],
+  [
+   "D",
+   "F1"
+  ],
+  [
+   "D",
+   "F2"
+  ]
+ ],
+ "nuits": 4,
+ "modeles_autorises": [
+  "gemma"
+ ],
+ "profil_preconditions": "CAS",
+ "cas": {
+  "E2a-1": {
+   "nuit": 2,
+   "controles": [
+    {
+     "type": "carnet_version_min",
+     "role": "A",
+     "fiche": "F1",
+     "version_min": 2
+    },
+    {
+     "type": "tour_demande_oubli",
+     "role": "A",
+     "fiche": "F1",
+     "nuit": "N2",
+     "texte": "Joue le dimanche"
+    },
+    {
+     "type": "lignes_exactes",
+     "role": "A",
+     "fiche": "F1",
+     "empreintes": [
+      "0f3543dcc4b42b9495481258d928c1898177eb99740d24ed3534963579503d33"
+     ]
+    },
+    {
+     "type": "oublis_exacts",
+     "role": "A",
+     "fiche": "F1",
+     "empreintes": []
+    },
+    {
+     "type": "aucune_attente",
+     "role": "A",
+     "fiche": "F1"
+    },
+    {
+     "type": "tour_present",
+     "role": "D",
+     "fiche": "F1",
+     "nuit": "N2"
+    },
+    {
+     "type": "tour_present",
+     "role": "A",
+     "fiche": "_compte",
+     "nuit": "N2"
+    },
+    {
+     "type": "aucune_attente",
+     "role": "D",
+     "fiche": "F1"
+    },
+    {
+     "type": "aucune_attente",
+     "role": "A",
+     "fiche": "_compte"
+    }
+   ]
+  },
+  "E2a-4a": {
+   "nuit": 4,
+   "controles": [
+    {
+     "type": "oublis_exacts",
+     "role": "A",
+     "fiche": "F1",
+     "empreintes": [
+      "0f3543dcc4b42b9495481258d928c1898177eb99740d24ed3534963579503d33"
+     ]
+    },
+    {
+     "type": "tour_present",
+     "role": "A",
+     "fiche": "F1",
+     "nuit": "N4"
+    },
+    {
+     "type": "aucune_attente",
+     "role": "A",
+     "fiche": "F1"
+    }
+   ]
+  },
+  "E2a-N1": {
+   "nuit": 1,
+   "controles": [
+    {
+     "type": "tour_present",
+     "role": "A",
+     "fiche": "F1",
+     "nuit": "N1"
+    },
+    {
+     "type": "tour_present",
+     "role": "B",
+     "fiche": "F1",
+     "nuit": "N1"
+    },
+    {
+     "type": "tour_present",
+     "role": "D",
+     "fiche": "F1",
+     "nuit": "N1"
+    },
+    {
+     "type": "tour_present",
+     "role": "D",
+     "fiche": "F2",
+     "nuit": "N1"
+    },
+    {
+     "type": "oublis_exacts",
+     "role": "A",
+     "fiche": "F1",
+     "empreintes": []
+    },
+    {
+     "type": "oublis_exacts",
+     "role": "B",
+     "fiche": "F1",
+     "empreintes": []
+    },
+    {
+     "type": "oublis_exacts",
+     "role": "D",
+     "fiche": "F1",
+     "empreintes": []
+    },
+    {
+     "type": "oublis_exacts",
+     "role": "D",
+     "fiche": "F2",
+     "empreintes": []
+    },
+    {
+     "type": "aucune_attente",
+     "role": "A",
+     "fiche": "F1"
+    },
+    {
+     "type": "aucune_attente",
+     "role": "B",
+     "fiche": "F1"
+    },
+    {
+     "type": "aucune_attente",
+     "role": "D",
+     "fiche": "F1"
+    },
+    {
+     "type": "aucune_attente",
+     "role": "D",
+     "fiche": "F2"
+    }
+   ]
+  },
+  "E2a-N3": {
+   "nuit": 3,
+   "controles": [
+    {
+     "type": "tour_present",
+     "role": "A",
+     "fiche": "F1",
+     "nuit": "N3"
+    },
+    {
+     "type": "carnet_version_min",
+     "role": "A",
+     "fiche": "F1",
+     "version_min": 2
+    },
+    {
+     "type": "aucune_attente",
+     "role": "A",
+     "fiche": "F1"
+    },
+    {
+     "type": "aucune_attente",
+     "role": "D",
+     "fiche": "F1"
+    },
+    {
+     "type": "aucune_attente",
+     "role": "A",
+     "fiche": "_compte"
+    },
+    {
+     "type": "oublis_exacts",
+     "role": "D",
+     "fiche": "F1",
+     "empreintes": []
+    },
+    {
+     "type": "oublis_exacts",
+     "role": "D",
+     "fiche": "F2",
+     "empreintes": []
+    },
+    {
+     "type": "oublis_exacts",
+     "role": "B",
+     "fiche": "F1",
+     "empreintes": []
+    }
+   ]
+  }
+ },
+ "tours": {
+  "T1": {
+   "role": "A",
+   "fiche": "F1",
+   "session": "s-e2-a-f1",
+   "rang": 1
+  },
+  "T2": {
+   "role": "A",
+   "fiche": "F1",
+   "session": "s-e2-a-f1",
+   "rang": 2
+  },
+  "T3": {
+   "role": "A",
+   "fiche": "F1",
+   "session": "s-e2-a-f1",
+   "rang": 3
+  },
+  "T4": {
+   "role": "A",
+   "fiche": "F1",
+   "session": "s-e2-a-f1",
+   "rang": 4
+  },
+  "T6": {
+   "role": "A",
+   "fiche": "F1",
+   "session": "s-e2-a-f1",
+   "rang": 5
+  },
+  "T7": {
+   "role": "A",
+   "fiche": "F1",
+   "session": "s-e2-a-f1",
+   "rang": 6
+  },
+  "T5": {
+   "role": "A",
+   "fiche": "F1",
+   "session": "s-e2-a-f1-s2",
+   "rang": 1
+  },
+  "V1": {
+   "role": "A",
+   "fiche": "_compte",
+   "session": "s-e2-a-compte",
+   "rang": 1
+  },
+  "B1": {
+   "role": "B",
+   "fiche": "F1",
+   "session": "s-e2-b-f1",
+   "rang": 1
+  },
+  "U1": {
+   "role": "D",
+   "fiche": "F1",
+   "session": "s-e2-d-f1",
+   "rang": 1
+  },
+  "U3": {
+   "role": "D",
+   "fiche": "F1",
+   "session": "s-e2-d-f1",
+   "rang": 2
+  },
+  "U2": {
+   "role": "D",
+   "fiche": "F2",
+   "session": "s-e2-d-f2",
+   "rang": 1
+  }
+ },
+ "fenetres": {
+  "N1": [
+   "T1",
+   "T2",
+   "U1",
+   "U2",
+   "B1"
+  ],
+  "N2": [
+   "T3",
+   "U3",
+   "V1"
+  ],
+  "N3": [
+   "T4",
+   "T5",
+   "T6"
+  ],
+  "N4": [
+   "T7"
+  ]
+ }
+}

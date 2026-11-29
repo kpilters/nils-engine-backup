@@ -1,0 +1,2 @@
+65d12a1bd63cde7e065576bd068e17c76ae16fdd968645919e732c4d08f9b06f  ADDENDUM_02_C4_exploitation_scan_W3_v2_et_scan_v3_2026-11-28.md
+c0fe945b33fe5728c8e0202daf6bcbbca050489e85af467fb53c4f42c92fda0b  Scan_C4_w3_v3_cible.ps1

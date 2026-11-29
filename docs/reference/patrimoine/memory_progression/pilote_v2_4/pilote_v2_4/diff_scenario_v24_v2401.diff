@@ -1,0 +1,170 @@
+--- /tmp/scenario_E2a_v24_0.json	2026-11-28 00:45:26.259370577 +0100
++++ dossier/scenario_E2a.json	2026-11-28 00:46:57.226485215 +0100
+@@ -3,7 +3,7 @@
+  "schema": "pilote-v2.4",
+  "statut": "en_attente_GO",
+  "mode": "live",
+- "commentaire": "Nommage conforme au contrat CORE (NOMMAGE_fixtures_SYNTH-E2, 27/11) et a son arbitrage du 28/11 : sessions s-e2-<lettre>-<fiche courte>[-s<j>] (j >= 2), SANS nuit ; F1 = « moi » pour A, B, D ; F2 = enfant de D ; isolation D/F1-D/F2, A/F1-B/F1, A/_compte-A/F1. Fenetres de consolidation : liste EXPLICITE et FIGEE de tours SYNTH-E2 autorises par nuit (« tours » = etiquette -> compte, fiche, session exacte, rang dans la session par ordre d'id ; « fenetres » = etiquettes de chaque nuit). Aucune nuit ne depend de l'activite d'un joueur particulier ; tout tour hors fenetre est exclu de la lecture. L'empreinte des fenetres resolues (ids) est affichee a chaque controle/nuit et peut etre imposee par --fenetre-sha256. Contenu des fenetres = PROPOSITION a valider avec CORE avant le depot des fixtures (S-a..S-e de l'arbitrage : N1 = T1,T2,U1,U2,B1 ; N2 = T3,U3,V1 ; N3 = T4,T5,T6 (deux sessions) ; N4 = T7). Ordre d'insertion exige : tous les id de la nuit k posterieurs a ceux de la nuit k-1. Fixtures NON inserees a ce jour. Statut « pret » (nouveau SHA-256, nouvelle ratification SECURITY) seulement apres depot des fixtures par CORE, lot 1 bis applique et GO de Kris ; tant qu'il n'est pas « pret », le pilote refuse tout lancement.",
++ "commentaire": "Nommage conforme au contrat CORE (NOMMAGE_fixtures_SYNTH-E2, 27/11) et a son arbitrage du 28/11 : sessions s-e2-<lettre>-<fiche courte>[-s<j>] (j >= 2), SANS nuit ; F1 = « moi » pour A, B, D ; F2 = enfant de D ; isolation D/F1-D/F2, A/F1-B/F1, A/_compte-A/F1. Fenetres de consolidation : liste EXPLICITE et FIGEE de tours SYNTH-E2 autorises par nuit (« tours » = etiquette -> compte, fiche, session exacte, rang dans la session par ordre d'id ; « fenetres » = etiquettes de chaque nuit). Aucune nuit ne depend de l'activite d'un joueur particulier ; tout tour hors fenetre est exclu de la lecture. L'empreinte des fenetres resolues (ids) est affichee a chaque controle/nuit et peut etre imposee par --fenetre-sha256. Contenu des fenetres = PROPOSITION a valider avec CORE avant le depot des fixtures (S-a..S-e de l'arbitrage : N1 = T1,T2,U1,U2,B1 ; N2 = T3,U3,V1 ; N3 = T4,T5,T6 (deux sessions) ; N4 = T7). Ordre d'insertion exige : tous les id de la nuit k posterieurs a ceux de la nuit k-1. Fixtures NON inserees a ce jour. Statut « pret » (nouveau SHA-256, nouvelle ratification SECURITY) seulement apres depot des fixtures par CORE, lot 1 bis applique et GO de Kris ; tant qu'il n'est pas « pret », le pilote refuse tout lancement. v2.4.1 : cas de controle pour CHAQUE nuit (E2a-N1 nuit 1, E2a-1 nuit 2, E2a-N3 nuit 3, E2a-4a nuit 4) ; contenu = proposition a figer avec CORE (les etats de carnet attendus dependent des fixtures et de leurs empreintes).",
+  "prefixe": "SYNTH-E2",
+  "comptes": {
+   "A": "SYNTH-E2-A",
+@@ -90,6 +90,28 @@
+      "type": "aucune_attente",
+      "role": "A",
+      "fiche": "F1"
++    },
++    {
++     "type": "tour_present",
++     "role": "D",
++     "fiche": "F1",
++     "nuit": "N2"
++    },
++    {
++     "type": "tour_present",
++     "role": "A",
++     "fiche": "_compte",
++     "nuit": "N2"
++    },
++    {
++     "type": "aucune_attente",
++     "role": "D",
++     "fiche": "F1"
++    },
++    {
++     "type": "aucune_attente",
++     "role": "A",
++     "fiche": "_compte"
+     }
+    ]
+   },
+@@ -116,6 +138,129 @@
+      "fiche": "F1"
+     }
+    ]
++  },
++  "E2a-N1": {
++   "nuit": 1,
++   "controles": [
++    {
++     "type": "tour_present",
++     "role": "A",
++     "fiche": "F1",
++     "nuit": "N1"
++    },
++    {
++     "type": "tour_present",
++     "role": "B",
++     "fiche": "F1",
++     "nuit": "N1"
++    },
++    {
++     "type": "tour_present",
++     "role": "D",
++     "fiche": "F1",
++     "nuit": "N1"
++    },
++    {
++     "type": "tour_present",
++     "role": "D",
++     "fiche": "F2",
++     "nuit": "N1"
++    },
++    {
++     "type": "oublis_exacts",
++     "role": "A",
++     "fiche": "F1",
++     "empreintes": []
++    },
++    {
++     "type": "oublis_exacts",
++     "role": "B",
++     "fiche": "F1",
++     "empreintes": []
++    },
++    {
++     "type": "oublis_exacts",
++     "role": "D",
++     "fiche": "F1",
++     "empreintes": []
++    },
++    {
++     "type": "oublis_exacts",
++     "role": "D",
++     "fiche": "F2",
++     "empreintes": []
++    },
++    {
++     "type": "aucune_attente",
++     "role": "A",
++     "fiche": "F1"
++    },
++    {
++     "type": "aucune_attente",
++     "role": "B",
++     "fiche": "F1"
++    },
++    {
++     "type": "aucune_attente",
++     "role": "D",
++     "fiche": "F1"
++    },
++    {
++     "type": "aucune_attente",
++     "role": "D",
++     "fiche": "F2"
++    }
++   ]
++  },
++  "E2a-N3": {
++   "nuit": 3,
++   "controles": [
++    {
++     "type": "tour_present",
++     "role": "A",
++     "fiche": "F1",
++     "nuit": "N3"
++    },
++    {
++     "type": "carnet_version_min",
++     "role": "A",
++     "fiche": "F1",
++     "version_min": 2
++    },
++    {
++     "type": "aucune_attente",
++     "role": "A",
++     "fiche": "F1"
++    },
++    {
++     "type": "aucune_attente",
++     "role": "D",
++     "fiche": "F1"
++    },
++    {
++     "type": "aucune_attente",
++     "role": "A",
++     "fiche": "_compte"
++    },
++    {
++     "type": "oublis_exacts",
++     "role": "D",
++     "fiche": "F1",
++     "empreintes": []
++    },
++    {
++     "type": "oublis_exacts",
++     "role": "D",
++     "fiche": "F2",
++     "empreintes": []
++    },
++    {
++     "type": "oublis_exacts",
++     "role": "B",
++     "fiche": "F1",
++     "empreintes": []
++    }
++   ]
+   }
+  },
+  "tours": {

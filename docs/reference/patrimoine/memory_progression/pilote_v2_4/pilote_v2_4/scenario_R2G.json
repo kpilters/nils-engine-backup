@@ -1,0 +1,15 @@
+{
+ "scenario_id": "R2G",
+ "schema": "pilote-v2.4",
+ "statut": "archive",
+ "mode": "banc_seulement",
+ "commentaire": "Jeu R2G archive (7 nuits closes, ratifiees par SECURITY le 27/11/2026). Reproduit a l'identique les valeurs du pilote v2.3. Ne sert qu'a la non-regression dans le banc : le pilote refuse toute connexion avec ce scenario. Preuves conservees en base.",
+ "prefixe": "SYNTH-MEM-R2G",
+ "fiches": {"F1": "SYNTH-FICHE-F1", "F2": "SYNTH-FICHE-F2", "F3": "SYNTH-FICHE-F3"},
+ "cibles": [["A", "F1"], ["A", "F2"], ["A", "_compte"], ["B", "F1"], ["A", "F3"]],
+ "nuits": 7,
+ "modeles_autorises": ["gemma"],
+ "profil_preconditions": "R2G",
+ "oublis_attendus": [["F1", "N4", "Joue le dimanche"], ["F3", "N4", "Joue le lundi"]],
+ "texte_readmis": "Joue le lundi."
+}
