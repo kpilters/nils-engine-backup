@@ -265,7 +265,8 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 | ALP-I0S | **FAIT : RESTREINT** (`SEC-NE-10_instruction_import.md`, SHA-256 `AF75D845…7715F` [V], commit `6186a94`). Validation acquise sous réserve de PG-2 (RB-1 à RB-10 dans le contrat v2) et de **PG-1 (décision de Kris sur R1 et D-024)**. P-05 : règle F, V, G+, G validée |
 | ALP-I0 v2 | **FAIT** : `ATH-NE-02_contrat_import_v2.md`, SHA-256 `72A1A2DE…5FE021` [V] ; RB-1 à RB-10 intégrées [D ATHÉNA] ; ambiguïtés P-16, V1/V2, MNEMO à confirmer ; P-17 nouveau ; dépendance ALP-C5 → RB-9 |
 | PG-2 | **LEVÉ** (D-053, `SEC-NE-10b_verification_contrat_v2.md`) : condition 3 du GO 2 acquise. NB-a à NB-e à porter dans les mandats DEVOS (NB-c avant I0) |
-| DOC-EQ | **EN COURS** (Kris, 29/11 : reprise documentaire autonome au lieu des passations) : DOC-EQ-1 passations et patrimoine du lot I ; DOC-EQ-2 comparaison MNEMO pour AR-1 (ATHÉNA, `preparation/DOC-EQ/`), puis note de ZEUS avec projet de décision modifiant D-049. A3 de 21:10 réputé valable pour la session (D-052) |
+| DOC-EQ | **FAIT** : DOC-EQ-1, DOC-EQ-2 (ATHÉNA) ; note `preparation/DOC-EQ/NOTE_ZEUS_GO2.md` avec projet D-054 remis à Kris. Questions résiduelles QR-C1 à C4, QR-J1, J2, QR-L1 (DOC-EQ-1 §3), à envoyer en une fois au moment utile |
+| AR-3 | Retiré des prérequis du lot I (fichiers U2 exclus des listes) ; reste au backlog de sécurité de la production |
 | ALP-GO2 | **EN ATTENTE** : passation CORE (A3.1) et AR-1 MNEMO (A3.2), puis confirmation de Kris. ZEUS revérifie PG-7 au moment du GO 2 |
 | PG-3 | **FAIT** : homonymie AL-5 résolue dans `EXCLUSIONS_G.md` (AL-C1) |
 | PG-1, PG-4, PG-5, PG-6 | **TRANCHÉS (D-052)** : PG-1 = (a) ; PG-4 = oui ; PG-5 et PG-6 satisfaits par les vérifications existantes |
