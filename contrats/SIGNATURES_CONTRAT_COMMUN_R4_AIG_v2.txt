@@ -1,0 +1,7 @@
+# Contrat commun de qualification CORE / JEV — R4 et AIG — v2 consolidée — signatures
+# Document : CONTRAT_COMMUN_QUALIFICATION_CORE_JEV_R4_AIG_v2_CONSOLIDE.md
+41dc385e03581949f67253cfdca269beb4f16de12d7950543e13e37b27c3fae1  CONTRAT_COMMUN_QUALIFICATION_CORE_JEV_R4_AIG_v2_CONSOLIDE.md
+# Remplace (sans valeur contractuelle) : v1 CORE 2098b92cda7d79ceb03865b96291c41eed5a114e345bb6793af57510e4169801 ; v1 JEV cb1cb240c2a372228011c0deb82107181b369529595b80d4476d4af3e1155cb2
+CORE : ACCORD sur l'empreinte ci-dessus — session NILS CORE, 2026-11-28 (consolidation technique, arbitrages fondateur 11:06 et 11:11 intégrés).
+JEV : contresignature à déposer dans un fichier distinct (CONTRESIGNATURE_JEV_CONTRAT_COMMUN_R4_AIG_v2.txt) citant la même empreinte.
+Kris : gel.
