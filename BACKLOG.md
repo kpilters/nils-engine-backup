@@ -266,7 +266,7 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 | ALP-I0 v2 | **FAIT** : `ATH-NE-02_contrat_import_v2.md`, SHA-256 `72A1A2DE…5FE021` [V] ; RB-1 à RB-10 intégrées [D ATHÉNA] ; ambiguïtés P-16, V1/V2, MNEMO à confirmer ; P-17 nouveau ; dépendance ALP-C5 → RB-9 |
 | PG-2 | **EN COURS** : vérification par SECURITY (`SEC-NE-10b_verification_contrat_v2.md`) |
 | PG-3 | **FAIT** : homonymie AL-5 résolue dans `EXCLUSIONS_G.md` (AL-C1) |
-| PG-1, PG-4, PG-5, PG-6 | **PRÉSENTÉS à Kris** (nécessaires au GO 2) |
+| PG-1, PG-4, PG-5, PG-6 | **TRANCHÉS (D-052)** : PG-1 = (a) ; PG-4 = oui ; PG-5 et PG-6 satisfaits par les vérifications existantes |
 | CORP-01 (P-03) | Prérequis d'I4 et d'I5 : classement de R3, M3, `R4_AIG_DEV` par JEV et QUALYS ; inclus dans l'envoi JEV (ALP-C3) |
 | ALP-Q2 | **FAIT** : SEC-NE-11, D-050 |
 | ALP-Q1 | **FAIT côté NILS FACTORY** : v2.1 `ANNEXE_S8_v2_1_projet.md`, SHA-256 `23175A1F…1E8DA4` [V] ; vérification QUALYS-R2 : envoi possible ; message d'envoi `ENVOI_ANNEXE_S8_v2_1.md` remis à Kris. **EN ATTENTE** : accords de CORE et JEV, puis gel par Kris (AR-5, AR-6). Historique : v1 ; revue QUALYS ; v2 FAITE (`ANNEXE_S8_v2_projet.md`, SHA-256 `DAEDBC17…9A4F5C` [V], commit `ce52ac7`) ; vérification de l'intégration par QUALYS EN COURS (`QUAL_REVUE_ANNEXE_S8_v2.md`) ; puis envoi à CORE et JEV par Kris. Point pour SECURITY : interprétation RC-DP « fenêtre exclue, pas le fichier » (comptage secret 1 au CCv2 l. 458, non lue) |

@@ -431,3 +431,24 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Objectif opérationnel** : réunir les conditions du GO 2 (D-049 A3) pour engager la construction effective de NILS ENGINE.
 - **Arbitrages restants** : tenus dans BACKLOG (« Arbitrages en réserve », AR-1 à AR-9). ZEUS ne les présente à Kris que lorsqu'ils deviennent nécessaires au chemin critique.
 - **Réponses des sessions historiques** : transmises par Kris au fil de leur réception.
+
+## D-052. Sécurité proportionnée : règle permanente de pilotage ; PG-1 et PG-4 tranchés
+
+- **Date** : 29/11/2026. **Décideur** : Kris.
+- **Environnement assumé** : le W3 est un poste dédié et sécurisé, à utilisateur unique. NILS FACTORY, Hermes, Ollama, Git et les autres outils tournent volontairement sous le même compte Windows. **Aucun nouveau compte Windows, aucune nouvelle infrastructure, aucune modification de Hermes.**
+- **PG-1 : option (a).** Kris accepte le risque résiduel R1 dans le périmètre du lot I (lots I0 à I5 et IQ, quarantaine et dépôt, fichiers filtrés), aux conditions de SEC-NE-10. L'option (b), compte distinct, est écartée.
+- **PG-4 : OUI.** `.gitattributes` (`* -text`) et `outils/integrite/` sont admis dans le dépôt (extension de D-027).
+- **PG-5 et PG-6 : vérifications indispensables seulement.** Lecture de ZEUS :
+  - PG-5 : la quarantaine `C:\NILS\quarantaine\` est sur C:, hors de G:, hors du dépôt et hors du profil utilisateur [V chemin]. Cela suffit ; Kris ne la place pas dans un dossier synchronisé ;
+  - PG-6 : la configuration Git globale a été vérifiée le 28/11 (un seul paramètre, `windows.appendatomically`, ni crochet ni identifiant [V ETAT §4]) et la configuration locale le 29/11 par SECURITY (PG-7 [V]). Pas de nouvelle vérification.
+- **Règle permanente de pilotage (principe de Kris)** : « La sécurité accompagne le développement, elle ne le paralyse pas. » Les mesures sont proportionnées à l'environnement réel et aux **risques démontrés**.
+  - **Protections essentielles, maintenues sans exception** :
+    1. protection des secrets et identifiants ;
+    2. préservation du patrimoine existant ;
+    3. versionnement Git ;
+    4. recette avant déploiement ;
+    5. autorisation explicite de Kris pour toute intervention en production.
+  - **Abandonné** : la multiplication des procédures, les contrôles redondants, les arbitrages sur des risques purement théoriques. Un contrôle déjà fait et toujours valable n'est pas refait. Une vérification n'est demandée à Kris que si elle protège l'un des cinq points ci-dessus contre un risque réel.
+  - **Application par ZEUS** : chaque mandat le rappelle à SECURITY et aux autres agents ; ZEUS écarte les demandes de contrôle qui ne servent pas l'une des cinq protections, et le dit. Un veto de SECURITY sur une protection essentielle s'impose toujours.
+  - **Inchangés** : les niveaux de GO (GO 0 jusqu'à la confirmation du GO 2), R6 pour les connecteurs, l'interdiction d'agir en recette distante ou en production sans mandat, la non-intervention sur Hermes.
+- **Objectif** : finaliser les prérequis indispensables au GO 2, puis concentrer l'effort sur la construction de NILS ENGINE. Organisation agile, autonome, pragmatique, orientée livraison.
