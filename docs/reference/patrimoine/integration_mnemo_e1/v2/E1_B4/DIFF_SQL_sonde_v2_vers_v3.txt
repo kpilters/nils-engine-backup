@@ -1,0 +1,20 @@
+--- ../E1_B3/SQL_sonde_generateur_jetons_v2_NON_EXECUTEE.sql	2026-11-27 19:39:05.485160000 +0100
++++ SQL_sonde_generateur_jetons_v3_NON_EXECUTEE.sql	2026-11-27 20:01:55.281850566 +0100
+@@ -1,4 +1,4 @@
+--- SONDE DU GENERATEUR DE JETONS v2 (B3, point 6 du verdict SECURITY) — NON EXECUTEE. A lire par SECURITY avant execution ; execution par Kris ou CORE (fonction reservee a postgres/service_role).
++-- SONDE DU GENERATEUR DE JETONS v3 (correctif OVERRIDING SYSTEM VALUE : nils_orch_tours.id est GENERATED ALWAYS) — NON EXECUTEE. A lire par SECURITY avant execution ; execution par Kris ou CORE (fonction reservee a postgres/service_role).
+ -- Ce que cette sonde qualifie : le VRAI generateur (public._nils_tour_attribuer -> gen_random_uuid()), appele deux fois.
+ -- Ce qu'elle ne qualifie pas et ne remplace pas : le controle des constantes du banc (e1e10000-...), fait par le SQL E1-13 v2 ; le banc n'utilise jamais le generateur.
+ -- Tout est cree puis annule : le bloc se termine TOUJOURS par une exception (rollback integral). Aucun avancement persistant de sequence : les ids sont fournis explicitement et le bloc compare la sequence avant/apres.
+@@ -18,9 +18,9 @@
+     raise exception 'SONDE_PRECONDITION_NON_REMPLIE : session ou tour de sonde deja present (aucune ecriture faite)';
+   end if;
+   select last_value, is_called into s0, c0 from public.nils_orch_tours_id_seq;
+-  -- deux sessions synthetiques et deux tours au statut recu (ids explicites : la sequence n'est pas consommee)
++  -- deux sessions synthetiques et deux tours au statut recu (ids explicites avec OVERRIDING SYSTEM VALUE : la sequence d'identite n'est pas consommee)
+   insert into public.nils_orch_etat(session_id, membre_id) values ('s-e1-sonde-gen-1','SYNTH-E1-SONDE'), ('s-e1-sonde-gen-2','SYNTH-E1-SONDE');
+-  insert into public.nils_orch_tours(id, session_id, membre_id, statut) values (9199001,'s-e1-sonde-gen-1','SYNTH-E1-SONDE','recu'), (9199002,'s-e1-sonde-gen-2','SYNTH-E1-SONDE','recu');
++  insert into public.nils_orch_tours(id, session_id, membre_id, statut) overriding system value values (9199001,'s-e1-sonde-gen-1','SYNTH-E1-SONDE','recu'), (9199002,'s-e1-sonde-gen-2','SYNTH-E1-SONDE','recu');
+   -- deux appels au vrai generateur
+   r1 := public._nils_tour_attribuer('s-e1-sonde-gen-1', 9199001, 60);
+   r2 := public._nils_tour_attribuer('s-e1-sonde-gen-2', 9199002, 60);

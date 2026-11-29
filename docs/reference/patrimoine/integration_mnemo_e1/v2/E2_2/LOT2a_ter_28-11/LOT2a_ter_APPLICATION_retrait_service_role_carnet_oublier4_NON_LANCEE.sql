@@ -1,0 +1,54 @@
+-- LOT 2a-ter (r1, 28/11) — APPLICATION PERSISTANTE (atomique, autovérifiée) : retrait de EXECUTE sur carnet_oublier(4) à service_role. PRÉPARÉE, NON LANCÉE, NON RATIFIÉE. Exige : essai annulé lu CONFORME par SECURITY, ratification de CE fichier, GO distinct de Kris, chemin de remplacement installé.
+-- Verrou de sécurité volontaire : la valeur de acl_fonctions attendue APRÈS application est inconnue avant l'essai ; tant que la constante ci-dessous n'est pas renseignée par SECURITY après l'essai, le bloc s'arrête avec une exception (et n'écrit rien).
+do $application$
+declare
+  f4 constant text := 'public.carnet_oublier(text,text,text[],bigint)';
+  f9 constant text := 'public.carnet_oublier_ligne(text,text,text,text,bigint,text,text,jsonb,integer)';
+  fp5 constant text := 'public.objectif_oublier(text,text,text,text,bigint,integer)';
+  fp6 constant text := 'public.engagements_oublier_tout(text,text,bigint)';
+  q_mh constant text := $q$select md5(string_agg(roleid::regrole||':'||member::regrole||':'||grantor::regrole||':'||admin_option||':'||inherit_option||':'||set_option,'|' order by roleid::regrole::text, member::regrole::text, grantor::regrole::text)) from pg_auth_members$q$;
+  q_acl constant text := $q$select md5(string_agg(p.oid::regprocedure::text||':'||p.proowner::regrole::text||':'||coalesce(p.proacl::text,''),'|' order by p.oid::regprocedure::text)) from pg_proc p where p.pronamespace='public'::regnamespace and p.proname<>'carnet_lire_pour_tour'$q$;
+  q_def constant text := $q$select md5(coalesce(string_agg(defaclrole::regrole::text||':'||defaclnamespace::text||':'||defaclobjtype::text||':'||defaclacl::text,'|' order by defaclrole::regrole::text, defaclnamespace::text, defaclobjtype::text, defaclacl::text),'')) from pg_default_acl$q$;
+  q_rol constant text := $q$select md5(string_agg(concat_ws(':',rolname,rolsuper,rolinherit,rolcreaterole,rolcreatedb,rolcanlogin,rolreplication,rolconnlimit,rolvaliduntil,rolbypassrls,rolconfig::text),'|' order by rolname)) from pg_roles$q$;
+  mh text; mn bigint; a0 text; a1 text; d0 text; d1 text; ro0 text; ro1 text; nb_diff int; liste_diff text; r jsonb := '{}'::jsonb;
+begin
+  perform set_config('lock_timeout','3s',true);
+  -- Préconditions : état APRÈS le lot 2a (acl_fonctions dc43dfd1…, memberships 45 / 5de1c4ea…) ; ce lot ne se joue jamais avant 2a.
+  execute q_acl into a0; select count(*) into mn from pg_auth_members; execute q_mh into mh;
+  if a0 <> 'dc43dfd16843766e62b4c380fb6d71f4' or mn <> 45 or mh <> '5de1c4eaa9979cf054b29759d9f14386' then
+    raise exception 'ARRET : etat initial non conforme (acl %, memberships %, md5 %)', a0, mn, mh; end if;
+  -- Condition de coordination (verdict SECURITY v4 §4) : le chemin de remplacement doit EXISTER et être appelable avant la fermeture.
+  if to_regprocedure(fp5) is null or to_regprocedure(fp6) is null then raise exception 'ARRET : chemin de remplacement absent (P5 ou P6 non installee)'; end if;
+  if not has_function_privilege('service_role', fp5, 'EXECUTE') or not has_function_privilege('service_role', fp6, 'EXECUTE') then raise exception 'ARRET : service_role sans EXECUTE sur P5/P6'; end if;
+  if not has_function_privilege('service_role', f4, 'EXECUTE') then raise exception 'ARRET : service_role n a deja plus EXECUTE sur carnet_oublier(4) (lot deja applique ?)'; end if;
+  if has_function_privilege('mnemo_nuit', f4, 'EXECUTE') then raise exception 'ARRET : mnemo_nuit a encore EXECUTE (lot 2a non applique)'; end if;
+  execute q_def into d0; execute q_rol into ro0;
+  create temp table acl_avant on commit drop as select p.oid::regprocedure::text as f, coalesce(p.proacl::text,'') as a from pg_proc p where p.pronamespace='public'::regnamespace;
+  -- Même mécanique que 2a variante B (C-B1 à C-B7) : membership transitoire de postgres dans le rôle propriétaire, SET sans héritage ; retrait obligatoire avant la fin.
+  grant mnemo_carnet_proprietaire to postgres with inherit false, set true, admin false;
+  if (select count(*) from pg_auth_members) <> 46 then raise exception 'ARRET : fenetre != 46 lignes'; end if;
+  if not pg_has_role('postgres','mnemo_carnet_proprietaire','SET') or pg_has_role('postgres','mnemo_carnet_proprietaire','USAGE') then raise exception 'ARRET : SET/USAGE inattendus apres GRANT'; end if;
+  set local role mnemo_carnet_proprietaire;
+  revoke execute on function public.carnet_oublier(text,text,text[],bigint) from service_role;
+  reset role;
+  if current_user::text <> 'postgres' then raise exception 'ARRET : role actif apres reset = %', current_user; end if;
+  -- Contrôles : seule carnet_oublier(4) change ; service_role n'y a plus EXECUTE ; les autres voies restent
+  if has_function_privilege('service_role', f4, 'EXECUTE') then raise exception '2a-ter non applique : service_role a encore EXECUTE'; end if;
+  if has_function_privilege('mnemo_nuit', f4, 'EXECUTE') then raise exception '2a-ter : mnemo_nuit a regagne EXECUTE'; end if;
+  if not has_function_privilege('mnemo_nuit', f9, 'EXECUTE') then raise exception '2a-ter : mnemo_nuit a perdu carnet_oublier_ligne(9)'; end if;
+  if not has_function_privilege('service_role', fp5, 'EXECUTE') or not has_function_privilege('service_role', fp6, 'EXECUTE') then raise exception '2a-ter : service_role a perdu P5/P6'; end if;
+  revoke mnemo_carnet_proprietaire from postgres;
+  select count(*) into mn from pg_auth_members; execute q_mh into mh;
+  if mn <> 45 or mh <> '5de1c4eaa9979cf054b29759d9f14386' then raise exception 'INCIDENT : memberships % / % apres retrait (attendu 45 / 5de1c4ea)', mn, mh; end if;
+  if pg_has_role('postgres','mnemo_carnet_proprietaire','SET') or pg_has_role('postgres','mnemo_carnet_proprietaire','USAGE') then raise exception 'INCIDENT : SET/USAGE encore vrais apres retrait'; end if;
+  -- C-B5 : aucune autre ACL de fonction, pg_default_acl et attributs de rôles inchangés
+  execute 'select count(*), string_agg(b.f, '' ; '') from acl_avant b join (select p.oid::regprocedure::text f, coalesce(p.proacl::text,'''') a from pg_proc p where p.pronamespace=''public''::regnamespace) c using (f) where b.a <> c.a' into nb_diff, liste_diff;
+  if nb_diff <> 1 or liste_diff not like '%carnet_oublier(text,text,text[],bigint)' then raise exception 'C-B5 : ACL changee ailleurs que carnet_oublier(4) (% fonction(s) : %)', nb_diff, liste_diff; end if;
+  if (select count(*) from pg_proc p where p.pronamespace='public'::regnamespace) <> (select count(*) from acl_avant) then raise exception 'C-B5 : nombre de fonctions de public modifie'; end if;
+  execute q_def into d1; execute q_rol into ro1;
+  if d0 <> d1 then raise exception 'C-B5 : pg_default_acl modifie'; end if;
+  if ro0 <> ro1 then raise exception 'C-B5 : attributs de roles modifies'; end if;
+  execute q_acl into a1;
+  r := jsonb_build_object('acl_avant', a0, 'acl_apres_a_constater', a1, 'acl_carnet_oublier4_apres', (select coalesce(proacl::text,'') from pg_proc where oid = to_regprocedure(f4)), 'memberships', mn);
+  if a1 <> 'A_RENSEIGNER_PAR_SECURITY_APRES_ESSAI' then raise exception 'ARRET : acl_fonctions apres application % different de la valeur ratifiee (constante non renseignee ?)', a1; end if;
+end $application$;
