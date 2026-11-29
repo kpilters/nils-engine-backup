@@ -299,3 +299,18 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - ne pas bloquer les travaux indépendants faute de passation ; distinguer blocage réel et information à compléter ;
   - privilégier la réutilisation, la continuité des chantiers, la coordination des agents et l'avancement concret.
 - **Lecture de ZEUS** : ce mandat élargit l'autonomie de conduite, pas les autorisations. Il ne vaut ni GO 2, ni levée de R1 ou R6, ni accès aux connecteurs.
+
+## D-042. Données personnelles rencontrées dans S : avis SEC-NE-08 et suspension des nouvelles lectures
+
+- **Date** : 29/11/2026. **Source** : `preparation/F01-R/SEC-NE-08_donnees_personnelles.md` (SECURITY). **Décideur** : ZEUS, en application de l'avis ; confirmation attendue de Kris.
+- **Fait [D ATLAS, ATHÉNA]** : trois emplacements de `05_SKILLS` contiennent des données personnelles réelles (noms de joueurs, une adresse électronique). Rien n'a été recopié [V grep de ZEUS et de SECURITY : 0 adresse, 0 secret dans `etudes/` et `preparation/F01-R/`].
+- **Avis de SECURITY** :
+  - Q1 RESTREINT. Ce n'est pas une condition d'arrêt du mandat §7, et ni R1 ni D-024 ne sont déclenchés par une rencontre incidente signalée. La recopie, le traitement délibéré ou la transmission à un agent qui a un shell sont BLOQUÉS (R1). La prémisse « sans donnée sensible » de D-040 est contredite : **Kris confirme la poursuite**.
+  - Q2 : règle **RC-DP** AUTORISÉE, compatible avec A4-bis : Grep de comptage sur le fichier nommé, lecture par fenêtres, arrêt à la rencontre d'un nom, extraits pseudonymisés, signalement sans valeur.
+  - Q3 RESTREINT : extraits lisibles par les agents qui ont un shell, sous en-tête déclaratif et après Grep de comptage par ZEUS, noté au registre.
+  - Q4 : commit AUTORISÉ, après comptage refait juste avant, fichier par fichier.
+  - Q5 : signalement à Kris requis, en priorité sur les secrets que les documents annoncent.
+- **Décision de ZEUS** :
+  - aucune **nouvelle** lecture de G: (F01-R-1b, passe 2 d'ATLAS) avant la confirmation de Kris ;
+  - E01-SRC, lancée avant l'avis avec une consigne de retrait des données personnelles, va jusqu'au bout. Son produit est contrôlé selon Q3 avant tout usage ;
+  - les fichiers à risque de secret (EX-00 §5) sont traités comme scellés : chemin seul.

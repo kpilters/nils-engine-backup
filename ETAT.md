@@ -35,8 +35,9 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 | NE-PREP-01 / NP1-SEC-C Corrections du candidat (syntaxe Skill, G:), protocole final | SECURITY | FAIT, soumis à Kris le 29/11 (étape 0) | `SEC-NE-03_candidat_final.md` ; `settings_candidat_NE-PREP-01_v2.json`, SHA-256 `A984A63E…E4DFD9` [V ZEUS : JSON valide, 150 règles distinctes, 20 règles actives identiques et dans l'ordre, différentiel v1 → v2 conforme à SEC-NE-03] |
 | NE-PREP-01 / NP1-SEC-D Candidat définitif v3 et guide d'installation | SECURITY | FAIT ; v3 soumise à Kris le 29/11 | `settings_candidat_NE-PREP-01_v3.json`, SHA-256 **H1 = `6A47886AC670FD4D1FB5CB3C921D3EF918EF7A5C5346731B7346D70805F73717`** [V ZEUS : 150 règles, une seule différence avec v2, Skill(skill:humanizer) devenu Skill(skill:keybindings-help)] ; `SEC-NE-04_installation.md` (relu par ZEUS) ; relevé T11-0 : `NE-PREP-01_T11-0_releve.md` |
 | NE-PREP-01 / NP1-CFG Installation et qualification T1 à T11, puis C6 et la phase 2 sur G: | Kris, agents, SECURITY | Phase 1 acceptée (D-035) ; phase 2 ACCEPTÉE (D-040) ; commit de v4 par Kris en attente | `NE-PREP-01_phase1_resultats.md`, `NE-PREP-01_phase2_resultats.md`, `SEC-NE-05`, `SEC-NE-07` |
-| F01-R Plan de reprise | ZEUS (lecture : ATHÉNA) | EN COURS : étape 1a lancée le 29/11 vers 16:25 | `preparation/F01-R/F01-R_registre.md` ; extraits dans `preparation/F01-R/extraits/` |
-| ATLAS-E01 Première étude réelle | ATLAS | EN COURS : passe 1 lancée le 29/11 vers 16:25 | `etudes/ATLAS-E01/` |
+| F01-R Plan de reprise | ZEUS (lecture : ATHÉNA) | EN COURS : 1a FAITE (EX-00, EX-01) ; 1b en attente de SEC-NE-08 ; passations à envoyer par Kris | `preparation/F01-R/F01-R_registre.md` ; extraits dans `preparation/F01-R/extraits/` |
+| ATLAS-E01 Première étude réelle | ATLAS | EN COURS : passe 1 LIVRÉE (16:28) ; E01-SRC (extraits pour consultations) lancée | `etudes/ATLAS-E01/ETUDE.md`, `consultations/DEMANDES.md`, `POSITION_ZEUS.md` |
+| SEC-NE-08 Données personnelles rencontrées dans S | SECURITY | FAIT : poursuite RESTREINTE sous RC-DP, confirmation de Kris requise (D-042) | `preparation/F01-R/SEC-NE-08_donnees_personnelles.md` |
 
 ## 4. Dernière action
 
@@ -151,6 +152,11 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 - **Ordre** : A3 par ATHÉNA (première délégation) → si CONFORME : F01-R étape 1 (ATHÉNA lit, ZEUS rédige) et ATLAS-E01 (ATLAS lit) en parallèle.
 - **A3 CONFORME [D ATHÉNA, reporté au registre F01-R]** : 29/11 16:22, 0 chemin sur S et L (10 motifs chacun). F1-P0b levé.
 - **Lancés en parallèle vers 16:25** : F01-R-1a (ATHÉNA : `EX-00_cartographie.md`, `EX-01_dependances_critiques.md`) et ATLAS-E01 passe 1 (`ETUDE.md`, `consultations/DEMANDES.md`). **Point de reprise** : si la session s'interrompt, vérifier les livrables présents ; une reprise exige un nouveau comptage A3 (SEC-NE-07 §3.6). Ne rien considérer comme fait sans le fichier.
+- **ATLAS-E01 passe 1 livrée** : 9 consultations demandées. Q-S1, Q-D1 et Q-Q1 sont à faire sur des extraits filtrés (E01-SRC, ATLAS), car leurs destinataires ont un shell (A1). Q-A1 attend F01-R-1a. Q-C1 à Q-C3 partiront vers CORE par Kris. Q-K1 à Q-K3 seront groupées pour Kris.
+- **Incident** : ATLAS a lu trois documents de S qui contiennent des données personnelles, non recopiées. Le grep de ZEUS sur l'étude est négatif. SEC-NE-08 est saisi. **Les fichiers de `etudes/` ne seront pas commités avant l'avis de SECURITY.**
+- **F01-R-1a fait** : aucune passation n'existe. Six blocages réels : C-1/M-1 (passations), C-2 (import v0.4), C-3 (E-1, E-2 au contrat gelé), C-7 (statut R3 v1.1), M-2 (ratification W3), D-1 (`INTEGRATION_MNEMO_E1` : deux arborescences de travail, avant GO 2). Aucune condition d'arrêt §7 ; M-4 et D-3 sous surveillance.
+- **Chemin de l'Alpha [V plan v3.2 §3-§4]** : A1 après P2 (cœur) ; la P4 mène à B1. ZEUS rejoint ATLAS sur ce point.
+- **SUSPENSION (D-042)** : aucune nouvelle lecture de G: avant la confirmation de Kris. E01-SRC termine ; son produit est contrôlé (Q3) avant les consultations Q-S1, Q-D1 et Q-Q1. Comptage avant commit fait le 29/11 : 0 adresse, 0 secret.
 - **Mandat de Kris du 29/11 (ROAD TO ALPHA)** : pilotage opérationnel confié à ZEUS ; GO 0 maintenu ; F01-R prépare le GO 2 ; aucun import ni développement opérationnel avant décision de Kris ; R1, R6, D-024, A1 à A4 applicables ; n8n et Supabase à qualifier. Voir D-041.
 
 ## 4 ter (suite)

@@ -69,7 +69,7 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
 | F1-P0b | Comptage A3 par ATHÉNA, verdict CONFORME, première délégation d'une nouvelle session (SEC-NE-07 §3) | **LEVÉ** : CONFORME, 29/11 16:22 (`preparation/F01-R/F01-R_registre.md`) | ZEUS, ATHÉNA |
 | F1-P1 | NILS SHARED : `G:\Mon Drive\NILS SHARED`, en consultation exclusive (D-032) | [D] chemin donné par Kris. Ouverture à l'environnement par Kris **après** NP1-CFG et vérification du périmètre | Kris |
 | F1-P2 | NILS LEGACY : `G:\Mon Drive\NILS LEGACY`, en consultation exclusive (D-032) | idem F1-P1 | Kris |
-| F1-P3 | Passations `PASSATION_<CHANTIER>_2026-11-28.md` | **À CONFIRMER**, au fil des annonces de Kris. Ce n'est pas un blocage général : un chantier sans passation est classé « à qualifier » | Kris |
+| F1-P3 | Passations `PASSATION_<CHANTIER>_2026-11-28.md` | **ABSENTES** [V Glob ATHÉNA, 29/11] ; envoi préparé (`ENVOI_PASSATIONS.md`) ; ancien statut : à confirmer, au fil des annonces de Kris. Ce n'est pas un blocage général : un chantier sans passation est classé « à qualifier » | Kris |
 | F1-P4 | Accès en lecture seule à n8n et Supabase | BLOQUÉ (R6). F01-R démarre sans, en mode documentaire | — |
 | F1-P5 | Règle des corpus : tout corpus non classé est traité comme scellé ; `06_SECURITY/rapports_detailles/` est réservé à SECURITY | applicable | tous |
 | F1-P6 | CORE et JEV joignables, pour l'autorité sur le conducteur et sur les corpus | [I] | Kris |
@@ -86,8 +86,9 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
 
 | Id | Objet | Resp. | GO | Lecture | Écriture | Livrable et critère de sortie | Statut |
 |---|---|---|---|---|---|---|---|
-| F01-R-1a | Cartographie documentaire de S et L par chantier ; repérage des passations, états, contrats, rapports ; dépendances critiques CORE, MEMORY, divergence `INTEGRATION_MNEMO_E1` ; liste des zones scellées (chemins seuls) | athena | 0 | S, L (Glob ; Read et Grep ciblés hors scellés) | `preparation/F01-R/extraits/` seulement | `EX-00_cartographie.md` et `EX-01_dependances_critiques.md` ; chaque fait en [V]/[D]/[I] avec chemin ; aucun secret ni contenu scellé | EN COURS |
-| F01-R-1b | Extraits par chantier (lots selon EX-00) | athena | 0 | idem | idem | `EX-1x_<chantier>.md` | À LANCER après 1a |
+| F01-R-1a | Cartographie documentaire de S et L par chantier ; repérage des passations, états, contrats, rapports ; dépendances critiques CORE, MEMORY, divergence `INTEGRATION_MNEMO_E1` ; liste des zones scellées (chemins seuls) | athena | 0 | S, L (Glob ; Read et Grep ciblés hors scellés) | `preparation/F01-R/extraits/` seulement | `EX-00_cartographie.md` et `EX-01_dependances_critiques.md` ; chaque fait en [V]/[D]/[I] avec chemin ; aucun secret ni contenu scellé | **FAIT** 29/11 (grep ZEUS : aucune adresse ni aucun secret) |
+| F01-R-1b | Extraits par chantier, 8 lots (EX-00 §7), environ 60 lectures | athena | 0 | idem | idem | `EX-1x_<chantier>.md` | EN ATTENTE de la confirmation de Kris (D-042), puis sous RC-DP |
+| F01-R-PA | Envoi des demandes de passation (gabarit 03 et compléments) | Kris | — | — | — | `preparation/F01-R/ENVOI_PASSATIONS.md` | À FAIRE par Kris ; aucune passation n'existe [V] |
 | F01-R-1c | Fiches par chantier (mandat §4, étape 1) | ZEUS | 0 | extraits seulement | `preparation/F01-R/fiches/` | une fiche par chantier ; sans passation : « à qualifier » | À LANCER après 1b |
 
 - **Conditions d'arrêt** : celles du mandat §7, plus A4, A4-bis, A4-ter et SEC-NE-07 §4.2. ZEUS ne lit pas G:.
