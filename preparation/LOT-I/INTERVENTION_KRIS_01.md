@@ -22,6 +22,12 @@ Règle :
 
 ## (b) La commande unique
 
+**Condition R1 de SECURITY (SEC-NE-12), juste avant (b)** : la commande suivante doit répondre `False`. Si elle répond `True`, ne rien lancer et le dire à ZEUS.
+
+```
+Test-Path 'C:\NILS\quarantaine\LOT-I'
+```
+
 ```
 & "C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "C:\NILS\nils-engine\outils\copie_lot_I.ps1"
 ```
@@ -37,6 +43,8 @@ Il écrit sous `C:\NILS\quarantaine\LOT-I\` : un dossier par lot et un fichier `
 2. **Bloc « À NOTER HORS DU W3 »** : les **cinq empreintes** SHA-256 des manifestes source (une par lot). Les noter **hors du W3** (papier, ou coffre de mots de passe, etc.). Ne **pas** les transmettre à ZEUS : elles servent plus tard d'ancrage indépendant (C-4).
 
 ## (d) QR-C1 : lecture par Kris, lui seul
+
+**Condition R2 de SECURITY (SEC-NE-12)** : pendant cette lecture, aucune application Claude ne doit être ouverte (le connecteur de capture d'écran `computer-use` y est disponible), et aucun enregistrement de la fenêtre PowerShell (`Start-Transcript`) ne doit être actif. Faire (d) en dernier : fermer l'application Claude, lire les deux lignes, fermer la fenêtre PowerShell, puis rouvrir Claude et répondre.
 
 Question : les lignes 83 et 392 du contrat R4/AIG v2 contiennent-elles la donnée d'une personne réelle ? Kris les lit lui-même, dans cette fenêtre, avec cette commande qui n'affiche que ces deux lignes :
 
