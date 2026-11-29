@@ -13,6 +13,8 @@ Tenu par ZEUS. Tout mandat qui lit G: renvoie à ce fichier. Les éléments list
 - `NILS SHARED\04_JEV\R4_AIG_DEV\R4_AIG_RAPPORT_COUVERTURE_DEV_v1.md` (AL-3)
 - `NILS SHARED\04_JEV\PASSATION_JEV_Q17.md` (AL-4, motif `API_KEY`)
 - Le §23 du dossier d'évolution du conducteur v4 et le §7 du plan opérationnel C4/C5 (EX-1A §18) : ces sections seulement.
+- `NILS SHARED\06_SECURITY\INTEGRATION_MNEMO_E1\v2\VERDICT_SECURITY_RECONCILIATION_V5_2026-11-28.md` (AL-5, EX-1D : attendus de `CORPUS_INEDIT_C5_PREENREGISTRE`, l. 49 et 71-82). Ajouté par ZEUS en application de D-045.
+- `NILS SHARED\06_SECURITY\INTEGRATION_MNEMO_E1\v2\VERDICT_SECURITY_QUALIFICATION_R3_v1_1_2026-11-28.md` (par prudence : 15 occurrences d'« attendu » sur le périmètre de R3, risque comparable à AL-1).
 
 ## 3. Corpus scellés ou non classés (SEC-NE-07 §4.2)
 - `04_JEV\R3_CONDUCTEUR_C5\NOTATION\` ; tout fichier `*ATTENDUS*` ; les entrées et sorties R3 ; q1.5, q1.6, `jev_q16`, baseline T5 ; les corpus de `R4_AIG_DEV` ; M3.
