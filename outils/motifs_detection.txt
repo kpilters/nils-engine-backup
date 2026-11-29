@@ -40,6 +40,7 @@ F	F12_mdp_egal	(?i)passwor[d]\s*=\s*\S+
 F	F13_cle_api_egal	(?i)api_ke[y]\s*=\s*\S+
 F	F14_cle_api_deux_points	(?i)apike[y]\s*:\s*\S+
 F	F15_url_identifiants	://[^/\s:@]+:[^/\s@]+@
+F	F16_prefixe_sb_secret	\bsb_secre[t]_[A-Za-z0-9_-]{10,}
 # --- Classe V : mot-cle generique suivi de 16 caracteres ou plus ---
 V	V01_mot_cle_valeur	(?i)(secre[t]|toke[n]|passwor[d]|api_ke[y]|apike[y]|credentia[l]|service_rol[e]|mot de pass[e])["'=: ]{1,4}[A-Za-z0-9+/_.-]{16,}
 # --- Classe G+ : mot-cle proche d'un identifiant, sans valeur ---
