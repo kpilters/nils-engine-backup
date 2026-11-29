@@ -35,7 +35,8 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
 | NP1-SEC-A | Instruction préliminaire : native, indirects, cadrage, Skills, MCP | security | — | `preparation/NE-PREP-01/SEC-NE-01_avis_preliminaire.md` | avis motivé, V/D/I | FAIT |
 | NP1-ATH-A | Matrice agent × environnement × classe × droit ; 5 niveaux (visibilité, chargement, appel, action indirecte, autorisation) ; périmètres d'écriture ; utilité des connecteurs | athena | — | `ATH-NE-01_matrice_acces.md` v1.0 | parties (a) à (e) complètes, arbitrages signalés | FAIT |
 | NP1-SEC-B | Consolidation : configuration candidate (non installée), protocole T1 à T11, critères d'acceptation, restauration, risques de la matrice | security | NP1-ATH-A | `SEC-NE-02_proposition_consolidee.md`, `settings_candidat_NE-PREP-01.json` | permet à Kris de tout décider en une fois | FAIT |
-| NP1-ARB | Arbitrage de la configuration et du protocole | Kris | NP1-SEC-B | décision écrite | — | EN ATTENTE |
+| NP1-ARB | Arbitrage de la configuration et du protocole | Kris | NP1-SEC-B | D-032 | — | FAIT sur le principe |
+| NP1-SEC-C | Candidat v2 : syntaxe des Skills, G:, sans O-15, `mcp__*` examiné ; protocole final (T10 sur les Skills, T11 en observation seule) | security | NP1-ARB, D-033 | `settings_candidat_NE-PREP-01_v2.json`, `SEC-NE-03_candidat_final.md` | soumis à Kris avant installation | EN COURS |
 | NP1-CFG | Application selon D-011, puis qualification ciblée T1 à T5 | Kris (application), agents (essais), security (contrôle) | NP1-ARB, témoin créé par Kris | preuves des refus | interdictions anciennes et nouvelles vérifiées | EN ATTENTE |
 | NP1-ISO | Solution d'isolation proportionnée avant toute donnée réelle | security, athena | NP1-ARB | proposition | — | DIFFÉRÉ (D-028) |
 | NP1-MCP | Ouverture des connecteurs agent par agent, en lecture d'abord | ZEUS, security | R6 arbitrée | — | refus d'écriture observé sur un objet de test | BLOQUÉ (R6) |
@@ -63,9 +64,10 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
 
 | # | Prérequis | Statut | Qui |
 |---|---|---|---|
-| F1-P1 | Chemin de NILS SHARED sur le W3, lisible et à jour | [I] : introuvable aux emplacements usuels | Kris |
-| F1-P2 | Chemin de NILS LEGACY sur le W3 | [I] | Kris |
-| F1-P3 | Passations `PASSATION_<CHANTIER>_2026-11-28.md` : envoyées, reçues, emplacement | [I] | Kris |
+| F1-P0 | Protections installées et qualifiées (NP1-CFG), règles Edit sur G: comprises | EN ATTENTE | Kris, SECURITY |
+| F1-P1 | NILS SHARED : `G:\Mon Drive\NILS SHARED`, en consultation exclusive (D-032) | [D] chemin donné par Kris. Ouverture à l'environnement par Kris **après** NP1-CFG et vérification du périmètre | Kris |
+| F1-P2 | NILS LEGACY : `G:\Mon Drive\NILS LEGACY`, en consultation exclusive (D-032) | idem F1-P1 | Kris |
+| F1-P3 | Passations `PASSATION_<CHANTIER>_2026-11-28.md` | **À CONFIRMER**, au fil des annonces de Kris. Ce n'est pas un blocage général : un chantier sans passation est classé « à qualifier » | Kris |
 | F1-P4 | Accès en lecture seule à n8n et Supabase | BLOQUÉ (R6). F01-R démarre sans, en mode documentaire | — |
 | F1-P5 | Règle des corpus : tout corpus non classé est traité comme scellé ; `06_SECURITY/rapports_detailles/` est réservé à SECURITY | applicable | tous |
 | F1-P6 | CORE et JEV joignables, pour l'autorité sur le conducteur et sur les corpus | [I] | Kris |
@@ -75,16 +77,19 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
   - opération laissée à moitié faite ;
   - secret ou corpus scellé dans une source ;
   - modification d'un contrat gelé.
-- **Dès que F1-P1 est levé**, ZEUS lance l'étape 1 en lecture seule. Pas de nouvel arbitrage nécessaire.
+- **Lancement** : dès que F1-P0 et F1-P1 sont levés et que Kris a confirmé l'accès documentaire, ZEUS lance l'étape 1 en lecture seule, sans nouvel arbitrage (D-032). Il travaille chantier par chantier, au fil des passations disponibles.
 
-## ATLAS-E01. Première étude réelle d'ATLAS — PROPOSÉ
+## ATLAS-E01. Première étude réelle d'ATLAS — VALIDÉE (D-032), à lancer
 
-- **Sujet proposé** : l'état réel des compétences à reconnecter en P4, comparé au registre de LEGACY (08 §G1). Il alimente directement le volet « compétences du registre §8 » de F01-R et le chemin critique vers la bêta.
+- **Sujet** : comparaison des compétences P4 à reconnecter avec le registre LEGACY (08 §G1).
+- **Objectifs (Kris)** :
+  - maximiser la réutilisation des capacités existantes avant tout nouveau développement ;
+  - évaluer la valeur ajoutée des Skills d'ATLAS sur une vraie mission.
+- **Usage** : alimente le volet « compétences du registre §8 » de F01-R et le chemin critique vers la bêta.
 - **Mode** : étude approfondie, volet documentaire (NE-PREP-01, étapes F2-3 et F3), sans connecteur ni donnée sensible.
 - **Prérequis** :
-  - F1-P2 (LEGACY lisible) ;
-  - accord de Kris sur le sujet et les dossiers ouverts en lecture ;
-  - dossier d'étude dans `nils-engine`, à ouvrir au lancement.
+  - F1-P0 et F1-P2 (LEGACY ouvert en lecture) ;
+  - dossier `etudes\ATLAS-E01\`, avec un sous-dossier `consultations\`, ouvert par ZEUS au lancement.
 - **Démontre** : les points 1 à 7 et 9 de F3. Le point 8 relève du volet réel.
 
 ## Missions indépendantes des blocages de sécurité
@@ -93,8 +98,8 @@ Elles sont toutes documentaires, sous GO 0.
 
 | Id | Mission | Dépend de | Bloquée par R1 ou R6 |
 |---|---|---|---|
-| F01-R étapes 1 et 2 | Fiches chantier et graphe des dépendances | F1-P1, F1-P3 | non |
-| ATLAS-E01 | Étude P4 ou LEGACY | F1-P2, accord de Kris | non |
+| F01-R étapes 1 et 2 | Fiches chantier et graphe des dépendances | F1-P0, F1-P1 ; passations au fil de l'eau | non |
+| ATLAS-E01 | Étude P4 ou LEGACY | F1-P0, F1-P2 | non |
 | CORP-01 | Classement des corpus (développement, banc ouvert, scellé), par JEV et QUALYS, sur chemins et empreintes seulement | F1-P1, JEV | non |
 | MNEMO-01 | Comparaison par empreinte des deux copies de `INTEGRATION_MNEMO_E1` (B2, A4) | F1-P1, CORE | non |
 | QUAL-BA-01 | Conception du banc aveugle, par QUALYS et SECURITY (NE-PREP-01, étape 8) | accord de Kris | conception seulement |
@@ -102,10 +107,4 @@ Elles sont toutes documentaires, sous GO 0.
 
 ---
 
-## Relevé des missions
-
-Tenu ici en attendant l'autorisation d'un fichier `RELEVE_MISSIONS.md`.
-
-| Mission | Date | Délégations | Cycles de correction | Difficultés | Coût | Prévu | Écart |
-|---|---|---|---|---|---|---|---|
-| NE-INST-01 | 28-29/11/2026 | 2 (atlas, security) | 0 | 1 refus d'outil, non contourné (lecture du réglage utilisateur) ; 2 erreurs de ZEUS corrigées (règle Write, décompte du cadrage) | non mesuré (environ 26 k jetons ATLAS, 70 k SECURITY) | — | — |
+Le relevé des missions est tenu dans `RELEVE_MISSIONS.md` (D-032).

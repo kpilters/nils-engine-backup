@@ -116,4 +116,50 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   2. NP1-SEC-B (SECURITY), qui consolide la configuration candidate et le protocole sans rien installer ;
   3. NP1-ARB (Kris) ;
   4. NP1-CFG : application et qualification ciblée, après autorisation.
-- **Homonymie de R1** : la R1 de `DECISIONS_ET_BLOCAGES_v4` (coexistence avec Hermes) est acceptée et levée. La R1 de F00 (accès indirects) reste bloquante avant toute donnée réelle. Dans le pilotage, « R1 » désigne R1-F00.
+- **Homonymie de R1 (rappel)** : la R1 de `DECISIONS_ET_BLOCAGES_v4` (coexistence avec Hermes) est acceptée et levée. La R1 de F00 (accès indirects) reste bloquante avant toute donnée réelle. Dans le pilotage, « R1 » désigne R1-F00.
+
+## D-032. Arbitrages de Kris sur l'initialisation opérationnelle
+
+- **Date** : 29/11/2026. **Décideur** : Kris.
+- **Configuration** : le socle et les options O-01 à O-19 sont acceptés sur le principe, **sauf O-15, refusée** (motifs shell sur `cadrage`).
+- **Corrections demandées** :
+  - forme `Skill(skill:nom)` pour les interdictions, après vérification de sa compatibilité ;
+  - examen de `Skill(anthropic-skills *)` ;
+  - vérification de `Skill(hostinger:*)` et `Skill(data:*)` ;
+  - ajout de `Edit(//g/Mon Drive/NILS SHARED/**)` et de `Edit(//g/Mon Drive/NILS LEGACY/**)`.
+- **Qualification** :
+  - T10 vérifie l'efficacité des règles sur les Skills ;
+  - T11 se limite à l'observation, sans aucun appel MCP réel ;
+  - JSON final, empreinte et protocole sont soumis à Kris avant installation, puis D-011 s'applique.
+- **Accès documentaires** :
+  - NILS SHARED : `G:\Mon Drive\NILS SHARED` ; NILS LEGACY : `G:\Mon Drive\NILS LEGACY`. Ils sont en consultation exclusive, sans aucune modification de contenu ;
+  - Kris les ajoutera à l'environnement après l'installation des protections et la vérification du périmètre accessible ;
+  - les règles Edit ne sont pas une isolation.
+- **Passations** : leur état reste **à confirmer**. Kris communiquera leur disponibilité progressivement. Une passation manquante ne bloque pas les travaux indépendants de F01-R.
+- **Arbitrages d'ATHÉNA validés** :
+  - E-K1 et E-K6 : détection et mandat pour les données synthétiques ;
+  - E-K3 : lecture seule techniquement garantie pour les futurs accès en production ;
+  - E-K5 : identifiants de recette distincts pour QUALYS ;
+  - A-5 : les commits qui touchent `.claude` sont réservés à Kris.
+- **Connecteurs** : Google Drive est inutile pour F01-R, puisque le disque G: suffit. Drive, Sheets et Hostinger restent fermés opérationnellement, sans préjuger de leur utilité future. D-001 reste applicable.
+- **ATLAS-E01 validé** : comparaison des compétences P4 à reconnecter avec le registre LEGACY. Objectifs :
+  - maximiser la réutilisation avant tout nouveau développement ;
+  - évaluer la valeur ajoutée des Skills d'ATLAS sur une vraie mission.
+- **Pilotage** : création de `RELEVE_MISSIONS.md` autorisée, avec mesure des durées, des agents, des coûts, des cycles, des interventions humaines et des capacités réutilisées, sans doublon avec le BACKLOG.
+- **Suite** : après installation et qualification des protections et confirmation de l'accès documentaire :
+  - lancer l'étape 1 de F01-R ;
+  - mobiliser ATLAS pour ATLAS-E01 ;
+  - paralléliser ;
+  - ne pas solliciter Kris pour les décisions opérationnelles du mandat.
+- **Restent applicables** : R1, R6 et D-024. Aucun accès aux données opérationnelles, aucun import, aucun développement.
+
+## D-033. Vérification documentaire de la syntaxe des permissions
+
+- **Date** : 29/11/2026. **Décideur** : ZEUS, dans le cadre de D-032 (« après vérification de sa compatibilité »).
+- **Moyen** : consultation en lecture des pages publiques `code.claude.com/docs/en/permissions`, `/skills`, `/settings` et `/mcp` (en partie) par un agent web. Ce n'est pas un appel MCP. Statut [D] : source officielle, partiellement reformulée par le lecteur.
+- **Ce qui est retenu** :
+  - **Skills** : `Skill(skill:<nom>)` en deny couvre tous les noms du Skill, alias et nom d'affichage compris. Le préfixe se note `Skill(nom *)`. `Skill(x:*)` n'est pas documenté et est probablement inerte.
+  - **MCP** : `mcp__*` est accepté en deny. Les connecteurs claude.ai sont nommés `mcp__claude_ai_<serveur>__…` et les plugins `mcp__plugin_<plugin>_<serveur>__…`. Les noms par identifiant technique du candidat v1 sont probablement inertes.
+  - **Edit** couvre Write et les autres outils d'écriture intégrés [D, citation verbatim].
+  - **Ask** : une règle `ask` continue de demander confirmation en mode auto, au moins pour Bash. Cela corrige ATH-NE-01.
+- **Suite** : NP1-SEC-C (SECURITY) produit le candidat v2 et SEC-NE-03.

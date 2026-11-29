@@ -31,7 +31,8 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 | NE-PREP-01 / NP1-SEC-A Instruction préliminaire | SECURITY | FAIT | `preparation/NE-PREP-01/SEC-NE-01_avis_preliminaire.md` |
 | NE-PREP-01 / NP1-ATH-A Matrice des accès et des capacités | ATHÉNA | FAIT : contrat v1.0 PROPOSÉ | `preparation/NE-PREP-01/ATH-NE-01_matrice_acces.md` (X-01 à X-13, E-K1 à E-K12) |
 | NE-PREP-01 / NP1-SEC-B Consolidation, configuration candidate, protocole | SECURITY | FAIT | `SEC-NE-02_proposition_consolidee.md` ; `settings_candidat_NE-PREP-01.json`, SHA-256 `B35ED36B…5BB0D` [V ZEUS : JSON valide, 144 règles distinctes, `agent: zeus`] |
-| NE-PREP-01 / NP1-ARB Arbitrage de la configuration (A-1 à A-6, E-K1 à E-K12) | Kris | EN ATTENTE | présenté à Kris le 29/11 |
+| NE-PREP-01 / NP1-ARB Arbitrage de la configuration (A-1 à A-6, E-K1 à E-K12) | Kris | FAIT sur le principe (D-032) ; JSON final à soumettre | — |
+| NE-PREP-01 / NP1-SEC-C Corrections du candidat (syntaxe Skill, G:), protocole final | SECURITY | FAIT, soumis à Kris le 29/11 (étape 0) | `SEC-NE-03_candidat_final.md` ; `settings_candidat_NE-PREP-01_v2.json`, SHA-256 `A984A63E…E4DFD9` [V ZEUS : JSON valide, 150 règles distinctes, 20 règles actives identiques et dans l'ordre, différentiel v1 → v2 conforme à SEC-NE-03] |
 | NE-PREP-01 / NP1-CFG Installation et qualification T1 à T11 | Kris, agents, SECURITY | EN ATTENTE de NP1-ARB, des noms [I] et du témoin | — |
 | F01-R Plan de reprise | ZEUS | PRÉPARÉE, non lancée | voir BACKLOG |
 | ATLAS-E01 Première étude réelle | ATLAS | PROPOSÉE | voir BACKLOG |
@@ -59,6 +60,19 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
   4. Claude Docs est un service de rédaction de documents, pas la documentation de Claude Code. ATHÉNA et SECURITY (E-K9) le prennent pour la documentation : la justification de sa réouverture est erronée.
 - À partir de maintenant, ZEUS fait ses commits en nommant chaque fichier, sans `git add -A` (A-5 de SECURITY, appliqué par anticipation car sans risque).
 
+- 29/11 :
+  - arbitrages de Kris (D-032) ;
+  - vérification documentaire de la syntaxe (D-033) ;
+  - NP1-SEC-C fait ;
+  - `RELEVE_MISSIONS.md` créé ;
+  - BACKLOG mis à jour : chemins G:, passations à confirmer, ATLAS-E01 validée.
+
 ## 5. Prochaine action
 
-Arbitrage de Kris (NP1-ARB), noms [I] relevés par `/mcp`, chemins de NILS SHARED, de LEGACY et des passations. Ensuite : NP1-CFG, puis l'étape 1 de F01-R et ATLAS-E01.
+Étape 0 de Kris, sur SEC-NE-03 :
+1. O-23 ;
+2. les essais optionnels C1 à C6 ;
+3. les cibles de T10c et T10d ;
+4. l'absence de commandes dans les Skills cibles.
+
+Puis NP1-CFG selon D-011 : installation par Kris, puis essais. Ensuite, phase 2 sur G: : ajout des dossiers par Kris, puis N4, N5, T12 et T13. Enfin, l'étape 1 de F01-R et ATLAS-E01, en parallèle.
