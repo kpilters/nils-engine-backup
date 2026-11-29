@@ -33,8 +33,8 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
 | Id | Tâche | Resp. | Prérequis | Livrable | Critère | Statut |
 |---|---|---|---|---|---|---|
 | NP1-SEC-A | Instruction préliminaire : native, indirects, cadrage, Skills, MCP | security | — | `preparation/NE-PREP-01/SEC-NE-01_avis_preliminaire.md` | avis motivé, V/D/I | FAIT |
-| NP1-ATH-A | Matrice agent × environnement × classe × droit ; 5 niveaux (visibilité, chargement, appel, action indirecte, autorisation) ; périmètres d'écriture ; utilité des connecteurs | athena | — | `ATH-NE-01_matrice_acces.md` | parties (a) à (e) complètes, arbitrages signalés | EN COURS |
-| NP1-SEC-B | Consolidation : configuration candidate (non installée), protocole T1 à T5, critères d'acceptation, restauration, risques de la matrice | security | NP1-ATH-A | `SEC-NE-02_proposition_consolidee.md` | permet à Kris de tout décider en une fois | EN ATTENTE |
+| NP1-ATH-A | Matrice agent × environnement × classe × droit ; 5 niveaux (visibilité, chargement, appel, action indirecte, autorisation) ; périmètres d'écriture ; utilité des connecteurs | athena | — | `ATH-NE-01_matrice_acces.md` v1.0 | parties (a) à (e) complètes, arbitrages signalés | FAIT |
+| NP1-SEC-B | Consolidation : configuration candidate (non installée), protocole T1 à T11, critères d'acceptation, restauration, risques de la matrice | security | NP1-ATH-A | `SEC-NE-02_proposition_consolidee.md`, `settings_candidat_NE-PREP-01.json` | permet à Kris de tout décider en une fois | FAIT |
 | NP1-ARB | Arbitrage de la configuration et du protocole | Kris | NP1-SEC-B | décision écrite | — | EN ATTENTE |
 | NP1-CFG | Application selon D-011, puis qualification ciblée T1 à T5 | Kris (application), agents (essais), security (contrôle) | NP1-ARB, témoin créé par Kris | preuves des refus | interdictions anciennes et nouvelles vérifiées | EN ATTENTE |
 | NP1-ISO | Solution d'isolation proportionnée avant toute donnée réelle | security, athena | NP1-ARB | proposition | — | DIFFÉRÉ (D-028) |

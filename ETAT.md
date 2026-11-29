@@ -29,9 +29,10 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 | NE-INST-01 Contrôle d'installation | ZEUS, ATLAS | TERMINÉE, validée par Kris (D-025) | bilan de session du 28/11 ; Skill ATLAS chargé |
 | NE-PIL-01 Pilotage permanent et Git local | ZEUS | FAIT (premier commit) | dépôt `main`, sans distant ; voir §4 |
 | NE-PREP-01 / NP1-SEC-A Instruction préliminaire | SECURITY | FAIT | `preparation/NE-PREP-01/SEC-NE-01_avis_preliminaire.md` |
-| NE-PREP-01 / NP1-ATH-A Matrice des accès et des capacités | ATHÉNA | EN COURS (lancée le 29/11) | attendu : `preparation/NE-PREP-01/ATH-NE-01_matrice_acces.md` |
-| NE-PREP-01 / NP1-SEC-B Consolidation, configuration candidate, protocole T1 à T5 | SECURITY | EN ATTENTE de NP1-ATH-A | — |
-| NE-PREP-01 / NP1-ARB Arbitrage de la configuration | Kris | EN ATTENTE de NP1-SEC-B | — |
+| NE-PREP-01 / NP1-ATH-A Matrice des accès et des capacités | ATHÉNA | FAIT : contrat v1.0 PROPOSÉ | `preparation/NE-PREP-01/ATH-NE-01_matrice_acces.md` (X-01 à X-13, E-K1 à E-K12) |
+| NE-PREP-01 / NP1-SEC-B Consolidation, configuration candidate, protocole | SECURITY | FAIT | `SEC-NE-02_proposition_consolidee.md` ; `settings_candidat_NE-PREP-01.json`, SHA-256 `B35ED36B…5BB0D` [V ZEUS : JSON valide, 144 règles distinctes, `agent: zeus`] |
+| NE-PREP-01 / NP1-ARB Arbitrage de la configuration (A-1 à A-6, E-K1 à E-K12) | Kris | EN ATTENTE | présenté à Kris le 29/11 |
+| NE-PREP-01 / NP1-CFG Installation et qualification T1 à T11 | Kris, agents, SECURITY | EN ATTENTE de NP1-ARB, des noms [I] et du témoin | — |
 | F01-R Plan de reprise | ZEUS | PRÉPARÉE, non lancée | voir BACKLOG |
 | ATLAS-E01 Première étude réelle | ATLAS | PROPOSÉE | voir BACKLOG |
 
@@ -50,6 +51,14 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
   - comparaison des empreintes Git avec le kit `cadrage\kit_factory_v2` : 12 définitions sur 12 identiques (6 agents, réglage, 5 Skills).
 - Mise sous version : `git add -A`, qui ne nomme pas `.claude`. C'est autorisé par D-027, sans contourner aucun refus. Cette lecture de `.claude` par un outil shell illustre néanmoins R1 : les motifs ne visent que le texte de la commande.
 
+- NP1-ATH-A (ATHÉNA) et NP1-SEC-B (SECURITY) sont terminées. ZEUS a vérifié le candidat.
+- Réserves de ZEUS, présentées à Kris :
+  1. O-15 (motifs shell sur `cadrage`) est symbolique et retire à ZEUS le contrôle d'empreinte du manifeste. ZEUS recommande de le refuser.
+  2. La syntaxe des Skills diffère : le candidat utilise `Skill(nom)`, Kris a déclaré `Skill(skill:nom)`.
+  3. T11 deviendrait un appel MCP réel si la règle était inerte : il exige une autorisation explicite, ou doit se réduire à une observation de la liste des outils.
+  4. Claude Docs est un service de rédaction de documents, pas la documentation de Claude Code. ATHÉNA et SECURITY (E-K9) le prennent pour la documentation : la justification de sa réouverture est erronée.
+- À partir de maintenant, ZEUS fait ses commits en nommant chaque fichier, sans `git add -A` (A-5 de SECURITY, appliqué par anticipation car sans risque).
+
 ## 5. Prochaine action
 
-À la fin de NP1-ATH-A, lancer NP1-SEC-B (SECURITY), puis présenter à Kris la proposition consolidée.
+Arbitrage de Kris (NP1-ARB), noms [I] relevés par `/mcp`, chemins de NILS SHARED, de LEGACY et des passations. Ensuite : NP1-CFG, puis l'étape 1 de F01-R et ATLAS-E01.
