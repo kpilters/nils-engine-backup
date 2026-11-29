@@ -10,6 +10,9 @@
 *.pfx
 *credential*
 *secret*
+# Documents confidentiels de la session de cadrage de Kris : jamais sous version (D-049)
+preparation/F01-R/U1_RELEVE_RESULTATS.md
+preparation/F01-R/MANDAT_NILS_SECURITY_SEC-U1.md
 # Fichiers techniques
 *.log
 Thumbs.db

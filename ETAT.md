@@ -18,6 +18,13 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
   - F01-R-1b lots D à H ;
   - passe 2 d'ATLAS ;
   - fiches de chantier.
+- **D-049 (réponses de Kris au lot 02)** :
+  - trajectoire ajustée adoptée ; lot I préalable à l'import ;
+  - **GO 2 en accord de principe seulement**, qui prend effet sur confirmation explicite après trois conditions : passation CORE, arbitrage de la copie MNEMO, contrat d'import validé par SECURITY ;
+  - Alpha en recette, avec des comptes de test ; écarts recette/production à relever avant les premiers tests ;
+  - A-bis non appliqué, au backlog de sécurité ; échéance du 11/12 non bloquante ;
+  - fichiers confidentiels ignorés par Git.
+- **Plan en vigueur** : BACKLOG, section « ROAD TO ALPHA — plan adopté ». **En cours** : ALP-I0 (contrat d'import, ATHÉNA), ALP-Q1 (annexe au §8, ATHÉNA), ALP-Q2 (mise hors de portée, SECURITY). **En attente de tiers** : ALP-C1, ALP-C3, ALP-M1 (envois groupés transmis par Kris). ATLAS-E01 **CLOSE** (relevé).
 - **Avancement après la reprise (29/11, soir)** [V fichiers commités] :
   - A3 de reprise CONFORME ;
   - F01-R-1b lots D à H FAITS (EX-1D à EX-1H) ; tous les lots 1b sont donc faits ;

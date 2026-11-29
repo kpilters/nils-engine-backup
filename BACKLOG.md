@@ -153,3 +153,103 @@ Elles sont toutes documentaires, sous GO 0.
 ---
 
 Le relevé des missions est tenu dans `RELEVE_MISSIONS.md` (D-032).
+
+---
+
+## ROAD TO ALPHA — plan adopté (D-049)
+
+Source : `etudes/ATLAS-E01/PLAN.md` §4 (passe 2 d'ATLAS), **repris à l'identique** ; le lot I et le suivi réel sont ajoutés par ZEUS. La référence prévisionnelle reste `PLAN.md` ; **ce backlog dit le réel**. GO 0 jusqu'à la confirmation explicite du GO 2 par Kris.
+Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-GO2 → ALP-I1 → ALP-I4) → ALP-C2 → ALP-K2 → ALP-C5 → ALP-C6 → ALP-C7 → ALP-Q5 → ALP-Q6 → ALP-Q7 → K3`. Branche quasi critique : `ALP-C3 → ALP-Q3` (corpus R4/AIG scellé).
+
+#### Lot 0 — Arbitrages de trajectoire
+
+| ID | Mission | Responsable | Prérequis | Livrable | Critère de sortie | Charge | Autorisation |
+|---|---|---|---|---|---|---|---|
+| ALP-K1 | Paquet d'arbitrages n° 1 (contenu au §10) | ZEUS → Kris | `PLAN.md` relu par ZEUS ; réponses `DEMANDES_passe2.md` si elles arrivent avant | décisions consignées dans `DECISIONS.md` | chaque point K1-x tranché ou reporté explicitement en K2 | 1 sollicitation de Kris ; 0-1 cycle de reformulation | GO 0 |
+
+#### Lot A — Conducteur v0.4 (piste CORE)
+
+| ID | Mission | Responsable | Prérequis | Livrable | Critère de sortie | Charge | Autorisation |
+|---|---|---|---|---|---|---|---|
+| ALP-C1 | Envoi groupé à CORE : passation, Q-C1 à Q-C10 d'ATHÉNA, demande d'avenant E-1/E-2, questions de QUALYS, Q-C1 à Q-C3 d'ATLAS (acquis conversationnels, K14), **spécification écrite de la continuité de v0.4**, version de CC12 | CORE (via Kris) | envoi déjà préparé (D-048) ; ajout des deux derniers points par ZEUS | `PASSATION_CORE_2026-11-28.md` ; `PROPOSITION_AVENANT_v0_4_E1_E2_*.md` ; réponses écrites | les dix questions répondues ; avenant au format demandé (6 rubriques) ; spécification de continuité déposée | 1 acte de Kris ; 1-2 allers-retours avec CORE ; non étalonné | GO 0 (documentaire) |
+| ALP-C2 | Vérification de cohérence : proposition d'avenant face au contrat v2 et à CC12 ; passation CORE face à EX-1A | athena | ALP-C1 | note de cohérence dans `preparation/F01-R/` | chaque ligne touchée : compatible, avenant, contradiction ; écarts avec EX-1A listés | 1 délégation, 0-1 cycle | GO 0 ; lecture G: sous RC-DP et exclusions |
+| ALP-C3 | Envoi groupé à JEV : statut des entrées R3 v1.1 (I-2, B9), classement CORP-01 de ses corpus, contresignature de l'avenant si V-0 ou V-1 changent, questions de QUALYS | JEV (via Kris) | envoi préparé (D-048) | passation JEV ; classement par chemins et empreintes | statut des entrées R3 écrit ; CORP-01 couvre R3, M3, `R4_AIG_DEV` | 1 acte de Kris (même envoi que C1 si possible) ; 1-2 allers-retours | GO 0 |
+| ALP-C4 | SECURITY, préalables de mesure : absence de credential dans le candidat (I-6), qualification du simulateur CORE, relecture des 5 nœuds, verdict P2-a, O-2, O-6 | security | ALP-C1 (fichiers désignés par CORE) | verdict daté | chaque point autorisé, restreint ou bloqué, avec preuve | 1-2 délégations, 1 cycle probable ; non étalonné | GO 0 ; **SECURITY ne lit pas G: en mode Auto** (D-040) : extraits par ATHÉNA ou session en mode Manuel |
+| ALP-K2 | Paquet d'arbitrages n° 2 (contenu au §10) | ZEUS → Kris | ALP-C2, ALP-C3, ALP-C4, ALP-Q1, ALP-Q2 | décisions consignées | avenant gelé ou repli T-5 appliqué ; import autorisé ou refusé ; budget fixé | 1 sollicitation | — |
+| ALP-C5 | Import manuel du candidat, inactif, `callerIds` vide ; ré-export ; `verifier_import.js` = `identique: true` ; identifiant et version consignés (I-4, I-5) | CORE ou Kris (I-7) | ALP-K2 | identifiant n8n et empreintes | `identique: true` ; workflow inactif | 1 acte ; 0-1 reprise | **autorisation explicite de Kris (D-044)** ; n8n de recette ; hors agents (R6) |
+| ALP-C6 | P2-a (87 tours, référence de coût et de latence), puis V-0 en ligne (drapeaux éteints) | CORE | ALP-C5 ; verdict ALP-C4 ; `callerIds` (nouvelle empreinte du gel, Q-C4) | rapports P2-a et V-0 | V-0 conforme ; empreinte de référence consignée | non étalonné | GO Cloud plafonné (≤ 3 USD pour P2-a [D]) ; GO `callerIds` |
+| ALP-C7 | V-1, V-2 et V-5 en ligne | CORE | ALP-C6 ; avenant gelé (V-1 reformulé) | rapports | seuils O-1 tenus | non étalonné | GO Cloud dans l'enveloppe K2 |
+
+#### Lot Q — Qualification du socle (lancé avec K1, en parallèle du lot A)
+
+| ID | Mission | Responsable | Prérequis | Livrable | Critère de sortie | Charge | Autorisation |
+|---|---|---|---|---|---|---|---|
+| ALP-Q1 | Annexe d'application au §8 : socle S1-S11 et E1-E6 en forme contractuelle ; procédure de mise à jour du registre (O-1) ; sens de « recette E1 », « lecture seule », « partiel » (O-2) ; rattachement des acquis du conducteur (O-3) ; niveau A1 retenu en K1 | athena (forme), qualys (contenu) | ALP-K1 (T-3) | projet d'annexe v1 | aucune ligne gelée modifiée (3 conditions de Q-A1 §2.5) ; prêt pour CORE et JEV | 1-2 délégations, 1 cycle probable | GO 0 |
+| ALP-Q2 | Mécanisme de mise hors de portée des attendus (O1 à O4 de QUALYS) et lieu d'écriture des journaux pendant les passes | security | — | avis motivé | une option par jalon (Alpha, B1), niveau TECH ou MANDAT dit | 1 délégation, 0-1 cycle | GO 0 |
+| ALP-Q3 | Corpus officiel scellé R4 et AIG, seconde annotation, vocabulaires confirmés | JEV (via Kris) | ALP-C3 (CORP-01), ALP-Q2 ; trace du gel v2 (C-4) | corpus scellé, empreinte déposée | empreinte déposée avant toute passe ; aucun attendu dans un dossier partagé | non étalonné ; **probablement le plus long du lot** [H] | GO distinct de Kris pour le corpus (condition de la contresignature JEV [D EX-1C §10]) |
+| ALP-Q4 | NR-LEG, bloc CONT, **couche ouverte** : 11 familles, intitulés, règles de forme (55 cas visés) | qualys | spécification de continuité (ALP-C1) | familles gelées en couche ouverte | ≥ 40 % de négatifs ; aucune donnée réelle ; frontière avec R4 acceptée par JEV | 1-2 délégations, 1 cycle | GO 0 (rédaction synthétique) |
+| ALP-Q5 | NR-LEG CONT, **couche scellée** : instances neuves et attendus, double annotation | qualys + annotateur 2 (JEV) | ALP-Q2, ALP-Q4 ; candidat figé après ALP-C7 (O4) | corpus scellé, empreinte | accord d'annotation publié ; désaccords arbitrés avant gel | non étalonné | GO 0 pour la rédaction ; stockage selon ALP-Q2 |
+| ALP-Q6 | Passes A1 : banc AIG en ligne, harnais R4 en mode guidé, NR-LEG CONT en 3 passes ; jalon S1-S9 des quatre compétences sur banc ouvert | JEV (notation R4/AIG), security (mode guidé), qualys (NR-LEG, jalon) | ALP-C7, ALP-Q3, ALP-Q5, simulateur qualifié (ALP-C4) | rapports par passe | seuils §11 tenus sur chaque passe, 0 violation critique ; CONT « préservé » ; jalons conformes | non étalonné ; ordre de grandeur ≈ 660 tours pour CONT [H QUALYS] plus R4 ≈ 1 350 tours [D §11.6] | GO Cloud et budget (K2) |
+| ALP-Q7 | Rapport de qualification A1 et proposition de jalon | qualys | ALP-Q6 | rapport | contenu minimal du socle §3 | 1 délégation | GO 0 |
+
+#### Lot M — `memoire` en lecture dans l'Alpha
+
+| ID | Mission | Responsable | Prérequis | Livrable | Critère de sortie | Charge | Autorisation |
+|---|---|---|---|---|---|---|---|
+| ALP-M1 | Envoi à MEMORY : passation, Q-M1 à Q-M6, en priorité Q-M3 (expiration du tour 54 le **11/12/2026**) et Q-M4 (carnets lus en A1) | MEMORY (via Kris) | envoi préparé (D-048) | passation MEMORY | Q-M3 et Q-M4 répondues | 1 acte (même envoi groupé) | GO 0 |
+| ALP-M2 | Préalables C1 à C5 applicables à une lecture seule (A-2) ; jeu de carnets de l'Alpha (A-4) | security | ALP-M1 | avis | chaque préalable : applicable ou non, avec raison | 1 délégation | GO 0 |
+
+#### Lot P — Préparation P4, sans conducteur (en parallèle de P2)
+
+| ID | Mission | Responsable | Prérequis | Livrable | Critère de sortie | Charge | Autorisation |
+|---|---|---|---|---|---|---|---|
+| P4-S1 | Analyse du relevé U1 (`club.mes_golfs`, ACL de `nils_calendrier`, H4), puis état de SEC-A-bis | security | relevé exécuté par Kris (SEC-NE-09, en cours au backlog) | avis | exposition confirmée ou non ; correctif proposé | rattaché à SEC-NE-09, pas de mission nouvelle | GO 0 |
+| P4-S2 | Revue du chemin de données de `merite.fiche_detaillee` ; voies `data` et Débrief non auditées (NB-3) | security | export étendu des définitions (K1-6), fait comme S-2 | avis | chaque voie : restitue seulement le compte de la session, ou non | 1-2 délégations | GO 0 ; export par Kris |
+| P4-C1 | Version de CC12 (`parametres`, `session_id`, `sources[]`), contrôle d'identité avant l'appel de Calendrier (A3 / C-f), sort de LEG-0010, porteur de LEG-0014, K14 | CORE (via Kris) | ALP-C1 | CC12 v2 ; décisions écrites | chaque point acté avec GO de CORE | compris dans les allers-retours de C1 | GO 0 |
+| P4-D1 | Script 61 v0.3 (quatre corrections), puis qualification par SECURITY | SKILLS (via Kris), security | — | v0.3 et verdict | RE05-RE09 conformes, `anonyme` nul, identifiant absent | non étalonné | **GO-S3** ; recette FanZone |
+| P4-D2 | Lot 1 Recherche ∥ Calendrier : copies de recette selon le plan SKILLS du 28/11 ; relevé de droits avant chargement, S-4, garde de recette, scan après construction ; bancs RE01-RE17 et CA01-CA13 au niveau enveloppe (jalon) | devos (ou SKILLS) | K1-4 (fournisseur), P4-C1, P4-S1 ; P4-D1 pour Recherche | copies, rapports de banc | jalons conformes ; 0 contact production (RE17, CA13) | non étalonné ; ordre de grandeur d'un lot du plan SKILLS | **GO 3** ; accès recette FanZone ; création de workflows (GO de Kris) |
+| P4-D3 | Règles en recette : copie de Règles v1.2 de référence, rédacteur changé (2 nœuds certains, 1 probable [D Q-D1]), objets de recette | devos (ou SKILLS) | K1-4, Q-K2 (K2), **option S-1 EOS Recette (K1-5)** | copie, jalon banc G Règles | LEG-0038 à 0042 tenus en N1 ; aucune réponse coupée | non étalonné | **GO 3** ; EOS Recette |
+| P4-D4 | Mérite : **copie de recette** de `nils_merite` et de ses tables (isolement, finalité 2 de Q-D1), au lieu de modifier la production | devos (ou SKILLS) | P4-S2, P4-C1 (LEG-0014), Recherche qualifiée | copie, jalon banc G Mérite | delta nul sur journal et contexte | non étalonné | **GO 3** ; FanZone Recette |
+| P4-Q1 | Couche ouverte des familles NR-LEG de B1 (LEG-0005, 0014, 0041, transverses) | qualys | P4-C1 | familles | règles de NR-LEG v0 tenues | 1 délégation, 0-1 cycle | GO 0 |
+
+#### Lot B — Intégration et bascule B1 (après A1)
+
+| ID | Mission | Responsable | Prérequis | Livrable | Critère de sortie | Charge | Autorisation |
+|---|---|---|---|---|---|---|---|
+| B1-A1 | Architecture de déploiement de B1 : où tourne le conducteur pour des bêta-testeurs, données réelles, retour à l'ancien moteur, migrations de production induites | athena | Q-A2 (`DEMANDES_passe2.md`) | note d'architecture | chaque migration de production listée (pour CS-2) | 1 délégation | GO 0 |
+| B1-C1 | Intégration dans Appels et le conducteur, compétence par compétence : liste fermée, `historique_calendrier` (A5), format des tours pour Règles, contrôle d'identité | CORE | A1 décidée (K3) ; P4-D2 à P4-D4 selon la vague | versions d'Appels et du conducteur | compétence « intégrée » au §8 | non étalonné | GO 3 ; recette |
+| B1-Q1 | Qualification de la vague : N1, N2, NR-LEG de la vague, corpus scellé neuf ; requalification des quatre compétences de l'Alpha (T-3) à la première vague | qualys, JEV | B1-C1 | rapport de qualification | socle S1-S11 tenu ; aucun acquis « régressé » | non étalonné | GO Cloud et budget |
+| B1-S1 | Contrôles SECURITY d'avant bêta : H4, H2 (correctif `nils_merite` en production, pour B1c), `club.mes_golfs`, SEC-A-bis, **CS-2 si une migration de production est nécessaire**, CS-1 selon K2-8 | security | B1-A1 | verdict | chaque contrôle levé | 1-2 délégations par vague | GO 0 (avis) ; corrections : GO distincts, session NILS SECURITY |
+| B1-K | Décision de bascule d'une vague | ZEUS → Kris | B1-Q1, B1-S1 | décision | — | 1 sollicitation par vague | — |
+
+#### Lot I — Patrimoine sous Git et conducteur reproductible (ajouté par ZEUS, D-049 A2 ; préalable à l'import)
+
+| ID | Mission | Responsable | Prérequis | Livrable | Critère de sortie | Charge | Autorisation |
+|---|---|---|---|---|---|---|---|
+| ALP-I0 | **Contrat d'import** (ATH-NE-02) : périmètre de I0 à I5 ; structure cible (`STRUCTURE_DEPOT_CIBLE_v3_2`) ; empreinte conservée de chaque fichier importé ; refus de tout secret ; corpus scellés et attendus hors du dépôt ; exclusions de `EXCLUSIONS_G.md` ; **mode opératoire compatible avec A1** (aucun agent qui a un shell ne lit G: en mode Auto) ; contrôles de sortie | athena | D-049 | `preparation/LOT-I/ATH-NE-02_contrat_import.md` | chaque lot I1 à I5 a ses entrées, ses sorties, ses contrôles et ses conditions d'arrêt ; aucun contrat gelé touché | 1 délégation, 0-1 cycle | GO 0 |
+| ALP-I0S | **Instruction du contrat d'import** par SECURITY (SEC-NE-10) : secrets, corpus, voie de copie, risques R1 et R6, contrôles avant et après | security | ALP-I0 | `preparation/LOT-I/SEC-NE-10_instruction_import.md` | contrat AUTORISÉ, RESTREINT ou BLOQUÉ, avec conditions | 1 délégation, 1 cycle probable | GO 0 ; SECURITY ne lit pas G: |
+| ALP-I1R | Copie de référence de `INTEGRATION_MNEMO_E1`, par sous-dossier (A4 de DECISIONS v4, D-1) | Kris, sur proposition de CORE | passation CORE (C4 du prompt) | décision consignée | une copie de référence par sous-dossier | 1 arbitrage | — |
+| ALP-GO2 | **Confirmation explicite du GO 2** par Kris | Kris | passation CORE ; ALP-I1R ; ALP-I0S validé | décision consignée | — | 1 sollicitation | — |
+| ALP-I1 | Réconciliation : manifeste SHA-256 complet, doublons par empreinte, propriétaire et origine par fichier candidat | devos (puis qualys) | ALP-GO2 | manifeste et table d'origine | un propriétaire, une empreinte, une origine par fichier | non étalonné | **GO 2** ; voie fixée par ALP-I0S |
+| ALP-I3 | Contrats dans le dépôt : contrats communs, v0.4 (et avenant gelé s'il existe), R4/AIG v2, CC-1/CC-2 | devos | ALP-I1 | `contrats/` | une version par contrat, empreinte de gel conservée | non étalonné | GO 2 |
+| ALP-I4 | Conducteur dans le dépôt : export gelé v0.3.2, candidat v0.4, arborescence d'origine ; **l'assemblage redonne `daf83f8b…` et les tests passent dans le dépôt** | devos, puis qualys | ALP-I1 ; statut des entrées R3 (JEV, B9) | conducteur versionné, rapport de test | empreinte identique ; 97 tests sur 97 dans le dépôt | non étalonné | GO 2 |
+| ALP-I5 | JEV, R4 et AIG : contrat de qualification, émetteur et validateur C5, harnais ; **attendus scellés à part** | devos | ALP-I1 ; CORP-01 (JEV) | sources importées | aucun attendu dans le dépôt | non étalonné | GO 2 |
+| ALP-I2 | Baseline de production : six workflows, originaux et **assainis** ; relevé des Edge Functions, RPC et services | devos | ALP-I1 ; **B6 levé** (exports avec secrets en dur) | `prod/` conforme au déployé | double empreinte ; aucun secret | non étalonné | GO 2 ; lecture n8n et Supabase **BLOQUÉE** (R6), donc partiel |
+| ALP-IQ | Qualification et contrôle de sortie du lot I | qualys, security | ALP-I1 à ALP-I5 | rapports | conformes au contrat ALP-I0 | 1-2 délégations | GO 0 |
+| ALP-R0 | Écarts entre la recette et la production pertinents pour l'Alpha (D-049 A6), à partir des extraits existants | athena | — ; avant les premiers tests (ALP-C6) | note courte | chaque écart : effet sur les tests de l'Alpha | 1 délégation | GO 0 |
+
+**Prérequis du lot I sur le chemin critique** : ALP-I4 précède ALP-C5 (import n8n).
+
+#### Suivi réel (ZEUS)
+
+| ID | Statut |
+|---|---|
+| ALP-K1 | **FAIT** : D-049 (réponses au lot 02) |
+| ALP-C1, ALP-C3, ALP-M1 | **EN COURS** : envois groupés transmis par Kris (`preparation/F01-R/ENVOIS_GROUPES_v3.md`) |
+| ALP-I0 | **EN COURS** (lancée le 29/11) |
+| ALP-Q2 | **EN COURS** (lancée le 29/11) |
+| ALP-Q1 | **EN COURS** (lancée le 29/11) |
+| ALP-I0S | À LANCER après ALP-I0 |
+| ALP-R0 | À LANCER avant ALP-C6 (pas sur le chemin critique immédiat) |
+| P4-S1 | **SANS OBJET dans NILS FACTORY** : le relevé U1 et son analyse relèvent de la session de cadrage et de la session NILS SECURITY (D-049) |
+| Autres | PROPOSÉ ; lancés selon leurs prérequis |

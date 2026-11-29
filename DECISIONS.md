@@ -375,3 +375,33 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Consignes** : reprendre là où le travail s'était arrêté (commits, F01-R, passe 2 d'ATLAS-E01 qui challenge la trajectoire de l'Alpha) ; consolider en une fois les arbitrages restants ; aucun nouvel audit généraliste, aucun cycle de qualification de NILS FACTORY. **Priorité : construction de NILS ENGINE Alpha.**
 - **Question ouverte, transmise avec le message de Kris** : le lot A-bis (licences lisibles par les visiteurs) a-t-il été appliqué ? S'il ne l'est pas, c'est la seule exposition de données personnelles démontrée encore ouverte, et elle vient en tête du backlog de sécurité. Statut [I] pour ZEUS.
 - **Refus d'outil, message exact** : « Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Undermining Oversight]. » Il vient du **classifieur du mode Auto**, pas d'une règle du réglage. Les écritures de la reprise passent par l'outil Edit, puis par un commit séparé, fichier par fichier, sur l'instruction expresse de Kris (« commits des livrables en attente et mise à jour du pilotage »). Si un nouveau refus survient, ZEUS s'arrête et demande une autorisation ponctuelle.
+
+## D-049. Réponses définitives de Kris au lot 02 : trajectoire de l'Alpha, lot I, accord de principe sur le GO 2
+
+- **Date** : 29/11/2026. **Décideur** : Kris. **Référence** : `preparation/F01-R/ARBITRAGES_KRIS_02.md`.
+- **A1 Trajectoire** : OUI. Trajectoire « v3.2 ajustée » d'ATLAS et de ZEUS (`etudes/ATLAS-E01/PLAN.md`, T-1 à T-5).
+- **A2 Lot I** : OUI. Le patrimoine technique est versionné, reproductible et maîtrisé dans le dépôt NILS ENGINE. **Le lot I est un préalable à l'import n8n.**
+- **A3 GO 2 : ACCORD DE PRINCIPE.** Il **ne prend effet que sur confirmation explicite de Kris**, après :
+  1. réception de la passation CORE ;
+  2. arbitrage de Kris sur la copie de référence de `INTEGRATION_MNEMO_E1` ;
+  3. validation du contrat d'import par SECURITY.
+
+  En attendant, ATHÉNA rédige le contrat d'import et SECURITY l'instruit. **Aucun import effectif, aucun développement de DEVOS.**
+- **A4 Qualification de l'Alpha** : OUI. Le conducteur, R4/AIG et la continuité conversationnelle passent en qualification officielle. `data`, `debrief`, `eos` et `memoire` restent « intégrées », avec un jalon identifié.
+- **A5 `memoire`** : OUI. Elle fait partie de l'ambition de l'Alpha, avec un repli explicite si l'avenant v0.4 ne résout pas E-2.
+- **A6 Environnement** : OUI. L'Alpha se fait en recette, avec des comptes de test seulement. **Relever les écarts pertinents entre la recette et la production avant les premiers tests.**
+- **MEMORY, échéance du 11/12 : NON BLOQUANT.** Il s'agit d'une règle de gestion du cycle de vie du carnet (compte synthétique `SYNTH-MEM-R2-A`, fiche F3, tour 54). La règle des 14 jours ne joue qu'à la consolidation de la fiche. Aucune suppression automatique ni tâche programmée n'est prévue. R2 est clos et S2 caduque ; l'attente n'est qu'une preuve historique. Aucune vérification n'est demandée à CORE.
+  - **Consigne générale** : distinguer systématiquement les règles de gestion métier, les constats historiques, les anciens scénarios de qualification et les risques opérationnels actuels.
+- **SECURITY** : le lot A est appliqué en production et sa recette technique est conforme. **Le lot A-bis n'est pas appliqué et reste au backlog**, conformément à l'arbitrage précédent de Kris, comme les autres lots. La question réglementaire est traitée séparément. Aucun nouvel audit ni chantier de sécurisation de la production n'est à lancer.
+- **Documents confidentiels** : `preparation/F01-R/U1_RELEVE_RESULTATS.md` et `MANDAT_NILS_SECURITY_SEC-U1.md` viennent de la session de cadrage de Kris. Ils ne sont ni ouverts ni commités, et ils sont ajoutés au `.gitignore`. Kris les déplacera dans l'espace restreint. Contrôle de ZEUS [V] : `check-ignore` actif sur les deux, 0 commit dans l'historique (toutes branches), 0 fichier suivi. Kris vérifie lui-même la l. 14 de `ETAT_CHANTIER_SKILLS.md`.
+- **Passations** : Kris transmet `ENVOIS_GROUPES_v3.md` aux sessions historiques. CORE, MEMORY et JEV restent prioritaires. Les travaux indépendants continuent sans attendre.
+- **Pilotage** :
+  - reprendre `PLAN.md` dans BACKLOG, lot I inclus ;
+  - préparer les conditions du déclenchement effectif du GO 2 ;
+  - GO 0 jusqu'à la confirmation de Kris ; R1, R6 et D-024 applicables ;
+  - concentrer l'effort sur la construction de NILS ENGINE ;
+  - **ne pas transformer chaque incertitude documentaire en mission d'investigation**, et prioriser les vraies dépendances du chemin critique ;
+  - solliciter Kris seulement pour les décisions structurantes et les vrais blocages.
+- **Conséquences pour ZEUS** :
+  - les consultations de la passe 2 (Q-A2, Q-S2, Q-Q2, Q-D2) ne sont pas lancées : hors du chemin critique ;
+  - F01-R étapes 2 à 6 : réduites au complément de `PLAN.md` (lot I et chantiers hors Alpha), sans refaire le travail.
