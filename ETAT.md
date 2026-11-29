@@ -18,6 +18,15 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
   - F01-R-1b lots D à H ;
   - passe 2 d'ATLAS ;
   - fiches de chantier.
+- **Avancement après la reprise (29/11, soir)** [V fichiers commités] :
+  - A3 de reprise CONFORME ;
+  - F01-R-1b lots D à H FAITS (EX-1D à EX-1H) ; tous les lots 1b sont donc faits ;
+  - fiches F01-R-1c v1 (`preparation/F01-R/fiches/FICHES_CHANTIERS.md`) ;
+  - ATLAS-E01 passe 2 FAITE (`PLAN.md` proposé, position de ZEUS : lot I à ajouter) ;
+  - exclusions consolidées (`EXCLUSIONS_G.md` : AL-1 à AL-5, AL-F1, AL-E1, AL-E2) ;
+  - note d'arbitrages unique `ARBITRAGES_KRIS_02.md` ; envois groupés `ENVOIS_GROUPES_v3.md`.
+- **En attente de Kris** : réponses au lot 02 (A1 à A6 maintenant) ; envoi des passations ; A-bis ; origine des deux fichiers extérieurs.
+- **Aucune délégation en cours.**
 - **Fichiers extérieurs, non ouverts et non commités** : `preparation/F01-R/U1_RELEVE_RESULTATS.md`, `preparation/F01-R/MANDAT_NILS_SECURITY_SEC-U1.md`. Kris en confirme l'origine.
 - **Correction** : l'avertissement « modifié sur le disque » sur ETAT et BACKLOG venait des éditions de ZEUS par script. Aucune autre source ne les a modifiés [V `git diff`].
 

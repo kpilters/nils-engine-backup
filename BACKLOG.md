@@ -14,6 +14,8 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
 > | CS-3 | B4 fait | la reprise de la PWA interclubs | À FAIRE |
 > | SEC-A-bis | Lot A-bis : licences lisibles par les visiteurs | — | [I] : appliqué ? À confirmer par Kris ; en tête du backlog de sécurité si ouvert |
 >
+> **État après la reprise (29/11, soir)** : F01-R-1b FAIT (lots A à H) ; F01-R-1c v1 FAIT ; ATLAS-E01 passe 2 FAITE (`PLAN.md` proposé, 31 missions, à reprendre dans ce backlog après la décision de Kris sur `ARBITRAGES_KRIS_02.md` A1 et A2, avec le lot I ajouté) ; consultations de la passe 2 (Q-A2, Q-S2, Q-Q2, Q-D2) PROPOSÉES, non lancées : elles ne bloquent pas K1.
+>
 > **(historique) ⏸ SUSPENSION TEMPORAIRE (Kris, 29/11/2026)** : priorité aux vulnérabilités de NILS Fanzone en production, conduites par la session historique NILS SECURITY. Toutes les missions ci-dessous sont **EN ATTENTE**, et aucune nouvelle mission structurante n'est lancée. Les passations et la consolidation documentaire autorisées continuent. Reprise sur arbitrage explicite de Kris, aux conditions de `POINT_DE_REPRISE_ROAD_TO_ALPHA.md` §0.
 >
 > | Mission | État figé | Reprise (point de reprise) |

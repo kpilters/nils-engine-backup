@@ -63,4 +63,7 @@
 |---|---|---|
 | `G:\Mon Drive\NILS SHARED\04_JEV\PASSATION_JEV_Q17.md` | EX-1C AL-4 (comptage par Grep, mot-clé seul) | motif `API_KEY` à la l. 8 ; fichier non lu |
 
-Total après complément : 23 fichiers exclus.
+| `G:\Mon Drive\NILS SHARED\05_SKILLS\ETAT_CHANTIER_SKILLS.md`, **l. 14** | EX-1E AL-E1 (mot-clé seul) | « mot de passe » et `service_role` ; valeur non vue ; ligne non lue |
+| `G:\Mon Drive\NILS SHARED\…\ARBITRAGE_CORE_ordre_commun…` (chemin exact dans EX-1E) | EX-1E (comptage) | motifs de secret aux l. 29, 37, 38 ; fichier non lu |
+
+Total après complément : 23 fichiers exclus, plus 2 emplacements à vérifier par Kris.

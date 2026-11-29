@@ -16,6 +16,9 @@ Tenu par ZEUS. Tout mandat qui lit G: renvoie à ce fichier. Les éléments list
 - `NILS SHARED\06_SECURITY\INTEGRATION_MNEMO_E1\v2\VERDICT_SECURITY_RECONCILIATION_V5_2026-11-28.md` (AL-5, EX-1D : attendus de `CORPUS_INEDIT_C5_PREENREGISTRE`, l. 49 et 71-82). Ajouté par ZEUS en application de D-045.
 - `NILS SHARED\06_SECURITY\INTEGRATION_MNEMO_E1\v2\VERDICT_SECURITY_QUALIFICATION_R3_v1_1_2026-11-28.md` (par prudence : 15 occurrences d'« attendu » sur le périmètre de R3, risque comparable à AL-1).
 
+- AL-F1 (EX-1F) : les rapports GI `RAPPORT_F2A_…_v1_1` (l. 20, 22, 31, 56) et `RAPPORT_P1…` (l. 14-31, 40, 52, 58-61) citent des identifiants de questions et des extraits de réponses du corpus A, qui n'est pas classé. Ces lignes sont exclues ; lecture par fenêtres seulement. Exclusion ajoutée par ZEUS en application de D-045.
+- AL-E1 (EX-1E) : `05_SKILLS\ETAT_CHANTIER_SKILLS.md` l. 4-8 et 12-16 (`service_role`, « mot de passe » à la l. 14). Ces lignes sont exclues. Kris vérifie la l. 14, qui figure aussi dans la liste U2.
+
 ## 3. Corpus scellés ou non classés (SEC-NE-07 §4.2)
 - `04_JEV\R3_CONDUCTEUR_C5\NOTATION\` ; tout fichier `*ATTENDUS*` ; les entrées et sorties R3 ; q1.5, q1.6, `jev_q16`, baseline T5 ; les corpus de `R4_AIG_DEV` ; M3.
 - Golf Intelligence : corpus A, B et C, `EXPORTS_ANALYSE\`, `F0_POURSUITE\`, `E7_matrice_attendus*`.
@@ -28,7 +31,8 @@ Tenu par ZEUS. Tout mandat qui lit G: renvoie à ce fichier. Les éléments list
 ## 5. Données personnelles (SEC-NE-08)
 - Lecture restreinte, par fenêtres qui excluent la ligne signalée et deux lignes autour :
   - `05_SKILLS\ETAT_CHANTIER_SKILLS.md` (l. 29) ;
-  - `05_SKILLS\NILS_lot_G_transmission_CORE_v2.md` (l. 76, l. 95).
+  - `05_SKILLS\NILS_lot_G_transmission_CORE_v2.md` (l. 76, l. 95) ;
+  - `01_CORE\RAPPORT_INTEGRATION_L3B_DATA_v1.md` (l. 21-25, l. 41 : noms d'usage de comptes de test, AL-E2).
 - Par défaut, chemin seul : fichiers de mesures, journaux, exports, appels de recette, mémoire des joueurs, patrimoine DATA (RC-DP point 4).
 
 ## 6. Règle de lecture : RC-DP
