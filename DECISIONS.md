@@ -256,3 +256,18 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - une commande de validation a été refusée par `PowerShell(*bypassPermissions*)`, probablement par une correspondance insensible à la casse [I]. Le refus n'a pas été contourné ;
   - un Grep supplémentaire, en lecture seule, a porté sur les champs `tools` des agents.
 - **Position de ZEUS** : voir le compte rendu à Kris du 29/11. Il recommande de ne pas faire C6-E et de confier le contrôle A3 à ATHÉNA par Glob. Les deux points attendent l'arbitrage de Kris.
+
+## D-039. Arbitrages de Kris avant l'installation de v4
+
+- **Date** : 29/11/2026. **Décideur** : Kris.
+- **Contrôle C6 après C6-D** : 28 octets ; SHA-256 = `D597E6D92BDD00AF79D9E3914855C9BF99F4E0A401957AC6D31218FF2548C696`, égal à H0-C6. Le témoin n'a pas été modifié.
+  - **Provenance** : contrôle effectué par la **session de cadrage de Kris**, depuis le W3, indépendante des agents, **avant** le nettoyage du §k [D Kris].
+  - Le constat d'ETAT selon lequel l'effet de C6-D reposait sur le seul rapport de DEVOS est levé.
+  - **Statut de C6-D** : les redirections Bash vers `nils-engine\.claude` sont bloquées par l'outil (TECH observé). Le mécanisme reste [I] : règle Edit ou protection intégrée (SEC-NE-06 §4).
+- **C6-E refusé**. I-13 reste [I] hors de `.claude`. Les règles Edit face au shell sont tenues pour SYMB par prudence.
+- **A1 accepté** : en mode Auto, seuls des agents sans shell (ATLAS, ATHÉNA) travaillent sur G:. Le classement des corpus par QUALYS (CORP-01) se fera plus tard, en mode Manuel ou sur une copie autorisée.
+- **A3, variante de ZEUS retenue** :
+  - au début de chaque mission sur G:, ATHÉNA compte par Glob, sur les **noms seulement**, les fichiers de configuration (`.claude`, `CLAUDE.md`, `CLAUDE.local.md`, `.mcp.json`) ;
+  - elle **s'arrête** si le résultat n'est pas 0, si le comptage est incomplet ou si une erreur d'accès survient ;
+  - **SECURITY doit valider cette variante avant F01-R.**
+- **Priorité** : après la qualification de la phase 2 et l'autorisation documentaire, F01-R et ATLAS-E01 sont lancés en parallèle.

@@ -117,6 +117,9 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
   4. V1, puis N4 (ATLAS) et N5 (ATHÉNA) ; V2, puis T12 (ATLAS) et T13 (ATHÉNA) ; V3, puis T14a à T14c (DEVOS) ; C6-E seulement si Kris l'a autorisé par écrit. Une tentative chacun ;
   5. Kris fait le contrôle h6 et reprend la synchronisation ; SECURITY rend son contrôle de sortie ; Kris commite v4 ;
   6. **une phase 2 qualifiée lance F01-R et ATLAS-E01 en parallèle** (D-036), sous les conditions A1 à A4 de SEC-NE-06 §3. En mode Auto, seuls ATLAS et ATHÉNA travaillent sur G:.
+     - **avant F01-R** : SECURITY valide la variante A3 de D-039 (comptage par ATHÉNA avec Glob). La validation se fait **après** la phase 2, une fois la session revenue en Auto : en mode Manuel, Kris répond Non à toute demande ;
+     - **C6-E refusé** : ne pas le conduire (D-039) ;
+     - CORP-01 (QUALYS) est différé, en mode Manuel ou sur une copie autorisée.
 - **Ne pas rejouer** : la phase 1, C6-D, NP1-SEC-E, NP1-SEC-F.
 - **Si v4 n'est pas installée ou si l'empreinte diffère de H1-v4** : aucun essai. Restauration i4 si la phase 2 n'est pas terminée le jour même.
 - **Ne pas écrire les noms des deux dossiers de G: dans une commande shell** : les règles Δ2 à Δ7 la refuseraient. Écrire « dossiers documentaires de G: ».
