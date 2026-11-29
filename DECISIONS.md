@@ -452,3 +452,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - **Application par ZEUS** : chaque mandat le rappelle à SECURITY et aux autres agents ; ZEUS écarte les demandes de contrôle qui ne servent pas l'une des cinq protections, et le dit. Un veto de SECURITY sur une protection essentielle s'impose toujours.
   - **Inchangés** : les niveaux de GO (GO 0 jusqu'à la confirmation du GO 2), R6 pour les connecteurs, l'interdiction d'agir en recette distante ou en production sans mandat, la non-intervention sur Hermes.
 - **Objectif** : finaliser les prérequis indispensables au GO 2, puis concentrer l'effort sur la construction de NILS ENGINE. Organisation agile, autonome, pragmatique, orientée livraison.
+
+## D-053. Contrat d'import v2 validé par SECURITY : condition 3 du GO 2 acquise
+
+- **Date** : 29/11/2026. **Source** : `preparation/LOT-I/SEC-NE-10b_verification_contrat_v2.md` (SHA-256 `EBC863F1…AB430E55` [V]).
+- **Avis** : PG-2 levé sous réserves non bloquantes. Validation de SECURITY au titre de D-049 A3, condition 3, **acquise** sur le contrat `ATH-NE-02_contrat_import_v2.md` (`72A1A2DE…5FE021`), PG-1 étant tranché en (a) dans les limites de SEC-NE-10 §2.3 (D-052).
+- **Elle tombe si** : le contrat v2 change d'empreinte ; PG-1 est élargi ; un secret, une donnée personnelle ou une pièce scellée est trouvé en quarantaine.
+- **Décision de ZEUS (D-052)** : **pas de v2.1 du contrat**, qui obligerait à refaire la vérification. Les réserves NB-a à NB-e sont reportées dans les mandats de DEVOS au lot concerné (NB-c avant I0). NB-f est fait : `EXCLUSIONS_G.md` commité (`de38600`, empreinte identique à celle lue par SECURITY [V]). PG-7 (aucun distant, aucun crochet) est revérifié par ZEUS au moment du GO 2.
+- **Vetos de gouvernance maintenus**, levés par Kris ou par les procédures écrites au moment du lot : exécution d'I4 ; entrées de bancs brûlés ; I2 (b) (B6).
+- **Restent pour le GO 2** : passation CORE (A3.1) ; copie de référence MNEMO (A3.2, AR-1) ; confirmation explicite de Kris.

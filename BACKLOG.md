@@ -264,7 +264,8 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 | ALP-I0 | **FAIT** : `preparation/LOT-I/ATH-NE-02_contrat_import.md` v1, SHA-256 `1457549F…64A7F0` [V], commit `e22d74d` ; 0 lecture de G: [D ATHÉNA] ; points P-01 à P-15 ouverts |
 | ALP-I0S | **FAIT : RESTREINT** (`SEC-NE-10_instruction_import.md`, SHA-256 `AF75D845…7715F` [V], commit `6186a94`). Validation acquise sous réserve de PG-2 (RB-1 à RB-10 dans le contrat v2) et de **PG-1 (décision de Kris sur R1 et D-024)**. P-05 : règle F, V, G+, G validée |
 | ALP-I0 v2 | **FAIT** : `ATH-NE-02_contrat_import_v2.md`, SHA-256 `72A1A2DE…5FE021` [V] ; RB-1 à RB-10 intégrées [D ATHÉNA] ; ambiguïtés P-16, V1/V2, MNEMO à confirmer ; P-17 nouveau ; dépendance ALP-C5 → RB-9 |
-| PG-2 | **EN COURS** : vérification par SECURITY (`SEC-NE-10b_verification_contrat_v2.md`) |
+| PG-2 | **LEVÉ** (D-053, `SEC-NE-10b_verification_contrat_v2.md`) : condition 3 du GO 2 acquise. NB-a à NB-e à porter dans les mandats DEVOS (NB-c avant I0) |
+| ALP-GO2 | **EN ATTENTE** : passation CORE (A3.1) et AR-1 MNEMO (A3.2), puis confirmation de Kris. ZEUS revérifie PG-7 au moment du GO 2 |
 | PG-3 | **FAIT** : homonymie AL-5 résolue dans `EXCLUSIONS_G.md` (AL-C1) |
 | PG-1, PG-4, PG-5, PG-6 | **TRANCHÉS (D-052)** : PG-1 = (a) ; PG-4 = oui ; PG-5 et PG-6 satisfaits par les vérifications existantes |
 | CORP-01 (P-03) | Prérequis d'I4 et d'I5 : classement de R3, M3, `R4_AIG_DEV` par JEV et QUALYS ; inclus dans l'envoi JEV (ALP-C3) |
