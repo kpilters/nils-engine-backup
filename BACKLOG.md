@@ -263,7 +263,7 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 | A3 (reprise D-051) | **CONFORME**, 21:10 (registre F01-R) |
 | ALP-I0 | **EN COURS** : relancée à 21:10 après A3 (ATHÉNA) ; livrable `preparation/LOT-I/ATH-NE-02_contrat_import.md`. Tentative précédente interrompue sans livrable |
 | ALP-Q2 | **FAIT** : SEC-NE-11, D-050 |
-| ALP-Q1 | **EN COURS** : projet v1 fait ; revue QUALYS faite (accord sous réserve) ; v2 lancée à 21:10 (ATHÉNA, `ANNEXE_S8_v2_projet.md`), puis envoi à CORE et JEV |
+| ALP-Q1 | **EN COURS** : projet v1 fait ; revue QUALYS faite (accord sous réserve) ; v2 FAITE (`ANNEXE_S8_v2_projet.md`, SHA-256 `DAEDBC17…9A4F5C` [V], commit `ce52ac7`) ; vérification de l'intégration par QUALYS EN COURS (`QUAL_REVUE_ANNEXE_S8_v2.md`) ; puis envoi à CORE et JEV par Kris. Point pour SECURITY : interprétation RC-DP « fenêtre exclue, pas le fichier » (comptage secret 1 au CCv2 l. 458, non lue) |
 | ALP-I0S | À LANCER après ALP-I0 |
 | ALP-R0 | À LANCER avant ALP-C6 (pas sur le chemin critique immédiat) |
 | P4-S1 | **SANS OBJET dans NILS FACTORY** : le relevé U1 et son analyse relèvent de la session de cadrage et de la session NILS SECURITY (D-049) |
