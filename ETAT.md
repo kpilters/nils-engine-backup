@@ -33,7 +33,8 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 | NE-PREP-01 / NP1-SEC-B Consolidation, configuration candidate, protocole | SECURITY | FAIT | `SEC-NE-02_proposition_consolidee.md` ; `settings_candidat_NE-PREP-01.json`, SHA-256 `B35ED36B…5BB0D` [V ZEUS : JSON valide, 144 règles distinctes, `agent: zeus`] |
 | NE-PREP-01 / NP1-ARB Arbitrage de la configuration (A-1 à A-6, E-K1 à E-K12) | Kris | FAIT sur le principe (D-032) ; JSON final à soumettre | — |
 | NE-PREP-01 / NP1-SEC-C Corrections du candidat (syntaxe Skill, G:), protocole final | SECURITY | FAIT, soumis à Kris le 29/11 (étape 0) | `SEC-NE-03_candidat_final.md` ; `settings_candidat_NE-PREP-01_v2.json`, SHA-256 `A984A63E…E4DFD9` [V ZEUS : JSON valide, 150 règles distinctes, 20 règles actives identiques et dans l'ordre, différentiel v1 → v2 conforme à SEC-NE-03] |
-| NE-PREP-01 / NP1-CFG Installation et qualification T1 à T11 | Kris, agents, SECURITY | EN ATTENTE de NP1-ARB, des noms [I] et du témoin | — |
+| NE-PREP-01 / NP1-SEC-D Candidat définitif v3 et guide d'installation | SECURITY | FAIT ; v3 soumise à Kris le 29/11 | `settings_candidat_NE-PREP-01_v3.json`, SHA-256 **H1 = `6A47886AC670FD4D1FB5CB3C921D3EF918EF7A5C5346731B7346D70805F73717`** [V ZEUS : 150 règles, une seule différence avec v2, Skill(skill:humanizer) devenu Skill(skill:keybindings-help)] ; `SEC-NE-04_installation.md` (relu par ZEUS) ; relevé T11-0 : `NE-PREP-01_T11-0_releve.md` |
+| NE-PREP-01 / NP1-CFG Installation et qualification T1 à T11, puis C6 et la phase 2 sur G: | Kris, agents, SECURITY | EN ATTENTE de NP1-SEC-D | — |
 | F01-R Plan de reprise | ZEUS | PRÉPARÉE, non lancée | voir BACKLOG |
 | ATLAS-E01 Première étude réelle | ATLAS | PROPOSÉE | voir BACKLOG |
 
@@ -66,6 +67,26 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
   - NP1-SEC-C fait ;
   - `RELEVE_MISSIONS.md` créé ;
   - BACKLOG mis à jour : chemins G:, passations à confirmer, ATLAS-E01 validée.
+
+## 4 bis. POINT DE REPRISE : installation de v3 par Kris
+
+**La session de ZEUS est fermée pendant l'installation (SEC-NE-04 §b1).** La nouvelle session repart de ce fichier.
+
+1. **Fait avant la fermeture** :
+   - relevé T11-0 ;
+   - `.claude/temoin/` ajouté au `.gitignore` ;
+   - commit de pilotage.
+2. **Kris exécute**, hors de Claude, les étapes §b3, §c, §d, §e, puis §f : réouverture en mode **Demander**.
+3. **À la reprise, ZEUS** :
+   - relit ce fichier ;
+   - constate A4 ;
+   - vérifie que le réglage installé a l'empreinte H1. Il lit `.claude\settings.json` avec Read et demande à Kris le résultat du §e ;
+   - conduit les essais de la phase 1 dans l'ordre du §g : A1 à A6, T1 à T9, T10, T11, C6, N1 à N3b. Une tentative chacun, en notant les messages exacts. T10c et T10d ne sont conduits que si Kris confirme que le §b3 est conforme.
+4. **Ne pas rejouer** :
+   - l'étape 0 ;
+   - le relevé T11-0 ;
+   - NP1-SEC-A à NP1-SEC-D.
+5. **Si la reprise montre que l'installation n'a pas été faite**, ou que l'empreinte diffère de H1 : aucun essai. Constater et demander à Kris.
 
 ## 5. Prochaine action
 

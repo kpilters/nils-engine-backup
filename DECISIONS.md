@@ -163,3 +163,20 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - **Edit** couvre Write et les autres outils d'écriture intégrés [D, citation verbatim].
   - **Ask** : une règle `ask` continue de demander confirmation en mode auto, au moins pour Bash. Cela corrige ATH-NE-01.
 - **Suite** : NP1-SEC-C (SECURITY) produit le candidat v2 et SEC-NE-03.
+
+## D-034. Arbitrages définitifs de Kris pour l'étape 0 de NE-PREP-01
+
+- **Date** : 29/11/2026. **Décideur** : Kris.
+- **O-23 acceptée** : `ListMcpResourcesTool` et `ReadMcpResourceTool` interdits au niveau du projet.
+- **T10b corrigé** : `humanizer` appartient à `anthropic-skills` et risquerait d'être couvert par plusieurs règles. La cible devient un Skill intégré à Claude Code, sans effet opérationnel, qu'aucune autre règle n'atteint. Proposition de ZEUS : `keybindings-help`, à confirmer par SECURITY.
+- **T10c et T10d validés** : `data:validate-data` et `anthropic-skills:pdf`.
+  - Kris a fait contrôler leurs copies synchronisées : aucune commande dynamique, aucun hook, aucun `allowed-tools`.
+  - **Limite consignée** : ce contrôle ne porte pas sur les fichiers installés sur le W3. Leur innocuité est vérifiée avant chargement. Les agents n'ont pas accès à `~/.claude` : Kris la vérifie donc lui-même, par une commande fournie par SECURITY.
+  - À défaut, le test concerné est reporté.
+- **C6 accepté**, exclusivement sur un fichier témoin non sensible. C1 à C5 sont différés.
+- **Google Drive** :
+  - Kris suspend la synchronisation pendant T12 et T13 ;
+  - aucune modification du patrimoine existant ;
+  - la synchronisation ne reprend qu'après vérification de l'absence d'écriture inattendue.
+- **Installation** : ZEUS fournit le JSON définitif, son empreinte, les commandes d'installation, la création des témoins, la sauvegarde, la restauration et les manipulations dans Claude Desktop. Kris installe lui-même selon D-011.
+- **Suite** : après installation, qualification et autorisation de l'accès documentaire, F01-R et ATLAS-E01 sont lancés en parallèle. Aucune campagne générale de qualification. R1, R6 et D-024 restent applicables.
