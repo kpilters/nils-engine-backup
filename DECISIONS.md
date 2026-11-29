@@ -283,3 +283,19 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Conditions de F01-R et ATLAS-E01 en mode Auto** (SEC-NE-07 §4) : ZEUS ne lit pas G: lui-même, ni par Read, ni par Glob, ni par Grep ; ATHÉNA lit pour F01-R, ATLAS pour ATLAS-E01, ZEUS rédige à partir des extraits. A4-bis : Grep seulement sur fichiers nommés repérés par Glob. A4-ter : ATLAS n'utilise ni Skill distant ni Skill trouvé dans G:. Corpus non classés traités comme scellés, y compris pour ATLAS et QUALYS ; `06_SECURITY/rapports_detailles/` réservé à SECURITY. n8n, Supabase, connecteurs et MCP : BLOQUÉ maintenu.
 - **Lecture de ZEUS** : la session de phase 2 contient déjà des délégations (N4 à T14). Pour respecter la lettre de A3 (« première délégation de la session »), le comptage et les lancements se font dans une **nouvelle session**, ouverte en mode Auto après le commit de v4.
 - **Restent applicables** : R1, R6, D-024, X-13.
+
+## D-041. Mandat « ROAD TO ALPHA » : pilotage opérationnel confié à ZEUS
+
+- **Date** : 29/11/2026. **Décideur** : Kris (message de reprise après le commit `b7c10bf`).
+- **Objectif** : construction de NILS ENGINE et préparation de sa version Alpha.
+- **Délégation** : Kris confie à ZEUS le pilotage opérationnel du programme, dans ses responsabilités et les autorisations actées. Il ne valide plus chaque action relevant du mandat. ZEUS le sollicite seulement pour les arbitrages qui relèvent de lui ou les blocages qui exigent son intervention.
+- **Cadre maintenu** :
+  - GO 0. F01-R prépare le GO 2. Aucun import du patrimoine ni développement opérationnel avant décision de Kris ;
+  - R1, R6 et D-024 applicables ; conditions A1 à A4 (SEC-NE-07 §4) ;
+  - ouverture de n8n et Supabase : à qualifier (F1-P4 reste BLOQUÉ par R6).
+- **Instructions de conduite** :
+  - contrôles de reprise et A3 selon D-040, puis F01-R et ATLAS-E01 en parallèle si les conditions sont réunies ;
+  - dès le début de F01-R : identifier les passations nécessaires, les interlocuteurs et les dépendances critiques, notamment CORE, MEMORY et la divergence `INTEGRATION_MNEMO_E1` ;
+  - ne pas bloquer les travaux indépendants faute de passation ; distinguer blocage réel et information à compléter ;
+  - privilégier la réutilisation, la continuité des chantiers, la coordination des agents et l'avancement concret.
+- **Lecture de ZEUS** : ce mandat élargit l'autonomie de conduite, pas les autorisations. Il ne vaut ni GO 2, ni levée de R1 ou R6, ni accès aux connecteurs.

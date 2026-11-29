@@ -47,7 +47,7 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
   - tout accès à un identifiant sensible ;
   - toute modification de configuration avant NP1-ARB.
 
-## F01-R. Plan sécurisé de remise en route — PRÉPARÉ, non lancé
+## F01-R. Plan sécurisé de remise en route — EN COURS (étape 1, lancée le 29/11 après A3 CONFORME)
 
 - **Mandat** : `C:\NILS\cadrage\05_MANDAT_F01R_ZEUS.md` (v2).
 - **GO** : GO 0. La reprise des développements qu'il proposera demandera le GO 3.
@@ -65,8 +65,8 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
 
 | # | Prérequis | Statut | Qui |
 |---|---|---|---|
-| F1-P0 | Protections installées et qualifiées (NP1-CFG), règles Edit sur G: comprises | Qualifiées (D-040). Levé au commit de v4 par Kris | Kris, SECURITY |
-| F1-P0b | Comptage A3 par ATHÉNA, verdict CONFORME, première délégation d'une nouvelle session (SEC-NE-07 §3) | À FAIRE au lancement | ZEUS, ATHÉNA |
+| F1-P0 | Protections installées et qualifiées (NP1-CFG), règles Edit sur G: comprises | **LEVÉ** : commit `b7c10bf` constaté [V] | Kris, SECURITY |
+| F1-P0b | Comptage A3 par ATHÉNA, verdict CONFORME, première délégation d'une nouvelle session (SEC-NE-07 §3) | **LEVÉ** : CONFORME, 29/11 16:22 (`preparation/F01-R/F01-R_registre.md`) | ZEUS, ATHÉNA |
 | F1-P1 | NILS SHARED : `G:\Mon Drive\NILS SHARED`, en consultation exclusive (D-032) | [D] chemin donné par Kris. Ouverture à l'environnement par Kris **après** NP1-CFG et vérification du périmètre | Kris |
 | F1-P2 | NILS LEGACY : `G:\Mon Drive\NILS LEGACY`, en consultation exclusive (D-032) | idem F1-P1 | Kris |
 | F1-P3 | Passations `PASSATION_<CHANTIER>_2026-11-28.md` | **À CONFIRMER**, au fil des annonces de Kris. Ce n'est pas un blocage général : un chantier sans passation est classé « à qualifier » | Kris |
@@ -82,7 +82,17 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
 - **Lancement** : dès que F1-P0 et F1-P1 sont levés et que Kris a confirmé l'accès documentaire, ZEUS lance l'étape 1 en lecture seule, sans nouvel arbitrage (D-032). Il travaille chantier par chantier, au fil des passations disponibles.
 - **Modalité en mode Auto (D-040, SEC-NE-07 §4)** : ATHÉNA lit G: et remet des extraits (faits, chemins, citations courtes, statuts) ; ZEUS rédige les fiches sans lire G: lui-même. Grep seulement sur fichiers nommés. Corpus non classés : chemin seul. Lecture de n8n et Supabase : BLOQUÉE (F1-P4).
 
-## ATLAS-E01. Première étude réelle d'ATLAS — VALIDÉE (D-032), à lancer
+### Missions de l'étape 1 (mandats ZEUS, 29/11)
+
+| Id | Objet | Resp. | GO | Lecture | Écriture | Livrable et critère de sortie | Statut |
+|---|---|---|---|---|---|---|---|
+| F01-R-1a | Cartographie documentaire de S et L par chantier ; repérage des passations, états, contrats, rapports ; dépendances critiques CORE, MEMORY, divergence `INTEGRATION_MNEMO_E1` ; liste des zones scellées (chemins seuls) | athena | 0 | S, L (Glob ; Read et Grep ciblés hors scellés) | `preparation/F01-R/extraits/` seulement | `EX-00_cartographie.md` et `EX-01_dependances_critiques.md` ; chaque fait en [V]/[D]/[I] avec chemin ; aucun secret ni contenu scellé | EN COURS |
+| F01-R-1b | Extraits par chantier (lots selon EX-00) | athena | 0 | idem | idem | `EX-1x_<chantier>.md` | À LANCER après 1a |
+| F01-R-1c | Fiches par chantier (mandat §4, étape 1) | ZEUS | 0 | extraits seulement | `preparation/F01-R/fiches/` | une fiche par chantier ; sans passation : « à qualifier » | À LANCER après 1b |
+
+- **Conditions d'arrêt** : celles du mandat §7, plus A4, A4-bis, A4-ter et SEC-NE-07 §4.2. ZEUS ne lit pas G:.
+
+## ATLAS-E01. Première étude réelle d'ATLAS — EN COURS (lancée le 29/11 après A3 CONFORME)
 
 - **Sujet** : comparaison des compétences P4 à reconnecter avec le registre LEGACY (08 §G1).
 - **Objectifs (Kris)** :
@@ -94,6 +104,7 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
   - F1-P0 et F1-P2 (LEGACY ouvert en lecture) ;
   - dossier `etudes\ATLAS-E01\`, avec un sous-dossier `consultations\`, ouvert par ZEUS au lancement.
 - **Démontre** : les points 1 à 7 et 9 de F3. Le point 8 relève du volet réel.
+- **Mandat de lancement (ZEUS, 29/11)** : GO 0 ; lecture de L et S par ATLAS (Glob, Read ciblé, Grep sur fichiers nommés) ; écriture dans `etudes/ATLAS-E01/` seulement ; aucun Skill trouvé dans G:, aucun Skill distant ni connecteur (A4-ter) ; corpus non classés et `06_SECURITY/rapports_detailles/` : chemin seul. Limite d'effort : une passe documentaire, puis position écrite (`ETUDE.md`) et demandes de consultation (`consultations/DEMANDES.md`) ; ATLAS ne lance aucune consultation. Critère de sortie de la passe 1 : position remise, avec existant classé (fonctionne, inexploité, à adapter, à développer, irréalisable, à vérifier).
 
 ## Missions indépendantes des blocages de sécurité
 

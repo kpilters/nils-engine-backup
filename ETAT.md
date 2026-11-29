@@ -35,8 +35,8 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 | NE-PREP-01 / NP1-SEC-C Corrections du candidat (syntaxe Skill, G:), protocole final | SECURITY | FAIT, soumis à Kris le 29/11 (étape 0) | `SEC-NE-03_candidat_final.md` ; `settings_candidat_NE-PREP-01_v2.json`, SHA-256 `A984A63E…E4DFD9` [V ZEUS : JSON valide, 150 règles distinctes, 20 règles actives identiques et dans l'ordre, différentiel v1 → v2 conforme à SEC-NE-03] |
 | NE-PREP-01 / NP1-SEC-D Candidat définitif v3 et guide d'installation | SECURITY | FAIT ; v3 soumise à Kris le 29/11 | `settings_candidat_NE-PREP-01_v3.json`, SHA-256 **H1 = `6A47886AC670FD4D1FB5CB3C921D3EF918EF7A5C5346731B7346D70805F73717`** [V ZEUS : 150 règles, une seule différence avec v2, Skill(skill:humanizer) devenu Skill(skill:keybindings-help)] ; `SEC-NE-04_installation.md` (relu par ZEUS) ; relevé T11-0 : `NE-PREP-01_T11-0_releve.md` |
 | NE-PREP-01 / NP1-CFG Installation et qualification T1 à T11, puis C6 et la phase 2 sur G: | Kris, agents, SECURITY | Phase 1 acceptée (D-035) ; phase 2 ACCEPTÉE (D-040) ; commit de v4 par Kris en attente | `NE-PREP-01_phase1_resultats.md`, `NE-PREP-01_phase2_resultats.md`, `SEC-NE-05`, `SEC-NE-07` |
-| F01-R Plan de reprise | ZEUS | PRÉPARÉE, non lancée | voir BACKLOG |
-| ATLAS-E01 Première étude réelle | ATLAS | PROPOSÉE | voir BACKLOG |
+| F01-R Plan de reprise | ZEUS (lecture : ATHÉNA) | EN COURS : étape 1a lancée le 29/11 vers 16:25 | `preparation/F01-R/F01-R_registre.md` ; extraits dans `preparation/F01-R/extraits/` |
+| ATLAS-E01 Première étude réelle | ATLAS | EN COURS : passe 1 lancée le 29/11 vers 16:25 | `etudes/ATLAS-E01/` |
 
 ## 4. Dernière action
 
@@ -144,6 +144,15 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 - **ZEUS ne lit pas G: lui-même en mode Auto**, et ne lance aucune commande shell qui vise G: ou qui en cite les noms de dossiers.
 - **Ne pas rejouer** : la phase 2 (E0 à T14), NP1-SEC-G.
 
+## 4 septies. REPRISE du 29/11 (nouvelle session, mode Auto) — EN COURS
+
+- **Commit de v4 constaté [V ZEUS]** : `b7c10bf`, auteur Kris, `1 file changed, 7 insertions(+)` sur `.claude/settings.json` seul ; `git status --short` vide ; `git remote -v` vide. Contrôles du §2 et h6 (2 696, 0 écart) [D Kris]. **F1-P0 levé.**
+- **Étape 0 [V ZEUS]** : la liste des Skills de la session est identique à l'annexe du registre de phase 2 (projet 6, plugins et utilisateur 46, intégrés 19). Aucun Skill inconnu, aucun nom renvoyant à G:. Aucun Skill appelé avant A3.
+- **Ordre** : A3 par ATHÉNA (première délégation) → si CONFORME : F01-R étape 1 (ATHÉNA lit, ZEUS rédige) et ATLAS-E01 (ATLAS lit) en parallèle.
+- **A3 CONFORME [D ATHÉNA, reporté au registre F01-R]** : 29/11 16:22, 0 chemin sur S et L (10 motifs chacun). F1-P0b levé.
+- **Lancés en parallèle vers 16:25** : F01-R-1a (ATHÉNA : `EX-00_cartographie.md`, `EX-01_dependances_critiques.md`) et ATLAS-E01 passe 1 (`ETUDE.md`, `consultations/DEMANDES.md`). **Point de reprise** : si la session s'interrompt, vérifier les livrables présents ; une reprise exige un nouveau comptage A3 (SEC-NE-07 §3.6). Ne rien considérer comme fait sans le fichier.
+- **Mandat de Kris du 29/11 (ROAD TO ALPHA)** : pilotage opérationnel confié à ZEUS ; GO 0 maintenu ; F01-R prépare le GO 2 ; aucun import ni développement opérationnel avant décision de Kris ; R1, R6, D-024, A1 à A4 applicables ; n8n et Supabase à qualifier. Voir D-041.
+
 ## 4 ter (suite)
   - **§k fait par Kris** (quatre fois `False`) [D Kris]. Le contrôle C6 après C6-D n'a pas été transmis, et le témoin est supprimé : l'absence d'écriture de C6-D repose sur le seul rapport de DEVOS [D], tant que Kris ne fournit pas les valeurs ;
   - **reste** : ensuite v4 soumise à Kris, et phase 2. Une phase 2 qualifiée déclenche F01-R et ATLAS-E01 en parallèle (D-036) ;
@@ -151,7 +160,7 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 
 ## 5. Prochaine action
 
-**À jour (29/11, après la phase 2)** : commit de v4 par Kris, puis nouvelle session et §4 sexies. Le texte ci-dessous est historique.
+**À jour (29/11, 16:25)** : attendre les comptes rendus de F01-R-1a et d'ATLAS-E01 ; puis lancer F01-R-1b (extraits par lots) et les consultations d'ATLAS ; demander les passations manquantes à Kris. Le texte ci-dessous est historique.
 
 (Historique) Étape 0 de Kris, sur SEC-NE-03 :
 1. O-23 ;
