@@ -133,3 +133,81 @@ Groupes de doublons de contenu (colonne `groupe_contenu_identique`, 16 groupes) 
 2. SECURITY : les 5 `REFUSE_SECRET` (F11 et V01 : faux positifs ou non) ; rapprochement des 5 occurrences F de gouvernance ; avis sur RC-DP.
 3. QUALYS : IQ (recalcul sur extraction neuve) ; puis vidage de Q par Kris (rien n'a ete supprime).
 4. Reprise de DEVOS apres decisions : import des `DIFFERE` leves (nouvel appel, meme controle).
+
+---
+
+# 13. Cycle de correction n 1 (ALP-I-EXEC-03, 29/11/2026, D-057, SEC-NE-13, QUAL-IQ-01)
+
+Statut : LIVRE, en attente de requalification par QUALYS (aucune recette prononcee par DEVOS). Les sections 1 a 12 ci-dessus sont conservees telles quelles (etat avant correction). Conventions : [V] verifie par commande, [D] declare.
+
+## 13.1 Commits (branche `lot-i/import`, rebasee sur `main` `46f9e02` : historique lineaire, avance rapide possible)
+| Commit | Contenu |
+|---|---|
+| `0fc2bb0` | Motifs : ajout de F16 (RB-13.1), `outils/motifs_detection.txt` seul |
+| `ca942d9` | I1-A : 75 fichiers G+ `service_role` reclasses G (R1) |
+| `7847886` | I1-MEM : 8 fichiers (R1) |
+| `5c0f508` | I1-A : 3 fichiers RC-DP a 0 selon R4 (P2, P3, P4) |
+| `73b0293` | 3 fichiers en ecart avec le manifeste proprietaire (D-057), `ECART_MANIFESTE_ACCEPTE` |
+| `749a8d7` | Manifeste d'import et table d'origine mis a jour (NC-1, O-1, O-4) |
+| (ce commit) | Ce rapport |
+
+Les commits precedents (`d86dc54`, ex-`e492a36`, etc.) ne sont pas reecrits. Aucun commit d'import ne touche un fichier hors de son arborescence importee [V `git diff-tree`, 0 pour chacun des 4]. Messages en ASCII, sauf `d86dc54` (ecart deja signale, O-2).
+
+## 13.2 F16 (RB-13.1) [V]
+Motif ajoute (classe F, ecrit avec la lettre entre crochets). Temoin positif : reconnait une chaine de test ; ne reconnait pas `outils/motifs_detection.txt`. **F16 = 0** sur les **449 fichiers de Q** et sur les **330 fichiers deja importes** (copies de N). Aucun arret. Apres import, `git grep -c` F et V : 0 sur les arborescences importees a chacun des nouveaux commits ; F sur tout le depot a HEAD = les 5 memes documents de gouvernance, 1 ligne chacun (paires R3 inchangees) ; V = 0 ; SEC-NE-13 et QUAL-IQ-01 ne se reconnaissent pas.
+
+## 13.3 R1 (RB-13.2), verifie fichier par fichier sur Q au moment de l'import [V]
+Sur les 100 `DIFFERE` G+ : 83 ne portent que `service_role` (plus 2 des 3 fichiers en ecart, traites en 13.5). Pour chacun : F = 0 (F01 a F16), V = 0, GP02 = 0, empreinte Q = manifeste source = manifeste d'import (= reference quand elle existe), aucun autre motif de differe (marquages vides, hors RC-DP, AL-C1, D-056), R4 verifie (courriel, naissance, telephone = 0). **83 importes** (75 I1-A, 8 I1-MEM), statut `IMPORTE`, annotations `fichier:ligne:service_role:G(SEC-NE-13 R1), F=0, V=0, GP02=0` (et `mot-cle:G` pour les mots de classe G). Colonne G+ du manifeste remise a 0 avec `G+ initial=n` en marquage ; colonne G = nombre de lignes annotees (G ou service_role).
+**17 fichiers restent `DIFFERE`** (autre mot-cle : `mot de passe`, `password` ; 13 I1-A, 4 I1-MEM) : motif precise dans le manifeste, voie R2 (Kris).
+
+## 13.4 R4 : cas P1 a P5 [V]
+Seuils SEC-NE-13 section 5 appliques par comptage (expressions de DEVOS, jamais affichees) :
+
+| Cas | Fichier | Resultat | Sort |
+|---|---|---|---|
+| P1 | `GOUVERNANCE_IDENTITES_P1_v1_1.md` (I3) | courriel hors domaines non personnels = 3 | reste `DIFFERE`, seance de Kris |
+| P2 | `appelant_p2a_sdk.js` | naissance = 0, courriel = 0, telephone = 0 ; F = V = G+ = 0 | **IMPORTE** |
+| P3 | `codes_noeuds_p2a.json` | idem | **IMPORTE** |
+| P4 | `plan_87_tours.json` | idem | **IMPORTE** |
+| P5 | `pilote_v2_4/E2P_01_commandes_W3.md` (I1-MEM) l. 118 | courriel hors domaines non personnels = 1 | reste `DIFFERE` (et autre mot-cle G+) |
+
+**Identifiants qui sortent de la seance de Kris : P2, P3, P4.** Reste a examiner : S1 a S5, P1, P5, G1 a G17. Note : l'ancien motif (« ne le », valeur 1 dans le manifeste) etait plus large ; sous R4 (naissance suivie d'une date a moins de 40 caracteres) les trois fichiers sont a 0.
+
+## 13.5 Les 3 fichiers en ecart (D-057) [V]
+Importes dans leur version actuelle, statut **`ECART_MANIFESTE_ACCEPTE`**, dans l'index (`73b0293`) : `v2/E1_CLOTURE/RAPPORT_CONSOLIDE_cloture_E1_2026-11-27.md`, `v2/E2_1/01_E2-1_lot1_exclusion_fixtures_mnemo_v_tours_NON_APPLIQUE.sql` (I1-A), `C4_C5_finalisation/ADDENDUM_01_C4_C5_fin_de_preparation_MEMORY_2026-11-28.md` (I1-MEM). Controles : F = V = 0, F16 = 0, RC-DP = 0 ; G+ = `service_role` seul pour le premier et le troisieme (R1, annotes), 0 pour le script ; empreinte Q = manifeste source. Table et manifeste portent en `marquages` : empreinte attendue complete et son document, empreinte observee complete, `D-057` ; pour le script, la mention « NON APPLIQUÉ, import sans autorisation d'exécution (D-057) ». Cette importation ne vaut pas autorisation d'execution.
+
+## 13.6 Corrections documentaires [V]
+- **NC-1** : mention `copies B non copiees, A fait foi (D-054)` portee en `marquages` de l'unique ligne I1-B (manifeste et table), faute de ligne par copie B ; **choix de DEVOS** (une ligne dediee aurait cree un statut hors contrat et change le total des lignes). A confirmer par QUALYS.
+- **O-1** : les 8 fichiers de `v2/E1_B5/` ont pour source `SHA256_B5.txt` (empreinte de reference retrouvee dans ce manifeste, par comptage avant ecriture).
+- **O-4** : statut `ECART_MANIFESTE_ACCEPTE` pour les 3 ; plus aucune ligne `DIVERGENT` (le statut garde son sens du contrat). Aucun `ECART_MANIFESTE` non accepte.
+- **O-7** : branche rebasee sur `main` (0 conflit).
+
+## 13.7 Totaux par statut [V, manifeste et table identiques ligne a ligne : 522 lignes, 0 ecart]
+| Statut | Liste (449) | Total (522) |
+|---|---|---|
+| `IMPORTE` | 416 (330 + 83 + 3) | 416 |
+| `ECART_MANIFESTE_ACCEPTE` | 3 | 3 |
+| `DIFFERE` | 22 (17 autres G+ ; P1 ; AL-C1 x3 ; R4/AIG v1) | 80 (+ 58 ecartes par les listes) |
+| `REFUSE_SECRET` | 5 | 5 |
+| `DOUBLON` | 3 | 3 |
+| `EXCLU` | 0 | 15 |
+
+Importes au total : 419 fichiers (416 + 3). SHA-256 du manifeste `1c3522cc1bfd5a0d7efa1ee6c02f085c8bbfd57adb7fd6063918b27b03d34e15`, de la table `408b4458ac32c0cfc142473092b34e679dcf13b124b130feb0eae916ea4819c8`, des motifs `9eb96e31ab11793d5bc0286a5e1eb99cced831050f0925672c134dc23b51f578` (a `749a8d7`).
+
+## 13.8 Controles d'apres (3.11) [V]
+- Index exact avant chaque commit (`git diff --cached --name-only` = liste : 75, 8, 3, 3, 2, 1). `git ls-files` sous les racines importees = 419 chemins du manifeste + manifeste, table et manifeste d'outil : 0 en trop, 0 manquant. Aucun fichier non importe dans l'index.
+- `git check-ignore --no-index` sur les 526 fichiers suivis : 0 ignore (code 1), et sur les destinations avant copie.
+- Blob `HEAD` = copie de N = Q = manifeste, pour les **419**. Extraction neuve (`clone --no-hardlinks`, dans le dossier de travail, supprimee) : 419/419 empreintes egales. Limite : dans ce dossier, `git status` signale 2 fichiers « Filename too long » (chemin du dossier de travail trop long, comme au 1er cycle) ; leur empreinte est pourtant egale (lecture par chemin etendu). QUALYS devrait extraire dans un dossier court.
+- `.claude/` : 0 difference avec `main` ; `.gitignore` et `DECISIONS.md` sans difference ; je n'ai modifie ni `.claude/`, ni `.gitignore`, ni la configuration Git. (`.gitattributes` differe de `main` : ajout d'I0, `9018d47`, hors de ce cycle.)
+- **EXC-9** : aucune commande refusee. Comptage fait par mon script sur `git ls-files` (noms, sans casse) : 14 noms dans l'index, tous de pilotage (`.claude/` x12, `.gitattributes`, `.gitignore`) ; **0 dans les arborescences importees** ; 0 nom EXC-2 parmi les 419. Ce n'est ni un Glob ni un Grep : QUALYS le refait avec ses outils (IQ 9).
+- Remote : aucun. Dossier `etudes/ATLAS-E02/` : non touche, non ouvert, non ajoute.
+- Tests de `integrite` : non relances (aucun fichier d'`outils/integrite/` modifie).
+
+## 13.9 Limites, ecarts, non execute
+- Les expressions R4 (courriel, naissance, telephone) sont celles de DEVOS, ecrites d'apres SEC-NE-13 section 5 ; SECURITY n'a pas relu leur ecriture. Le courriel est compte en occurrences (adresse complete) ; domaines non personnels : `example.com/.org/.net`, `.test`, `.invalid`, `.local`, `localhost`, partie locale `noreply`.
+- Contenu : mes scripts ont lu les octets de Q et de N pour compter ; aucun contenu affiche (empreintes, noms, numeros de ligne, comptages). Aucune ligne signalee n'a ete lue.
+- Aucune instruction injectee dans les noms ou sorties. Aucun acces a G:, au laboratoire, a Hermes, n8n, Supabase ; aucun MCP ; rien supprime en quarantaine ; rien fusionne.
+- RB-13.3 respectee : aucun cas S, P (hors P2 a P4, sortis par R4) ou G importe.
+
+## 13.10 Prochaine action proposee
+QUALYS requalifie toute la serie (IQ 9 par Glob et Grep). Kris : seance `INTERVENTION_KRIS_02.md` restreinte a S1 a S5, P1, P5, G1 a G17.
