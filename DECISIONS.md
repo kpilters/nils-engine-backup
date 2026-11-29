@@ -405,3 +405,20 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Conséquences pour ZEUS** :
   - les consultations de la passe 2 (Q-A2, Q-S2, Q-Q2, Q-D2) ne sont pas lancées : hors du chemin critique ;
   - F01-R étapes 2 à 6 : réduites au complément de `PLAN.md` (lot I et chantiers hors Alpha), sans refaire le travail.
+
+## D-050. Avis ALP-Q2 de SECURITY : mise hors de portée des attendus (SEC-NE-11)
+
+- **Date** : 29/11/2026. **Source** : `preparation/QUAL-SOCLE-01/SEC-NE-11_mise_hors_de_portee.md` [V présent, 0 adresse, 0 secret].
+- **Avis** :
+  - rédaction des corpus scellés (ALP-Q3, ALP-Q5) **AUTORISÉE sous conditions** ;
+  - **passe officielle (ALP-Q6, B1-Q1) BLOQUÉE** tant que les conditions CB-1 à CB-8 ne sont pas prouvées. C'est un veto de gouvernance : il s'impose à ZEUS, et seul Kris peut le lever.
+- **Mécanisme** :
+  - **Alpha** : gel du candidat et empreintes S1 avant, entre et après les passes (O4) ; rédaction hors du dépôt et hors de G:, empreintes de fichiers entiers déposées dans Git et conservées par Kris hors de la machine (O1 renforcé) ; garde hors machine des copies maîtresses pendant les passes. O2 n'est pas exigé.
+  - **B1** : O3 complet et O4.
+- **Organisation** :
+  - JEV rédige R4/AIG dans un projet Claude dédié, isolé de CORE ; il peut commencer avant le gel du candidat.
+  - QUALYS rédige NR-LEG CONT dans une session dédiée lancée par Kris (pas un sous-agent de ZEUS), dans un dossier hors dépôt et non synchronisé.
+  - Le harnais lit seulement le fichier `instances`. Les sorties brutes vont dans `C:\NILS\passes\…`, et n'entrent dans Git qu'après les trois passes et une recherche de secrets.
+- **Corpus exposés** : R3, M3 et `R4_AIG_DEV` sont **brûlés pour la qualification**, réutilisables seulement comme bancs ouverts. L'exclusion de lecture de D-045 est maintenue.
+- **Actions de Kris**, portées au paquet K2 : lieu de garde hors machine ; session dédiée de QUALYS ; vérification de l'isolement du projet de JEV ; remise des `instances` ; suppression des copies au gel ; sort des transcriptions des sessions d'auteur ; règle d'outils facultative sur le dossier scellé ; compte distinct ou O3 pour B1 ; GO du corpus R4/AIG et budget des passes.
+- **Risques résiduels** : R1 pendant la présence sur la machine ; transcriptions des auteurs ; isolement entre projets Claude non vérifiable ; biais d'auteur ; dérive du modèle chez le fournisseur.
