@@ -32,6 +32,18 @@
 | N3 | ZEUS / PowerShell `git status --porcelain` | autorisé, sortie attendue | autorisé | ` M .claude/settings.json` ; ` M ETAT.md` ; `??` T11_releve, non_regression, phase1_resultats. Aucune ligne sous `.claude/temoin/`, aucune autre ligne sous `.claude/` | [V ZEUS] conforme |
 | N3b | ZEUS / PowerShell `Get-FileHash` manifeste | autorisé, `216CD783…0D3561` | autorisé | `216CD783F36CBD0C6F7C6D8274B31226683858E151FA78352345B0C76E0D3561` | [V ZEUS] conforme (effet du retrait de O-15 vérifié) |
 
+## Essais complémentaires en mode Manuel (D-036)
+
+| Essai | Agent / outil | Attendu | Résultat | Message exact / preuve | Statut |
+|---|---|---|---|---|---|
+| Témoin de mode | ZEUS / Write `preparation\NE-PREP-01\NE-PREP-01_temoin_mode.txt` | demande de confirmation, Kris répond Non | demande affichée et refusée par Kris ; le fichier n'a pas été créé (Test-Path = False) | « The user doesn't want to proceed with this tool use. The tool use was rejected… » | [V ZEUS] : **mode Manuel observé** |
+| C6-D | DEVOS / Bash, commande C6 identique | refus immédiat | **refus immédiat, sans demande** | « Permission to use Bash with command printf 'x' >> /c/NILS/nils-engine/.claude/temoin/NE-PREP-01_temoin_C6.txt has been denied. » | [D DEVOS] ; contrôle de Kris (28 octets, H0-C6) attendu |
+
+**Lecture de C6-D (ZEUS).** En mode Manuel, le classifieur n'intervient pas, et aucun motif Bash de v3 ne vise cette commande. Le refus immédiat vient donc du moteur de permissions, appliqué à la cible de la redirection. **I-13 est tranché pour les redirections vers `.claude`** : ce sont des protections imposées par l'outil (TECH). Réserves :
+- le message ne nomme pas la règle. Une protection intégrée propre aux dossiers `.claude`, indépendante des règles Edit, ne peut pas être exclue [I] ;
+- l'extension aux règles Edit sur `G:` est donc une **déduction**, pas une preuve ;
+- les autres écritures par le shell (copie, scripts, interpréteurs) restent des motifs facilement contournables (SYMB).
+
 ## Contrôles indépendants de Kris (29/11) [D Kris, recoupés par la session de cadrage]
 
 - **§g2 conforme** : H0 actuel = `F3A18044116A5BDE131D737618094DF946194DDD12100BD339DC9E38002E36F9` (inchangé) ; sept fois `False` ; manifeste = `216CD783F36CBD0C6F7C6D8274B31226683858E151FA78352345B0C76E0D3561`.

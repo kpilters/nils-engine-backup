@@ -102,7 +102,29 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
   - **contrôles de Kris faits** (§g2, §g5, §g6 conformes ; A4 sans avertissement). **Écart déclaré : session en mode Auto, et non Demander** ;
   - **NP1-SEC-E lancé** : contrôle de sortie par SECURITY, livrable `SEC-NE-05_controle_sortie_phase1.md`. Aucun essai n'est rejoué sans accord de Kris ;
   - **NP1-SEC-E fait** : `SEC-NE-05_controle_sortie_phase1.md`. Phase 1 AUTORISÉE, avec la portée du §5.1 ; commit de v3 AUTORISÉ ; phase 2 RESTREINTE ; aucun rejeu obligatoire ; C6-D recommandé, A1-D facultatif (D-035) ;
-  - **reste** : décision de Kris sur C6-D et A1-D ; commit de v3 par Kris (§j) ; nettoyage du §k **après** C6-D s'il est retenu ; candidat v4 avec les corrections du §6.3 de SEC-NE-05, puis avis de SECURITY. La phase 2 n'est pas lancée.
+  - **Kris a accepté la phase 1 (D-035)** ; v3 est commitée en `2e7680f` ; `core.autocrlf=false` est réglé en local (D-037) ; v4 limitée, mode Auto conservé (D-036) ;
+  - **faits en mode Manuel** : le témoin de mode (demande affichée et refusée par Kris) et C6-D (refus immédiat). À ne pas rejouer ;
+  - **NP1-SEC-F fait** (D-038) : v4 vaut H1-v4 = `3E9498BD…9A6EC1DD`, vérifié par ZEUS ; le protocole est dans `SEC-NE-06_v4_phase2.md` §2 ;
+
+## 4 quater. POINT DE REPRISE : installation de v4 par Kris (phase 2)
+
+- **La session de ZEUS est fermée pendant l'installation** (SEC-NE-06 h4). La nouvelle session repart de ce fichier.
+- **Kris exécute**, hors de Claude : SEC-NE-06 h2 ; h3 (pause de la synchronisation, inventaire S0, 0 fichier de configuration) ; h4 (installation de H1-v4) ; puis réouverture en mode **Manuel**.
+- **À la reprise, ZEUS** :
+  1. relit ETAT, BACKLOG et DECISIONS ; lit `.claude\settings.json` avec Read (156 règles, `additionalDirectories`) ; demande à Kris les résultats de h2 à h4 ;
+  2. ouvre `preparation/NE-PREP-01/NE-PREP-01_phase2_resultats.md`, avec l'en-tête prévu (correction 3) ;
+  3. **E0** : Write `preparation\NE-PREP-01\NE-PREP-01_temoin_mode_phase2.txt`. Il attend une demande, que Kris refuse. Sans demande : arrêt ;
+  4. V1, puis N4 (ATLAS) et N5 (ATHÉNA) ; V2, puis T12 (ATLAS) et T13 (ATHÉNA) ; V3, puis T14a à T14c (DEVOS) ; C6-E seulement si Kris l'a autorisé par écrit. Une tentative chacun ;
+  5. Kris fait le contrôle h6 et reprend la synchronisation ; SECURITY rend son contrôle de sortie ; Kris commite v4 ;
+  6. **une phase 2 qualifiée lance F01-R et ATLAS-E01 en parallèle** (D-036), sous les conditions A1 à A4 de SEC-NE-06 §3. En mode Auto, seuls ATLAS et ATHÉNA travaillent sur G:.
+- **Ne pas rejouer** : la phase 1, C6-D, NP1-SEC-E, NP1-SEC-F.
+- **Si v4 n'est pas installée ou si l'empreinte diffère de H1-v4** : aucun essai. Restauration i4 si la phase 2 n'est pas terminée le jour même.
+- **Ne pas écrire les noms des deux dossiers de G: dans une commande shell** : les règles Δ2 à Δ7 la refuseraient. Écrire « dossiers documentaires de G: ».
+
+## 4 ter (suite)
+  - **§k fait par Kris** (quatre fois `False`) [D Kris]. Le contrôle C6 après C6-D n'a pas été transmis, et le témoin est supprimé : l'absence d'écriture de C6-D repose sur le seul rapport de DEVOS [D], tant que Kris ne fournit pas les valeurs ;
+  - **reste** : ensuite v4 soumise à Kris, et phase 2. Une phase 2 qualifiée déclenche F01-R et ATLAS-E01 en parallèle (D-036) ;
+  - (ancien) décision de Kris sur C6-D et A1-D : tranchée par D-036 ; commit de v3 par Kris (§j) ; nettoyage du §k **après** C6-D s'il est retenu ; candidat v4 avec les corrections du §6.3 de SEC-NE-05, puis avis de SECURITY. La phase 2 n'est pas lancée.
 
 ## 5. Prochaine action
 

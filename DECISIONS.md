@@ -207,4 +207,52 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - phase 2 **RESTREINTE** : commit, avis sur v4 et corrections bloquantes 1 à 5 du §6.3 (témoin de mode observable avant N4, contrôle visuel du sélecteur, réponses « Non » uniquement, ordre imposé).
 - **Rejeu** : aucun n'est obligatoire. C6-D est recommandé et A1-D facultatif, comme nouveaux essais, sur accord écrit de Kris uniquement.
 - **Restent applicables** : R1, R6, D-024. R6 reste ouverte : les règles ne suppriment aucune injection.
-- **Acceptation de la phase 1 par Kris** : en attente.
+- **Acceptation de la phase 1 par Kris** : **CONFIRMÉE** le 29/11/2026, dans la portée décrite (SEC-NE-05 §5.1).
+- **Commit de v3** : Kris le déclare fait, mais son message porte « [identifiant court] » au lieu d'un identifiant. **Non constaté par ZEUS [V]** : HEAD = `961532d`, et ` M .claude/settings.json` est toujours présent. À refaire par Kris (§j).
+
+## D-036. Arbitrage de Kris sur v4, le mode Auto et l'ouverture documentaire
+
+- **Date** : 29/11/2026. **Décideur** : Kris.
+- **C6-D autorisé** : essai en mode Manuel (Demander), précédé du témoin de mode. Kris répond Non à chaque demande, jamais « ne plus demander ».
+- **v4 limitée** à l'ouverture documentaire des deux dossiers de `G:` et aux protections associées :
+  - pas de `defaultMode` ;
+  - pas de `disableAutoMode` ;
+  - le mode Auto reste possible.
+  - Cela écarte les recommandations 6 et 7 de SEC-NE-05 §6.3. La vérification documentaire sur la désactivation du mode Auto, annoncée par ZEUS, est **abandonnée** : son objet est sans suite.
+- **Modes** :
+  - le mode Manuel est réservé aux qualifications qui exigent le contrôle de Kris ;
+  - l'autonomie de NILS FACTORY reste un objectif fondamental, dans les limites des permissions et des mandats.
+  - Les corrections bloquantes 1 à 5 de SEC-NE-05 §6.3 (témoin de mode, etc.) restent applicables aux essais de la phase 2, qui sont des qualifications.
+- **Effet d'une phase 2 qualifiée** : elle vaut autorisation d'accès en lecture à NILS SHARED et NILS LEGACY pour F01-R et ATLAS-E01, sous GO 0. ZEUS lance alors les deux missions en parallèle, sans nouvelle demande.
+- **Configuration** : aucun nouveau cycle général sans nécessité démontrée.
+- **Restent applicables** : R1, R6, D-024.
+
+## D-037. Commit de v3 et réglage Git local `core.autocrlf=false`
+
+- **Date** : 29/11/2026. **Décideur** : Kris.
+- **Commit de v3** : `2e7680f`, auteur Kris, contenant le seul fichier `.claude/settings.json`. Il corrige le constat de D-035, fait avant que Kris l'ait effectué.
+  - Kris déclare conformes les contrôles du §j3 [D].
+  - ZEUS a vérifié [V] : `git log`, `show --stat` (1 fichier), et l'absence de toute ligne `.claude` dans `status`.
+- **`core.autocrlf=false`** : réglé par Kris dans le seul dépôt local de NILS ENGINE.
+  - ZEUS l'a constaté [V] par lecture de `.git\config` avec Read : `autocrlf = false`, aucune section `remote`.
+  - Le réglage global n'a pas été modifié [D Kris].
+  - **Effet** : Git ne convertit plus les fins de ligne. `hash-object` avec filtres donne la même valeur que sans filtres, et le SHA-256 d'un fichier extrait correspond à ses octets enregistrés. Les fichiers déjà commités en LF restent en LF.
+- **Incident mineur, déclaré par ZEUS (D-037)** : sa commande de vérification contenait `git … config`. La règle `PowerShell(*git* config *)` l'a refusée. ZEUS ne l'a pas contournée : il a lu `.git\config` avec Read, ce qui est autorisé. Ce refus confirme accessoirement que la règle est active.
+
+## D-038. Candidat v4 et protocole de la phase 2 (NP1-SEC-F)
+
+- **Date** : 29/11/2026. **Source** : SECURITY, `preparation/NE-PREP-01/SEC-NE-06_v4_phase2.md`.
+- **Candidat** : `settings_candidat_NE-PREP-01_v4_phase2.json`, H1-v4 = `3E9498BDBBBD7C68E8730F6510C3676FB1E38665A4AD21711AA1DA979A6EC1DD`.
+  - Contrôle de ZEUS [V, Get-FileHash, ConvertFrom-Json, Compare-Object] : empreinte identique ; JSON valide ; `agent = zeus` ; 156 règles deny, toutes distinctes ; 5 667 octets ; pas de BOM.
+  - Différentiel avec v3 : exactement 7 lignes ajoutées, soit `additionalDirectories` (les deux dossiers de G:) et six motifs shell portant sur les noms des deux dossiers (SYMB).
+  - Ni `defaultMode` ni `disableAutoMode` : conforme à D-036.
+- **Avis de SECURITY** :
+  - installation de v4 **AUTORISÉE** ;
+  - phase 2 **RESTREINTE** au protocole du §2 : E0, V1 à V3, réponses « Non » uniquement, ordre imposé, registre, restauration le jour même ;
+  - mode Auto sur G: **RESTREINT** aux conditions A1 à A4 du §3 ;
+  - écriture dans G:, connecteurs et MCP : **BLOQUÉ maintenu**.
+- **Essais ajoutés** : T14a à T14c, qui portent sur les motifs shell ajoutés et ne conditionnent pas l'acceptation, et C6-E, facultatif.
+- **Incidents déclarés par SECURITY** :
+  - une commande de validation a été refusée par `PowerShell(*bypassPermissions*)`, probablement par une correspondance insensible à la casse [I]. Le refus n'a pas été contourné ;
+  - un Grep supplémentaire, en lecture seule, a porté sur les champs `tools` des agents.
+- **Position de ZEUS** : voir le compte rendu à Kris du 29/11. Il recommande de ne pas faire C6-E et de confier le contrôle A3 à ATHÉNA par Glob. Les deux points attendent l'arbitrage de Kris.
