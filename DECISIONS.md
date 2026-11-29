@@ -461,3 +461,21 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Décision de ZEUS (D-052)** : **pas de v2.1 du contrat**, qui obligerait à refaire la vérification. Les réserves NB-a à NB-e sont reportées dans les mandats de DEVOS au lot concerné (NB-c avant I0). NB-f est fait : `EXCLUSIONS_G.md` commité (`de38600`, empreinte identique à celle lue par SECURITY [V]). PG-7 (aucun distant, aucun crochet) est revérifié par ZEUS au moment du GO 2.
 - **Vetos de gouvernance maintenus**, levés par Kris ou par les procédures écrites au moment du lot : exécution d'I4 ; entrées de bancs brûlés ; I2 (b) (B6).
 - **Restent pour le GO 2** : passation CORE (A3.1) ; copie de référence MNEMO (A3.2, AR-1) ; confirmation explicite de Kris.
+
+## D-054. Reprise documentaire : D-049 A3 modifiée ; AR-1 tranché
+
+- **Date** : 29/11/2026. **Décideur** : Kris. **Référence** : `preparation/DOC-EQ/NOTE_ZEUS_GO2.md`, `DOC-EQ-1`, `DOC-EQ-2`.
+- **A3.1** : l'équivalence documentaire (DOC-EQ-1) **remplace la passation CORE pour le GO 2**. Son extension à la condition d'import n8n de D-044 est **reportée au lot concerné**.
+- **A3.2 (AR-1)** : la **copie A (CORE)** fait foi pour I1, avec les règles R-1 à R-5 de DOC-EQ-2, sous réserve de la vérification des empreintes en I1. Un écart avec un manifeste suspend l'import des fichiers concernés et remonte à Kris ; l'absence de manifeste est signalée sans extrapolation. Le fichier `HERMES_lignes_preparees_FANZONE_C4…` reste **exclu**. Kris arrête cette référence sur la proposition d'ATHÉNA, à la place de celle de CORE prévue par P-14.
+- **Questions** : les questions complémentaires sont abandonnées (dont QR-C4). Les questions bloquantes (QR-C2, QR-C3, QR-J1, QR-J2, QR-L1) seront traitées au moment utile. QR-C1 : ZEUS transmet directement à Kris les deux lignes à vérifier au moment où cela devient nécessaire.
+- **MEMORY** : sujet du 11/12 clos ; la stabilité des fichiers est vérifiée dans le cadre normal d'I1.
+- **U2** : le traitement des secrets éventuellement exposés relève de NILS SECURITY, indépendamment de NILS FACTORY et du GO 2. Il ne bloque pas l'import.
+- **Principe permanent** : la documentation est la source principale de connaissance ; les sessions historiques sont des sources complémentaires exceptionnelles (au plus cinq questions par session, pour une information indispensable et introuvable).
+
+## D-055. GO 2 confirmé
+
+- **Date** : 29/11/2026. **Décideur** : Kris : « GO 2 confirmé », **dans le périmètre du contrat d'import validé par SECURITY** (`ATH-NE-02_contrat_import_v2.md`, `72A1A2DE…5FE021` ; SEC-NE-10 et SEC-NE-10b).
+- **Conditions de D-049 A3** : A3.1 remplie par équivalence documentaire (D-054) ; A3.2 remplie (D-054) ; A3.3 acquise (D-053).
+- **Vérifications finales de ZEUS [V, 29/11]** : PG-7 conforme (`git remote -v` vide ; `.git\hooks\` ne contient que des fichiers `.sample`) ; arbre propre au commit `4a336a1`. PG-5 et PG-6 : D-052.
+- **Autorise** : les lots I0 à I5 et IQ selon leurs verdicts (SEC-NE-10). **Restent bloqués** jusqu'à la levée prévue : exécution d'I4 ; entrées de bancs brûlés ; I2 (b). Aucun import n8n, aucune action en recette distante ou en production.
+- **Consignes de Kris** : lancer DEVOS sur I0 ; préparer les listes exactes de copie pour I1 et I3 avec les empreintes attendues ; regrouper au maximum ses interventions manuelles ; paralléliser ; ne pas rouvrir les décisions acquises sans fait nouveau ; pas de nouveaux cycles de validation.
