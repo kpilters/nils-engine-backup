@@ -8,7 +8,8 @@
 [CmdletBinding()]
 param(
     [string]$BaseQuarantaine = 'C:\NILS\quarantaine\LOT-I',
-    [string]$DossierListes = ''
+    [string]$DossierListes = '',
+    [switch]$Simulation
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,7 +30,8 @@ $pire = 0
 foreach ($l in $lots) {
     $r = $null
     $global:LASTEXITCODE = 0
-    $r = & $outil -Liste (Join-Path $DossierListes $l.Liste) -Racine $l.Racine -Lot $l.Lot -BaseQuarantaine $BaseQuarantaine -Objet
+    if ($Simulation) { $r = & $outil -Liste (Join-Path $DossierListes $l.Liste) -Racine $l.Racine -Lot $l.Lot -BaseQuarantaine $BaseQuarantaine -Objet -Simulation }
+    else { $r = & $outil -Liste (Join-Path $DossierListes $l.Liste) -Racine $l.Racine -Lot $l.Lot -BaseQuarantaine $BaseQuarantaine -Objet }
     $code = $LASTEXITCODE
     if ($code -ne 0 -and $code -gt $pire) { $pire = $code }
     if ($r -is [array]) { $r = $r[-1] }
@@ -42,6 +44,23 @@ foreach ($l in $lots) {
 }
 
 Write-Host ''
+if ($Simulation) {
+    Write-Host ''
+    Write-Host '################ RECAPITULATIF DE SIMULATION A RECOPIER A ZEUS ################'
+    foreach ($r in $res) {
+        if ($null -ne $r.PSObject.Properties['Presents']) {
+            Write-Host ($r.Lot + ' | liste=' + $r.Entrees + ' presents=' + $r.Presents + ' absents=' + $r.Absents + ' trop_longs=' + $r.TropLongs + ' code=' + $r.Code)
+        } else {
+            Write-Host ($r.Lot + ' | NON EXECUTE code=' + $r.Code)
+        }
+        foreach ($e in $r.Ecarts) { Write-Host ('    ' + $e) }
+    }
+    if ($pire -eq 0) { Write-Host 'GLOBAL : aucun ecart' } else { Write-Host ('GLOBAL : ECART (code ' + $pire + ')') }
+    Write-Host 'SIMULATION : rien n a ete ecrit.'
+    Write-Host '################ FIN DU RECAPITULATIF ################'
+    exit $pire
+}
+
 Write-Host '################ RECAPITULATIF A RECOPIER A ZEUS ################'
 foreach ($r in $res) {
     Write-Host ($r.Lot + ' | liste=' + $r.Entrees + ' copies=' + $r.Copies + ' absents=' + $r.Absents +
