@@ -1,6 +1,6 @@
 # I0 - Rapport DEVOS (mission ALP-I0-EXEC)
 
-Statut : PARTIEL. Deux livrables ne sont pas commités, deux blocages signalés (B1, B2). Pas de recette prononcée.
+Statut : PARTIEL (mise à jour du 29/11/2026, après D-056). B1 levé. B2 résolu par la voie V1 : `outils/integrite/` attend la copie de Kris en quarantaine `I0-integrite`. Pas de recette prononcée.
 
 ## Contrôles avant
 - Contrat ATH-NE-02 v2 : SHA-256 `72a1a2de1bd43801c0c08e377a8b59bcb26661c2c56e6d16e36dec60415fe021` = attendu [V].
@@ -11,8 +11,8 @@ Statut : PARTIEL. Deux livrables ne sont pas commités, deux blocages signalés 
 | Livrable | État |
 |---|---|
 | `.gitattributes` (`* -text`) | Fait, commité (2692ba9). SHA-256 `705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da` |
-| `outils/motifs_secrets.txt` | Rédigé, **non commité** (B1). SHA-256 `a923368ae2cb29e11748e1726120de561b52a2f00e25a7c5007a0f890aa4b857` |
-| `outils/integrite/` + tests + `MANIFESTE_SHA256.txt` | **Non fait** (B2) |
+| `outils/motifs_detection.txt` | Renommé (B1, D-056), non ignoré (`git check-ignore` code 1 [V]), commité (f46e533). SHA-256 `a923368ae2cb29e11748e1726120de561b52a2f00e25a7c5007a0f890aa4b857`, contenu inchangé |
+| `outils/integrite/` + tests + `MANIFESTE_SHA256.txt` | **En attente** de la copie de Kris (lot `I0-integrite`), puis copie par DEVOS dans le dépôt avec vérification des empreintes. Liste : `preparation/LOT-I/listes/LISTE_I0-integrite.tsv` (14 lignes, `SANS_MANIFESTE`, établie par Glob sans shell) |
 | Quarantaine `C:\NILS\quarantaine\LOT-I\` | Créée, vide [V], hors dépôt |
 
 ## Blocages
@@ -40,3 +40,11 @@ Témoins supprimés ; quarantaine vide [V]. Le test CRLF/LF a été fait dans un
 - Config Git globale et système (PG-6) : non vérifiée par moi (Kris, D-052).
 - Liste fermée de fichiers de pilotage (P-16) proposée : `.gitignore`, `.gitattributes`, `.claude/` (dont 5 `SKILL.md`), `.git/`. Les occurrences F et V du fichier de motifs : 0, rien à rapprocher.
 - Aucune lecture de G:, de Hermes, ni des fichiers interdits. Aucune instruction injectée constatée.
+
+## Mise à jour ALP-I0-EXEC (suite) et ALP-COPIE-01
+- B1 : levé par renommage (D-056). B2 : règle de configuration respectée, aucune commande ne vise le laboratoire ; seul Glob a été utilisé sur le laboratoire F00 (7 fichiers `integrite/`, 7 `tests/`).
+- Outils de copie (PowerShell 5.1, ASCII) : `outils/copie_quarantaine.ps1`, `outils/copie_lot_I.ps1`. Fiche : `preparation/LOT-I/INTERVENTION_KRIS_01.md`.
+- Écart à signaler : le lanceur contient en dur les racines sources (ordre explicite du mandat), alors que `LISTES_I1_I3.md` §2 prévoyait une racine saisie par Kris. Les racines sont modifiables dans le lanceur.
+- Essais : uniquement synthétiques, sous `%TEMP%`, destination d'essai ; l'outil n'a jamais été exécuté sur G: ni sur le laboratoire. Témoins supprimés.
+- Non testé : le cas « copie différente de la source » (non provocable sans intervention extérieure) ; les chemins de plus de 260 caractères (traités comme erreur).
+- Reste à faire : copie de Kris, vérification des empreintes en quarantaine, copie de `integrite` dans le dépôt, 97 tests, `MANIFESTE_SHA256.txt`.
