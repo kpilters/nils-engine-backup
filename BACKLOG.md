@@ -277,6 +277,7 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 | ALP-R0 | À LANCER avant ALP-C6 (pas sur le chemin critique immédiat) |
 | ALP-I0 (exécution) | **EN COURS** (DEVOS, branche `lot-i/i0`) : `.gitattributes` fait (`2692ba9`) ; témoins synthétiques conformes ; quarantaine créée ; restent `motifs_detection.txt` (B1) et `outils/integrite/` après copie par Kris (B2) |
 | ALP-I1-LISTES | **FAIT** (ATHÉNA) : 4 listes, 435 fichiers ; relecture C-1 conforme (D-056) |
-| ALP-I1, ALP-I3 | **EN ATTENTE** : script de copie (DEVOS), puis intervention groupée de Kris (copie, ancrage des manifestes, QR-C1) |
+| ALP-COPIE-01 | **FAIT** (DEVOS, `lot-i/i0` `3fe2400`) : `copie_quarantaine.ps1`, `copie_lot_I.ps1`, liste I0 (14), fiche `INTERVENTION_KRIS_01.md` ; essais synthétiques conformes ; relecture ZEUS : seules écritures = copies et manifestes en quarantaine. Copie de travail laissée sur `lot-i/i0` pour l'intervention |
+| ALP-I1, ALP-I3 | **EN ATTENTE** : intervention n° 1 de Kris (copie des cinq lots, ancrage des manifestes hors du W3, QR-C1) |
 | P4-S1 | **SANS OBJET dans NILS FACTORY** : le relevé U1 et son analyse relèvent de la session de cadrage et de la session NILS SECURITY (D-049) |
 | Autres | PROPOSÉ ; lancés selon leurs prérequis |
