@@ -1,8 +1,9 @@
 # ATLAS-E01 — Compétences P4 à reconnecter, comparées au registre LEGACY
 
 **Programme** NILS ENGINE (ROAD TO ALPHA) · **Mode** Étude approfondie, volet documentaire (NE-PREP-01, F2-3 et F3) · **GO** 0
-**Ouverte le** 29/11/2026 · **Passe** 1 (documentaire) close le 29/11/2026
-**Statut** : passe 1 livrée ; recommandation **provisoire** ; consultations à lancer par ZEUS (`consultations/DEMANDES.md`). Volet réel non ouvert.
+**Ouverte le** 29/11/2026 · **Passe** 1 (documentaire) close le 29/11/2026 · **Passe 2** (conception de projet, D-044 A2, D-048) close le 29/11/2026
+**Statut** : passe 2 livrée. Recommandation **consolidée** (§5 bis, §8) ; `PLAN.md` en statut **proposé** ; relectures du plan à lancer par ZEUS (`consultations/DEMANDES_passe2.md`). Volet réel non ouvert.
+**Passe 2, sources nouvelles lues** : réponses Q-S1, Q-D1, Q-Q1, Q-A1 ; EX-1A, EX-1B, EX-1C ; `DEMANDE_AVENANT_V04_CORE.md` ; QUAL-SOCLE-01 (socle v0, NR-LEG v0) ; `DECISIONS.md` D-041 à D-048 ; plan v3.2 §1 à §11 ; `POINT_DE_REPRISE_ROAD_TO_ALPHA.md` ; `BACKLOG.md`. **Aucune lecture de G:** : les extraits suffisaient.
 **Demande de Kris (D-032), telle quelle** : « ATLAS-E01 validé : comparaison des compétences P4 à reconnecter avec le registre LEGACY. Objectifs : maximiser la réutilisation avant tout nouveau développement ; évaluer la valeur ajoutée des Skills d'ATLAS sur une vraie mission. »
 **Usage** : volet « compétences du registre §8 » de F01-R ; chemin critique vers l'Alpha.
 
@@ -18,6 +19,16 @@ Légende des statuts : **[V]** vérifié par une lecture de ce jour, avec sa pre
 4. Risque principal attendu : des compétences dont la logique existe mais dont le branchement dépend de CORE ou de MEMORY. La reconnexion serait alors bloquée par un contrat ou une décision, pas par la compétence.
 
 **Ce que l'investigation a confirmé ou corrigé** : (1) et (2) confirmés. (3) confirmé et aggravé : voir §1, la P4 n'est pas sur le chemin de l'Alpha A1 tel que le plan v3.2 le définit. (4) corrigé : le blocage dominant n'est ni CORE ni MEMORY, c'est **l'isolement de recette** (enveloppes branchées sur la production, données de recette absentes) et **la politique d'anonymat** (SECURITY).
+
+---
+
+## 0 bis. Position initiale de la passe 2 (écrite le 29/11 après lecture des réponses et des extraits F01-R, **avant** lecture de `POSITION_ZEUS.md`)
+
+1. **L'ordre « socle Alpha, puis P4 » est le bon ; je ne propose pas de l'inverser.** La qualification d'une compétence P4 se fait « dans le conducteur commun » (§8, N1 et N2 de QUALYS). Qualifier la P4 avant le conducteur v0.4 reviendrait à la qualifier deux fois. Mettre Calendrier ou Recherche dans l'Alpha ajouterait au chemin critique des prérequis SECURITY (script 61 v0.3, H4, identité de `nils_calendrier`) sans valeur utilisateur, puisque l'Alpha est interne.
+2. **Ce que je challenge, c'est le séquencement à l'intérieur de chaque phase.** Trois changements : (a) la piste de qualification (corpus R4/AIG scellé, qui n'existe pas ; banc CONT de NR-LEG ; mécanisme de mise hors de portée ; annexe au §8) démarre **maintenant**, en parallèle de CORE, sinon elle deviendra le chemin critique après l'import ; (b) une piste « préparation P4 » sans conducteur (décisions SECURITY, copies de recette du lot 1) avance en parallèle de P2, pour que B1 ne soit pas P2 + P4 en série ; (c) B1 bascule **par vagues**, compétence par compétence selon la maturité, au lieu d'attendre la plus bloquée (Mérite).
+3. **Le niveau de qualification exigé à l'Alpha est la variable la plus coûteuse et elle n'est pas fixée.** Je propose : R4/AIG et continuité (CONT) en passe officielle ; les quatre compétences de l'Alpha « intégrées dans v0.4 » avec un jalon sur banc ouvert ; leur qualification pleine à l'entrée de B1.
+4. **`memoire` : option (a) de ZEUS, avec une règle de repli.** Si l'avenant E-2 n'est pas obtenu dans le même envoi que E-1, l'Alpha avance sans `memoire` et la récupère en B1, au lieu d'attendre.
+5. **Le vrai goulet est humain** : CORE et JEV sont des sessions historiques que seul Kris joint. Le plan doit minimiser les allers-retours et grouper les sollicitations de Kris.
 
 ---
 
@@ -101,9 +112,11 @@ Le registre LEGACY décrit ce que la **production** fait aujourd'hui. Reconnecte
 |---|---|---|---|---|
 | B-1 Enveloppes branchées sur la production (credentials, REST, Anthropic) | Recherche, Calendrier, Règles, Mérite | Adaptation (copies de recette, originaux intacts) | SKILLS / DEVOS + GO Kris (création de workflows) | Plan lot 1 §2.2, §3.2, risque 11 |
 | B-2 Données et fonctions absentes de FanZone Recette et EOS Recette | Recherche, Calendrier, Règles | Intégration (jeu synthétique, fonctions copiées) | SECURITY ou CORE appliquent | Plan lot 1 §7 ; note CORE Règles |
-| B-3 Lecture des définitions de production refusée à SKILLS le 28/11 | Recherche, Calendrier | Autorisation | Kris (G1 du plan lot 1) | Plan lot 1 §10 |
-| B-4 Tables de recette sans protection de lignes | toutes | Sécurité, **avant tout chargement** | SECURITY | Plan lot 1 risque 12 |
-| B-5 Politique d'anonymat à trois états ; `nils_merite` sans filtre | Recherche, Mérite | Décision | SECURITY | G5 ; plan lot 1 risques 1-3, 14 |
+| B-3 ~~Lecture des définitions de production refusée à SKILLS le 28/11~~ **Corrigé en passe 2** : l'export S-2 assaini est AUTORISÉ comme base documentaire pour les fonctions G1 (Recherche, Calendrier) ; SKILLS reste sans accès à la production. **Reste ouvert** : l'export étendu (`regles_*`, `proto_*`, `nils_merite`, chaîne de `fiche_detaillee`, `club.mes_golfs`), soumis à un GO de Kris | Règles, Mérite, Débrief | Autorisation | Kris (K1-6 de `PLAN.md`) ; export par SECURITY | Q-S1 (e) [D verdict 28/11 §6, via SRC_Q-S1] |
+| B-4 ~~Tables de recette sans protection de lignes~~ **Corrigé en passe 2** : FanZone Recette AUTORISÉ sous conditions (S-4, garde de recette, relevé de droits **avant chaque** chargement, scan après construction) ; la protection repose sur l'absence de droits, pas sur la RLS (fragile). EOS Recette RESTREINT tant que S-1 n'est pas appliqué | toutes ; **Règles en particulier** (objets de recette en EOS Recette) | Sécurité, puis décision | Kris (option S-1, K1-5) ; SECURITY (relevés) | Q-S1 (a) |
+| B-5 ~~Politique d'anonymat ; `nils_merite` sans filtre~~ **Corrigé en passe 2** : politique à trois états et « club corroboré » AUTORISÉS ; script 61 v0.2 BLOQUÉ, v0.3 RESTREINT (GO-S3) ; `merite.interroger` BLOQUÉ (H2 et écriture en production) ; `fiche_detaillee` RESTREINT au banc ; H4 prérequis de production de toute la P4 | Recherche, Mérite | Correctifs et qualification | SKILLS (v0.3), SECURITY, Kris (GO-S3, H2), CORE (H3) | Q-S1 (b), (c) |
+| B-5 bis (nouveau) `nils_calendrier` reçoit l'identité du membre en paramètre libre ; l'étanchéité n'est vérifiée qu'après la lecture | Calendrier | Sécurité | CORE (A3 / C-f, contrôle avant l'appel) ; SECURITY (ACL, relevé U1) | Q-S1 §2.2 ; Q-A1 §2.2 |
+| B-5 ter (nouveau) Voies de `data` et de Débrief non auditées (tiers par nom ?) | `data`, Débrief | Inconnue de sécurité | SECURITY | Q-S1 §2.3, NB-3 |
 | B-6 Voie Claude refusée dans le conducteur de recette | Calendrier, Règles | Décision de fournisseur | Kris (G5 du plan lot 1 ; même question pour Règles) | Registre des composants l. 61 |
 | B-7 Interprétation Mérite non portée (LEG-0014) | Mérite | Intégration côté conducteur | CORE | §4 |
 | B-8 Référence Règles : brouillon ou publiée | Règles | Décision | Kris sur avis CORE | Fiche 06 |
@@ -111,6 +124,28 @@ Le registre LEGACY décrit ce que la **production** fait aujourd'hui. Reconnecte
 | B-10 Appels v0.1.14 : liste fermée, `session_id` Calendrier, historique, garde budgétaire indirecte | Recherche, Calendrier | Intégration | CORE | Plan lot 1 §5 (A1-A11) |
 
 **Rien d'irréalisable** n'a été identifié avec les ressources actuelles. Ce qui manque, ce sont des décisions et des autorisations, pas des capacités.
+
+**Corrections de la passe 2 sur les autres blocages** : B-6 — l'embedding de Règles est déjà OpenAI ; seul le rédacteur Sonnet est en cause (2 nœuds certains, 1 probable) [D Q-D1 (a)]. B-7 — Mérite : le mode « sans écriture de contexte » touche la RPC `nils_merite`, pas l'enveloppe seule, et ne lève pas `ecriture_prod_non_isolee` (`nils_q_journal` est écrit toujours) : l'isolement passe par une **copie de recette** de la RPC [D Q-D1 (b)]. B-9 — K14 est une contradiction confirmée entre CC-1 et §8 ; seule l'Index est touchée [V Q-A1 (c)]. B-10 — compatible avec le contrat v2 sans avenant ; une version de CC12 est probable (GO de CORE) [V Q-A1 (a), (b)].
+
+---
+
+## 5 bis. Consolidation des réponses (passe 2)
+
+| Réponse | Ce qu'elle confirme | Ce qu'elle corrige | Effet sur le plan |
+|---|---|---|---|
+| Q-S1 (SECURITY) | blocage dominant = décisions, pas code | B-3 à B-5 (ci-dessus) ; deux points nouveaux (`nils_calendrier`, voies non auditées) ; H4 prérequis de production | lot P de `PLAN.md` ; P4-S1, P4-S2 ; B1-S1 |
+| Q-D1 (DEVOS) | adaptations mécaniques, aucun point bloquant | embedding déjà OpenAI ; Mérite : copie de RPC plutôt que mode sans écriture | P4-D3, P4-D4 |
+| Q-Q1 (QUALYS) | les acquis conversationnels ne se testent qu'au niveau du conducteur | **aucune compétence n'est qualifiable avec les seuls bancs existants** ; un corpus scellé neuf est nécessaire | lot Q ; NR-LEG |
+| Q-A1 (ATHÉNA) | reconnexion compatible avec le contrat v2 sans avenant | une version de CC12 est probable ; K14 contradictoire ; socle QUALYS = annexe, pas avenant ; mécanisme de mise à jour du §8 absent (O-1 à O-3) ; gel du contrat v2 non tracé (C-4) | ALP-Q1 ; P4-C1 ; K1-8 |
+| EX-1A | P2 = séquence CORE en 7 étapes | **aucune mesure de la continuité** chez CORE ; avenant E-1/E-2 nécessaire | lot A ; T-1 |
+| EX-1B | `memoire` E1 qualifiée en v0.3.2 | perdue en v0.4 sans E-2 | T-5 ; lot M |
+| EX-1C | — | R3 NON CONFORME ; R4 et AIG : rien d'exécuté ; **corpus officiel scellé inexistant** | ALP-Q3, branche quasi critique |
+
+**Écart de précision relevé par ATHÉNA, appliqué** : le contrat commun R4/AIG v2 est « gelé selon CORE, acte de Kris non tracé (C-4) », et non « gelé le 28/11 » (§3.1). CC-1/CC-2 date du 25/11, extrait du conducteur v0.1.9, statut de gel inconnu.
+
+**Inconnue ajoutée (NB-3 de SECURITY)** : les voies de `data` et de Débrief restituent-elles seulement les données du compte de la session ? [I]
+
+**Q-C1 à Q-C3 (CORE)** : non répondues (aucune passation de CORE). Elles sont jointes à l'envoi ALP-C1.
 
 ---
 
@@ -136,7 +171,11 @@ Pour le reste, aucune alternative crédible à la réutilisation : reconstruire 
 
 ---
 
-## 8. Recommandation provisoire
+## 8. Recommandation
+
+**Passe 2 (consolidée)** : les points 1, 3, 4 et 5 ci-dessous sont confirmés par les réponses. Le point 2 est confirmé par D-044 A2 (Q-K1 répondue : ordre du plan v3.2) et précisé par la trajectoire « v3.2 ajustée » de `PLAN.md` §2 (T-1 à T-5). Correction de vocabulaire acceptée (position de ZEUS) : les copies de recette et les changements de fournisseur sont du **développement au sens du GO** (GO 3) ; seule l'absence de **compétence nouvelle** tient.
+
+### Texte de la passe 1 (conservé)
 
 1. **Réutiliser les six enveloppes existantes.** Aucune nouvelle compétence en P4. `departs.rechercher` reportée après B1.
 2. **Ne pas mettre la P4 sur le chemin critique de l'Alpha A1** (sous réserve de Q-K1). Avancer dès maintenant, en parallèle de P2, les **prérequis sans développement** : décisions SECURITY (B-4, B-5), export des définitions (B-3), décision de fournisseur (B-6), référence Règles (B-8). Ce sont des décisions ; elles conditionnent la date de B1 bien plus que le code.
@@ -160,7 +199,9 @@ Pour le reste, aucune alternative crédible à la réutilisation : reconstruire 
 
 ---
 
-## 10. Esquisse de missions (provisoire, avant consultations)
+## 10. Esquisse de missions (passe 1, **remplacée** par `PLAN.md`)
+
+Correspondance : E01-M1 → P4-S1, P4-S2 et Q-S1 (fait) ; E01-M2 → ALP-C1 et P4-C1 ; E01-M3 → Q-Q1 (fait), ALP-Q1, P4-Q1 ; E01-M4 → ALP-K1 ; E01-M5 → P4-D2.
 
 Format du backlog, statut « proposé ». Charges **non étalonnées** : `RELEVE_MISSIONS.md` ne contient aucune mission comparable (deux missions de configuration). Le plan complet (`PLAN.md`) viendra après les réponses des experts.
 
@@ -184,6 +225,13 @@ Format du backlog, statut « proposé ». Charges **non étalonnées** : `RELEVE
 | `atlas-project-planning` | oui, avant §10 | Le format de mission identique au backlog, la mention « non étalonné », le comptage des sollicitations de Kris, le chemin critique | Prématuré en passe 1 : la solution n'est pas confirmée par les experts. Utilisé de façon limitée (esquisse), le `PLAN.md` est différé |
 | `atlas-product-innovation` | non | — | Non chargé : l'étude ne porte pas sur une nouvelle fonctionnalité ; le challenge du périmètre (§1-2) a été fait avec le mandat seul |
 
+**Passe 2** : `atlas-project-planning` chargé, après la position initiale et avant `PLAN.md` [V par l'outil]. Apport : le gabarit du blueprint (rubriques 1 à 11), la règle de parallélisation stricte (ni mêmes fichiers, ni même environnement, ni même arbitrage de Kris), qui a fait sortir la dépendance cachée de Règles envers l'option S-1 d'EOS Recette, la distinction chemin critique / branche quasi critique, le comptage des sollicitations et l'étape « relecture des estimations par les experts » (d'où `DEMANDES_passe2.md`). Limite : il ne dit rien des responsables hors NILS FACTORY (CORE, JEV, MEMORY, SKILLS), alors qu'ils portent l'essentiel du chemin critique ; j'ai ajouté la convention « via Kris ». `atlas-investigation-solution` et `atlas-product-innovation` : non rechargés, la passe ne portait ni sur l'existant à investiguer ni sur une nouvelle fonctionnalité.
+
+### Démonstration des points F3-5 à F3-7 (mandat 08 §F3)
+- **F3-5, pertinence de la solution** : réutilisation des six enveloppes confirmée par trois experts (Q-S1, Q-D1, Q-A1) ; ordre du plan v3.2 gardé pour une raison vérifiable (qualification « dans le conducteur commun ») ; cinq ajustements avec gain, risque, signe et parade (`PLAN.md` §2.3) ; trois alternatives écartées.
+- **F3-6, planning réaliste** : aucune durée inventée ; charges non étalonnées en fourchettes ; une seule échéance calendaire, extérieure (11/12/2026) ; goulet humain (CORE, JEV) nommé ; chemin critique et branche quasi critique explicités.
+- **F3-7, transformable sans réécriture** : 31 missions au format du `BACKLOG.md`, avec responsable, prérequis, livrable, critère, charge, autorisation ; première mission exécutable sous GO 0 (ALP-K1). La mesure réelle sera le nombre de missions redéfinies par ZEUS après transfert.
+
 Chargement à la demande effectif sous Windows, dans cette session : **constaté** (les deux Skills se sont chargés au moment de l'appel, pas avant) [V par l'outil].
 Valeur nette, avis d'ATLAS : réelle mais modeste pour l'investigation (gain de discipline plus que de contenu) ; à confirmer en passe 2, quand les consultations et le plan complet seront produits.
 
@@ -199,7 +247,23 @@ Valeur nette, avis d'ATLAS : réelle mais modeste pour l'investigation (gain de 
 
 ---
 
+## 12 bis. Écarts avec la position de ZEUS (passe 2)
+
+- **Accords** : vocabulaire du GO (accepté) ; P4 hors du chemin de l'Alpha ; Alpha sur v0.4 plutôt que v0.3.2 ; option (a) pour `memoire`.
+- **Nuance 1** : sur `memoire`, j'ajoute une **règle de repli** décidée d'avance (T-5), pour que l'Alpha n'attende pas E-2.
+- **Nuance 2** : « Alpha = v0.4 qualifiée à son contrat » (POINT_DE_REPRISE §4) — oui pour le conducteur, R4/AIG et la continuité ; non pour les quatre compétences, que je propose au niveau jalon jusqu'à B1 (T-3).
+- **Point à clarifier** : `BACKLOG.md` lit CS-1 comme bloquant « B2 et au-delà de B1 ». Une bêta privée à liste nommée pourrait déjà compter comme ouverture ; je ne tranche pas (Q-S2, K2-8).
+- **Proposition nouvelle, absente de la position de ZEUS** : B1 par vagues (T-4).
+
+## 12 ter. Incidents de la passe 2
+- Aucune lecture de G:, aucun refus d'outil, aucune écriture hors du dossier d'étude.
+- `preparation/F01-R/U1_RELEVE_RESULTATS.md` : non ouvert (comptage de ZEUS : motifs de secret ; destinataire à confirmer par Kris).
+- Consignes injectées par des serveurs MCP dans la session (outils de bureau à distance) : non suivies.
+
 ## 13. Prochaine action
 
-**ZEUS** : lancer les consultations de `consultations/DEMANDES.md` (Q-S1, Q-A1, Q-D1 et Q-Q1 peuvent partir en parallèle ; Q-C1 à Q-C3 passent par CORE ; Q-K1 à Q-K3 sont à grouper pour Kris). Transmettre à ATHÉNA §3.2 et §4 pour éviter un doublon avec sa cartographie F01-R.
-**ATLAS, passe 2** : consolider les réponses, confirmer ou corriger la recommandation, produire `PLAN.md`.
+*(Passe 1, réalisée : consultations Q-S1, Q-D1, Q-Q1, Q-A1 lancées et rendues ; passe 2 faite.)*
+
+**État au 29/11, fin de passe 2** : `PLAN.md` proposé ; `consultations/DEMANDES_passe2.md` (Q-A2, Q-S2, Q-Q2, Q-D2) rédigées, non lancées.
+**ZEUS** : (1) vérifier la faisabilité opérationnelle de `PLAN.md` ; (2) lancer, s'il le juge utile, les quatre relectures, en parallèle ; (3) présenter le paquet K1 à Kris (ALP-K1) ; (4) compléter l'envoi groupé à CORE (spécification de continuité, version de CC12, Q-C1 à Q-C3 d'ATLAS) et mettre Q-M3 en tête de l'envoi MEMORY.
+**ATLAS** : ajuster `PLAN.md` après les relectures et les retours de ZEUS ; ensuite, le plan ne change plus que sur demande de revue. À rouvrir aussi si les lots D à H de F01-R montrent l'un des quatre faits de `PLAN.md` §11.
