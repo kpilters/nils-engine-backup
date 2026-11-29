@@ -246,9 +246,9 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 |---|---|
 | ALP-K1 | **FAIT** : D-049 (réponses au lot 02) |
 | ALP-C1, ALP-C3, ALP-M1 | **EN COURS** : envois groupés transmis par Kris (`preparation/F01-R/ENVOIS_GROUPES_v3.md`) |
-| ALP-I0 | **EN COURS** (lancée le 29/11) |
-| ALP-Q2 | **EN COURS** (lancée le 29/11) |
-| ALP-Q1 | **EN COURS** (lancée le 29/11) |
+| ALP-I0 | **INTERROMPUE** (perte de la conversation) : aucun livrable [V]. À relancer après A3 |
+| ALP-Q2 | **FAIT** : SEC-NE-11, D-050 |
+| ALP-Q1 | **EN COURS** : projet v1 fait ; revue QUALYS faite (accord sous réserve) ; v2 par ATHÉNA avec C-1 à C-7, puis envoi à CORE et JEV |
 | ALP-I0S | À LANCER après ALP-I0 |
 | ALP-R0 | À LANCER avant ALP-C6 (pas sur le chemin critique immédiat) |
 | P4-S1 | **SANS OBJET dans NILS FACTORY** : le relevé U1 et son analyse relèvent de la session de cadrage et de la session NILS SECURITY (D-049) |

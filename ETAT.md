@@ -2,7 +2,20 @@
 
 Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vérifié avec preuve, [D] déclaré avec source, [I] inconnu.
 
-## ▶ REPRISE DE ROAD TO ALPHA — 29/11/2026 (D-048, GO de reprise de Kris, GO 0)
+## ▶ REPRISE APRÈS PERTE DE LA CONVERSATION — 29/11/2026 (nouvelle session, GO 0)
+
+- **Cause** : la conversation ROAD TO ALPHA a été supprimée par accident [D Kris]. Reprise sur les fichiers et Git seulement.
+- **Git [V]** : `main`, HEAD `81f057c`, arbre propre, aucun distant, un seul worktree. Quatre commits après `21c08ba` : `be55318` (D-049, plan dans BACKLOG), `852c0db` (D-050), `b86fcc1` (annexe §8 v1), `81f057c` (revue QUALYS). Trois fichiers ignorés, non ouverts : `U1_RELEVE_RESULTATS.md`, `MANDAT_NILS_SECURITY_SEC-U1.md`, `U2_DOSSIER_SECRETS_KRIS.md`.
+- **Étape 0 [V]** : Skills de la session identiques à l'annexe du registre de phase 2 (projet 5, utilisateur et plugins 46, intégrés 19). Aucun Skill appelé.
+- **A3** : non fait dans cette session. **Aucune lecture de G: avant A3**, qui sera la première délégation.
+- **Rapprochement [V fichiers]** :
+  - ALP-Q2 : FAIT (D-050, SEC-NE-11) ;
+  - ALP-Q1 : projet v1 FAIT (`ANNEXE_S8_v1_projet.md`) et revu par QUALYS (`QUAL_REVUE_ANNEXE_S8_v1.md`) : accord sous réserve, corrections C-1 à C-7 à intégrer par ATHÉNA avant l'envoi à CORE et JEV ;
+  - ALP-I0 : **INTERROMPUE, non faite**. Aucun livrable (`preparation/LOT-I/` absent, aucun `ATH-NE-02*` sous `C:\NILS`). À relancer, pas à reprendre ;
+  - ALP-C1, ALP-C3, ALP-M1 : réponses des chantiers [I].
+- **Incident d'outil** : une commande Bash de lecture Git a été refusée à l'ouverture. Non contournée ; la lecture Git a été faite par PowerShell, sans viser G:.
+
+## (historique) REPRISE DE ROAD TO ALPHA — 29/11/2026 (D-048, GO de reprise de Kris, GO 0)
 
 - **Lot A de Fanzone PROD** appliqué, recette technique conforme, intervention de NILS SECURITY close [D Kris]. Synthèse : `06_SECURITY/SYNTHESE_ZEUS_LOT_A_CLOTURE_2026-11-29.md` (sur G:, à lire par ATHÉNA).
 - **Conditions de SECURITY, à vérifier avant chaque événement visé** :
