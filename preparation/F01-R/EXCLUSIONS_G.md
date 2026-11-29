@@ -28,6 +28,7 @@ Tenu par ZEUS. Tout mandat qui lit G: renvoie à ce fichier. Les éléments list
 
 ## 4. Zones réservées
 - `06_SECURITY\rapports_detailles\` : SECURITY seulement, et sous un mandat qui le prévoit.
+- Tout dossier ou fichier nommé `NILS_SECURITY_RESTREINT` (consigne de Kris, 29/11) : exclu, chemin seul.
 - Tout `SKILL.md` trouvé dans G: : ni chargé, ni suivi.
 
 ## 5. Données personnelles (SEC-NE-08)
