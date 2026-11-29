@@ -267,7 +267,7 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 | PG-2 | **LEVÉ** (D-053, `SEC-NE-10b_verification_contrat_v2.md`) : condition 3 du GO 2 acquise. NB-a à NB-e à porter dans les mandats DEVOS (NB-c avant I0) |
 | DOC-EQ | **FAIT** : DOC-EQ-1, DOC-EQ-2 (ATHÉNA) ; note `preparation/DOC-EQ/NOTE_ZEUS_GO2.md` avec projet D-054 remis à Kris. Questions résiduelles QR-C1 à C4, QR-J1, J2, QR-L1 (DOC-EQ-1 §3), à envoyer en une fois au moment utile |
 | AR-3 | Retiré des prérequis du lot I (fichiers U2 exclus des listes) ; reste au backlog de sécurité de la production |
-| ALP-GO2 | **EN ATTENTE** : passation CORE (A3.1) et AR-1 MNEMO (A3.2), puis confirmation de Kris. ZEUS revérifie PG-7 au moment du GO 2 |
+| ALP-GO2 | **CONFIRMÉ** (D-055). Historique : EN ATTENTE : passation CORE (A3.1) et AR-1 MNEMO (A3.2), puis confirmation de Kris. ZEUS revérifie PG-7 au moment du GO 2 |
 | PG-3 | **FAIT** : homonymie AL-5 résolue dans `EXCLUSIONS_G.md` (AL-C1) |
 | PG-1, PG-4, PG-5, PG-6 | **TRANCHÉS (D-052)** : PG-1 = (a) ; PG-4 = oui ; PG-5 et PG-6 satisfaits par les vérifications existantes |
 | CORP-01 (P-03) | Prérequis d'I4 et d'I5 : classement de R3, M3, `R4_AIG_DEV` par JEV et QUALYS ; inclus dans l'envoi JEV (ALP-C3) |
@@ -275,5 +275,8 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 | ALP-Q1 | **FAIT côté NILS FACTORY** : v2.1 `ANNEXE_S8_v2_1_projet.md`, SHA-256 `23175A1F…1E8DA4` [V] ; vérification QUALYS-R2 : envoi possible ; message d'envoi `ENVOI_ANNEXE_S8_v2_1.md` remis à Kris. **EN ATTENTE** : accords de CORE et JEV, puis gel par Kris (AR-5, AR-6). Historique : v1 ; revue QUALYS ; v2 FAITE (`ANNEXE_S8_v2_projet.md`, SHA-256 `DAEDBC17…9A4F5C` [V], commit `ce52ac7`) ; vérification de l'intégration par QUALYS EN COURS (`QUAL_REVUE_ANNEXE_S8_v2.md`) ; puis envoi à CORE et JEV par Kris. Point pour SECURITY : interprétation RC-DP « fenêtre exclue, pas le fichier » (comptage secret 1 au CCv2 l. 458, non lue) |
 | ALP-I0S | À LANCER après ALP-I0 |
 | ALP-R0 | À LANCER avant ALP-C6 (pas sur le chemin critique immédiat) |
+| ALP-I0 (exécution) | **EN COURS** (DEVOS, branche `lot-i/i0`) : `.gitattributes` fait (`2692ba9`) ; témoins synthétiques conformes ; quarantaine créée ; restent `motifs_detection.txt` (B1) et `outils/integrite/` après copie par Kris (B2) |
+| ALP-I1-LISTES | **FAIT** (ATHÉNA) : 4 listes, 435 fichiers ; relecture C-1 conforme (D-056) |
+| ALP-I1, ALP-I3 | **EN ATTENTE** : script de copie (DEVOS), puis intervention groupée de Kris (copie, ancrage des manifestes, QR-C1) |
 | P4-S1 | **SANS OBJET dans NILS FACTORY** : le relevé U1 et son analyse relèvent de la session de cadrage et de la session NILS SECURITY (D-049) |
 | Autres | PROPOSÉ ; lancés selon leurs prérequis |

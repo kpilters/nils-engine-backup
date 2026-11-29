@@ -478,4 +478,19 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Conditions de D-049 A3** : A3.1 remplie par équivalence documentaire (D-054) ; A3.2 remplie (D-054) ; A3.3 acquise (D-053).
 - **Vérifications finales de ZEUS [V, 29/11]** : PG-7 conforme (`git remote -v` vide ; `.git\hooks\` ne contient que des fichiers `.sample`) ; arbre propre au commit `4a336a1`. PG-5 et PG-6 : D-052.
 - **Autorise** : les lots I0 à I5 et IQ selon leurs verdicts (SEC-NE-10). **Restent bloqués** jusqu'à la levée prévue : exécution d'I4 ; entrées de bancs brûlés ; I2 (b). Aucun import n8n, aucune action en recette distante ou en production.
-- **Consignes de Kris** : lancer DEVOS sur I0 ; préparer les listes exactes de copie pour I1 et I3 avec les empreintes attendues ; regrouper au maximum ses interventions manuelles ; paralléliser ; ne pas rouvrir les décisions acquises sans fait nouveau ; pas de nouveaux cycles de validation.
+- **Consignes de Kris** (suite en D-056) : lancer DEVOS sur I0 ; préparer les listes exactes de copie pour I1 et I3 avec les empreintes attendues ; regrouper au maximum ses interventions manuelles ; paralléliser ; ne pas rouvrir les décisions acquises sans fait nouveau ; pas de nouveaux cycles de validation.
+
+## D-056. Décisions d'exécution de ZEUS sur I0, I1 et I3 (dans le mandat du GO 2)
+
+- **Date** : 29/11/2026. **Décideur** : ZEUS (opérations ordinaires du mandat, D-052).
+- **I0, B1** : le fichier de motifs est renommé `outils/motifs_detection.txt`. Le nom `motifs_secrets` tombait sous `*secret*` du `.gitignore`. Pas de `git add -f`, `.gitignore` inchangé.
+- **I0, B2** : la règle de configuration qui refuse toute commande shell visant `C:\NILS\laboratory` (laboratoire fermé) est **respectée, non contournée**. L'outil `integrite` suit la voie V1 : Kris le copie du laboratoire vers la quarantaine `I0-integrite`, avec le même script que les autres lots ; DEVOS le copie ensuite dans le dépôt en vérifiant les empreintes.
+- **Listes I1 et I3** (`preparation/LOT-I/listes/`, ATHÉNA) : relecture C-1 de ZEUS **conforme** [V Grep : aucun nom U2, AL, HERMES, `NILS_SECURITY_RESTREINT`, `*attendus*`, configuration, `credential`, `secret`, `token`, `password`, `.env` ; 3 « procedure » métier admises ; UTF-8 sans BOM, LF]. Total : 435 fichiers, dont 338 avec empreinte déclarée et 97 sans manifeste.
+- **Points d'ATHÉNA tranchés** :
+  1. lectures strictes R-S1 à R-S6 : maintenues en `DIFFERE` (23 fichiers), levées plus tard en une fois si un lot en a besoin ;
+  2. R-4 : les fichiers communs de B ne sont pas copiés ; mention « non copiées, A fait foi (D-054) » dans la table d'origine ;
+  3. LOT2e réécrits : valeurs du manifeste v5 ; un écart suspend le fichier et remonte à Kris ;
+  4. I3 : l'empreinte de gel `41dc385e…` est l'attendu de la copie AL-C1 (le contrat la fixe, INV-1) ;
+  5. pièces de gel en double (I1-A et I3) : copiées deux fois, lots indépendants, sans coût pour Kris (copie scriptée) ;
+  6. contrat R4/AIG v1 (I1-A) : copié en quarantaine, **entrée dans le dépôt `DIFFERE`** (remplacé par la v2). L'AL-C1 entre dans le dépôt après la réponse de Kris à QR-C1.
+- **Empreintes des listes [V ZEUS]** : `LISTE_I1-A.tsv` `750D4D88…8C6DB7` ; `LISTE_I1-B.tsv` `A2941398…156B8A` ; `LISTE_I1-MEM.tsv` `B9A373BD…D47A11B` ; `LISTE_I3.tsv` `21CBD305…A466A5A9` ; `LISTES_I1_I3.md` `0F474144…89AAD1AE`.
