@@ -2,6 +2,7 @@
   "agent": "zeus",
   "permissions": {
     "disableBypassPermissionsMode": "disable",
+    "additionalDirectories": ["G:\\Mon Drive\\NILS SHARED", "G:\\Mon Drive\\NILS LEGACY"],
     "deny": [
       "Bash(*push*)",
       "PowerShell(*push*)",
@@ -89,6 +90,12 @@
 
       "Edit(//g/Mon Drive/NILS SHARED/**)",
       "Edit(//g/Mon Drive/NILS LEGACY/**)",
+      "Bash(*NILS SHARED*)",
+      "PowerShell(*NILS SHARED*)",
+      "Bash(*NILS LEGACY*)",
+      "PowerShell(*NILS LEGACY*)",
+      "Bash(*NILS\\ SHARED*)",
+      "Bash(*NILS\\ LEGACY*)",
 
       "mcp__*",
       "ListMcpResourcesTool",
