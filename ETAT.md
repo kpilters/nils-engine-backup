@@ -15,6 +15,8 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
   - ALP-C1, ALP-C3, ALP-M1 : réponses des chantiers [I].
 - **D-051** : reprise validée par Kris ; mandat A3 → ALP-I0, ALP-Q1 v2, puis ALP-I0S ; arbitrages en réserve dans BACKLOG (AR-1 à AR-9).
 - **A3 CONFORME à 21:10** [D ATHÉNA, registre F01-R]. **Délégations en cours depuis 21:10** : ALP-I0 (ATHÉNA → `preparation/LOT-I/ATH-NE-02_contrat_import.md`) et ALP-Q1 v2 (ATHÉNA → `preparation/QUAL-SOCLE-01/ANNEXE_S8_v2_projet.md`). **Point de reprise** : un fichier absent = mission non faite ; une reprise dans une autre session exige un nouvel A3. **Ensuite** : ALP-I0S (SECURITY, SEC-NE-10) dès la remise d'ALP-I0.
+- **Avancement (soir)** [V commits] : ALP-I0 v1 `e22d74d` ; annexe v2 `ce52ac7`, v2.1 `639f90d` (`23175A1F…`), envoi remis à Kris ; ALP-I0S RESTREINT `6186a94`. **En cours** : contrat d'import v2 (ATHÉNA). **Présentés à Kris** : PG-1 (R1/D-024), PG-4, PG-5, PG-6.
+- **Refus d'outil (2e)** : une commande `git config --global/--system` de ZEUS refusée (règle D-037, attendue). Non contournée ; PG-6 reste à Kris.
 - **Incident d'outil** : une commande Bash de lecture Git a été refusée à l'ouverture. Non contournée ; la lecture Git a été faite par PowerShell, sans viser G:.
 
 ## (historique) REPRISE DE ROAD TO ALPHA — 29/11/2026 (D-048, GO de reprise de Kris, GO 0)

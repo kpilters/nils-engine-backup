@@ -16,6 +16,8 @@ Tenu par ZEUS. Tout mandat qui lit G: renvoie à ce fichier. Les éléments list
 - `NILS SHARED\06_SECURITY\INTEGRATION_MNEMO_E1\v2\VERDICT_SECURITY_RECONCILIATION_V5_2026-11-28.md` (AL-5, EX-1D : attendus de `CORPUS_INEDIT_C5_PREENREGISTRE`, l. 49 et 71-82). Ajouté par ZEUS en application de D-045.
 - `NILS SHARED\06_SECURITY\INTEGRATION_MNEMO_E1\v2\VERDICT_SECURITY_QUALIFICATION_R3_v1_1_2026-11-28.md` (par prudence : 15 occurrences d'« attendu » sur le périmètre de R3, risque comparable à AL-1).
 
+- **Homonymie AL-5 (PG-3, SEC-NE-10 RB-8), résolue par ZEUS le 29/11** : dans ce fichier, AL-5 désigne **uniquement** le verdict de réconciliation V5 ci-dessus. Le contrat commun R4/AIG v2, appelé « AL-5 » dans EX-1C, est désormais **AL-C1**. AL-C1 n'est pas une exclusion de ce fichier : son statut de lecture et d'import suit SEC-NE-10 §6.4 et le contrat d'import v2.
+
 - AL-F1 (EX-1F) : les rapports GI `RAPPORT_F2A_…_v1_1` (l. 20, 22, 31, 56) et `RAPPORT_P1…` (l. 14-31, 40, 52, 58-61) citent des identifiants de questions et des extraits de réponses du corpus A, qui n'est pas classé. Ces lignes sont exclues ; lecture par fenêtres seulement. Exclusion ajoutée par ZEUS en application de D-045.
 - AL-E1 (EX-1E) : `05_SKILLS\ETAT_CHANTIER_SKILLS.md` l. 4-8 et 12-16 (`service_role`, « mot de passe » à la l. 14). Ces lignes sont exclues. Kris vérifie la l. 14, qui figure aussi dans la liste U2.
 
