@@ -37,7 +37,8 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
 | NP1-SEC-B | Consolidation : configuration candidate (non installée), protocole T1 à T11, critères d'acceptation, restauration, risques de la matrice | security | NP1-ATH-A | `SEC-NE-02_proposition_consolidee.md`, `settings_candidat_NE-PREP-01.json` | permet à Kris de tout décider en une fois | FAIT |
 | NP1-ARB | Arbitrage de la configuration et du protocole | Kris | NP1-SEC-B | D-032 | — | FAIT sur le principe |
 | NP1-SEC-C | Candidat v2 : syntaxe des Skills, G:, sans O-15, `mcp__*` examiné ; protocole final (T10 sur les Skills, T11 en observation seule) | security | NP1-ARB, D-033 | `settings_candidat_NE-PREP-01_v2.json`, `SEC-NE-03_candidat_final.md` | soumis à Kris avant installation | EN COURS |
-| NP1-CFG | Application selon D-011, puis qualification ciblée T1 à T5 | Kris (application), agents (essais), security (contrôle) | NP1-ARB, témoin créé par Kris | preuves des refus | interdictions anciennes et nouvelles vérifiées | EN ATTENTE |
+| NP1-CFG | Application selon D-011, puis qualification ciblée (phase 1 : v3 ; phase 2 : v4 sur G:) | Kris (application), agents (essais), security (contrôle) | NP1-ARB, témoin créé par Kris | preuves des refus | interdictions anciennes et nouvelles vérifiées | FAIT : phase 1 (D-035), phase 2 (D-040) ; commit de v4 par Kris en attente |
+| NP1-SEC-G | Contrôle de sortie de la phase 2, validation de la variante A3, conditions du mode Auto | security | phase 2 | `SEC-NE-07_controle_sortie_phase2.md` | verdict motivé | FAIT |
 | NP1-ISO | Solution d'isolation proportionnée avant toute donnée réelle | security, athena | NP1-ARB | proposition | — | DIFFÉRÉ (D-028) |
 | NP1-MCP | Ouverture des connecteurs agent par agent, en lecture d'abord | ZEUS, security | R6 arbitrée | — | refus d'écriture observé sur un objet de test | BLOQUÉ (R6) |
 
@@ -64,7 +65,8 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
 
 | # | Prérequis | Statut | Qui |
 |---|---|---|---|
-| F1-P0 | Protections installées et qualifiées (NP1-CFG), règles Edit sur G: comprises | EN ATTENTE | Kris, SECURITY |
+| F1-P0 | Protections installées et qualifiées (NP1-CFG), règles Edit sur G: comprises | Qualifiées (D-040). Levé au commit de v4 par Kris | Kris, SECURITY |
+| F1-P0b | Comptage A3 par ATHÉNA, verdict CONFORME, première délégation d'une nouvelle session (SEC-NE-07 §3) | À FAIRE au lancement | ZEUS, ATHÉNA |
 | F1-P1 | NILS SHARED : `G:\Mon Drive\NILS SHARED`, en consultation exclusive (D-032) | [D] chemin donné par Kris. Ouverture à l'environnement par Kris **après** NP1-CFG et vérification du périmètre | Kris |
 | F1-P2 | NILS LEGACY : `G:\Mon Drive\NILS LEGACY`, en consultation exclusive (D-032) | idem F1-P1 | Kris |
 | F1-P3 | Passations `PASSATION_<CHANTIER>_2026-11-28.md` | **À CONFIRMER**, au fil des annonces de Kris. Ce n'est pas un blocage général : un chantier sans passation est classé « à qualifier » | Kris |
@@ -78,6 +80,7 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
   - secret ou corpus scellé dans une source ;
   - modification d'un contrat gelé.
 - **Lancement** : dès que F1-P0 et F1-P1 sont levés et que Kris a confirmé l'accès documentaire, ZEUS lance l'étape 1 en lecture seule, sans nouvel arbitrage (D-032). Il travaille chantier par chantier, au fil des passations disponibles.
+- **Modalité en mode Auto (D-040, SEC-NE-07 §4)** : ATHÉNA lit G: et remet des extraits (faits, chemins, citations courtes, statuts) ; ZEUS rédige les fiches sans lire G: lui-même. Grep seulement sur fichiers nommés. Corpus non classés : chemin seul. Lecture de n8n et Supabase : BLOQUÉE (F1-P4).
 
 ## ATLAS-E01. Première étude réelle d'ATLAS — VALIDÉE (D-032), à lancer
 

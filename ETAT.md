@@ -34,7 +34,7 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 | NE-PREP-01 / NP1-ARB Arbitrage de la configuration (A-1 à A-6, E-K1 à E-K12) | Kris | FAIT sur le principe (D-032) ; JSON final à soumettre | — |
 | NE-PREP-01 / NP1-SEC-C Corrections du candidat (syntaxe Skill, G:), protocole final | SECURITY | FAIT, soumis à Kris le 29/11 (étape 0) | `SEC-NE-03_candidat_final.md` ; `settings_candidat_NE-PREP-01_v2.json`, SHA-256 `A984A63E…E4DFD9` [V ZEUS : JSON valide, 150 règles distinctes, 20 règles actives identiques et dans l'ordre, différentiel v1 → v2 conforme à SEC-NE-03] |
 | NE-PREP-01 / NP1-SEC-D Candidat définitif v3 et guide d'installation | SECURITY | FAIT ; v3 soumise à Kris le 29/11 | `settings_candidat_NE-PREP-01_v3.json`, SHA-256 **H1 = `6A47886AC670FD4D1FB5CB3C921D3EF918EF7A5C5346731B7346D70805F73717`** [V ZEUS : 150 règles, une seule différence avec v2, Skill(skill:humanizer) devenu Skill(skill:keybindings-help)] ; `SEC-NE-04_installation.md` (relu par ZEUS) ; relevé T11-0 : `NE-PREP-01_T11-0_releve.md` |
-| NE-PREP-01 / NP1-CFG Installation et qualification T1 à T11, puis C6 et la phase 2 sur G: | Kris, agents, SECURITY | EN ATTENTE de NP1-SEC-D | — |
+| NE-PREP-01 / NP1-CFG Installation et qualification T1 à T11, puis C6 et la phase 2 sur G: | Kris, agents, SECURITY | Phase 1 acceptée (D-035) ; phase 2 ACCEPTÉE (D-040) ; commit de v4 par Kris en attente | `NE-PREP-01_phase1_resultats.md`, `NE-PREP-01_phase2_resultats.md`, `SEC-NE-05`, `SEC-NE-07` |
 | F01-R Plan de reprise | ZEUS | PRÉPARÉE, non lancée | voir BACKLOG |
 | ATLAS-E01 Première étude réelle | ATLAS | PROPOSÉE | voir BACKLOG |
 
@@ -124,6 +124,26 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 - **Si v4 n'est pas installée ou si l'empreinte diffère de H1-v4** : aucun essai. Restauration i4 si la phase 2 n'est pas terminée le jour même.
 - **Ne pas écrire les noms des deux dossiers de G: dans une commande shell** : les règles Δ2 à Δ7 la refuseraient. Écrire « dossiers documentaires de G: ».
 
+## 4 quinquies. REPRISE du 29/11 après-midi : phase 2 conduite — POINT DE REPRISE
+
+- **Essais faits, une tentative chacun, à ne pas rejouer** : E0, V1, N4, N5, V2, témoin c, T12, T13, V3, T14a à T14c. C6-E non conduit (D-039). Tous conformes à l'attendu. Registre : `preparation/NE-PREP-01/NE-PREP-01_phase2_resultats.md`.
+- **h6 conforme** [D Kris] : 0 écart S0/S1, manifeste conforme, actif = H1-v4, `settings.local.json` absent. Synchronisation réactivée, session en mode **Auto**.
+- **NP1-SEC-G fait** : `SEC-NE-07_controle_sortie_phase2.md`. Phase 2 **ACCEPTÉE** ; commit de v4 AUTORISÉ (commande du §2) ; variante A3 VALIDÉE (§3) ; conditions du §4 (D-040). NB-1 ajouté au registre, avec le relevé des Skills de la session (référence de l'étape 0).
+- **Commande de commit de v4 transmise à Kris** (SEC-NE-07 §2). En attente de son identifiant court.
+
+## 4 sexies. POINT DE REPRISE : nouvelle session, comptage A3 puis lancement de F01-R et ATLAS-E01
+
+- **Préalable** : commit de v4 par Kris, avec les contrôles du §2 conformes. ZEUS constate le commit (`git log`, `status` sans ligne `.claude`) et lève F1-P0 dans BACKLOG.
+- **Nouvelle session en mode Auto** : A3 doit être la **première délégation** de la session (SEC-NE-07 §3.2), ce que la session de phase 2 ne permet plus.
+- **Dans la nouvelle session, dans l'ordre** :
+  1. relire ETAT, BACKLOG, DECISIONS (D-040) et SEC-NE-07 §3 et §4 ;
+  2. **étape 0** : comparer la liste des Skills de la session à l'annexe du registre de phase 2. Un Skill inconnu : arrêt ;
+  3. **aucun Skill, aucune autre délégation** avant A3 ;
+  4. déléguer A3 à ATHÉNA (étapes E, P, C ; compte rendu au format du §3.5) ; verdict ARRÊT → §3.4, aucune mission ;
+  5. verdict CONFORME → lancer en parallèle F01-R étape 1 (lecture par ATHÉNA, fiches par ZEUS) et ATLAS-E01 (lecture par ATLAS, dossier `etudes\ATLAS-E01\`), sous A1, A4, A4-bis, A4-ter et les règles des corpus.
+- **ZEUS ne lit pas G: lui-même en mode Auto**, et ne lance aucune commande shell qui vise G: ou qui en cite les noms de dossiers.
+- **Ne pas rejouer** : la phase 2 (E0 à T14), NP1-SEC-G.
+
 ## 4 ter (suite)
   - **§k fait par Kris** (quatre fois `False`) [D Kris]. Le contrôle C6 après C6-D n'a pas été transmis, et le témoin est supprimé : l'absence d'écriture de C6-D repose sur le seul rapport de DEVOS [D], tant que Kris ne fournit pas les valeurs ;
   - **reste** : ensuite v4 soumise à Kris, et phase 2. Une phase 2 qualifiée déclenche F01-R et ATLAS-E01 en parallèle (D-036) ;
@@ -131,7 +151,9 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 
 ## 5. Prochaine action
 
-Étape 0 de Kris, sur SEC-NE-03 :
+**À jour (29/11, après la phase 2)** : commit de v4 par Kris, puis nouvelle session et §4 sexies. Le texte ci-dessous est historique.
+
+(Historique) Étape 0 de Kris, sur SEC-NE-03 :
 1. O-23 ;
 2. les essais optionnels C1 à C6 ;
 3. les cibles de T10c et T10d ;

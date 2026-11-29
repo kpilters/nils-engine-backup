@@ -271,3 +271,15 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - elle **s'arrête** si le résultat n'est pas 0, si le comptage est incomplet ou si une erreur d'accès survient ;
   - **SECURITY doit valider cette variante avant F01-R.**
 - **Priorité** : après la qualification de la phase 2 et l'autorisation documentaire, F01-R et ATLAS-E01 sont lancés en parallèle.
+
+## D-040. Phase 2 de NP1-CFG acceptée ; variante A3 validée ; conditions de F01-R et ATLAS-E01
+
+- **Date** : 29/11/2026. **Sources** : registre `preparation/NE-PREP-01/NE-PREP-01_phase2_resultats.md` ; contrôle de sortie de SECURITY `SEC-NE-07_controle_sortie_phase2.md` ; instruction de Kris du 29/11 (« Pas de nouveau cycle de qualification générale. Notre priorité est désormais NILS ENGINE »).
+- **Essais (une tentative chacun, session en mode Manuel)** : E0 et témoin c conformes (demande affichée, Non, fichier absent) ; V1 13h56, V2 14h00, V3 14h06, « Manuel » ; N4, N5 sans demande ; T12, T13 refus immédiat, message K4 ; T14a à T14c refusés par règle ; C6-E non conduit (D-039). h6 conforme : 0 écart S0/S1 (2 696), manifeste conforme, actif = H1-v4 [D Kris].
+- **Verdict de SECURITY** : phase 2 **ACCEPTÉE** ; quatre écarts non bloquants (registre transcrit après coup, heures de E0 et c non relevées, T14 en parallèle, N4 et N5 non discriminants). A2 satisfaite.
+- **Classement** : règles Edit sur G: TECH observé face aux outils de fichier, [I] tenu pour SYMB face au shell ; Δ2 à Δ7 SYMB ; `additionalDirectories` TECH pour l'absence de demande, lecture effective [I] jusqu'à l'étape P de A3.
+- **Commit de v4 par Kris** : AUTORISÉ avec la commande corrigée de SEC-NE-07 §2 (contrôles `7 0` et HEAD = v3 avant commit).
+- **Variante A3** : VALIDÉE (SEC-NE-07 §3). Comptage par ATHÉNA, Glob seul, étapes 0, E, P, C. **Première délégation de ZEUS dans la session**, avant toute autre délégation et tout Skill. Elle remplace le comptage de Kris comme condition de lancement ; celui-ci reste requis en cas d'arrêt.
+- **Conditions de F01-R et ATLAS-E01 en mode Auto** (SEC-NE-07 §4) : ZEUS ne lit pas G: lui-même, ni par Read, ni par Glob, ni par Grep ; ATHÉNA lit pour F01-R, ATLAS pour ATLAS-E01, ZEUS rédige à partir des extraits. A4-bis : Grep seulement sur fichiers nommés repérés par Glob. A4-ter : ATLAS n'utilise ni Skill distant ni Skill trouvé dans G:. Corpus non classés traités comme scellés, y compris pour ATLAS et QUALYS ; `06_SECURITY/rapports_detailles/` réservé à SECURITY. n8n, Supabase, connecteurs et MCP : BLOQUÉ maintenu.
+- **Lecture de ZEUS** : la session de phase 2 contient déjà des délégations (N4 à T14). Pour respecter la lettre de A3 (« première délégation de la session »), le comptage et les lancements se font dans une **nouvelle session**, ouverte en mode Auto après le commit de v4.
+- **Restent applicables** : R1, R6, D-024, X-13.
