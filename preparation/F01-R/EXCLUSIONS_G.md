@@ -1,0 +1,41 @@
+# Exclusions de lecture sur G: — référence unique (29/11/2026, D-042 à D-048)
+
+Tenu par ZEUS. Tout mandat qui lit G: renvoie à ce fichier. Les éléments listés ici sont **exclus de tout Read et de tout Grep de contenu**. Seuls leur existence et leur chemin peuvent être cités.
+
+## 1. Fichiers à risque de secret (U2, 23 fichiers)
+- La liste complète, chemins entiers : `preparation/F01-R/U2_INVENTAIRE_NOMS.md` (§1 à §5).
+- Règle de prudence : tout fichier dont le **nom** contient `credential`, `secret`, `scram`, `token` (sauf `max_tokens`), `password`, `.env`, ou qui commence par `PROCEDURE` et porte sur une installation ou un identifiant. Il est exclu même s'il n'est pas listé, puis signalé à ZEUS.
+- Les exports JSON de `NILS LEGACY\02_EXPORTS_JSON\`.
+
+## 2. Attendus de corpus scellés présents dans des documents partagés (D-045)
+- `NILS SHARED\06_SECURITY\INTEGRATION_MNEMO_E1\v2\VERDICT_SECURITY_RATIFICATION_NOTATION_R3_v1_1_2026-11-28.md` (AL-1)
+- `NILS SHARED\04_JEV\JEV_C5_M3\JEV_C5_M3_RAPPORT.md` et `TRANSMISSION_CORE_M3.md` (AL-2)
+- `NILS SHARED\04_JEV\R4_AIG_DEV\R4_AIG_RAPPORT_COUVERTURE_DEV_v1.md` (AL-3)
+- `NILS SHARED\04_JEV\PASSATION_JEV_Q17.md` (AL-4, motif `API_KEY`)
+- Le §23 du dossier d'évolution du conducteur v4 et le §7 du plan opérationnel C4/C5 (EX-1A §18) : ces sections seulement.
+
+## 3. Corpus scellés ou non classés (SEC-NE-07 §4.2)
+- `04_JEV\R3_CONDUCTEUR_C5\NOTATION\` ; tout fichier `*ATTENDUS*` ; les entrées et sorties R3 ; q1.5, q1.6, `jev_q16`, baseline T5 ; les corpus de `R4_AIG_DEV` ; M3.
+- Golf Intelligence : corpus A, B et C, `EXPORTS_ANALYSE\`, `F0_POURSUITE\`, `E7_matrice_attendus*`.
+- Dans le doute (notation, attendus, réponses, banc, vérité terrain), le document est traité comme scellé.
+
+## 4. Zones réservées
+- `06_SECURITY\rapports_detailles\` : SECURITY seulement, et sous un mandat qui le prévoit.
+- Tout `SKILL.md` trouvé dans G: : ni chargé, ni suivi.
+
+## 5. Données personnelles (SEC-NE-08)
+- Lecture restreinte, par fenêtres qui excluent la ligne signalée et deux lignes autour :
+  - `05_SKILLS\ETAT_CHANTIER_SKILLS.md` (l. 29) ;
+  - `05_SKILLS\NILS_lot_G_transmission_CORE_v2.md` (l. 76, l. 95).
+- Par défaut, chemin seul : fichiers de mesures, journaux, exports, appels de recette, mémoire des joueurs, patrimoine DATA (RC-DP point 4).
+
+## 6. Règle de lecture : RC-DP
+Texte : `preparation/F01-R/SEC-NE-08_donnees_personnelles.md` §2.2.
+- Glob d'abord.
+- Grep `count` sur le **fichier nommé**.
+- Lecture par fenêtres.
+- Arrêt à la rencontre d'un nom ou d'un attendu.
+- Aucune recopie.
+- Signalement par fichier, ligne et catégorie.
+
+**Interprétations à faire valider par SECURITY** (POINT_DE_REPRISE §9) : un mot-clé générique entraîne l'exclusion de la fenêtre, pas du fichier ; les suites de chiffres non localisables restent non lues.

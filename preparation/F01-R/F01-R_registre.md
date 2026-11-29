@@ -28,3 +28,15 @@ Verdict : CONFORME (0)
 - Fichiers : `etudes/ATLAS-E01/consultations/sources/SRC_Q-S1.md` (17 795 o), `SRC_Q-D1.md` (13 092 o), `SRC_Q-Q1.md` (16 085 o).
 - Grep de comptage [V ZEUS] : adresses électroniques 0/0/0 ; motifs de secret 0/0/0 ; adresses IP 0/0/0 ; références Supabase 0/0/0 ; en-tête déclaratif présent dans les trois.
 - Transmission autorisée aux consultations Q-S1 (security), Q-D1 (devos), Q-Q1 (qualys), sans accès à G:.
+
+## A3 de reprise (D-048) — 29/11/2026, remise relevée par ZEUS vers 20:00
+
+```
+E1 : 6/6   E2 : 1/1   E3 : 0 (casse : sensible)   Classes [..] : 6/6
+P-S : >=1 ; tronque : oui      P-L : >=1 ; tronque : non
+C (S) : 10 motifs, 0 chemin      C (L) : 10 motifs, 0 chemin
+Anomalies : aucune
+Verdict : CONFORME (0)
+```
+- Identique au comptage de 16:22. Signalement : un `SKILL.md` hors `.claude` dans S (déjà connu, A4-ter).
+- Lancés ensuite : F01-R-1b D (avec la synthèse du lot A), E+F, G+H, et la passe 2 d ATLAS-E01.
