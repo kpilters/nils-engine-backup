@@ -13,6 +13,8 @@
 # Documents confidentiels de la session de cadrage de Kris : jamais sous version (D-049)
 preparation/F01-R/U1_RELEVE_RESULTATS.md
 preparation/F01-R/MANDAT_NILS_SECURITY_SEC-U1.md
+# Dossier des secrets potentiels remis a Kris (U2) : ligne nominative (SEC-NE-10)
+preparation/F01-R/U2_DOSSIER_SECRETS_KRIS.md
 # Fichiers techniques
 *.log
 Thumbs.db
