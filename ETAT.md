@@ -36,7 +36,7 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 | NE-PREP-01 / NP1-SEC-D Candidat définitif v3 et guide d'installation | SECURITY | FAIT ; v3 soumise à Kris le 29/11 | `settings_candidat_NE-PREP-01_v3.json`, SHA-256 **H1 = `6A47886AC670FD4D1FB5CB3C921D3EF918EF7A5C5346731B7346D70805F73717`** [V ZEUS : 150 règles, une seule différence avec v2, Skill(skill:humanizer) devenu Skill(skill:keybindings-help)] ; `SEC-NE-04_installation.md` (relu par ZEUS) ; relevé T11-0 : `NE-PREP-01_T11-0_releve.md` |
 | NE-PREP-01 / NP1-CFG Installation et qualification T1 à T11, puis C6 et la phase 2 sur G: | Kris, agents, SECURITY | Phase 1 acceptée (D-035) ; phase 2 ACCEPTÉE (D-040) ; commit de v4 par Kris en attente | `NE-PREP-01_phase1_resultats.md`, `NE-PREP-01_phase2_resultats.md`, `SEC-NE-05`, `SEC-NE-07` |
 | F01-R Plan de reprise | ZEUS (lecture : ATHÉNA) | EN COURS : 1a FAITE (EX-00, EX-01) ; 1b en attente de SEC-NE-08 ; passations à envoyer par Kris | `preparation/F01-R/F01-R_registre.md` ; extraits dans `preparation/F01-R/extraits/` |
-| ATLAS-E01 Première étude réelle | ATLAS | EN COURS : passe 1 et E01-SRC LIVRÉES ; consultations Q-S1 (security), Q-D1 (devos), Q-Q1 (qualys) lancées sur extraits ; Q-A1 et passe 2 en attente de D-042 | `etudes/ATLAS-E01/ETUDE.md`, `consultations/DEMANDES.md`, `POSITION_ZEUS.md` |
+| ATLAS-E01 Première étude réelle | ATLAS | EN COURS : passe 1 et E01-SRC LIVRÉES ; consultations Q-S1, Q-D1, Q-Q1 FAITES (REPONSE_Q-*.md, contrôlées 0/0/0) ; Q-A1 et passe 2 en attente de D-042 (U3) | `etudes/ATLAS-E01/ETUDE.md`, `consultations/DEMANDES.md`, `POSITION_ZEUS.md` |
 | SEC-NE-08 Données personnelles rencontrées dans S | SECURITY | FAIT : poursuite RESTREINTE sous RC-DP, confirmation de Kris requise (D-042) | `preparation/F01-R/SEC-NE-08_donnees_personnelles.md` |
 
 ## 4. Dernière action
@@ -166,7 +166,7 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 
 ## 5. Prochaine action
 
-**À jour (29/11, 16:25)** : attendre les comptes rendus de F01-R-1a et d'ATLAS-E01 ; puis lancer F01-R-1b (extraits par lots) et les consultations d'ATLAS ; demander les passations manquantes à Kris. Le texte ci-dessous est historique.
+**À jour (29/11, soir)** : réponses de Kris au lot `preparation/F01-R/ARBITRAGES_KRIS_01.md` (U1 à U5, A1 à A7). Si U3 = oui : Q-A1 (ATHÉNA), F01-R-1b lot A CORE et CONVERGENCE (ATHÉNA, sous RC-DP), passe 2 d'ATLAS (PLAN.md). Toute nouvelle mission sur G: dans une nouvelle session demande un nouveau comptage A3. Le texte ci-dessous est historique.
 
 (Historique) Étape 0 de Kris, sur SEC-NE-03 :
 1. O-23 ;
