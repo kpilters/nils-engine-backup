@@ -1,0 +1,14 @@
+integrite/__init__.py	SANS_MANIFESTE
+integrite/__main__.py	SANS_MANIFESTE
+integrite/_version.py	SANS_MANIFESTE
+integrite/cli.py	SANS_MANIFESTE
+integrite/empreinte.py	SANS_MANIFESTE
+integrite/format.py	SANS_MANIFESTE
+integrite/parcours.py	SANS_MANIFESTE
+tests/__init__.py	SANS_MANIFESTE
+tests/outils.py	SANS_MANIFESTE
+tests/test_doublons_robustesse.py	SANS_MANIFESTE
+tests/test_interface.py	SANS_MANIFESTE
+tests/test_manifeste.py	SANS_MANIFESTE
+tests/test_verifier.py	SANS_MANIFESTE
+tests/verrou.py	SANS_MANIFESTE
