@@ -1,0 +1,77 @@
+{
+  "format": "integrite-manifeste",
+  "version": 1,
+  "algorithme": "sha256",
+  "fichiers": [
+    {
+      "chemin": "integrite/__init__.py",
+      "taille": 221,
+      "sha256": "d8fc15f32a4581319baf80f9e468b87c02d9fe6265deba9b6400c6aba80bc0e7"
+    },
+    {
+      "chemin": "integrite/__main__.py",
+      "taille": 137,
+      "sha256": "df9f16becac371697ee5071c414a5e2eb3be10891b2bf6f9df1ce416deff9d21"
+    },
+    {
+      "chemin": "integrite/_version.py",
+      "taille": 58,
+      "sha256": "493bd4eef5fd11ba394fbb9a8e1c61927af28453833901f273bfe590f66c8110"
+    },
+    {
+      "chemin": "integrite/cli.py",
+      "taille": 9625,
+      "sha256": "abd17b21047088bbc88840e83345816556d563c2f4fe69fb202d1446e0ad0386"
+    },
+    {
+      "chemin": "integrite/empreinte.py",
+      "taille": 766,
+      "sha256": "4e5186ce580a7a2bc718bac7eac6bf67312328c1be9317db31a32a42dc3c2e23"
+    },
+    {
+      "chemin": "integrite/format.py",
+      "taille": 3657,
+      "sha256": "5c47f33fa8c74eb3de2388ca29d3dafca0c693a9d312ef0cd422c22266a2c66b"
+    },
+    {
+      "chemin": "integrite/parcours.py",
+      "taille": 2303,
+      "sha256": "c41b9bb5a86a8fa57cc72bd33677d468b1396f8e1365141282167fa06a075347"
+    },
+    {
+      "chemin": "tests/__init__.py",
+      "taille": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "chemin": "tests/outils.py",
+      "taille": 2726,
+      "sha256": "2132fdee708b318f2b80e2609894d99895dad6731eeb1457db0215cd9eeb67ec"
+    },
+    {
+      "chemin": "tests/test_doublons_robustesse.py",
+      "taille": 9478,
+      "sha256": "74f134e37d7f3c1eecba5f59c8dc42d709b23c06771ff63d05fbef5297f65c96"
+    },
+    {
+      "chemin": "tests/test_interface.py",
+      "taille": 6445,
+      "sha256": "d78bfe0f06a7c0285a8192ee219b39ba2a7f0a2f5e758c0320f399d6cd17fc23"
+    },
+    {
+      "chemin": "tests/test_manifeste.py",
+      "taille": 8695,
+      "sha256": "ebff8b499634e10db98182ec64355e1dfe477d2c415f863d20b8af69853511bf"
+    },
+    {
+      "chemin": "tests/test_verifier.py",
+      "taille": 11703,
+      "sha256": "2070d3fca878133587ff2a343f4e88d61bdf866314f86a75f807b4c422ceac09"
+    },
+    {
+      "chemin": "tests/verrou.py",
+      "taille": 852,
+      "sha256": "df23a8d83436b282e3b09945baadeeb8d77061106ca7af8c8d441145e5fc8719"
+    }
+  ]
+}
