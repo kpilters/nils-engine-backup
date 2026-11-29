@@ -1,0 +1,48 @@
+# Motifs de detection classes F, V, G+, G (SEC-NE-10 6.2)
+# Lot I0, PG-8. A relire par SECURITY.
+#
+# Format : une ligne par motif, trois champs separes par une tabulation :
+#   CLASSE <tab> IDENTIFIANT <tab> MOTIF
+# Les lignes commencant par un diese sont des commentaires.
+# Syntaxe des motifs : PCRE (grep -P, git grep -P), un motif par ligne.
+# Usage : extraire les motifs d'une classe dans un fichier temporaire hors du
+# depot (awk -F tab, champ 1 egal a la classe, champ 3), puis compter avec
+# l'option -c (comptage seulement, jamais d'affichage de contenu).
+#
+# Regle d'ecriture (3.12 du contrat, PG-8) : ce fichier ne doit pas se reconnaitre
+# lui-meme. Chaque mot-cle est ecrit avec une lettre entre crochets, ce qui ne
+# change pas le motif compile mais empeche la reconnaissance du texte du motif.
+# Ne jamais reecrire un mot-cle en clair dans ce fichier.
+#
+# Classes et traitement (resume de SEC-NE-10 6.2) :
+#   F  : motif fort. A l'import : statut de refus, arret du lot si artefact gele.
+#   V  : forme de valeur apres un mot-cle generique (comptage seulement). Comme F.
+#   G+ : mot-cle proche d'un identifiant, sans valeur sur la ligne. DIFFERE
+#        jusqu'a examen par Kris hors de Claude.
+#   G  : mot-cle generique. IMPORTE admis si F = 0 et V = 0 sur le fichier.
+# Les lignes G+ qui sont aussi reconnues par F ou V relevent de F ou V.
+# Le motif G sur le mot-cle de jeton exclut par anticipation arriere la limite
+# de longueur de reponse d'un modele (prefixe max_).
+#
+# --- Classe F : prefixes de jetons et formes fortes ---
+F	F01_prefixe_sk	\bsk-[A-Za-z0-9_-]{20,}
+F	F02_prefixe_gh	\bgh[pousr]_[A-Za-z0-9]{20,}
+F	F03_prefixe_ghpat	\bgithub_pat_[A-Za-z0-9_]{20,}
+F	F04_prefixe_xox	\bxox[abeprs]-[A-Za-z0-9-]{10,}
+F	F05_prefixe_aws	\bAKIA[0-9A-Z]{16}\b
+F	F06_prefixe_google	\bAIza[0-9A-Za-z_-]{30,}
+F	F07_prefixe_sbp	\bsbp_[0-9a-f]{20,}
+F	F08_prefixe_glpat	\bglpat-[A-Za-z0-9_-]{16,}
+F	F09_jwt	ey[J][A-Za-z0-9_-]{10,}
+F	F10_bloc_cle	-{5}BEGIN
+F	F11_bearer	(?i)beare[r]\s+[A-Za-z0-9._~+/=-]{8,}
+F	F12_mdp_egal	(?i)passwor[d]\s*=\s*\S+
+F	F13_cle_api_egal	(?i)api_ke[y]\s*=\s*\S+
+F	F14_cle_api_deux_points	(?i)apike[y]\s*:\s*\S+
+F	F15_url_identifiants	://[^/\s:@]+:[^/\s@]+@
+# --- Classe V : mot-cle generique suivi de 16 caracteres ou plus ---
+V	V01_mot_cle_valeur	(?i)(secre[t]|toke[n]|passwor[d]|api_ke[y]|apike[y]|credentia[l]|service_rol[e]|mot de pass[e])["'=: ]{1,4}[A-Za-z0-9+/_.-]{16,}
+# --- Classe G+ : mot-cle proche d'un identifiant, sans valeur ---
+G+	GP01_mot_cle_identifiant	(?i)(service_rol[e]|mot de pass[e]|passwor[d]|api_ke[y]|apike[y])
+# --- Classe G : mot-cle generique ---
+G	G01_mot_cle_generique	(?i)(secre[t]|(?<!max_)toke[n]|credentia[l])
