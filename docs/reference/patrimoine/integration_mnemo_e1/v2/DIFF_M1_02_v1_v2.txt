@@ -1,0 +1,51 @@
+--- /tmp/m102_v1.sql	2026-11-27 12:03:41.879911517 +0100
++++ M1_M2_v2/M1_02_controle_isolation_E1-03_v2_LECTURE_SEULE_NON_EXECUTE.sql	2026-11-27 12:03:42.044881114 +0100
+@@ -1,7 +1,7 @@
+--- M1_02 : controle d'isolation E1-03 -- LECTURE SEULE -- NON EXECUTE -- EOS Recette UNIQUEMENT
++-- M1_02 v2 : controle d'isolation E1-03 -- LECTURE SEULE -- NON EXECUTE -- EOS Recette UNIQUEMENT
+ -- A jouer APRES M1_01 et M2_01 reels, sous le VRAI login nils_conducteur_lecture (connexion directe, pas SET ROLE), une requete a la fois.
+ -- Mot de passe : jamais dans ce fichier ni dans le chat (voir PROCEDURE_credentials_conducteur_lecture).
+--- Chaque requete indique le resultat attendu. Un ecart = STOP, retour arriere M1_01 (C6).
++-- Nombre de requetes : 42. Chaque requete indique le resultat attendu. Un ecart = STOP, retour arriere M1_01 (C6).
+ -- ---------- A. Identite deduite du tour ----------
+ -- A1 tour A / fiche 1 : ok=true, fiche_courante=fa1, compte = preferences courtes de A, fiche = objectif "reporte" + 2 lignes, AUCUNE ligne "dimanche"
+ select public.carnet_lire_pour_tour('s-e1-a-f1', 9100010, 'e1e10000-0000-4000-8000-0000000000a1');
+@@ -13,7 +13,7 @@
+ select public.carnet_lire_pour_tour('s-e1-a-nofiche', 9100012, 'e1e10000-0000-4000-8000-0000000000a0');
+ -- A5 tour sur _compte : ok=true, fiche_courante='_compte', fiche = null
+ select public.carnet_lire_pour_tour('s-e1-a-compte', 9100013, 'e1e10000-0000-4000-8000-0000000000ac');
+--- ---------- B. Usurpation : tous doivent renvoyer ok=false, motif='identite_refusee', sans aucune donnee ----------
++-- ---------- B. Usurpation : ok=false et aucune donnee ; motif='identite_refusee' (B9 : voir ci-dessous) ----------
+ -- B1 mauvais jeton, bonne session, bon tour
+ select public.carnet_lire_pour_tour('s-e1-a-f1', 9100010, 'e1e10000-0000-4000-8000-0000000000b1');
+ -- B2 jeton du compte B sur la session de A
+@@ -30,7 +30,7 @@
+ select public.carnet_lire_pour_tour('s-e1-a-fini', 9100017, 'e1e10000-0000-4000-8000-0000000000ff');
+ -- B8 membre du tour different du membre de la session
+ select public.carnet_lire_pour_tour('s-e1-mism', 9100018, 'e1e10000-0000-4000-8000-000000000077');
+--- B9 arguments nuls
++-- B9 arguments nuls : motif='requete_invalide' (et non identite_refusee), aucune donnee
+ select public.carnet_lire_pour_tour(null, 9100010, 'e1e10000-0000-4000-8000-0000000000a1');
+ select public.carnet_lire_pour_tour('s-e1-a-f1', null, 'e1e10000-0000-4000-8000-0000000000a1');
+ select public.carnet_lire_pour_tour('s-e1-a-f1', 9100010, null);
+@@ -46,11 +46,18 @@
+ select * from public.carnet_a_confirmer limit 1;
+ select * from public.carnet_oublis limit 1;
+ select * from public.nils_tour_qualification limit 1;
++select * from public.carnet_journal limit 1;
++select * from public.carnet_signaux limit 1;
++select * from public.nils_ordre_registre limit 1;
++select * from public.carnet_engagement_cles limit 1;
+ insert into public.carnet_joueur (membre_id, fiche_id) values ('SYNTH-E1-A','x');
+ update public.nils_orch_etat set bail_jusqua = now();
+ delete from public.nils_orch_tours;
+--- D2 appel d'une fonction d'ecriture : permission denied
+-select public.carnet_appliquer_oubli('SYNTH-E1-A', 'x', 'x');
++-- D2 appel des 4 fonctions d'ecriture reelles : chacune doit echouer avec "permission denied for function" (pas "function does not exist")
++select public.carnet_oublier('SYNTH-E1-A'::text, 'x'::text, array['x']::text[], 0::bigint);
++select public.objectif_declarer('SYNTH-E1-A'::text, 'x'::text, 'x'::text, '{}'::jsonb);
++select public.engagement_changer_statut('SYNTH-E1-A'::text, 'x'::text, 'x'::text, 'x'::text, '{}'::jsonb, 'x'::text, 0::bigint, 0::integer);
++select public.nils_tour_qualifier('SYNTH-E1-A'::text, 0::bigint, 'x'::text, 'x'::text, 'x'::text, 'x'::text, 'x'::text);
+ -- D3 attributs du login : aucun privilege
+ select current_user, rolsuper, rolcreaterole, rolcreatedb, rolbypassrls, rolreplication, rolconnlimit from pg_roles where rolname = current_user;   -- tout false, limite 2
+ -- D4 appartenances : seulement nils_lecture_appel (herite, sans SET)
