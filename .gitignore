@@ -1,0 +1,16 @@
+# NILS ENGINE - depot strictement local (D-027). Aucun distant.
+# Reglages personnels et locaux de Claude Code
+.claude/settings.local.json
+*.local.json
+# Secrets et identifiants : jamais sous version
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*credential*
+*secret*
+# Fichiers techniques
+*.log
+Thumbs.db
+desktop.ini

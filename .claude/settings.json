@@ -1,0 +1,27 @@
+{
+  "agent": "zeus",
+  "permissions": {
+    "deny": [
+      "Bash(*push*)",
+      "PowerShell(*push*)",
+      "Bash(*send-pack*)",
+      "PowerShell(*send-pack*)",
+      "Bash(*receive-pack*)",
+      "PowerShell(*receive-pack*)",
+      "Edit(/.git/**)",
+      "mcp__computer-use",
+      "mcp__computer-use__*",
+      "Edit(/.claude/**)",
+      "Bash(*.claude*settings*)",
+      "PowerShell(*.claude*settings*)",
+      "Bash(*.claude/agents*)",
+      "PowerShell(*.claude/agents*)",
+      "Bash(*.claude\\agents*)",
+      "PowerShell(*.claude\\agents*)",
+      "Bash(*.claude/skills*)",
+      "PowerShell(*.claude/skills*)",
+      "Bash(*.claude\\skills*)",
+      "PowerShell(*.claude\\skills*)"
+    ]
+  }
+}
