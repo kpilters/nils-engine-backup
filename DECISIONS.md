@@ -493,4 +493,22 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   4. I3 : l'empreinte de gel `41dc385e…` est l'attendu de la copie AL-C1 (le contrat la fixe, INV-1) ;
   5. pièces de gel en double (I1-A et I3) : copiées deux fois, lots indépendants, sans coût pour Kris (copie scriptée) ;
   6. contrat R4/AIG v1 (I1-A) : copié en quarantaine, **entrée dans le dépôt `DIFFERE`** (remplacé par la v2). L'AL-C1 entre dans le dépôt après la réponse de Kris à QR-C1.
-- **Empreintes des listes [V ZEUS]** : `LISTE_I1-A.tsv` `750D4D88…8C6DB7` ; `LISTE_I1-B.tsv` `A2941398…156B8A` ; `LISTE_I1-MEM.tsv` `B9A373BD…D47A11B` ; `LISTE_I3.tsv` `21CBD305…A466A5A9` ; `LISTES_I1_I3.md` `0F474144…89AAD1AE`.
+- **Empreintes des listes [V ZEUS]** (suite en D-057) : `LISTE_I1-A.tsv` `750D4D88…8C6DB7` ; `LISTE_I1-B.tsv` `A2941398…156B8A` ; `LISTE_I1-MEM.tsv` `B9A373BD…D47A11B` ; `LISTE_I3.tsv` `21CBD305…A466A5A9` ; `LISTES_I1_I3.md` `0F474144…89AAD1AE`.
+
+## D-057. Fichiers divergents, règles SEC-NE-13, refus de QUALYS sur IQ-01
+
+- **Date** : 29/11/2026.
+- **Décision de Kris, les 3 `DIVERGENT`** (modifiés après leur manifeste) : **importés dans leur version actuelle**, avec traçabilité de la provenance, de l'empreinte attendue (manifeste) et de l'empreinte observée, sous les contrôles d'import habituels. Le script `01_E2-1_lot1_exclusion_fixtures_mnemo_v_tours_NON_APPLIQUE.sql` **garde explicitement son statut NON APPLIQUÉ** : son import ne vaut pas autorisation d'exécution.
+- **Avis SEC-NE-13 (SECURITY), AUTORISÉ sous conditions** :
+  - **R1** : `service_role` seul passe de G+ en G si, sur le fichier entier, F = 0 (y compris le nouveau **F16**, clés secrètes Supabase au format récent), V = 0, aucun autre mot-clé G+, et empreinte Q = manifeste source. Effet : 83 des 100 fichiers G+ sont importables sans examen ;
+  - **R2** : les 5 `REFUSE_SECRET`, les RC-DP et les 17 fichiers G+ restants (25 lignes) sont examinés par Kris en une séance (`INTERVENTION_KRIS_02.md`), réponse FP, VR ou DP par cas ; en cas de doute, VR ;
+  - **R3 (NB-c)** : les 5 occurrences F des documents de gouvernance sont des descriptions de motifs ; suivi par paire « fichier, identifiant F » ;
+  - **R4** : seuils RC-DP (courriel hors domaines non personnels ; naissance suivie d'une date ; téléphone strict) ;
+  - **réserves bloquantes** : RB-13.1 (F16 compté sur les 449 fichiers avant R1) ; RB-13.2 (conditions de R1 vérifiées par fichier) ; RB-13.3 (aucun cas soumis à Kris importé avant que sa réponse soit portée ici).
+- **Refus d'outil (ZEUS)** : la première délégation de cette instruction, qui demandait à SECURITY de lire les lignes douteuses, a été refusée par le classifieur du mode Auto (« Unauthorized Access »). Elle a été relancée sans cette lecture ; ce sont donc Kris et R2 qui traitent ces lignes.
+- **QUALYS, IQ-01 : REFUSÉ en l'état** (`preparation/LOT-I/QUAL-IQ-01_rapport.md`). Aucun défaut d'intégrité ni de sécurité : 330 fichiers égaux à l'octet partout, statuts cohérents, F = V = 0 sur l'import, `.claude/` inchangé, 61 tests d'`integrite` réussis. Motifs du refus :
+  - IQ (9), comptage EXC-9 dans l'index, non exécuté (commande refusée, non contournée) ;
+  - NC-1 : mention « non copiées, A fait foi (D-054) » absente de la table d'origine.
+- **Décisions de ZEUS sur les observations** : O-1 corrigé (`SHA256_B5.txt` comme source) ; O-3 accepté (plus strict) ; O-4 : statut renommé `ECART_MANIFESTE` pour « copie ≠ manifeste du propriétaire », `DIVERGENT` gardant son sens du contrat ; O-6 noté (l'ancrage d'I1-B repose sur Kris) ; O-7 : la branche intégrera `main` avant la fusion.
+- **Cycle de correction n° 1** : DEVOS corrige NC-1 et O-1, applique F16, R1, R4 et la décision sur les 3 fichiers ; QUALYS requalifie ensuite **toute la série**, avec IQ (9) fait par les outils Glob et Grep.
+- **Fait signalé** : dossier `etudes/ATLAS-E02/` (un fichier `REFLEXION_PRODUIT.md`, 29/11 23:32) apparu dans le dépôt, créé par aucune délégation de cette session. Non ouvert, non commité ; origine à confirmer par Kris.
