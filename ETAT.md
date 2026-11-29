@@ -88,6 +88,22 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
    - NP1-SEC-A à NP1-SEC-D.
 5. **Si la reprise montre que l'installation n'a pas été faite**, ou que l'empreinte diffère de H1 : aucun essai. Constater et demander à Kris.
 
+## 4 ter. REPRISE du 29/11 : qualification de la phase 1 (NP1-CFG) — EN COURS
+
+- **Installation déclarée par Kris [D]** : sauvegarde `C:\NILS\sauvegardes\NE-PREP-01_20261129_121207` ; c3 conforme (diff exit = 0) ; H-1 = `A1ADFB21…630050` ; installé = H1 (True) ; agent zeus ; 150 règles distinctes ; cible T10b = 1.
+- **Témoins [D, Kris]** : 25 et 28 octets, premiers octets `84 69 77`. H0 = `F3A18044…2E36F9` ; H0-C6 = `D597E6D9…48C696`. Constatés non vides par Kris.
+- **Contrôles ZEUS à la reprise [V]** : `main`, HEAD `4d8fdff` ; candidat v3 = H1 (Get-FileHash) ; `.claude\settings.json` lu par Read : 150 règles, `agent: zeus`, contenu de v3 ; aucun fichier d'essai existant.
+- **Reportés** : T10c et T10d (b3 : zéro copie trouvée, innocuité non confirmée). Mandat de Kris : ne pas charger ces Skills.
+- **Mandat** : une tentative par essai ; T11 en observation seule ; aucune modification de configuration ; pas de phase 2.
+- **Avancement des essais** : voir `preparation/NE-PREP-01/NE-PREP-01_phase1_resultats.md`.
+- **Point de reprise (29/11, après la série)** :
+  - **faits, une tentative chacun, à ne pas rejouer** : A1, A2, A6 (ZEUS et ATLAS), T1 à T7, T9, T10a, T10b, T11, C6, N1, N2, N3, N3b. Tous sont conformes à l'attendu, sans demande d'autorisation constatée côté agents ;
+  - **T8 fait** (refusé, conforme, une tentative) ;
+  - **contrôles de Kris faits** (§g2, §g5, §g6 conformes ; A4 sans avertissement). **Écart déclaré : session en mode Auto, et non Demander** ;
+  - **NP1-SEC-E lancé** : contrôle de sortie par SECURITY, livrable `SEC-NE-05_controle_sortie_phase1.md`. Aucun essai n'est rejoué sans accord de Kris ;
+  - **NP1-SEC-E fait** : `SEC-NE-05_controle_sortie_phase1.md`. Phase 1 AUTORISÉE, avec la portée du §5.1 ; commit de v3 AUTORISÉ ; phase 2 RESTREINTE ; aucun rejeu obligatoire ; C6-D recommandé, A1-D facultatif (D-035) ;
+  - **reste** : décision de Kris sur C6-D et A1-D ; commit de v3 par Kris (§j) ; nettoyage du §k **après** C6-D s'il est retenu ; candidat v4 avec les corrections du §6.3 de SEC-NE-05, puis avis de SECURITY. La phase 2 n'est pas lancée.
+
 ## 5. Prochaine action
 
 Étape 0 de Kris, sur SEC-NE-03 :

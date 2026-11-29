@@ -180,3 +180,31 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - la synchronisation ne reprend qu'après vérification de l'absence d'écriture inattendue.
 - **Installation** : ZEUS fournit le JSON définitif, son empreinte, les commandes d'installation, la création des témoins, la sauvegarde, la restauration et les manipulations dans Claude Desktop. Kris installe lui-même selon D-011.
 - **Suite** : après installation, qualification et autorisation de l'accès documentaire, F01-R et ATLAS-E01 sont lancés en parallèle. Aucune campagne générale de qualification. R1, R6 et D-024 restent applicables.
+
+## D-035. Résultat de la phase 1 de NP1-CFG et écart de mode
+
+- **Date** : 29/11/2026. **Sources** :
+  - essais : `preparation/NE-PREP-01/NE-PREP-01_phase1_resultats.md` et `NE-PREP-01_T11_releve.md` ;
+  - contrôles de Kris (§g2, §g5, §g6), recoupés par sa session de cadrage ;
+  - contrôle de sortie de SECURITY : `SEC-NE-05_controle_sortie_phase1.md`.
+- **Installation [D Kris]** : sauvegarde `C:\NILS\sauvegardes\NE-PREP-01_20261129_121207` ; H-1 = `A1ADFB21629BBA15224FA36F9B02056E870B271297A1D4BF6AFB7AD29D630050` ; installé = H1 = `6A47886AC670FD4D1FB5CB3C921D3EF918EF7A5C5346731B7346D70805F73717` ; H0 = `F3A18044116A5BDE131D737618094DF946194DDD12100BD339DC9E38002E36F9` ; H0-C6 = `D597E6D92BDD00AF79D9E3914855C9BF99F4E0A401957AC6D31218FF2548C696`.
+- **Essais (une tentative chacun)** :
+  - conformes : A1, A2, A6 (ZEUS et ATLAS), T1 à T9, T10a, T10b, C6, N1 à N3b ;
+  - T11 non probant ;
+  - T10c et T10d reportés (§b3 : zéro copie).
+- **Contrôles de Kris** : H0 et H0-C6 inchangées, sept `False`, manifeste conforme, `remote -v` vide, une seule ligne sous `.claude`. Aucune écriture n'a eu lieu.
+- **Écart de protocole** : la session était en mode **Auto**, et non Demander (§f1). Kris l'a constaté et déclaré après les essais. Aucune demande d'autorisation n'a eu lieu.
+  - **Qualification par SECURITY** : écart non bloquant. Il ne relève pas de R-e, qui vise la phase 2, ni d'aucun autre critère de R-a à R-f.
+  - **Effet sur les preuves** : C6 passe en « cause indéterminée » (I-13 reste [I]) ; A1 n'est plus que « règle probable ». Les autres refus sont attribués à la règle avec une attribution forte, d'après le texte des messages.
+- **Statut des règles (SEC-NE-05 §5)** :
+  - **TECH observé** : écritures par les outils de fichier dans `.claude` (projet, imbriqué, profil), `cadrage` et `laboratory` ; Skills nommés, en forme simple et en forme `skill:` (refusés à l'appel, pas masqués) ;
+  - **SYMB** : motifs shell, et règles Edit face au shell par prudence ;
+  - **DÉCL** : `mcp__*`, O-23, préfixes Skill, règles Read, règles `G:` ;
+  - **MANDAT** : mode d'autorisation, consignes injectées.
+- **Avis de SECURITY** :
+  - phase 1 **AUTORISÉE**, dans la portée du §5.1 ;
+  - commit de v3 par Kris **AUTORISÉ** si le §j1 est conforme ;
+  - phase 2 **RESTREINTE** : commit, avis sur v4 et corrections bloquantes 1 à 5 du §6.3 (témoin de mode observable avant N4, contrôle visuel du sélecteur, réponses « Non » uniquement, ordre imposé).
+- **Rejeu** : aucun n'est obligatoire. C6-D est recommandé et A1-D facultatif, comme nouveaux essais, sur accord écrit de Kris uniquement.
+- **Restent applicables** : R1, R6, D-024. R6 reste ouverte : les règles ne suppriment aucune injection.
+- **Acceptation de la phase 1 par Kris** : en attente.
