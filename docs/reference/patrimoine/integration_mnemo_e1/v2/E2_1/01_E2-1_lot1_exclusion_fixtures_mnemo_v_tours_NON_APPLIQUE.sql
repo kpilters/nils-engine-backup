@@ -1,0 +1,2 @@
+-- REMPLACÉ le 27/11/2026 22:5x : ce correctif était trop large (fixtures R2/R2G/CORE incluses).
+-- Version de référence, limitée au lot 1 (SYNTH-E1 seul) : dossier LOT1_final/ . Ne pas utiliser ce fichier.
