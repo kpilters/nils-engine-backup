@@ -8,6 +8,18 @@ Mission ALP-COPIE-01. À exécuter par Kris, **hors de Claude**, dans une fenêt
 - Vérifier que le dossier n'est pas sous un dossier de synchronisation : `C:\NILS` n'est pas sous `$env:OneDrive`, ni sous une racine « Mon Drive » ou « Mes dossiers synchronisés » de Google Drive.
 - Si oui ou doute : **ne pas lancer**, le dire à ZEUS.
 
+## (b0) Simulation préalable (rien n'est écrit)
+
+Avant (b), lancer la simulation. Elle n'écrit rien (ni dossier, ni copie, ni manifeste, ni journal), ne calcule aucune empreinte : elle teste seulement que chaque source de la liste existe et que les chemins ne dépassent pas 259 caractères.
+
+```
+& "C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "C:\NILS\nils-engine\outils\copie_lot_I.ps1" -Simulation
+```
+
+Règle :
+- simulation **sans écart** (`GLOBAL : aucun ecart`) : lancer (b) ;
+- **écart** (`absents` ou `trop_longs` non nuls, `NON EXECUTE`, ou `GLOBAL : ECART`) : **ne rien lancer**, recopier le récapitulatif de simulation tel quel à ZEUS.
+
 ## (b) La commande unique
 
 ```
