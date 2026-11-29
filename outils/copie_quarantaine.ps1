@@ -23,6 +23,9 @@
   Defaut C:\NILS\quarantaine\LOT-I. Ne changer que pour les essais synthetiques.
 .PARAMETER Objet
   Emet en plus un objet resultat dans le pipeline (utilise par copie_lot_I.ps1).
+.PARAMETER Simulation
+  Aucune ecriture (ni dossier, ni copie, ni manifeste), aucune empreinte. Teste l'existence
+  de chaque source et la longueur des chemins (> 259 = signale). Affiche totaux et ecarts.
 #>
 [CmdletBinding()]
 param(
@@ -30,7 +33,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Racine,
     [Parameter(Mandatory = $true)][string]$Lot,
     [string]$BaseQuarantaine = 'C:\NILS\quarantaine\LOT-I',
-    [switch]$Objet
+    [switch]$Objet,
+    [switch]$Simulation
 )
 
 Set-StrictMode -Version 2.0
@@ -75,6 +79,39 @@ foreach ($l in $lignes) {
     [void]$entrees.Add([pscustomobject]@{ Rel = $rel; Att = $att })
 }
 if ($entrees.Count -eq 0) { Sortir-Invalide 'liste vide' }
+
+# --- mode simulation : aucune ecriture, aucune empreinte ---
+if ($Simulation) {
+    $presents = 0; $absS = 0; $longs = 0
+    $ecS = New-Object System.Collections.ArrayList
+    foreach ($e in $entrees) {
+        $relWin = $e.Rel.Replace('/', '\')
+        $src = $racineSrc + '\' + $relWin
+        $dst = $destLot + '\' + $relWin
+        if (Test-Path -LiteralPath $src -PathType Leaf) { $presents++ }
+        else { $absS++; [void]$ecS.Add('ABSENT ' + $e.Rel) }
+        if ($src.Length -gt 259 -or $dst.Length -gt 259) { $longs++; [void]$ecS.Add('CHEMIN_TROP_LONG ' + $e.Rel) }
+    }
+    Write-Host ("=== Lot " + $Lot + " (SIMULATION) ===")
+    Write-Host ("Entrees de la liste        : " + $entrees.Count)
+    Write-Host ("Presents a la source       : " + $presents)
+    Write-Host ("Absents a la source        : " + $absS)
+    Write-Host ("Chemins trop longs (>259)  : " + $longs)
+    if ($ecS.Count -gt 0) {
+        Write-Host "Chemins en ecart :"
+        foreach ($c in $ecS) { Write-Host ("  " + $c) }
+    }
+    Write-Host "SIMULATION : rien n'a ete ecrit."
+    $codeS = 0
+    if ($absS -gt 0 -or $longs -gt 0) { $codeS = 1 }
+    if ($Objet) {
+        [pscustomobject]@{
+            Lot = $Lot; Simulation = $true; Entrees = $entrees.Count; Presents = $presents
+            Absents = $absS; TropLongs = $longs; Ecarts = @($ecS); Code = $codeS
+        }
+    }
+    exit $codeS
+}
 
 [void][IO.Directory]::CreateDirectory($base)
 [void][IO.Directory]::CreateDirectory($destLot)
