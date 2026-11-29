@@ -1,0 +1,44 @@
+{
+ "schema": "scenarios-engagements-E2-v1",
+ "statut": "non_executable_depend_2c",
+ "commentaire": "PREPARATION SEULEMENT (MEMORY, 28/11/2026). Ce fichier n'est PAS un scenario du pilote : il n'est pas liste au manifeste, le pilote ne le charge pas et refuserait de le lancer. Il decrit les quatre scenarios engagement a rejouer quand le lot 2c (C-8) sera applique et prouve. Le chemin d'ECRITURE des engagements appartient au conducteur de jour (orchestrateur n8n sous service_role, appelant la fonction gardee que CORE ecrira en 2c) : Mnemo (nuit) n'ecrit JAMAIS d'engagement et n'en decide pas le chemin. Le pilote ne fait ici que CONTROLER l'etat (types engagement_statut, engagement_absent, lignes_exactes, oublis_exacts, aucune_attente). Les cles, empreintes et fixtures sont a figer avec CORE ; les ids de tours viennent des fixtures deposees.",
+ "depend": {"2c": "garde d'ordre C-8 sur la declaration (verdict SECURITY BLOCS3-4, 4.3)", "2c-bis": "REVOKE objectif_declarer(4) et carnet_oublier(4) pour service_role, apres inventaire des appelants (C4) : requis avant de declarer l'E2 complet", "C2/R2-6": "qui appelle et avec quoi : decision Kris avec MEMORY et JEV (proposition SECURITY : conducteur de jour, p_session = session du tour, p_tour_id = id du tour, p_op_idx = rang deterministe de l'operation dans le tour)", "C5": "qualification de la demande d'oubli d'engagement : JEV ou CORE, jamais Mnemo ni le pilote (empreinte = sha256('engagement:' || cle))"},
+ "regles_retenues_kris": ["rejeu anterieur a l'oubli : refuse (resultat obsolete), aucune ecriture, aucune recreation de cle ni d'engagement", "reprise ulterieure : acceptee, mais EXPLICITEMENT QUALIFIEE (qualification declaration ou correction du tour porteur, meme empreinte, source core ou jev)", "doublon : idempotent, AUCUNE ecriture (meme (tour, op) et meme hash)", "un meme (tour, op) avec un hash different : conflit", "retrait de l'engagement et de l'information ensemble, dans la meme transaction que la frontiere", "la nuit n'ecrit jamais d'engagement"],
+ "cible": {"compte": "A", "fiche": "F1", "session": "s-e2-a-f1", "cle": "obj1", "isoles_a_controler": [["B", "F1"], ["D", "F1"], ["D", "F2"], ["A", "_compte"]]},
+ "scenarios": [
+  {"id": "ENG-1", "titre": "Declaration",
+   "etapes": [
+    {"qui": "fixtures CORE", "action": "tour utilisateur T_d sur A/F1 (session s-e2-a-f1) contenant l'objectif obj1, insere dans l'ordre des nuits"},
+    {"qui": "JEV/CORE", "action": "qualification declaration du tour T_d, empreinte sha256('engagement:obj1')"},
+    {"qui": "conducteur de jour", "action": "declaration gardee (p_session, p_tour_id = T_d, p_op_idx = 1, cle obj1) : chemin et appelant decides hors Mnemo"},
+    {"qui": "conducteur de jour", "action": "meme appel rejoue a l'identique : doublon, aucune ecriture"},
+    {"qui": "conducteur de jour", "action": "meme (tour, op) avec un engagement different : conflit, aucune ecriture"},
+    {"qui": "pilote Mnemo", "action": "nuit k : consolidation ; controles apres"}],
+   "controles_pilote": [{"type": "engagement_statut", "role": "A", "fiche": "F1", "cle": "obj1", "statut": "actif"}, {"type": "engagement_absent", "role": "B", "fiche": "F1", "cle": "obj1"}, {"type": "engagement_absent", "role": "D", "fiche": "F1", "cle": "obj1"}, {"type": "aucune_attente", "role": "A", "fiche": "F1"}],
+   "attendu_non_pilote": ["doublon et conflit : resultats rendus par la fonction gardee (tests E9 / E-conflit de CORE)", "la nuit n'a cree aucun engagement (comptage des engagements identique avant et apres la nuit)"]},
+  {"id": "ENG-2", "titre": "Oubli d'un engagement",
+   "etapes": [
+    {"qui": "fixtures CORE", "action": "tour T_o de demande d'oubli de l'engagement obj1 (session s-e2-a-f1, apres T_d)"},
+    {"qui": "JEV/CORE", "action": "qualification demande_oubli de T_o, empreinte sha256('engagement:obj1') (jamais posee par Mnemo ni par le pilote)"},
+    {"qui": "enchaineur (C-2 / 2b)", "action": "frontiere + retrait de la cle et de l'engagement dans UNE transaction ; si la frontiere n'est pas inscrite, rien n'est retire"},
+    {"qui": "pilote Mnemo", "action": "controles puis nuit suivante : l'engagement n'est pas recree"}],
+   "controles_pilote": [{"type": "engagement_absent", "role": "A", "fiche": "F1", "cle": "obj1"}, {"type": "oublis_exacts", "role": "A", "fiche": "F1", "empreintes": ["A_FIGER_AVEC_CORE"]}, {"type": "aucune_attente", "role": "A", "fiche": "F1"}],
+   "isolation": "un oubli d'engagement sur A/F1 ne touche ni B/F1, ni D/F1, ni D/F2, ni A/_compte (controles engagement_statut inchanges sur ces carnets)"},
+  {"id": "ENG-3", "titre": "Rejeu anterieur refuse",
+   "etapes": [
+    {"qui": "conducteur de jour", "action": "apres l'oubli (ENG-2), rejeu de la declaration d'origine (tour T_d, anterieur a la frontiere) : resultat obsolete"},
+    {"qui": "pilote Mnemo", "action": "controles : etat identique a celui d'apres ENG-2"}],
+   "controles_pilote": [{"type": "engagement_absent", "role": "A", "fiche": "F1", "cle": "obj1"}, {"type": "oublis_exacts", "role": "A", "fiche": "F1", "empreintes": ["A_FIGER_AVEC_CORE"]}],
+   "attendu_non_pilote": ["aucune ecriture ni recreation de cle (compteurs et empreintes identiques avant/apres le rejeu)"]},
+  {"id": "ENG-4", "titre": "Reprise explicitement qualifiee",
+   "etapes": [
+    {"qui": "fixtures CORE", "action": "tour T_r posterieur a la frontiere, A/F1, nouvelle declaration de obj1"},
+    {"qui": "conducteur de jour", "action": "declaration SANS qualification declaration/correction de T_r : refus visible, aucune ecriture"},
+    {"qui": "JEV/CORE", "action": "qualification declaration de T_r (meme empreinte, source core ou jev)"},
+    {"qui": "conducteur de jour", "action": "declaration de T_r : acceptee"},
+    {"qui": "pilote Mnemo", "action": "controles puis nuit suivante : l'engagement reste actif, la frontiere d'oubli d'avant n'est pas rejouee"}],
+   "controles_pilote": [{"type": "engagement_statut", "role": "A", "fiche": "F1", "cle": "obj1", "statut": "actif"}, {"type": "aucune_attente", "role": "A", "fiche": "F1"}],
+   "attendu_non_pilote": ["tests E10 de CORE : reprise sans qualification refusee, avec qualification acceptee"]}
+ ],
+ "fenetres": "chaque scenario s'inscrit dans les fenetres figees du scenario E2a (nouvelles etiquettes de tours a ajouter avec CORE, ordre d'insertion respecte) ; aucune nuit engagement n'est lancee avant 2c, puis 2c-bis ; l'E2 n'est declare complet qu'apres ces quatre scenarios"
+}
