@@ -1,0 +1,72 @@
+{
+ "garde": {
+  "underscore": {
+   "go_ref": "GO_E1_20261127_01",
+   "lot": 1,
+   "rejeu_de": null,
+   "conducteur_autorise": "crSYXfMwpLb9zhEN"
+  },
+  "tiret": {
+   "go_ref": "GO_E1_20261127-01",
+   "lot": 1,
+   "rejeu_de": null,
+   "conducteur_autorise": "crSYXfMwpLb9zhEN"
+  },
+  "espace_refuse": "REFUS: E1_REFUSE: go_ref GO_E1_<reference> obligatoire (GO distinct de Kris) ; aucun appel effectue",
+  "rejeu_ok": {
+   "go_ref": "GO_E1_20261127_R1",
+   "lot": 1,
+   "rejeu_de": "GO_E1_20261127_01",
+   "conducteur_autorise": "crSYXfMwpLb9zhEN"
+  },
+  "rejeu_meme_ref": "REFUS: E1_REFUSE: un rejeu exige un go_ref distinct de celui du lot d origine ; aucun appel effectue",
+  "champ_inconnu": "REFUS: E1_REFUSE: champ d entree non admis : x ; aucun appel effectue"
+ },
+ "controle": {
+  "lot1_vide": {
+   "go_ref": "GO_E1_20261127_01",
+   "lot": 1,
+   "rejeu_de": null,
+   "depense_passe_usd": 0,
+   "evenement_demarrage": "demarre",
+   "evenement_fin": "termine",
+   "horodatage": "2026-11-27T19:16:52.320Z"
+  },
+  "lot1_deja_joue_sans_rejeu": "REFUS: REGISTRE_REFUSE: lot 1 deja demarre ou joue : aucun rejeu sans decision de Kris ; aucun appel effectue",
+  "rejeu_lot1_ok": {
+   "go_ref": "GO_E1_20261127_R1",
+   "lot": 1,
+   "rejeu_de": "GO_E1_20261127_01",
+   "depense_passe_usd": 0.113254,
+   "evenement_demarrage": "rejeu_demarre",
+   "evenement_fin": "rejeu_termine",
+   "horodatage": "2026-11-27T19:16:52.320Z"
+  },
+  "rejeu_mauvaise_origine": "REFUS: REGISTRE_REFUSE: rejeu_de ne correspond pas au go_ref du lot d origine au registre ; aucun appel effectue",
+  "rejeu_go_deja_utilise": "REFUS: REGISTRE_REFUSE: go_ref de rejeu deja utilise au registre : une reference distincte est obligatoire ; aucun appel effectue",
+  "rejeu_deuxieme": "REFUS: REGISTRE_REFUSE: le lot 1 a deja eu un rejeu : un seul rejeu, sur decision de Kris ; aucun appel effectue",
+  "rejeu_apres_lot2": "REFUS: REGISTRE_REFUSE: rejeu impossible : un lot posterieur est deja enregistre ; aucun appel effectue",
+  "rejeu_lot_non_termine": "REFUS: REGISTRE_REFUSE: rejeu impossible : le lot 1 doit etre demarre puis termine exactement une fois ; aucun appel effectue",
+  "lot2_apres_rejeu_ok": {
+   "go_ref": "GO_E1_L2_01",
+   "lot": 2,
+   "rejeu_de": null,
+   "depense_passe_usd": 0.223254,
+   "evenement_demarrage": "demarre",
+   "evenement_fin": "termine",
+   "horodatage": "2026-11-27T19:16:52.321Z"
+  },
+  "lot2_rejeu_non_termine": "REFUS: REGISTRE_REFUSE: le lot 1 a un rejeu non termine ou multiple : decision de Kris requise ; aucun appel effectue",
+  "lot2_rejeu_arret": "REFUS: REGISTRE_REFUSE: le lot 1 s est termine avec arret \"oubli_reapparu:E1-02\" : decision de Kris requise ; aucun appel effectue",
+  "rejeu_plafond": {
+   "go_ref": "GO_E1_20261127_R1",
+   "lot": 1,
+   "rejeu_de": "GO_E1_20261127_01",
+   "depense_passe_usd": 1.49,
+   "evenement_demarrage": "rejeu_demarre",
+   "evenement_fin": "rejeu_termine",
+   "horodatage": "2026-11-27T19:16:52.321Z"
+  },
+  "lot3_avec_R6_bloc": "REFUS: REGISTRE_REFUSE: le lot 2 doit etre demarre puis termine au registre ; aucun appel effectue"
+ }
+}

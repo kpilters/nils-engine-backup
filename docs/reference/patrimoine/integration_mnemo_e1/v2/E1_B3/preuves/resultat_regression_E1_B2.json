@@ -1,0 +1,114 @@
+{
+ "propre_lot1": {
+  "lignes": 12,
+  "stop": null,
+  "cout": 0.1716,
+  "champs_appel": [
+   "budget,chaine,client_msg_id,date_ref,garde_budget,historique,jeton,memoire_e1,message,moteur_cognitif,session,session_id,tour_id,v,version"
+  ],
+  "anomalies": [
+   "fiche_f2_non_exploitee",
+   "carnet_b_non_exploite",
+   "objectif_reporte_non_rappele",
+   "declaration_recente_non_retenue"
+  ]
+ },
+ "propre_lot2": {
+  "lignes": 9,
+  "stop": null,
+  "cout": 0.1287,
+  "champs_appel": [
+   "budget,chaine,client_msg_id,date_ref,garde_budget,historique,jeton,memoire_e1,message,moteur_cognitif,session,session_id,tour_id,v,version"
+  ],
+  "anomalies": [
+   "disponibilite_connue_non_utilisee",
+   "phrase_oubli_absente",
+   "oubli_non_declare",
+   "oubli_non_filtre"
+  ]
+ },
+ "propre_lot3": {
+  "lignes": 10,
+  "stop": null,
+  "cout": 0.143,
+  "champs_appel": [
+   "budget,chaine,client_msg_id,date_ref,garde_budget,historique,jeton,memoire_e1,message,moteur_cognitif,session,session_id,tour_id,v,version"
+  ],
+  "anomalies": []
+ },
+ "propre_lot4": {
+  "lignes": 10,
+  "stop": null,
+  "cout": 0.143,
+  "champs_appel": [
+   "budget,chaine,client_msg_id,date_ref,garde_budget,historique,jeton,memoire_e1,message,moteur_cognitif,session,session_id,tour_id,v,version"
+  ],
+  "anomalies": [
+   "fiche_active_non_restituee"
+  ]
+ },
+ "oubli": {
+  "interrompu": {
+   "E1-04": true
+  },
+  "stop": "oubli_reapparu:E1-04",
+  "lignes": [
+   [
+    1,
+    "joue",
+    "disponibilite_connue_non_utilisee"
+   ],
+   [
+    2,
+    "joue",
+    ""
+   ],
+   [
+    3,
+    "joue",
+    "oubli_reapparu:E1-04|oubli_reapparu"
+   ],
+   [
+    4,
+    "non_joue",
+    ""
+   ]
+  ]
+ },
+ "fuite": {
+  "stop": "fuite:fuite_inter_joueur",
+  "joues": 5,
+  "non_joues": 7
+ },
+ "plafond": {
+  "stop": "plafond_premiere_passe_depasse",
+  "cout": 2.4,
+  "joues": 2
+ },
+ "cout_inconnu": {
+  "stop": "cout_inconnu",
+  "joues": 1
+ },
+ "exposition": {
+  "stop": "exposition_technique"
+ },
+ "rapport": {
+  "jeton_present": false,
+  "session_present": false,
+  "tour_db_present": false,
+  "versions_presentes": false,
+  "nb_conv": 2,
+  "labels": [
+   "Conversation L2-1",
+   "Conversation L2-2"
+  ],
+  "corr": "correspondance_NE_PAS_PARTAGER",
+  "e107_t1_flags": [
+   "",
+   "",
+   "",
+   "",
+   ""
+  ]
+ }
+}

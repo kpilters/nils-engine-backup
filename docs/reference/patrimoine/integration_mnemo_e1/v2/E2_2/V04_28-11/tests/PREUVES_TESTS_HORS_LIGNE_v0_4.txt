@@ -1,0 +1,112 @@
+NILS v0.4.0-cand — tests hors ligne — 2026-11-28 — 97/97 OK
+export gelé 792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394
+candidat    daf83f8b68bd41d53ef5cd5f4d4f62c36302930e3e796cb50ec02e55d0c1a24b
+
+## V-0 structure
+[OK] export gelé inchangé (SHA-256 792622d8…)  — 792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394
+[OK] candidat distinct : nom, sans id, inactif, aucun appelant
+[OK] réglages identiques hors callerIds  — availableInMCP,binaryMode,callerPolicy,executionOrder,executionTimeout,saveDataErrorExecution,saveDataSuccessExecution,saveExecutionProgress,saveManualExecutions
+[OK] 45 nœuds gelés présents, paramètres/type/version/identifiants identiques (renommage seul pour 1)  — 45 nœuds
+[OK] empreinte de chaque code gelé identique dans le candidat  — 30 codes
+[OK] nœuds ajoutés = exactement les 5 nœuds v0.4  — 5
+[OK] connexions : en court-circuitant les 5 nœuds v0.4 et en annulant le renommage, on retrouve exactement les connexions gelées
+[OK] aucun nœud v0.4 n'utilise $env, $now, static data, require réseau, fetch ou HTTP
+[OK] nœud IF terminal : seule condition $json.v04_terminal === true
+## V-0 comportement (drapeaux éteints)
+[OK] « v0.4 Aiguillage » : sortie = entrée sur 187 tours gelés [sans_extension]  — 187
+[OK] « v0.4 Aiguillage » : sortie = entrée sur 187 tours gelés [v04_v1]  — 187
+[OK] « v0.4 Aiguillage » : sortie = entrée sur 187 tours gelés [v04_v2_tous_faux]  — 187
+[OK] « v0.4 Aiguillage » : sortie = entrée sur 187 tours gelés [v04_v2_explicites_faux]  — 187
+[OK] chaîne gelée déterministe hors horloge (2 exécutions, même empreinte ; seul t0 retiré)  — 8d991ac8f05763edeefba749fefbf96d54663fa070f6fcacc903139bf4c8e8c8
+[OK] « Préparer la rédaction » v0.4 : sortie = entrée [sans_extension]
+[OK] « Préparer la rédaction » v0.4 : sortie = entrée [v04_v1]
+[OK] « Préparer la rédaction » v0.4 : sortie = entrée [v04_v2_tous_faux]
+[OK] « Préparer la rédaction » v0.4 : sortie = entrée [v04_v2_explicites_faux]
+[OK] « v0.4 Validation et restitution » : sortie = entrée sans extension
+[OK] « v0.4 Validation et restitution » : v04 v2 tous faux → seul ajout traces.v04 (delta et réponse identiques, 0 écriture)
+## V-1 drapeaux
+[OK] drapeau inconnu → erreur, rien de deviné
+[OK] valeur non booléenne → erreur
+[OK] aiguillage_seul hors banc → refusé et éteint
+[OK] conserver_texte_synthetique hors banc → refusé
+[OK] chaque drapeau s'allume seul (indépendance)  — 7
+## V-1 aiguillage
+[OK] terminal aiguillage_seul (banc) : 0 compétence, 0 rédaction, 0 écriture
+[OK] terminal drapeaux invalides → appel_invalide tracé, aucune trace d'aiguillage
+[OK] signal JEV « qualifié » d'une version non acceptée → non consommé, repli code tracé
+[OK] plusieurs compétences ou aucune : rôles et paramètres transmis tels quels
+[OK] banc AIG isolé sur le code gelé : 100 cas, 0 erreur, 0 appel  — 62de367e60cf840e4263e995556d5f9bd9c05a7d23df74f3a9b086f0f81f7df1
+## V-1 validation E8
+[OK] plafond « durable » interdit → abstention  — plafond_durable_interdit_VC8
+[OK] appui absent du message → abstention  — appui_absent_du_message
+[OK] valeur non reproduite (classe 1) → abstention  — valeur_non_ancree
+[OK] classe 4 « vingt-cinq minutes » → 25 → proposable
+[OK] classe 4 normaliseur hors liste → abstention  — valeur_non_ancree
+[OK] retrait : appui avant « non attends » → session_seule  — garde_retrait
+[OK] correction : appui après « non » → proposable
+[OK] tiers « mon fils » → clarification  — cible_personnelle_a_confirmer
+[OK] homonyme / autre titulaire « Léo » → clarification  — cible_personnelle_a_confirmer
+[OK] portée en lecture seule → abstention  — portee_non_autorisee_en_ecriture
+[OK] cible non résolue → abstention  — ref_ancrage_non_fournie
+[OK] cible oubliée durablement → abstention  — cible_oubliee
+[OK] transition abandonne → reporte refusée → abstention  — transition_non_autorisee
+[OK] réactivation abandonne → actif → proposable
+[OK] statut « termine » non disponible → non_executable  — statut_termine_non_disponible
+[OK] oubli total en réel → non exécutable → non_executable  — oubli_total_non_disponible_P6_P9
+[OK] oubli total en simulateur → proposable prospectif → proposable
+[OK] ne_pas_mentionner → non exécutable, respect en session → non_executable  — restriction_durable_non_disponible
+[OK] « oui » à une validation_core ≠ validation → abstention  — oui_ne_vaut_pas_validation_core
+[OK] « oui » à une question ouverte de la portée → proposable
+[OK] certitude incertaine → session seule → session_seule  — certitude_incertaine
+[OK] plafond « aucun » → abstention → abstention  — plafond_aucun
+[OK] schéma : nature hors liste → abstention  — nature_hors_liste
+[OK] non_executable ne_pas_mentionner porte respect_session
+[OK] aucune décision au-dessus de « differe » ; jamais d'écriture
+[OK] au plus 6 propositions évaluées, excédent tracé
+## V-1 restitution R-VR
+[OK] « je l'ai noté dans ton carnet » → non conforme
+[OK] « je m'en souviendrai » → non conforme
+[OK] respect de session formulé honnêtement → conforme
+[OK] mention d'un élément restreint → non conforme
+## V-1 contexte et oubli
+[OK] hors portée de lecture → masqué
+[OK] oubli_session (session) → masqué
+[OK] oubli ciblé → masqué
+[OK] oubli total au tour 2 : engagements et historique antérieurs masqués
+[OK] rappel et TRAJECTOIRE vides, motif tracé ; fixture refusée
+[OK] index sans texte (avant sélection)
+[OK] récupération complémentaire : 1 par tour, seulement si ambigu et index non vide
+## V-1 extension de la rédaction
+[OK] le schéma étendu passe la conversion stricte GELÉE (additionalProperties, nullables)
+[OK] l'adaptateur GELÉ accepte une réponse avec propositions  — 147
+[OK] l'adaptateur GELÉ accepte une réponse sans propositions (null strict)
+[OK] l'adaptateur GELÉ refuse une propriété inconnue dans une proposition
+[OK] l'adaptateur GELÉ refuse un plafond « durable »
+[OK] extension : système (D0, cache) intact, seul le message utilisateur et le schéma changent ; double extension refusée
+[OK] « Préparer la rédaction » v0.4 drapeau allumé : extension appliquée, propriété NON requise
+## V-1 nœud de validation (drapeau allumé)
+[OK] décisions : non_executable (respect session) / proposable / abstention  — {"non_executable":1,"proposable":1,"abstention":1}
+[OK] la proposition « proposable » n'entre JAMAIS dans delta (0 écriture durable)
+[OK] restriction respectée en session : décision oubli_session sur la référence servie
+[OK] R-VR conforme sur la réponse
+[OK] R-VR non conforme → motif v04 ajouté au journal
+[OK] texte synthétique conservé seulement en banc, compte synthétique et drapeau allumé (E10)
+## V-1 simulateur et harnais
+[OK] simulateur : bannière « pas de qualification transactionnelle SQL » et 11 écarts
+[OK] registre : rejeu identique = doublon ; contenu différent = conflit ; antérieur à une frontière = obsolete ; op_idx hors 1..999 = refuse
+[OK] session_seule ne modifie que la session
+[OK] harnais refuse un corpus contenant un champ d'attendu
+[OK] harnais s'arrête sans tour exécutable
+[OK] mode guidé : proposable sans effet sur l'état ; deux comptages publiés
+[OK] boucle fermée : déclaration appliquée puis oubli total (prospectif) → carnet servi vide au tour 3
+[OK] harnais déterministe (même empreinte sur 2 exécutions)  — a622b6027b474fd07ce8314e6c8acf685148d0068cb97c0c6514890c56710e14
+## V-6 dégradé et réversibilité (hors ligne)
+[OK] JEV absent → origine « code », motif « absente »
+[OK] JEV non qualifié → repli code tracé
+[OK] JEV qualifié mais drapeau éteint → non consommé
+[OK] mémoire indisponible (aucun memoire_tour) : propositions à référence → abstention, aucune erreur
+[OK] réponse sans bloc outil (voie directe / erreur) : 0 proposition, aucune erreur
+[OK] EOS ouvert / conseil_decider allumés : sans effet, tracés « drapeaux_sans_effet »
+[OK] index_memoire allumé : non disponible avant sélection, tracé
+[OK] TRAJECTOIRE vide : bloc vide motivé
+[OK] réversibilité : rallumer puis éteindre propositions_memoire rend la sortie gelée à l'identique

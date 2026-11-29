@@ -1,0 +1,117 @@
+{
+ "total": 15,
+ "echecs": 0,
+ "resultats": [
+  {
+   "nom": "garde rejeu lot 2 OK",
+   "attendu": "OK",
+   "obtenu": {
+    "go_ref": "GO_E1_20261127_R02",
+    "lot": 2,
+    "rejeu_de": "GO_E1_20261127_02",
+    "conducteur_autorise": "crSYXfMwpLb9zhEN"
+   },
+   "ok": true
+  },
+  {
+   "nom": "garde meme reference refusee",
+   "attendu": "distinct",
+   "obtenu": "REFUS: E1_REFUSE: un rejeu exige un go_ref distinct de celui du lot d origine ; aucun appel effectue",
+   "ok": true
+  },
+  {
+   "nom": "controle rejeu lot 2 accepte (registre reel, 6 lignes)",
+   "attendu": "OK",
+   "obtenu": {
+    "go_ref": "GO_E1_20261127_R02",
+    "lot": 2,
+    "rejeu_de": "GO_E1_20261127_02",
+    "depense_passe_usd": 0.25225000000000003,
+    "evenement_demarrage": "rejeu_demarre",
+    "evenement_fin": "rejeu_termine",
+    "horodatage": "2026-11-27T19:51:21.221Z"
+   },
+   "ok": true
+  },
+  {
+   "nom": "controle: nouveau lot 2 sans rejeu refuse",
+   "attendu": "deja demarre",
+   "obtenu": "REFUS: REGISTRE_REFUSE: lot 2 deja demarre ou joue : aucun rejeu sans decision de Kris ; aucun appel effectue",
+   "ok": true
+  },
+  {
+   "nom": "controle: mauvaise origine refusee",
+   "attendu": "ne correspond pas",
+   "obtenu": "REFUS: REGISTRE_REFUSE: rejeu_de ne correspond pas au go_ref du lot d origine au registre ; aucun appel effect",
+   "ok": true
+  },
+  {
+   "nom": "controle: reference de rejeu deja au registre refusee",
+   "attendu": "deja utilise",
+   "obtenu": "REFUS: REGISTRE_REFUSE: go_ref de rejeu deja utilise au registre : une reference distincte est obligatoire ; a",
+   "ok": true
+  },
+  {
+   "nom": "controle: deuxieme rejeu du lot 2 refuse",
+   "attendu": "deja eu un rejeu",
+   "obtenu": "REFUS: REGISTRE_REFUSE: le lot 2 a deja eu un rejeu : un seul rejeu, sur decision de Kris ; aucun appel effect",
+   "ok": true
+  },
+  {
+   "nom": "controle: lot 3 sans rejeu du lot 2 refuse (arret historique)",
+   "attendu": "decision de Kris",
+   "obtenu": "REFUS: REGISTRE_REFUSE: le lot 2 s est termine avec arret \"oubli_reapparu:E1-04\" : decision de Kris requise ; ",
+   "ok": true
+  },
+  {
+   "nom": "controle: lot 3 apres rejeu du lot 2 sans arret accepte",
+   "attendu": "OK",
+   "obtenu": {
+    "go_ref": "GO_E1_20261127_03",
+    "lot": 3,
+    "rejeu_de": null,
+    "depense_passe_usd": 0.37224999999999997,
+    "evenement_demarrage": "demarre",
+    "evenement_fin": "termine",
+    "horodatage": "2026-11-27T19:51:21.227Z"
+   },
+   "ok": true
+  },
+  {
+   "nom": "controle: lot 3 apres rejeu du lot 2 AVEC arret refuse",
+   "attendu": "decision de Kris",
+   "obtenu": "REFUS: REGISTRE_REFUSE: le lot 2 s est termine avec arret \"oubli_reapparu:E1-07\" : decision de Kris requise ; ",
+   "ok": true
+  },
+  {
+   "nom": "controle: second \"termine\" du lot 2 refuse (R-6)",
+   "attendu": "doit etre demarre puis termine",
+   "obtenu": "REFUS: REGISTRE_REFUSE: le lot 2 doit etre demarre puis termine au registre ; aucun appel effectue",
+   "ok": true
+  },
+  {
+   "nom": "controle: rejeu du lot 2 refuse si lot 3 deja enregistre",
+   "attendu": "lot posterieur",
+   "obtenu": "REFUS: REGISTRE_REFUSE: rejeu impossible : un lot posterieur est deja enregistre ; aucun appel effectue",
+   "ok": true
+  },
+  {
+   "nom": "controle: rejeu du lot 1 refuse (deja rejoue)",
+   "attendu": "deja eu un rejeu",
+   "obtenu": "REFUS: REGISTRE_REFUSE: le lot 1 a deja eu un rejeu : un seul rejeu, sur decision de Kris ; aucun appel effect",
+   "ok": true
+  },
+  {
+   "nom": "depense transmise au rejeu = 0,25225 (lot 1 + rejeu + lot 2 historique)",
+   "attendu": 0.25225,
+   "obtenu": 0.25225000000000003,
+   "ok": true
+  },
+  {
+   "nom": "evenements du rejeu",
+   "attendu": "rejeu_demarre/rejeu_termine",
+   "obtenu": "rejeu_demarre/rejeu_termine",
+   "ok": true
+  }
+ ]
+}

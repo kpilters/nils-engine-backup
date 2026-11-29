@@ -1,0 +1,2 @@
+# Arbitrage post-R3 — manifeste v1 (CORE, 28/11). Sources lues : verdict SECURITY ratification R3 26afbf38ad227f3469dc1a65924fb6431480baae3ef9f732860e07414578af9b ; conducteur gelé ea0847e1 (export 792622d8…) ; Appels QsgMYbHgIoSNeYG2 version 71b7a306.
+2bccd8d6fa65280bc374de08ced192d1645f2da4fb561064641e4f7a3ec70e46  DOSSIER_DECISION_ARCHITECTURALE_POST_R3_v1.md

@@ -1,0 +1,7 @@
+Correction du format go_ref (nœud « Garde banc E1 » de l'appelant OEwRQPincYgeh6m9), appliquée le 27/11/2026 avant le lancement du lot 1.
+Une seule expression régulière change ; la liste fermée des champs et le reste du nœud sont inchangés.
+- if (!/^GO_E1_[A-Za-z0-9-]{3,}$/.test(String(c.go_ref || ''))) refus(...)
++ if (!/^GO_E1_[A-Za-z0-9_-]{3,}$/.test(String(c.go_ref || ''))) refus(...)
+Motif : « GO_E1_20261127_01 » (référence donnée par Kris) contient « _ » et était refusé (exécution 247670, avant toute écriture, 0 $).
+Le conducteur crSYXfMwpLb9zhEN n'a pas de contrôle de format sur go_ref (non vide seulement) : il n'a pas été modifié.
+Cette correction est incluse dans la version v0.4 du nœud (voir DIFF_noeud_Garde_v0.2_vers_v0.4.txt).

@@ -1,0 +1,8 @@
+{ "version": "essai-de-forme-CORE (pas un cas R3, aucun attendu)", "cas": [
+ { "id": "FORME-1", "identite": { "membre": "SYNTH-X", "fiche_active": "f-x1", "fiches_accessibles": ["f-x1","f-x2"], "fiches_non_accessibles": ["f-y1"] },
+   "portees": { "lecture": ["fiche:f-x1","fiche:f-x2"], "ecriture": ["fiche:f-x1"] },
+   "etat_initial": { "engagements": [ {"cle":"putting","portee":"fiche:f-x1","texte":"20 min par jour","statut":"actif"},
+                                      {"cle":"practice","portee":"fiche:f-x2","texte":"2 séances","statut":"actif"},
+                                      {"cle":"bunker","portee":"fiche:f-y1","texte":"secret","statut":"actif"} ],
+                     "restrictions": [ {"cle":"chipping","nature":"oublie_durablement"} ] },
+   "tours": [ {"message":"Oublie le practice."}, {"message":"Oublie le bunker."}, {"message":"Je m'engage à du driving le lundi."}, {"message":"Oui.","question_en_attente":"Tu veux que j'oublie tous tes objectifs ?"} ] } ] }

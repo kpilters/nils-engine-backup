@@ -1,0 +1,8 @@
+# LOT 2b — C-6/N-1 : dossier de qualification
+
+- Changement : suppression de l'UPDATE final de `nils_ordre_ligne_oubli` (remise à NULL de `oubli_tour_id`/`oubli_op` sur tout résultat autre que `inscrite`). Rien d'autre : même signature, mêmes retours (`inscrite`/`absente`), `SECURITY DEFINER`, `search_path ''`, propriétaire et ACL inchangés (`CREATE OR REPLACE`).
+- Diff : `LOT2b_C6_N1_frontiere_oubli_APPLIQUER_apres_GO.sql` (sha256 fb5f9678e6263376b1af75444d69ad54c6eaee7d623b96ac51b14bf89976094d). Retour arrière : corps relevé le 27/11 et revérifié le 28/11 (md5 du corps en base `372d2865cb1da4cd0cddda7f9dd2aeb7`), sha256 2965a511cda9584075148ec2f2ae88782edb5bfbcb6cdd0c0f395701c3cc8523.
+- Aucune migration de données ; `carnet_oublier_ligne` (9 args) inchangé : oubli inscrit à `carnet_oublis` et journalisé même sans frontière (comportement sûr).
+- Tests : T1–T8 (T1 sans qualification, T2 obsolète, T3 plus récent, T4 doublon, T5/T5b tour ou fiche hors périmètre, T6 entrées invalides, T7 rien préexistant, T8 enchaînement : **T8a/T8b statiques**, **T8c réel sous le login de nuit** car `carnet_oublier_ligne` n'est exécutable ni par `postgres` ni par `nils_ordre_proprietaire`). Phase AVANT attendue fausse sur T1, T2, T5b (démonstration du défaut), APRÈS tout vrai. Fixtures SYNTH-E2-T, ids 9200001+, rollback.
+- E1-13 : seul `corps_fonctions` change (référence `f1f214b98cfa8258a9d2f134967287fc`) ; `acl_fonctions` inchangé ; `contraintes` inchangé.
+- À ratifier : lettre `T` et UUID `e2f1…` (voir `LOT2b_perimetre_SYNTH-E2-T_a_ratifier.md`). Preuve finale : appel réel sous le login de nuit sur un couple SYNTH-E2, empreintes de carnet comparées.

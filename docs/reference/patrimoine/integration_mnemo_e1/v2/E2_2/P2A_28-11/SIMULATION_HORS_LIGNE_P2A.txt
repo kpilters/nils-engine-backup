@@ -1,0 +1,25 @@
+garde: paramètres par défaut (sans GO) | REFUS | P2A_REFUSE : go_ref GO_P2A_<reference> obligatoire (GO distinct de Kris) ; aucun appel effectue
+garde: mode arret | REFUS | P2A_REFUSE : mode reel obligatoire ; aucun appel effectue
+garde: plafond 3.5 | REFUS | P2A_REFUSE : plafond_usd attendu dans ]0 ; 3] ; aucun appel effectue
+garde: champ en trop | REFUS | P2A_REFUSE : champ non admis : x ; aucun appel effectue
+garde: conforme | OK | [{"json":{"go_ref":"GO_P2A_test","plafond_usd":3,"conducteur":"crSYXfMwpLb9zhEN"}}]
+registre: vide | OK | [{"json":{"go_ref":"GO_P2A_test","plafond_usd":3,"depense_anterieure_usd":0,"restant_usd":3,"plafond_passe_usd":3,"horodatage":"2026-11-28T0
+registre: go_ref réutilisée | REFUS | P2A_REGISTRE : go_ref deja utilisee ; aucun appel effectue
+registre: passage interrompu | REFUS | P2A_REGISTRE : un passage precedent n a pas ete termine : decision de Kris requise ; aucun appel effectue
+registre: enveloppe épuisée | REFUS | P2A_REGISTRE : enveloppe P2-a de 3 USD epuisee ; aucun appel effectue
+registre: 1,2 USD déjà dépensés | OK | [{"json":{"go_ref":"GO_P2A_test","plafond_usd":3,"depense_anterieure_usd":1.2,"restant_usd":1.8,"plafond_passe_usd":1.8,"horodatage":"2026-1
+plan: tarif absent | REFUS | P2A_TARIF : tarif gpt-6.2-sol illisible ; aucun appel effectue
+plan: tarif lu | OK | 87
+S1 nominal (usage de l exécution 247207) | FIN | joues=87 erreurs=0 non_joues=0 cout=0.9276 stop=null | gb1={"r":3,"p":3,"d":0} gbN={"r":3,"p":3,"d":0.917}
+S1 contrat garde conducteur (plafond<=restant à chaque tour) | OK | 
+S2 jetons absents au tour 3 | FIN | joues=3 erreurs=0 non_joues=84 cout=0.0213 stop=cout_inconnu | gb1={"r":3,"p":3,"d":0} gbN={"r":3,"p":3,"d":0.0213}
+S3 compétence avec appel LLM au tour 5 | FIN | joues=5 erreurs=0 non_joues=82 cout=0.0533 stop=appel_indirect_non_nul_ou_inconnu | gb1={"r":3,"p":3,"d":0} gbN={"r":3,"p":3,"d":0.0427}
+S4 refus de la garde budgétaire au tour 4 | FIN | joues=3 erreurs=1 non_joues=83 cout=0.0320 stop=garde_budget_refus | gb1={"r":3,"p":3,"d":0} gbN={"r":3,"p":3,"d":0.032}
+S5 deux erreurs conducteur consécutives | FIN | joues=6 erreurs=1 non_joues=80 cout=0.0640 stop=cout_inconnu | gb1={"r":3,"p":3,"d":0} gbN={"r":3,"p":3,"d":0.064}
+S6 version conducteur différente | FIN | joues=2 erreurs=0 non_joues=85 cout=0.0213 stop=version_conducteur_inattendue | gb1={"r":3,"p":3,"d":0} gbN={"r":3,"p":3,"d":0.0107}
+S7 traces C5 absentes | FIN | joues=1 erreurs=0 non_joues=86 cout=0.0107 stop=traces_c5_absentes_ou_en_erreur | gb1={"r":3,"p":3,"d":0} gbN={"r":3,"p":3,"d":0}
+S8 lecture mémoire inattendue | FIN | joues=3 erreurs=0 non_joues=84 cout=0.0320 stop=lecture_memoire_inattendue | gb1={"r":3,"p":3,"d":0} gbN={"r":3,"p":3,"d":0.0213}
+S9 exposition technique | FIN | joues=1 erreurs=0 non_joues=86 cout=0.0107 stop=exposition_technique | gb1={"r":3,"p":3,"d":0} gbN={"r":3,"p":3,"d":0}
+S10 tours très chers (plafond atteint) | FIN | joues=5 erreurs=0 non_joues=82 cout=3.4145 stop=plafond_atteint | gb1={"r":3,"p":3,"d":0} gbN={"r":3,"p":3,"d":2.7316}
+S11 enveloppe partiellement consommée (2,5 USD avant) | FIN | joues=2 erreurs=0 non_joues=85 cout=0.7658 stop=plafond_atteint | gb1={"r":0.5,"p":0.5,"d":0} gbN={"r":0.5,"p":0.5,"d":0.3829}
+rapport sans texte joueur | OK | taille=6203

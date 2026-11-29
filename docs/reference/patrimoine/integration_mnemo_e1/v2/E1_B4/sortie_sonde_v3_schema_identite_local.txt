@@ -1,0 +1,1 @@
+psql:/mnt/user-data/outputs/integration/E1_B4/SQL_sonde_generateur_jetons_v3_NON_EXECUTEE.sql:46: ERROR:  SONDE_GENERATEUR (annulee) : reserve_1=t reserve_2=t uuid_v4_1=t uuid_v4_2=t variante_8_b_1=t variante_8_b_2=t hors_constantes_banc=t hors_jetons_existants=t deux_jetons_distincts=t etat_coherent=t tours_en_cours=t sequence_inchangee=t => OK_GLOBAL=t

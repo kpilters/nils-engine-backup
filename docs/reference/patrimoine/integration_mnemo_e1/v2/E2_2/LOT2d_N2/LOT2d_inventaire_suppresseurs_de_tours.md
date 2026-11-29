@@ -1,0 +1,6 @@
+# Lot 2d — inventaire des suppresseurs de tours (28/11/2026, lecture seule)
+- public : aucune fonction ne supprime dans nils_orch_tours (confirme SECURITY).
+- **TROUVE (autres schemas)** : `s_memory.reinitialiser()` (`delete from public.nils_orch_tours where membre_id like 'SYNTH-MEM-%'`) et `s_core.reinitialiser()` (`... where membre_id = any(ids) or membre_id like 'SYNTH-CORE-%'`), proprietaire postgres.
+- Impact de 2d : les trois qualifications existantes (tours 82, 83, 86) appartiennent au membre `SYNTH-MEM-R2G-A` => `s_memory.reinitialiser()` ECHOUERAIT visiblement (foreign_key_violation) apres 2d tant que ces qualifications existent. Comportement voulu par N-2 (refus visible), mais la fonction doit d'abord supprimer les qualifications (sous nils_ordre_proprietaire) avant les tours. A decider avec MEMORY/CORE : adapter ces deux fonctions dans un lot ulterieur, ou ne pas les appeler. Aucune modification faite.
+- Edge Functions EOS Recette : liste vide (verifie). pg_stat_statements : aucune suppression applicative dans nils_orch_tours observee. pg_cron : absent (verdict SECURITY).
+- Non verifie : workflows n8n hors chaine lue (~70), scripts W3, code Fanzone (couverts par l'inventaire C4).

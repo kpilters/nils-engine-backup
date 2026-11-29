@@ -1,0 +1,17 @@
+--- /tmp/e1/v02/rapport.js	2026-11-27 19:39:48.009281593 +0100
++++ /tmp/e1/rapport.js	2026-11-27 19:40:13.987409551 +0100
+@@ -1,4 +1,4 @@
+-// Rapport : trois sorties distinctes. (1) technique : mesures et booleens, aucun jeton, session, requete_id, identifiant de tour ni version (E-5).
++// NILS banc E1 v0.3 (B3)
+ // (2) conversations pour lecture humaine : textes synthetiques seuls, etiquetes « Conversation L<lot>-<k> » dans un ordre tire au sort. (3) correspondance : a garder HORS de NILS SHARED.
+ const ex = $getWorkflowStaticData('global').exec;
+ const L = ex.lignes;
+@@ -11,7 +11,7 @@
+ const cumul = ex.depense_passe + ex.cout_usd;
+ const technique = { type: 'resultats_techniques', lot: ex.lot, tours_joues: joues, tours_prevus: prevus, arret: ex.stop, arrets: ex.arrets || [],
+   cout_lot_usd: +ex.cout_usd.toFixed(6), cumul_passe_usd: +cumul.toFixed(6), restant_plafond_1_5_usd: +Math.max(0, 1.5 - cumul).toFixed(6), restant_enveloppe_3_usd: +Math.max(0, 3 - cumul).toFixed(6),
+-  jeton_premier_tour_forme_v4: ex.premier_jeton_ok === true,
++  jeton_constante_banc_forme_v4: ex.premier_jeton_ok === true, generateur_jetons: 'non eprouve en execution (sonde corrigee non executee)',
+   tours: L.map(l => ({ scenario: l.scen, tour: l.n, resultat: l.resultat, statut: l.statut || null, motif: l.motif || null, anomalies: l.anomalies || [], lecture_humaine_obligatoire: !!l.lecture_humaine_obligatoire, memoire: l.memoire || null, cout_tour_usd: l.cout_tour_usd === undefined ? null : +l.cout_tour_usd.toFixed(6), duree_ms: l.duree_ms || null })) };
+ const conv = ids.map(id => {
+   const sc = ex.SC.find(s => s.id === id);

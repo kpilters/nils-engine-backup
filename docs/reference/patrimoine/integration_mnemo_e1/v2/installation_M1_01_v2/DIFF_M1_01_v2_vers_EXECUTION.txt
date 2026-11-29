@@ -1,0 +1,11 @@
+--- /tmp/src.sql	2026-11-27 16:07:53.250144455 +0100
++++ M1_01_lecture_carnet_conducteur_v2_EXECUTION_v_test_false.sql	2026-11-27 16:07:53.304436342 +0100
+@@ -4,7 +4,7 @@
+ -- Cree : 3 roles, 3 policies de lecture, des droits de colonne, 1 fonction. Ne modifie aucune donnee, aucun droit existant, aucune fonction existante.
+ do $q$
+ declare
+- v_test boolean := true;
++ v_test boolean := false;
+  c_prop  constant text := 'nils_lecture_proprietaire';
+  c_appel constant text := 'nils_lecture_appel';
+  c_login constant text := 'nils_conducteur_lecture';

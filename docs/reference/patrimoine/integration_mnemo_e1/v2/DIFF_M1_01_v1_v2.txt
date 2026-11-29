@@ -1,0 +1,11 @@
+--- /tmp/m101_v1.sql	2026-11-27 12:03:41.779911511 +0100
++++ M1_M2_v2/M1_01_lecture_carnet_conducteur_v2_PROPOSITION_NON_EXECUTEE.sql	2026-11-27 12:03:42.026505714 +0100
+@@ -138,7 +138,7 @@
+  for t in select c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind in ('r','v','m','p') and (c.relname like 'carnet\_%' or c.relname like 'nils\_%' or c.relname like 'mnemo\_%') loop
+   if has_table_privilege(c_login, ('public.'||t)::regclass, 'SELECT') or has_any_column_privilege(c_login, ('public.'||t)::regclass, 'SELECT,INSERT,UPDATE,REFERENCES') or has_table_privilege(c_login, ('public.'||t)::regclass, 'INSERT,UPDATE,DELETE,TRUNCATE,TRIGGER') then raise exception 'ECHEC : le login a un droit sur la table %', t; end if;
+  end loop;
+- for t in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname like 'carnet\_%' or p.proname like 'nils\_%' or p.proname like 'objectif\_%' or p.proname like 'engagement\_%') and p.proname <> 'carnet_lire_pour_tour' loop
++ for t in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname like 'carnet\_%' or p.proname like 'nils\_%' or p.proname like 'objectif\_%' or p.proname like 'engagement\_%') and p.proname <> 'carnet_lire_pour_tour' and not (p.proname = 'nils_normaliser' and p.pronargs = 1) and not (p.proname = 'objectif_cellule_controle' and p.pronargs = 0) loop
+   if has_function_privilege(c_login, t::regprocedure, 'EXECUTE') then raise exception 'ECHEC : le login peut executer %', t; end if;
+  end loop;
+  if has_schema_privilege(c_login, 'public', 'CREATE') then raise exception 'ECHEC : CREATE sur le schema public'; end if;

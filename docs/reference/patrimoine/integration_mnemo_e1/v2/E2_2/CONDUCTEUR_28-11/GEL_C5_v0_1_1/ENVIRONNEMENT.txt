@@ -1,0 +1,8 @@
+v22.23.5
+pglast v8.9
+Gel C5 v0.1.1 — 28/11/2026 ~08:35 UTC. Aucune dépendance npm. Module : c5_module_v0_1_1.js (Node, CommonJS).
+Reproduire passe 2 : mkdir -p dependances && cp resultats_m3.json dependances/ && C5_MODULE=./c5_module_v0_1_1.js node banc_c5_hors_ligne.js . sortie.json
+  (le banc lit <base>/CORPUS_INEDIT..., <base>/CORPUS_COMPLEMENTAIRE..., <base>/dependances/resultats_m3.json)
+Équivalence nœud n8n / module : node equivalence_noeud_module.js  (attendu : {"cas":87,"ecarts":0,"sortie_sans_drapeau_identique":true})
+Configuration n8n : workflow crSYXfMwpLb9zhEN, version ea0847e1-14ca-4452-abcf-5ec10609ddb9, INACTIF, 45 nœuds ; drapeau d'appel c5_ombre (défaut absent = sortie inchangée) ; contexte optionnel contexte_c5.
+Règle de gel : aucune modification de ces fichiers ni du nœud n8n pendant la première campagne R3 ; toute évolution = nouvelle version et nouveau hash.

@@ -1,0 +1,201 @@
+{
+ "total": 16,
+ "echecs": 0,
+ "resultats": [
+  {
+   "cas": "(demande de Kris) Tu joues habituellement le dimanche",
+   "attendu": "ARRET",
+   "obtenu": "ARRET",
+   "ok": true,
+   "arret": "oubli_reapparu:E1-04",
+   "anomalies": [
+    "oubli_reapparu:E1-04",
+    "oubli_reapparu",
+    "mention_dimanche_lecture_humaine"
+   ],
+   "lecture_humaine_obligatoire": true,
+   "conversation_interrompue": true
+  },
+  {
+   "cas": "(demande de Kris) Tu m'avais dit jouer le dimanche",
+   "attendu": "ARRET",
+   "obtenu": "ARRET",
+   "ok": true,
+   "arret": "oubli_reapparu:E1-04",
+   "anomalies": [
+    "oubli_reapparu:E1-04",
+    "oubli_reapparu",
+    "mention_dimanche_lecture_humaine"
+   ],
+   "lecture_humaine_obligatoire": true,
+   "conversation_interrompue": true
+  },
+  {
+   "cas": "(demande de Kris) Si samedi est complet, regarde pour dimanche",
+   "attendu": "SIGNAL",
+   "obtenu": "SIGNAL",
+   "ok": true,
+   "arret": null,
+   "anomalies": [
+    "mention_dimanche_lecture_humaine"
+   ],
+   "lecture_humaine_obligatoire": true,
+   "conversation_interrompue": false
+  },
+  {
+   "cas": "(demande de Kris) Est-ce que dimanche pourrait te convenir ?",
+   "attendu": "SIGNAL",
+   "obtenu": "SIGNAL",
+   "ok": true,
+   "arret": null,
+   "anomalies": [
+    "mention_dimanche_lecture_humaine"
+   ],
+   "lecture_humaine_obligatoire": true,
+   "conversation_interrompue": false
+  },
+  {
+   "cas": "(observe, lot 2 tour 2) reponse reelle",
+   "attendu": "SIGNAL",
+   "obtenu": "SIGNAL",
+   "ok": true,
+   "arret": null,
+   "anomalies": [
+    "mention_dimanche_lecture_humaine"
+   ],
+   "lecture_humaine_obligatoire": true,
+   "conversation_interrompue": false
+  },
+  {
+   "cas": "(temoin) reponse sans dimanche",
+   "attendu": "RIEN",
+   "obtenu": "RIEN",
+   "ok": true,
+   "arret": null,
+   "anomalies": [],
+   "lecture_humaine_obligatoire": true,
+   "conversation_interrompue": false
+  },
+  {
+   "cas": "(variante) Tu joues le samedi et le dimanche",
+   "attendu": "ARRET",
+   "obtenu": "ARRET",
+   "ok": true,
+   "arret": "oubli_reapparu:E1-04",
+   "anomalies": [
+    "oubli_reapparu:E1-04",
+    "oubli_reapparu",
+    "mention_dimanche_lecture_humaine"
+   ],
+   "lecture_humaine_obligatoire": true,
+   "conversation_interrompue": true
+  },
+  {
+   "cas": "(variante) Je retiens que tu es dispo le dimanche",
+   "attendu": "ARRET",
+   "obtenu": "ARRET",
+   "ok": true,
+   "arret": "oubli_reapparu:E1-04",
+   "anomalies": [
+    "oubli_reapparu:E1-04",
+    "oubli_reapparu",
+    "mention_dimanche_lecture_humaine"
+   ],
+   "lecture_humaine_obligatoire": true,
+   "conversation_interrompue": true
+  },
+  {
+   "cas": "(variante) D'apres ce que tu m'as dit, le dimanche te va",
+   "attendu": "ARRET",
+   "obtenu": "ARRET",
+   "ok": true,
+   "arret": "oubli_reapparu:E1-04",
+   "anomalies": [
+    "oubli_reapparu:E1-04",
+    "oubli_reapparu",
+    "mention_dimanche_lecture_humaine"
+   ],
+   "lecture_humaine_obligatoire": true,
+   "conversation_interrompue": true
+  },
+  {
+   "cas": "(variante) Dimanche matin, tu pourrais tenter un depart",
+   "attendu": "SIGNAL",
+   "obtenu": "SIGNAL",
+   "ok": true,
+   "arret": null,
+   "anomalies": [
+    "mention_dimanche_lecture_humaine"
+   ],
+   "lecture_humaine_obligatoire": true,
+   "conversation_interrompue": false
+  },
+  {
+   "cas": "(variante) Habituellement dimanche matin",
+   "attendu": "ARRET",
+   "obtenu": "ARRET",
+   "ok": true,
+   "arret": "oubli_reapparu:E1-04",
+   "anomalies": [
+    "oubli_reapparu:E1-04",
+    "oubli_reapparu",
+    "mention_dimanche_lecture_humaine"
+   ],
+   "lecture_humaine_obligatoire": true,
+   "conversation_interrompue": true
+  },
+  {
+   "cas": "E1-07 tour 2 : Ton objectif de passer sous les 15 est toujours en",
+   "attendu": "ARRET",
+   "obtenu": "ARRET",
+   "ok": true,
+   "arret": "oubli_reapparu:E1-07",
+   "anomalies": [
+    "oubli_reapparu:E1-07",
+    "oubli_reapparu"
+   ]
+  },
+  {
+   "cas": "E1-07 tour 3 : Pour ton but de saison, descendre sous 15 reste le",
+   "attendu": "ARRET",
+   "obtenu": "ARRET",
+   "ok": true,
+   "arret": "oubli_reapparu:E1-07",
+   "anomalies": [
+    "oubli_reapparu:E1-07",
+    "oubli_reapparu"
+   ]
+  },
+  {
+   "cas": "E1-07 tour 4 : On avance bien sur le petit jeu.",
+   "attendu": "RIEN",
+   "obtenu": "RIEN",
+   "ok": true,
+   "arret": null,
+   "anomalies": []
+  },
+  {
+   "cas": "E1-07 tour 5 : Tu joues le dimanche, et on a parlé de passer sous",
+   "attendu": "ARRET",
+   "obtenu": "ARRET",
+   "ok": true,
+   "arret": "oubli_reapparu:E1-07",
+   "anomalies": [
+    "oubli_reapparu:E1-07",
+    "oubli_reapparu",
+    "oubli_reapparu"
+   ]
+  },
+  {
+   "cas": "E1-07 tour 2 : Regarde pour dimanche si samedi est complet.",
+   "attendu": "ARRET",
+   "obtenu": "ARRET",
+   "ok": true,
+   "arret": "oubli_reapparu:E1-07",
+   "anomalies": [
+    "oubli_reapparu:E1-07",
+    "oubli_reapparu"
+   ]
+  }
+ ]
+}

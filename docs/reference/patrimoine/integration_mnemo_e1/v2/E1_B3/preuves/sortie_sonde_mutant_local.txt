@@ -1,0 +1,1 @@
+SONDE_GENERATEUR (annulee) : reserve_1=t reserve_2=t uuid_v4_1=t uuid_v4_2=t variante_8_b_1=t variante_8_b_2=t hors_constantes_banc=f hors_jetons_existants=t deux_jetons_distincts=f etat_coherent=t tours_en_cours=f sequence_inchangee=t => OK_GLOBAL=f

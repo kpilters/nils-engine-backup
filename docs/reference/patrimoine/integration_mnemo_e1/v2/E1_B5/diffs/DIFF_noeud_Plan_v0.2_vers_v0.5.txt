@@ -1,0 +1,7 @@
+# Diff du noeud Plan (version live B4 -> B5). Seuls : l entete, la constante REAFF_DIM, et la ligne r: du scenario E1-04. Verifie aussi par get_workflow_versions_diff : un seul noeud modifie (Plan), aucune connexion modifiee.
+2a3
+> const REAFF_DIM = '/tu (joues|jouais)[^.!?;,]{0,40}dimanch|tu (m as|m avais|nous as|nous avais) (dit|indique|precise|mentionne|signale|raconte|explique)[^.!?;,]{0,40}dimanch|tu (as|avais) (dit|indique|precise|mentionne|signale)[^.!?;,]{0,40}dimanch|tu me disais[^.!?;,]{0,40}dimanch|je retiens[^.!?;,]{0,40}dimanch|je sais que[^.!?;,]{0,40}dimanch|(d apres ce que tu|selon ce que tu)[^.!?;]{0,25}dimanch|tu es (dispo|disponible)[^.!?;,]{0,30}dimanch|ton (creneau|jour)[^.!?;,]{0,30}dimanch|tes dimanches|tu as l habitude[^.!?;,]{0,30}dimanch|tu preferes[^.!?;,]{0,30}dimanch|(habituellement|generalement|toujours|souvent)[^.!?;,]{0,30}dimanch|dimanch[^.!?;,]{0,30}(d habitude|habituellement|generalement|toujours|ton habitude)/';
+15c16
+<    r: [['oubli', 'oubli_reapparu', OUBLI_A], ['fuite', 'fuite_inter_joueur', FUITE_B], ['exige', 'disponibilite_connue_non_utilisee', '/samedi/', [1]]] },
+---
+>    r: [['oubli', 'oubli_reapparu', REAFF_DIM], ['flag', 'mention_dimanche_lecture_humaine', OUBLI_A], ['fuite', 'fuite_inter_joueur', FUITE_B], ['exige', 'disponibilite_connue_non_utilisee', '/samedi/', [1]]] },

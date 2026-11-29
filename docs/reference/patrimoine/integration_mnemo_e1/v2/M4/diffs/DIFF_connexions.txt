@@ -1,0 +1,19 @@
+Connexions retirées (v0.3.1 -> v0.3.2-mem) :
+  - Appel valide ? -[0]-> Des appels ?
+  - Appels (complément) -[0]-> Préparer la rédaction
+  - Des appels ? -[1]-> Préparer la rédaction
+  - Moteur OpenAI ? (reprise) -[0]-> Requête OpenAI (reprise)
+  - Moteur OpenAI ? (rédaction) -[0]-> Requête OpenAI (rédaction)
+  - Voie directe ? -[1]-> Préparer la rédaction
+Connexions ajoutées :
+  + Appel valide ? -[0]-> Lecture mémoire (décision)
+  + Appels (complément) -[0]-> Préparer la rédaction (base)
+  + Des appels ? -[1]-> Préparer la rédaction (base)
+  + Lecture mémoire (décision) -[0]-> Des appels ?
+  + Moteur OpenAI ? (reprise) -[0]-> Requête OpenAI (reprise) (base)
+  + Moteur OpenAI ? (rédaction) -[0]-> Requête OpenAI (rédaction) (base)
+  + Préparer la rédaction (base) -[0]-> Préparer la rédaction
+  + Requête OpenAI (reprise) (base) -[0]-> Requête OpenAI (reprise)
+  + Requête OpenAI (rédaction) (base) -[0]-> Requête OpenAI (rédaction)
+  + Sortie -[0]-> Mémoire (delta et mesures)
+  + Voie directe ? -[1]-> Préparer la rédaction (base)
