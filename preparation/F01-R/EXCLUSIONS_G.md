@@ -47,3 +47,8 @@ Texte : `preparation/F01-R/SEC-NE-08_donnees_personnelles.md` §2.2.
 - Signalement par fichier, ligne et catégorie.
 
 **Interprétations à faire valider par SECURITY** (POINT_DE_REPRISE §9) : un mot-clé générique entraîne l'exclusion de la fenêtre, pas du fichier ; les suites de chiffres non localisables restent non lues.
+
+**Validation de SECURITY (SEC-NE-10 P-05, 29/11)** : RC-DP point 4, pris à la lettre, est inapplicable. Règle en quatre classes :
+- **F** (motifs forts) et **V** (mot-clé suivi d'une forme de valeur) : fichier refusé ;
+- **G+** (`service_role`, « mot de passe », `password` ou `api_key` sans valeur) : fenêtre exclue ; à l'import, DIFFÉRÉ jusqu'à l'examen de la ligne par Kris ;
+- **G** (`secret`, `token`, `credential`) : fenêtre exclue, ou import admis si F = 0 et V = 0 sur le fichier.
