@@ -56,3 +56,11 @@
 - EX-00 §5 : 17 fichiers (10 dans S, dont 3 paires A/B et 1 fichier de B seul ; 7 dans L).
 - Nouveaux : 5 fichiers, tous dans S (dont 1 paire A/B et 1 faux positif probable).
 - Total : 22 fichiers. Troncature : aucune.
+
+## 5. Complément ZEUS (29/11, D-045)
+
+| Chemin | Source | Indice |
+|---|---|---|
+| `G:\Mon Drive\NILS SHARED\04_JEV\PASSATION_JEV_Q17.md` | EX-1C AL-4 (comptage par Grep, mot-clé seul) | motif `API_KEY` à la l. 8 ; fichier non lu |
+
+Total après complément : 23 fichiers exclus.

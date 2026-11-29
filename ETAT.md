@@ -2,6 +2,34 @@
 
 Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vérifié avec preuve, [D] déclaré avec source, [I] inconnu.
 
+## ▶ REPRISE DE ROAD TO ALPHA — 29/11/2026 (D-048, GO de reprise de Kris, GO 0)
+
+- **Lot A de Fanzone PROD** appliqué, recette technique conforme, intervention de NILS SECURITY close [D Kris]. Synthèse : `06_SECURITY/SYNTHESE_ZEUS_LOT_A_CLOTURE_2026-11-29.md` (sur G:, à lire par ATHÉNA).
+- **Conditions de SECURITY, à vérifier avant chaque événement visé** :
+  - **CS-1** : corrections S+1 faites avant toute ouverture élargie de la bêta ;
+  - **CS-2** : lot C appliqué avant la première migration de production issue de NILS FACTORY ;
+  - **CS-3** : B4 fait avant la reprise de la PWA interclubs.
+- **Question ouverte** : lot A-bis (licences lisibles par les visiteurs) appliqué ? [I]. Seule exposition de données personnelles démontrée, si elle reste ouverte.
+- **Ordre de reprise** :
+  - D-043 et D-045 à D-048 enregistrés [V] ;
+  - commit des livrables ;
+  - A3 ;
+  - lecture de la synthèse du lot A ;
+  - F01-R-1b lots D à H ;
+  - passe 2 d'ATLAS ;
+  - fiches de chantier.
+- **Fichiers extérieurs, non ouverts et non commités** : `preparation/F01-R/U1_RELEVE_RESULTATS.md`, `preparation/F01-R/MANDAT_NILS_SECURITY_SEC-U1.md`. Kris en confirme l'origine.
+- **Correction** : l'avertissement « modifié sur le disque » sur ETAT et BACKLOG venait des éditions de ZEUS par script. Aucune autre source ne les a modifiés [V `git diff`].
+
+## (historique) SUSPENSION TEMPORAIRE DE ROAD TO ALPHA — 29/11/2026 (décision de Kris)
+
+- **Motif** : priorité aux vulnérabilités potentielles de NILS Fanzone en production. Ce chantier est conduit par la **session historique NILS SECURITY**, hors de NILS FACTORY.
+- **Autorisé pendant la suspension** : passations et consolidation documentaire autorisées. **Interdit** : toute nouvelle mission structurante.
+- **Reprise après** : qualification des risques réels ; vulnérabilités critiques confirmées corrigées et recettées ; risques hauts à exposition immédiate neutralisés ; plan daté pour les autres hauts ; **arbitrage explicite de Kris**.
+- **Point de reprise unique** : [`POINT_DE_REPRISE_ROAD_TO_ALPHA.md`](POINT_DE_REPRISE_ROAD_TO_ALPHA.md). Ce fichier fait foi sur les sections plus anciennes ci-dessous.
+- **État au moment de la suspension [V]** : aucune délégation en cours. Dernier commit `1012b6e`. Fichiers non versionnés listés au §2.2 du point de reprise. D-043, D-045, D-046 et D-047 restent à enregistrer, après décision de Kris sur le refus d'outil.
+- Trajectoire de NILS ENGINE et organisation de NILS FACTORY : **inchangées**.
+
 ## 1. Cadre en vigueur
 
 - **GO** : GO 0 (préparation, inventaire en lecture seule, plan de reprise).

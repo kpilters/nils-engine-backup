@@ -3,6 +3,31 @@
 Tenu par ZEUS. Statuts : PROPOSÉ, PRÉPARÉ, À LANCER, EN COURS, EN ATTENTE, FAIT, TERMINÉE, SUSPENDUE.
 Priorité du programme (Kris, 29/11) : reprise effective des chantiers et première version opérationnelle de NILS ENGINE.
 
+> **▶ REPRISE (D-048, 29/11/2026)** : la suspension ci-dessous est levée. Les missions reprennent dans l'ordre d'ETAT.
+>
+> **Conditions de SECURITY (bloquantes pour l'événement visé)**
+>
+> | Id | Condition | Bloque | Statut |
+> |---|---|---|---|
+> | CS-1 | Corrections prévues à S+1 faites | toute ouverture élargie de la bêta (B2 et au-delà de B1) | À FAIRE (session NILS SECURITY) |
+> | CS-2 | Lot C appliqué | la première migration de production issue de NILS FACTORY | À FAIRE |
+> | CS-3 | B4 fait | la reprise de la PWA interclubs | À FAIRE |
+> | SEC-A-bis | Lot A-bis : licences lisibles par les visiteurs | — | [I] : appliqué ? À confirmer par Kris ; en tête du backlog de sécurité si ouvert |
+>
+> **(historique) ⏸ SUSPENSION TEMPORAIRE (Kris, 29/11/2026)** : priorité aux vulnérabilités de NILS Fanzone en production, conduites par la session historique NILS SECURITY. Toutes les missions ci-dessous sont **EN ATTENTE**, et aucune nouvelle mission structurante n'est lancée. Les passations et la consolidation documentaire autorisées continuent. Reprise sur arbitrage explicite de Kris, aux conditions de `POINT_DE_REPRISE_ROAD_TO_ALPHA.md` §0.
+>
+> | Mission | État figé | Reprise (point de reprise) |
+> |---|---|---|
+> | F01-R-1a | FAIT | — |
+> | F01-R-1b | lots A, B, C FAITS (non versionnés) ; D à H non lancés | §8, étape 6 |
+> | F01-R-1c (fiches de ZEUS) | non commencée | §8, étape 6 |
+> | F01-R-PA (passations) | prompts prêts, envoi par Kris | §5 (autorisé pendant la suspension) |
+> | ATLAS-E01 | passe 1 et consultations Q-S1, Q-D1, Q-Q1, Q-A1 FAITES ; passe 2 non lancée | §7 |
+> | SEC-NE-09 (relevé U1) | protocole FAIT ; exécution par Kris | §8, étape 4 |
+> | U2 (secrets potentiels) | dossier remis à Kris ; 23 fichiers exclus | §3 |
+> | QUAL-SOCLE-01 | v0 FAIT (non versionné) | §6 |
+> | Avenant v0.4 | à décider par Kris, proposition de CORE | §4 |
+
 ---
 
 ## NE-INST-01. Contrôle d'installation de NILS FACTORY v2 — TERMINÉE
