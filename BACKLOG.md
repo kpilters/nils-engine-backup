@@ -87,8 +87,11 @@ Priorité du programme (Kris, 29/11) : reprise effective des chantiers et premi�
 | Id | Objet | Resp. | GO | Lecture | Écriture | Livrable et critère de sortie | Statut |
 |---|---|---|---|---|---|---|---|
 | F01-R-1a | Cartographie documentaire de S et L par chantier ; repérage des passations, états, contrats, rapports ; dépendances critiques CORE, MEMORY, divergence `INTEGRATION_MNEMO_E1` ; liste des zones scellées (chemins seuls) | athena | 0 | S, L (Glob ; Read et Grep ciblés hors scellés) | `preparation/F01-R/extraits/` seulement | `EX-00_cartographie.md` et `EX-01_dependances_critiques.md` ; chaque fait en [V]/[D]/[I] avec chemin ; aucun secret ni contenu scellé | **FAIT** 29/11 (grep ZEUS : aucune adresse ni aucun secret) |
-| F01-R-1b | Extraits par chantier, 8 lots (EX-00 §7), environ 60 lectures | athena | 0 | idem | idem | `EX-1x_<chantier>.md` | EN ATTENTE de la confirmation de Kris (D-042), puis sous RC-DP |
-| F01-R-PA | Envoi des demandes de passation (gabarit 03 et compléments) | Kris | — | — | — | `preparation/F01-R/ENVOI_PASSATIONS.md` | À FAIRE par Kris ; aucune passation n'existe [V] |
+| F01-R-1b | Extraits par chantier, 8 lots (EX-00 §7), environ 60 lectures, sous RC-DP | athena | 0 | idem, hors fichiers à secrets (U2) | idem | `EX-1x_<chantier>.md` | EN COURS : lots A, B, C lancés (D-044) ; D à H ensuite |
+| F01-R-PA | Envoi des demandes de passation | Kris | — | — | — | `preparation/F01-R/PASSATIONS_PROMPTS_v2.md` | À FAIRE par Kris (8 prompts prêts) |
+| SEC-NE-09 | Protocole de relevé en lecture seule de `club.mes_golfs`, `nils_calendrier`, H4 (exécuté par Kris en session de cadrage) | security | 0 | nils-engine, cadrage | `preparation/F01-R/` | `SEC-NE-09_protocole_mes_golfs.md` | EN COURS |
+| U2-INV | Chemins exacts des fichiers à risque de secret (Glob, noms seuls) | athena | 0 | G: par Glob seul | `preparation/F01-R/` | `U2_INVENTAIRE_NOMS.md` | EN COURS |
+| QUAL-SOCLE-01 | Socle commun de qualification, cadrage du banc NR-LEG, questions pour JEV et CORE | qualys | 0 | nils-engine, cadrage (sans G:) | `preparation/QUAL-SOCLE-01/` | 3 fichiers | EN COURS |
 | F01-R-1c | Fiches par chantier (mandat §4, étape 1) | ZEUS | 0 | extraits seulement | `preparation/F01-R/fiches/` | une fiche par chantier ; sans passation : « à qualifier » | À LANCER après 1b |
 
 - **Conditions d'arrêt** : celles du mandat §7, plus A4, A4-bis, A4-ter et SEC-NE-07 §4.2. ZEUS ne lit pas G:.

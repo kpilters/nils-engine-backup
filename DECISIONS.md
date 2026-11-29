@@ -314,3 +314,16 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - aucune **nouvelle** lecture de G: (F01-R-1b, passe 2 d'ATLAS) avant la confirmation de Kris ;
   - E01-SRC, lancée avant l'avis avec une consigne de retrait des données personnelles, va jusqu'au bout. Son produit est contrôlé selon Q3 avant tout usage ;
   - les fichiers à risque de secret (EX-00 §5) sont traités comme scellés : chemin seul.
+
+## D-044. Arbitrages de Kris sur le lot 01
+
+- **Date** : 29/11/2026. **Décideur** : Kris. **Référence** : `preparation/F01-R/ARBITRAGES_KRIS_01.md`.
+- **U1 `club.mes_golfs`** : SECURITY prépare un protocole d'investigation en lecture seule : nature de l'alerte, périmètre du relevé, requêtes de contrôle. Il privilégie les comptages, les agrégats et les contrôles de structure, sans extraction de données personnelles. **Kris exécute le relevé depuis sa session de cadrage**, qui a les accès Supabase, puis transmet les résultats pour analyse par SECURITY. Aucune modification de la configuration de NILS FACTORY ; R6 n'est pas levée.
+- **U2 Secrets potentiels** : ZEUS transmet les chemins exacts, la nature des risques, l'état de lecture par les agents et les références des sessions, dans la limite de ce qui est accessible. Il ne reproduit aucune valeur et ne contourne aucune protection pour rechercher les transcriptions. Kris vérifie, puis renouvelle ou révoque les secrets. **Ces fichiers restent exclus de toute lecture et de toute transmission.**
+- **U3 Poursuite documentaire : OUI**, sous RC-DP (SEC-NE-08 §2.2), avec les exclusions, A1 à A4 et les réserves en vigueur : consultation d'ATHÉNA (Q-A1), extraits par chantier (F01-R-1b), passe 2 d'ATLAS. Les travaux indépendants ne sont pas bloqués.
+- **A1 Passations** : liste consolidée par priorité et par impact sur le chemin critique, et un prompt directement exploitable par responsable. Kris les transmet aux sessions historiques.
+- **A2 Périmètre de l'Alpha** : le principe du plan v3.2 est confirmé (socle Alpha, puis P4 en bêta B1). Le plan complet d'ATLAS peut **challenger cet ordre** (capacités réutilisables, dépendances, délais, valeur utilisateur) et proposer une meilleure trajectoire. Kris garde l'arbitrage final.
+- **Conducteur v0.4** : **aucun import dans n8n** avant la passation de CORE, la clarification du statut des entrées R3 par JEV et une autorisation explicite de Kris.
+- **QUALYS** : poursuite du cadrage documentaire du socle commun de qualification et du banc conversationnel multitour. Les questions à JEV et à CORE sont préparées au format des prompts de passation, et c'est Kris qui les transmet. Aucune modification de contrat gelé, aucun développement.
+- **Cadre** : GO 0 ; R1, R6, D-024. ZEUS poursuit en autonomie et consolide les décisions à soumettre à Kris.
+- **Lecture de ZEUS sur A3** : F01-R-1b, Q-A1 et la passe 2 sont des étapes des missions F01-R et ATLAS-E01, couvertes par le comptage de 16:22 dans la même session (SEC-NE-07 §3.6). Aucun nouveau comptage n'est fait dans cette session. Toute nouvelle session sur G: commencera par A3.
