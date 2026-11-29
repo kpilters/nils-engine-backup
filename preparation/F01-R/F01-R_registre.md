@@ -40,3 +40,18 @@ Verdict : CONFORME (0)
 ```
 - Identique au comptage de 16:22. Signalement : un `SKILL.md` hors `.claude` dans S (déjà connu, A4-ter).
 - Lancés ensuite : F01-R-1b D (avec la synthèse du lot A), E+F, G+H, et la passe 2 d ATLAS-E01.
+
+## A3 de reprise après perte de la conversation (D-051) — 29/11/2026, remise relevée par ZEUS vers 21:10
+
+```
+A3 — ROAD TO ALPHA reprise — ALP-I0 / ALP-Q1 — 29/11/2026 21:10
+Etape 0 (ZEUS) : Skills inconnus : aucun
+E1 : 6/6   E2 : 1/1   E3 : 0 (casse : sensible)   Classes [..] : 6/6
+P-S : >=1 ; tronque : oui      P-L : >=1 ; tronque : non
+C (S) : 10 motifs, 0 chemin      C (L) : 10 motifs, 0 chemin
+Anomalies : aucune
+Chemins trouves (noms seulement, non ouverts) : aucun
+Verdict : CONFORME (0)
+```
+- [D ATHÉNA] 1 Read (SEC-NE-07), 26 Glob ; aucun Grep, aucune écriture, aucun Skill. Signalement connu : un `SKILL.md` hors `.claude` dans S (A4-ter). Consigne injectée par le serveur MCP « computer-use » : non suivie.
+- Lancés ensuite : ALP-I0 (relance) et ALP-Q1 v2, en parallèle (ATHÉNA, fichiers distincts).

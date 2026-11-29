@@ -240,15 +240,30 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 
 **Prérequis du lot I sur le chemin critique** : ALP-I4 précède ALP-C5 (import n8n).
 
+#### Arbitrages en réserve (D-051 : présentés à Kris seulement quand le chemin critique en a besoin)
+
+| Id | Arbitrage | Nécessaire pour | Source |
+|---|---|---|---|
+| AR-1 | Copie de référence de `INTEGRATION_MNEMO_E1`, par sous-dossier (ALP-I1R) | GO 2 | D-049 A3 ; passation CORE (C4) |
+| AR-2 | Confirmation explicite du GO 2 (ALP-GO2) | ALP-I1 | D-049 A3 |
+| AR-3 | B3 : vérification des secrets annoncés (U2), rotation si valeurs en clair | ALP-I1 (aucun secret importé) | ARBITRAGES_KRIS_02 B3 |
+| AR-4 | B4 : portée de CS-1 (recommandation : B2, pas B1) | B1 | ARBITRAGES_KRIS_02 B4 |
+| AR-5 | Annexe §8 : choix d'O-1 (O-1b proposée) ; arbitre des bancs = Kris (QUALYS D-1) ; gel après accord CORE et JEV ; conciliation avec D-049 A4 si O-2 point 5 | envoi puis gel de l'annexe (ALP-K2) | ANNEXE_S8 §6 ; QUAL_REVUE §1 |
+| AR-6 | C-4 : trace datée du gel du contrat de qualification v2 | gel de l'annexe ; ALP-Q3 | ARBITRAGES_KRIS_02 E |
+| AR-7 | Actions de Kris de D-050 (garde hors machine, session dédiée QUALYS, isolement du projet JEV, etc.) ; GO Cloud et budget ; GO du corpus R4/AIG | ALP-K2, ALP-Q3, ALP-Q6 | D-050 ; ARBITRAGES_KRIS_02 C |
+| AR-8 | K1-b : fournisseur LLM de recette, option S-1 EOS Recette, export étendu, `departs.rechercher`, conseil de jeu en B1, registre LEGACY et responsable DATA PLATFORM | lot P, B1 | ARBITRAGES_KRIS_02 D |
+| AR-9 | Faits à confirmer : GO de `R4_AIG_DEV` (B-J3), baseline LEGACY du 23/11 (L-4) | ALP-Q3, B1 | ARBITRAGES_KRIS_02 E |
+
 #### Suivi réel (ZEUS)
 
 | ID | Statut |
 |---|---|
 | ALP-K1 | **FAIT** : D-049 (réponses au lot 02) |
 | ALP-C1, ALP-C3, ALP-M1 | **EN COURS** : envois groupés transmis par Kris (`preparation/F01-R/ENVOIS_GROUPES_v3.md`) |
-| ALP-I0 | **INTERROMPUE** (perte de la conversation) : aucun livrable [V]. À relancer après A3 |
+| A3 (reprise D-051) | **CONFORME**, 21:10 (registre F01-R) |
+| ALP-I0 | **EN COURS** : relancée à 21:10 après A3 (ATHÉNA) ; livrable `preparation/LOT-I/ATH-NE-02_contrat_import.md`. Tentative précédente interrompue sans livrable |
 | ALP-Q2 | **FAIT** : SEC-NE-11, D-050 |
-| ALP-Q1 | **EN COURS** : projet v1 fait ; revue QUALYS faite (accord sous réserve) ; v2 par ATHÉNA avec C-1 à C-7, puis envoi à CORE et JEV |
+| ALP-Q1 | **EN COURS** : projet v1 fait ; revue QUALYS faite (accord sous réserve) ; v2 lancée à 21:10 (ATHÉNA, `ANNEXE_S8_v2_projet.md`), puis envoi à CORE et JEV |
 | ALP-I0S | À LANCER après ALP-I0 |
 | ALP-R0 | À LANCER avant ALP-C6 (pas sur le chemin critique immédiat) |
 | P4-S1 | **SANS OBJET dans NILS FACTORY** : le relevé U1 et son analyse relèvent de la session de cadrage et de la session NILS SECURITY (D-049) |

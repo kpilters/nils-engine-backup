@@ -422,3 +422,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Corpus exposés** : R3, M3 et `R4_AIG_DEV` sont **brûlés pour la qualification**, réutilisables seulement comme bancs ouverts. L'exclusion de lecture de D-045 est maintenue.
 - **Actions de Kris**, portées au paquet K2 : lieu de garde hors machine ; session dédiée de QUALYS ; vérification de l'isolement du projet de JEV ; remise des `instances` ; suppression des copies au gel ; sort des transcriptions des sessions d'auteur ; règle d'outils facultative sur le dossier scellé ; compte distinct ou O3 pour B1 ; GO du corpus R4/AIG et budget des passes.
 - **Risques résiduels** : R1 pendant la présence sur la machine ; transcriptions des auteurs ; isolement entre projets Claude non vérifiable ; biais d'auteur ; dérive du modèle chez le fournisseur.
+
+## D-051. Reprise après perte de la conversation ; objectif GO 2 ; arbitrages en réserve
+
+- **Date** : 29/11/2026. **Décideur** : Kris.
+- **Reprise validée** sur les fichiers et Git (HEAD `81f057c`, puis `e18d0ef`). GO 0 maintenu.
+- **Mandat** : A3 selon SEC-NE-07 §3 ; si CONFORME : relance d'ALP-I0 (contrat d'import), version 2 de l'annexe au §8 (ALP-Q1), puis instruction du contrat d'import par SECURITY (ALP-I0S). Aucun travail déjà livré n'est refait.
+- **Objectif opérationnel** : réunir les conditions du GO 2 (D-049 A3) pour engager la construction effective de NILS ENGINE.
+- **Arbitrages restants** : tenus dans BACKLOG (« Arbitrages en réserve », AR-1 à AR-9). ZEUS ne les présente à Kris que lorsqu'ils deviennent nécessaires au chemin critique.
+- **Réponses des sessions historiques** : transmises par Kris au fil de leur réception.
