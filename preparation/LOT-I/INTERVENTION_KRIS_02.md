@@ -28,6 +28,8 @@ Réponse attendue : « QR-C1 : aucune donnée d'une personne réelle : oui » ou
 
 ## 3. Les cas signalés
 
+**Mise à jour du 30/11 (D-059)** : **P2, P3 et P4 sont sortis de la séance.** La règle R4 de SECURITY les a classés (aucune date de naissance), et ils sont importés. Le script les affiche encore : ignorez-les. Restent **24 cas** : S1 à S5, P1, P5, G1 à G17.
+
 Il y a **les neuf cas annoncés** (S1 à S5 : secrets possibles ; P1 à P4 : données personnelles possibles). SECURITY (SEC-NE-13) y ajoute **18 cas courts** :
 - P5, un courriel ;
 - G1 à G17 : 25 lignes qui contiennent « mot de passe » ou `password` dans des scripts et des procédures de connexion.
