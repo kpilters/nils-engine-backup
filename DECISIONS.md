@@ -541,3 +541,15 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Libellés (O-8)** : `ECART_MANIFESTE` désigne une copie différente du manifeste du propriétaire ; `ECART_MANIFESTE_ACCEPTE` le même cas importé sur décision de Kris (D-057).
 - **Restent ouverts** : séance n° 2 de Kris (24 cas, QR-C1, 5 empreintes) ; RN-14.1, RN-14.4 ; I4, I5, I2 (a), IQ final, vidage de la quarantaine. Branches `lot-i/i0` et `lot-i/import` conservées (intégrées).
 - **Organisation (proposée à Kris)** : une seule session ZEUS écrit le pilotage à la fois ; les décisions de la session produit (D-058) sont conservées et commitées ici.
+
+## D-060. Intervention n° 2 de Kris : classement des cas, QR-C1, ancrage des manifestes
+
+- **Date** : 30/11/2026. **Décideur** : Kris (séance hors de Claude, `preparation/LOT-I/INTERVENTION_KRIS_02.md`). Porté ici au titre de RB-13.3.
+- **Ancrage C-4** : les empreintes des cinq manifestes source sont **identiques** aux notes de Kris prises hors du W3.
+- **QR-C1** : lignes 83 et 392 du contrat commun R4/AIG v2 : **aucune donnée d'une personne réelle**. La levée de l'AL-C1 (SEC-NE-10 §6.4, condition 3) est remplie.
+- **Classement** :
+  - **FP**, importables : S1 à S5 ; G1 à G5 ; G10 à G14 ; G16, G17 ;
+  - **DP**, restent `DIFFERE`, puis `EXCLU` faute de version anonymisée : P1 (`00_CONTRATS_COMMUNS/GOUVERNANCE_IDENTITES_P1_v1_1.md`) ;
+  - **VR**, refus maintenu et signalement à NILS SECURITY (fichier et ligne, jamais la valeur) : P5 et G15 (même fichier : `I1-MEM pilote_v2_4/E2P_01_commandes_W3.md`, l. 19, 20, 108, 118 ; chaîne de connexion avec des identifiants techniques réels, sans mot de passe [D Kris]) ; G6 à G9 (`I1-A v2/E2_2/ESSAIS_PREPARES_28-11/DOSSIERS_ESSAIS_ANNULES_28-11*.md`, l. 50, 50, 52, 54 ; par précaution, affichage tronqué).
+- **Conditions d'import des FP (SEC-NE-13)** : empreinte inchangée, et aucune occurrence en plus de celles que Kris a vues.
+- **Consigne de Kris** : pas de nouveau cycle de vérification pour les fichiers non indispensables à l'Alpha. Les fichiers refusés ou différés restent hors du dépôt, sans autre instruction. Suite : I4.
