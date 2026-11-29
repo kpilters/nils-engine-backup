@@ -244,7 +244,7 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 
 | Id | Arbitrage | Nécessaire pour | Source |
 |---|---|---|---|
-| AR-1 | Copie de référence de `INTEGRATION_MNEMO_E1`, par sous-dossier (ALP-I1R) | GO 2 | D-049 A3 ; passation CORE (C4) |
+| AR-1 | Copie de référence de `INTEGRATION_MNEMO_E1`, par sous-dossier (ALP-I1R). **Précisions de Kris (29/11)** : choix de référence **documentaire**, confirmé par les empreintes calculées en I1 ; écart avec le manifeste → import des fichiers concernés suspendu et écart présenté à Kris ; absence de manifeste signalée sans extrapolation ; exclusion `NILS_SECURITY_RESTREINT` respectée, SECURITY sollicitée seulement si une information indispensable manque. Proposition : DOC-EQ-2 (copie A, règles R-1 à R-5) | GO 2 | D-049 A3 ; DOC-EQ-2 |
 | AR-2 | Confirmation explicite du GO 2 (ALP-GO2) | ALP-I1 | D-049 A3 |
 | AR-3 | B3 : vérification des secrets annoncés (U2), rotation si valeurs en clair | ALP-I1 (aucun secret importé) | ARBITRAGES_KRIS_02 B3 |
 | AR-4 | B4 : portée de CS-1 (recommandation : B2, pas B1) | B1 | ARBITRAGES_KRIS_02 B4 |
