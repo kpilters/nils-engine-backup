@@ -512,3 +512,32 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Décisions de ZEUS sur les observations** : O-1 corrigé (`SHA256_B5.txt` comme source) ; O-3 accepté (plus strict) ; O-4 : statut renommé `ECART_MANIFESTE` pour « copie ≠ manifeste du propriétaire », `DIVERGENT` gardant son sens du contrat ; O-6 noté (l'ancrage d'I1-B repose sur Kris) ; O-7 : la branche intégrera `main` avant la fusion.
 - **Cycle de correction n° 1** : DEVOS corrige NC-1 et O-1, applique F16, R1, R4 et la décision sur les 3 fichiers ; QUALYS requalifie ensuite **toute la série**, avec IQ (9) fait par les outils Glob et Grep.
 - **Fait signalé** : dossier `etudes/ATLAS-E02/` (un fichier `REFLEXION_PRODUIT.md`, 29/11 23:32) apparu dans le dépôt, créé par aucune délégation de cette session. Non ouvert, non commité ; origine à confirmer par Kris.
+  - **Origine confirmée par ZEUS (session produit, 29/11)** : ce dossier est celui d'ATLAS-E02 (D-058), ouvert dans une session ZEUS distincte. Il ne touche pas au lot I et reste non commité.
+
+## D-058. ATLAS-E02 : vision produit retenue par Kris, étude clôturée
+
+- **Date** : 29/11/2026. **Décideur** : Kris (« clôture ATLAS-E02 »). **Cadre** : GO 0, lecture seule ; sans effet sur le lot I, le périmètre de l'Alpha, les contrats ou la qualification.
+- **Déroulement [V fichiers]** : A3 CONFORME (ATHÉNA) ; passe 1 `etudes/ATLAS-E02/REFLEXION_PRODUIT.md`, passe 2 `REFLEXION_PRODUIT_passe2.md`, référentiel `VISION_PRODUIT.md` (v0.1 puis v0.2 en consolidation par ATLAS). Aucune consultation. Avis de ZEUS donné à Kris dans la conversation, non écrit en fichier.
+- **Convictions retenues par Kris** :
+  1. la phrase d'ambition actuelle : « NILS, l'intelligence golfique qui te connaît, comprend ton jeu et t'accompagne dans toutes les dimensions de ta vie de golfeur » ;
+  2. cinq dimensions initiales (conversationnelle, progression, analytique, sportive, relationnelle) complétées par le savoir golfique ;
+  3. l'intelligence combinée comme principe fondateur du produit ;
+  4. la fiabilité et la confiance comme principes transversaux ;
+  5. l'intelligence collective comme piste d'innovation future ;
+  6. la complémentarité de la conversation et des interfaces graphiques.
+- **Pas de hiérarchie** entre les intelligences à ce stade : leur importance stratégique ne dépend pas de leur maturité technique.
+- **Reportés** : segmentation, positionnement commercial, innovations futures (« lorsque cela deviendra utile »).
+- **Cinq scènes** de l'Alpha : illustrations de l'expérience cible. Elles ne modifient pas le périmètre de l'Alpha et ne créent aucune condition de qualification.
+- **Non demandés** : consultation de Maât ou d'ATHÉNA, audit, changement de contrat.
+- **Référentiel** : `VISION_PRODUIT.md` est la référence produit unique de NILS FACTORY. Seuls les éléments « actés par Kris » engagent les agents. Intégration dans le dépôt « au moment opportun, sans perturber le lot I » : aucun commit avant que Kris l'indique.
+- **Conséquence** : ATLAS utilise cette connaissance dans ses futures missions. Effort recentré sur ROAD TO ALPHA.
+
+## D-059. Lots I0, I1 et I3 qualifiés et fusionnés dans `main`
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (fusion prévue par le mandat du GO 2, après verdicts).
+- **QUALYS, IQ-02 : ACCEPTÉ** (`preparation/LOT-I/QUAL-IQ-02_rapport.md`, SHA-256 `53c307bc…a4d1bf`), sur `lot-i/import` `e22c2a5`, série complète requalifiée : 419 fichiers égaux à l'octet partout ; IQ (9) fait par Glob et Grep (0 nom de configuration importé) ; NC-1 levée (mention dans le marquage de la ligne I1-B, conforme à D-056) ; F, V, F16 = 0 dans l'import sur 72 révisions ; 61 tests d'`integrite` réussis.
+- **SECURITY, SEC-NE-14 : AUTORISÉ** ; **RB-14.1 levée** par la relecture des expressions R4 de QUALYS (32 cas fictifs conformes). P2, P3, P4 restent importés. Preuves conservées : `preparation/LOT-I/preuves/` (RN-14.3).
+- **Fusion [V]** : avant, `main` `46f9e02` ancêtre de `lot-i/import` ; `.claude/` et `.gitignore` identiques ; aucun distant. `git merge --ff-only` : `main` = `e22c2a5`.
+- **Libellés (O-8)** : `ECART_MANIFESTE` désigne une copie différente du manifeste du propriétaire ; `ECART_MANIFESTE_ACCEPTE` le même cas importé sur décision de Kris (D-057).
+- **Restent ouverts** : séance n° 2 de Kris (24 cas, QR-C1, 5 empreintes) ; RN-14.1, RN-14.4 ; I4, I5, I2 (a), IQ final, vidage de la quarantaine. Branches `lot-i/i0` et `lot-i/import` conservées (intégrées).
+- **Organisation (proposée à Kris)** : une seule session ZEUS écrit le pilotage à la fois ; les décisions de la session produit (D-058) sont conservées et commitées ici.
