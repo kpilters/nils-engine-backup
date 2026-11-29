@@ -23,3 +23,8 @@ Verdict : CONFORME (0)
   - présence de `06_SECURITY/rapports_detailles/` et de fichiers évoquant bancs ou corpus : traités comme scellés (§4.2).
 - Risque résiduel : complétude de Glob sur Drive en streaming non établie ; A5 recommandé.
 - **Conséquence** : F01-R étape 1 et ATLAS-E01 lancés en parallèle dans la même session (§3.6).
+
+## Contrôle Q3 (SEC-NE-08) des extraits E01-SRC — 29/11/2026, ZEUS
+- Fichiers : `etudes/ATLAS-E01/consultations/sources/SRC_Q-S1.md` (17 795 o), `SRC_Q-D1.md` (13 092 o), `SRC_Q-Q1.md` (16 085 o).
+- Grep de comptage [V ZEUS] : adresses électroniques 0/0/0 ; motifs de secret 0/0/0 ; adresses IP 0/0/0 ; références Supabase 0/0/0 ; en-tête déclaratif présent dans les trois.
+- Transmission autorisée aux consultations Q-S1 (security), Q-D1 (devos), Q-Q1 (qualys), sans accès à G:.
