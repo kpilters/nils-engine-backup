@@ -644,3 +644,18 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **QUALYS, QUAL-REPRO-01 : ACCEPTÉ** (16 essais sous StrictMode, contre-preuve de la cause, `-Recompter` CONFORME). Deux libellés imprécis sur des chemins d'arrêt préexistants (l. 403, l. 526-527), sans effet sur les arrêts : non corrigés (proportionnalité).
 - **SECURITY, SEC-NE-16 §12 : AUTORISÉ**, script VALIDÉ sous `f0779272…`, aucun contrôle de sécurité touché.
 - **Cycle de correction n° 1** de la mission d'exécution. Reprise : suppression de l'extraction `C:\NILS\repro_v04` par Kris, puis même commande au nouveau commit de `main`.
+
+## D-069. Conducteur v0.4 reproduit dans NILS ENGINE ; reproduction du lot I close ; autonomie de DEVOS et QUALYS
+
+- **Date** : 30/11/2026. **Source** : Kris (exécution hors de Claude, `main` `cea3fae`, script `f0779272…`).
+- **Résultat [D Kris]** : **97 tests réussis, 0 échec, 0 ignoré** ; empreinte du candidat identique (`daf83f8b…`) ; EX-3 et EX-7 conformes ; Node v22.22.3 (`780f44f2…`) **avec son modèle de permissions, sans aucun repli**. Critère de sortie de 5.5.2 atteint : **le conducteur v0.4.0-cand est reproductible dans NILS ENGINE, à partir du seul dépôt**.
+- **Clôture** : ALP-I4 (import et exécution) **FAIT**. Lots I0, I1, I3, I4 **FAITS**. Restent du lot I, sans être des préalables du GO 3 : I5 (sources JEV, R4/AIG ; à faire quand ALP-Q3 en aura besoin), I2 (a) (baseline LEGACY ; à faire si B1 en a besoin) ; I2 (b) bloqué (B6). Aucun travail préparatoire supplémentaire n'est lancé (consigne de Kris).
+- **Autonomie de DEVOS et QUALYS (SEC-NE-16 §5, D-063)** : les rejeux en mode Auto sont **autorisés** dès maintenant, aux conditions suivantes, qui sont des invariants :
+  - Node `C:\NILS\outils-externes\node-v22.22.3\node.exe`, `780f44f2…`, v22.22.3 ;
+  - script `outils/reproduire_conducteur_v04.ps1`, empreinte en vigueur `f0779272…` ; toute modification du script, des options ou des dossiers de sortie revient à SECURITY (diff) ;
+  - extraction neuve à chaque rejeu, par le script seul ; recomptage EX-3 v2 automatique avant chaque lancement (A2) ; arrêts EX-8 sans nouvel essai ;
+  - les sessions qui rejouent ne sont pas des sessions d'auteur des corpus neufs (D2) ;
+  - le journal détaillé des rejeux est lisible par DEVOS et QUALYS.
+- **Preuve d'autonomie** : rejeu par QUALYS en mode Auto (IQ 6, EX-9), lancé par ZEUS.
+- **Quarantaine** : son vidage par Kris est recommandé maintenant (copies déjà importées ; copies refusées VR à supprimer, SEC-NE-13). Les lots I5 et I2 (a), s'ils sont faits, repasseront par une copie neuve.
+- **Bascule** : NILS FACTORY passe de sa propre construction à la construction effective de NILS ENGINE. Demande de GO 3 présentée à Kris.
