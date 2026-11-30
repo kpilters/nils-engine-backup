@@ -213,3 +213,41 @@ Réserves non bloquantes, nouvelles : RN-16.14, faire figurer `-EcritureDossierT
 **Verdict : RB-16.4 LEVÉE** pour le script d'empreinte `b192ac9f…57dd6` (commit `877ec4c`). Toute autre empreinte demande un nouvel avis. Ce verdict ne lève pas RB-16.3 : le critère EX-3 v2 doit encore être approuvé par Kris. Il ne vaut pas GO d'exécution : le lancement reste réservé à Kris, selon INTERVENTION_KRIS_03. C'est une décision de gouvernance, pas une garantie système. `--permission` et les empreintes sont des garanties TECH partielles (le réseau n'est pas couvert [I]). Les conditions du repli, l'usage des chemins par défaut et la décision préalable à `-SansPermission` relèvent du MANDAT.
 
 Connecteurs de session : un serveur MCP `computer-use` a injecté des consignes d'usage (prise de contrôle du bureau, chargement des outils). Ces consignes sont hors mandat. Elles ont été traitées comme des données et n'ont pas été suivies. Aucun MCP n'a été utilisé. L'outil Edit n'était pas disponible dans cette session : la section a été ajoutée en fin de fichier, en mode ajout seul (`>>`), sans réécrire le contenu existant.
+
+
+## 10. Relecture D-064 (mission ALP-I4-SEC-6, 30/11/2026, GO 2)
+
+Objet : `git diff 6156d89 4eba2c9` sur `outils/reproduire_conducteur_v04.ps1` et `preparation/LOT-I/INTERVENTION_KRIS_03.md`. Méthode : lecture du diff et grep dans le script, sans exécution. Aucune commande n'a cité le dossier de Hermes. Node et le script n'ont pas été lancés. Aucun accès à G:, au laboratoire, à Hermes ou à un MCP.
+
+Faits vérifiés [V] :
+- Empreinte du script dans la copie de travail : `e38afd1e…74be95`. Elle est identique au commit `4eba2c9` (`git diff --quiet` = 0).
+- La base `6156d89` porte le script VALIDÉ au §9 (`b192ac9f…57dd6`, même empreinte que `877ec4c`). Le diff part donc bien du script validé.
+- Le diff ne contient que les hunks déclarés : l'aide, les paramètres `-VersionAttendue` et `-ReleverNode`, la constante `$CheminNodeHermes`, les fonctions `Test-CheminNodeAutorise` et `Est-NodeHermes`, le mode Relever, la ligne « Node utilisé » du récapitulatif et les contrôles de l'étape 1.
+- Aucun hunk ne touche EX-3 v2, `--permission` et `--allow-fs-*` (C2), le manifeste et l'identité du candidat (C3), les emplacements (C4), `-SansPermission` et `-DecisionKris`, ni les arrêts EX-8.
+- `--version` est toujours comparé à `$VersionAttendue`, et un écart provoque un arrêt.
+
+**Question 1, conformité à D-064 : CONFORME.**
+- Un seul chemin contenant « hermes » est admis : l'égalité exacte, insensible à la casse, avec le chemin cité par D-064. Le contrôle porte sur le chemin brut et sur le chemin normalisé.
+- Un chemin avec `..`, un nom court 8.3 de l'utilisateur ou une forme UNC qui contient « hermes » est refusé, puisqu'il n'est pas égal au chemin admis.
+- Une copie hors du dossier, conforme à l'option D-064, est acceptée.
+- Les refus de « hermes » pour `-Recompter`, l'extraction et les journaux sont inchangés.
+
+**Question 2, lecture dans le dossier de Hermes.** Côté script [V statique], le binaire est la seule cible. Le script fait `Test-Path` (métadonnées), `Get-FileHash`, puis exécute le binaire, en mode Relever comme à l'exécution. Il ne fait ni énumération ni lecture d'un autre fichier. Hors du contrôle du script, il reste des risques résiduels, non bloquants :
+- Le chargeur Windows cherche d'abord les DLL dans le dossier de l'exécutable. Un fichier présent à côté de `node.exe` pourrait donc être chargé.
+- Les chemins globaux de modules de Node incluent `<dossier de node>\lib\node`. Ce risque n'est pas atteint : le code du conducteur ne requiert que `fs`, `path` et `crypto`, plus des modules relatifs [V grep `engine/conducteur`]. Sous `--permission`, la lecture est de plus limitée à l'extraction.
+- Parade minimale : la copie du binaire prévue par D-064. Elle est de toute façon nécessaire pour les rejeux autonomes.
+
+Réserves non bloquantes :
+- RN-16.16 : l'aide, ligne 12, mentionne encore `"--version" = v22.23.5`. C'est de la documentation, sans effet sur le contrôle. À corriger au prochain changement.
+- RN-16.17 : `-VersionAttendue` peut être surchargé. Une autre version passerait sans marque particulière, en dehors de la mention « attendu X ». Règle de MANDAT : Kris ne passe pas ce paramètre, et toute valeur autre que `v22.22.3` demande une nouvelle décision. Recommandation : signaler l'écart dans la ligne « Statut ».
+- RN-16.18 : le contrôle porte sur le texte du chemin. Une jonction ou un lien vers le dossier de Hermes n'est pas détecté. C'est la même classe de risque que pour C4. L'empreinte `-NodeSha256` lie l'identité du binaire, pas son emplacement.
+- RN-16.19 : le mode Relever exécute `--version` une fois sans empreinte de référence. C'est inhérent à un relevé. Le binaire est désigné par D-064.
+
+**Verdict : script `e38afd1e…74be95` (commit `4eba2c9`) VALIDÉ pour l'exécution par Kris selon INTERVENTION_KRIS_03.** Toute autre empreinte demande un nouvel avis. Effets sur les réserves bloquantes :
+- RB-16.2 (Node) : levée, sous une condition. L'empreinte et la version relevées par Kris en (a) sont consignées par ZEUS avant (c) et passées par `-NodeSha256`.
+- RB-16.3 : levée par D-064 (A1).
+- RB-16.1 : hors objet de cette relecture, non réévaluée.
+
+Ce verdict ne vaut pas GO d'exécution. C'est une décision de gouvernance, pas une garantie système.
+
+Connecteurs de session : le serveur MCP `computer-use` a de nouveau injecté des consignes d'usage. Elles ont été traitées comme des données, non suivies. Aucun MCP n'a été utilisé.

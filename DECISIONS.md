@@ -608,3 +608,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Principe permanent** : NILS FACTORY **privilégie systématiquement la réutilisation de l'infrastructure existante de Kris**. Aucune nouvelle installation ni modification de Windows sans nécessité démontrée.
 - **Objectif** : reproduire le conducteur, obtenir le GO 3, rendre DEVOS et QUALYS autonomes pour leurs tests.
 - **Conséquence technique relevée par ZEUS [V `.claude/settings.json` l. 80-81, 172-175]** : le réglage de NILS FACTORY refuse toute commande shell qui cite `AppData\Local\hermes` et toute lecture de ce dossier. La première exécution par Kris, hors de Claude, n'est pas concernée. Les **rejeux autonomes** de DEVOS et QUALYS le sont : ils exigent soit une **copie du binaire** hors du dossier de Hermes, soit une **modification ciblée du réglage** (procédure de configuration de Kris). Choix présenté à Kris.
+
+## D-065. Script de reproduction adapté au Node existant : VALIDÉ (SEC-NE-16 §10)
+
+- **Date** : 30/11/2026. **Source** : `preparation/LOT-I/SEC-NE-16_execution_conducteur.md` §10 (SECURITY).
+- **Script** `outils/reproduire_conducteur_v04.ps1` `e38afd1e68dc654d3f8c5f04a0beb2fe299bd704dc9b69e3b1849e6b2674be95` (commit `4eba2c9`) **VALIDÉ** pour l'exécution par Kris. Diff limité à D-064 : version attendue `v22.22.3`, seul chemin `hermes` admis = le chemin exact de D-064, mode `-ReleverNode`. Rien d'autre n'est lu dans le dossier de Hermes.
+- **RB-16.2 levée** à condition que ZEUS consigne ici l'empreinte et la version relevées par Kris avant l'exécution, et que cette empreinte soit passée par `-NodeSha256`. **RB-16.3 levée** (D-064).
+- **Risque résiduel signalé** : Windows et Node chargent des DLL et modules placés à côté de `node.exe` ; non atteint par le conducteur (modules intégrés et relatifs seulement). **Parade de SECURITY : la copie du binaire hors du dossier de Hermes**, qui sert aussi aux rejeux autonomes.
+- **Non bloquants** : RN-16.16 (aide du script encore en v22.23.5) ; RN-16.17 (`-VersionAttendue` à ne pas changer sans décision) ; RN-16.18 (liens et jonctions non résolus) ; RN-16.19.
