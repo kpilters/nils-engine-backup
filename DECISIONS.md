@@ -1064,3 +1064,30 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   2. ENG-05 partie A sur `eng/v042` ;
   3. qualification QUALYS et sortie SECURITY de v0.4.2 complète, sur extraction (Z-1), en parallèle d'ENG-04b (DEVOS) ;
   4. application de K5 par Kris.
+## D-093. OUT-2 qualifié et fusionné : URL complète du webhook épinglée ; fiche 05 v4 en vigueur
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3 ; D-091, D-092).
+- **OUT-2** (DEVOS, `eng/out-2` `d675e1d`) :
+  - fichier d'URL `C:\NILS\restreint\K2\url_webhook_recette.txt`, écrit par Kris, qui remplace le fichier d'hôte ;
+  - hors `-ModeTest`, comparaison ordinale du schéma, de l'hôte, du port effectif et du chemin, **avant toute lecture du jeton** ;
+  - `-Webhook` facultatif : l'URL appelée est toujours celle du fichier ;
+  - N1, N2, banc O1 au niveau des scripts ;
+  - fiche 05 v4 (9.3 bis, 9.6, 12.3, 16, Q5) ;
+  - **283 tests**.
+- **QUAL-OUT2 : ACCEPTÉ SOUS RÉSERVE** (283/283 rejoués ; banc indépendant 100/100). Réserve F1 : la forme d'URL admise n'était pas dite à Kris. **Levée par ZEUS dans la fiche** (étape 9.3).
+  - Une commande refusée par l'outil (simulation de l'étape 10) : QUALYS s'est arrêté, conformément à D-079.
+- **SEC-NE-21b : AUTORISÉ SOUS CONDITIONS**. Q1, N1 et N2 sont levés. Q2 et Q5 sont transcrits dans la fiche.
+- **Conditions avant l'étape 12** :
+  - C2 : étape 10 bis refaite sans `-Webhook`, les trois tests en code 2 ;
+  - C3 : constats K1 et K4 sans écart ;
+  - C4 : aucun agent ne reproduit l'hôte ou l'URL. Il cite le fichier et la ligne.
+- **Rappel** : les constats de l'étape 9.6 (Q2) restent requis avant l'étape 11.
+- **Fusion [V]** : `main` `5ced300` est ancêtre de `d675e1d` ; `.claude`, `.gitignore`, `.gitattributes`, `contrats/` et `engine/` sont inchangés ; `git merge --ff-only`.
+- **Ajouts de ZEUS à la fiche** :
+  - forme d'URL admise (F1) ;
+  - écriture du fichier d'URL depuis le presse-papiers (N-B) ;
+  - vérification de la conservation des exécutions du candidat (F4).
+- **Reportés après l'étape 12 (OUT-3)** :
+  - N-A : empreinte à la place de `hote=` dans `journal.log` ; nettoyage du message `transport` ;
+  - N-E : commentaires de la ligne 9 des scripts ;
+  - T1 de QUALYS : exigence du texte « aucun jeton lu » au niveau unitaire.
