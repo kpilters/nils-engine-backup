@@ -144,3 +144,49 @@ Niveaux de garantie :
 - Non vérifiable : les accès indirects pendant le travail de DEVOS, l'exécution du banc dans la copie privée et le comportement réseau à l'exécution.
 
 Cet avis est une décision de gouvernance, non un blocage système.
+
+---
+
+## Avant fusion (24ac51c)
+
+Mission V041-FUSION-S, mandat ZEUS du 30/11/2026, GO 3, RB-18.1. J'ai contrôlé en lecture seule (`git diff 99f69ab 24ac51c`, `git show`, `git grep -c -P`, `git blame`) la branche `eng/q-v041-r2` à `24ac51c`, sans changer de branche. Je n'ai exécuté ni Node ni le script. Je n'ai rien lu dans G:, dans le laboratoire ni dans Hermes. Aucun MCP, aucun commit. Les fichiers temporaires de motifs ont été écrits dans le scratchpad, puis supprimés.
+
+Connecteurs : la session contient des consignes du MCP computer-use (outils de bureau). Elles n'ont pas servi, car elles sont hors mandat. Aucune ne pousse à une action contraire au mandat.
+
+Diff `99f69ab..24ac51c` : 4 commits (`2c9a603`, `053ff0e`, `efa3572`, `24ac51c`) et 9 fichiers. Aucun fichier sous `engine/` n'est modifié, donc les candidats et les tests n'ont pas bougé.
+
+### Q1. Script
+- [V] Le diff de `outils/reproduire_conducteur_v04.ps1` se limite à une ligne (l. 99, profil v0.4.0). `ExceptionII` passe de `@('V04_28-11')` à `@('V04_28-11', 'V04_1')`, avec un commentaire (D-081, O-9). Aucune autre ligne ne change.
+- [V] SHA-256 du blob : à `24ac51c`, `3ab48de3a24197dfd50d3b3ff337eb2f9529b5d5f95fd47972b311756ff02162`, ce qui est conforme à la déclaration. À `99f69ab`, `2a1abd76…552b`.
+- [V] La l. 70 de `engine/conducteur/V04_1/tests/run_tests_hors_ligne.js` et la l. 70 de `V04_28-11/` (à `24ac51c`) ont toutes deux le SHA-256 `81ad5a8a728746cb1e0e43ebe39cd3e7acba73e705386d4b5b83e2a896ce2960`, fin de ligne comprise.
+- Extension acceptable. L'exception (ii) reste fermée : chemin exact (`-ccontains`), `.js` seulement, ligne 70 seulement (`Get-Exception`, l. 156, inchangée). Le profil v0.4.1 exemptait déjà les deux mêmes couples (chemin, l. 70). Les deux profils exemptent maintenant exactement le même ensemble, sur une ligne identique au texte près. Rien n'est moins protégé, car la liste des motifs, les autres exceptions et le périmètre du comptage sont inchangés.
+- **Script VALIDÉ sous `3ab48de3…2162`** et sous cette empreinte seulement. La validation sous `2a1abd76…` devient caduque pour la fusion.
+- Risque résiduel connu (non bloquant) : l'exception (ii) se définit par la position, pas par le contenu. RN-16.20, c'est-à-dire l'identité de la l. 70 avec `81ad5a8a…2960`, reste la vérification par ZEUS qui la compense (RB-18.2).
+
+### Q2. `qualification/` et autres fichiers du diff
+- [V] Comptages sans affichage (motifs de `outils/motifs_detection.txt`), sur les 9 fichiers du diff à `24ac51c` :
+  - lignes ajoutées par le diff : **F = 0, V = 0, G+ = 0, F16 = 0** ;
+  - fichiers entiers : V = 0 et F16 = 0, mais F = 1 et G+ = 6, tous dans `DECISIONS.md`. Ces occurrences ont les mêmes nombres à `99f69ab`. Le F est F14, à la l. 564, introduit par `6680fc9`, déjà dans `main`. C'est une mention documentaire de la classe de détection. Ce diff ne les introduit pas.
+  - Témoin positif F16 synthétique : 1, donc le moteur PCRE fonctionne.
+- [V] Code exécutable : `harnais_cont.js` (v0.3), `comparer_passes.js` et `oracle_s2_r51a.js` n'utilisent que les modules intégrés `fs` (lectures seules : `readFileSync`, `readdirSync`), `path` et `crypto`, plus `require` de `engine/conducteur/<dossier>/src/banc_aig.js` du dépôt. Aucun module réseau, aucun `child_process` ni `worker_threads`, aucun `fetch`, aucun `globalThis`, aucune écriture de fichier. `process` n'apparaît que sous la forme `.argv`, `.exit` ou `.version`.
+- Les changements du harnais se limitent à une liste fermée de profils (empreintes des candidats), avec un arrêt si le profil ou le dossier est hors liste ou incohérent. Ils ne réduisent aucun contrôle. Les cas `PRIN-P5_*` et `PRIN-P6_*` sont des données JSON. Aucun secret n'a été détecté par les comptages ci-dessus.
+- Risque résiduel connu (SEC-NE-15) : `new Function` exécute le `jsCode` des candidats dans le processus Node, sans bac à sable. Ce code est celui du dépôt et il est soumis au recomptage EX-3. Le comportement réseau à l'exécution reste non vérifiable de façon statique.
+
+### Q3. Verdict
+**AUTORISÉ côté sécurité : fusion de `eng/q-v041-r2` à `24ac51c` dans `main`**, sous réserve de K2-1.
+
+Réserves bloquantes :
+- RB-18.1 (mise à jour) : la fusion porte exactement sur `24ac51c`, ou sur un commit dont le diff par rapport à `24ac51c` est revu par SECURITY. Le script est validé sous `3ab48de3…2162` seulement.
+- RB-18.2 (maintenue) : avant chaque exécution d'un profil sur le commit de `main`, ZEUS vérifie RN-16.20 (l. 70 des deux `run_tests_hors_ligne.js` = `81ad5a8a…2960`) et l'empreinte du script.
+
+Réserves non bloquantes :
+- RNB-18.7 : je n'ai pas comparé la section SEC-NE-18 de `efa3572` à mon texte d'origine. Le fichier à `24ac51c` est identique à la copie de travail sur laquelle j'écris cette section.
+- RNB-18.5 : levée pour `qualification/` dans le périmètre `99f69ab..24ac51c` (revue ciblée ci-dessus). La revue fonctionnelle reste à QUALYS.
+- Les autres RNB sont inchangées.
+
+Niveaux de garantie :
+- TECH [V] : diff, empreintes, l. 70, comptages statiques.
+- MANDAT : RB-18.1, RB-18.2, D-079, refus par le script d'un commit hors de `main` (déclaré [D], non exécuté ici).
+- Non vérifiable : les accès indirects pendant le travail de DEVOS et de QUALYS, et le comportement à l'exécution des harnais.
+
+Cet avis est une décision de gouvernance, non un blocage système.
