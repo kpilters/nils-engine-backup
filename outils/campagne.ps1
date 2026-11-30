@@ -20,6 +20,9 @@
     epinglee a C:\NILS\campagnes (sinon le verrou d'enveloppe serait contournable).
   - Le jeton : -FichierJeton est facultatif ; hors -ModeTest, la valeur par defaut est C:\NILS\restreint\K2\jeton_campagne.txt
     (E5). En -ModeTest, le chemin officiel est REFUSE avant toute lecture (jeton fictif seulement).
+  - Destination du jeton (R1) : hors -ModeTest, -FichierJeton n'est admis que sous C:\NILS\restreint\K2\ et l'hote du webhook doit
+    etre egal au contenu de C:\NILS\restreint\K2\hote_recette.txt (une ligne, nom d'hote seul, ecrit par Kris) ; sinon refus (code 1)
+    avant toute lecture du jeton, sans afficher l'hote.
   - Echeance du canal (E4) : si la recette refuse pour canal_sans_echeance, canal_expire ou echeance_trop_lointaine, le script
     s'arrete (code 2) avec le message "canal de campagne expire ou sans echeance : revenir a ZEUS" ; aucun tour de plus.
   - Alerte a 80 % de l'enveloppe (D-085 a), calculee par la recette sur le cumul de toutes les campagnes de l'enveloppe : non
@@ -81,7 +84,8 @@ if ($SimulationSeule) {
 }
 
 [void](Test-UrlWebhook -Url $Webhook -ModeTest:$ModeTest)
-$FichierJeton = Resolve-FichierJeton -Fichier $FichierJeton -ModeTest:$ModeTest   # E5 : defaut officiel hors -ModeTest ; chemin officiel refuse en -ModeTest, avant toute lecture
+$FichierJeton = Resolve-FichierJeton -Fichier $FichierJeton -ModeTest:$ModeTest   # E5 : defaut officiel hors -ModeTest ; chemin officiel refuse en -ModeTest, avant toute lecture ; R1 : hors -ModeTest, sous C:\NILS\restreint\K2\ seulement
+Assert-HoteRecette -Url $Webhook -FichierHote $script:FichierHoteOfficiel -ModeTest:$ModeTest   # R1 : hote du webhook = hote de recette enregistre par Kris, avant toute lecture du jeton
 $racine = Resolve-RacineSorties -Racine $RacineSorties -ModeTest:$ModeTest   # E8 : racine epinglee hors -ModeTest (calcul de chaine, rien n'est cree)
 $jeton = Lire-Jeton -Fichier $FichierJeton
 $verrou = Prendre-Verrous -Racine $racine -Campagne $camp.campagne -Enveloppe $camp.enveloppe   # N2 + verrou par enveloppe

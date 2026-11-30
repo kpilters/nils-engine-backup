@@ -8,7 +8,7 @@
 ## 1. Résultat des tests
 
 - **218 OK, 0 échec, code 0** [V] (130 d'origine, tous conservés : 3 reformulés ou déplacés en variante, voir §4 ; 88 ajoutés).
-- Reproduction : `C:\NILS\outils-externes\node-v22.22.3\node.exe C:\NILS\nils-engine\preparation\K2\campagnes\tests_hors_ligne_campagne.js` (PowerShell 5.1 requis pour les scripts ; faux webhook sur 127.0.0.1 ; durée environ 5 à 6 minutes, dont deux attentes de 9 s pour le verrou d'enveloppe).
+- Reproduction : `C:\NILS\outils-externes\node-v22.22.3\node.exe C:\NILS\nils-engine\preparation\K2\campagnes\tests_hors_ligne_campagne.js` (PowerShell 5.1 requis pour les scripts ; faux webhook sur 127.0.0.1 ; durée mesurée environ 38 s, dont deux attentes de 9 s pour le verrou d enveloppe (corrigé au cycle 1)).
 - Un jeton fictif aléatoire est généré à chaque exécution ; le chemin officiel du jeton n'est jamais ouvert (les tests ne le citent que comme chaîne refusée).
 - Limites : aucun import n8n, aucun webhook réel, aucun appel LLM [I] ; comportement de n8n sur la modification d'un workflow actif et sur le traitement concurrent des exécutions non vérifié [I].
 
@@ -98,6 +98,29 @@ Aucun attendu n'a été supprimé ni affaibli. Trois formes ont changé, avec l'
 
 - Une commande Bash de ma part citait `python3 --version` (interdit par le mandat) ; le classificateur d'actions l'a refusée. Je n'ai pas cherché à la contourner et n'en avais pas besoin. Aucun autre refus.
 
-## 7. Fichiers touchés
+## 7. Cycle 1 (correction après QUAL-OUT1 REFUSÉ et SEC-NE-20b AUTORISÉ SOUS CONDITIONS)
+
+- **Base** : `eng/out-1` `96a86ba`. **Cause du refus** : D1 (fiche 05, étape 10 bis : `GO_CAMP_K4` refusé par `campagne.ps1` l. 56, qui exige 3 caractères au moins après `GO_CAMP_`). Le code était conforme (218/218 rejoués par QUALYS).
+- **Résultat des tests** : **233 OK, 0 échec, code 0** [V] (218 + 15 nouveaux ; aucun attendu supprimé ni modifié). Durée mesurée : environ 38 s (le « 5 à 6 minutes » du §1 était inexact).
+- **Reproduction** : `C:\NILS\outils-externes\node-v22.22.3\node.exe C:\NILS\nils-engine\preparation\K2\campagnes\tests_hors_ligne_campagne.js`.
+
+| Point | Cause et correction | Fichiers |
+|---|---|---|
+| **D1** (bloquant) | `GO_CAMP_K4` (2 caractères) remplacé par `GO_CAMP_K4A` dans la commande de base de l'étape 10 bis ; une phrase rappelle la règle des 3 caractères | `INTERVENTION_KRIS_05.md` |
+| **D2** | 10 bis (a) : le jeton fictif tient sur une ligne, sans espace, 16 caractères au moins ; commande PowerShell de création sous `C:\NILS\restreint\K2\` sans affichage (`'FAUX-' + [Guid]::NewGuid().ToString('N')`, 37 caractères) et commande de suppression | `INTERVENTION_KRIS_05.md` |
+| **D3** | Clause `!anomalies.includes('tarif_competence_absent')` **rétablie** dans la variante du test 202 (possible : le comportement est intact, cas E7g de QUALYS). Le §4 (point 2) est donc exact : l'attendu d'origine est conservé en entier | `tests_hors_ligne_campagne.js` |
+| **D4** | Libellé du test 525 : « aucun fichier laissé sous le dossier _enveloppes de la racine temporaire de test » (le contrôle porte sur `SORT`) | `tests_hors_ligne_campagne.js` |
+| **D5 / R4** | Test 359 : lancé désormais **en `-ModeTest`**, sans `-FichierJeton`. Si la simulation résolvait le chemin du jeton, `Resolve-FichierJeton` refuserait (« obligatoire ») et le test échouerait, sans aucune lecture ; en `-ModeTest`, le chemin officiel est de toute façon refusé par calcul de chaîne. Un code 0 prouve la sortie avant toute résolution, sans toucher le chemin réel. Plus aucun test ne lance un script hors `-ModeTest` au-delà des refus qui précèdent toute lecture (voir R1) | `tests_hors_ligne_campagne.js` |
+| **R1** | Hors `-ModeTest` : `Resolve-FichierJeton` n'admet un `-FichierJeton` explicite que sous `C:\NILS\restreint\K2\` ; nouvelle fonction `Assert-HoteRecette` (hôte du webhook = contenu de `C:\NILS\restreint\K2\hote_recette.txt`, une ligne, nom d'hôte seul ; refus code 1 si le fichier manque, est vide, n'est pas un nom d'hôte seul ou ne correspond pas ; l'hôte n'est jamais affiché ; `-FichierHote` obligatoire, sans valeur par défaut). Appelée dans `campagne.ps1` et `dialoguer.ps1` après `Resolve-FichierJeton` et avant `Lire-Jeton`. En `-ModeTest`, rien n'est lu et seul `127.0.0.1` ou `localhost` est admis (inchangé). Fiche 05, étape 6.5 : commande de création du fichier d'hôte, exécutée par Kris | `campagne_commun.ps1`, `campagne.ps1`, `dialoguer.ps1`, `INTERVENTION_KRIS_05.md` |
+| **R2** | Étape 6.4 : liste de SECURITY qualifiée par chemin, présentée comme une décision de Kris à appliquer selon sa procédure ; aucun fichier de configuration touché ; mention du mot nu `*restreint*` à éviter | `INTERVENTION_KRIS_05.md` |
+| **Empreintes** (point 8) | Aucun nœud ne change : `git diff` vide sur `noeuds/`, `workflow_appelant_campagne.json`, `codes_noeuds_campagne.json`, `EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt` ; les 5 empreintes du §3 restent celles du cycle initial [V par `git diff --name-only`] | aucun |
+
+- **Tests R1 (15 ajoutés)** : 10 attendus de fonctions (chemin du jeton accepté et refusé en chaîne pure ; hôte accepté ; fichier absent, vide, deux lignes, URL, autre hôte ; `-ModeTest` sans lecture ; aucun hôte dans les messages ; fichiers d'hôte tous temporaires), 4 sur les scripts (refus code 1 d'un `-FichierJeton` hors `K2` avant toute lecture ; ordre des appels, pour `campagne.ps1` et `dialoguer.ps1`), 1 sur les constantes (chemin officiel, `-FichierHote` obligatoire). Aucun ne lit ni ne crée de fichier sous `C:\NILS\restreint\` : les chemins sous `restreint` ne sont que des chaînes passées à `Resolve-FichierJeton`, et les fichiers d'hôte sont temporaires.
+- **Limite** : le cas hors `-ModeTest` complet (fichier d'hôte officiel réel, jeton réel) n'est pas testable hors ligne sans lire le chemin officiel : il est couvert par la structure (ordre des appels, test statique) et par les tests des fonctions avec des fichiers injectés, et relève du constat de Kris. L'avis SECURITY sur le nom 8.3, les liens et les partages reste inchangé (R1 réduit la destination du jeton ; il ne ferme pas ces contournements de `-ModeTest`).
+- **R3** (SECURITY : discipline D-079) : le §6 est maintenu tel quel ; l'écart (poursuite après le refus) est reconnu ; aucune commande de ce type n'a été lancée en cycle 1. Aucun refus d'outil en cycle 1.
+- **Fichiers touchés (cycle 1)** : `outils/campagne.ps1`, `outils/campagne_commun.ps1`, `outils/dialoguer.ps1`, `preparation/K2/INTERVENTION_KRIS_05.md`, `preparation/K2/campagnes/tests_hors_ligne_campagne.js`, `preparation/K2/campagnes/RAPPORT_OUT-1.md`.
+- **Non fait** : aucun accès à `C:\NILS\restreint\`, G:, Hermes, réseau, n8n, Supabase, LLM ; import n8n, webhook réel et fichier d'hôte réel [I]. Pas de recette prononcée : elle revient à QUALYS.
+
+## 8. Fichiers touchés (livraison initiale)
 
 Voir la liste de commit dans le message de ZEUS ; en résumé : `outils/campagne.ps1`, `outils/campagne_commun.ps1`, `outils/dialoguer.ps1` ; `preparation/K2/campagnes/noeuds/{garde,mesurer,parametres,preparer}.js`, `codes_noeuds_campagne.json`, `workflow_appelant_campagne.json`, `EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt`, `tests_hors_ligne_campagne.js`, `NOTE_APPELANT_CAMPAGNE.md`, `RAPPORT_OUT-1.md` ; `preparation/K2/INTERVENTION_KRIS_05.md`.

@@ -73,16 +73,34 @@ function Resolve-RacineSorties {
 # SEC-NE-20 E5 : chemin officiel du jeton (hors depot). Valeur par defaut hors -ModeTest ; refuse en -ModeTest.
 $script:FichierJetonOfficiel = 'C:\NILS\restreint\K2\jeton_campagne.txt'
 $script:DossierRestreint = 'C:\NILS\restreint'
+# SEC-NE-20b R1 : hors -ModeTest, -FichierJeton n'est admis que sous ce dossier ; l'hote du webhook doit egaler le contenu du fichier d'hote de recette (une ligne, nom d'hote seul, ecrit par Kris, jamais dans le depot).
+$script:DossierJetonRecette = 'C:\NILS\restreint\K2'
+$script:FichierHoteOfficiel = 'C:\NILS\restreint\K2\hote_recette.txt'
 
 function Resolve-FichierJeton {
     # Ne lit rien et ne teste l'existence de rien : calcul de chaine seulement. En -ModeTest, tout chemin sous C:\NILS\restreint (dont le chemin officiel) est refuse AVANT toute lecture.
+    # Hors -ModeTest (R1) : un -FichierJeton explicite doit etre sous C:\NILS\restreint\K2\ (sinon le vrai jeton pourrait etre envoye depuis un autre fichier).
     param([string]$Fichier, [switch]$ModeTest)
     if (-not $Fichier) {
         if ($ModeTest) { throw 'REFUS : en -ModeTest, -FichierJeton est obligatoire (jeton fictif de test seulement).' }
         return $script:FichierJetonOfficiel
     }
     if ($ModeTest -and (Test-SousDossier -Chemin $Fichier -Dossier $script:DossierRestreint)) { throw 'REFUS : en -ModeTest, le chemin officiel du jeton est refuse (jeton fictif seulement) ; aucune lecture.' }
+    if (-not $ModeTest -and -not (Test-SousDossier -Chemin $Fichier -Dossier $script:DossierJetonRecette)) { throw ('REFUS : hors -ModeTest, -FichierJeton n est admis que sous ' + $script:DossierJetonRecette + '\ ; aucune lecture.') }
     return $Fichier
+}
+
+function Assert-HoteRecette {
+    # R1 : hors -ModeTest, l'hote du webhook doit etre egal au contenu du fichier d'hote de recette. Refus (avant toute lecture du jeton) si le fichier manque, est vide, n'est pas une ligne d'un nom d'hote seul, ou ne correspond pas. L'hote n'est jamais affiche.
+    # -FichierHote est OBLIGATOIRE (pas de valeur par defaut) : les scripts passent $script:FichierHoteOfficiel ; les tests passent un fichier temporaire.
+    param([Parameter(Mandatory = $true)][string]$Url, [Parameter(Mandatory = $true)][string]$FichierHote, [switch]$ModeTest)
+    if ($ModeTest) { return }   # en -ModeTest, Test-UrlWebhook n'admet deja que 127.0.0.1 ou localhost
+    if (-not (Test-Path -LiteralPath $FichierHote -PathType Leaf)) { throw 'REFUS : fichier d hote de recette absent (a creer par Kris, etape 6 de la fiche 05) ; aucun jeton lu.' }
+    $h = [System.IO.File]::ReadAllText($FichierHote, $script:Utf8SansBom).Trim()
+    if (-not $h) { throw 'REFUS : fichier d hote de recette vide ; aucun jeton lu.' }
+    if ($h -match '[\s/:@?#]') { throw 'REFUS : le fichier d hote de recette doit contenir une seule ligne : un nom d hote seul ; aucun jeton lu.' }
+    $u = [System.Uri]$Url
+    if ($u.Host -ine $h) { throw 'REFUS : l hote du webhook ne correspond pas a l hote de recette enregistre ; aucun jeton lu.' }
 }
 
 # SEC-NE-20 E4 : refus d'echeance du canal (rendus par la garde de l'appelant, sans cout).
