@@ -93,7 +93,7 @@ const sortie = (a, o = {}) => {
   const histo = a.historique.length, act = Object.keys(a.v04.drapeaux).filter(k => a.v04.drapeaux[k]);
   const delta = o.delta || (/travaille le putting le mardi/.test(a.message) ? [{ op: 'preference', cle: 'disponibilites', valeur: ['mardi'] }] : [{ op: 'sujet', id: histo + 1, theme: 'eos', libelle: 'texte libre du sujet' }]);
   return { statut: 'ok', reponse_fanzone: { reponse: 'REPONSE_SYNTHETIQUE_' + a.session_id + '_' + a.tour_id, type: 'texte' }, delta,
-    journal: { methode: 'redaction', duree_ms: 9000, lecture: { redaction_ms: 8000, versions: { conducteur: o.vc || 'nils.conducteur@0.3.2-mem' } }, appels: [{ type: 'competence', capacite: 'eos', competence: 'eos', appels_llm: 0 }, { type: 'etape', mesure: true, jetons: { entree: 1300 + 300 * histo, cache_lecture: 0, cache_ecriture: 1161, sortie: 516 } }] },
+    journal: { methode: 'redaction', duree_ms: 9000, lecture: { redaction_ms: 8000, versions: { conducteur: o.vc || 'nils.conducteur@0.3.2-mem' } }, appels: [{ type: 'competence', capacite: 'eos', competence: 'eos', statut: 'ok', appels_llm: 0 }, { type: 'etape', mesure: true, jetons: { entree: 1300 + 300 * histo, cache_lecture: 0, cache_ecriture: 1161, sortie: 516 } }] },
     traces: { registre: 'conseil', versions: { conducteur: o.vc || 'nils.conducteur@0.3.2-mem' }, c5: { version: 'nils.c5.comprendre@0.1.1-proto', natures: [], plafonds: [], duree_ms: 2 }, memoire: { lignes_lues: 0, engagements_lus: 0, transmis_au_modele: false, fiche_presente: false },
       ...(o.sans_v04 ? {} : { v04: { version: o.vv || 'nils.conducteur@0.4.1-cand', drapeaux: { actifs: o.actifs || act, erreurs: o.erreurs || [], version: 'nils.v04.drapeaux@2' },
         aiguillage: { version: 'nils.v04.aiguillage@1', intention: 'conseil', domaine: 'technique', competences: [{ code: 'eos', capacite: 'eos.consulter', role: 'principale', parametres: { intention: 'sentrainer', symptome: 'PJ-11', question: 'Un texte libre qui ne doit pas sortir', index: null }, origine: 'code' }], referents: [], contexte_requis: ['historique'], origine: 'code', refuses: [] },
@@ -154,6 +154,36 @@ arrete('arrêt : profil eteint mais drapeau actif annoncé', 'eteint', a => sort
 { const { p } = scen('demo', false, a => { const o = sortie(a); o.traces.v04.controle = { version: 'v', conforme: false, violations: ['C1'], action: 'carnet_retire', transmis_avant: true, transmis_apres: false }; return o; }); attendu('carnet_retire : anomalie signalée, sans arrêt, violation rapportée', !p.stop && p.lignes[0].anomalies.includes('controle:carnet_retire') && p.lignes[0].v04.controle.violations[0] === '"C1"'); }
 { const { p } = scen('demo', false, a => { const o = sortie(a); o.reponse_fanzone.reponse = 'voir supabase'; return o; }); attendu('exposition technique dans la réponse : arrêt', p.stop === 'exposition_technique'); }
 { const { p } = scen('demo', false, a => { const o = sortie(a); o.journal.appels[0].appels_llm = 1; return o; }); attendu('compétence avec appel modèle indirect : arrêt (coût inconnu)', p.stop === 'appel_indirect_non_nul_ou_inconnu'); }
+
+// ---- K2-DEMO-2 : échec d'un appel de compétence consigné, sans arrêt ; arrêts conservés
+const echecEos = (a, o = {}) => { const r = sortie(a); r.journal.appels[0] = { type: 'competence', capacite: 'eos.consulter', competence: 'eos', statut: 'erreur', motif: 'identite_absente', appels_llm: null, ...o }; return r; };
+{
+  const { p } = scen('demo', false, a => echecEos(a));
+  const j = p.lignes.filter(l => l.resultat === 'joue');
+  attendu('échec de eos consigné, démonstration poursuivie : 35 tours joués, aucun arrêt, aucun coût inconnu', !p.stop && j.length === 35 && !p.arrets.length, 'arrêt ' + p.stop);
+  attendu('échec consigné par tour : capacité, compétence, statut, motif (code court), sans texte', j.every(l => l.appels_echoues.length === 1 && l.appels_echoues[0].capacite === 'eos.consulter' && l.appels_echoues[0].competence === 'eos' && l.appels_echoues[0].statut === 'erreur' && l.appels_echoues[0].motif === 'identite_absente' && Object.keys(l.appels_echoues[0]).sort().join() === 'capacite,competence,motif,statut'));
+  attendu('échec conservé dans la liste des compétences du tour (statut visible)', j[0].competences[0].statut === 'erreur');
+  NODES.rapport = run('Rapport', [{}])[0].json; const r = JSON.parse(NODES.rapport.contenu);
+  attendu('rapport : appels_echoues total 35, 35 tours concernés, par capacité et statut', r.appels_echoues.total === 35 && r.appels_echoues.tours_concernes === 35 && r.appels_echoues.par_capacite['eos.consulter|erreur'] === 35);
+  attendu('rapport : aucun texte de message ou de réponse malgré échec', !T.some(t => NODES.rapport.contenu.includes(t.message)) && !/REPONSE_SYNTHETIQUE/.test(NODES.rapport.contenu));
+  const { p: p2 } = scen('demo', false, a => { const o = echecEos(a, { statut: undefined, motif: 'Un texte libre de motif tres long qui ne doit pas sortir' }); return o; });
+  attendu('échec sans statut, motif en texte libre : consigné, motif omis, sans arrêt', !p2.stop && p2.lignes[0].appels_echoues[0].statut === null && p2.lignes[0].appels_echoues[0].motif === '<texte_omis>');
+  const { p: p3 } = scen('demo', false, a => sortie(a));
+  attendu('aucun échec : appels_echoues vide à chaque tour', p3.lignes.every(l => Array.isArray(l.appels_echoues) && l.appels_echoues.length === 0));
+  const { p: p4 } = scen('demo', false, a => echecEos(a, { appels_llm: 1 }));
+  attendu('échec avec appel modèle déclaré : arrêt (coût inconnu)', p4.stop === 'appel_indirect_non_nul_ou_inconnu');
+  const { p: p5 } = scen('demo', false, a => echecEos(a, { modele: 'x' }));
+  attendu('échec avec modèle déclaré : arrêt (coût inconnu)', p5.stop === 'appel_indirect_non_nul_ou_inconnu');
+  const { p: p6 } = scen('demo', false, a => { const o = sortie(a); o.journal.appels[0].statut = 'partiel'; return o; });
+  attendu('statut partiel : succès, non consigné comme échec', !p6.stop && p6.lignes[0].appels_echoues.length === 0);
+  const { p: p7 } = scen('demo', false, (a, x) => x.k === 2 ? echecEos(a, { appels_llm: 1 }) : echecEos(a));
+  attendu('échec avec appel modèle au tour 2 : arrêt', (() => { const q = scen('demo', false, a => echecEos(a)).p; return !q.stop; })() && p7.stop === 'appel_indirect_non_nul_ou_inconnu');
+  const { p: p8 } = scen('demo', false, (a, x) => x.k === 3 ? { ...echecEos(a), traces: { ...echecEos(a).traces, versions: { conducteur: 'nils.conducteur@0.4.0-cand' } } } : echecEos(a));
+  attendu('version inattendue (avec échec de eos consigné au même tour) : arrêt, démonstration interrompue', p8.stop === 'version_conducteur_inattendue' && p8.lignes.filter(l => l.resultat === 'joue').length === 3 && p8.lignes[2].appels_echoues.length === 1);
+  attendu('version inattendue : tours suivants non joués (motif arret:...)', p8.lignes.filter(l => l.resultat === 'non_joue').length === 32 && p8.lignes.filter(l => l.resultat === 'non_joue').every(l => l.motif === 'arret:version_conducteur_inattendue'));
+}
+{ const { p } = scen('demo', false, (a, x) => x.k === 2 ? sortie(a, { vc: 'nils.conducteur@0.9.9-x' }) : sortie(a)); attendu('version inattendue : arrêt au tour 2, 33 tours non joués', p.stop === 'version_conducteur_inattendue' && p.lignes.filter(l => l.resultat === 'joue').length === 2 && p.lignes.filter(l => l.resultat === 'non_joue').length === 33); }
+{ const { p } = scen('demo', false, (a, x) => x.k === 2 ? { error: { message: 'sortie illisible' } } : sortie(a)); attendu('erreur du conducteur (sortie absente ou illisible) : arrêt', p.stop === 'cout_inconnu' && p.lignes[1].resultat === 'erreur'); }
 
 // ---- Coût estimé (pessimiste), au tarif d'essai de P2-a
 {

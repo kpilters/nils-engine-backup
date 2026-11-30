@@ -6,6 +6,7 @@ const tot = joues.reduce((s, l) => ({ entree: s.entree + l.jetons.entree, sortie
 const convs = {}; for (const l of L) if (l.conv) { convs[l.conv] = convs[l.conv] || { prevus: 0, joues: 0 }; convs[l.conv].prevus++; if (l.resultat === 'joue') convs[l.conv].joues++; }
 const r = { type: 'resultats_techniques_demo', go_ref: ex.go_ref, profil: ex.profil, drapeaux: ex.drapeaux, tours_prevus: ex.n_tours, tours_joues: joues.length, conversations: convs, arret: ex.stop, arrets: ex.arrets, cout_calcule_usd: +ex.cout.toFixed(6),
   cumul_enveloppe_usd: +(ex.dep_ant + ex.cout).toFixed(6), plafond_passe_usd: ex.plafond, tarif: ex.tarif, jetons_total: tot, appels_modele_total: joues.reduce((s, l) => s + l.appels_modele, 0),
+  appels_echoues: { total: joues.reduce((s, l) => s + (l.appels_echoues || []).length, 0), tours_concernes: joues.filter(l => (l.appels_echoues || []).length).length, par_capacite: joues.reduce((o, l) => { for (const z of (l.appels_echoues || [])) { const k = (z.capacite || "?") + "|" + (z.statut || "?"); o[k] = (o[k] || 0) + 1; } return o; }, {}) },
   latence_totale_ms: { p50: q(joues.map(l => l.duree_totale_ms), 0.5), p95: q(joues.map(l => l.duree_totale_ms), 0.95) },
   redaction_ms: { p50: q(joues.map(l => l.redaction_ms), 0.5), p95: q(joues.map(l => l.redaction_ms), 0.95) },
   c5_ms: { p50: q(joues.map(l => l.c5 && l.c5.duree_ms), 0.5), p95: q(joues.map(l => l.c5 && l.c5.duree_ms), 0.95) },
