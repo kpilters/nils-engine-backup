@@ -1,0 +1,5 @@
+// NILS DEMO — Paramètres du lancement (appelant de démonstration du candidat v0.4.1, dérivé de V-0). À RENSEIGNER PAR KRIS au moment du GO Cloud (aucune valeur par défaut exploitable : sans GO, sans profil ou avec un identifiant non remplacé, la garde refuse).
+// profil : 'eteint' (contrôle, tous les drapeaux éteints), 'demo' (controle_contexte allumé) ou 'demo_selection' (controle_contexte et selection_v04 allumés ; exige selection_v04_confirme: true, seulement quand le candidat livré par ENG-06 est importé).
+// conducteur_id : A REMPLACER PAR L'IDENTIFIANT DU CANDIDAT v0.4.1 IMPORTE (partie de l'adresse après /workflow/). Seul endroit où cet identifiant s'écrit. Jamais celui du gel.
+// table_registre_id et table_rapports_id : identifiants des deux tables de données PROPRES à la démonstration, distinctes de celles de P2-a.
+return [{ json: { go_ref: '', mode: 'arret', plafond_usd: 3, profil: 'A_CHOISIR', selection_v04_confirme: false, conducteur_id: 'A_REMPLACER_PAR_ID_DU_CANDIDAT_IMPORTE', table_registre_id: 'A_REMPLACER_PAR_ID_TABLE_REGISTRE_DEMO', table_rapports_id: 'A_REMPLACER_PAR_ID_TABLE_RAPPORTS_DEMO' } }];
