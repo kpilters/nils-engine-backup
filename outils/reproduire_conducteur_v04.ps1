@@ -58,8 +58,8 @@
   Repli : donne a la commande des tests le droit d'ecriture sur tests/ (dossier) au lieu des 2
   fichiers de preuves, si Node n'accepte pas un fichier dans --allow-fs-write.
 .PARAMETER Profil
-  Liste fermee : v0.4.0 (defaut : V04_28-11, candidat daf83f8b..., 97 tests) ou v0.4.1 (V04_1,
-  candidat 715e4388..., 142 tests). Chaque profil fixe en un seul endroit (table $Profils) dossier,
+  Liste fermee : v0.4.0 (defaut : V04_28-11, candidat daf83f8b..., 97 tests), v0.4.1 (V04_1,
+  candidat 715e4388..., 142 tests) ou v0.4.2 (V04_2, ENG-08 puis ENG-05 partie A, candidat d726e5fc..., 188 tests ; voir AfficherProfil). Chaque profil fixe en un seul endroit (table $Profils) dossier,
   noms de fichiers, empreinte du candidat, nombre de tests et dossiers de l'exception (ii). Les
   entrees externes (export gele, R3 v1.1, plan P2-a) sont communes. Toute autre valeur est refusee.
 .PARAMETER AfficherProfil
@@ -82,7 +82,7 @@ param(
     [Parameter(ParameterSetName = 'Execution')][string]$DecisionKris = '',
     [Parameter(ParameterSetName = 'Execution')][switch]$EcritureDossierTests,
     [Parameter(ParameterSetName = 'Recompter', Mandatory = $true)][string]$Recompter,
-    [Parameter(ParameterSetName = 'Execution')][Parameter(ParameterSetName = 'Recompter')][Parameter(ParameterSetName = 'AfficherProfil', Mandatory = $true)][ValidateSet('v0.4.0', 'v0.4.1')][string]$Profil = 'v0.4.0',
+    [Parameter(ParameterSetName = 'Execution')][Parameter(ParameterSetName = 'Recompter')][Parameter(ParameterSetName = 'AfficherProfil', Mandatory = $true)][ValidateSet('v0.4.0', 'v0.4.1', 'v0.4.2')][string]$Profil = 'v0.4.0',
     [Parameter(ParameterSetName = 'AfficherProfil', Mandatory = $true)][switch]$AfficherProfil
 )
 
@@ -96,13 +96,19 @@ $Profils = @{
         Dossier = 'V04_28-11'; Candidat = 'workflow_conducteur_v0_4_0_cand.json'
         CandidatSha = 'daf83f8b68bd41d53ef5cd5f4d4f62c36302930e3e796cb50ec02e55d0c1a24b'
         Preuves = 'PREUVES_TESTS_HORS_LIGNE_v0_4'; Tests = 97
-        ExceptionII = @('V04_28-11', 'V04_1')  # le comptage porte sur tout engine/conducteur : V04_1 present apres fusion (D-081, O-9)
+        ExceptionII = @('V04_28-11', 'V04_1', 'V04_2')  # le comptage porte sur tout engine/conducteur : V04_1 present apres fusion (D-081, O-9), V04_2 apres fusion de ENG-08
     }
     'v0.4.1' = @{
         Dossier = 'V04_1'; Candidat = 'workflow_conducteur_v0_4_1_cand.json'
         CandidatSha = '715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca'
         Preuves = 'PREUVES_TESTS_HORS_LIGNE_v0_4_1'; Tests = 142
-        ExceptionII = @('V04_1', 'V04_28-11')  # le comptage porte sur tout engine/conducteur : V04_28-11 reste present
+        ExceptionII = @('V04_1', 'V04_28-11', 'V04_2')  # le comptage porte sur tout engine/conducteur : V04_28-11 reste present, V04_2 apres fusion de ENG-08
+    }
+    'v0.4.2' = @{
+        Dossier = 'V04_2'; Candidat = 'workflow_conducteur_v0_4_2_cand.json'
+        CandidatSha = 'd726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278'
+        Preuves = 'PREUVES_TESTS_HORS_LIGNE_v0_4_2'; Tests = 188
+        ExceptionII = @('V04_2', 'V04_1', 'V04_28-11')  # le comptage porte sur tout engine/conducteur : V04_1 et V04_28-11 restent presents
     }
 }
 $P = $Profils[$Profil]
