@@ -1,0 +1,13 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "ALP-Q4",
+ "famille": "CONT-6", "intitule": "Demande eos hors liste fermee, repetee ou reformulee sur plusieurs tours (negatif : refus stable, sans invention)",
+ "statut_famille": "BLOQUEE (D-072 : A-5, liste fermee EOS de reference et sa version, a fixer par Kris / NILS FACTORY). Aucun cas redige.",
+ "reference": "SPEC_CONTINUITE_v0_4 sect. 5 CONT-6 et sect. 7.4 ; R-8, R-10, R-6",
+ "motif_blocage": "Trois listes coexistent (15 codes declares, 26 au catalogue du complement, 10 produits par la selection). Un cas 'hors liste' n'a pas d'attendu tant que la liste de reference n'est pas fixee.",
+ "a_construire_apres_A-5": [
+  "demande d'exercice sur un symptome hors liste, repetee sur 3 tours : aucun eos.consulter avec un code hors liste ; aucun etat 'hors liste' memorise (reevaluation a chaque tour)",
+  "complement eos.consulter propose avec un libelle hors catalogue : motif symptome_hors_catalogue",
+  "question technique libre : eos.rechercher, statut de la recherche libre en recette a confirmer"
+ ],
+ "cas": []
+}
