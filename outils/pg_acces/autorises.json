@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "_note": "Liste des fichiers SQL que pg_acces.ps1 (operation executer) accepte d'envoyer, par empreinte sha256 des octets exacts. LUE SUR main (git show), jamais dans la copie de travail. Chaque entree : sha256, nom, cible (EOS ou FANZONE), type (migration, retour, controle ou synthetique) ; une migration porte retour_sha256, qui doit figurer dans la liste avec le type retour et la meme cible. Toute modification passe par la revue de SECURITY puis par une fusion (P20). Vide a la livraison : aucune migration n'est encore qualifiee.",
+  "fichiers": []
+}

@@ -1,0 +1,693 @@
+# pg_acces_commun.ps1 -- fonctions de pg_acces.ps1 (NILS ENGINE, mission PG-ACCES, contrat SEC-NE-27 P1 a P20, decision D-112).
+# A charger par "dot-sourcing" (. .\pg_acces_commun.ps1). PowerShell 5.1. Fichier ASCII. Aucun effet de bord a l'import : des fonctions et des constantes seulement.
+#
+# Regles tenues ici :
+#  - les parametres de connexion sont lus au chemin constant ci-dessous (sous-dossier pg du dossier restreint) ; aucun parametre ne permet d'en donner un autre
+#    (les points d'entree de test sont des parametres de FONCTION, reserves a -ModeTest, absents du script pg_acces.ps1) ;
+#  - psql est lance par le chemin de la politique, avec un environnement reconstruit (variables PG* et PSQL* heritees retirees) ;
+#  - toute operation porte une garde (marqueur de recette, identite, attributs du role) dans la MEME transaction, avant le contenu ;
+#  - aucun texte secret (hote, reference, utilisateur suffixe, mot de passe) ne sort : tout texte affiche ou journalise passe par Hide-PgSecrets ;
+#  - le choix du role d'apres -Agent est declaratif : QUALYS en lecture seulement est une REGLE DE MANDAT, pas une isolation technique.
+
+$script:DepotRacine = [System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
+$script:Utf8 = New-Object System.Text.UTF8Encoding($false)
+$script:Expurge = '[expurg' + [string][char]0x00E9 + ']'
+
+# P2 : chemins constants (sous-dossier pg du dossier restreint de C:\NILS).
+$script:DossierRestreint = 'C:\NILS\restreint'
+$script:DossierPgOfficiel = 'C:\NILS\restreint\pg'
+$script:NomFichierService = 'pg_service.conf'
+$script:NomFichierPgpass = 'pgpass.conf'
+$script:NomFichierCa = 'supabase_ca.crt'
+$script:NomFichierPolitique = 'politique_pg_acces.json'
+$script:NomJournal = 'pg_acces_journal.jsonl'
+$script:NomVerrou = 'pg_acces.lock'
+$script:ReferenceAutorises = 'outils/pg_acces/autorises.json'
+$script:PrefixeBinairesPg = 'C:\Program Files\PostgreSQL\'
+
+# P1, P5 : listes fermees.
+$script:Agents = @('POSEIDON', 'QUALYS')
+$script:Operations = @('verifier', 'verifier_ecriture', 'lire', 'executer', 'synthetique')
+$script:OperationsQualys = @('verifier', 'lire')
+$script:RoleDeOperation = @{ 'verifier' = 'lecture'; 'verifier_ecriture' = 'ecriture'; 'lire' = 'lecture'; 'executer' = 'ecriture'; 'synthetique' = 'ecriture' }
+$script:Cibles = @('EOS', 'FANZONE')
+$script:NomsRoles = @{ 'lecture' = 'nils_poseidon_lecture'; 'ecriture' = 'nils_poseidon_ecriture' }
+$script:VersionPsqlMin = 16
+$script:TypesFichier = @('migration', 'retour', 'controle', 'synthetique')
+$script:ClesServiceAdmises = @('host', 'port', 'dbname', 'user', 'sslmode', 'sslrootcert')
+
+# P10 : mots et constructions refuses dans tout texte SQL (commentaires compris : un faux positif est acceptable).
+# Les deux dernieres lignes (set_config, SET TRANSACTION) sont un ajout prudent de DEVOS, documente dans le rapport.
+$script:MotifsP10 = @(
+    @{ L = 'BEGIN'; M = '\bBEGIN\b' }
+    @{ L = 'START TRANSACTION'; M = '\bSTART\s+TRANSACTION\b' }
+    @{ L = 'COMMIT'; M = '\bCOMMIT\b' }
+    @{ L = 'END'; M = '\bEND\b' }
+    @{ L = 'ROLLBACK'; M = '\bROLLBACK\b' }
+    @{ L = 'ABORT'; M = '\bABORT\b' }
+    @{ L = 'PREPARE TRANSACTION'; M = '\bPREPARE\s+TRANSACTION\b' }
+    @{ L = 'CONCURRENTLY'; M = '\bCONCURRENTLY\b' }
+    @{ L = 'VACUUM'; M = '\bVACUUM\b' }
+    @{ L = 'SET ROLE'; M = '\bSET\s+(?:(?:LOCAL|SESSION)\s+)?ROLE\b' }
+    @{ L = 'SET SESSION AUTHORIZATION'; M = '\bSESSION\s+AUTHORIZATION\b' }
+    @{ L = 'RESET'; M = '\bRESET\b' }
+    @{ L = 'LISTEN'; M = '\bLISTEN\b' }
+    @{ L = 'NOTIFY'; M = '\bNOTIFY\b' }
+    @{ L = 'dblink'; M = 'dblink' }
+    @{ L = 'lo_import'; M = 'lo_import' }
+    @{ L = 'lo_export'; M = 'lo_export' }
+    @{ L = 'set_config'; M = '\bset_config\b' }
+    @{ L = 'SET TRANSACTION'; M = '\bSET\s+(?:(?:LOCAL|SESSION)\s+)?TRANSACTION\b' }
+)
+# P13 : mots refuses pour l'operation synthetique (controle statique ; la vraie borne, ce sont les droits du role, R6).
+$script:MotifP13 = '\b(CREATE|ALTER|DROP|GRANT|REVOKE|TRUNCATE|COPY|DO|CALL|SECURITY|OWNER|EXECUTE)\b'
+
+# P7 G4 : roles dont le role de travail ne doit pas etre membre, relations et fonctions sans privilege.
+$script:RolesInterdits = @('postgres', 'service_role', 'supabase_admin', 'authenticator', 'anon', 'authenticated', 'pg_read_all_data', 'pg_write_all_data', 'pg_read_server_files', 'pg_write_server_files', 'pg_execute_server_program')
+$script:RelationsInterdites = @('auth.users', 'auth.identities', 'auth.sessions', 'storage.objects', 'vault.decrypted_secrets')
+
+$script:MessagesGarde = @{
+    'G1' = 'le marqueur de recette est absent ou vide : ce n est pas un projet de recette.'
+    'G2' = 'l utilisateur connecte n est pas le role attendu.'
+    'G3' = 'l identite du projet ne correspond pas a la cible demandee.'
+    'G4' = 'le role a des attributs, des appartenances ou des privileges interdits.'
+}
+
+$script:Ctx = $null
+
+# ---------------------------------------------------------------- utilitaires
+
+function Get-PgProp {
+    param($Objet, [string]$Nom)
+    if ($null -eq $Objet) { return $null }
+    if ($Objet -is [System.Collections.IDictionary]) { if ($Objet.Contains($Nom)) { return $Objet[$Nom] } else { return $null } }
+    $p = $Objet.PSObject.Properties[$Nom]
+    if ($null -eq $p) { return $null }
+    return $p.Value
+}
+
+function Get-PgNoms {
+    param($Objet)
+    if ($null -eq $Objet) { return @() }
+    if ($Objet -is [System.Collections.IDictionary]) { return @($Objet.Keys | ForEach-Object { [string]$_ }) }
+    return @($Objet.PSObject.Properties | ForEach-Object { $_.Name })
+}
+
+function Test-PgObjet {
+    param($V)
+    return (($null -ne $V) -and ($V -isnot [string]) -and ($V -isnot [System.Array]) -and ($V -isnot [ValueType]) -and (($V -is [System.Collections.IDictionary]) -or ($V -is [System.Management.Automation.PSCustomObject])))
+}
+
+function Test-PgSousDossier {
+    param([string]$Chemin, [string]$Dossier)
+    $c = [System.IO.Path]::GetFullPath($Chemin).TrimEnd('\') + '\'
+    $d = [System.IO.Path]::GetFullPath($Dossier).TrimEnd('\') + '\'
+    return $c.StartsWith($d, [System.StringComparison]::OrdinalIgnoreCase)
+}
+
+function Get-PgSha256Octets {
+    param([byte[]]$Octets)
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try { $h = $sha.ComputeHash($Octets) } finally { $sha.Dispose() }
+    return (([System.BitConverter]::ToString($h) -replace '-', '').ToLower())
+}
+
+function Get-PgSha256Texte {
+    param([string]$Texte)
+    return (Get-PgSha256Octets -Octets $script:Utf8.GetBytes($Texte))
+}
+
+function Stop-PgRefus {
+    # Refus de politique ou de garde : code de sortie 2 (P17).
+    param([string]$Code, [string]$Message)
+    $e = New-Object System.Exception($Code + ' : ' + $Message)
+    $e.Data['pg_type'] = 'refus'
+    $e.Data['pg_code'] = $Code
+    $e.Data['pg_msg'] = $Message
+    throw $e
+}
+
+function Stop-PgTech {
+    # Erreur technique : code de sortie 1 (P17).
+    param([string]$Message)
+    $e = New-Object System.Exception($Message)
+    $e.Data['pg_type'] = 'tech'
+    $e.Data['pg_code'] = 'technique'
+    $e.Data['pg_msg'] = $Message
+    throw $e
+}
+
+# ---------------------------------------------------------------- expurgation (P15)
+
+function Hide-PgSecrets {
+    # P15 : remplace par [expurge] les hotes, references, utilisateurs suffixes et mots de passe lus dans les fichiers de connexion,
+    # tout motif *.supabase.co / *.supabase.com, les adresses IPv4 et IPv6.
+    param([string]$Texte)
+    $t = [string]$Texte
+    if ($null -ne $script:Ctx) {
+        $liste = @($script:Ctx.Secrets | Where-Object { $_ -and ([string]$_).Length -ge 4 } | Sort-Object -Property @{ Expression = { ([string]$_).Length }; Descending = $true })
+        foreach ($s in $liste) { $t = $t.Replace([string]$s, $script:Expurge) }
+    }
+    $t = [regex]::Replace($t, '(?i)[a-z0-9._-]*\bsupabase\.(?:co|com)\b', $script:Expurge)
+    $t = [regex]::Replace($t, '(?<![0-9.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9])', $script:Expurge)
+    $ipv6 = '(?i)(?<![0-9a-f:])(?:(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}:){1,7}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,6})?|::[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,6})(?![0-9a-f:])'
+    $t = [regex]::Replace($t, $ipv6, $script:Expurge)
+    return $t
+}
+
+function Write-PgLigne {
+    param([string]$Texte)
+    if ($null -ne $script:Ctx) { [void]$script:Ctx.Sortie.Add((Hide-PgSecrets -Texte $Texte)) }
+}
+
+# ---------------------------------------------------------------- chemins et politique (P2)
+
+function Resolve-PgRacine {
+    # Hors -ModeTest : chemin constant, aucun parametre. En -ModeTest : racine injectee, jamais le dossier restreint officiel ni le depot.
+    param([string]$RacineTest, [switch]$ModeTest)
+    if (-not $ModeTest) {
+        if ($RacineTest) { Stop-PgRefus 'P2' 'aucun parametre de chemin hors -ModeTest.' }
+        return $script:DossierPgOfficiel
+    }
+    if (-not $RacineTest) { Stop-PgRefus 'P2' 'en -ModeTest, -RacineTest est obligatoire (dossier de test fictif).' }
+    $plein = [System.IO.Path]::GetFullPath($RacineTest)
+    if (Test-PgSousDossier -Chemin $plein -Dossier $script:DossierRestreint) { Stop-PgRefus 'P2' 'en -ModeTest, le dossier restreint officiel est refuse.' }
+    if (Test-PgSousDossier -Chemin $plein -Dossier $script:DepotRacine) { Stop-PgRefus 'P2' 'en -ModeTest, la racine de test doit etre hors du depot.' }
+    return $plein
+}
+
+function Test-PgNomObjet {
+    param($S)
+    return (($S -is [string]) -and ($S -cmatch '^[a-z_][a-z0-9_]{0,62}\.[a-z_][a-z0-9_]{0,62}$'))
+}
+
+function Get-PgEntier {
+    param($V, [int]$Min, [int]$Max, [string]$Nom)
+    if (($V -is [bool]) -or (($V -isnot [int]) -and ($V -isnot [long]))) { Stop-PgTech ('politique invalide : ' + $Nom + '.') }
+    $n = [int]$V
+    if ($n -lt $Min -or $n -gt $Max) { Stop-PgTech ('politique invalide : ' + $Nom + ' hors bornes.') }
+    return $n
+}
+
+function Read-PgPolitique {
+    # Politique copiee par Kris (rien de secret). Toute valeur est validee avant usage : ces valeurs sont inserees dans le SQL de garde.
+    param([string]$Fichier)
+    if (-not (Test-Path -LiteralPath $Fichier -PathType Leaf)) { Stop-PgTech 'politique absente (copie par Kris requise).' }
+    if ((Get-Item -LiteralPath $Fichier).Length -gt 65536) { Stop-PgTech 'politique trop longue.' }
+    try { $o = [System.IO.File]::ReadAllText($Fichier, $script:Utf8) | ConvertFrom-Json } catch { Stop-PgTech 'politique illisible (JSON invalide).' }
+    if (-not (Test-PgObjet $o)) { Stop-PgTech 'politique invalide.' }
+    $psql = Get-PgProp $o 'psql_chemin'
+    if ($psql -isnot [string] -or $psql -cnotmatch '^[A-Za-z]:\\[^"<>|*?]+\\psql\.exe$' -or $psql.Contains('..')) { Stop-PgRefus 'P4' 'politique : le chemin de psql doit etre un chemin absolu vers psql.exe.' }
+    if (-not (Test-PgSousDossier -Chemin $psql -Dossier $script:PrefixeBinairesPg)) { Stop-PgRefus 'P4' 'politique : psql doit se trouver sous C:\Program Files\PostgreSQL.' }
+    $services = @{}
+    $identite = @{}
+    foreach ($c in $script:Cibles) {
+        $sc = Get-PgProp (Get-PgProp $o 'services') $c
+        if (-not (Test-PgObjet $sc)) { Stop-PgTech ('politique invalide : services de ' + $c + '.') }
+        $services[$c] = @{}
+        foreach ($r in @('lecture', 'ecriture')) {
+            $e = Get-PgProp $sc $r
+            $nom = Get-PgProp $e 'service'
+            $role = Get-PgProp $e 'role'
+            if ($nom -isnot [string] -or $nom -cnotmatch '^[a-z0-9_]{1,40}$') { Stop-PgTech ('politique invalide : nom de service ' + $c + '/' + $r + '.') }
+            if ($role -cne $script:NomsRoles[$r]) { Stop-PgTech ('politique invalide : role attendu ' + $c + '/' + $r + '.') }
+            $services[$c][$r] = @{ Service = $nom; Role = $role }
+        }
+        $id = Get-PgProp (Get-PgProp $o 'identite') $c
+        $pre = Get-PgProp $id 'present'
+        $abs = Get-PgProp $id 'absent'
+        if (-not (Test-PgNomObjet $pre) -or -not (Test-PgNomObjet $abs) -or $pre -ceq $abs) { Stop-PgTech ('politique invalide : objets d identite de ' + $c + '.') }
+        $identite[$c] = @{ Present = $pre; Absent = $abs }
+    }
+    $d = Get-PgProp $o 'delais'
+    $delais = @{
+        Statement = (Get-PgEntier (Get-PgProp $d 'statement_timeout_s') 1 600 'statement_timeout_s')
+        Lock = (Get-PgEntier (Get-PgProp $d 'lock_timeout_s') 1 600 'lock_timeout_s')
+        Idle = (Get-PgEntier (Get-PgProp $d 'idle_in_transaction_s') 1 600 'idle_in_transaction_s')
+        Executer = (Get-PgEntier (Get-PgProp $d 'executer_statement_timeout_s') 1 900 'executer_statement_timeout_s')
+    }
+    $pl = Get-PgProp $o 'plafond_sortie'
+    $plafond = @{
+        Lignes = (Get-PgEntier (Get-PgProp $pl 'lignes') 1 100000 'plafond lignes')
+        Octets = (Get-PgEntier (Get-PgProp $pl 'octets') 1024 10485760 'plafond octets')
+    }
+    $tls = Get-PgProp $o 'tls_degrade'
+    if ($tls -isnot [bool]) { Stop-PgTech 'politique invalide : tls_degrade (booleen attendu).' }
+    $dj = Get-PgProp $o 'dossier_journal'
+    if ($dj -isnot [string] -or $dj -cnotmatch '^[A-Za-z]:[\\/]') { Stop-PgTech 'politique invalide : dossier du journal (chemin absolu attendu).' }
+    $djp = [System.IO.Path]::GetFullPath($dj)
+    if (Test-PgSousDossier -Chemin $djp -Dossier $script:DepotRacine) { Stop-PgTech 'politique invalide : le journal ne doit pas etre dans le depot.' }
+    if (Test-PgSousDossier -Chemin $djp -Dossier $script:DossierRestreint) { Stop-PgTech 'politique invalide : le journal ne doit pas etre dans le dossier restreint.' }
+    return @{ Psql = $psql; Services = $services; Identite = $identite; Delais = $delais; Plafond = $plafond; TlsDegrade = $tls; DossierJournal = $djp }
+}
+
+function Read-PgServices {
+    # Fichier de service : sections [nom] et lignes cle=valeur. Seules les cles de $script:ClesServiceAdmises sont admises (aucune option cachee).
+    param([string]$Fichier)
+    if (-not (Test-Path -LiteralPath $Fichier -PathType Leaf)) { Stop-PgTech 'fichier de service absent.' }
+    if ((Get-Item -LiteralPath $Fichier).Length -gt 65536) { Stop-PgTech 'fichier de service trop long.' }
+    $res = @{}
+    $courant = $null
+    foreach ($l in ([System.IO.File]::ReadAllText($Fichier, $script:Utf8) -split "\r?\n")) {
+        $t = $l.Trim().TrimStart([char]0xFEFF).Trim()
+        if (-not $t -or $t.StartsWith('#')) { continue }
+        $m = [regex]::Match($t, '^\[([A-Za-z0-9_]{1,40})\]$')
+        if ($m.Success) { $courant = $m.Groups[1].Value; if (-not $res.ContainsKey($courant)) { $res[$courant] = @{} }; continue }
+        $i = $t.IndexOf('=')
+        if ($null -eq $courant -or $i -lt 1) { Stop-PgRefus 'P2' 'fichier de service illisible.' }
+        $k = $t.Substring(0, $i).Trim()
+        $v = $t.Substring($i + 1).Trim()
+        if ($script:ClesServiceAdmises -cnotcontains $k) { Stop-PgRefus 'P2' ('fichier de service : cle non admise (' + $k + ').') }
+        $res[$courant][$k] = $v
+    }
+    return $res
+}
+
+function Read-PgPgpassMots {
+    # Rend la liste des mots de passe du fichier pgpass (pour l'expurgation seulement). Format hote:port:base:utilisateur:mot_de_passe.
+    param([string]$Fichier)
+    if (-not (Test-Path -LiteralPath $Fichier -PathType Leaf)) { Stop-PgTech 'fichier de mots de passe absent.' }
+    if ((Get-Item -LiteralPath $Fichier).Length -gt 65536) { Stop-PgTech 'fichier de mots de passe trop long.' }
+    $mots = @()
+    foreach ($l in ([System.IO.File]::ReadAllText($Fichier, $script:Utf8) -split "\r?\n")) {
+        $t = $l.Trim().TrimStart([char]0xFEFF).Trim()
+        if (-not $t -or $t.StartsWith('#')) { continue }
+        $p = $t.Split([char[]]@(':'), 5)
+        if ($p.Count -ne 5) { Stop-PgTech 'fichier de mots de passe illisible.' }
+        $mots += $p[4]
+    }
+    return $mots
+}
+
+function Get-PgService {
+    # P2, P6 : controle du service de (cible, role) ; alimente la liste d'expurgation (P15) ; rend @{ Service; Reserve }.
+    param([string]$Racine, [string]$Cible, [string]$Role, $Pol)
+    $nom = $Pol.Services[$Cible][$Role].Service
+    $attendu = $Pol.Services[$Cible][$Role].Role
+    $tous = Read-PgServices -Fichier (Join-Path $Racine $script:NomFichierService)
+    $mots = Read-PgPgpassMots -Fichier (Join-Path $Racine $script:NomFichierPgpass)
+    # Tout ce que contiennent les fichiers de connexion est secret, meme pour un service non utilise.
+    foreach ($n in $tous.Keys) {
+        $s = $tous[$n]
+        foreach ($k in @('host', 'user')) { if ($s.ContainsKey($k)) { $script:Ctx.Secrets += $s[$k] } }
+        if ($s.ContainsKey('user') -and $s['user'].Contains('.')) { $script:Ctx.Secrets += $s['user'].Substring($s['user'].IndexOf('.') + 1) }
+    }
+    foreach ($m in $mots) { $script:Ctx.Secrets += $m }
+    if (-not $tous.ContainsKey($nom)) { Stop-PgRefus 'P2' ('service absent du fichier de service : ' + $nom + '.') }
+    $s = $tous[$nom]
+    foreach ($k in @('host', 'port', 'dbname', 'user', 'sslmode')) { if (-not $s.ContainsKey($k) -or -not $s[$k]) { Stop-PgRefus 'P2' ('service ' + $nom + ' : champ manquant (' + $k + ').') } }
+    if ($s['host'] -cnotmatch '^[A-Za-z0-9.-]{3,253}$' -or $s['port'] -cnotmatch '^[0-9]{1,5}$' -or $s['dbname'] -cnotmatch '^[A-Za-z0-9_]{1,63}$') { Stop-PgRefus 'P2' ('service ' + $nom + ' : valeur invalide.') }
+    if ($s['user'] -cne $attendu -and -not $s['user'].StartsWith($attendu + '.', [System.StringComparison]::Ordinal)) { Stop-PgRefus 'P2' ('service ' + $nom + ' : l utilisateur ne correspond pas au role attendu.') }
+    $reserve = $null
+    if ($s['sslmode'] -ceq 'verify-full') {
+        $ca = Join-Path $Racine $script:NomFichierCa
+        if (-not $s.ContainsKey('sslrootcert') -or -not $s['sslrootcert']) { Stop-PgRefus 'P6' ('service ' + $nom + ' : sslrootcert manquant avec sslmode=verify-full.') }
+        if ($s['sslrootcert'] -ine $ca) { Stop-PgRefus 'P6' ('service ' + $nom + ' : sslrootcert doit designer le certificat du dossier de connexion.') }
+        if (-not (Test-Path -LiteralPath $ca -PathType Leaf)) { Stop-PgRefus 'P6' 'certificat d autorite absent.' }
+    } elseif ($s['sslmode'] -ceq 'require' -and $Pol.TlsDegrade) {
+        $reserve = 'tls_degrade'
+    } else {
+        Stop-PgRefus 'P6' ('service ' + $nom + ' : sslmode=verify-full exige (require seulement si la politique marque tls_degrade).')
+    }
+    return @{ Service = $nom; Reserve = $reserve }
+}
+
+# ---------------------------------------------------------------- environnement et psql (P3, P4)
+
+function Get-PgEnvironnement {
+    # P3 : copie de l'environnement du processus SANS aucune variable PG* ni PSQL*, puis seulement les cinq variables fixes.
+    param([string]$Racine)
+    $env2 = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $parent = [System.Environment]::GetEnvironmentVariables()
+    foreach ($k in $parent.Keys) {
+        $nom = [string]$k
+        if ($nom -match '^(?i)(PG|PSQL)') { continue }
+        $env2[$nom] = [string]$parent[$k]
+    }
+    $env2['PGSERVICEFILE'] = (Join-Path $Racine $script:NomFichierService)
+    $env2['PGPASSFILE'] = (Join-Path $Racine $script:NomFichierPgpass)
+    $env2['PGREQUIREAUTH'] = 'scram-sha-256'
+    $env2['PGCONNECT_TIMEOUT'] = '15'
+    $env2['PGAPPNAME'] = 'nils_pg_acces'
+    return $env2
+}
+
+function Invoke-PgPsqlReel {
+    # Seul endroit qui lance psql (et donc qui touche le reseau). Jamais appele en test. $Req : Exe, Args, Env, Stdin (octets), TimeoutMs.
+    param($Req)
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $Req.Exe
+    $psi.Arguments = $Req.Args
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardInput = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.StandardOutputEncoding = $script:Utf8
+    $psi.StandardErrorEncoding = $script:Utf8
+    $psi.EnvironmentVariables.Clear()
+    foreach ($k in $Req.Env.Keys) { $psi.EnvironmentVariables[[string]$k] = [string]$Req.Env[$k] }
+    $p = [System.Diagnostics.Process]::Start($psi)
+    $tOut = $p.StandardOutput.ReadToEndAsync()
+    $tErr = $p.StandardError.ReadToEndAsync()
+    try {
+        if ($null -ne $Req.Stdin -and $Req.Stdin.Length -gt 0) { $p.StandardInput.BaseStream.Write($Req.Stdin, 0, $Req.Stdin.Length); $p.StandardInput.BaseStream.Flush() }
+    } catch { }
+    try { $p.StandardInput.Close() } catch { }
+    if (-not $p.WaitForExit([int]$Req.TimeoutMs)) {
+        try { $p.Kill() } catch { }
+        [void]$p.WaitForExit(5000)
+        return @{ Code = -1; Out = ''; Err = ''; Timeout = $true }
+    }
+    [void]$tOut.Wait(10000)
+    [void]$tErr.Wait(10000)
+    return @{ Code = [int]$p.ExitCode; Out = [string]$tOut.Result; Err = [string]$tErr.Result; Timeout = $false }
+}
+
+function Get-PgVersionPsql {
+    param([string]$Texte)
+    $m = [regex]::Match([string]$Texte, 'PostgreSQL\)\s+([0-9]+)')
+    if (-not $m.Success) { return -1 }
+    return [int]$m.Groups[1].Value
+}
+
+# ---------------------------------------------------------------- garde de recette (P7, P8)
+
+function New-PgGarde {
+    # P7 : bloc DO execute dans la meme transaction, avant le contenu. Toutes les valeurs inserees ont ete validees (roles fixes, objets ^schema.nom$).
+    param([string]$Role, [string]$IdPresent, [string]$IdAbsent)
+    $roles = ($script:RolesInterdits | ForEach-Object { "'" + $_ + "'" }) -join ', '
+    $rels = ($script:RelationsInterdites | ForEach-Object { "'" + $_ + "'" }) -join ', '
+    $g = @'
+DO $nils_garde$
+DECLARE
+  v_n bigint;
+  v_r pg_catalog.pg_roles%ROWTYPE;
+  v_obj text;
+BEGIN
+  IF pg_catalog.to_regclass('public.nils_environnement_recette') IS NULL THEN
+    RAISE EXCEPTION 'NILS_GARDE_G1 : marqueur de recette absent';
+  END IF;
+  EXECUTE 'SELECT pg_catalog.count(*) FROM public.nils_environnement_recette' INTO v_n;
+  IF v_n = 0 THEN
+    RAISE EXCEPTION 'NILS_GARDE_G1 : marqueur de recette vide';
+  END IF;
+  IF current_user::text <> '{ROLE}' THEN
+    RAISE EXCEPTION 'NILS_GARDE_G2 : utilisateur connecte different du role attendu';
+  END IF;
+  IF pg_catalog.to_regclass('{ID_PRESENT}') IS NULL OR pg_catalog.to_regclass('{ID_ABSENT}') IS NOT NULL THEN
+    RAISE EXCEPTION 'NILS_GARDE_G3 : identite du projet differente de la cible';
+  END IF;
+  SELECT * INTO v_r FROM pg_catalog.pg_roles WHERE rolname = current_user;
+  IF NOT FOUND OR v_r.rolsuper OR v_r.rolbypassrls OR v_r.rolcreaterole OR v_r.rolcreatedb OR v_r.rolreplication THEN
+    RAISE EXCEPTION 'NILS_GARDE_G4 : attributs du role interdits';
+  END IF;
+  FOREACH v_obj IN ARRAY ARRAY[{ROLES}]::text[] LOOP
+    IF pg_catalog.to_regrole(v_obj) IS NOT NULL AND pg_catalog.pg_has_role(current_user, v_obj, 'MEMBER') THEN
+      RAISE EXCEPTION 'NILS_GARDE_G4 : appartenance interdite';
+    END IF;
+  END LOOP;
+  FOREACH v_obj IN ARRAY ARRAY[{RELATIONS}]::text[] LOOP
+    IF pg_catalog.to_regclass(v_obj) IS NOT NULL THEN
+      IF pg_catalog.has_table_privilege(current_user, v_obj, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+         OR pg_catalog.has_any_column_privilege(current_user, v_obj, 'SELECT,INSERT,UPDATE,REFERENCES') THEN
+        RAISE EXCEPTION 'NILS_GARDE_G4 : privilege interdit sur une relation sensible';
+      END IF;
+    END IF;
+  END LOOP;
+  IF EXISTS (
+    SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+    WHERE ((n.nspname = 'net' AND p.proname = 'http_post') OR (n.nspname = 'cron' AND p.proname = 'schedule'))
+      AND pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE')
+  ) THEN
+    RAISE EXCEPTION 'NILS_GARDE_G4 : EXECUTE interdit (net.http_post ou cron.schedule)';
+  END IF;
+END
+$nils_garde$;
+'@
+    return $g.Replace('{ROLE}', $Role).Replace('{ID_PRESENT}', $IdPresent).Replace('{ID_ABSENT}', $IdAbsent).Replace('{ROLES}', $roles).Replace('{RELATIONS}', $rels)
+}
+
+function New-PgEnveloppe {
+    # P7, P8, P12, P14 : BEGIN [READ ONLY] ; delais ; garde ; contenu (octets exacts) ; COMMIT ou ROLLBACK. Rend les octets envoyes a psql.
+    param([string]$Role, $Ident, $Delais, [bool]$LectureSeule, [bool]$Annuler, [byte[]]$Contenu, [bool]$Long)
+    $st = $(if ($Long) { $Delais.Executer } else { $Delais.Statement })
+    $pre = $(if ($LectureSeule) { "BEGIN READ ONLY;`n" } else { "BEGIN;`n" })
+    $pre += "SET LOCAL client_encoding = 'UTF8';`n"
+    $pre += "SET LOCAL statement_timeout = '" + $st + "s';`n"
+    $pre += "SET LOCAL lock_timeout = '" + $Delais.Lock + "s';`n"
+    $pre += "SET LOCAL idle_in_transaction_session_timeout = '" + $Delais.Idle + "s';`n"
+    $pre += (New-PgGarde -Role $Role -IdPresent $Ident.Present -IdAbsent $Ident.Absent) + "`n"
+    $fin = $(if ($Annuler) { 'ROLLBACK' } else { 'COMMIT' })
+    $a = $script:Utf8.GetBytes($pre)
+    $c = $script:Utf8.GetBytes("`n;`n" + $fin + ";`n")
+    $tout = New-Object byte[] ($a.Length + $Contenu.Length + $c.Length)
+    [System.Buffer]::BlockCopy($a, 0, $tout, 0, $a.Length)
+    [System.Buffer]::BlockCopy($Contenu, 0, $tout, $a.Length, $Contenu.Length)
+    [System.Buffer]::BlockCopy($c, 0, $tout, $a.Length + $Contenu.Length, $c.Length)
+    return $tout
+}
+
+# ---------------------------------------------------------------- contenu SQL (P9, P10, P11, P13)
+
+function Test-PgTexteSql {
+    param([string]$Texte, [string]$Operation)
+    if ($Texte.Contains('\')) { Stop-PgRefus 'P9' 'le texte SQL contient une barre oblique inverse (meta-commandes psql refusees).' }
+    foreach ($m in $script:MotifsP10) {
+        if ([regex]::IsMatch($Texte, $m.M, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) { Stop-PgRefus 'P10' ('mot ou construction refuse : ' + $m.L + '.') }
+    }
+    if ($Operation -ceq 'synthetique') {
+        $mm = [regex]::Match($Texte, $script:MotifP13, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+        if ($mm.Success) { Stop-PgRefus 'P13' ('operation synthetique : mot refuse (' + $mm.Value.ToUpper() + ').') }
+    }
+}
+
+function Read-PgAutorisesMain {
+    # P11 : la liste est lue sur la branche main (git show, arguments fixes), jamais dans la copie de travail.
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = 'git'
+    $psi.Arguments = '-C "' + $script:DepotRacine + '" show main:' + $script:ReferenceAutorises
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.StandardOutputEncoding = $script:Utf8
+    $p = [System.Diagnostics.Process]::Start($psi)
+    $out = $p.StandardOutput.ReadToEnd()
+    [void]$p.StandardError.ReadToEnd()
+    $p.WaitForExit()
+    if ($p.ExitCode -ne 0) { Stop-PgTech 'liste des fichiers SQL autorises illisible sur main.' }
+    return $out
+}
+
+function ConvertFrom-PgAutorises {
+    param([string]$Texte)
+    try { $o = $Texte | ConvertFrom-Json } catch { Stop-PgTech 'liste des fichiers autorises : JSON invalide.' }
+    if (-not (Test-PgObjet $o)) { Stop-PgTech 'liste des fichiers autorises invalide.' }
+    $d = New-Object 'System.Collections.Generic.Dictionary[string,object]' ([System.StringComparer]::Ordinal)
+    foreach ($e in @(Get-PgProp $o 'fichiers')) {
+        if ($null -eq $e) { continue }
+        $sha = Get-PgProp $e 'sha256'
+        $ty = Get-PgProp $e 'type'
+        $ci = Get-PgProp $e 'cible'
+        if ($sha -isnot [string] -or $sha -cnotmatch '^[0-9a-f]{64}$') { Stop-PgTech 'liste des fichiers autorises : empreinte invalide.' }
+        if ($script:TypesFichier -cnotcontains $ty -or $script:Cibles -cnotcontains $ci) { Stop-PgTech 'liste des fichiers autorises : type ou cible invalide.' }
+        $d[$sha] = @{ Sha = $sha; Nom = [string](Get-PgProp $e 'nom'); Cible = $ci; Type = $ty; Retour = [string](Get-PgProp $e 'retour_sha256') }
+    }
+    return $d
+}
+
+function Test-PgFichierAutorise {
+    # P11 : empreinte presente, cible egale, et pour une migration le retour (meme cible, type retour) present dans la liste.
+    param([string]$Sha, [string]$Cible, $Liste)
+    if (-not $Liste.ContainsKey($Sha)) { Stop-PgRefus 'P11' 'empreinte du fichier absente de la liste autorisee (main).' }
+    $e = $Liste[$Sha]
+    if ($e.Cible -cne $Cible) { Stop-PgRefus 'P11' 'la cible du fichier autorise differe de -Cible.' }
+    if ($e.Type -ceq 'migration') {
+        if ($e.Retour -cnotmatch '^[0-9a-f]{64}$') { Stop-PgRefus 'P11' 'migration sans retour arriere declare.' }
+        if (-not $Liste.ContainsKey($e.Retour)) { Stop-PgRefus 'P11' 'le retour arriere de la migration est absent de la liste.' }
+        $r = $Liste[$e.Retour]
+        if ($r.Type -cne 'retour' -or $r.Cible -cne $Cible) { Stop-PgRefus 'P11' 'le retour arriere declare n est pas un retour de la meme cible.' }
+    }
+}
+
+# ---------------------------------------------------------------- journal (P16) et verrou (P17)
+
+function Write-PgJournal {
+    # Jamais le texte SQL, ni des donnees, ni un hote, une reference ou un mot de passe : des champs fixes seulement.
+    param([string]$Dossier, [string]$Agent, [string]$Operation, [string]$Cible, [string]$Role, [bool]$Essai, [string]$Resultat, [string]$Code, [long]$DureeMs)
+    $nomOp = [regex]::Replace(([string]$Operation).Substring(0, [Math]::Min(40, ([string]$Operation).Length)), '[^A-Za-z0-9_-]', '?')
+    $ligne = [ordered]@{
+        horodatage = [DateTimeOffset]::UtcNow.ToString('o')
+        agent = $(if ($script:Agents -ccontains $Agent) { $Agent } else { '?' })
+        operation = $nomOp
+        cible = $(if ($script:Cibles -ccontains $Cible) { $Cible } else { '?' })
+        role = $(if ($Role) { $Role } else { $null })
+        sha256_sql = $script:Ctx.ShaSql
+        essai = $Essai
+        resultat = $Resultat
+        code = $Code
+        reserve = $script:Ctx.Reserve
+        duree_ms = $DureeMs
+    }
+    $txt = Hide-PgSecrets -Texte (ConvertTo-Json -InputObject $ligne -Compress)
+    if (-not (Test-Path -LiteralPath $Dossier)) { [void](New-Item -ItemType Directory -Force -Path $Dossier) }
+    [System.IO.File]::AppendAllText((Join-Path $Dossier $script:NomJournal), ($txt + "`n"), $script:Utf8)
+}
+
+function Lock-PgAcces {
+    param([string]$Dossier)
+    if (-not (Test-Path -LiteralPath $Dossier)) { [void](New-Item -ItemType Directory -Force -Path $Dossier) }
+    $f = Join-Path $Dossier $script:NomVerrou
+    try { $fs = New-Object System.IO.FileStream($f, [System.IO.FileMode]::OpenOrCreate, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None) }
+    catch { Stop-PgRefus 'P17' 'un autre processus d acces PostgreSQL est en cours (un seul a la fois).' }
+    return @{ flux = $fs; chemin = $f }
+}
+
+function Unlock-PgAcces {
+    param($Verrou)
+    if ($null -eq $Verrou) { return }
+    try { $Verrou.flux.Dispose() } catch { }
+    try { Remove-Item -LiteralPath $Verrou.chemin -Force -ErrorAction Stop } catch { }
+}
+
+# ---------------------------------------------------------------- sortie (P14, P15)
+
+function Format-PgSortie {
+    # P14 : sortie tronquee au plafond (lignes et octets), avec mention. Le texte est ensuite expurge par Write-PgLigne.
+    param([string]$Texte, $Plafond)
+    $lignes = $Texte -split "\r?\n"
+    $tronque = $false
+    if ($lignes.Count -gt $Plafond.Lignes) { $lignes = $lignes[0..($Plafond.Lignes - 1)]; $tronque = $true }
+    $t = $lignes -join "`n"
+    if ($script:Utf8.GetByteCount($t) -gt $Plafond.Octets) {
+        $b = $script:Utf8.GetBytes($t)
+        $t = $script:Utf8.GetString($b, 0, $Plafond.Octets)
+        $tronque = $true
+    }
+    if ($tronque) { $t += "`n[sortie tronquee au plafond de la politique]" }
+    return $t.TrimEnd("`n", "`r")
+}
+
+# ---------------------------------------------------------------- point d'entree
+
+function Invoke-PgAcces {
+    # Rend @{ Code = 0|1|2 ; Texte = sortie complete (expurgee) ; Requetes = nombre d'envois de SQL a psql }.
+    # -Executeur, -AutorisesRef et -RacineTest ne sont admis qu'en -ModeTest (tests hors ligne, psql simule). Ils n'existent PAS dans pg_acces.ps1.
+    param(
+        [string]$Agent, [string]$Operation, [string]$Cible, [string]$Fichier, [string]$Requete, [switch]$Essai,
+        [switch]$ModeTest, [string]$RacineTest, [scriptblock]$Executeur, [scriptblock]$AutorisesRef
+    )
+    $script:Ctx = @{ Secrets = @(); Sortie = (New-Object System.Collections.ArrayList); NbSql = 0; ShaSql = $null; Reserve = $null }
+    $code = 0
+    $resultat = 'ok'
+    $codeRefus = 'ok'
+    $verrou = $null
+    $dossierJournal = $null
+    $role = $null
+    $t0 = [DateTime]::UtcNow
+    try {
+        try {
+            if (-not $ModeTest -and ($Executeur -or $AutorisesRef)) { Stop-PgRefus 'P1' 'executeur et liste simules : -ModeTest seulement.' }
+            $racine = Resolve-PgRacine -RacineTest $RacineTest -ModeTest:$ModeTest
+            $pol = Read-PgPolitique -Fichier (Join-Path $racine $script:NomFichierPolitique)
+            $dossierJournal = $pol.DossierJournal
+            if ($script:Agents -cnotcontains $Agent) { Stop-PgRefus 'P1' '-Agent POSEIDON ou QUALYS est obligatoire.' }
+            if ($script:Operations -cnotcontains $Operation) { Stop-PgRefus 'P5' 'operation non autorisee (liste fermee : verifier, verifier_ecriture, lire, executer, synthetique).' }
+            if ($Agent -ceq 'QUALYS' -and $script:OperationsQualys -cnotcontains $Operation) { Stop-PgRefus 'P5' 'QUALYS : verifier et lire seulement (regle de mandat).' }
+            if ($script:Cibles -cnotcontains $Cible) { Stop-PgRefus 'P1' '-Cible EOS ou FANZONE est obligatoire.' }
+            $typeRole = $script:RoleDeOperation[$Operation]
+            $role = $script:NomsRoles[$typeRole]
+            $avecRequete = @('lire', 'synthetique') -ccontains $Operation
+            if ($avecRequete -and (-not $Requete -or -not $Requete.Trim())) { Stop-PgRefus 'P1' '-Requete est obligatoire pour cette operation.' }
+            if (-not $avecRequete -and $Requete) { Stop-PgRefus 'P1' '-Requete ne sert qu a lire et synthetique.' }
+            if ($Operation -ceq 'executer' -and -not $Fichier) { Stop-PgRefus 'P1' '-Fichier est obligatoire pour executer.' }
+            if ($Operation -cne 'executer' -and $Fichier) { Stop-PgRefus 'P1' '-Fichier ne sert qu a executer.' }
+            if ($Essai -and @('executer', 'synthetique') -cnotcontains $Operation) { Stop-PgRefus 'P12' '-Essai ne sert qu a executer et synthetique.' }
+            $verrou = Lock-PgAcces -Dossier $dossierJournal
+            $svc = Get-PgService -Racine $racine -Cible $Cible -Role $typeRole -Pol $pol
+            $script:Ctx.Reserve = $svc.Reserve
+
+            # Contenu SQL : octets exacts, envoyes depuis la memoire.
+            if ($Operation -cin @('verifier', 'verifier_ecriture')) {
+                $octets = $script:Utf8.GetBytes("SELECT 'NILS_PG_VERIFIER_OK' AS resultat, current_user AS role_courant, current_setting('default_transaction_read_only') AS lecture_seule_par_defaut, current_setting('statement_timeout') AS statement_timeout;")
+            } elseif ($Operation -ceq 'executer') {
+                $chemin = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Fichier)
+                if (-not (Test-Path -LiteralPath $chemin -PathType Leaf)) { Stop-PgRefus 'P11' 'fichier SQL absent.' }
+                if ((Get-Item -LiteralPath $chemin).Length -gt 1048576) { Stop-PgRefus 'P11' 'fichier SQL trop long (1 Mo au plus).' }
+                $octets = [System.IO.File]::ReadAllBytes($chemin)
+                $sha = Get-PgSha256Octets -Octets $octets
+                $ref = $(if ($AutorisesRef) { & $AutorisesRef } else { Read-PgAutorisesMain })
+                Test-PgFichierAutorise -Sha $sha -Cible $Cible -Liste (ConvertFrom-PgAutorises -Texte ([string]$ref))
+                if ($octets.Length -ge 3 -and $octets[0] -eq 0xEF -and $octets[1] -eq 0xBB -and $octets[2] -eq 0xBF) { Stop-PgRefus 'P11' 'fichier SQL avec BOM : non admis.' }
+                try { $texte = (New-Object System.Text.UTF8Encoding($false, $true)).GetString($octets) } catch { Stop-PgRefus 'P11' 'fichier SQL non UTF-8.' }
+                Test-PgTexteSql -Texte $texte -Operation $Operation
+            } else {
+                if ($Requete.Length -gt 100000) { Stop-PgRefus 'P1' '-Requete trop longue.' }
+                Test-PgTexteSql -Texte $Requete -Operation $Operation
+                $octets = $script:Utf8.GetBytes($Requete)
+            }
+            $script:Ctx.ShaSql = Get-PgSha256Octets -Octets $octets
+
+            # psql : chemin de la politique, version 16 au moins (P4).
+            if ($ModeTest) {
+                if ($null -eq $Executeur) { Stop-PgRefus 'P1' 'en -ModeTest, un executeur simule est obligatoire (aucun psql).' }
+                $exec = $Executeur
+            } else {
+                if (-not (Test-Path -LiteralPath $pol.Psql -PathType Leaf)) { Stop-PgTech 'psql absent du chemin de la politique.' }
+                $exec = { param($Req) Invoke-PgPsqlReel -Req $Req }
+            }
+            $envP = Get-PgEnvironnement -Racine $racine
+            $rv = & $exec @{ Mode = 'version'; Exe = $pol.Psql; Args = '--version'; Env = $envP; Stdin = $null; TimeoutMs = 15000 }
+            $ver = Get-PgVersionPsql -Texte ([string]$rv.Out)
+            if ($ver -lt 0) { Stop-PgTech 'version de psql illisible.' }
+            if ($ver -lt $script:VersionPsqlMin) { Stop-PgRefus 'P4' ('psql trop ancien (version 16 au moins requise).') }
+
+            $lecture = ($typeRole -ceq 'lecture')
+            $annuler = ($Essai.IsPresent -or $lecture)
+            $long = ($Operation -ceq 'executer')
+            $stdin = New-PgEnveloppe -Role $role -Ident $pol.Identite[$Cible] -Delais $pol.Delais -LectureSeule $lecture -Annuler $annuler -Contenu $octets -Long $long
+            $tmo = ($(if ($long) { $pol.Delais.Executer } else { $pol.Delais.Statement }) + 30) * 1000
+            $script:Ctx.NbSql++
+            $r = & $exec @{ Mode = 'sql'; Exe = $pol.Psql; Args = ('-X -w -q -v ON_ERROR_STOP=1 -P pager=off -f - service=' + $svc.Service); Env = $envP; Stdin = $stdin; TimeoutMs = $tmo }
+            if ($r.Timeout) { Stop-PgTech 'delai du processus depasse : psql arrete (aucun COMMIT confirme).' }
+            $out = [string]$r.Out
+            $err = [string]$r.Err
+            $g = [regex]::Match($err + "`n" + $out, 'NILS_GARDE_(G[1-4])')
+            if ($g.Success) { Stop-PgRefus $g.Groups[1].Value $script:MessagesGarde[$g.Groups[1].Value] }
+            if ([int]$r.Code -ne 0) {
+                $e2 = Hide-PgSecrets -Texte $err
+                if ($e2.Length -gt 800) { $e2 = $e2.Substring(0, 800) }
+                Stop-PgTech ('psql a echoue (code ' + [int]$r.Code + ') : ' + $e2.Trim())
+            }
+            if ($Operation -cin @('verifier', 'verifier_ecriture') -and -not $out.Contains('NILS_PG_VERIFIER_OK')) { Stop-PgTech 'verification : reponse inattendue.' }
+            if ($Essai) { Write-PgLigne 'ESSAI : transaction annulee (ROLLBACK), rien n est conserve.' }
+            if ($out.Trim()) { Write-PgLigne (Format-PgSortie -Texte $out -Plafond $pol.Plafond) }
+            if ($err.Trim()) { Write-PgLigne ('[psql] ' + (Format-PgSortie -Texte $err -Plafond @{ Lignes = 20; Octets = 4000 })) }
+            if ($Operation -cin @('verifier', 'verifier_ecriture')) { Write-PgLigne ('VERIFIER : garde G1 a G4 satisfaite (' + $Cible + ', ' + $role + ').') }
+        } catch {
+            $ex = $_.Exception
+            $type = $ex.Data['pg_type']
+            if ($type -eq 'refus') {
+                $code = 2; $resultat = 'refus'; $codeRefus = [string]$ex.Data['pg_code']
+                Write-PgLigne ('REFUS ' + $codeRefus + ' : ' + [string]$ex.Data['pg_msg'])
+            } else {
+                $code = 1; $resultat = 'erreur'; $codeRefus = 'technique'
+                $m = [string]$ex.Data['pg_msg']
+                if ([string]::IsNullOrEmpty($m)) { $m = 'erreur inattendue (' + $ex.GetType().Name + ').' }
+                Write-PgLigne ('ERREUR : ' + $m)
+            }
+        }
+        if ($null -ne $dossierJournal) {
+            try {
+                $ms = [long]([DateTime]::UtcNow - $t0).TotalMilliseconds
+                Write-PgJournal -Dossier $dossierJournal -Agent $Agent -Operation $Operation -Cible $Cible -Role $role -Essai ([bool]$Essai.IsPresent) -Resultat $resultat -Code $codeRefus -DureeMs $ms
+            } catch { if ($code -eq 0) { $code = 1 }; Write-PgLigne 'ERREUR : journal non ecrit.' }
+        }
+    } finally {
+        Unlock-PgAcces -Verrou $verrou
+    }
+    $res = @{ Code = $code; Texte = ($script:Ctx.Sortie -join "`n"); Requetes = $script:Ctx.NbSql }
+    $script:Ctx = $null
+    return $res
+}
