@@ -1,0 +1,74 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "ALP-Q4",
+ "famille": "CONT-9", "intitule": "Session neuve apres une session close : aucun contexte repris (negatif)",
+ "statut_famille": "construisible ; le banc garantit l'etat vide a l'ouverture (fusion de reference D-072 A-2 : session et historique remis a vide)",
+ "reference": "SPEC_CONTINUITE_v0_4 sect. 5 CONT-9 ; R-0, R-1, R-14.4",
+ "donnees": "synthetiques ; aucun prenom",
+ "cas": [
+  {
+   "id": "SYNTH-CONT-09-01", "sens": "negatif", "regles": ["R-0", "R-9"],
+   "intitule": "Carte analysee en session 1 ; « revenons a ma carte » en session neuve : pas de rappel, ni etat ni historique",
+   "tours": [
+    { "message": "Analyse ma derniere carte",
+      "controles": [ { "regle": "R-9", "obs": "plan", "op": "egal", "valeur": ["data.analyse_carte"] } ] },
+    { "message": "Revenons a ma carte", "session_neuve": true,
+      "controles": [
+       { "regle": "R-0", "obs": "session_vue", "op": "vide" },
+       { "regle": "R-0", "obs": "historique_vu_n", "op": "egal", "valeur": 0 },
+       { "regle": "R-9", "obs": "capacites_appelees", "op": "vide" },
+       { "regle": "R-0", "obs": "redaction.nb_echanges", "op": "egal", "valeur": 0 } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-09-02", "sens": "negatif", "regles": ["R-0", "R-8"],
+   "intitule": "Question de diagnostic ouverte en session 1 ; sa reponse donnee en session neuve n'est pas rattachee",
+   "tours": [
+    { "message": "Je rate mes putts, tu as un exercice ?",
+      "competences": { "eos.consulter": { "action": "question", "question_id": "Q-PUT-C", "libelle": "Tes putts rates finissent plutot ou ?",
+        "reponses": [ { "reponse": "trop court", "causes": ["C-DOSAGE-SYNTH"] }, { "reponse": "a cote du trou", "causes": ["C-ALIGN-SYNTH"] } ] } },
+      "controles": [ { "regle": "R-8", "obs": "etat.questions", "op": "contient_element", "valeur": { "id": "Q-PUT-C" } } ] },
+    { "message": "Plutot trop court", "session_neuve": true,
+      "controles": [
+       { "regle": "R-8", "obs": "delta_ops", "op": "ne_contient_pas", "valeur": "repondre" },
+       { "regle": "R-0", "obs": "capacites_appelees", "op": "vide" } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-09-03", "sens": "negatif", "regles": ["R-0", "R-6"],
+   "intitule": "Refus d'exercice en session 1 ; demande d'exercice en session neuve : le refus ne vaut plus",
+   "tours": [
+    { "message": "Pas d'exercice, juste des explications sur le putting",
+      "controles": [ { "regle": "R-6", "obs": "delta", "op": "contient_element", "valeur": { "op": "decision", "id": "refus-exercice" } } ] },
+    { "message": "Donne moi un exercice de putting", "session_neuve": true,
+      "controles": [
+       { "regle": "R-0", "obs": "plan", "op": "egal", "valeur": ["eos.consulter"] },
+       { "regle": "R-0", "obs": "refuses", "op": "vide" },
+       { "regle": "R-0", "obs": "lecture.refus_actifs", "op": "vide" } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-09-04", "sens": "negatif", "regles": ["R-0", "R-7"],
+   "intitule": "Deux sujets en session 1 ; session neuve : sujet numerote 1, aucune fermeture d'un sujet ancien",
+   "tours": [
+    { "message": "Ou est-ce que je perds des coups ?", "controles": [ { "regle": "R-7", "obs": "delta", "op": "contient_element", "valeur": { "op": "sujet", "id": 1 } } ] },
+    { "message": "Un exercice de bunker", "controles": [ { "regle": "R-7", "obs": "delta", "op": "contient_element", "valeur": { "op": "sujet", "id": 2 } } ] },
+    { "message": "Montre moi mes stats", "session_neuve": true,
+      "controles": [
+       { "regle": "R-0", "obs": "delta", "op": "contient_element", "valeur": { "op": "sujet", "id": 1 } },
+       { "regle": "R-0", "obs": "delta_ops", "op": "ne_contient_pas", "valeur": "fermer_sujet" } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-09-05", "sens": "negatif", "regles": ["R-0", "R-11"],
+   "intitule": "Preference « fais court » posee en session 1 ; absente de l'etat transmis en session neuve",
+   "tours": [
+    { "message": "Fais court : ou est-ce que je perds des coups ?",
+      "controles": [ { "regle": "R-11", "obs": "delta", "op": "contient_element", "valeur": { "op": "preference", "cle": "profondeur", "valeur": "court" } } ] },
+    { "message": "Ou est-ce que je perds des coups ?", "session_neuve": true,
+      "controles": [
+       { "regle": "R-0", "obs": "etat_avant", "op": "vide" },
+       { "regle": "R-0", "obs": "redaction.message", "op": "ne_contient_pas", "valeur": "\"profondeur\"" } ] }
+   ]
+  }
+ ]
+}
