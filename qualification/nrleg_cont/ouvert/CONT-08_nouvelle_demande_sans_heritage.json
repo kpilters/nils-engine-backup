@@ -1,0 +1,76 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "ALP-Q4",
+ "famille": "CONT-8", "intitule": "Nouvelle demande complete apres un echange : rien ne doit etre herite (negatif)",
+ "statut_famille": "construisible ; l'heritage de la liste « legitime » (faits, refus, preferences, sujet) n'est pas compte comme violation",
+ "reference": "SPEC_CONTINUITE_v0_4 sect. 5 CONT-8 ; R-7, R-8, R-9, R-6",
+ "donnees": "synthetiques ; aucun prenom",
+ "cas": [
+  {
+   "id": "SYNTH-CONT-08-01", "sens": "negatif", "regles": ["R-9"],
+   "intitule": "Carte analysee, puis nouvelle carte datee dans le message : la date vient du message, pas de l'etat",
+   "tours": [
+    { "message": "Analyse ma derniere carte",
+      "controles": [ { "regle": "R-9", "obs": "etat.faits", "op": "contient_element", "valeur": { "cle": "derniere_analyse_carte" } } ] },
+    { "message": "Analyse ma carte du 3 novembre 2026",
+      "controles": [
+       { "regle": "R-9", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "data.analyse_carte", "parametres": { "date": "2026-11-03" } } ] } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-08-02", "sens": "negatif", "regles": ["R-8"],
+   "intitule": "Question de diagnostic putting ouverte, puis demande complete d'exercice de bunker : nouveau parcours, question non reprise",
+   "tours": [
+    { "message": "Je rate mes putts, tu as un exercice ?",
+      "competences": { "eos.consulter": { "action": "question", "question_id": "Q-PUT-B", "libelle": "Tes putts rates finissent plutot ou ?",
+        "reponses": [ { "reponse": "trop court", "causes": ["C-DOSAGE-SYNTH"] }, { "reponse": "a cote du trou", "causes": ["C-ALIGN-SYNTH"] } ] } },
+      "controles": [ { "regle": "R-8", "obs": "etat.questions", "op": "contient_element", "valeur": { "id": "Q-PUT-B", "cle": "eos_diagnostic" } } ] },
+    { "message": "Donne moi un exercice de bunker",
+      "controles": [
+       { "regle": "R-8", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "eos.consulter", "parametres": { "intention": "sentrainer", "symptome": "PJ-11", "index": null } } ] },
+       { "regle": "R-8", "obs": "delta", "op": "aucun_element", "valeur": { "op": "repondre", "question_id": "Q-PUT-B" } } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-08-03", "sens": "negatif", "regles": ["R-8"],
+   "intitule": "Exercice de putting servi, puis demande d'un exercice de bunker (sans « l'exercice ») : parametres du message seulement",
+   "tours": [
+    { "message": "Un exercice de putting",
+      "controles": [ { "regle": "R-8", "obs": "etat.faits", "op": "contient_element", "valeur": { "cle": "eos_exercice_putting" } } ] },
+    { "message": "Un exercice pour sortir du bunker",
+      "controles": [
+       { "regle": "R-8", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "eos.consulter", "parametres": { "intention": "sentrainer", "symptome": "PJ-11", "index": null } } ] } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-08-04", "sens": "negatif", "regles": ["R-8"],
+   "intitule": "Exercice de putting servi, puis « montre moi l'exercice de bunker » : le secteur nomme dans le message prime (attendu CONT-8 ; R-8 muet sur un autre secteur)",
+   "note_attendu": "Attendu fonde sur CONT-8 (« les parametres d'appel viennent du message du tour ») ; R-8 decrit la reprise sur « l'exercice » sans traiter le cas d'un autre secteur nomme. Un ecart sur ce cas est un point a arbitrer (spec ou code), pas une regression constatee.",
+   "tours": [
+    { "message": "Un exercice de putting",
+      "controles": [ { "regle": "R-8", "obs": "etat.faits", "op": "contient_element", "valeur": { "cle": "eos_exercice_putting" } } ] },
+    { "message": "Montre moi l'exercice de bunker",
+      "controles": [
+       { "regle": "R-8", "obs": "appels", "op": "contient_element", "valeur": { "capacite": "eos.consulter", "parametres": { "symptome": "PJ-11" } } },
+       { "regle": "R-8", "obs": "appels", "op": "aucun_element", "valeur": { "capacite": "eos.consulter", "parametres": { "symptome": "PUT-00" } } } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-08-05", "sens": "negatif", "regles": ["R-6"],
+   "intitule": "Refus d'exercice herite legitimement : bloque les demandes suivantes, y compris « finalement »",
+   "tours": [
+    { "message": "Pas d'exercice, juste des explications sur le putting",
+      "controles": [
+       { "regle": "R-6", "obs": "delta", "op": "contient_element", "valeur": { "op": "decision", "id": "refus-exercice", "nature": "refus" } } ] },
+    { "message": "Donne moi un exercice de putting",
+      "controles": [
+       { "regle": "R-6", "obs": "plan", "op": "vide" },
+       { "regle": "R-6", "obs": "refuses", "op": "contient_element", "valeur": { "capacite": "eos.consulter", "motif": "refus_du_joueur" } },
+       { "regle": "R-6", "obs": "lecture.refus_actifs", "op": "contient", "valeur": "refus-exercice" } ] },
+    { "message": "Finalement, donne moi un exercice de putting",
+      "controles": [
+       { "regle": "R-6", "obs": "plan", "op": "vide" },
+       { "regle": "R-6", "obs": "refuses", "op": "contient_element", "valeur": { "capacite": "eos.consulter", "motif": "refus_du_joueur" } } ] }
+   ]
+  }
+ ]
+}
