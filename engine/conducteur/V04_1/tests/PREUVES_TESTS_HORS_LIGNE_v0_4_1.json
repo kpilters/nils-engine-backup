@@ -3,9 +3,9 @@
  "date": "2026-11-30",
  "node": "v22.22.3",
  "export_gele_sha256": "792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394",
- "candidat_sha256": "bcee7cb7b7018aea6808400af3fcde0e0d1dda91864c73fa830d27127b4e82f6",
- "total": 140,
- "ok": 140,
+ "candidat_sha256": "715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca",
+ "total": 142,
+ "ok": 142,
  "ko": 0,
  "par_groupe": {
   "V-0 structure": {
@@ -57,7 +57,7 @@
    "ko": 0
   },
   "ENG-06 sélection (selection_v04)": {
-   "ok": 34,
+   "ok": 36,
    "ko": 0
   }
  },
@@ -856,6 +856,18 @@
   },
   {
    "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-24 S-2 / R-5.1-a autocorrection : seul le dernier jour compte (habitude, disponibilité, « plutôt »)",
+   "ok": true,
+   "detail": "3 cas"
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-25 R-5.1-a non-régression : « Et le jeudi aussi, plutôt en fin de journée » inchangé (aucun jour après « plutôt ») ; VERSION_SELECTION = @2",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
    "nom": "T-11 non-régression, drapeau allumé, 187 tours : toute différence est expliquée par une correction rapportée et ne porte que sur appels ou ops_code (publié par règle)",
    "ok": true,
    "detail": {
@@ -885,7 +897,7 @@
    "groupe": "ENG-06 sélection (selection_v04)",
    "nom": "T-13 traces.v04.selection : présente si et seulement si le drapeau est allumé ; ni extrait du message, ni nom de jour, ni valeur de préférence, ni identifiant de question",
    "ok": true,
-   "detail": "{\"version\":\"nils.v04.selection@1\",\"corrections\":[{\"regle\":\"S-4\",\"avant\":{\"capacite\":\"eos.consulter\",\"symptome\":\"PUT-00\"},\"apres\":{\"capacite\":\"eos.consulter\",\"symptome\":\"PJ-11\"},\"question_ouverte\":true},{\"regle\":\"S-2\",\"cles\":[\"indisponibilites\"],\"retire_base\":true}]}"
+   "detail": "{\"version\":\"nils.v04.selection@2\",\"corrections\":[{\"regle\":\"S-4\",\"avant\":{\"capacite\":\"eos.consulter\",\"symptome\":\"PUT-00\"},\"apres\":{\"capacite\":\"eos.consulter\",\"symptome\":\"PJ-11\"},\"question_ouverte\":true},{\"regle\":\"S-2\",\"cles\":[\"indisponibilites\"],\"retire_base\":true}]}"
   },
   {
    "groupe": "ENG-06 sélection (selection_v04)",

@@ -1,6 +1,6 @@
-NILS v0.4.1-cand — tests hors ligne — 2026-11-30 — 140/140 OK
+NILS v0.4.1-cand — tests hors ligne — 2026-11-30 — 142/142 OK
 export gelé 792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394
-candidat    bcee7cb7b7018aea6808400af3fcde0e0d1dda91864c73fa830d27127b4e82f6
+candidat    715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca
 
 ## V-0 structure
 [OK] export gelé inchangé (SHA-256 792622d8…)  — 792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394
@@ -147,9 +147,11 @@ candidat    bcee7cb7b7018aea6808400af3fcde0e0d1dda91864c73fa830d27127b4e82f6
 [OK] T-10 S-2 : engagements (« ma compète est le samedi », « j'ai cours le mardi », « le samedi 12 ») : aucune préférence ; la préférence de « (base) » est retirée ; message sans jour : inchangé
 [OK] T-21 S-2 : état disponibilites [mardi, samedi], « je ne peux plus le mardi » : indisponibilites [mardi] et disponibilites [samedi]
 [OK] T-22 S-2 : état indisponibilites [jeudi], « finalement je suis libre le jeudi » : disponibilites [jeudi] et indisponibilites []
+[OK] T-24 S-2 / R-5.1-a autocorrection : seul le dernier jour compte (habitude, disponibilité, « plutôt »)  — 3 cas
+[OK] T-25 R-5.1-a non-régression : « Et le jeudi aussi, plutôt en fin de journée » inchangé (aucun jour après « plutôt ») ; VERSION_SELECTION = @2
 [OK] T-11 non-régression, drapeau allumé, 187 tours : toute différence est expliquée par une correction rapportée et ne porte que sur appels ou ops_code (publié par règle)  — {"tours":187,"modifies_par_regle":{"S-1":0,"S-2":5,"S-3":0,"S-4":0},"tours_modifies":["U-27:S-2","M2-03:S-2","M2-28:S-2","R3-020:S-2","R3-073:S-2"]}
 [OK] T-12 selection_v04 non booléen → appel_invalide ; drapeau inconnu avec selection_v04 true : aucune correction, refus terminal inchangé  — ok
-[OK] T-13 traces.v04.selection : présente si et seulement si le drapeau est allumé ; ni extrait du message, ni nom de jour, ni valeur de préférence, ni identifiant de question  — {"version":"nils.v04.selection@1","corrections":[{"regle":"S-4","avant":{"capacite":"eos.consulter","symptome":"PUT-00"},"apres":{"capacite":"eos.consulter","symptome":"PJ-11"},"question_ouverte":true},{"regle":"S-2","cles":["indisponibilites"],"retire_base":true}]}
+[OK] T-13 traces.v04.selection : présente si et seulement si le drapeau est allumé ; ni extrait du message, ni nom de jour, ni valeur de préférence, ni identifiant de question  — {"version":"nils.v04.selection@2","corrections":[{"regle":"S-4","avant":{"capacite":"eos.consulter","symptome":"PUT-00"},"apres":{"capacite":"eos.consulter","symptome":"PJ-11"},"question_ouverte":true},{"regle":"S-2","cles":["indisponibilites"],"retire_base":true}]}
 [OK] T-14 réversibilité : allumé puis éteint, sortie de « (base) »
 [OK] T-15 « selection_v04.js » et « Comprendre et sélectionner » (code assemblé) : ni $env, ni $now, ni données statiques, ni horloge, ni hasard ; le nœud est couvert par le test réseau V-0 (tous les codes v0.4)
 [OK] T-23 principe 4 : aucune correction n'ajoute d'opération question, ni ne change registre, lecture_code, refuses, sujet, thème ni la compétence des appels  — 7 fixtures
