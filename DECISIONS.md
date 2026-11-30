@@ -1155,3 +1155,24 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - Non bloquant : RNB-22.1, garde d'identité dans le conducteur en v0.4.3.
 - **ENG-05A-CONF** (`preparation/ENG-05/CONFIRMATIONS_ENG-05A.md`, ATHÉNA) : E-1, E-2, E-5 et E-6 : le code est conforme et le contrat sera précisé en v1.2. **L-7** : « (base) » analyse la dernière carte et non la carte gardée ; à traiter dans la mission de sélection O-1, O-11, R-4. Z-2 reporté.
 - **En attente** : QUAL-V042, puis fusion de v0.4.2 sous RB-22.1.
+## D-096. Premier dialogue réel avec NILS ENGINE ; premier cycle de la boucle d'amélioration (DLG01)
+
+- **Date** : 30/11/2026. **Décideur** : Kris (dialogue, corrections en recette) ; ZEUS (organisation du cycle).
+- **Dialogue de Kris** (`CAMP-DIALOGUE-KRIS`, session `20261130-164010`) [D Kris] : 6 tours, **0,05 USD**, environ 10 s par réponse. **La chaîne fonctionne en recette.** v0.4.1, profil `demo_selection`, sans identité.
+- **Correction de Kris en EOS Recette** [D Kris] : droit `SELECT` et règle RLS de lecture sur `supervision.ia_tarifs` pour `n8n_recette_eos`. Cela lève V-1 (D-095). C'est une écriture de Kris en recette, de son fait et sous son autorité.
+- **Budget** : `ENV-KRIS` 0,05 USD consommés sur 10. Total consommé : 0,05 USD sur 50 [D Kris ; à rapprocher de `synthese.json` et du fournisseur].
+- **Avis golfique de Kris** :
+  - la démarche est bonne : test avant correction, une question à la fois, physique de balle juste ;
+  - **le niveau n'y est pas encore** :
+    - (1) le diagnostic ne donne pas le levier principal (slice : grip et contrôle de la face) ;
+    - (2) au putting court, NILS ne demande pas le sens de l'erreur ;
+    - (3) les réponses sont trop denses et jargonneuses, la norme « une idée » n'est pas tenue ;
+    - (4) la latence est d'environ 10 s ;
+    - (5) bug : premier tour en « ERREUR : transport (http 200) ».
+- **Kris autorise la lecture de la transcription** par les agents pour cette analyse.
+- **Premier cycle de la boucle** (D-085, étapes 2 à 4), en parallèle :
+  - QUALYS évalue (QUAL-DLG01 : notation, défauts, cas de non-régression de la couche ouverte, mesures de base v0.4.1) ;
+  - ATHÉNA analyse les causes (connaissance golfique, consigne de rédaction, profil) et propose les corrections et l'ordre (`preparation/BOUCLE/CAUSES_DLG01_v1.md`) ;
+  - DEVOS diagnostique le transport, le verrou resté en place et la latence (`preparation/BOUCLE/DIAG_DLG01_v1.md`).
+  - Analyses indépendantes : ATHÉNA ne lit pas l'évaluation de QUALYS.
+- **Constat de ZEUS** [V] : `verrou.lock` est resté à la racine de `CAMP-DIALOGUE-KRIS`. Deux sessions n'ont pas de `synthese.json`. Le diagnostic est confié à DEVOS ; rien n'est supprimé.
