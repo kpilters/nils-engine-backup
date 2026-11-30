@@ -173,6 +173,18 @@
       "PowerShell(*AppData/Local/hermes*)",
       "Bash(*AppData\\Local\\hermes*)",
       "PowerShell(*AppData\\Local\\hermes*)",
+      "Read(//c/NILS/restreint/**)",
+      "Edit(//c/NILS/restreint/**)",
+      "Bash(*NILS/restreint*)",
+      "PowerShell(*NILS/restreint*)",
+      "Bash(*NILS\\restreint*)",
+      "PowerShell(*NILS\\restreint*)",
+      "Bash(*RESTRE~1*)",
+      "PowerShell(*RESTRE~1*)",
+      "Bash(*nils/restreint*)",
+      "PowerShell(*nils/restreint*)",
+      "Bash(*nils\\restreint*)",
+      "PowerShell(*nils\\restreint*)",
       "Bash(*nils-scraper*)",
       "PowerShell(*nils-scraper*)"
     ]
