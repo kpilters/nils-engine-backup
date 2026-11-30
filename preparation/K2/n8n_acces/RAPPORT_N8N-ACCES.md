@@ -14,7 +14,7 @@
 | `outils/N8N_ACCES_LISEZMOI.md` | opérations autorisées, refus, journal, arrêt d'urgence |
 | `preparation/K2/n8n_acces/CODES_ADMIS_E15.txt` | **nouveau** : codes de nœuds admis pour `require(` (arbitrage A1), lu sur `main` |
 | `preparation/K2/n8n_acces/politique_modele.json` | listes blanches à compléter par Kris (inchangé) |
-| `preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` | 533 tests hors ligne, transport simulé |
+| `preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` | 555 tests hors ligne, transport simulé (533 au cycle 1, 22 ajoutés au cycle 2) |
 | `preparation/K2/n8n_acces/RAPPORT_N8N-ACCES.md` | ce rapport |
 | `preparation/K2/n8n_acces/FICHE_KRIS_SEANCE_N8N.md` | séance unique de Kris |
 | `preparation/K2/n8n_acces/PROCEDURE_AGENTS.md` | étapes 12 bis, 12 ter, fenêtre de campagne, `campagne.ps1` |
@@ -26,7 +26,7 @@ Aucun fichier de `engine/`, `contrats/`, `.claude/`, `qualification/`, `etudes/A
 `powershell -NoProfile -ExecutionPolicy Bypass -File C:\NILS\nils-engine\preparation\K2\n8n_acces\tests_hors_ligne_n8n_acces.ps1`
 Sortie : une ligne par échec, puis le décompte par exigence ; code 0 si tout est vert. Aucune requête réseau (le seul appel réseau du code est l'appel qualifié `Microsoft.PowerShell.Utility\Invoke-WebRequest` de `Invoke-N8nTransportReel`, jamais appelé en test), aucune clé réelle (clé fictive `CLE-FICTIVE-...`, et c'est désormais exigé par le script en `-ModeTest`), aucun fichier du dossier restreint (dossier temporaire, supprimé en fin d'essai). Seule commande externe : `git show main:<chemin>` (lecture locale) pour les références E19, C3 et C5.
 
-**Résultat obtenu (dernier passage)** : 533 tests, 533 verts, 0 rouge (418 d'origine, soit 420 après le remplacement de 2 attendus d'E24 par les arbitrages, plus 113 nouveaux ; voir « Attendus modifiés »).
+**Résultat obtenu (dernier passage, cycle 2)** : 555 tests, 555 verts, 0 rouge (533 du cycle 1 plus 22 du cycle 2, voir « Cycle N8N-C2 »). Cycle 1 : 533 tests, 533 verts, 0 rouge (418 d'origine, soit 420 après le remplacement de 2 attendus d'E24 par les arbitrages, plus 113 nouveaux ; voir « Attendus modifiés »).
 
 ## Corrections du cycle N8N-C1 (SEC-NE-26b)
 
@@ -68,6 +68,27 @@ Le groupe `C5` compte 29 tests : 24 pour A1 et 5 pour A2.
 3. **E19 et C3 lisent `main`** : les empreintes de « Garde campagne », « Préparer l'appel » et « Mesurer » et la structure de l'appelant diffèrent de la branche tant qu'APP-2 et APP-3 ne sont pas fusionnés : `modifier` et `publier` de l'appelant sont refusés jusque-là (voulu). **Risque [NV] de faux refus de C3** : si n8n normalise des champs de nœuds ou de paramètres (valeurs par défaut ajoutées) au stockage, la comparaison d'un état relu peut différer de la référence ; la correction attendue est d'aligner la référence sur `main`, jamais d'assouplir la règle (avis, C3). Le cycle `creer`/`modifier`/`publier` n'a jamais été exercé sur une instance réelle.
 4. **C3 compare exactement la liste de l'avis** : `type`, `typeVersion`, `parameters`, huit indicateurs, `connections`. Les autres propriétés d'un nœud (par exemple `notesInFlow`, `color`) ne sont pas comparées.
 5. **Clé et URL : deux fichiers** (choix de DEVOS accepté par l'avis, §4). **Dossier du journal** : `C:\NILS\journaux\n8n_acces` (accepté, §4).
+
+## Cycle N8N-C2 (QUAL-N8N, défaut D-A1 de C3, observation O-A1)
+
+- **Cause de D-A1** : `ConvertTo-N8nCanon` lisait chaque valeur par `Get-N8nProp`, dont le retour est déroulé par le pipeline PowerShell : un tableau à un élément devenait l'élément, un tableau vide devenait `null`. `Get-N8nSignatureNoeud` (indicateurs, `parameters`, `typeVersion`) et la comparaison des connexions passaient par le même chemin.
+- **Correction** (`outils/n8n_acces_commun.ps1` seul ; `n8n_acces.ps1` inchangé) :
+  - `ConvertTo-N8nCanon` lit les propriétés d'objet par `Get-N8nBrut` (sans déroulement) ;
+  - `Get-N8nSignatureNoeud` lit `type`, `typeVersion`, `parameters` et les indicateurs par `Get-N8nBrut`, et distingue l'absent de `null` pour `typeVersion` et `parameters` comme pour les indicateurs ;
+  - la comparaison des connexions (`Test-N8nStructureAppelant`) lit `connections` par `Get-N8nBrut`.
+  La règle n'est pas assouplie : tableau, objet, scalaire, `null` et absent sont distincts.
+- **O-A1** : `Write-N8nJournal` n'écrit `e15_admis` que si le résultat est `ok` ; après un refus ou une erreur, la liste est vide. Aucun attendu existant n'a changé.
+- **Tests ajoutés (22, aucun attendu existant modifié)** :
+  - forme canonique : `[x]` contre `x`, `["s"]` contre `"s"`, `[]` contre `null`, `[]` contre `{}` et absent, `[[x]]` contre `[x]`, `[[]]` contre `[]`, forme exacte (8 tests) ;
+  - signature : indicateurs `[valeur]` ou `[]` contre valeur seule ou `null` ; `parameters` et `typeVersion` (2 tests) ;
+  - cas C3-22 (conditions des deux `if` réduites à l'objet seul) et C3-23 (`onError` en tableau), `onError: []`, connexions aplaties, chacun sur `publier` et `modifier` (10 tests) ;
+  - `modifier` de bout en bout, `conditions.conditions` réduit à l'objet seul : refus E19, aucune écriture (1) ;
+  - le cas légitime reste accepté sur `publier` et `modifier` (1) ;
+  - O-A1 : journal sans `e15_admis` après refus (1).
+  Répartition : C3 +21, C5 +1.
+- **Non exécuté** : les cas `qual_n8n_A_compl.ps1` et `qual_n8n_A.ps1` de QUALYS (scripts hors du dépôt, non lus) ; les cas équivalents sont couverts par les tests ci-dessus. Je n'ai pas rejoué les nouveaux tests contre l'ancien code pour constater leur échec (déclaré, non vérifié).
+- **Empreintes SHA-256** (copie de travail livrée) : `outils/n8n_acces_commun.ps1` `4e05a99a8b0928da663d14873b405847d3a373eca0fee0c4b0f23dff10191b94` ; `outils/n8n_acces.ps1` `03261d1a2890589d79e8f550c33af092c5bffde77f45ed065d54ab78604fcc94` (inchangée) ; tests `7bbbd30b573ce510d78fc86add0a01d76e275df341252632005eb2e7f6334293`.
+- Statut : livré par DEVOS ; non recetté. Qualification à refaire par QUALYS sur le nouveau commit.
 
 ## Limites et tests non exécutés
 

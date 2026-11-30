@@ -1594,6 +1594,58 @@ T 'C3' 'signature d un noeud : insensible a l ordre des cles, sensible aux valeu
     ((Get-N8nSignatureNoeud -N $a) -ceq (Get-N8nSignatureNoeud -N $b)) -and ((Get-N8nSignatureNoeud -N $a) -cne (Get-N8nSignatureNoeud -N $c))
 }
 
+# ---- D-A1 (QUAL-N8N) : forme canonique sans deroulement des tableaux (tableau, objet, scalaire, null, absent restent distincts)
+function Get-CanonJ { param([string]$Txt) $o = ConvertFrom-Json -InputObject $Txt; return (ConvertTo-N8nCanon -V $o) }
+T 'C3' 'D-A1 canon : [x] et x (objet) distincts' { (Get-CanonJ '{"a":[{"x":1}]}') -cne (Get-CanonJ '{"a":{"x":1}}') }
+T 'C3' 'D-A1 canon : ["s"] et "s" distincts' { (Get-CanonJ '{"a":["s"]}') -cne (Get-CanonJ '{"a":"s"}') }
+T 'C3' 'D-A1 canon : [] et null distincts' { (Get-CanonJ '{"a":[]}') -cne (Get-CanonJ '{"a":null}') }
+T 'C3' 'D-A1 canon : [] et {} distincts, [] et absent distincts' { ((Get-CanonJ '{"a":[]}') -cne (Get-CanonJ '{"a":{}}')) -and ((Get-CanonJ '{"a":[]}') -cne (Get-CanonJ '{}')) }
+T 'C3' 'D-A1 canon : [[x]] et [x] distincts' { (Get-CanonJ '{"a":[["x"]]}') -cne (Get-CanonJ '{"a":["x"]}') }
+T 'C3' 'D-A1 canon : [[]] et [] distincts' { (Get-CanonJ '{"a":[[]]}') -cne (Get-CanonJ '{"a":[]}') }
+T 'C3' 'D-A1 canon : forme exacte, tableaux conserves (un element, vide, imbriques) et ordre des cles indifferent' {
+    ((Get-CanonJ '{"b":[1],"a":[],"c":[[2]]}') -ceq '{"a":[],"b":[1],"c":[[2]]}') -and ((Get-CanonJ '{"c":[[2]],"a":[],"b":[1]}') -ceq (Get-CanonJ '{"b":[1],"a":[],"c":[[2]]}'))
+}
+T 'C3' 'D-A1 signature : un indicateur [valeur] ou [] n est pas la valeur seule ou null' {
+    $b = '{"name":"N","type":"n8n-nodes-base.if","typeVersion":2,"parameters":{},'
+    $s = { param($f) Get-N8nSignatureNoeud -N (ConvertFrom-Json -InputObject ($b + $f + '}')) }
+    ((& $s '"onError":["x"]') -cne (& $s '"onError":"x"')) -and ((& $s '"disabled":[true]') -cne (& $s '"disabled":true')) -and ((& $s '"maxTries":[]') -cne (& $s '"maxTries":null')) -and ((& $s '"maxTries":null') -cne (& $s '"x":1'))
+}
+T 'C3' 'D-A1 signature : parameters tableau d un element contre objet seul, typeVersion tableau contre scalaire' {
+    $a = ConvertFrom-Json -InputObject '{"name":"N","type":"n8n-nodes-base.if","typeVersion":2,"parameters":{"conditions":{"conditions":[{"k":1}]}}}'
+    $b = ConvertFrom-Json -InputObject '{"name":"N","type":"n8n-nodes-base.if","typeVersion":2,"parameters":{"conditions":{"conditions":{"k":1}}}}'
+    $c = ConvertFrom-Json -InputObject '{"name":"N","type":"n8n-nodes-base.if","typeVersion":[2],"parameters":{"conditions":{"conditions":[{"k":1}]}}}'
+    ((Get-N8nSignatureNoeud -N $a) -cne (Get-N8nSignatureNoeud -N $b)) -and ((Get-N8nSignatureNoeud -N $a) -cne (Get-N8nSignatureNoeud -N $c))
+}
+foreach ($opd in @('publier', 'modifier')) {
+    $op1 = $opd
+    T 'C3' ('D-A1 (C3-22) ' + $op1 + ' : conditions.conditions de Garde ok ? reduit a l objet seul : refus E19') {
+        (Chk-App { param($w) $p = (Get-NoeudParNom $w 'Garde ok ?').parameters.conditions; $p.conditions = $p.conditions[0] } $op1) -ceq 'E19'
+    }
+    T 'C3' ('D-A1 (C3-22) ' + $op1 + ' : conditions.conditions de Appel autorise ? reduit a l objet seul : refus E19') {
+        (Chk-App { param($w) foreach ($x in $w.nodes) { if ($x.type -ceq 'n8n-nodes-base.if' -and $x.name -cne 'Garde ok ?') { $x.parameters.conditions.conditions = $x.parameters.conditions.conditions[0] } } } $op1) -ceq 'E19'
+    }
+    T 'C3' ('D-A1 (C3-23) ' + $op1 + ' : onError remplace par un tableau a un element : refus E19') {
+        (Chk-App { param($w) (Get-NoeudParType $w 'n8n-nodes-base.executeWorkflow').onError = @('continueRegularOutput') } $op1) -ceq 'E19'
+    }
+    T 'C3' ('D-A1 ' + $op1 + ' : onError ajoute sous forme de tableau vide sur Garde campagne : refus E19') {
+        (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName onError -NotePropertyValue @() -Force } $op1) -ceq 'E19'
+    }
+    T 'C3' ('D-A1 ' + $op1 + ' : connexions aplaties ([[x]] devient [x]) : refus E19') {
+        (Chk-App { param($w) $w.connections.'Garde campagne'.main = $w.connections.'Garde campagne'.main[0] } $op1) -ceq 'E19'
+    }
+}
+T 'C3' 'D-A1 : modifier de bout en bout : conditions du if reduites a l objet seul, refus E19, aucune ecriture' {
+    $env15 = New-EnvTest 'c3d'; $s = New-SimBase
+    $app = New-Appelant
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
+    $obj = (Run -Env $env15 -Op 'lire' -Id 'AppelantId01' -Sim $s).Texte | ConvertFrom-Json
+    $p = (Get-NoeudParNom $obj 'Garde ok ?').parameters.conditions; $p.conditions = $p.conditions[0]
+    $f = Save-Json $obj 'c3d.json'
+    $r = Run -Env $env15 -Op 'modifier' -Id 'AppelantId01' -Fichier $f -Sim $s
+    ($r.Code -eq 2) -and $r.Texte.Contains('E19') -and (@(Get-Ecritures $s).Count -eq 0)
+}
+T 'C3' 'D-A1 : le cas legitime reste accepte (appelant complete, tableaux conserves) sur publier et modifier' { ((Chk-App $null 'publier') -ceq 'OK') -and ((Chk-App $null 'modifier') -ceq 'OK') }
+
 # ================================================================== C4 : noeud code en JavaScript seulement, merge sans combineBySql
 foreach ($l in @('python', 'pythonNative', 'Python', 'javascript', 'js')) {
     $ll = $l
@@ -1698,6 +1750,14 @@ T 'C5' 'A1 : journal : e15_admis vide si aucun noeud admis' {
     [void](Run -Env $e -Op 'lister' -Sim $s)
     $j = @(Get-Journal $e)
     ($j.Count -eq 1) -and ($j[0].PSObject.Properties.Name -contains 'e15_admis') -and (@($j[0].e15_admis).Count -eq 0)
+}
+T 'C5' 'O-A1 : apres un refus, le journal ne cite pas e15_admis (noeud admis puis refus E11 d un autre noeud)' {
+    $e = New-EnvTest 'c5o'; $s = New-SimBase
+    $liste = New-LigneAdmis $CodeReq 'Noeud admis'
+    $f = Save-Json (Wf ($script:Prefixe + 'Mod') @((Nd (B 'code') 'Noeud admis' @{ jsCode = $CodeReq }), (Nd (B 'code') 'Autre' @{ jsCode = 'return [];'; language = 'python' }))) 'c5o.json'
+    $r = Run -Env $e -Op 'modifier' -Id 'ConducteurV042' -Fichier $f -Sim $s -RefCodes ({ $liste }.GetNewClosure())
+    $j = @(Get-Journal $e)
+    ($r.Code -eq 2) -and ($j.Count -eq 1) -and ($j[0].resultat -ceq 'refus') -and (@($j[0].e15_admis).Count -eq 0)
 }
 T 'C5' 'A1 : la liste est lue sur main par git show (chemin constant du depot, pas la copie de travail) ; un fichier absent de main rend $null' {
     $t = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8)

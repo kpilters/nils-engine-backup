@@ -672,21 +672,25 @@ function ConvertTo-N8nCanon {
     $tri = [string[]]$noms
     [System.Array]::Sort($tri, [System.StringComparer]::Ordinal)
     $parts = New-Object System.Collections.ArrayList
-    foreach ($n in $tri) { [void]$parts.Add((ConvertTo-Json -InputObject $n -Compress) + ':' + (ConvertTo-N8nCanon -V (Get-N8nProp $V $n) -Profondeur ($Profondeur + 1))) }
+    foreach ($n in $tri) { [void]$parts.Add((ConvertTo-Json -InputObject $n -Compress) + ':' + (ConvertTo-N8nCanon -V (Get-N8nBrut $V $n) -Profondeur ($Profondeur + 1))) }
     return ('{' + ($parts.ToArray() -join ',') + '}')
 }
 
 function Get-N8nSignatureNoeud {
     # C3 : type, typeVersion, parametres (hors chemin du webhook et code de Parametres, couverts par E16 et E18) et indicateurs. Exclus : id, position, webhookId, notes, credentials (E10).
     param($N)
+    # D-A1 : lecture sans deroulement des tableaux (Get-N8nBrut) ; tableau, objet, scalaire, null et absent restent distincts.
     $type = Get-N8nProp $N 'type'
     $nom = Get-N8nProp $N 'name'
     $excl = @()
     if ($type -ceq ($script:PrefixeType + 'webhook')) { $excl = @('path') }
     if ($type -ceq ($script:PrefixeType + 'code') -and $nom -ceq $script:NomParametres) { $excl = @('jsCode') }
-    $s = 'type=' + (ConvertTo-N8nCanon -V $type) + ';typeVersion=' + (ConvertTo-N8nCanon -V (Get-N8nProp $N 'typeVersion')) + ';parameters=' + (ConvertTo-N8nCanon -V (Get-N8nProp $N 'parameters') -ExclureCles $excl)
+    $s = 'type=' + (ConvertTo-N8nCanon -V (Get-N8nBrut $N 'type'))
+    foreach ($f in @('typeVersion', 'parameters')) {
+        if (Test-N8nProp $N $f) { $s += ';' + $f + '=' + (ConvertTo-N8nCanon -V (Get-N8nBrut $N $f) -ExclureCles $(if ($f -ceq 'parameters') { $excl } else { @() })) } else { $s += ';' + $f + '=<absent>' }
+    }
     foreach ($f in @('disabled', 'onError', 'continueOnFail', 'alwaysOutputData', 'executeOnce', 'retryOnFail', 'maxTries', 'waitBetweenTries')) {
-        if (Test-N8nProp $N $f) { $s += ';' + $f + '=' + (ConvertTo-N8nCanon -V (Get-N8nProp $N $f)) } else { $s += ';' + $f + '=<absent>' }
+        if (Test-N8nProp $N $f) { $s += ';' + $f + '=' + (ConvertTo-N8nCanon -V (Get-N8nBrut $N $f)) } else { $s += ';' + $f + '=<absent>' }
     }
     return $s
 }
@@ -714,7 +718,7 @@ function Test-N8nStructureAppelant {
         [void]$vus.Add($nm)
     }
     foreach ($k in $sigRef.Keys) { if (-not $vus.Contains($k)) { Stop-N8nRefus 'E19' ('structure de l appelant : noeud de la reference absent : ' + $k + '.') } }
-    if ((ConvertTo-N8nCanon -V (Get-N8nProp $Wf 'connections')) -cne (ConvertTo-N8nCanon -V (Get-N8nProp $ref 'connections'))) { Stop-N8nRefus 'E19' 'structure de l appelant : connexions differentes de la reference (main).' }
+    if ((ConvertTo-N8nCanon -V (Get-N8nBrut $Wf 'connections')) -cne (ConvertTo-N8nCanon -V (Get-N8nBrut $ref 'connections'))) { Stop-N8nRefus 'E19' 'structure de l appelant : connexions differentes de la reference (main).' }
 }
 
 # ---------------------------------------------------------------- contenu du workflow (E9 a E20, E27)
@@ -1167,7 +1171,7 @@ function Write-N8nJournal {
         code         = $Code
         incident     = $script:Ctx.Incident
         sha256_corps = $script:Ctx.ShaCorps
-        e15_admis    = @($script:Ctx.E15Admis | ForEach-Object { [string]$_ })
+        e15_admis    = @($script:Ctx.E15Admis | Where-Object { $Resultat -ceq 'ok' } | ForEach-Object { [string]$_ })
         reglage_force = $script:Ctx.ReglageForce
     }
     $txt = Hide-N8nSecrets -Texte (ConvertTo-Json -InputObject $ligne -Compress)
