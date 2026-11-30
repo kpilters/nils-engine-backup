@@ -1,15 +1,18 @@
 <#
 .SYNOPSIS
   Dialogue libre de Kris avec le conducteur v0.4.1 en recette, via le webhook de campagne CAMP-DIALOGUE-KRIS.
-  Mission S2-CAMPAGNES. PowerShell 5.1. Fichier ASCII.
+  Mission S2-CAMPAGNES (corrigee S2-CAMPAGNES-CORR). PowerShell 5.1. Fichier ASCII.
 
 .DESCRIPTION
   - Saisir un message par ligne. Commandes : /fin (quitter), /profil <eteint|demo|demo_selection> (change le profil de
     drapeaux ; le profil par defaut vient du fichier de campagne), /nouvelle (nouvelle session), /cout (cumul).
   - Jeton lu dans -FichierJeton (hors depot), jamais affiche ni journalise. Seule URL appelee : -Webhook.
-  - Sortie (hors depot) : <RacineSorties>\CAMP-DIALOGUE-KRIS\<horodatage>\ : transcript.md, tours\T<nn>.json, journal.log.
-  - Plafond de la campagne (5 USD proposes) applique par le registre de la recette ; le script s'arrete aussi a
-    l'enveloppe du fichier de campagne.
+  - Sortie (hors depot) : <RacineSorties>\CAMP-DIALOGUE-KRIS\<horodatage>\ : transcript.md, tours\T<nn>.json
+    (client : message, profil, type de tour, latence ; reponse : reponse brute conservee), synthese.json, journal.log.
+  - Enveloppe : celle du fichier de campagne (ENV-KRIS) ; plafond applique par le registre de la recette sur le cumul de
+    l'enveloppe ; le script s'arrete aussi a l'enveloppe_usd du fichier et sur cout_non_mesure (B3).
+  - Un seul processus par campagne (verrou, N2).
+  - Une conversation interrompue par la garde du conducteur (cout indirect ou embedding non tarifable) n'arrete pas le dialogue.
   - -Messages (fichier texte, une ligne = un message) : entree non interactive, utilisee par les tests.
   - -ModeTest : URL http://127.0.0.1 ou localhost seulement ; racine de sortie libre (hors depot).
 #>
@@ -35,16 +38,18 @@ if (@('eteint', 'demo', 'demo_selection') -notcontains $Profil) { throw 'REFUS :
 [void](Test-UrlWebhook -Url $Webhook -ModeTest:$ModeTest)
 $jeton = Lire-Jeton -Fichier $FichierJeton
 $racine = Resolve-RacineSorties -Racine $RacineSorties -ModeTest:$ModeTest
+$verrou = Prendre-Verrou -Dossier (Join-Path $racine $camp.campagne)
 $stamp = (Get-Date).ToString('yyyyMMdd-HHmmss')
 $sortie = Join-Path (Join-Path $racine $camp.campagne) $stamp
 $journal = Join-Path $sortie 'journal.log'
 $transcript = Join-Path $sortie 'transcript.md'
-Ajouter-Journal $journal ('debut ' + $camp.campagne + ' ' + $GoRef + ' hote=' + ([Uri]$Webhook).Host)
+Ajouter-Journal $journal ('debut ' + $camp.campagne + ' ' + $camp.enveloppe + ' ' + $GoRef + ' hote=' + ([Uri]$Webhook).Host)
 Ecrire-Texte -Chemin $transcript ('# Dialogue ' + $camp.campagne + ' (' + $stamp + ')' + "`r`n`r`n")
 $entree = $null; if ($Messages) { $entree = [System.IO.File]::ReadAllLines((Resolve-Path -LiteralPath $Messages).Path, $script:Utf8SansBom) }
-$k = 0; $n = 0; $coutTotal = 0.0; $cumul = $null; $consec = 0
+$k = 0; $n = 0; $coutTotal = 0.0; $cumul = $null; $consec = 0; $arret = $null
+$lignes = New-Object System.Collections.ArrayList
 $etat = Nouvel-Etat -SessionId (('dlg-' + $stamp) -replace '[^A-Za-z0-9_-]', '-')
-Write-Host ('Dialogue ' + $camp.campagne + ' -- profil ' + $Profil + ' -- enveloppe ' + $camp.enveloppe_usd + ' USD. /fin pour quitter.')
+Write-Host ('Dialogue ' + $camp.campagne + ' (' + $camp.enveloppe + ') -- profil ' + $Profil + ' -- enveloppe ' + $camp.enveloppe_usd + ' USD. /fin pour quitter.')
 while ($true) {
     if ($null -ne $entree) { if ($k -ge $entree.Count) { break }; $msg = $entree[$k]; $k++ } else { $msg = Read-Host 'Vous' }
     if ($null -eq $msg) { break }
@@ -59,25 +64,43 @@ while ($true) {
     }
     if ($msg.StartsWith('/')) { Write-Host 'Commande inconnue.'; continue }
     $n++
-    $r = Envoyer-Tour -Etat $etat -Message $msg -Profil $Profil -Campagne $camp.campagne -GoRef $GoRef -Url $Webhook -Jeton $jeton -TimeoutSec $TimeoutSec
+    $r = Envoyer-Tour -Etat $etat -Message $msg -Profil $Profil -Campagne $camp.campagne -Enveloppe $camp.enveloppe -GoRef $GoRef -Url $Webhook -Jeton $jeton -TimeoutSec $TimeoutSec
     $rep = $r.reponse
     $texte = '(pas de reponse)'; $cout = 0.0; $note = ''
+    $ligne = [ordered]@{ passe = 'dialogue'; scenario = $etat.session_id; tour = $n; profil = $Profil; type_tour = $null; http = $r.http; ok = $r.ok; ms = $r.ms; appelant_ms = $null; cout_usd = 0.0; cout_mesure_usd = 0.0; cout_calcule_usd = 0.0; cout_estime_usd = 0.0; cout_inconnu_n = 0; erreur = $null }
     if ($rep) {
-        Ecrire-Texte -Chemin (Join-Path (Join-Path $sortie 'tours') ('T' + $n.ToString('000') + '.json')) -Texte $r.texte_brut
-        $c = Get-Prop $rep 'cout'; if ($c -and $null -ne (Get-Prop $c 'total_usd')) { $cout = [double](Get-Prop $c 'total_usd'); $coutTotal += $cout }
+        $ligne.type_tour = Get-Prop $rep 'type_tour'
+        $lat = Get-Prop $rep 'latence_ms'; $ligne.appelant_ms = Get-Prop $lat 'appelant'
+        $c = Get-Cout -Reponse $rep
+        if ($c.present) { $cout = $c.total; $coutTotal += $cout; $ligne.cout_usd = $c.total; $ligne.cout_mesure_usd = $c.mesure; $ligne.cout_calcule_usd = $c.calcule; $ligne.cout_estime_usd = $c.estime; $ligne.cout_inconnu_n = $c.inconnu_n }
         $reg = Get-Prop $rep 'campagne_registre'; if ($reg -and $null -ne (Get-Prop $reg 'cumul_apres_usd')) { $cumul = [double](Get-Prop $reg 'cumul_apres_usd') }
-        if (Get-Prop $rep 'refus') { $note = 'REFUS : ' + (Get-Prop $rep 'refus') } elseif ((Get-Prop $rep 'ok') -eq $true) { $texte = [string](Get-Prop $rep 'texte'); $consec = 0 } else { $er = Get-Prop $rep 'erreur'; $note = 'ERREUR : ' + (Get-Prop $er 'code'); $consec++ }
-    } else { $note = 'ERREUR : transport (http ' + $r.http + ')'; $consec++; Ajouter-Journal $journal ('transport http=' + $r.http + ' ' + $r.transport) }
+        if (Get-Prop $rep 'refus') { $note = 'REFUS : ' + (Get-Prop $rep 'refus') }
+        elseif ((Get-Prop $rep 'ok') -eq $true) {
+            $texte = [string](Get-Prop $rep 'texte'); $consec = 0
+            if (Test-CoutNonMesure -Reponse $rep) { $note = 'COUT NON MESURE : arret (B3)'; $arret = 'cout_non_mesure' }
+        } else {
+            $er = Get-Prop $rep 'erreur'; $code = [string](Get-Prop $er 'code'); $ligne.erreur = $code
+            if (Test-Interruption -Code $code) { $note = 'CONVERSATION INTERROMPUE : ' + $code + ' (/nouvelle pour recommencer ; le dialogue continue)'; $consec = 0 }
+            else { $note = 'ERREUR : ' + $code; $consec++ }
+        }
+    } else { $note = 'ERREUR : transport (http ' + $r.http + ')'; $ligne.erreur = 'transport'; $consec++; Ajouter-Journal $journal ('transport http=' + $r.http + ' ' + $r.transport) }
+    [void]$lignes.Add([pscustomobject]$ligne)
+    $client = [ordered]@{ campagne = $camp.campagne; enveloppe = $camp.enveloppe; go_ref = $GoRef; rang = $n; profil = $Profil; session_id = $etat.session_id; message = $msg; type_tour = $ligne.type_tour; http = $r.http; ok = $r.ok; latence_client_ms = $r.ms; horodatage = (Get-Date).ToString('s') }
+    Ecrire-Tour -Chemin (Join-Path (Join-Path $sortie 'tours') ('T' + $n.ToString('000') + '.json')) -Client $client -Res $r
     Write-Host ''
     Write-Host ('NILS : ' + $texte)
     if ($note) { Write-Host $note }
     Write-Host ('   [' + $r.ms + ' ms ; ' + [Math]::Round($cout, 4) + ' USD ; session ' + [Math]::Round($coutTotal, 4) + ' / ' + $camp.enveloppe_usd + ' USD]')
     [System.IO.File]::AppendAllText($transcript, ('**Kris** : ' + $msg + "`r`n`r`n" + '**NILS** : ' + $texte + $(if ($note) { ' (' + $note + ')' } else { '' }) + "`r`n`r`n"), $script:Utf8SansBom)
     Ajouter-Journal $journal ('T' + $n + ' http=' + $r.http + ' ms=' + $r.ms + ' cout=' + $cout + $(if ($note) { ' ' + $note } else { '' }))
-    if ($rep -and (Get-Prop $rep 'refus')) { break }
-    if ($consec -ge 2) { Write-Host 'Deux erreurs consecutives : arret.'; break }
-    if ($coutTotal -ge [double]$camp.enveloppe_usd) { Write-Host 'Enveloppe atteinte : arret.'; break }
+    if ($rep -and (Get-Prop $rep 'refus')) { $arret = 'refus'; break }
+    if ($arret) { Write-Host ('Arret : ' + $arret + '.'); break }
+    if ($consec -ge 2) { Write-Host 'Deux erreurs consecutives : arret.'; $arret = 'deux_erreurs_consecutives'; break }
+    if ($coutTotal -ge [double]$camp.enveloppe_usd) { Write-Host 'Enveloppe atteinte : arret.'; $arret = 'enveloppe_atteinte'; break }
 }
-Ajouter-Journal $journal ('fin tours=' + $n + ' cout=' + [Math]::Round($coutTotal, 6))
-Write-Host ('Fin : ' + $n + ' tour(s), ' + [Math]::Round($coutTotal, 4) + ' USD. Transcript : ' + $transcript)
+$catego = Get-CoutCategories -Lignes $lignes
+Ajouter-Journal $journal ('fin tours=' + $n + ' cout=' + [Math]::Round($coutTotal, 6) + ' arret=' + $(if ($arret) { $arret } else { 'aucun' }))
+Ecrire-Texte -Chemin (Join-Path $sortie 'synthese.json') (ConvertTo-Json -InputObject ([ordered]@{ campagne = $camp.campagne; enveloppe = $camp.enveloppe; go_ref = $GoRef; debut = $stamp; arret = $arret; tours = $n; cout_total_usd = [Math]::Round($coutTotal, 6); cout_par_categorie = $catego; cumul_registre_usd = $cumul; latence_aboutis_par_type = (Get-LatenceParType -Lignes $lignes) }) -Depth 8)
+Write-Host ('Fin : ' + $n + ' tour(s), ' + [Math]::Round($coutTotal, 4) + ' USD (mesure ' + $catego.mesure_usd + ', calcule ' + $catego.calcule_usd + ', estime ' + $catego.estime_usd + '). Transcript : ' + $transcript)
+Liberer-Verrou -Verrou $verrou
 exit 0

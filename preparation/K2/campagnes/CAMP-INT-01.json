@@ -1,12 +1,13 @@
 {
   "campagne": "CAMP-INT-01",
+  "enveloppe": "ENV-DEVOS",
   "niveau": 2,
   "version": 1,
   "mode": "scenarios",
   "enveloppe_usd": 10,
   "estimation_usd": [
-    2.5,
-    6
+    2.31,
+    5.67
   ],
   "description": "v0.4.1 en recette : 10 conversations de demonstration (35 tours) x 3 profils de drapeaux (eteint, demo, demo_selection), deux passes. Sans identite, sans memoire_e1, sans attendu.",
   "candidat_attendu": "nils.conducteur@0.4.1-cand",

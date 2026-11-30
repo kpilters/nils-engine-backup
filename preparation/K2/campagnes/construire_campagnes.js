@@ -10,17 +10,21 @@ const CONV = new Function('return ' + m[1])();
 if (CONV.length !== 10 || CONV.reduce((s, c) => s + c[1].length, 0) !== 35) throw new Error('plan de démonstration inattendu (10 conversations, 35 tours)');
 const CANDIDAT = 'nils.conducteur@0.4.1-cand';
 const ecrire = (nom, o) => fs.writeFileSync(path.join(OUT, nom), JSON.stringify(o, null, 2) + '\n');
+// Estimation de planification (répétition à blanc : 0,011 à 0,027 USD par tour), calculée sur le nombre de tours et non saisie à la main (C6).
+const estim = tours => [Math.round(tours * 0.011 * 1000) / 1000, Math.round(tours * 0.027 * 1000) / 1000];
+const nTours = (scs, passes) => scs.reduce((s, x) => s + x.messages.length, 0) * passes;
 
-// ---- CAMP-INT-01 (niveau 2) : 10 conversations de démonstration x 3 profils, deux passes
+// ---- CAMP-INT-01 (niveau 2) : 10 conversations de démonstration x 3 profils, deux passes. Enveloppe ENV-DEVOS (10 USD, D-082).
 const profilsInt = ['eteint', 'demo', 'demo_selection'];
 const passesInt = [];
 for (const n of [1, 2]) for (const p of profilsInt) passesInt.push({ id: 'P' + n + '-' + p, profil: p, repetition: n });
+const scInt = CONV.map(([id, msgs]) => ({ id, famille: 'DEMO', prerequis: [], messages: msgs }));
 ecrire('CAMP-INT-01.json', {
-  campagne: 'CAMP-INT-01', niveau: 2, version: 1, mode: 'scenarios', enveloppe_usd: 10, estimation_usd: [2.5, 6],
+  campagne: 'CAMP-INT-01', enveloppe: 'ENV-DEVOS', niveau: 2, version: 1, mode: 'scenarios', enveloppe_usd: 10, estimation_usd: estim(nTours(scInt, passesInt.length)),
   description: 'v0.4.1 en recette : 10 conversations de demonstration (35 tours) x 3 profils de drapeaux (eteint, demo, demo_selection), deux passes. Sans identite, sans memoire_e1, sans attendu.',
   candidat_attendu: CANDIDAT, drapeaux_attendus_par_profil: { eteint: [], demo: ['controle_contexte'], demo_selection: ['controle_contexte', 'selection_v04'] },
   passes: passesInt,
-  scenarios: CONV.map(([id, msgs]) => ({ id, famille: 'DEMO', prerequis: [], messages: msgs }))
+  scenarios: scInt
 });
 
 // ---- CAMP-EVAL-01 (niveau 3) : 50 cas CONT (messages seuls) + 40 scenarios de golfeurs
@@ -30,17 +34,27 @@ const cont = [];
 for (const f of fs.readdirSync(OUV).filter(x => /\.json$/.test(x)).sort()) {
   const d = JSON.parse(fs.readFileSync(path.join(OUV, f), 'utf8'));
   for (const c of d.cas) {
-    const pre = [];
-    if (c.carnet || c.memoire_e1 || (c.tours || []).some(t => t.carnet)) pre.push('K2-6:carnet_ou_memoire_e1');
-    if (c.identite) pre.push('K2-6:identite');
+    // Marquage d'après les CLÉS du cas (QUAL-S2 §3.2) : tout ce que le script ne sait pas fournir en ligne rend le cas non jouable sans profil (K2-6) ou sans évolution du script.
+    const pre = [], T = c.tours || [];
+    if (c.carnet || c.memoire_e1 || T.some(t => t.carnet)) pre.push('K2-6:carnet_ou_memoire_e1');
+    if (c.identite || T.some(t => t.identite)) pre.push('K2-6:identite');
+    if (T.some(t => t.appel && typeof t.appel === 'object' && ('memoire_e1' in t.appel || 'session_id' in t.appel || 'jeton' in t.appel))) pre.push('K2-6:memoire_e1');
     if (c.session_id && !pre.length) pre.push('K2-6:session_fixture');
-    if (d.famille === 'CONT-1' || (c.tours || []).some(t => DATA.test(t.message))) pre.push('K2-6:donnees_de_jeu');
-    cont.push({ id: c.id, famille: d.famille, prerequis: pre, messages: c.tours.map(t => t.message) });
+    if (c.competences || T.some(t => t.competences)) pre.push('fixture_competence');
+    if (T.some(t => t.session_neuve)) pre.push('session_neuve_non_geree');
+    if (c.historique_initial || T.some(t => t.historique_initial)) pre.push('historique_initial_non_transmis');
+    if (c.statut_cas) pre.push('statut:' + c.statut_cas);
+    if (d.famille === 'CONT-1' || T.some(t => DATA.test(t.message))) pre.push('K2-6:donnees_de_jeu');
+    cont.push({ id: c.id, famille: d.famille, prerequis: pre, messages: T.map(t => t.message) });
   }
 }
 if (cont.length !== 50) throw new Error('50 cas CONT ouverts attendus, obtenus ' + cont.length);
 
-// Scenarios de golfeurs (synthetiques, sans attendu). 5 par profil SYNTH-G01..G08 (K2-6) ; themes alignes sur les profils ; correspondance avec la grille SC-01..SC-40 a etablir par QUALYS.
+const nonJouables = cont.filter(c => c.prerequis.length), jouables = cont.filter(c => !c.prerequis.length);
+if (jouables.length !== 12 || jouables.reduce((s, c) => s + c.messages.length, 0) !== 31) throw new Error('12 cas CONT jouables sans K2-6 (31 tours) attendus (QUAL-S2 §3.2), obtenus ' + jouables.length + ' / ' + jouables.reduce((s, c) => s + c.messages.length, 0));
+
+// Scenarios de golfeurs (synthetiques, sans attendu). 5 par profil SYNTH-G01..G08 (K2-6) ; themes alignes sur les profils.
+// Jeu d'ENTRAINEMENT non note, A REMPLACER PAR SC-01 A SC-40 (textes definitifs de QUALYS, apres K2-6, figes sous empreinte : QUAL-S2 §3.1). Chacun a 2 tours : la continuite (M4) n'y est pas mesurable.
 const G = {
   G01: ['debutant', [
     ['Je viens de finir ma carte de samedi, j\'ai fait 118. C\'est comment pour un debutant ?', 'Qu\'est-ce que je devrais travailler en premier ?'],
@@ -92,24 +106,24 @@ const G = {
     ['Pas d\'exercices aujourd\'hui, juste un avis sur ma derniere carte.', 'Et demain ?']]]
 };
 const golf = []; let k = 0;
-for (const [pid, [theme, scs]] of Object.entries(G)) for (const msgs of scs) { k++; golf.push({ id: 'EVAL-GOLF-' + String(k).padStart(2, '0'), famille: 'GOLF', profil_test: 'SYNTH-' + pid, theme, prerequis: ['K2-6:profil_' + pid], messages: msgs }); }
+for (const [pid, [theme, scs]] of Object.entries(G)) for (const msgs of scs) { k++; golf.push({ id: 'EVAL-GOLF-' + String(k).padStart(2, '0'), famille: 'GOLF', statut: 'entrainement non note ; a remplacer par SC-01 a SC-40', profil_test: 'SYNTH-' + pid, theme, prerequis: ['K2-6:profil_' + pid, 'a_remplacer_par_SC-01_a_SC-40'], messages: msgs }); }
 if (golf.length !== 40) throw new Error('40 scenarios attendus');
-const profilsEval = ['demo_selection'];
 const passesEval = [1, 2, 3].map(n => ({ id: 'P' + n, profil: 'demo_selection', repetition: n }));
+const scEval = cont.map(c => ({ id: c.id, famille: c.famille, prerequis: c.prerequis, messages: c.messages })).concat(golf);
+const toursEvalTous = nTours(scEval, passesEval.length), toursEvalJouables = nTours(scEval.filter(s => !s.prerequis.length), passesEval.length);
 ecrire('CAMP-EVAL-01.json', {
-  campagne: 'CAMP-EVAL-01', niveau: 3, version: 1, mode: 'scenarios', enveloppe_usd: 60, estimation_usd: [17, 42],
-  description: '50 cas CONT (couche ouverte, messages seuls) et 40 scenarios de golfeurs representatifs, 3 passes (variabilite), profil demo_selection (drapeaux de l\'Alpha : controle_contexte, selection_v04). Aucun attendu dans ce fichier : la grille de qualite est celle de QUALYS. Les scenarios a prerequis K2-6 ne se jouent qu\'avec -InclurePrerequis, apres EC-11 et la mise en place des profils (seance 2b).',
+  campagne: 'CAMP-EVAL-01', enveloppe: 'ENV-QUALYS', niveau: 3, version: 1, mode: 'scenarios', enveloppe_usd: 15, estimation_usd: estim(toursEvalTous), estimation_jouables_usd: estim(toursEvalJouables),
+  description: '50 cas CONT (couche ouverte, messages seuls) et 40 scenarios de golfeurs d\'entrainement, 3 passes (variabilite), profil demo_selection (drapeaux de l\'Alpha : controle_contexte, selection_v04). Aucun attendu dans ce fichier : la grille de qualite est celle de QUALYS. Enveloppe ENV-QUALYS (15 USD, D-082). Estimation (0,011 a 0,027 USD par tour) : ' + toursEvalTous + ' tours pour l\'ensemble, soit ' + estim(toursEvalTous).join(' a ') + ' USD ; ' + toursEvalJouables + ' tours jouables sans profil (12 cas CONT, 31 tours par passe), soit ' + estim(toursEvalJouables).join(' a ') + ' USD. Les scenarios a prerequis ne se jouent pas : -InclurePrerequis est refuse tant que la liaison au profil de test (etape 14 de la fiche 05) n\'existe pas. Les 40 golfeurs sont a remplacer par SC-01 a SC-40 (QUALYS, apres K2-6).',
   candidat_attendu: CANDIDAT, drapeaux_attendus_par_profil: { demo_selection: ['controle_contexte', 'selection_v04'] },
   passes: passesEval,
-  scenarios: cont.map(c => ({ id: c.id, famille: c.famille, prerequis: c.prerequis, messages: c.messages })).concat(golf)
+  scenarios: scEval
 });
 
 // ---- CAMP-DIALOGUE-KRIS (niveau 2, interactif)
 ecrire('CAMP-DIALOGUE-KRIS.json', {
-  campagne: 'CAMP-DIALOGUE-KRIS', niveau: 2, version: 1, mode: 'dialogue', enveloppe_usd: 5, estimation_usd: [0.011, 0.027],
-  description: 'Dialogue libre de Kris avec v0.4.1 en recette (outils/dialoguer.ps1), sans identite. Enveloppe proposee : 5 USD (a confirmer par Kris avec K2). Estimation par tour : 0,011 a 0,027 USD (repetition a blanc), soit environ 185 a 450 tours.',
+  campagne: 'CAMP-DIALOGUE-KRIS', enveloppe: 'ENV-KRIS', niveau: 2, version: 1, mode: 'dialogue', enveloppe_usd: 10, estimation_usd: [0.011, 0.027],
+  description: 'Dialogue libre de Kris avec v0.4.1 en recette (outils/dialoguer.ps1), sans identite. Enveloppe ENV-KRIS : 10 USD (D-082, dialogues personnels de Kris). Estimation par tour : 0,011 a 0,027 USD (repetition a blanc), soit environ 370 a 900 tours.',
   candidat_attendu: CANDIDAT, profil_par_defaut: 'demo_selection', drapeaux_attendus_par_profil: { eteint: [], demo: ['controle_contexte'], demo_selection: ['controle_contexte', 'selection_v04'] },
   passes: [], scenarios: []
 });
-const nPre = cont.filter(c => c.prerequis.length).length;
-console.log('INT-01 :', passesInt.length, 'passes,', CONV.length, 'conversations | EVAL-01 : CONT', cont.length, '(dont a prerequis K2-6 :', nPre + ') + GOLF', golf.length, '| passes', passesEval.length, '| DIALOGUE-KRIS : 5 USD');
+console.log('INT-01 :', passesInt.length, 'passes,', CONV.length, 'conversations, ENV-DEVOS | EVAL-01 : CONT', cont.length, '(dont avec prerequis :', nonJouables.length + ') + GOLF', golf.length, '| passes', passesEval.length, '| tours', toursEvalTous, '(jouables', toursEvalJouables + ') | ENV-QUALYS | DIALOGUE-KRIS : ENV-KRIS');

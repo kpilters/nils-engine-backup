@@ -1,8 +1,10 @@
-// NILS CAMPAGNE — Mesures d'un tour : texte, traces.v04, journal du plan, besoins, mémoire, chiffres utilisés, compétences, latence, coût (conducteur mesuré + compétences estimé), session après fusion T3.
+// NILS CAMPAGNE — Mesures d'un tour : texte, traces.v04, journal du plan, aiguillage, besoins, refusés, complément, bloquants, contrôle, lecture, mémoire, chiffres utilisés, compétences (avec paramètres), latence, coût en quatre catégories (D-082), session après fusion T3.
+// Coût : mesuré (jetons rendus par le fournisseur à l'étape du conducteur x tarif de la table), calculé (jetons rendus par une compétence x tarif), estimé (bornes de jetons x tarif, jamais de forfait), inconnu (aucune base de calcul : arrêt côté script, sauf embedding sans tarif = conversation interrompue).
 // Les sorties vont au script appelant (hors dépôt) ; la ligne de registre ne contient ni texte ni session. Données synthétiques seulement (campagnes de recette).
 const o = $input.first().json || {};
 const m = $('Préparer l\'appel').first().json.meta;
-const T = m.tarif, jr = o.journal || {}, tr = o.traces || {};
+const T = m.tarif, TARIFS = m.tarifs || {}, jr = o.journal || {}, tr = o.traces || {};
+const REF = 'gpt-6.2-sol';
 const erreurTxt = o.error ? String(o.error.message || o.error).slice(0, 300).replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '<id>') : '';
 function fusionT3(session, delta) { // fusion T3 minimale de référence (D-072 A-2), identique à celle du banc CONT et de l'appelant de démonstration
   const s = JSON.parse(JSON.stringify(session || {}));
@@ -23,41 +25,76 @@ function fusionT3(session, delta) { // fusion T3 minimale de référence (D-072 
   return s;
 }
 const cl = v => (typeof v === 'string' ? v.slice(0, 80) : null);
-let coutCond = 0, inconnu = false, appels = 0, embUsd = 0, embInconnu = false, nLlm = 0; const J = { entree: 0, sortie: 0, cache_lu: 0, cache_ecrit: 0 }; const comp = [];
+const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : null);
+const pick = (e, k) => { for (const src of [e, e && e.trace, e && e.jetons]) { if (src && typeof src === 'object' && src[k] != null) return src[k]; } return null; };
+const bref = (v, max) => { if (v == null) return null; let s; try { s = typeof v === 'string' ? v : JSON.stringify(v); } catch (x) { return null; } return s.length > max ? s.slice(0, max) + '…' : s; };
+// Bornes de jetons par étape (estimation conservatrice). Sortie : max_output_tokens du conducteur (Paramètres). Entrée : taille estimée par le conducteur si elle est rendue, sinon la borne de Paramètres (borne DEVOS, à confirmer par Kris).
+const gbr = [o.garde_budget_resultat, jr.garde_budget_resultat, tr.garde_budget_resultat].find(x => x && typeof x.entree_estimee_jetons === 'number' && x.entree_estimee_jetons > 0);
+const B = { entree: gbr ? gbr.entree_estimee_jetons : m.bornes.entree, sortie: m.bornes.sortie, source_entree: gbr ? 'conducteur (garde_budget_resultat)' : 'borne DEVOS, a confirmer par Kris' };
+const borne = t => (B.entree * t.entree + B.sortie * t.sortie) / 1e6;
+const trouver = nom => { if (!nom) return null; const s = String(nom).toLowerCase(); let best = null; for (const k of Object.keys(TARIFS)) { const kk = k.toLowerCase(); if ((s === kk || s.startsWith(kk)) && (!best || kk.length > best.k.length)) best = { k: kk, t: TARIFS[k] }; } return best && best.t; };
+const TMAX = Object.keys(TARIFS).map(k => TARIFS[k]).concat([T]).reduce((a, t) => (borne(t) > borne(a) ? t : a), T); // modèle le plus cher de la table : base de l'estimation quand le modèle est inconnu
+const C = { mesure: 0, calcule: 0, estime: 0 }; let inconnuN = 0; const detail = []; const anomalies = [];
+const ajouter = (cat, usd, origine, extra) => { if (cat === 'inconnu') { inconnuN++; detail.push(Object.assign({ origine, categorie: 'inconnu', usd: null }, extra || {})); return; } C[cat] += usd; detail.push(Object.assign({ origine, categorie: cat, usd: +usd.toFixed(8) }, extra || {})); };
+let appels = 0, nLlm = 0, embInconnu = false, complement = false; const J = { entree: 0, sortie: 0, cache_lu: 0, cache_ecrit: 0 }; const comp = [];
 const STATUTS_OK = ['ok', 'partiel', 'vide'];
 for (const e of (jr.appels || [])) {
   if (e.type === 'etape') {
-    appels++; const j = e.jetons || {};
+    appels++; if (e.etape === 'redaction_complement') complement = true;
+    const mod = typeof e.modele === 'string' && e.modele ? e.modele : null;
+    const refModele = !mod || mod.toLowerCase().startsWith(REF);
+    const t = refModele ? T : trouver(mod); // C4 : le modèle rendu par l'API est confronté à la table des tarifs
+    if (!refModele) anomalies.push('modele_etape_inattendu');
+    if (!t) { ajouter('inconnu', 0, e.etape || 'etape', { modele: cl(mod) }); anomalies.push('modele_etape_sans_tarif'); continue; }
+    const j = e.jetons || {};
     const ok = [j.entree, j.sortie].every(v => typeof v === 'number' && v >= 0) && [j.cache_lecture, j.cache_ecriture].every(v => v == null || (typeof v === 'number' && v >= 0));
-    if (e.mesure !== true || !ok) { inconnu = true; continue; }
-    J.entree += j.entree; J.sortie += j.sortie; J.cache_lu += (j.cache_lecture || 0); J.cache_ecrit += (j.cache_ecriture || 0);
-    coutCond += (j.entree * T.entree + (j.cache_lecture || 0) * T.cache_lu + (j.cache_ecriture || 0) * T.cache_ecrit + j.sortie * T.sortie) / 1e6;
+    if (e.mesure === true && ok) {
+      J.entree += j.entree; J.sortie += j.sortie; J.cache_lu += (j.cache_lecture || 0); J.cache_ecrit += (j.cache_ecriture || 0);
+      ajouter('mesure', (j.entree * t.entree + (j.cache_lecture || 0) * t.cache_lu + (j.cache_ecriture || 0) * t.cache_ecrit + j.sortie * t.sortie) / 1e6, e.etape || 'etape', { jetons: { entree: j.entree, sortie: j.sortie } });
+    } else { ajouter('estime', borne(t), e.etape || 'etape', { motif: 'etape non mesuree : bornes de jetons' }); anomalies.push('cout_conducteur_estime'); }
   } else if (e.type === 'competence') {
     const emb = e.embedding_paye === true || /embedding/i.test(String(e.modele || ''));
-    const n = emb ? 0 : (typeof e.appels_llm === 'number' && e.appels_llm > 0 ? e.appels_llm : (e.modele ? 1 : 0));
+    const jI = num(pick(e, 'haiku_in')) ?? (emb ? null : num(e.jetons && e.jetons.entree)), jO = num(pick(e, 'haiku_out')) ?? (emb ? null : num(e.jetons && e.jetons.sortie));
+    const n = emb ? 0 : (typeof e.appels_llm === 'number' && e.appels_llm > 0 ? e.appels_llm : (e.modele || (jI != null && jI > 0) || (jO != null && jO > 0) ? 1 : 0)); // E7 : des jetons rendus sans appels_llm ni modele comptent comme un appel modèle
     nLlm += n;
-    if (emb) { const tin = e.jetons && e.jetons.entree; if (m.tarif_embedding && typeof tin === 'number' && tin >= 0) embUsd += tin * m.tarif_embedding / 1e6; else embInconnu = true; }
-    comp.push({ capacite: cl(e.capacite), competence: cl(e.competence), statut: e.statut == null ? null : cl(String(e.statut)), ok: STATUTS_OK.includes(e.statut), duree_ms: e.duree_ms ?? null, appels_llm: e.appels_llm ?? null, modele: cl(e.modele), embedding: emb, motif: e.motif == null ? null : cl(String(e.motif)) });
+    const nom = cl(e.competence) || cl(e.capacite) || 'competence';
+    if (emb) {
+      const tin = num(e.jetons && e.jetons.entree);
+      if (m.tarif_embedding && tin != null) ajouter('calcule', tin * m.tarif_embedding / 1e6, nom + ':embedding', { jetons: { entree: tin } });
+      else { ajouter('inconnu', 0, nom + ':embedding'); embInconnu = true; }
+    } else if (n > 0) {
+      const t = trouver(e.modele);
+      if (!t) anomalies.push('tarif_competence_absent');
+      const tt = t || TMAX;
+      if (jI != null && jO != null) ajouter(t ? 'calcule' : 'estime', (jI * tt.entree + jO * tt.sortie) / 1e6, nom, { jetons: { entree: jI, sortie: jO }, modele: cl(e.modele) });
+      else { ajouter('estime', n * borne(tt), nom, { appels_llm: n, motif: 'jetons non rendus : bornes de jetons', modele: cl(e.modele) }); anomalies.push('cout_competence_estime'); }
+    }
+    comp.push({ capacite: cl(e.capacite), competence: cl(e.competence), statut: e.statut == null ? null : cl(String(e.statut)), ok: STATUTS_OK.includes(e.statut), duree_ms: e.duree_ms ?? null, appels_llm: e.appels_llm ?? null, modele: cl(e.modele), embedding: emb, motif: e.motif == null ? null : cl(String(e.motif)),
+      jetons_modele: (jI != null || jO != null) ? { entree: jI, sortie: jO } : null, parametres: bref(e.parametres ?? e.params ?? e.appel ?? e.args ?? null, 600) }); // E3 : paramètres des appels de compétence
   }
 }
-const coutComp = +(nLlm * m.forfait).toFixed(6); // estimé : forfait par appel modèle de compétence non mesuré
 let code = null, competenceIndirecte = null;
 if (o.error) {
   if (/GARDE_BUDGET/.test(erreurTxt)) {
     const mm = /appel de mod[^ ]+le indirect non tarif[^ ]+ \(([^)]{0,40})\)/.exec(erreurTxt);
-    if (mm) { code = 'garde_indirect_non_tarife'; competenceIndirecte = mm[1]; } else code = 'garde_budget_refus';
+    if (mm) { code = 'garde_indirect_non_tarife'; competenceIndirecte = mm[1]; }
+    else if (/embedding/i.test(erreurTxt)) code = 'garde_embedding_non_tarife'; // C2 : interruption de conversation, comme l'appel modèle indirect ; tarif à renseigner par Kris
+    else code = 'garde_budget_refus';
   } else code = 'erreur_conducteur';
+  // C3 : un tour en erreur peut avoir engagé des appels non mesurables (rédaction faite puis reprise refusée) : estimé aux bornes, 2 étapes pour un refus de garde, 3 pour une autre erreur. Jamais zéro, jamais un forfait.
+  ajouter('estime', (code === 'erreur_conducteur' ? 3 : 2) * borne(T), 'tour_en_erreur', { motif: 'bornes de jetons par etape possible' });
+  if (code === 'garde_embedding_non_tarife') { ajouter('inconnu', 0, 'embedding_sans_tarif'); embInconnu = true; }
 }
-const forfaitErreur = o.error ? m.forfait : 0; // un tour en erreur peut avoir engagé des appels non mesurables : estimé, jamais zéro
-const total = +(coutCond + embUsd + coutComp + forfaitErreur).toFixed(6);
+const total = +(C.mesure + C.calcule + C.estime).toFixed(6);
 const t4 = tr.v04 && typeof tr.v04 === 'object' ? tr.v04 : null;
 const rf = (!o.error && o.reponse_fanzone && typeof o.reponse_fanzone === 'object') ? o.reponse_fanzone : {};
 const texte = String(rf.reponse || rf.texte || '');
-const anomalies = [];
 if (/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}|\b[0-9a-f]{16,}\b|supabase|n8n|credential/i.test(texte)) anomalies.push('exposition_technique_possible');
 if (!o.error && !t4) anomalies.push('traces_v04_absentes');
-if (inconnu) anomalies.push('cout_conducteur_inconnu');
+if (inconnuN > 0 && !o.error) anomalies.push('cout_inconnu');
 if (embInconnu) anomalies.push('cout_embedding_inconnu');
+complement = complement || !!tr.complement;
+const typeTour = complement ? 'complement' : comp.length === 0 ? 'sans_competence' : comp.length === 1 ? 'une_competence' : 'plusieurs_competences';
 let sessionApres, historiqueEntree = null;
 const sessionAvant = $('Garde campagne').first().json.appel.session;
 if (!o.error && o.statut !== 'refus' && o.statut !== 'appel_invalide') {
@@ -65,18 +102,21 @@ if (!o.error && o.statut !== 'refus' && o.statut !== 'appel_invalide') {
   historiqueEntree = { message: m.message, reponse: texte.slice(0, 1500), type_reponse: rf.type || null, registre: tr.registre || null, tour_id: m.tour_id };
 } else sessionApres = sessionAvant;
 const cumulApres = +(m.cumul_avant + total).toFixed(6);
+const aig = t4 && t4.aiguillage ? t4.aiguillage : null;
 const reponse = {
-  ok: !o.error, campagne: m.campagne, go_ref: m.go_ref, profil: m.profil, drapeaux: m.drapeaux, session_id: m.session_id, tour_id: m.tour_id,
+  ok: !o.error, campagne: m.campagne, enveloppe: m.enveloppe, go_ref: m.go_ref, profil: m.profil, drapeaux: m.drapeaux, session_id: m.session_id, tour_id: m.tour_id, message: m.message, type_tour: typeTour,
   statut: o.statut || null, erreur: o.error ? { code, competence: competenceIndirecte, message: erreurTxt } : null,
   texte, choix: Array.isArray(rf.choix) ? rf.choix : [], type_reponse: rf.type || null,
-  traces_v04: t4, journal_plan: (t4 && t4.aiguillage) || tr.plan || null, besoins: (t4 && t4.aiguillage && t4.aiguillage.contexte_requis) || tr.besoins || (t4 && t4.besoins) || null,
+  traces_v04: t4,
+  journal_plan: jr.plan ?? null, aiguillage: aig, besoins: tr.besoins ?? (t4 && t4.besoins) ?? null, contexte_requis: (aig && aig.contexte_requis) || null, // E3 : plan du journal, aiguillage et besoins recopiés séparément
+  refuses: tr.refuses ?? null, complement: tr.complement ?? null, bloquants: jr.bloquants ?? tr.bloquants ?? null, controle_conducteur: tr.controle_conducteur ?? jr.controle_conducteur ?? null, lecture: jr.lecture ?? null, // E5
   memoire: tr.memoire || null, chiffres_utilises: rf.chiffres_utilises || o.chiffres_utilises || [], passages_utilises: rf.passages_utilises || o.passages_utilises || [],
   competences: comp, versions: Object.assign({}, ((jr.lecture || {}).versions) || {}, tr.versions || {}), registre: tr.registre || null,
   journal: { methode: jr.methode || null, motifs: Array.isArray(jr.motifs) ? jr.motifs.slice(0, 40) : null, duree_ms: jr.duree_ms ?? null, redaction_ms: (jr.lecture || {}).redaction_ms ?? null, appels: jr.appels || [] },
   latence_ms: { conducteur: jr.duree_ms ?? null, redaction: (jr.lecture || {}).redaction_ms ?? null, appelant: Date.now() - m.t0 },
-  cout: { conducteur_usd: +coutCond.toFixed(6), embedding_usd: +embUsd.toFixed(8), competences_estime_usd: coutComp, competences_estime: true, appels_llm_competences: nLlm, erreur_forfait_usd: +forfaitErreur.toFixed(6), total_usd: total,
-    mesure_complete: !inconnu && !embInconnu && !o.error, jetons: J, appels_modele: appels, tarif_utilise: T },
-  campagne_registre: { cumul_avant_usd: +m.cumul_avant.toFixed(6), cumul_apres_usd: cumulApres, plafond_usd: m.plafond },
-  delta: Array.isArray(o.delta) ? o.delta : [], session_apres: sessionApres, historique_entree: historiqueEntree, anomalies
+  cout: { mesure_usd: +C.mesure.toFixed(6), calcule_usd: +C.calcule.toFixed(6), estime_usd: +C.estime.toFixed(6), inconnu_n: inconnuN, total_usd: total, appels_llm_competences: nLlm,
+    mesure_complete: inconnuN === 0 && !o.error, jetons: J, appels_modele: appels, tarif_utilise: T, bornes_jetons: B, detail },
+  campagne_registre: { enveloppe: m.enveloppe, cumul_avant_usd: +m.cumul_avant.toFixed(6), cumul_apres_usd: cumulApres, plafond_usd: m.plafond },
+  delta: Array.isArray(o.delta) ? o.delta : [], session_apres: sessionApres, historique_entree: historiqueEntree, anomalies: anomalies.filter((x, i) => anomalies.indexOf(x) === i)
 };
-return [{ json: { reponse, ligne: { evenement: 'tour', campagne: m.campagne, go_ref: m.go_ref, session_id: m.session_id, tour_id: m.tour_id, cout_usd: total, cout_competences_estime_usd: coutComp, statut: o.error ? (code || 'erreur') : (o.statut || 'ok'), horodatage: new Date().toISOString() } } }];
+return [{ json: { reponse, ligne: { evenement: 'tour', campagne: m.campagne, enveloppe: m.enveloppe, go_ref: m.go_ref, session_id: m.session_id, tour_id: m.tour_id, cout_usd: total, cout_mesure_usd: reponse.cout.mesure_usd, cout_calcule_usd: reponse.cout.calcule_usd, cout_estime_usd: reponse.cout.estime_usd, cout_inconnu_n: inconnuN, statut: o.error ? (code || 'erreur') : (o.statut || 'ok'), horodatage: new Date().toISOString() } } }];

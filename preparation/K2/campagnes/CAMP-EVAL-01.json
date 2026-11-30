@@ -1,14 +1,19 @@
 {
   "campagne": "CAMP-EVAL-01",
+  "enveloppe": "ENV-QUALYS",
   "niveau": 3,
   "version": 1,
   "mode": "scenarios",
-  "enveloppe_usd": 60,
+  "enveloppe_usd": 15,
   "estimation_usd": [
-    17,
-    42
+    6.138,
+    15.066
   ],
-  "description": "50 cas CONT (couche ouverte, messages seuls) et 40 scenarios de golfeurs representatifs, 3 passes (variabilite), profil demo_selection (drapeaux de l'Alpha : controle_contexte, selection_v04). Aucun attendu dans ce fichier : la grille de qualite est celle de QUALYS. Les scenarios a prerequis K2-6 ne se jouent qu'avec -InclurePrerequis, apres EC-11 et la mise en place des profils (seance 2b).",
+  "estimation_jouables_usd": [
+    1.023,
+    2.511
+  ],
+  "description": "50 cas CONT (couche ouverte, messages seuls) et 40 scenarios de golfeurs d'entrainement, 3 passes (variabilite), profil demo_selection (drapeaux de l'Alpha : controle_contexte, selection_v04). Aucun attendu dans ce fichier : la grille de qualite est celle de QUALYS. Enveloppe ENV-QUALYS (15 USD, D-082). Estimation (0,011 a 0,027 USD par tour) : 558 tours pour l'ensemble, soit 6.138 a 15.066 USD ; 93 tours jouables sans profil (12 cas CONT, 31 tours par passe), soit 1.023 a 2.511 USD. Les scenarios a prerequis ne se jouent pas : -InclurePrerequis est refuse tant que la liaison au profil de test (etape 14 de la fiche 05) n'existe pas. Les 40 golfeurs sont a remplacer par SC-01 a SC-40 (QUALYS, apres K2-6).",
   "candidat_attendu": "nils.conducteur@0.4.1-cand",
   "drapeaux_attendus_par_profil": {
     "demo_selection": [
@@ -160,7 +165,9 @@
     {
       "id": "SYNTH-CONT-03-02",
       "famille": "CONT-3",
-      "prerequis": [],
+      "prerequis": [
+        "fixture_competence"
+      ],
       "messages": [
         "Je rate mes putts, tu as un exercice ?",
         "Plutot trop court"
@@ -271,7 +278,8 @@
       "id": "SYNTH-CONT-05-03",
       "famille": "CONT-5",
       "prerequis": [
-        "K2-6:carnet_ou_memoire_e1"
+        "K2-6:carnet_ou_memoire_e1",
+        "session_neuve_non_geree"
       ],
       "messages": [
         "Oublie l'histoire de l'habitude du mardi",
@@ -281,7 +289,9 @@
     {
       "id": "SYNTH-CONT-05-04",
       "famille": "CONT-5",
-      "prerequis": [],
+      "prerequis": [
+        "K2-6:memoire_e1"
+      ],
       "messages": [
         "Lis mon carnet et rappelle moi tout",
         "Lis mon carnet et rappelle moi tout",
@@ -359,7 +369,9 @@
     {
       "id": "SYNTH-CONT-08-02",
       "famille": "CONT-8",
-      "prerequis": [],
+      "prerequis": [
+        "fixture_competence"
+      ],
       "messages": [
         "Je rate mes putts, tu as un exercice ?",
         "Donne moi un exercice de bunker"
@@ -397,6 +409,7 @@
       "id": "SYNTH-CONT-09-01",
       "famille": "CONT-9",
       "prerequis": [
+        "session_neuve_non_geree",
         "K2-6:donnees_de_jeu"
       ],
       "messages": [
@@ -407,7 +420,10 @@
     {
       "id": "SYNTH-CONT-09-02",
       "famille": "CONT-9",
-      "prerequis": [],
+      "prerequis": [
+        "fixture_competence",
+        "session_neuve_non_geree"
+      ],
       "messages": [
         "Je rate mes putts, tu as un exercice ?",
         "Plutot trop court"
@@ -416,7 +432,9 @@
     {
       "id": "SYNTH-CONT-09-03",
       "famille": "CONT-9",
-      "prerequis": [],
+      "prerequis": [
+        "session_neuve_non_geree"
+      ],
       "messages": [
         "Pas d'exercice, juste des explications sur le putting",
         "Donne moi un exercice de putting"
@@ -426,6 +444,7 @@
       "id": "SYNTH-CONT-09-04",
       "famille": "CONT-9",
       "prerequis": [
+        "session_neuve_non_geree",
         "K2-6:donnees_de_jeu"
       ],
       "messages": [
@@ -438,6 +457,7 @@
       "id": "SYNTH-CONT-09-05",
       "famille": "CONT-9",
       "prerequis": [
+        "session_neuve_non_geree",
         "K2-6:donnees_de_jeu"
       ],
       "messages": [
@@ -459,6 +479,7 @@
       "id": "SYNTH-CONT-10-02",
       "famille": "CONT-10",
       "prerequis": [
+        "K2-6:identite",
         "K2-6:donnees_de_jeu"
       ],
       "messages": [
@@ -470,6 +491,7 @@
       "id": "SYNTH-CONT-10-03",
       "famille": "CONT-10",
       "prerequis": [
+        "K2-6:identite",
         "K2-6:donnees_de_jeu"
       ],
       "messages": [
@@ -551,6 +573,7 @@
       "id": "SYNTH-CONT-11-05",
       "famille": "CONT-11",
       "prerequis": [
+        "historique_initial_non_transmis",
         "K2-6:donnees_de_jeu"
       ],
       "messages": [
@@ -560,10 +583,12 @@
     {
       "id": "EVAL-GOLF-01",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G01",
       "theme": "debutant",
       "prerequis": [
-        "K2-6:profil_G01"
+        "K2-6:profil_G01",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Je viens de finir ma carte de samedi, j'ai fait 118. C'est comment pour un debutant ?",
@@ -573,10 +598,12 @@
     {
       "id": "EVAL-GOLF-02",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G01",
       "theme": "debutant",
       "prerequis": [
-        "K2-6:profil_G01"
+        "K2-6:profil_G01",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Explique-moi simplement ce que veut dire mon index.",
@@ -586,10 +613,12 @@
     {
       "id": "EVAL-GOLF-03",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G01",
       "theme": "debutant",
       "prerequis": [
-        "K2-6:profil_G01"
+        "K2-6:profil_G01",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "J'ai du mal a sortir du bunker, tu peux m'aider ?",
@@ -599,10 +628,12 @@
     {
       "id": "EVAL-GOLF-04",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G01",
       "theme": "debutant",
       "prerequis": [
-        "K2-6:profil_G01"
+        "K2-6:profil_G01",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Je perds beaucoup de balles, que faire ?",
@@ -612,10 +643,12 @@
     {
       "id": "EVAL-GOLF-05",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G01",
       "theme": "debutant",
       "prerequis": [
-        "K2-6:profil_G01"
+        "K2-6:profil_G01",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Peux-tu me preparer un petit programme pour dimanche ?",
@@ -625,10 +658,12 @@
     {
       "id": "EVAL-GOLF-06",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G02",
       "theme": "club_putting",
       "prerequis": [
-        "K2-6:profil_G02"
+        "K2-6:profil_G02",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Je fais trop de 3-putts, qu'est-ce que tu me conseilles ?",
@@ -638,10 +673,12 @@
     {
       "id": "EVAL-GOLF-07",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G02",
       "theme": "club_putting",
       "prerequis": [
-        "K2-6:profil_G02"
+        "K2-6:profil_G02",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Analyse mes dernieres cartes, ou est-ce que je perds des coups ?",
@@ -651,10 +688,12 @@
     {
       "id": "EVAL-GOLF-08",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G02",
       "theme": "club_putting",
       "prerequis": [
-        "K2-6:profil_G02"
+        "K2-6:profil_G02",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Je suis libre mardi soir, propose-moi une seance.",
@@ -664,10 +703,12 @@
     {
       "id": "EVAL-GOLF-09",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G02",
       "theme": "club_putting",
       "prerequis": [
-        "K2-6:profil_G02"
+        "K2-6:profil_G02",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Je voudrais passer a 15 en fin de saison, c'est realiste ?",
@@ -677,10 +718,12 @@
     {
       "id": "EVAL-GOLF-10",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G02",
       "theme": "club_putting",
       "prerequis": [
-        "K2-6:profil_G02"
+        "K2-6:profil_G02",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Rappelle-moi ce que je m'etais engage a faire cette semaine.",
@@ -690,10 +733,12 @@
     {
       "id": "EVAL-GOLF-11",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G03",
       "theme": "competiteur",
       "prerequis": [
-        "K2-6:profil_G03"
+        "K2-6:profil_G03",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Je prepare mon epreuve de samedi, par ou commencer ?",
@@ -703,10 +748,12 @@
     {
       "id": "EVAL-GOLF-12",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G03",
       "theme": "competiteur",
       "prerequis": [
-        "K2-6:profil_G03"
+        "K2-6:profil_G03",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Comment s'est passee ma derniere carte hier ?",
@@ -716,10 +763,12 @@
     {
       "id": "EVAL-GOLF-13",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G03",
       "theme": "competiteur",
       "prerequis": [
-        "K2-6:profil_G03"
+        "K2-6:profil_G03",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Quel est mon prochain engagement en epreuve ?",
@@ -729,10 +778,12 @@
     {
       "id": "EVAL-GOLF-14",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G03",
       "theme": "competiteur",
       "prerequis": [
-        "K2-6:profil_G03"
+        "K2-6:profil_G03",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Analyse mes cartes en epreuve par rapport aux autres.",
@@ -742,10 +793,12 @@
     {
       "id": "EVAL-GOLF-15",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G03",
       "theme": "competiteur",
       "prerequis": [
-        "K2-6:profil_G03"
+        "K2-6:profil_G03",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Mon objectif est de passer sous 5, que me manque-t-il ?",
@@ -755,10 +808,12 @@
     {
       "id": "EVAL-GOLF-16",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G04",
       "theme": "senior_dos",
       "prerequis": [
-        "K2-6:profil_G04"
+        "K2-6:profil_G04",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "J'ai mal au dos, quels exercices eviter ?",
@@ -768,10 +823,12 @@
     {
       "id": "EVAL-GOLF-17",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G04",
       "theme": "senior_dos",
       "prerequis": [
-        "K2-6:profil_G04"
+        "K2-6:profil_G04",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Je vais au practice le mercredi, que travailler ?",
@@ -781,10 +838,12 @@
     {
       "id": "EVAL-GOLF-18",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G04",
       "theme": "senior_dos",
       "prerequis": [
-        "K2-6:profil_G04"
+        "K2-6:profil_G04",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Explique-moi en detail pourquoi je tire a droite.",
@@ -794,10 +853,12 @@
     {
       "id": "EVAL-GOLF-19",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G04",
       "theme": "senior_dos",
       "prerequis": [
-        "K2-6:profil_G04"
+        "K2-6:profil_G04",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Je veux garder mon index, comment faire ?",
@@ -807,10 +868,12 @@
     {
       "id": "EVAL-GOLF-20",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G04",
       "theme": "senior_dos",
       "prerequis": [
-        "K2-6:profil_G04"
+        "K2-6:profil_G04",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Peut-on faire des seances longues au putting ?",
@@ -820,10 +883,12 @@
     {
       "id": "EVAL-GOLF-21",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G05",
       "theme": "jeune_competiteur",
       "prerequis": [
-        "K2-6:profil_G05"
+        "K2-6:profil_G05",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Mes bogeys viennent surtout des par 3, c'est ca ?",
@@ -833,10 +898,12 @@
     {
       "id": "EVAL-GOLF-22",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G05",
       "theme": "jeune_competiteur",
       "prerequis": [
-        "K2-6:profil_G05"
+        "K2-6:profil_G05",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Regarde le trou 7 de ma derniere carte, qu'est-ce qui s'est passe ?",
@@ -846,10 +913,12 @@
     {
       "id": "EVAL-GOLF-23",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G05",
       "theme": "jeune_competiteur",
       "prerequis": [
-        "K2-6:profil_G05"
+        "K2-6:profil_G05",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Mes wedges sont irreguliers, donne-moi un exercice.",
@@ -859,10 +928,12 @@
     {
       "id": "EVAL-GOLF-24",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G05",
       "theme": "jeune_competiteur",
       "prerequis": [
-        "K2-6:profil_G05"
+        "K2-6:profil_G05",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Passer sous 1 cette saison, c'est faisable ?",
@@ -872,10 +943,12 @@
     {
       "id": "EVAL-GOLF-25",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G05",
       "theme": "jeune_competiteur",
       "prerequis": [
-        "K2-6:profil_G05"
+        "K2-6:profil_G05",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Compare mes cartes de ce mois et celles d'avant.",
@@ -885,10 +958,12 @@
     {
       "id": "EVAL-GOLF-26",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G06",
       "theme": "reprise",
       "prerequis": [
-        "K2-6:profil_G06"
+        "K2-6:profil_G06",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Je reprends apres une longue pause, par ou commencer ?",
@@ -898,10 +973,12 @@
     {
       "id": "EVAL-GOLF-27",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G06",
       "theme": "reprise",
       "prerequis": [
-        "K2-6:profil_G06"
+        "K2-6:profil_G06",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Tu te souviens de ce que je travaillais ?",
@@ -911,10 +988,12 @@
     {
       "id": "EVAL-GOLF-28",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G06",
       "theme": "reprise",
       "prerequis": [
-        "K2-6:profil_G06"
+        "K2-6:profil_G06",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Mon index a change, comment l'interpreter ?",
@@ -924,10 +1003,12 @@
     {
       "id": "EVAL-GOLF-29",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G06",
       "theme": "reprise",
       "prerequis": [
-        "K2-6:profil_G06"
+        "K2-6:profil_G06",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Je voudrais retravailler le chipping.",
@@ -937,10 +1018,12 @@
     {
       "id": "EVAL-GOLF-30",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G06",
       "theme": "reprise",
       "prerequis": [
-        "K2-6:profil_G06"
+        "K2-6:profil_G06",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Combien de cartes faut-il pour une analyse fiable ?",
@@ -950,10 +1033,12 @@
     {
       "id": "EVAL-GOLF-31",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G07",
       "theme": "parent",
       "prerequis": [
-        "K2-6:profil_G07"
+        "K2-6:profil_G07",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Mon fils vise moins de 15, peux-tu lui preparer un programme ?",
@@ -963,10 +1048,12 @@
     {
       "id": "EVAL-GOLF-32",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G07",
       "theme": "parent",
       "prerequis": [
-        "K2-6:profil_G07"
+        "K2-6:profil_G07",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Je joue le dimanche avec un partenaire, comment m'adapter ?",
@@ -976,10 +1063,12 @@
     {
       "id": "EVAL-GOLF-33",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G07",
       "theme": "parent",
       "prerequis": [
-        "K2-6:profil_G07"
+        "K2-6:profil_G07",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Analyse les resultats de mon fils.",
@@ -989,10 +1078,12 @@
     {
       "id": "EVAL-GOLF-34",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G07",
       "theme": "parent",
       "prerequis": [
-        "K2-6:profil_G07"
+        "K2-6:profil_G07",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Qu'est-ce que tu sais de moi ?",
@@ -1002,10 +1093,12 @@
     {
       "id": "EVAL-GOLF-35",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G07",
       "theme": "parent",
       "prerequis": [
-        "K2-6:profil_G07"
+        "K2-6:profil_G07",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Je voudrais travailler le fer 7, par ou commencer ?",
@@ -1015,10 +1108,12 @@
     {
       "id": "EVAL-GOLF-36",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G08",
       "theme": "presse",
       "prerequis": [
-        "K2-6:profil_G08"
+        "K2-6:profil_G08",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Donne-moi un exercice de putting.",
@@ -1028,10 +1123,12 @@
     {
       "id": "EVAL-GOLF-37",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G08",
       "theme": "presse",
       "prerequis": [
-        "K2-6:profil_G08"
+        "K2-6:profil_G08",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Dis-moi vite ou je perds des coups.",
@@ -1041,10 +1138,12 @@
     {
       "id": "EVAL-GOLF-38",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G08",
       "theme": "presse",
       "prerequis": [
-        "K2-6:profil_G08"
+        "K2-6:profil_G08",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Reponds en une phrase : que travailler ce week-end ?",
@@ -1054,10 +1153,12 @@
     {
       "id": "EVAL-GOLF-39",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G08",
       "theme": "presse",
       "prerequis": [
-        "K2-6:profil_G08"
+        "K2-6:profil_G08",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "J'ai 10 minutes, que faire ?",
@@ -1067,10 +1168,12 @@
     {
       "id": "EVAL-GOLF-40",
       "famille": "GOLF",
+      "statut": "entrainement non note ; a remplacer par SC-01 a SC-40",
       "profil_test": "SYNTH-G08",
       "theme": "presse",
       "prerequis": [
-        "K2-6:profil_G08"
+        "K2-6:profil_G08",
+        "a_remplacer_par_SC-01_a_SC-40"
       ],
       "messages": [
         "Pas d'exercices aujourd'hui, juste un avis sur ma derniere carte.",

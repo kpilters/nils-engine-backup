@@ -3,14 +3,18 @@
 return [{ json: {
   conducteur_id: 'A_REMPLACER_PAR_ID_DU_CANDIDAT_IMPORTE',
   table_registre_id: 'A_REMPLACER_PAR_ID_TABLE_REGISTRE_CAMPAGNES',
-  // Plafond de chaque campagne, appliqué ici (côté recette) sur le cumul du registre. Une campagne absente de cette liste est refusée.
-  plafonds_campagne_usd: { 'CAMP-INT-01': 10, 'CAMP-EVAL-01': 60, 'CAMP-DIALOGUE-KRIS': 5 },
+  // Enveloppes par agent (D-082, initiales, USD) : plafond appliqué ici (côté recette) sur le cumul du registre de l'enveloppe, toutes campagnes confondues.
+  enveloppes_usd: { 'ENV-DEVOS': 10, 'ENV-QUALYS': 15, 'ENV-BENCH': 15, 'ENV-KRIS': 10 },
+  // Table campagne -> enveloppe. La requête porte aussi le nom de l'enveloppe (champ « enveloppe ») : un écart avec cette table est refusé. Une campagne absente de la table est refusée.
+  campagne_enveloppe: { 'CAMP-INT-01': 'ENV-DEVOS', 'CAMP-EVAL-01': 'ENV-QUALYS', 'CAMP-DIALOGUE-KRIS': 'ENV-KRIS' },
   // Interrupteur : seules les campagnes listées ici sont acceptées. Liste vide = tout est refusé. Kris ouvre une campagne en la nommant ici, la referme après.
   campagnes_ouvertes: [],
   // Fenêtre de la garde budgétaire du conducteur : au plus 5 USD par requête (le conducteur refuse une enveloppe supérieure à 5).
   fenetre_requete_usd: 5,
-  // Estimation (marquée « estimé » dans les sorties) d'un appel modèle de compétence non mesuré, en USD.
-  forfait_competence_llm_usd: 0.01,
-  // Tarif d'embedding (USD par million de jetons) : à renseigner par Kris (fiche de séance 2). null = tout appel d'embedding indirect est refusé par la garde du conducteur.
+  // Bornes de jetons PAR ÉTAPE pour l'estimation conservatrice (catégorie « estimé », D-082) d'un appel non mesuré.
+  //  - sortie 4000 = max_output_tokens imposé par la garde du conducteur (configuré dans le conducteur) ;
+  //  - entrée 40000 = borne DEVOS, à confirmer par Kris (la taille du contexte effectivement envoyé n'est reprise que si le conducteur la rend : garde_budget_resultat.entree_estimee_jetons).
+  bornes_jetons: { entree: 40000, sortie: 4000 },
+  // Tarif d'embedding (USD par million de jetons) : à renseigner par Kris (fiche de séance 2). null = tout appel d'embedding indirect est refusé par la garde du conducteur (conversation interrompue, campagne poursuivie).
   tarif_embedding_usd_par_million: null
 } }];

@@ -6,13 +6,17 @@ const refus = (code, detail) => [{ json: { ok: false, reponse: { ok: false, refu
 // Profils de drapeaux (liste fermée côté recette : le script n'envoie jamais de drapeau, seulement un nom de profil).
 const PROFILS = { eteint: {}, demo: { controle_contexte: true }, demo_selection: { controle_contexte: true, selection_v04: true } };
 const ID = /^[A-Za-z0-9]{10,40}$/;
+const obj = v => v && typeof v === 'object' && !Array.isArray(v);
 if (!ID.test(String(P.conducteur_id || '')) || !ID.test(String(P.table_registre_id || '')) || P.conducteur_id === 'crSYXfMwpLb9zhEN') return refus('installation_incomplete', 'parametres a renseigner');
-if (!P.plafonds_campagne_usd || typeof P.plafonds_campagne_usd !== 'object' || !Array.isArray(P.campagnes_ouvertes)) return refus('installation_incomplete', 'plafonds ou liste ouverte');
+if (!obj(P.enveloppes_usd) || !obj(P.campagne_enveloppe) || !Array.isArray(P.campagnes_ouvertes)) return refus('installation_incomplete', 'enveloppes, table campagne ou liste ouverte');
 if (!b) return refus('corps_invalide', 'objet JSON attendu');
-const OK = ['campagne', 'go_ref', 'profil', 'session_id', 'tour_id', 'message', 'session', 'historique'];
+const OK = ['campagne', 'enveloppe', 'go_ref', 'profil', 'session_id', 'tour_id', 'message', 'session', 'historique'];
 for (const k of Object.keys(b)) if (!OK.includes(k)) return refus('champ_non_admis', k.slice(0, 30));
 if (typeof b.campagne !== 'string' || !/^CAMP-[A-Z0-9-]{2,40}$/.test(b.campagne)) return refus('campagne_invalide');
-if (!Object.prototype.hasOwnProperty.call(P.plafonds_campagne_usd, b.campagne) || !(Number(P.plafonds_campagne_usd[b.campagne]) > 0)) return refus('campagne_sans_plafond', b.campagne);
+if (!Object.prototype.hasOwnProperty.call(P.campagne_enveloppe, b.campagne)) return refus('campagne_sans_enveloppe', b.campagne);
+const env = P.campagne_enveloppe[b.campagne];
+if (typeof env !== 'string' || !Object.prototype.hasOwnProperty.call(P.enveloppes_usd, env) || !(Number(P.enveloppes_usd[env]) > 0)) return refus('enveloppe_sans_plafond', String(env));
+if (typeof b.enveloppe !== 'string' || b.enveloppe !== env) return refus('enveloppe_incoherente', 'la requete ne porte pas l\'enveloppe de la campagne');
 if (!P.campagnes_ouvertes.includes(b.campagne)) return refus('campagne_non_ouverte', b.campagne);
 if (typeof b.go_ref !== 'string' || !/^GO_CAMP_[A-Za-z0-9_-]{3,40}$/.test(b.go_ref)) return refus('go_ref_invalide', 'GO_CAMP_<reference> attendu');
 if (typeof b.profil !== 'string' || !Object.prototype.hasOwnProperty.call(PROFILS, b.profil)) return refus('profil_inconnu');
@@ -22,4 +26,4 @@ if (typeof b.message !== 'string' || !b.message.trim() || b.message.length > 200
 if (!b.session || typeof b.session !== 'object' || Array.isArray(b.session)) return refus('session_invalide');
 if (!Array.isArray(b.historique) || b.historique.length > 60) return refus('historique_invalide');
 if (JSON.stringify(b).length > 300000) return refus('requete_trop_grande');
-return [{ json: { ok: true, appel: { campagne: b.campagne, go_ref: b.go_ref, profil: b.profil, drapeaux: Object.assign({}, PROFILS[b.profil]), session_id: b.session_id, tour_id: b.tour_id, message: b.message, session: b.session, historique: b.historique } } }];
+return [{ json: { ok: true, appel: { campagne: b.campagne, enveloppe: env, go_ref: b.go_ref, profil: b.profil, drapeaux: Object.assign({}, PROFILS[b.profil]), session_id: b.session_id, tour_id: b.tour_id, message: b.message, session: b.session, historique: b.historique } } }];

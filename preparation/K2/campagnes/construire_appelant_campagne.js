@@ -19,7 +19,7 @@ const nodes = [
   code(GARDE, 'garde.js', [440, 300]),
   si(GOK, '={{ $json.ok === true }}', [660, 300]),
   { parameters: { resource: 'row', operation: 'get', dataTableId: table, returnAll: true }, name: REG, type: 'n8n-nodes-base.dataTable', typeVersion: 1.1, position: [880, 200], alwaysOutputData: true },
-  { parameters: { operation: 'executeQuery', query: "select motif, entree, sortie, cache_lecture, cache_ecriture from supervision.ia_tarifs where motif = 'gpt-6.2-sol' order by depuis desc nulls last limit 1;" },
+  { parameters: { operation: 'executeQuery', query: 'select motif, entree, sortie, cache_lecture, cache_ecriture, depuis from supervision.ia_tarifs order by motif, depuis desc nulls last;' },
     name: TAR, type: 'n8n-nodes-base.postgres', typeVersion: 2.6, position: [1100, 200], credentials: { postgres: { name: 'NILS EOS Recette - n8n' } }, executeOnce: true },
   code(PREP, 'preparer.js', [1320, 200]),
   si(AUT, '={{ $json.ok === true }}', [1540, 200]),
@@ -28,8 +28,9 @@ const nodes = [
     name: COND, type: 'n8n-nodes-base.executeWorkflow', typeVersion: 1.2, position: [1980, 120], onError: 'continueRegularOutput' },
   code(MES, 'mesurer.js', [2200, 120]),
   { parameters: { resource: 'row', operation: 'insert', dataTableId: table, columns: { mappingMode: 'defineBelow', value: {
-      evenement: '={{ $json.ligne.evenement }}', campagne: '={{ $json.ligne.campagne }}', go_ref: '={{ $json.ligne.go_ref }}', session_id: '={{ $json.ligne.session_id }}', tour_id: '={{ $json.ligne.tour_id }}',
-      cout_usd: '={{ $json.ligne.cout_usd }}', cout_competences_estime_usd: '={{ $json.ligne.cout_competences_estime_usd }}', statut: '={{ $json.ligne.statut }}', horodatage: '={{ $json.ligne.horodatage }}' } } },
+      evenement: '={{ $json.ligne.evenement }}', campagne: '={{ $json.ligne.campagne }}', enveloppe: '={{ $json.ligne.enveloppe }}', go_ref: '={{ $json.ligne.go_ref }}', session_id: '={{ $json.ligne.session_id }}', tour_id: '={{ $json.ligne.tour_id }}',
+      cout_usd: '={{ $json.ligne.cout_usd }}', cout_mesure_usd: '={{ $json.ligne.cout_mesure_usd }}', cout_calcule_usd: '={{ $json.ligne.cout_calcule_usd }}', cout_estime_usd: '={{ $json.ligne.cout_estime_usd }}', cout_inconnu_n: '={{ $json.ligne.cout_inconnu_n }}',
+      statut: '={{ $json.ligne.statut }}', horodatage: '={{ $json.ligne.horodatage }}' } } },
     name: INS, type: 'n8n-nodes-base.dataTable', typeVersion: 1.1, position: [2420, 120] },
   { parameters: { respondWith: 'json', responseBody: "={{ JSON.stringify($('Mesurer').first().json.reponse) }}", options: {} }, name: REPT, type: 'n8n-nodes-base.respondToWebhook', typeVersion: 1.1, position: [2640, 120] },
   { parameters: { respondWith: 'json', responseBody: '={{ JSON.stringify($json.reponse) }}', options: {} }, name: REPR, type: 'n8n-nodes-base.respondToWebhook', typeVersion: 1.1, position: [1760, 400] },
@@ -43,7 +44,7 @@ const connections = {
   [AUT]: { main: [[lien(0, ENT)], [lien(0, REPR)]] },
   [ENT]: { main: [[lien(0, COND)]] }, [COND]: { main: [[lien(0, MES)]] }, [MES]: { main: [[lien(0, INS)]] }, [INS]: { main: [[lien(0, REPT)]] },
 };
-const wf = { name: 'NILS — Appelant de campagne candidat v0.4.1 (inactif, non exécuté)', nodes, connections, active: false, settings: { executionOrder: 'v1', availableInMCP: false }, pinData: {}, tags: [] };
+const wf = { name: 'NILS — Appelant de campagne candidat v0.4.1 (inactif, non exécuté)', nodes, connections, active: false, settings: { executionOrder: 'v1', availableInMCP: false, saveDataSuccessExecution: 'none', saveDataErrorExecution: 'none', saveManualExecutions: false } /* B1 (SEC-NE-19) : aucune donnée d'exécution conservée */, pinData: {}, tags: [] };
 fs.writeFileSync(path.join(__dirname, 'workflow_appelant_campagne.json'), JSON.stringify(wf, null, 2) + '\n');
 const codes = {}; for (const n of nodes) if (n.type === 'n8n-nodes-base.code') codes[n.name] = n.parameters.jsCode;
 fs.writeFileSync(path.join(__dirname, 'codes_noeuds_campagne.json'), JSON.stringify(codes, null, 1) + '\n');
