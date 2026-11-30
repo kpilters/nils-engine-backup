@@ -731,4 +731,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   5. distinction entre disponibilité, habitude, engagement et contrainte du joueur ;
   6. **condition de retrait identifiée pour chaque drapeau de transition.**
 - **Prochain jalon produit** : démonstration du candidat v0.4.1 et de ses nouveaux comportements fonctionnels.
+- **Suite : D-076.**
 - **Conséquence de pilotage (ZEUS)** : le paquet K2 est réduit à ce qui sert NILS ENGINE ; les passes qui ne servent qu'à comparer au conducteur historique (P2-a, V-0 sur v0.4.0) sont proposées à l'abandon ; la démonstration en recette porte directement sur v0.4.1.
+
+## D-076. ENG-02 livré (v0.4.1, branche) ; avenant v1.1 ; script à profils fusionné
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3).
+- **ENG-02** (DEVOS, `eng/02-v041`, `3b8aa31`, rapport `engine/conducteur/V04_1/RAPPORT_ENG-02.md`) : candidat **v0.4.1** `2585022664575aff63b484fe84344254254c72eb079ac6462cf90ff63b0f41ce` (421 184 octets, reproductible) ; **106/106** (97 historiques + 9) ; équivalence drapeaux éteints prouvée (1 024 comparaisons, différence limitée à `traces.v04`) ; banc CONT sans régression (résultats identiques à v0.4.0), SYNTH-CONT-05-05 exécutable sous B (49/50). `V04_28-11/` et `contrats/` intacts. **Non fusionné : attend K2-1 et la qualification.** Inconnu I-1 : comportement au second passage, à vérifier en recette.
+- **Avenant AV-1 v1.1** (`preparation/ENG-01/AVENANT_v0_4_E1_E2_v1_1.md`) : écarts 1 et 2 d'ENG-02 rectifiés (le code fait foi) ; `selection_v04` dans la liste fermée ; renvoi aux conditions de retrait des drapeaux. Joint à K2-1.
+- **Script de reproduction à profils** (DEVOS `4179623`, rebasé `fc98442`, fusionné) : `-Profil v0.4.0 | v0.4.1` (liste fermée), `-AfficherProfil` ; **empreinte en vigueur `7ba55f18f0279d0519761185c2176c846a8ef5eb0f749e47b4ea99016ade280e`** (remplace `f0779272…`). Profil v0.4.0 rejoué : CONFORME, 97/97. SECURITY (SEC-NE-16 §13) : VALIDÉ ; exception (ii) admise pour `V04_1` et `V04_28-11` sous le profil v0.4.1 (ligne 70 identique, vérifiée) ; RN-16.20 : ZEUS revérifie cette identité avant chaque exécution du profil v0.4.1.
+- **Appelant V-0** (`preparation/K2/appelant_v0/`, non qualifié) : remplacé pour la démonstration par un appelant à drapeaux allumés et plan de démonstration (en cours), conformément à D-075 et K2-2.
