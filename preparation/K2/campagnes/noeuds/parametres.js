@@ -9,6 +9,9 @@ return [{ json: {
   campagne_enveloppe: { 'CAMP-INT-01': 'ENV-DEVOS', 'CAMP-EVAL-01': 'ENV-QUALYS', 'CAMP-DIALOGUE-KRIS': 'ENV-KRIS' },
   // Interrupteur : seules les campagnes listées ici sont acceptées. Liste vide = tout est refusé. Kris ouvre une campagne en la nommant ici, la referme après.
   campagnes_ouvertes: [],
+  // Échéance d'ouverture du canal (SEC-NE-20, E1) : date ISO 8601 AVEC décalage horaire explicite (« Z » ou « ±hh:mm »), par exemple '2026-12-07T18:00:00+01:00'. Au plus 7 jours après le moment de la requête.
+  // Livrée à null : la garde refuse (canal_sans_echeance). Passée : canal_expire. Au-delà de 7 jours : echeance_trop_lointaine. Kris la renseigne à chaque ouverture et la prolonge en une seule modification.
+  ouvert_jusqu_au: null,
   // Fenêtre de la garde budgétaire du conducteur : au plus 5 USD par requête (le conducteur refuse une enveloppe supérieure à 5).
   fenetre_requete_usd: 5,
   // Bornes de jetons PAR ÉTAPE pour l'estimation conservatrice (catégorie « estimé », D-082) d'un appel non mesuré.

@@ -65,8 +65,49 @@ function Resolve-RacineSorties {
     param([string]$Racine, [switch]$ModeTest)
     $plein = [System.IO.Path]::GetFullPath($Racine)
     Assert-HorsDepot -Chemin $plein -Libelle 'le dossier de sortie'
-    if (-not $ModeTest -and -not (Test-SousDossier -Chemin $plein -Dossier $script:RacineSortiesOfficielle)) { throw ('REFUS : les sorties vont sous ' + $script:RacineSortiesOfficielle + '.') }
+    # SEC-NE-20 E8 : hors -ModeTest, la racine est EPINGLEE a la racine officielle (pas un sous-dossier) : les verrous par enveloppe y vivent, une autre racine les rendrait contournables.
+    if (-not $ModeTest -and ($plein.TrimEnd('\') -ine $script:RacineSortiesOfficielle.TrimEnd('\'))) { throw ('REFUS : hors -ModeTest, la racine des sorties est epinglee a ' + $script:RacineSortiesOfficielle + ' (verrous par enveloppe).') }
     return $plein
+}
+
+# SEC-NE-20 E5 : chemin officiel du jeton (hors depot). Valeur par defaut hors -ModeTest ; refuse en -ModeTest.
+$script:FichierJetonOfficiel = 'C:\NILS\restreint\K2\jeton_campagne.txt'
+$script:DossierRestreint = 'C:\NILS\restreint'
+
+function Resolve-FichierJeton {
+    # Ne lit rien et ne teste l'existence de rien : calcul de chaine seulement. En -ModeTest, tout chemin sous C:\NILS\restreint (dont le chemin officiel) est refuse AVANT toute lecture.
+    param([string]$Fichier, [switch]$ModeTest)
+    if (-not $Fichier) {
+        if ($ModeTest) { throw 'REFUS : en -ModeTest, -FichierJeton est obligatoire (jeton fictif de test seulement).' }
+        return $script:FichierJetonOfficiel
+    }
+    if ($ModeTest -and (Test-SousDossier -Chemin $Fichier -Dossier $script:DossierRestreint)) { throw 'REFUS : en -ModeTest, le chemin officiel du jeton est refuse (jeton fictif seulement) ; aucune lecture.' }
+    return $Fichier
+}
+
+# SEC-NE-20 E4 : refus d'echeance du canal (rendus par la garde de l'appelant, sans cout).
+$script:CodesEcheance = @('canal_sans_echeance', 'canal_expire', 'echeance_trop_lointaine')
+$script:MessageEcheance = 'canal de campagne expire ou sans echeance : revenir a ZEUS'
+function Test-RefusEcheance {
+    param([string]$Code)
+    return ($script:CodesEcheance -contains $Code)
+}
+
+# D-085 (a) : alerte a 80 % du plafond de l'enveloppe, calculee par la recette (reponse du webhook), non bloquante.
+function Get-AlerteEnveloppe {
+    param($Reponse)
+    $a = Get-Prop $Reponse 'alerte_enveloppe'
+    if ($null -eq $a) { return $null }
+    if ($null -eq (Get-Prop $a 'cumul_usd') -or $null -eq (Get-Prop $a 'plafond_usd')) { return $null }
+    return $a
+}
+function Format-AlerteEnveloppe {
+    param($Alerte)
+    return ('ALERTE 80 % : enveloppe ' + (Get-Prop $Alerte 'enveloppe') + ' a ' + (Get-Prop $Alerte 'pourcentage') + ' % (cumul ' + (Get-Prop $Alerte 'cumul_usd') + ' USD sur un plafond de ' + (Get-Prop $Alerte 'plafond_usd') + ' USD, toutes campagnes confondues). Non bloquante : la campagne continue jusqu au plafond.')
+}
+function Format-MarqueurAlerte {
+    param($Alerte)
+    return ('ALERTE_ENVELOPPE_80_POURCENT enveloppe=' + (Get-Prop $Alerte 'enveloppe') + ' cumul_usd=' + (Get-Prop $Alerte 'cumul_usd') + ' plafond_usd=' + (Get-Prop $Alerte 'plafond_usd') + ' : A REMONTER A ZEUS (Kris veut voir les resultats et decider d un renouvellement).')
 }
 
 function Ecrire-Texte {
@@ -104,20 +145,33 @@ function Lire-Campagne {
 
 function Prendre-Verrou {
     # N2 : un seul processus par campagne. Fichier de verrou dans le dossier de la campagne, ouvert sans partage (FileShare.None).
-    param([string]$Dossier)
+    # E8 / D-085 (b) : meme mecanisme pour l'enveloppe (-Nom <ENV>.lock, -Libelle enveloppe).
+    param([string]$Dossier, [string]$Nom = 'verrou.lock', [string]$Libelle = 'campagne')
     if (-not (Test-Path -LiteralPath $Dossier)) { [void](New-Item -ItemType Directory -Force -Path $Dossier) }
-    $f = Join-Path $Dossier 'verrou.lock'
+    $f = Join-Path $Dossier $Nom
     $fs = $null
     try { $fs = New-Object System.IO.FileStream($f, [System.IO.FileMode]::OpenOrCreate, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None) }
-    catch { throw 'REFUS : verrou de campagne indisponible : une autre execution de cette campagne est probablement en cours.' }
+    catch { throw ('REFUS : verrou de ' + $Libelle + ' indisponible : une autre execution de cette ' + $Libelle + ' est probablement en cours.') }
     return @{ flux = $fs; chemin = $f }
+}
+
+function Prendre-Verrous {
+    # D-085 (b) : verrou par campagne (N2) ET verrou par enveloppe (toutes campagnes d'une meme enveloppe : pas deux tours simultanes qui depasseraient le plafond). La racine est epinglee (Resolve-RacineSorties).
+    param([string]$Racine, [string]$Campagne, [string]$Enveloppe)
+    $v1 = Prendre-Verrou -Dossier (Join-Path $Racine $Campagne)
+    try { $v2 = Prendre-Verrou -Dossier (Join-Path $Racine '_enveloppes') -Nom ($Enveloppe + '.lock') -Libelle ('enveloppe ' + $Enveloppe) }
+    catch { Liberer-Verrou -Verrou $v1; throw }
+    return , @($v1, $v2)
 }
 
 function Liberer-Verrou {
     param($Verrou)
     if ($null -eq $Verrou) { return }
-    try { $Verrou.flux.Dispose() } catch { }
-    try { Remove-Item -LiteralPath $Verrou.chemin -Force -ErrorAction Stop } catch { }
+    foreach ($v in @($Verrou)) {
+        if ($null -eq $v) { continue }
+        try { $v.flux.Dispose() } catch { }
+        try { Remove-Item -LiteralPath $v.chemin -Force -ErrorAction Stop } catch { }
+    }
 }
 
 function Nouvel-Etat {
@@ -163,7 +217,8 @@ function Envoyer-Tour {
 
 function Get-Centile {
     param([double[]]$Valeurs, [double]$P)
-    if (-not $Valeurs -or $Valeurs.Count -eq 0) { return $null }
+    # L4 : ne pas tester la valeur d'un tableau (-not @(0) est vrai en PowerShell) : tester l'absence et le nombre d'elements.
+    if ($null -eq $Valeurs -or @($Valeurs).Count -eq 0) { return $null }
     $s = @($Valeurs | Sort-Object)
     $i = [Math]::Min($s.Count - 1, [int][Math]::Ceiling($P * $s.Count) - 1)
     if ($i -lt 0) { $i = 0 }

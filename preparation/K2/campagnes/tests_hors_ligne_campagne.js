@@ -18,9 +18,15 @@ function run(nom, input, nodes) {
 }
 const NP = 'Paramètres (à renseigner par Kris)', NG = 'Garde campagne', NPR = "Préparer l'appel", NW = 'Webhook campagne';
 const CAMP_ENV = { 'CAMP-TEST-01': 'ENV-TEST', 'CAMP-TEST-PLAF': 'ENV-PLAF', 'CAMP-TEST-VERS': 'ENV-TEST', 'CAMP-TEST-B3': 'ENV-TEST', 'CAMP-TEST-B3C': 'ENV-TEST', 'CAMP-TEST-EMB': 'ENV-TEST', 'CAMP-TEST-LOCK': 'ENV-TEST', 'CAMP-TEST-ID': 'ENV-TEST',
-  'CAMP-DIALOGUE-KRIS': 'ENV-KRIS', 'CAMP-TEST-DLG2': 'ENV-KRIS', 'CAMP-TEST-DLG3': 'ENV-KRIS' };
-const PARAMS_TEST = { conducteur_id: 'cAnDiDaTfAkE0001', table_registre_id: 'tAbReGiStReTest01', enveloppes_usd: { 'ENV-TEST': 5, 'ENV-PLAF': 0.035, 'ENV-KRIS': 10 }, campagne_enveloppe: CAMP_ENV,
-  campagnes_ouvertes: Object.keys(CAMP_ENV), fenetre_requete_usd: 5, bornes_jetons: { entree: 40000, sortie: 4000 }, tarif_embedding_usd_par_million: 0.1 };
+  'CAMP-DIALOGUE-KRIS': 'ENV-KRIS', 'CAMP-TEST-DLG2': 'ENV-KRIS', 'CAMP-TEST-DLG3': 'ENV-KRIS',
+  // OUT-1 : prévisionnel (ENV-PREV), alerte à 80 % (ENV-ALERT, ENV-ALERTD), échéance, verrou par enveloppe, E7 en script
+  'CAMP-TEST-PREV': 'ENV-PREV', 'CAMP-TEST-ALERT': 'ENV-ALERT', 'CAMP-TEST-ALERTD': 'ENV-ALERTD', 'CAMP-TEST-ALERT2': 'ENV-ALERT2', 'CAMP-TEST-ECH': 'ENV-TEST', 'CAMP-TEST-ECHD': 'ENV-KRIS', 'CAMP-TEST-ENV2': 'ENV-TEST', 'CAMP-TEST-LLMZ': 'ENV-TEST', 'CAMP-TEST-LENT': 'ENV-TEST', 'CAMP-TEST-DLGK': 'ENV-KRIS' };
+// Échéance du canal (E1 à E4) : valeur modifiable par les tests ; 24 h par défaut (dans la fenêtre de 7 jours).
+const JOUR = 24 * 3600 * 1000;
+const PARAMS_TEST = { conducteur_id: 'cAnDiDaTfAkE0001', table_registre_id: 'tAbReGiStReTest01', enveloppes_usd: { 'ENV-TEST': 5, 'ENV-PLAF': 0.035, 'ENV-KRIS': 10, 'ENV-PREV': 0.525, 'ENV-ALERT': 0.1, 'ENV-ALERT2': 0.1, 'ENV-ALERTD': 0.05 }, campagne_enveloppe: CAMP_ENV,
+  campagnes_ouvertes: Object.keys(CAMP_ENV), ouvert_jusqu_au: new Date(Date.now() + JOUR).toISOString(), fenetre_requete_usd: 5, bornes_jetons: { entree: 40000, sortie: 4000 }, tarif_embedding_usd_par_million: 0.1 };
+// Enveloppes dont le test isole un autre contrôle que le prévisionnel : bornes de jetons minimales (prévisionnel ~ 0) pour que le contrôle testé (plafond dur, alerte) soit seul en jeu.
+const BORNES_PAR_ENV = { 'ENV-PLAF': { entree: 1, sortie: 1 }, 'ENV-ALERT': { entree: 1, sortie: 1 }, 'ENV-ALERT2': { entree: 1, sortie: 1 }, 'ENV-ALERTD': { entree: 1, sortie: 1 } };
 const TARIF = { motif: 'gpt-6.2-sol', entree: '2.00', sortie: '10.00', cache_lecture: '0.10', cache_ecriture: '2.50', depuis: '2026-03-01' };
 const TARIF_H = { motif: 'claude-haiku-4', entree: '1.00', sortie: '5.00', cache_lecture: '0.10', cache_ecriture: '1.25', depuis: '2026-01-01' };
 const BORNE = (40000 * 2 + 4000 * 10) / 1e6; // 0,12 USD : borne d'une étape au tarif de référence (bornes de Paramètres)
@@ -49,6 +55,40 @@ attendu('paramètres livrés : campagnes rattachées à leur enveloppe (INT-01 D
   livre.campagne_enveloppe['CAMP-INT-01'] === 'ENV-DEVOS' && livre.campagne_enveloppe['CAMP-EVAL-01'] === 'ENV-QUALYS' && livre.campagne_enveloppe['CAMP-DIALOGUE-KRIS'] === 'ENV-KRIS' && livre.bornes_jetons.entree === 40000 && livre.bornes_jetons.sortie === 4000
   && !('forfait_competence_llm_usd' in livre) && !('plafonds_campagne_usd' in livre));
 attendu('garde : paramètres livrés refusés (installation_incomplete)', run('Garde campagne', [{}], { [NW]: { body: corps() }, [NP]: livre })[0].json.reponse.refus === 'installation_incomplete');
+
+// ---- Échéance du canal (SEC-NE-20 E1 à E3)
+attendu('E1 : ouvert_jusqu_au livré à null, commenté (ISO 8601 avec décalage horaire, 7 jours au plus)', livre.ouvert_jusqu_au === null && /ouvert_jusqu_au: null/.test(codes[NP]) && /ISO 8601/.test(codes[NP]) && /7 jours/.test(codes[NP]) && Object.keys(livre).includes('ouvert_jusqu_au'));
+const dans = ms => new Date(Date.now() + ms).toISOString();
+const gech = (v, b) => garde(b === undefined ? corps() : b, { ouvert_jusqu_au: v });
+const ech = (nom, v, code, b) => { const r = gech(v, b); attendu('E3 ' + nom, r.ok === false && r.reponse.refus === code, JSON.stringify(r.reponse)); };
+ech('(a) valeur livrée (null) = canal_sans_echeance', livre.ouvert_jusqu_au, 'canal_sans_echeance');
+ech('(a bis) valeur absente (undefined) = canal_sans_echeance', undefined, 'canal_sans_echeance');
+ech('(b) date sans décalage horaire = canal_sans_echeance', '2099-01-01T10:00:00', 'canal_sans_echeance');
+ech('(b bis) date illisible = canal_sans_echeance', 'demain', 'canal_sans_echeance');
+ech('(b ter) date seule (sans heure ni décalage) = canal_sans_echeance', '2099-01-01', 'canal_sans_echeance');
+ech('(b quater) horodatage numérique (Date.now()) = canal_sans_echeance', Date.now() + JOUR, 'canal_sans_echeance');
+ech('(b quinquies) chaîne vide = canal_sans_echeance', '', 'canal_sans_echeance');
+ech('(b sexies) décalage mal formé (+0100) = canal_sans_echeance', '2099-01-01T10:00:00+0100', 'canal_sans_echeance');
+ech('(c) date passée = canal_expire', '2020-01-01T00:00:00Z', 'canal_expire');
+ech('(c bis) échéance égale à maintenant (>=) = canal_expire', new Date(Date.now()).toISOString(), 'canal_expire');
+ech('(d) maintenant + 8 jours = echeance_trop_lointaine', dans(8 * JOUR), 'echeance_trop_lointaine');
+const avecDecalage = (ms, minutes) => { const t = new Date(Date.now() + ms + minutes * 60000); const s = t.toISOString().slice(0, 19); const a = Math.abs(minutes); return s + (minutes < 0 ? '-' : '+') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0'); };
+ech('(d bis) + 8 jours écrit avec décalage +02:00 = echeance_trop_lointaine', avecDecalage(8 * JOUR, 120), 'echeance_trop_lointaine');
+const e1h = gech(dans(3600 * 1000));
+attendu('E3 (e) maintenant + 1 heure, campagne ouverte = ok:true', e1h.ok === true && e1h.appel.campagne === 'CAMP-TEST-01', JSON.stringify(e1h));
+const eOff = gech(avecDecalage(3600 * 1000, 120));
+attendu('E3 (e bis) maintenant + 1 heure écrit avec décalage +02:00 = ok:true (le décalage est pris en compte)', eOff.ok === true);
+ech('(f) date passée ET corps invalide (null) = canal_expire : le contrôle précède le corps', '2020-01-01T00:00:00Z', 'canal_expire', null);
+ech('(f bis) date passée ET champ non admis = canal_expire (et non champ_non_admis)', '2020-01-01T00:00:00Z', 'canal_expire', corps({ drapeaux: { x: 1 } }));
+ech('(f ter) date passée ET campagne non ouverte = canal_expire', '2020-01-01T00:00:00Z', 'canal_expire', corps({ campagne: 'CAMP-AUTRE' }));
+ech('(f quater) échéance absente ET corps invalide = canal_sans_echeance (avant corps_invalide)', null, 'canal_sans_echeance', null);
+const verifG = run('Garde campagne', [{}], { [NW]: { body: corps() }, [NP]: Object.assign({}, PARAMS_TEST, { ouvert_jusqu_au: '2020-01-01T00:00:00Z' }) })[0].json;
+attendu('E3 (g) refus d\'échéance : la garde n\'a lu que « Webhook campagne » et « Paramètres » (le harnais lève une erreur pour tout autre nœud) ; la branche de refus du graphe ne mène qu\'à « Répondre (refus) » : ni registre, ni conducteur', verifG.ok === false && verifG.reponse.refus === 'canal_expire' && cx['Garde ok ?'].main[1].length === 1 && cx['Garde ok ?'].main[1][0].node === 'Répondre (refus)' && !/Lire registre|Conducteur|Inscrire/.test(codes[NG]));
+attendu('E3 (h) borne exacte : maintenant + 7 jours - 1 minute = acceptée', gech(dans(7 * JOUR - 60000)).ok === true);
+ech('(h bis) maintenant + 7 jours + 1 minute = echeance_trop_lointaine', dans(7 * JOUR + 60000), 'echeance_trop_lointaine');
+attendu('E2 : la garde ne lève jamais d\'erreur sur une échéance incohérente (objet, tableau, booléen) : réponse {ok:false, refus}', [{}, [], true, 0, NaN].every(v => { try { return gech(v).reponse.refus === 'canal_sans_echeance'; } catch (x) { return false; } }));
+attendu('E2 : les contrôles d\'installation précèdent l\'échéance (installation_incomplete prime sur canal_expire)', garde(corps(), { ouvert_jusqu_au: '2020-01-01T00:00:00Z', conducteur_id: 'A_REMPLACER_PAR_ID_DU_CANDIDAT_IMPORTE' }).reponse.refus === 'installation_incomplete');
+attendu('E6 : aucune référence à « headers » (en-têtes) ajoutée dans les nœuds de code ni dans le JSON de l\'appelant (le jeton n\'est lu que par n8n)', !/headers/i.test(JSON.stringify(codes)) && !/headers/i.test(txt));
 
 // ---- Garde
 const refus = (nom, b, code, p) => { const r = garde(b, p); attendu('garde : ' + nom, r.ok === false && r.reponse.refus === code, JSON.stringify(r.reponse)); };
@@ -92,10 +132,43 @@ attendu('préparer : tarif embedding absent = null (la garde du conducteur refus
 attendu('préparer : bornes absentes ou invalides = valeurs par défaut 40000 / 4000', prep(corps(), null, null, { bornes_jetons: { entree: -1 } }).meta.bornes.entree === 40000 && prep(corps(), null, null, { bornes_jetons: null }).meta.bornes.sortie === 4000);
 attendu('entrée du conducteur : objet d\'appel seul', JSON.stringify(run('Entrée du conducteur', [{}], { [NPR]: p1 })[0].json) === JSON.stringify(p1.entree));
 
+// ---- Coût prévisionnel avant chaque appel (D-085 b) : cumul de l'enveloppe + estimation prudente du tour à venir <= plafond, sinon refus sans coût
+const PREV = 3 * BORNE; // 3 étapes payantes au plus (maximum inscrit par Mesurer pour un tour), bornes 40 000 / 4 000, tarif de référence : 0,36 USD
+attendu('prévisionnel : le tour à venir est estimé à 3 étapes x bornes de jetons (40 000 entrée, 4 000 sortie) x tarif de la table = 0,36 USD, rendu dans la méta ; jamais zéro, jamais un forfait', proche(p1.meta.previsionnel, 0.36) && proche(PREV, 0.36));
+const pv1 = prep(corps(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 4.65));
+attendu('prévisionnel : cumul 4,65 + 0,36 > plafond 5 (alors que le plafond n\'est pas atteint) = refus cout_previsionnel_depasse, aucune entrée de conducteur construite, estimation et cumul rendus', pv1.ok === false && pv1.reponse.refus === 'cout_previsionnel_depasse' && !('entree' in pv1) && proche(pv1.reponse.campagne_registre.cout_previsionnel_usd, 0.36) && proche(pv1.reponse.campagne_registre.cumul_usd, 4.65) && pv1.reponse.campagne_registre.plafond_usd === 5, JSON.stringify(pv1));
+attendu('prévisionnel : code distinct de plafond_enveloppe_atteint ; le refus ne porte aucun coût (ni bloc cout, ni ligne de registre)', pv1.reponse.refus !== 'plafond_enveloppe_atteint' && !('cout' in pv1.reponse) && !('ligne' in pv1));
+const pv2 = prep(corps(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 4.6));
+attendu('prévisionnel : cumul 4,6 + 0,36 <= 5 = appel autorisé ; la fenêtre du conducteur reste restant = 0,4', pv2.ok === true && proche(pv2.entree.garde_budget.restant_usd, 0.4));
+attendu('prévisionnel : toutes les campagnes de l\'enveloppe comptent (4,0 sur CAMP-TEST-01 + 0,7 sur CAMP-TEST-VERS = 4,7 -> refus) ; les lignes d\'une autre enveloppe ne comptent pas', prep(corps(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 4.0).concat(reg('CAMP-TEST-VERS', 1, 'ENV-TEST', 0.7))).reponse.refus === 'cout_previsionnel_depasse' && prep(corps(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 4.0).concat(reg('CAMP-X', 1, 'ENV-KRIS', 9))).ok === true);
+const pv3 = prep(corps(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 4.9), null, { bornes_jetons: { entree: 10000, sortie: 1000 } });
+attendu('prévisionnel : suit les bornes de jetons de Paramètres (10 000 / 1 000 -> 0,09 USD ; cumul 4,9 + 0,09 <= 5 = autorisé)', pv3.ok === true && proche(pv3.meta.previsionnel, 0.09));
+attendu('prévisionnel : suit le tarif de la table (entrée 4 USD / million au lieu de 2 : 3 x (40 000 x 4 + 4 000 x 10) / 1e6 = 0,6)', proche(prep(corps(), null, [Object.assign({}, TARIF, { entree: '4.00' })]).meta.previsionnel, 0.6));
+attendu('prévisionnel : tarif manquant ou illisible = refus tarif_illisible (aucun forfait de remplacement, aucun contournement), même avec un cumul nul', prep(corps(), null, [TARIF_H]).reponse.refus === 'tarif_illisible' && prep(corps(), null, [Object.assign({}, TARIF, { sortie: '0' })]).reponse.refus === 'tarif_illisible' && prep(corps(), null, [Object.assign({}, TARIF, { cache_ecriture: '0' })]).reponse.refus === 'tarif_illisible' && prep(corps(), null, []).reponse.refus === 'tarif_illisible');
+attendu('prévisionnel : le plafond atteint garde son code propre (cumul >= plafond = plafond_enveloppe_atteint, avant le prévisionnel)', prep(corps(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 5)).reponse.refus === 'plafond_enveloppe_atteint' && prep(corps(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 6)).reponse.refus === 'plafond_enveloppe_atteint');
+
+// ---- Alerte à 80 % de l'enveloppe (D-085 a), calculée côté recette sur le cumul de l'enveloppe (toutes campagnes), non bloquante
+// (définie ici, exécutée après la section « Mesurer » dont elle réutilise sortieCond et ligneKeys)
+const testsAlerte = () => {
+const mesReg = (o, lignes, b) => run('Mesurer', [o], { [NPR]: prep(b || corps(), lignes), [NG]: garde(b || corps()) })[0].json;
+const a0 = mesReg(sortieCond(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 3.9));
+attendu('alerte : cumul après tour 3,91 sur 5 (78,2 %) = aucune alerte (alerte_enveloppe null)', a0.reponse.ok === true && a0.reponse.alerte_enveloppe === null);
+const a1 = mesReg(sortieCond(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 3.99));
+attendu('alerte : cumul après tour 4,00 sur 5 (exactement 80 %) = alerte, avec enveloppe, cumul, plafond, pourcentage, seuil', a1.reponse.alerte_enveloppe && a1.reponse.alerte_enveloppe.enveloppe === 'ENV-TEST' && proche(a1.reponse.alerte_enveloppe.cumul_usd, 4) && a1.reponse.alerte_enveloppe.plafond_usd === 5 && a1.reponse.alerte_enveloppe.pourcentage === 80 && a1.reponse.alerte_enveloppe.seuil_pct === 80 && proche(a1.reponse.alerte_enveloppe.seuil_usd, 4), JSON.stringify(a1.reponse.alerte_enveloppe));
+const a2 = mesReg(sortieCond(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 2.0).concat(reg('CAMP-TEST-VERS', 1, 'ENV-TEST', 1.995)).concat(reg('CAMP-X', 3, 'ENV-KRIS', 9)));
+attendu('alerte : calculée sur le cumul de l\'enveloppe, toutes campagnes confondues (2,0 + 1,995 + 0,01 = 4,005 ; les 27 USD d\'une autre enveloppe sont ignorés)', a2.reponse.alerte_enveloppe && proche(a2.reponse.alerte_enveloppe.cumul_usd, 4.005) && a2.reponse.alerte_enveloppe.pourcentage === 80.1);
+attendu('alerte : non bloquante : le tour est rendu normalement (ok, texte, coût, session) avec l\'alerte ; la ligne de registre reste sans champ d\'alerte', a1.reponse.ok === true && a1.reponse.texte === 'Voici un exercice.' && proche(a1.reponse.cout.total_usd, 0.01) && Object.keys(a1.ligne).sort().join() === ligneKeys.join());
+attendu('alerte : un tour en erreur compte aussi dans le cumul de l\'alerte (3,7 + 0,24 = 3,94 : non ; 3,8 + 0,24 = 4,04 : oui)', mesReg({ error: { message: 'GARDE_BUDGET : x' } }, reg('CAMP-TEST-01', 1, 'ENV-TEST', 3.7)).reponse.alerte_enveloppe === null && mesReg({ error: { message: 'GARDE_BUDGET : x' } }, reg('CAMP-TEST-01', 1, 'ENV-TEST', 3.8)).reponse.alerte_enveloppe !== null);
+const al3 = prep(corps(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 4.7));
+attendu('alerte : renvoyée aussi dans un refus (prévisionnel à 94 %) et au plafond atteint (100 %)', al3.reponse.alerte_enveloppe && al3.reponse.alerte_enveloppe.pourcentage === 94 && prep(corps(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 5)).reponse.alerte_enveloppe.pourcentage === 100);
+attendu('alerte : absente d\'une préparation autorisée sous 80 % (rien à signaler) et la campagne continue (ok:true) entre 80 % et le plafond', prep(corps(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 3.0)).ok === true && prep(corps(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 4.2)).ok === true && prep(corps(), reg('CAMP-TEST-01', 1, 'ENV-TEST', 4.2)).ok === true);
+attendu('alerte : la sortie du refus d\'échéance n\'en porte pas (refus avant tout calcul d\'enveloppe)', !('alerte_enveloppe' in gech('2020-01-01T00:00:00Z').reponse));
+};
+
 // ---- Mesurer
 const sortieCond = (extra) => Object.assign({ statut: 'ok', reponse_fanzone: { reponse: 'Voici un exercice.', type: 'texte', choix: [], chiffres_utilises: [{ k: 1 }] }, delta: [{ op: 'preference', cle: 'habitudes_entrainement', valeur: 'mardi' }],
   journal: { methode: 'redaction', duree_ms: 2000, motifs: ['m1'], plan: { capacites: ['eos.consulter'] }, bloquants: [], lecture: { versions: { conducteur: 'nils.conducteur@0.3.2-mem' }, redaction_ms: 1500, domaine: 'exercice' },
-    appels: [{ type: 'etape', etape: 'redaction', mesure: true, jetons: { entree: 3000, sortie: 400 } }, { type: 'competence', capacite: 'eos', competence: 'eos.consulter', statut: 'ok', duree_ms: 40, appels_llm: 0, parametres: { date_carte: '2026-11-01' } }] },
+    appels: [{ type: 'etape', etape: 'redaction', mesure: true, jetons: { entree: 3000, sortie: 400 } }, { type: 'competence', capacite: 'eos', competence: 'eos.consulter', statut: 'ok', duree_ms: 40, appels_llm: 0, haiku_in: 0, haiku_out: 0 }] }, // forme réelle du conducteur 715e4388 (QUAL-S2b E3, E7) : haiku_in / haiku_out toujours présents à 0, aucun champ « parametres » dans journal.appels
   traces: { v04: { version: 'nils.conducteur@0.4.1-cand', drapeaux: { actifs: ['controle_contexte'], erreurs: [] }, aiguillage: { intention: 'exercice', contexte_requis: ['calendrier'], competences: [] } }, memoire: { lignes_lues: 0 }, registre: 'reg1',
     besoins: [{ capacite: 'eos.consulter', justification: 'exercice demande' }], refuses: [{ capacite: 'data', motif: 'refus actif' }], controle_conducteur: { ok: true } } }, extra || {});
 const mesx = (o, tar, p, b) => run('Mesurer', [o], { [NPR]: prep(b || corps(), null, tar, p), [NG]: garde(b || corps()) })[0].json;
@@ -103,7 +176,10 @@ const mes = o => mesx(o);
 const m1 = mes(sortieCond());
 attendu('mesurer : sorties par tour (texte, traces.v04, besoins, mémoire, chiffres, compétences, latence, coût, session, delta)', m1.reponse.ok && m1.reponse.texte === 'Voici un exercice.' && m1.reponse.traces_v04.version === 'nils.conducteur@0.4.1-cand' && m1.reponse.memoire.lignes_lues === 0 && m1.reponse.chiffres_utilises.length === 1 && m1.reponse.competences.length === 1 && m1.reponse.latence_ms.conducteur === 2000 && m1.reponse.latence_ms.redaction === 1500 && m1.reponse.delta.length === 1 && m1.reponse.enveloppe === 'ENV-TEST');
 attendu('E3 : journal du plan lu dans journal.plan, aiguillage et contexte requis, besoins (capacité, justification) recopiés séparément', m1.reponse.journal_plan.capacites[0] === 'eos.consulter' && m1.reponse.aiguillage.intention === 'exercice' && m1.reponse.contexte_requis[0] === 'calendrier' && m1.reponse.besoins[0].justification === 'exercice demande');
-attendu('E3 : paramètres des appels de compétence conservés', /date_carte/.test(m1.reponse.competences[0].parametres) && /2026-11-01/.test(m1.reponse.competences[0].parametres));
+// QUAL-S2b E3 : le conducteur 715e4388 ne porte pas les paramètres dans journal.appels. L'attendu d'origine (paramètres lus sur une entrée qui les portait) est CONSERVE tel quel dans la variante ci-dessous (lecture défensive, utile quand ENG-08 les rendra) ; l'attendu sur la forme réelle est ajouté.
+attendu('E3 (forme réelle du conducteur) : entrée de compétence sans champ de paramètres = parametres null, rien d\'inventé, aucune erreur', m1.reponse.competences[0].parametres === null && m1.reponse.competences.length === 1);
+const sP = sortieCond(); sP.journal.appels[1].parametres = { date_carte: '2026-11-01' };
+attendu('E3 (variante défensive, attendu d\'origine) : si une entrée de compétence porte des paramètres, ils sont conservés', /date_carte/.test(mes(sP).reponse.competences[0].parametres) && /2026-11-01/.test(mes(sP).reponse.competences[0].parametres));
 attendu('E5 : refusés, bloquants, contrôle du conducteur, lecture (domaine, versions) recopiés', m1.reponse.refuses[0].motif === 'refus actif' && Array.isArray(m1.reponse.bloquants) && m1.reponse.controle_conducteur.ok === true && m1.reponse.lecture.domaine === 'exercice' && 'complement' in m1.reponse);
 attendu('mesurer : type de tour (une compétence)', m1.reponse.type_tour === 'une_competence');
 const c1 = m1.reponse.cout;
@@ -117,9 +193,26 @@ attendu('registre : les colonnes inscrites par le workflow sont exactement celle
 const llm = sortieCond(); llm.journal.appels.push({ type: 'competence', capacite: 'calendrier', competence: 'calendrier', statut: 'ok', appels_llm: 2 });
 const m2 = mes(llm);
 attendu('coût estimé (jamais de forfait) : 2 appels modèle de compétence sans jetons ni modèle = 2 x borne de l\'étape au tarif le plus cher (0,24), anomalies', proche(m2.reponse.cout.estime_usd, 2 * BORNE) && m2.reponse.cout.appels_llm_competences === 2 && proche(m2.reponse.cout.total_usd, 0.01 + 2 * BORNE) && m2.reponse.anomalies.includes('cout_competence_estime') && m2.reponse.anomalies.includes('tarif_competence_absent') && m2.reponse.type_tour === 'plusieurs_competences');
-const hk = sortieCond(); hk.journal.appels.push({ type: 'competence', capacite: 'calendrier', competence: 'calendrier', statut: 'ok', modele: 'claude-haiku-4-5', trace: { haiku_in: 1000, haiku_out: 500 } });
+// QUAL-S2b E7 : forme réelle du conducteur = haiku_in / haiku_out au PREMIER niveau de l'entrée (pas sous « trace »), toujours présents (0 par défaut). L'attendu d'origine (sous « trace ») est conservé dans la variante hkT.
+const hk = sortieCond(); hk.journal.appels.push({ type: 'competence', capacite: 'calendrier', competence: 'calendrier', statut: 'ok', modele: 'claude-haiku-4-5', appels_llm: 1, haiku_in: 1000, haiku_out: 500 });
 const m3 = mesx(hk, [TARIF, TARIF_H]);
-attendu('E7 : jetons rendus par la compétence (haiku_in / haiku_out) x tarif du modèle de la table = calculé (1000 x 1 + 500 x 5 = 0,0035)', proche(m3.reponse.cout.calcule_usd, 0.0035) && m3.reponse.cout.estime_usd === 0 && !m3.reponse.anomalies.includes('tarif_competence_absent') && m3.reponse.cout.appels_llm_competences === 1);
+attendu('E7 (forme réelle) : jetons rendus par la compétence (haiku_in / haiku_out au premier niveau) x tarif du modèle de la table = calculé (1000 x 1 + 500 x 5 = 0,0035)', proche(m3.reponse.cout.calcule_usd, 0.0035) && m3.reponse.cout.estime_usd === 0 && m3.reponse.cout.inconnu_n === 0 && !m3.reponse.anomalies.includes('tarif_competence_absent') && m3.reponse.cout.appels_llm_competences === 1);
+const hkT = sortieCond(); hkT.journal.appels.push({ type: 'competence', capacite: 'calendrier', competence: 'calendrier', statut: 'ok', modele: 'claude-haiku-4-5', trace: { haiku_in: 1000, haiku_out: 500 } });
+const m3T = mesx(hkT, [TARIF, TARIF_H]);
+attendu('E7 (variante tolérée, attendu d\'origine) : haiku_in / haiku_out sous « trace » = calculé (0,0035)', proche(m3T.reponse.cout.calcule_usd, 0.0035) && m3T.reponse.cout.estime_usd === 0 && m3T.reponse.cout.appels_llm_competences === 1);
+// E7 : appel modèle déclaré, jetons non rendus = haiku_* à 0 (forme réelle) : INCONNU, jamais 0 « calculé » (D-082), donc B3 (arrêt côté script)
+const z1 = sortieCond(); z1.journal.appels.push({ type: 'competence', capacite: 'calendrier', competence: 'calendrier', statut: 'ok', appels_llm: 2, haiku_in: 0, haiku_out: 0 });
+const mz1 = mes(z1);
+attendu('E7 : appels_llm 2 avec haiku_in / haiku_out à 0 (forme réelle) = coût INCONNU (inconnu_n 1, aucun montant inventé : total inchangé 0,01), anomalies cout_competence_inconnu et cout_inconnu, mesure incomplète', mz1.reponse.cout.inconnu_n === 1 && proche(mz1.reponse.cout.total_usd, 0.01) && mz1.reponse.cout.calcule_usd === 0 && mz1.reponse.cout.estime_usd === 0 && mz1.reponse.anomalies.includes('cout_competence_inconnu') && mz1.reponse.anomalies.includes('cout_inconnu') && mz1.reponse.cout.mesure_complete === false && mz1.ligne.cout_inconnu_n === 1 && mz1.reponse.cout.appels_llm_competences === 2);
+const z2 = sortieCond(); z2.journal.appels.push({ type: 'competence', capacite: 'calendrier', competence: 'calendrier', statut: 'ok', modele: 'claude-haiku-4-5', haiku_in: 0, haiku_out: 0 });
+const mz2 = mesx(z2, [TARIF, TARIF_H]);
+attendu('E7 : un modèle déclaré sans appels_llm et sans jetons (0 / 0) = inconnu aussi, même si le tarif du modèle est dans la table', mz2.reponse.cout.inconnu_n === 1 && proche(mz2.reponse.cout.total_usd, 0.01) && mz2.reponse.cout.calcule_usd === 0 && mz2.reponse.anomalies.includes('cout_competence_inconnu'));
+const z3 = sortieCond(); z3.journal.appels.push({ type: 'competence', capacite: 'calendrier', competence: 'calendrier', statut: 'ok', modele: 'claude-haiku-4-5', haiku_in: 0, haiku_out: 0, jetons: { entree: 1000, sortie: 500 } });
+const mz3 = mesx(z3, [TARIF, TARIF_H]);
+attendu('E7 : jetons rendus dans jetons.entree / jetons.sortie alors que haiku_* vaut 0 (cas C de QUAL-S2b) = utilisés, calculé 0,0035, plus ignorés', proche(mz3.reponse.cout.calcule_usd, 0.0035) && mz3.reponse.cout.inconnu_n === 0 && !mz3.reponse.anomalies.includes('cout_competence_inconnu'));
+const z4 = sortieCond(); z4.journal.appels.push({ type: 'competence', capacite: 'eos', competence: 'eos.statistiques', statut: 'ok', appels_llm: 0, haiku_in: 0, haiku_out: 0 });
+const mz4 = mes(z4);
+attendu('E7 : compétence sans appel modèle (appels_llm 0, aucun modèle, haiku_* à 0) = aucun coût et aucun inconnu (pas de faux positif)', mz4.reponse.cout.inconnu_n === 0 && proche(mz4.reponse.cout.total_usd, 0.01) && mz4.reponse.cout.appels_llm_competences === 0 && !mz4.reponse.anomalies.includes('cout_inconnu'));
 const hk2 = sortieCond(); hk2.journal.appels.push({ type: 'competence', competence: 'x', statut: 'ok', haiku_in: 1000, haiku_out: 500 });
 const m3b = mes(hk2);
 attendu('E7 : jetons rendus sans modèle ni appels_llm = un appel modèle, estimé au tarif le plus cher (1000 x 2 + 500 x 10 = 0,007), anomalie tarif_competence_absent', proche(m3b.reponse.cout.estime_usd, 0.007) && m3b.reponse.cout.appels_llm_competences === 1 && m3b.reponse.anomalies.includes('tarif_competence_absent'));
@@ -152,6 +245,8 @@ attendu('mesurer : autre refus de garde (2 étapes, 0,24) et erreur quelconque (
 attendu('mesurer : exposition technique signalée', mes(sortieCond({ reponse_fanzone: { reponse: 'voir n8n credential', type: 'texte' } })).reponse.anomalies.includes('exposition_technique_possible'));
 attendu('mesurer : cumul de l\'enveloppe rendu (avant, après, plafond)', m1.reponse.campagne_registre.enveloppe === 'ENV-TEST' && m1.reponse.campagne_registre.plafond_usd === 5 && proche(m1.reponse.campagne_registre.cumul_apres_usd, 0.01));
 
+testsAlerte();
+
 // ---- Faux webhook local : rejoue Garde, Préparer, Entrée, (faux conducteur), Mesurer avec un faux registre
 const TOKEN = 'TOK-' + crypto.randomBytes(16).toString('hex');
 const REGISTRE = [], REQUETES = [], ENTREES = [];
@@ -165,11 +260,13 @@ function fauxConducteur(e) {
   o.traces.v04.drapeaux.actifs = Object.keys(e.v04.drapeaux).sort();
   if (/BADVERSION/.test(msg)) o.traces.v04.version = 'nils.conducteur@0.4.0-cand';
   if (/LLMCOMP/.test(msg)) o.journal.appels.push({ type: 'competence', capacite: 'calendrier', competence: 'calendrier', statut: 'ok', appels_llm: 1 });
+  // E7 (forme réelle du conducteur : haiku_in / haiku_out toujours présents au premier niveau, 0 par défaut) : appel modèle déclaré sans jetons rendus
+  if (/LLMZERO/.test(msg)) o.journal.appels.push({ type: 'competence', capacite: 'calendrier', competence: 'calendrier', statut: 'ok', appels_llm: 1, haiku_in: 0, haiku_out: 0 });
   if (/INCONNU/.test(msg)) o.journal.appels[0].modele = 'modele-inconnu-9';
   return o;
 }
 function traiter(b) {
-  const nodes = { [NW]: { body: b }, [NP]: PARAMS_TEST };
+  const nodes = { [NW]: { body: b }, [NP]: (b && BORNES_PAR_ENV[b.enveloppe]) ? Object.assign({}, PARAMS_TEST, { bornes_jetons: BORNES_PAR_ENV[b.enveloppe] }) : PARAMS_TEST };
   const g = run('Garde campagne', [{}], nodes)[0].json; if (!g.ok) return g.reponse;
   nodes[NG] = g; nodes['Lire registre'] = REGISTRE.length ? REGISTRE : [{}];
   const pp = run(NPR, [TARIF], nodes)[0].json; if (!pp.ok) return pp.reponse;
@@ -186,7 +283,8 @@ const serveur = http.createServer((req, res) => {
     REQUETES.push({ url: req.url, method: req.method, jeton_ok: req.headers['x-nils-campagne'] === TOKEN, content_type: req.headers['content-type'], enveloppe: corpsRecu && corpsRecu.enveloppe });
     if (req.method !== 'POST' || req.headers['x-nils-campagne'] !== TOKEN) { res.writeHead(403, { 'content-type': 'application/json' }); return res.end('{"message":"Forbidden"}'); }
     let r; try { r = traiter(corpsRecu); } catch (e) { r = { ok: false, refus: 'corps_invalide', detail: String(e.message).slice(0, 80) }; }
-    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(r));
+    const repondre = () => { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(r)); };
+    if (corpsRecu && typeof corpsRecu.message === 'string' && /LENT/.test(corpsRecu.message)) setTimeout(repondre, 9000); else repondre(); // LENT : réponse retardée, pour tenir un processus « en vol » (verrou par enveloppe)
   });
 });
 const PS = process.env.SystemRoot ? path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe') : 'powershell.exe';
@@ -241,7 +339,40 @@ const lireJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
   await refusPs('N3 : identifiant de scénario hors du jeu de caractères sûr refusé', 'campagne.ps1', ['-Campagne', fId2, '-GoRef', 'GO_CAMP_tst1', ...base], 'identifiant de scenario');
   const fId3 = camp('CAMP-TEST-ID', { campagne: 'CAMP-TEST-ID', enveloppe: undefined, enveloppe_usd: 10, passes: [{ id: 'P1', profil: 'demo' }], scenarios: [un('S1', ['a'])] });
   await refusPs('fichier de campagne sans enveloppe d\'agent refusé', 'campagne.ps1', ['-Campagne', fId3, '-GoRef', 'GO_CAMP_tst1', ...base], 'enveloppe');
+  // SEC-NE-20 E5 : chemin officiel du jeton. Ces essais ne lisent JAMAIS le fichier officiel : le refus est un calcul de chaîne, avant toute lecture (message de refus, et non « introuvable »).
+  const OFFICIEL = 'C:\\NILS\\restreint\\K2\\jeton_campagne.txt';
+  const fD0 = camp('CAMP-TEST-DLGK', { campagne: 'CAMP-TEST-DLGK', enveloppe: 'ENV-KRIS', mode: 'dialogue', enveloppe_usd: 10, profil_par_defaut: 'demo', passes: [], scenarios: [] });
+  const sansJeton = ['-Webhook', URL, '-ModeTest', '-RacineSorties', SORT];
+  for (const [nom, script, cible] of [['campagne.ps1', 'campagne.ps1', fT], ['dialoguer.ps1', 'dialoguer.ps1', fD0]]) {
+    for (const chemin of [OFFICIEL, 'c:/nils/restreint/k2/jeton_campagne.txt', 'C:\\NILS\\restreint\\K2\\..\\autre.txt']) {
+      const x = await ps(script, ['-Campagne', cible, '-GoRef', 'GO_CAMP_e5a', '-FichierJeton', chemin, ...sansJeton]);
+      attendu('E5 : ' + nom + ' -ModeTest avec un chemin sous C:\\NILS\\restreint (' + chemin.slice(0, 22) + '...) = REFUS avant toute lecture (message de refus, jamais « introuvable »), code non nul', x.code !== 0 && /le chemin officiel du jeton est refuse/.test(x.out + x.err) && !/introuvable/.test(x.out + x.err), (x.out + x.err).slice(0, 300));
+    }
+    const y = await ps(script, ['-Campagne', cible, '-GoRef', 'GO_CAMP_e5b', ...sansJeton]);
+    attendu('E5 : ' + nom + ' -ModeTest sans -FichierJeton = REFUS (pas de valeur par défaut en test : jeton fictif obligatoire)', y.code !== 0 && /-FichierJeton est obligatoire/.test(y.out + y.err), (y.out + y.err).slice(0, 300));
+  }
+  const src = f => fs.readFileSync(path.join(OUTILS, f), 'utf8');
+  attendu('E5 : -FichierJeton facultatif dans campagne.ps1 et dans dialoguer.ps1 ; valeur par défaut = chemin officiel (hors -ModeTest)', ['campagne.ps1', 'dialoguer.ps1'].every(f => /\[string\]\$FichierJeton,/.test(src(f)) && !/Mandatory = \$true\)\]\[string\]\$FichierJeton/.test(src(f)) && /Resolve-FichierJeton -Fichier \$FichierJeton -ModeTest:\$ModeTest/.test(src(f))) && /FichierJetonOfficiel = 'C:\\NILS\\restreint\\K2\\jeton_campagne\.txt'/.test(src('campagne_commun.ps1')));
+  const sc = src('campagne.ps1');
+  attendu('E5 : -SimulationSeule sort (exit 0) avant toute résolution et lecture du jeton', sc.indexOf('if ($SimulationSeule) {') > 0 && sc.indexOf('if ($SimulationSeule) {') < sc.indexOf('exit 0') && sc.indexOf('exit 0') < sc.indexOf('Resolve-FichierJeton -Fichier') && sc.indexOf('Resolve-FichierJeton -Fichier') < sc.indexOf('Lire-Jeton -Fichier'));
+  r = await ps('campagne.ps1', ['-Campagne', fInt, '-Webhook', 'https://exemple.invalid/webhook/x', '-GoRef', 'GO_CAMP_sim5', '-SimulationSeule', '-RacineSorties', SORT]);
+  attendu('E5 : -SimulationSeule sans -ModeTest ni -FichierJeton : code 0, « aucun jeton lu », aucune requête, aucun fichier', r.code === 0 && /aucun jeton lu/.test(r.out) && REQUETES.length === n0 && !fs.existsSync(SORT), r.out + r.err);
   attendu('refus : aucune requête envoyée par les refus de configuration, aucun dossier hors de la racine de sortie', REQUETES.length === n0 && !fs.existsSync(path.join(T, 'evasion')) && !fs.existsSync(SORT));
+  // Fonctions communes (chaînes seulement, aucun fichier lu) : défaut officiel, racine épinglée (E8), L4
+  const psS = async (nom, lignes) => { const f = path.join(T, nom + '.ps1'); fs.writeFileSync(f, ["$ErrorActionPreference = 'Stop'", ". '" + path.join(OUTILS, 'campagne_commun.ps1') + "'", ...lignes].join('\r\n') + '\r\n', 'ascii'); return psFichier(f, []); };
+  const sn = await psS('defauts', ["Write-Host ('D1=' + (Resolve-FichierJeton -Fichier ''))", "Write-Host ('D2=' + (Resolve-FichierJeton -Fichier 'C:\\Temp\\fictif.txt' -ModeTest))",
+    "try { [void](Resolve-FichierJeton -Fichier '' -ModeTest); Write-Host 'D3=pas de refus' } catch { Write-Host ('D3=' + $_.Exception.Message) }",
+    "foreach ($x in @('C:\\NILS\\campagnes', 'C:\\NILS\\campagnes\\')) { try { [void](Resolve-RacineSorties -Racine $x); Write-Host ('R=accepte') } catch { Write-Host ('R=refuse') } }",
+    "foreach ($x in @('C:\\NILS\\campagnes\\sous', 'C:\\NILS\\campagnes2', 'D:\\ailleurs', 'C:\\NILS\\campagnes\\..\\autre')) { try { [void](Resolve-RacineSorties -Racine $x); Write-Host ('X=accepte') } catch { Write-Host ('X=refuse') } }",
+    "try { [void](Resolve-RacineSorties -Racine 'D:\\ailleurs' -ModeTest); Write-Host 'T=accepte' } catch { Write-Host 'T=refuse' }"]);
+  const lg = sn.out.split(/\r?\n/).map(s => s.trim());
+  attendu('E5 : sans -FichierJeton et hors -ModeTest, le chemin par défaut est C:\\NILS\\restreint\\K2\\jeton_campagne.txt (calcul de chaîne, aucune lecture) ; en -ModeTest, un jeton fictif hors restreint est rendu tel quel et l\'absence de fichier est refusée', lg.includes('D1=' + OFFICIEL) && lg.includes('D2=C:\\Temp\\fictif.txt') && lg.some(l => /^D3=REFUS : en -ModeTest, -FichierJeton est obligatoire/.test(l)), sn.out + sn.err);
+  attendu('E8 : racine des sorties épinglée hors -ModeTest : C:\\NILS\\campagnes (avec ou sans barre finale) acceptée ; un sous-dossier, un nom voisin, un autre disque, un chemin remonté sont refusés ; en -ModeTest toute racine hors dépôt reste admise', lg.filter(l => l === 'R=accepte').length === 2 && lg.filter(l => l === 'X=refuse').length === 4 && lg.includes('T=accepte'), sn.out + sn.err);
+  const sl4 = await psS('l4', ["Write-Host ('C1=' + (Get-Centile ([double[]]@(0)) 0.5))", "$s = Get-Stats ([double[]]@(0)); Write-Host ('S1=' + $s.n + '/' + $s.p50 + '/' + $s.p90 + '/' + $s.p95 + '/' + $s.max)",
+    "$e = Get-Centile ([double[]]@()) 0.5; Write-Host ('E1=' + $(if ($null -eq $e) { 'null' } else { 'valeur' }))", "Write-Host ('M1=' + (Get-Centile ([double[]]@(5, 1, 3)) 0.5) + '/' + (Get-Centile ([double[]]@(5, 1, 3)) 0.95))",
+    "$l = Get-LatenceParType -Lignes @([pscustomobject]@{ ok = $true; type_tour = 'sans_competence'; ms = 0; appelant_ms = 0 }); Write-Host ('L1=' + $l['tous'].client_ms.n + '/' + $l['tous'].client_ms.p50 + '/' + $l['tous'].client_ms.max + '/' + $l['sans_competence'].appelant_ms.p50)"]);
+  const l4 = sl4.out.split(/\r?\n/).map(s => s.trim());
+  attendu('L4 : Get-Centile et Get-Stats d\'une série d\'une seule valeur égale à 0 rendent 0 (et non null) : p50, p90, p95, max à 0 ; série vide = null ; série normale inchangée ; latence par type avec une seule mesure à 0', l4.includes('C1=0') && l4.includes('S1=1/0/0/0/0') && l4.includes('E1=null') && l4.includes('M1=3/5') && l4.includes('L1=1/0/0/0'), sl4.out + sl4.err);
 
   // -- passage complet
   r = await ps('campagne.ps1', ['-Campagne', fT, '-GoRef', 'GO_CAMP_tst1', ...base]);
@@ -279,6 +410,27 @@ const lireJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
   r = await ps('campagne.ps1', ['-Campagne', fP, '-GoRef', 'GO_CAMP_tst2', ...base]);
   const s2 = lireJson(path.join(dernier(path.join(SORT, 'CAMP-TEST-PLAF')), 'synthese.json'));
   attendu('plafond de l\'enveloppe côté registre : refus au 5e tour (cumul 0,04 >= plafond 0,035), arrêt plafond_enveloppe_atteint, code 2', r.code === 2 && s2.arret === 'refus:plafond_enveloppe_atteint' && s2.tours_joues === 5 && s2.tours_ok === 4, r.out + r.err + s2.arret);
+  // -- OUT-1 (b) coût prévisionnel : le tour à venir est refusé AVANT l'appel quand cumul + estimation (0,36) dépasserait le plafond de l'enveloppe, sans coût, avec un code distinct
+  const fPv = camp('CAMP-TEST-PREV', { campagne: 'CAMP-TEST-PREV', enveloppe: 'ENV-PREV', enveloppe_usd: 10, passes: [{ id: 'P1', profil: 'demo' }], scenarios: [un('S1', Array.from({ length: 20 }, (_, i) => 'pv' + (i + 1)))] });
+  const nPvE = ENTREES.length, nPvR = REGISTRE.length;
+  r = await ps('campagne.ps1', ['-Campagne', fPv, '-GoRef', 'GO_CAMP_pv1', ...base]);
+  const dPv = dernier(path.join(SORT, 'CAMP-TEST-PREV')), sPv = lireJson(path.join(dPv, 'synthese.json'));
+  const tPv = lireJson(path.join(dPv, 'tours', 'P1', 'S1_T18.json'));
+  attendu('prévisionnel (script) : plafond 0,525, tours de 0,01 : 17 tours aboutis (cumul 0,17 ; 0,16 + 0,36 <= 0,525), le 18e refusé AVANT l\'appel (0,17 + 0,36 > 0,525), arrêt refus:cout_previsionnel_depasse, code 2', r.code === 2 && sPv.tours_joues === 18 && sPv.tours_ok === 17 && sPv.arret === 'refus:cout_previsionnel_depasse' && sPv.lignes[17].refus === 'cout_previsionnel_depasse', r.out + r.err + sPv.arret);
+  attendu('prévisionnel (script) : le refus ne coûte rien : aucun appel du conducteur au 18e tour (17 entrées), aucune ligne de registre (17), coût de la ligne refusée 0, coût total 0,17 ; code distinct de plafond_enveloppe_atteint', ENTREES.length === nPvE + 17 && REGISTRE.length === nPvR + 17 && sPv.lignes[17].cout_usd === 0 && proche(sPv.cout_total_usd, 0.17) && tPv.reponse.refus === 'cout_previsionnel_depasse' && !('cout' in tPv.reponse) && proche(tPv.reponse.campagne_registre.cout_previsionnel_usd, 0.36), JSON.stringify(tPv.reponse));
+  // -- OUT-1 (a) alerte à 80 % de l'enveloppe : non bloquante, affichée, écrite dans synthese.json, rapport.md et le journal, marqueur final
+  const fAl = camp('CAMP-TEST-ALERT', { campagne: 'CAMP-TEST-ALERT', enveloppe: 'ENV-ALERT', enveloppe_usd: 10, passes: [{ id: 'P1', profil: 'demo' }], scenarios: [un('S1', Array.from({ length: 14 }, (_, i) => 'al' + (i + 1)))] });
+  r = await ps('campagne.ps1', ['-Campagne', fAl, '-GoRef', 'GO_CAMP_al1', ...base]);
+  const dAl = dernier(path.join(SORT, 'CAMP-TEST-ALERT')), sAl = lireJson(path.join(dAl, 'synthese.json'));
+  const tAl7 = lireJson(path.join(dAl, 'tours', 'P1', 'S1_T07.json')), tAl8 = lireJson(path.join(dAl, 'tours', 'P1', 'S1_T08.json'));
+  attendu('alerte (script) : plafond 0,1, tours de 0,01 : pas d\'alerte au tour 7 (0,07), alerte au tour 8 (0,08 = 80 %) ; NON bloquante : les tours 8, 9 et 10 sont joués, la campagne s\'arrête au plafond (refus plafond_enveloppe_atteint au tour 11, code 2)', r.code === 2 && tAl7.reponse.alerte_enveloppe === null && tAl8.reponse.alerte_enveloppe && tAl8.reponse.alerte_enveloppe.enveloppe === 'ENV-ALERT' && sAl.tours_ok === 10 && sAl.tours_joues === 11 && sAl.lignes.slice(7, 10).every(l => l.ok === true) && sAl.arret === 'refus:plafond_enveloppe_atteint', r.out + r.err + sAl.arret);
+  attendu('alerte (script) : affichée une fois, clairement (« >>> ALERTE 80 % : enveloppe ENV-ALERT ... »), puis marqueur final ALERTE_ENVELOPPE_80_POURCENT ... A REMONTER A ZEUS en dernière ligne', (r.out.match(/>>> ALERTE 80 %/g) || []).length === 1 && />>> ALERTE 80 % : enveloppe ENV-ALERT a 80 % \(cumul 0\.08 USD sur un plafond de 0\.1 USD/.test(r.out) && /Non bloquante : la campagne continue jusqu au plafond/.test(r.out) && /^ALERTE_ENVELOPPE_80_POURCENT enveloppe=ENV-ALERT cumul_usd=0\.1 plafond_usd=0\.1 : A REMONTER A ZEUS/.test(r.out.trim().split(/\r?\n/).pop()), r.out);
+  attendu('alerte (script) : écrite dans synthese.json (alerte_enveloppe : enveloppe, cumul, plafond, pourcentage), rapport.md et journal.log', sAl.alerte_enveloppe && sAl.alerte_enveloppe.enveloppe === 'ENV-ALERT' && sAl.alerte_enveloppe.plafond_usd === 0.1 && /Alerte a 80 % de l enveloppe : ALERTE 80 % : enveloppe ENV-ALERT/.test(fs.readFileSync(path.join(dAl, 'rapport.md'), 'utf8')) && /ALERTE_80 enveloppe=ENV-ALERT/.test(fs.readFileSync(path.join(dAl, 'journal.log'), 'utf8')) && /ALERTE_80 enveloppe=ENV-ALERT cumul=0\.1 plafond=0\.1/.test(fs.readFileSync(path.join(dAl, 'journal.log'), 'utf8').trim().split(/\r?\n/).pop()));
+  const fAl2 = camp('CAMP-TEST-ALERT2', { campagne: 'CAMP-TEST-ALERT2', enveloppe: 'ENV-ALERT2', enveloppe_usd: 10, passes: [{ id: 'P1', profil: 'demo' }], scenarios: [un('S1', Array.from({ length: 9 }, (_, i) => 'bl' + (i + 1)))] });
+  r = await ps('campagne.ps1', ['-Campagne', fAl2, '-GoRef', 'GO_CAMP_al2', ...base]);
+  const sAl2 = lireJson(path.join(dernier(path.join(SORT, 'CAMP-TEST-ALERT2')), 'synthese.json'));
+  attendu('alerte (script) : campagne menée à son terme avec alerte (9 tours sur un plafond de 0,1 : 90 %) = code 0, aucun arrêt, marqueur final présent : l\'alerte ne bloque rien', r.code === 0 && sAl2.arret === null && sAl2.tours_ok === 9 && sAl2.alerte_enveloppe && sAl2.alerte_enveloppe.pourcentage === 90 && /^ALERTE_ENVELOPPE_80_POURCENT enveloppe=ENV-ALERT2 /.test(r.out.trim().split(/\r?\n/).pop()), r.out + r.err);
+  attendu('alerte (script) : aucune alerte sous 80 % (passage complet de CAMP-TEST-01, enveloppe de 5 USD) : synthese.alerte_enveloppe null, rapport « aucune », journal sans ALERTE', syn.alerte_enveloppe === null && /Alerte a 80 % de l enveloppe : aucune/.test(fs.readFileSync(path.join(dir1, 'rapport.md'), 'utf8')) && !/ALERTE/.test(fs.readFileSync(path.join(dir1, 'journal.log'), 'utf8')));
   // -- version inattendue
   const fV = camp('CAMP-TEST-VERS', { campagne: 'CAMP-TEST-VERS', enveloppe_usd: 10, passes: [{ id: 'P1', profil: 'demo' }], scenarios: [un('S1', ['b1', 'BADVERSION', 'b3'])] });
   r = await ps('campagne.ps1', ['-Campagne', fV, '-GoRef', 'GO_CAMP_tst3', ...base]);
@@ -293,6 +445,11 @@ const lireJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
   r = await ps('campagne.ps1', ['-Campagne', fB3c, '-GoRef', 'GO_CAMP_tst7', ...base]);
   const sB3c = lireJson(path.join(dernier(path.join(SORT, 'CAMP-TEST-B3C')), 'synthese.json'));
   attendu('B3 : tour abouti sans bloc de coût dans la réponse : arrêt cout_non_mesure, code 2', r.code === 2 && sB3c.arret === 'cout_non_mesure' && sB3c.tours_joues === 2, r.out + r.err + sB3c.arret);
+  // -- E7 (QUAL-S2b) : appel modèle d'une compétence sans jetons rendus (forme réelle : haiku_in / haiku_out à 0) = coût inconnu = B3
+  const fLz = camp('CAMP-TEST-LLMZ', { campagne: 'CAMP-TEST-LLMZ', enveloppe_usd: 10, passes: [{ id: 'P1', profil: 'demo' }], scenarios: [un('S1', ['z1', 'Un exercice LLMZERO', 'z3'])] });
+  r = await ps('campagne.ps1', ['-Campagne', fLz, '-GoRef', 'GO_CAMP_lz1', ...base]);
+  const sLz = lireJson(path.join(dernier(path.join(SORT, 'CAMP-TEST-LLMZ')), 'synthese.json'));
+  attendu('E7 (script) : tour abouti dont une compétence a appelé un modèle sans jetons rendus (haiku 0 / 0) : coût inconnu (jamais 0 compté), arrêt cout_non_mesure (B3), code 2, rien après', r.code === 2 && sLz.arret === 'cout_non_mesure' && sLz.tours_joues === 2 && sLz.lignes[1].cout_inconnu_n === 1 && sLz.lignes[1].arrets[0] === 'cout_non_mesure' && sLz.cout_par_categorie.inconnu_n === 1 && sLz.cout_par_categorie.calcule_usd === 0 && proche(sLz.lignes[1].cout_usd, 0.01), r.out + r.err + sLz.arret);
   // -- C2 : embedding non tarifé = interruption de conversation, campagne poursuivie
   const fEmb = camp('CAMP-TEST-EMB', { campagne: 'CAMP-TEST-EMB', enveloppe_usd: 10, passes: [{ id: 'P1', profil: 'demo' }], scenarios: [un('S1', ['e1', 'Un exercice EMBED', 'jamais envoye']), un('S2', ['f1', 'f2'])] });
   r = await ps('campagne.ps1', ['-Campagne', fEmb, '-GoRef', 'GO_CAMP_tst8', ...base]);
@@ -310,6 +467,32 @@ const lireJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
   const sM = lireJson(path.join(dirM, 'synthese.json'));
   attendu('jeton refusé par le webhook (403) : arrêt acces_refuse, aucun appel du conducteur, jeton absent des sorties', r.code === 2 && sM.arret === 'acces_refuse' && ENTREES.length === nAvant && !toutLire(dirM).map(f => fs.readFileSync(f, 'utf8')).join(r.out + r.err).includes(mauvaisTxt), r.out + r.err);
 
+  // E6 : le test ci-dessus (acces_refuse) est étendu : le jeton fictif (bon et mauvais) est absent de TOUS les fichiers (tours, synthese.json, rapport.md, journal.log, plan.json) et de la console
+  const filesM = toutLire(dirM);
+  attendu('E6 : refus acces_refuse (403) : ni le mauvais jeton ni le jeton valide dans les fichiers de tour, synthese.json, rapport.md, journal.log, ni dans la console', ['synthese.json', 'rapport.md', 'journal.log'].every(n => filesM.some(f => path.basename(f) === n)) && !(filesM.map(f => fs.readFileSync(f, 'utf8')).join('\n') + r.out + r.err).includes(mauvaisTxt.trim()) && !(filesM.map(f => fs.readFileSync(f, 'utf8')).join('\n') + r.out + r.err).includes(TOKEN));
+
+  // -- SEC-NE-20 E4 : les trois refus d'échéance arrêtent campagne.ps1 (code 2) et dialoguer.ps1, avec le message ; aucun tour de plus ; ni registre ni conducteur atteints ; jeton absent des sorties (E6)
+  const fEch = camp('CAMP-TEST-ECH', { campagne: 'CAMP-TEST-ECH', enveloppe_usd: 10, passes: [{ id: 'P1', profil: 'demo' }], scenarios: [un('S1', ['g1', 'g2', 'g3'])] });
+  const fEchD = camp('CAMP-TEST-ECHD', { campagne: 'CAMP-TEST-ECHD', enveloppe: 'ENV-KRIS', mode: 'dialogue', enveloppe_usd: 10, profil_par_defaut: 'demo', passes: [], scenarios: [] });
+  const fMe = path.join(T, 'messages_ech.txt'); fs.writeFileSync(fMe, 'un\ndeux\ntrois\n', 'utf8');
+  const MSG_ECH = 'canal de campagne expire ou sans echeance : revenir a ZEUS';
+  const echeanceNormale = PARAMS_TEST.ouvert_jusqu_au;
+  for (const [code, val] of [['canal_sans_echeance', null], ['canal_expire', '2020-01-01T00:00:00Z'], ['echeance_trop_lointaine', dans(8 * JOUR)]]) {
+    PARAMS_TEST.ouvert_jusqu_au = val;
+    let nR = REQUETES.length, nE = ENTREES.length, nG = REGISTRE.length;
+    r = await ps('campagne.ps1', ['-Campagne', fEch, '-GoRef', 'GO_CAMP_ech1', ...base]);
+    const dE = dernier(path.join(SORT, 'CAMP-TEST-ECH')), sE = lireJson(path.join(dE, 'synthese.json')), fE = toutLire(dE);
+    attendu('E4 campagne.ps1 : ' + code + ' = arrêt code 2, message « ' + MSG_ECH + ' », un seul tour tenté (aucun tour de plus), ni conducteur ni registre atteints, coût 0', r.code === 2 && r.out.includes(MSG_ECH) && sE.arret === 'refus:' + code && sE.tours_joues === 1 && sE.tours_ok === 0 && sE.lignes[0].refus === code && sE.lignes[0].cout_usd === 0 && REQUETES.length === nR + 1 && ENTREES.length === nE && REGISTRE.length === nG, r.out + r.err + sE.arret);
+    attendu('E6 : refus ' + code + ' : jeton fictif absent des fichiers de tour, synthese.json, rapport.md, journal.log et de la console', ['synthese.json', 'rapport.md', 'journal.log'].every(n => fE.some(f => path.basename(f) === n)) && !(fE.map(f => fs.readFileSync(f, 'utf8')).join('\n') + r.out + r.err).includes(TOKEN));
+    nR = REQUETES.length; nE = ENTREES.length; nG = REGISTRE.length;
+    r = await ps('dialoguer.ps1', ['-Campagne', fEchD, '-GoRef', 'GO_CAMP_ech2', '-Messages', fMe, ...base]);
+    const dD2 = dernier(path.join(SORT, 'CAMP-TEST-ECHD')), sD2 = lireJson(path.join(dD2, 'synthese.json'));
+    attendu('E4 dialoguer.ps1 : ' + code + ' = arrêt code 2 avec le message, un seul tour tenté (les 2 messages suivants non envoyés), ni conducteur ni registre atteints, jeton absent des sorties et de la console', r.code === 2 && r.out.includes(MSG_ECH) && sD2.arret === 'refus:' + code && sD2.tours === 1 && REQUETES.length === nR + 1 && ENTREES.length === nE && REGISTRE.length === nG && !(toutLire(dD2).map(f => fs.readFileSync(f, 'utf8')).join('\n') + r.out + r.err).includes(TOKEN), r.out + r.err + sD2.arret);
+  }
+  PARAMS_TEST.ouvert_jusqu_au = echeanceNormale;
+  r = await ps('campagne.ps1', ['-Campagne', fEch, '-GoRef', 'GO_CAMP_ech3', ...base]);
+  attendu('E4 : échéance rétablie (24 h), la même campagne se joue normalement (3 tours, code 0) : le refus ne dépendait que de l\'échéance', r.code === 0 && lireJson(path.join(dernier(path.join(SORT, 'CAMP-TEST-ECH')), 'synthese.json')).tours_ok === 3, r.out + r.err);
+
   // -- N2 : un seul processus par campagne (verrou FileShare.None)
   const fL = camp('CAMP-TEST-LOCK', { campagne: 'CAMP-TEST-LOCK', enveloppe_usd: 10, passes: [{ id: 'P1', profil: 'demo' }], scenarios: [un('S1', ['l1'])] });
   const fHold = path.join(T, 'tenir_verrou.ps1');
@@ -323,6 +506,35 @@ const lireJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
   holder.kill(); await hClose;
   r = await ps('campagne.ps1', ['-Campagne', fL, '-GoRef', 'GO_CAMP_tst9', ...base]);
   attendu('N2 : le verrou libéré, la campagne se joue (1 tour, code 0) et le fichier de verrou est retiré', r.code === 0 && REQUETES.length === nLock + 1 && !fs.existsSync(path.join(SORT, 'CAMP-TEST-LOCK', 'verrou.lock')), r.out + r.err);
+
+  // -- D-085 (b), SEC-NE-20 E8 : verrou par ENVELOPPE (en plus de celui par campagne). Deux vrais processus de la même enveloppe : le second est refusé tant que le premier est en vol (réponse du faux webhook retardée de 9 s)
+  const fLent = camp('CAMP-TEST-LENT', { campagne: 'CAMP-TEST-LENT', enveloppe_usd: 10, passes: [{ id: 'P1', profil: 'demo' }], scenarios: [un('S1', ['premier tour LENT'])] });
+  const fEnv2 = camp('CAMP-TEST-ENV2', { campagne: 'CAMP-TEST-ENV2', enveloppe_usd: 10, passes: [{ id: 'P1', profil: 'demo' }], scenarios: [un('S1', ['e2'])] });
+  const attendre = async (cond, ms) => { const t0 = Date.now(); while (!cond() && Date.now() - t0 < ms) await new Promise(res => setTimeout(res, 50)); return cond(); };
+  const nL = REQUETES.length;
+  const enVol = ps('campagne.ps1', ['-Campagne', fLent, '-GoRef', 'GO_CAMP_lent1', ...base]);
+  const enVolOk = await attendre(() => REQUETES.length > nL, 60000);
+  const nB = REQUETES.length;
+  const rB = await ps('campagne.ps1', ['-Campagne', fEnv2, '-GoRef', 'GO_CAMP_lent2', ...base]);
+  attendu('E8 : un second processus de la MÊME enveloppe (autre campagne, ENV-TEST) est refusé tant que le premier est en vol (verrou d\'enveloppe), aucune requête envoyée, code non nul', enVolOk && rB.code !== 0 && /verrou de enveloppe ENV-TEST indisponible/.test(rB.out + rB.err) && REQUETES.length === nB, rB.out + rB.err);
+  attendu('E8 : le refus libère le verrou de campagne qu\'il avait pris (aucun fichier verrou.lock laissé pour la campagne refusée)', !fs.existsSync(path.join(SORT, 'CAMP-TEST-ENV2', 'verrou.lock')));
+  const nK = REQUETES.length;
+  const rK = await ps('dialoguer.ps1', ['-Campagne', fD0, '-GoRef', 'GO_CAMP_lent3', '-Messages', fMe, ...base]);
+  attendu('E8 : le verrou est PAR enveloppe : une autre enveloppe (ENV-KRIS) joue pendant que ENV-TEST est tenue (3 tours, code 0)', rK.code === 0 && /Fin : 3 tour/.test(rK.out) && REQUETES.length === nK + 3, rK.out + rK.err);
+  const rLent = await enVol;
+  attendu('E8 : le premier processus va à son terme (1 tour, code 0) ; verrous de campagne et d\'enveloppe libérés (aucun fichier laissé sous C:\\NILS\\campagnes\\_enveloppes)', rLent.code === 0 && lireJson(path.join(dernier(path.join(SORT, 'CAMP-TEST-LENT')), 'synthese.json')).tours_ok === 1 && !fs.existsSync(path.join(SORT, 'CAMP-TEST-LENT', 'verrou.lock')) && !fs.existsSync(path.join(SORT, '_enveloppes', 'ENV-TEST.lock')), rLent.out + rLent.err);
+  const rB2 = await ps('campagne.ps1', ['-Campagne', fEnv2, '-GoRef', 'GO_CAMP_lent2', ...base]);
+  attendu('E8 : le verrou d\'enveloppe libéré, la campagne refusée plus haut se joue (1 tour, code 0)', rB2.code === 0 && REQUETES.length >= nB + 4, rB2.out + rB2.err);
+  // verrou d'enveloppe tenu par un autre processus (mécanisme seul) : la campagne d'une enveloppe voisine n'est pas touchée, celle de la même enveloppe est refusée
+  const fHold2 = path.join(T, 'tenir_verrou_env.ps1');
+  fs.writeFileSync(fHold2, "$ErrorActionPreference = 'Stop'\r\n. '" + path.join(OUTILS, 'campagne_commun.ps1') + "'\r\n$v = Prendre-Verrou -Dossier '" + path.join(SORT, '_enveloppes') + "' -Nom 'ENV-TEST.lock' -Libelle 'enveloppe ENV-TEST'\r\nWrite-Host 'PRET'\r\nStart-Sleep -Seconds 120\r\n", 'ascii');
+  const holder2 = spawn(PS, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', fHold2], { windowsHide: true });
+  const h2Close = new Promise(res => holder2.on('close', res));
+  await new Promise(res => { let o = ''; holder2.stdout.on('data', d => { o += d; if (/PRET/.test(o)) res(); }); holder2.on('close', res); });
+  const nH = REQUETES.length;
+  const rH = await ps('campagne.ps1', ['-Campagne', fL, '-GoRef', 'GO_CAMP_lent4', ...base]);
+  attendu('E8 : verrou d\'enveloppe tenu par un autre processus : toute campagne de cette enveloppe est refusée sans requête (message verrou, code non nul)', rH.code !== 0 && /verrou de enveloppe ENV-TEST/.test(rH.out + rH.err) && REQUETES.length === nH, rH.out + rH.err);
+  holder2.kill(); await h2Close;
 
   // -- dialoguer
   const fD = camp('CAMP-DIALOGUE-KRIS', { campagne: 'CAMP-DIALOGUE-KRIS', enveloppe: 'ENV-KRIS', mode: 'dialogue', enveloppe_usd: 10, profil_par_defaut: 'demo_selection', passes: [], scenarios: [] });
@@ -343,6 +555,12 @@ const lireJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
   const fM3 = path.join(T, 'messages3.txt'); fs.writeFileSync(fM3, 'Un exercice INCONNU\njamais envoye\n', 'utf8');
   r = await ps('dialoguer.ps1', ['-Campagne', fD3, '-GoRef', 'GO_CAMP_dlg3', '-Messages', fM3, ...base]);
   attendu('B3 dialogue : tour abouti au coût non mesuré = arrêt cout_non_mesure après ce tour', r.code === 0 && /Arret : cout_non_mesure/.test(r.out) && /Fin : 1 tour/.test(r.out) && lireJson(path.join(dernier(path.join(SORT, 'CAMP-TEST-DLG3')), 'synthese.json')).arret === 'cout_non_mesure', r.out + r.err);
+  // alerte à 80 % dans le dialogue de Kris : plafond 0,05, tours de 0,01 : alerte aux tours 4 et 5, non bloquante (le dialogue va à son terme, code 0), marqueur final
+  const fDa = camp('CAMP-TEST-ALERTD', { campagne: 'CAMP-TEST-ALERTD', enveloppe: 'ENV-ALERTD', mode: 'dialogue', enveloppe_usd: 10, profil_par_defaut: 'demo', passes: [], scenarios: [] });
+  const fMa = path.join(T, 'messages_alerte.txt'); fs.writeFileSync(fMa, 'a1\na2\na3\na4\na5\n/fin\n', 'utf8');
+  r = await ps('dialoguer.ps1', ['-Campagne', fDa, '-GoRef', 'GO_CAMP_dla1', '-Messages', fMa, ...base]);
+  const dDa = dernier(path.join(SORT, 'CAMP-TEST-ALERTD')), sDa = lireJson(path.join(dDa, 'synthese.json'));
+  attendu('alerte (dialogue) : affichée aux tours 4 et 5 seulement (80 % de 0,05), non bloquante (5 tours joués, code 0, aucun arrêt), écrite dans synthese.json et journal.log, marqueur ALERTE_ENVELOPPE_80_POURCENT en dernière ligne', r.code === 0 && (r.out.match(/>>> ALERTE 80 % : enveloppe ENV-ALERTD/g) || []).length === 2 && /Fin : 5 tour/.test(r.out) && sDa.arret === null && sDa.alerte_enveloppe && sDa.alerte_enveloppe.enveloppe === 'ENV-ALERTD' && sDa.alerte_enveloppe.pourcentage === 100 && /ALERTE_80 enveloppe=ENV-ALERTD/.test(fs.readFileSync(path.join(dDa, 'journal.log'), 'utf8')) && /^ALERTE_ENVELOPPE_80_POURCENT enveloppe=ENV-ALERTD .*A REMONTER A ZEUS/.test(r.out.trim().split(/\r?\n/).pop()) && !(toutLire(dDa).map(f => fs.readFileSync(f, 'utf8')).join('\n') + r.out + r.err).includes(TOKEN), r.out + r.err);
   const fDref = camp('CAMP-DIALOGUE-KRIS', { campagne: 'CAMP-DIALOGUE-KRIS', enveloppe: 'ENV-KRIS', mode: 'scenarios', enveloppe_usd: 10, passes: [], scenarios: [] });
   await refusPs('dialoguer.ps1 : refuse un fichier qui n\'est pas un dialogue', 'dialoguer.ps1', ['-Campagne', fDref, '-GoRef', 'GO_CAMP_dlg2', '-Messages', fM, ...base], 'dialogue');
 

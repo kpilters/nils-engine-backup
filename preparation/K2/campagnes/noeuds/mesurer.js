@@ -54,7 +54,9 @@ for (const e of (jr.appels || [])) {
     } else { ajouter('estime', borne(t), e.etape || 'etape', { motif: 'etape non mesuree : bornes de jetons' }); anomalies.push('cout_conducteur_estime'); }
   } else if (e.type === 'competence') {
     const emb = e.embedding_paye === true || /embedding/i.test(String(e.modele || ''));
-    const jI = num(pick(e, 'haiku_in')) ?? (emb ? null : num(e.jetons && e.jetons.entree)), jO = num(pick(e, 'haiku_out')) ?? (emb ? null : num(e.jetons && e.jetons.sortie));
+    // E7 (QUAL-S2b) : le conducteur écrit toujours haiku_in / haiku_out au premier niveau de l'entrée, à 0 par défaut. Un 0 n'est donc pas un jeton rendu : on retient la première valeur strictement positive (haiku_*, puis jetons.entree / jetons.sortie), sinon la première valeur présente (0), sinon null (champ absent).
+    const posOuPremier = (...v) => { const p = v.find(x => x != null && x > 0); return p != null ? p : (v.find(x => x != null) ?? null); };
+    const jI = emb ? num(pick(e, 'haiku_in')) : posOuPremier(num(pick(e, 'haiku_in')), num(e.jetons && e.jetons.entree)), jO = emb ? num(pick(e, 'haiku_out')) : posOuPremier(num(pick(e, 'haiku_out')), num(e.jetons && e.jetons.sortie));
     const n = emb ? 0 : (typeof e.appels_llm === 'number' && e.appels_llm > 0 ? e.appels_llm : (e.modele || (jI != null && jI > 0) || (jO != null && jO > 0) ? 1 : 0)); // E7 : des jetons rendus sans appels_llm ni modele comptent comme un appel modèle
     nLlm += n;
     const nom = cl(e.competence) || cl(e.capacite) || 'competence';
@@ -62,6 +64,9 @@ for (const e of (jr.appels || [])) {
       const tin = num(e.jetons && e.jetons.entree);
       if (m.tarif_embedding && tin != null) ajouter('calcule', tin * m.tarif_embedding / 1e6, nom + ':embedding', { jetons: { entree: tin } });
       else { ajouter('inconnu', 0, nom + ':embedding'); embInconnu = true; }
+    } else if (n > 0 && jI === 0 && jO === 0) {
+      // E7 : appel modèle déclaré (appels_llm > 0, modèle, ou jetons) mais 0 jeton rendu en entrée et en sortie = jetons non rendus. Jamais zéro (D-082) : coût INCONNU (aucune base de calcul), donc arrêt côté script (B3).
+      ajouter('inconnu', 0, nom, { appels_llm: n, motif: 'appel modele sans jetons rendus (0 / 0) : cout inconnu', modele: cl(e.modele) }); anomalies.push('cout_competence_inconnu');
     } else if (n > 0) {
       const t = trouver(e.modele);
       if (!t) anomalies.push('tarif_competence_absent');
@@ -102,6 +107,8 @@ if (!o.error && o.statut !== 'refus' && o.statut !== 'appel_invalide') {
   historiqueEntree = { message: m.message, reponse: texte.slice(0, 1500), type_reponse: rf.type || null, registre: tr.registre || null, tour_id: m.tour_id };
 } else sessionApres = sessionAvant;
 const cumulApres = +(m.cumul_avant + total).toFixed(6);
+// D-085 (a) : alerte à 80 % du plafond de l'enveloppe (cumul de toutes ses campagnes, après ce tour). Non bloquante : le tour est rendu normalement.
+const alerte = cumulApres >= +(0.8 * m.plafond).toFixed(6) ? { seuil_pct: 80, enveloppe: m.enveloppe, cumul_usd: cumulApres, plafond_usd: m.plafond, pourcentage: +(100 * cumulApres / m.plafond).toFixed(1), seuil_usd: +(0.8 * m.plafond).toFixed(6) } : null;
 const aig = t4 && t4.aiguillage ? t4.aiguillage : null;
 const reponse = {
   ok: !o.error, campagne: m.campagne, enveloppe: m.enveloppe, go_ref: m.go_ref, profil: m.profil, drapeaux: m.drapeaux, session_id: m.session_id, tour_id: m.tour_id, message: m.message, type_tour: typeTour,
@@ -116,7 +123,7 @@ const reponse = {
   latence_ms: { conducteur: jr.duree_ms ?? null, redaction: (jr.lecture || {}).redaction_ms ?? null, appelant: Date.now() - m.t0 },
   cout: { mesure_usd: +C.mesure.toFixed(6), calcule_usd: +C.calcule.toFixed(6), estime_usd: +C.estime.toFixed(6), inconnu_n: inconnuN, total_usd: total, appels_llm_competences: nLlm,
     mesure_complete: inconnuN === 0 && !o.error, jetons: J, appels_modele: appels, tarif_utilise: T, bornes_jetons: B, detail },
-  campagne_registre: { enveloppe: m.enveloppe, cumul_avant_usd: +m.cumul_avant.toFixed(6), cumul_apres_usd: cumulApres, plafond_usd: m.plafond },
+  campagne_registre: { enveloppe: m.enveloppe, cumul_avant_usd: +m.cumul_avant.toFixed(6), cumul_apres_usd: cumulApres, plafond_usd: m.plafond, cout_previsionnel_usd: m.previsionnel ?? null }, alerte_enveloppe: alerte,
   delta: Array.isArray(o.delta) ? o.delta : [], session_apres: sessionApres, historique_entree: historiqueEntree, anomalies: anomalies.filter((x, i) => anomalies.indexOf(x) === i)
 };
 return [{ json: { reponse, ligne: { evenement: 'tour', campagne: m.campagne, enveloppe: m.enveloppe, go_ref: m.go_ref, session_id: m.session_id, tour_id: m.tour_id, cout_usd: total, cout_mesure_usd: reponse.cout.mesure_usd, cout_calcule_usd: reponse.cout.calcule_usd, cout_estime_usd: reponse.cout.estime_usd, cout_inconnu_n: inconnuN, statut: o.error ? (code || 'erreur') : (o.statut || 'ok'), horodatage: new Date().toISOString() } } }];

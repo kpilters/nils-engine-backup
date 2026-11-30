@@ -15,7 +15,18 @@
     est applique par le registre de la recette sur le cumul de l'enveloppe (le webhook refuse au plafond). Le script s'arrete
     aussi a l'enveloppe_usd du fichier, apres deux erreurs consecutives, sur version ou drapeaux inattendus, et sur
     cout_non_mesure (tour abouti dont le cout est absent ou comporte un element inconnu : B3).
-  - Un seul processus par campagne : un fichier de verrou (FileShare.None) dans le dossier de la campagne (N2).
+  - Un seul processus par campagne (N2) ET par enveloppe (D-085 b, SEC-NE-20 E8) : un fichier de verrou (FileShare.None) dans le
+    dossier de la campagne et un autre sous <RacineSorties>\_enveloppes\<ENV>.lock. Hors -ModeTest, la racine des sorties est
+    epinglee a C:\NILS\campagnes (sinon le verrou d'enveloppe serait contournable).
+  - Le jeton : -FichierJeton est facultatif ; hors -ModeTest, la valeur par defaut est C:\NILS\restreint\K2\jeton_campagne.txt
+    (E5). En -ModeTest, le chemin officiel est REFUSE avant toute lecture (jeton fictif seulement).
+  - Echeance du canal (E4) : si la recette refuse pour canal_sans_echeance, canal_expire ou echeance_trop_lointaine, le script
+    s'arrete (code 2) avec le message "canal de campagne expire ou sans echeance : revenir a ZEUS" ; aucun tour de plus.
+  - Alerte a 80 % de l'enveloppe (D-085 a), calculee par la recette sur le cumul de toutes les campagnes de l'enveloppe : non
+    bloquante (la campagne continue jusqu'au plafond) ; affichee, ecrite dans synthese.json (alerte_enveloppe), rapport.md et le
+    journal ; a la fin, la ligne ALERTE_ENVELOPPE_80_POURCENT ... A REMONTER A ZEUS est ecrite : l'agent la remonte a ZEUS.
+  - Cout previsionnel (D-085 b) : la recette refuse sans cout (cout_previsionnel_depasse) un tour dont cumul + estimation prudente
+    depasserait le plafond ; code 2 comme tout refus.
   - Interruption de conversation (la campagne continue) : garde_indirect_non_tarife, garde_embedding_non_tarife.
   - -SimulationSeule : affiche le plan et l'estimation ; aucun jeton lu, aucun reseau, aucun fichier ecrit.
   - -ModeTest : URL http://127.0.0.1 ou localhost seulement ; racine de sortie libre (hors depot). Tests hors ligne.
@@ -23,7 +34,7 @@
     (etape 14 de la fiche 05) n'existe pas : meme en simulation.
 
 .EXAMPLE
-  .\campagne.ps1 -Campagne ..\preparation\K2\campagnes\CAMP-INT-01.json -Webhook https://<hote>/webhook/<chemin> -FichierJeton C:\NILS\restreint\K2\jeton_campagne.txt -GoRef GO_CAMP_INT01_A
+  .\campagne.ps1 -Campagne ..\preparation\K2\campagnes\CAMP-INT-01.json -Webhook https://<hote>/webhook/<chemin> -GoRef GO_CAMP_INT01_A
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Campagne,
@@ -70,10 +81,10 @@ if ($SimulationSeule) {
 }
 
 [void](Test-UrlWebhook -Url $Webhook -ModeTest:$ModeTest)
-if (-not $FichierJeton) { throw 'REFUS : -FichierJeton obligatoire.' }
+$FichierJeton = Resolve-FichierJeton -Fichier $FichierJeton -ModeTest:$ModeTest   # E5 : defaut officiel hors -ModeTest ; chemin officiel refuse en -ModeTest, avant toute lecture
+$racine = Resolve-RacineSorties -Racine $RacineSorties -ModeTest:$ModeTest   # E8 : racine epinglee hors -ModeTest (calcul de chaine, rien n'est cree)
 $jeton = Lire-Jeton -Fichier $FichierJeton
-$racine = Resolve-RacineSorties -Racine $RacineSorties -ModeTest:$ModeTest
-$verrou = Prendre-Verrou -Dossier (Join-Path $racine $camp.campagne)
+$verrou = Prendre-Verrous -Racine $racine -Campagne $camp.campagne -Enveloppe $camp.enveloppe   # N2 + verrou par enveloppe
 $stamp = (Get-Date).ToString('yyyyMMdd-HHmmss')
 $sortie = Join-Path (Join-Path $racine $camp.campagne) $stamp
 $journal = Join-Path $sortie 'journal.log'
@@ -81,7 +92,7 @@ Ecrire-Texte -Chemin (Join-Path $sortie 'plan.json') (ConvertTo-Json -Depth 6 ([
 Ajouter-Journal $journal ('debut ' + $camp.campagne + ' ' + $camp.enveloppe + ' ' + $GoRef + ' hote=' + ([Uri]$Webhook).Host)
 
 $lignes = New-Object System.Collections.ArrayList
-$arret = $null; $erreursConsec = 0; $coutTotal = 0.0; $cumulServeur = $null; $nTours = 0
+$arret = $null; $erreursConsec = 0; $coutTotal = 0.0; $cumulServeur = $null; $nTours = 0; $alerte = $null
 foreach ($p in $lesPasses) {
     if ($arret) { break }
     foreach ($s in $joues) {
@@ -106,9 +117,16 @@ foreach ($p in $lesPasses) {
                 if ($reg -and $null -ne (Get-Prop $reg 'cumul_apres_usd')) { $cumulServeur = [double](Get-Prop $reg 'cumul_apres_usd') }
                 $ligne.statut = Get-Prop $rep 'statut'
                 $ligne.anomalies = @(Get-Prop $rep 'anomalies' | Where-Object { $_ })
+                # D-085 (a) : alerte a 80 % de l'enveloppe, calculee par la recette ; non bloquante (la campagne continue jusqu'au plafond)
+                $al = Get-AlerteEnveloppe -Reponse $rep
+                if ($al) {
+                    if (-not $alerte) { Write-Host ''; Write-Host ('>>> ' + (Format-AlerteEnveloppe -Alerte $al)); Ajouter-Journal $journal ('ALERTE_80 enveloppe=' + (Get-Prop $al 'enveloppe') + ' cumul=' + (Get-Prop $al 'cumul_usd') + ' plafond=' + (Get-Prop $al 'plafond_usd')) }
+                    $alerte = $al
+                }
                 $refus = Get-Prop $rep 'refus'
                 if ($refus) {
                     $ligne.refus = [string]$refus; $stop = $true; $arret = 'refus:' + $refus
+                    if (Test-RefusEcheance -Code ([string]$refus)) { Write-Host ('ARRET : ' + $script:MessageEcheance + ' (' + $refus + ').') }   # E4
                 } elseif ((Get-Prop $rep 'ok') -eq $true) {
                     $erreursConsec = 0
                     $v = @(Get-Verification -Reponse $rep -Campagne $camp -Profil $p.profil)
@@ -139,7 +157,7 @@ foreach ($p in $lesPasses) {
         }
     }
 }
-Ajouter-Journal $journal ('fin arret=' + $(if ($arret) { $arret } else { 'aucun' }) + ' tours=' + $nTours + ' cout=' + [Math]::Round($coutTotal, 6))
+Ajouter-Journal $journal ('fin arret=' + $(if ($arret) { $arret } else { 'aucun' }) + ' tours=' + $nTours + ' cout=' + [Math]::Round($coutTotal, 6) + $(if ($alerte) { ' ALERTE_80 enveloppe=' + (Get-Prop $alerte 'enveloppe') + ' cumul=' + (Get-Prop $alerte 'cumul_usd') + ' plafond=' + (Get-Prop $alerte 'plafond_usd') } else { '' }))
 
 $erreurs = @($lignes | Where-Object { $_.erreur } | Group-Object erreur | ForEach-Object { [ordered]@{ code = $_.Name; n = $_.Count } })
 $anom = @($lignes | ForEach-Object { $_.anomalies } | Where-Object { $_ } | Group-Object | ForEach-Object { [ordered]@{ code = $_.Name; n = $_.Count } })
@@ -149,7 +167,7 @@ $latence = Get-LatenceParType -Lignes $lignes
 $synth = [ordered]@{ campagne = $camp.campagne; enveloppe = $camp.enveloppe; go_ref = $GoRef; debut = $stamp; arret = $arret; tours_joues = $nTours; tours_ok = @($lignes | Where-Object { $_.ok }).Count; cout_total_usd = [Math]::Round($coutTotal, 6)
     cout_note = 'quatre categories (mesure, calcule, estime, inconnu) ; aucun forfait ; un element inconnu arrete la campagne (cout_non_mesure)'
     cout_par_categorie = $catego; cout_par_conversation = $parConv
-    cumul_registre_usd = $cumulServeur; enveloppe_usd = $camp.enveloppe_usd
+    cumul_registre_usd = $cumulServeur; enveloppe_usd = $camp.enveloppe_usd; alerte_enveloppe = $alerte
     latence_aboutis_par_type = $latence; erreurs = $erreurs; anomalies = $anom
     scenarios_ignores_prerequis = @($ignores | ForEach-Object { $_.id }); lignes = @($lignes) }
 Ecrire-Texte -Chemin (Join-Path $sortie 'synthese.json') (ConvertTo-Json -InputObject $synth -Depth 8)
@@ -158,11 +176,14 @@ $rap = @('# Rapport de campagne ' + $camp.campagne, '', ('- Enveloppe : ' + $cam
     ('- Cout total : ' + $synth.cout_total_usd + ' USD sur une enveloppe de campagne de ' + $camp.enveloppe_usd + ' USD'),
     ('- Par categorie : mesure ' + $catego.mesure_usd + ', calcule ' + $catego.calcule_usd + ', estime ' + $catego.estime_usd + ' USD ; elements inconnus : ' + $catego.inconnu_n),
     ('- Cumul du registre de la recette (enveloppe) : ' + $(if ($null -ne $cumulServeur) { [string]$cumulServeur + ' USD' } else { 'inconnu' })),
+    ('- Alerte a 80 % de l enveloppe : ' + $(if ($alerte) { (Format-AlerteEnveloppe -Alerte $alerte) + ' A remonter a ZEUS.' } else { 'aucune' })),
     ('- Latence client, tours aboutis (n=' + $lt.client_ms.n + ') : p50 ' + $lt.client_ms.p50 + ' ms, p90 ' + $lt.client_ms.p90 + ' ms, p95 ' + $lt.client_ms.p95 + ' ms, max ' + $lt.client_ms.max + ' ms'),
     ('- Erreurs : ' + $(if ($erreurs.Count) { (($erreurs | ForEach-Object { $_.code + '=' + $_.n }) -join ', ') } else { 'aucune' })), ('- Anomalies : ' + $(if ($anom.Count) { (($anom | ForEach-Object { $_.code + '=' + $_.n }) -join ', ') } else { 'aucune' })),
     ('- Scenarios ignores (prerequis K2-6) : ' + $ignores.Count), '', 'Les sorties detaillees (textes de conversations synthetiques) restent hors depot.')
 Ecrire-Texte -Chemin (Join-Path $sortie 'rapport.md') ($rap -join "`r`n")
 Write-Host ('Termine : ' + $nTours + ' tour(s), cout ' + $synth.cout_total_usd + ' USD, arret : ' + $(if ($arret) { $arret } else { 'aucun' }) + '. Sorties : ' + $sortie)
 Liberer-Verrou -Verrou $verrou
+# Marqueur explicite de fin : l'agent le remonte a ZEUS (Kris veut voir les resultats et decider d'un renouvellement).
+if ($alerte) { Write-Host (Format-MarqueurAlerte -Alerte $alerte) }
 if ($arret -and $arret -ne 'max_tours') { exit 2 }
 exit 0

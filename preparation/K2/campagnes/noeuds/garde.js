@@ -9,6 +9,13 @@ const ID = /^[A-Za-z0-9]{10,40}$/;
 const obj = v => v && typeof v === 'object' && !Array.isArray(v);
 if (!ID.test(String(P.conducteur_id || '')) || !ID.test(String(P.table_registre_id || '')) || P.conducteur_id === 'crSYXfMwpLb9zhEN') return refus('installation_incomplete', 'parametres a renseigner');
 if (!obj(P.enveloppes_usd) || !obj(P.campagne_enveloppe) || !Array.isArray(P.campagnes_ouvertes)) return refus('installation_incomplete', 'enveloppes, table campagne ou liste ouverte');
+// SEC-NE-20 E2 : échéance du canal, contrôlée AVANT la lecture du corps, du registre et de tout appel. Aucune erreur levée : une réponse {ok:false, refus}.
+const ECH = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+const echeance = typeof P.ouvert_jusqu_au === 'string' && ECH.test(P.ouvert_jusqu_au.trim()) ? Date.parse(P.ouvert_jusqu_au.trim()) : NaN;
+if (!Number.isFinite(echeance)) return refus('canal_sans_echeance', 'ouvert_jusqu_au absent, illisible ou sans decalage horaire');
+const maintenant = Date.now();
+if (maintenant >= echeance) return refus('canal_expire', 'echeance depassee');
+if (echeance - maintenant > 7 * 24 * 3600 * 1000) return refus('echeance_trop_lointaine', 'plus de 7 jours');
 if (!b) return refus('corps_invalide', 'objet JSON attendu');
 const OK = ['campagne', 'enveloppe', 'go_ref', 'profil', 'session_id', 'tour_id', 'message', 'session', 'historique'];
 for (const k of Object.keys(b)) if (!OK.includes(k)) return refus('champ_non_admis', k.slice(0, 30));
