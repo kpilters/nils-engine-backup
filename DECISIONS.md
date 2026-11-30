@@ -1216,3 +1216,105 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - **(2) Verrous** : tenus par la fenêtre du dialogue encore ouverte (processus lancé à 16:40), ce qui est le fonctionnement voulu. Pas de `try/finally` en cas d'interruption. Un verrou orphelin ne bloque rien.
   - **(3) Latence** : un seul appel de modèle par tour (`gpt-6.2-sol`, effort moyen), soit 73 à 89 % du temps. Hors modèle : 1,2 à 1,9 s. Jetons nettement plus nombreux que les mots, raisonnement probable. Cache de prompt jamais relu. Motif `perf:modele:sonnet` incohérent.
   - Corrections proposées (OUT-3, environ 1 jour) et leviers sur le modèle (effort, plafond, consigne, cache), rattachés aux corrections de rédaction.
+## D-099. O-5 = A (installation en recette), avec B (simulation) en attendant ; banc QR créé ; évolution de l'appelant pour v0.4.2
+
+- **Date** : 30/11/2026. **Décideur** : Kris (O-5, O-6 en principe) ; ZEUS (organisation).
+- **O-5 : voie A validée en principe par Kris.** Les tables et fonctions de cartes manquantes (B-1, et B-2 si P-1 le confirme) seront installées en **FanZone Recette**. **Voie B en attendant** : `data` et `debrief` restent désactivés ou simulés pour les tests avec identité.
+- **O-6 validé en principe** : la source des définitions reste à fixer avec Kris (sources SKILLS, ou export de structure de production fait par Kris avec son autorisation explicite, puisqu'il lit des corps de fonctions).
+- **Banc QR** (« qualité de rédaction ») : créé par décision de ZEUS. QUALYS le constitue (`eng/banc-qr`) à partir de QUAL-DLG01, avec des variantes neuves et une part réservée, non transmise à DEVOS.
+- **QUAL-DLG01** (`qualification/evaluation/QUAL-DLG01_dialogue_kris_v041.md`) : session non conforme (DC-5 au tour 1) ; mesure de base v0.4.1 (99 mots en moyenne, 2,4 idées, p50 10,0 s, 0,050 USD, M3 2,0, M2 1,6).
+  - Défauts DEF-01 à DEF-13. Pistes de cause DEF-07 (aiguillage « conversation/libre ») et DEF-09 (aucun passage EOS), soumises à ATHÉNA.
+  - Point de contrat : la règle « une idée, trois phrases » a été retirée en v1.1 (R8). **Rétablir une règle stricte et mesurable est un arbitrage de Kris** ; ZEUS le recommande.
+- **Demande de Kris** : poursuivre l'évolution de l'appelant pour débloquer les campagnes réelles sur v0.4.2. Mission APP-2 (DEVOS) :
+  - compatibilité v0.4.2 (version, `drapeaux@4`) ;
+  - profil `eval` avec `chiffres_v04` et garde « identité absente ou synthétique » par le code (RB-22.4) ;
+  - réponse non tronquée ;
+  - les points d'OUT-3.
+  - Lancement dès que la copie de travail est libre (BANC-QR en cours, D-083). L'identité (étape 14) fera l'objet d'un contrat d'ATHÉNA.
+## D-100. Arbitrages de Kris sur DLG01 : v0.4.2-r puis v0.4.3 ; règles de concision par intention ; savoir du modèle transitoire ; F-5 étudié ; benchmark de l'effort de raisonnement
+
+- **Date** : 30/11/2026. **Décideur** : Kris. **Consigné par** : ZEUS.
+- **Références** : les mesures v0.4.1 de QUAL-DLG01 sont la **référence initiale**. Les versions suivantes seront comparées sur les mêmes dimensions qualitatives et techniques, avec des conversations réellement exécutées. **Banc QR validé**, avec des variantes indépendantes réservées à QUALYS.
+- **Concision : règles mesurables, mais pas de limite uniforme.** La longueur dépend de l'intention. Références initiales, à étalonner :
+  - question de diagnostic : 15 à 40 mots ;
+  - clarification : 10 à 30 mots ;
+  - conseil technique simple : 40 à 90 mots ;
+  - explication approfondie : longueur adaptée à la demande ;
+  - analyse et progression : longueur adaptée à la valeur des informations apportées.
+  - Une idée directrice, une question de diagnostic à la fois. Quand un diagnostic est nécessaire, la question précède la prescription ; aucune question imposée quand les informations suffisent.
+  - La concision doit améliorer la conversation, pas appauvrir les réponses.
+- **X-2 : (a) d'abord**, un bloc de consigne derrière un drapeau, **puis (b)**, D0-v2, si nécessaire. Kris ne veut pas d'instructions contradictoires durables : la consigne doit devenir cohérente de bout en bout.
+- **DEF-09, prioritaire** : exploiter le patrimoine EOS quand il est pertinent. Corriger la **cause transversale**, pas le seul cas du driver. Distinguer cinq maillons :
+  - compréhension de l'intention ;
+  - maintien du sujet technique ;
+  - sélection des compétences ;
+  - accès aux connaissances EOS ;
+  - exploitation dans le raisonnement et la rédaction.
+- **Compréhension des intentions**, principe transversal à toutes les compétences :
+  - une faute de frappe n'empêche pas de mobiliser une compétence ;
+  - viser la compréhension sémantique de l'intention en exploitant les mécanismes existants, au-delà de la tolérance orthographique ;
+  - une réponse courte s'interprète en relation avec la question précédente.
+- **C1-c : oui, à titre transitoire.** Le savoir golfique général du modèle est utilisable quand EOS ne couvre pas le sujet.
+  - Le modèle distingue connaissance générale, hypothèse et diagnostic établi.
+  - La provenance est identifiable dans les traces, et QUALYS évalue ces réponses.
+  - Cela ne remplace pas l'enrichissement d'EOS.
+- **F-5** : ATHÉNA étudie dès maintenant, en parallèle, le patrimoine du Conseil de jeu et des connaissances golfiques. Objet : ce qui est réutilisable pour le grand jeu (connaissances, diagnostics, leviers, exercices, prompts, mécanismes de recherche) et la meilleure stratégie d'intégration. Sans réintégrer aveuglément les anciens workflows, sans reconstruire ce qui existe, sans bloquer v0.4.2-r.
+- **C4-b : oui.** Comparaison de l'effort de raisonnement `low` et `medium` dans `ENV-BENCH`, mesurant ensemble la qualité golfique, la qualité conversationnelle, la latence et le coût. La qualité du raisonnement n'est pas réduite pour la seule vitesse.
+  - **Latence médiane de 10 s = indicateur d'amélioration.** À analyser : temps avant le premier jeton, temps de raisonnement, volume du contexte transmis, durée de génération.
+- **Organisation validée** : **v0.4.2-r** (rédaction, compréhension et sélection, diagnostic EOS, savoir du modèle tracé, mesures de latence), son rejeu sur QR et sur les variantes indépendantes ; puis **v0.4.3** avec l'entonnoir, maintenu dans l'Alpha, qui mobilise EOS, le contexte et ce qui est connu du joueur, sans questionnaire rigide.
+- **Méthode** : réutiliser au maximum le patrimoine et intégrer ces travaux aux missions existantes, sans nouveau chantier documentaire indépendant.
+## D-101. Étude du grand jeu (F-5) : S3 recommandée ; A3 conforme et lecture ciblée de G: (GJ-0.1) ; étape 0 faite après coup
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3, D-100).
+- **F5-ETUDE v1 et v1.1** (`preparation/F5/ETUDE_GRAND_JEU_v1.md`, `_v1_1.md`, ATHÉNA, proposé) :
+  - le savoir du grand jeu existe en **production** (`public.conseil_fiches` d'EOS, 166 fiches valides, structure de diagnostic) et est absent de la recette ;
+  - le graphe `kg_*` ne couvre que le putting et le petit jeu ; le grand jeu « repose sur les fiches seules » (roadmap GI) ;
+  - « Décider » du Conseil de jeu est du code déterministe. Le moteur du Conseil fait 4 appels Anthropic et 1 embedding.
+- **Recommandation S3 (ATHÉNA, partagée par ZEUS)** : des fiches grand jeu servies par codes, en première tranche d'une extension du graphe EOS.
+  - Sous-ensemble extrait de `conseil_fiches`, validé, puis installé en EOS Recette (manifeste v1.2).
+  - Avenant SKILLS : schéma structuré, codes élargis, fonction de lecture.
+  - Table trajectoire → codes dans le conducteur (C1-b).
+  - Questions et réponses posées par R-8.
+- **S2 (`conseil.decider`) écartée comme voie d'intégration** : seconde décision, double rédaction, composant interdit de modification, environ 9 s de latence. La logique de « Décider » reste une spécification à lire.
+- **Condition de retrait de C1-c** : une fiche validée existe pour la trajectoire.
+- **Questions pour Kris** :
+  1. S3 adoptée et S2 abandonnée ;
+  2. relevé GJ-0.2 en lecture seule sur `conseil_fiches` en production, par Kris (agrégats et codes) ;
+  3. validation des fiches pilotes ;
+  4. droits de reformulation et liens vidéo ;
+  5. réouverture du Skill `graphe-secteur-nils` en lecture (configuration).
+  - Points SKILLS : une ou deux enveloppes, plafond de codes, fonction de lecture.
+  - Plafond de deux questions discriminantes.
+  - Les prompts du Conseil ne sont que dans l'export qui contient des secrets (B6) : une extraction masquée par SECURITY demanderait l'accord de Kris.
+- **A3 (GJ-0.1)** : **CONFORME (0)**, identique aux comptages du registre F01-R (26 Glob).
+  - Lectures ciblées : roadmap GI §4-5, ETAT GI (sans la ligne 6), livraison SKILLS de l'enveloppe des fiches, demandes de qualification EOS v2, fiche LEGACY 03 du Conseil de jeu.
+  - Aucun export, corpus ou secret lu.
+  - Les lignes LEG-0021 et LEG-0031 n'ont pas été lues : le registre est sous `08_REFERENTIEL_ACQUIS`, hors périmètre (GJ-0.1b à mandater).
+- **Écart de ZEUS** : **l'étape 0 de A3** (comparaison des Skills de la session avec l'annexe de `preparation/NE-PREP-01/NE-PREP-01_phase2_resultats.md` l. 67-73) n'a pas été faite avant la délégation.
+  - **Faite après coup [V ZEUS]** : projet 5/5, utilisateur et plugins identiques nom pour nom, intégrés 19/19 ; **aucun Skill inconnu**. L'écart est sans effet.
+  - Règle rappelée : l'étape 0 précède toute délégation A3.
+- **Signalements** :
+  - le webhook du Conseil de jeu en production est « sans authentification déclarée » (fiche LEGACY 03 l. 10 et 26 ; déjà renvoyé à SECURITY par la fiche) ;
+  - écart interne à la fiche 03 sur la place de « Vérifier ».
+## D-102. Banc QR livré et fusionné ; contrat v0.4.2-r (ENG-09) proposé ; règle de la part réservée
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3, D-100).
+- **BANC-QR** (QUALYS, `eng/banc-qr` `2a56bc0`, fusion en avance rapide) :
+  - 15 cas publics (32 tours par passe), dont le rejeu exact des 6 messages de Kris et des variantes (hook, slice aux fers, putting long, approche, bunker) ;
+  - `CAMP-QR-01` (`ENV-QUALYS`, 4 passes, 128 tours, **1,41 à 3,46 USD**) ;
+  - `noter_qr.mjs`, 27 tests. Le script retrouve à l'identique la référence v0.4.1 (`references/base_v041_dlg01.json`, figée sous empreinte). Rejeu de Kris : 3 PASSE, 8 ECHEC.
+  - **Part réservée** : 12 cas, 63 tours, 0,69 à 1,70 USD. Elle est sous `qualification/banc_qr/reserve/`, ignorée par Git ; ses empreintes sont figées dans le LISEZMOI.
+  - **Décision ZEUS (proportionnée, D-052)** : la séparation reste fonctionnelle. Chaque mandat de DEVOS lui interdit de lire `qualification/banc_qr/reserve/` et les sorties de `CAMP-QR-01R` ; seuls des constats de défaut lui sont transmis. Pour une recette réellement aveugle, QUALYS rédige un jeu neuf au moment de la recette. Pas de règle de refus de configuration à ce stade.
+  - À ajuster avant de jouer : `candidat_attendu` et les drapeaux (APP-2). CONT-P3-a et CONT-P3-b sont jouables par la campagne, pas par le harnais.
+- **ENG-09** (`preparation/ENG-09/CONTRAT_V042R_v1.md`, `AVENANT_AV1_v1_3_projet.md`, ATHÉNA, proposés) :
+  - v0.4.2-r sans code gelé modifié, avec 5 drapeaux (`drapeaux@5`, 16 drapeaux) ;
+  - bloc de rédaction placé en fin d'`instructions` ;
+  - D0-v2 et ses seuils de déclenchement ;
+  - les cinq maillons de DEF-09 ;
+  - la provenance (C1-c) et la trace de latence ;
+  - 17 critères de rejeu ;
+  - effort estimé de DEVOS : environ 7,5 jours.
+  - **Paquet K3-1 à K3-8 soumis à Kris.**
+  - Proposition de ZEUS : **deux étapes sur la même branche**, une seule qualification finale. Étape 1 : lots L, R, P (environ 3 jours), puis un premier rejeu QR. Étape 2 : lots C et B.
+  - Nom retenu par ZEUS : `V04_2R/`, `nils.conducteur@0.4.2-r-cand`.
+- **Pièces commitées** : CAUSES-DLG01, QUAL-DLG01, F5-ETUDE v1 et v1.1, ENG-09.
