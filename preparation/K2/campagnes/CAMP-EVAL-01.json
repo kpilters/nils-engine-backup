@@ -13,28 +13,30 @@
     1.023,
     2.511
   ],
-  "description": "50 cas CONT (couche ouverte, messages seuls) et 40 scenarios de golfeurs d'entrainement, 3 passes (variabilite), profil demo_selection (drapeaux de l'Alpha : controle_contexte, selection_v04). Aucun attendu dans ce fichier : la grille de qualite est celle de QUALYS. Enveloppe ENV-QUALYS (15 USD, D-082). Estimation (0,011 a 0,027 USD par tour) : 558 tours pour l'ensemble, soit 6.138 a 15.066 USD ; 93 tours jouables sans profil (12 cas CONT, 31 tours par passe), soit 1.023 a 2.511 USD. Les scenarios a prerequis ne se jouent pas : -InclurePrerequis est refuse tant que la liaison au profil de test (etape 14 de la fiche 05) n'existe pas. Les 40 golfeurs sont a remplacer par SC-01 a SC-40 (QUALYS, apres K2-6).",
-  "candidat_attendu": "nils.conducteur@0.4.1-cand",
+  "description": "50 cas CONT (couche ouverte, messages seuls) et 40 scenarios de golfeurs d'entrainement, 3 passes (variabilite), profil eval sur v0.4.2 (drapeaux de l'Alpha controle_contexte et selection_v04, plus chiffres_v04 reserve au banc : trace traces.v04.chiffres ; chaine banc, SANS identite, RB-22.4). Aucun attendu dans ce fichier : la grille de qualite est celle de QUALYS. Enveloppe ENV-QUALYS (15 USD, D-082). Estimation (0,011 a 0,027 USD par tour) : 558 tours pour l'ensemble, soit 6.138 a 15.066 USD ; 93 tours jouables sans profil (12 cas CONT, 31 tours par passe), soit 1.023 a 2.511 USD. Les scenarios a prerequis ne se jouent pas : -InclurePrerequis est refuse tant que la liaison au profil de test (etape 14 de la fiche 05) n'existe pas. Les 40 golfeurs sont a remplacer par SC-01 a SC-40 (QUALYS, apres K2-6).",
+  "candidat_attendu": "nils.conducteur@0.4.2-cand",
+  "drapeaux_version_attendue": "nils.v04.drapeaux@4",
   "drapeaux_attendus_par_profil": {
-    "demo_selection": [
+    "eval": [
       "controle_contexte",
-      "selection_v04"
+      "selection_v04",
+      "chiffres_v04"
     ]
   },
   "passes": [
     {
       "id": "P1",
-      "profil": "demo_selection",
+      "profil": "eval",
       "repetition": 1
     },
     {
       "id": "P2",
-      "profil": "demo_selection",
+      "profil": "eval",
       "repetition": 2
     },
     {
       "id": "P3",
-      "profil": "demo_selection",
+      "profil": "eval",
       "repetition": 3
     }
   ],

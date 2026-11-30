@@ -96,6 +96,8 @@ const rf = (!o.error && o.reponse_fanzone && typeof o.reponse_fanzone === 'objec
 const texte = String(rf.reponse || rf.texte || '');
 if (/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}|\b[0-9a-f]{16,}\b|supabase|n8n|credential/i.test(texte)) anomalies.push('exposition_technique_possible');
 if (!o.error && !t4) anomalies.push('traces_v04_absentes');
+// APP-2 (ENG-08 §4.3) : un profil qui allume chiffres_v04 doit rendre traces.v04.chiffres sans erreur ; sinon anomalie (non bloquante : comptée dans la synthèse).
+if (!o.error && m.drapeaux && m.drapeaux.chiffres_v04 === true && !(t4 && t4.chiffres && typeof t4.chiffres === 'object' && !t4.chiffres.erreur)) anomalies.push('traces_chiffres_absentes');
 if (inconnuN > 0 && !o.error) anomalies.push('cout_inconnu');
 if (embInconnu) anomalies.push('cout_embedding_inconnu');
 complement = complement || !!tr.complement;
@@ -104,7 +106,9 @@ let sessionApres, historiqueEntree = null;
 const sessionAvant = $('Garde campagne').first().json.appel.session;
 if (!o.error && o.statut !== 'refus' && o.statut !== 'appel_invalide') {
   sessionApres = fusionT3(sessionAvant, Array.isArray(o.delta) ? o.delta : []);
-  historiqueEntree = { message: m.message, reponse: texte.slice(0, 1500), type_reponse: rf.type || null, registre: tr.registre || null, tour_id: m.tour_id };
+  // APP-2 (QUAL-V042, ENG-08 §4.3) : la réponse est gardée COMPLÈTE dans l'historique (la coupe à 1 500 caractères perdait des chiffres que le conducteur aurait rattachés). Borne de sécurité 12 000 caractères (le plafond de sortie du conducteur, 4 000 jetons, tient en dessous) ; au-delà : anomalie, jamais de coupe silencieuse.
+  if (texte.length > 12000) anomalies.push('reponse_historique_tronquee');
+  historiqueEntree = { message: m.message, reponse: texte.slice(0, 12000), type_reponse: rf.type || null, registre: tr.registre || null, tour_id: m.tour_id };
 } else sessionApres = sessionAvant;
 const cumulApres = +(m.cumul_avant + total).toFixed(6);
 // D-085 (a) : alerte à 80 % du plafond de l'enveloppe (cumul de toutes ses campagnes, après ce tour). Non bloquante : le tour est rendu normalement.

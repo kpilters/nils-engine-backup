@@ -4,7 +4,10 @@ const b = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ?
 const P = $('Paramètres (à renseigner par Kris)').first().json;
 const refus = (code, detail) => [{ json: { ok: false, reponse: { ok: false, refus: code, detail: detail ? String(detail).slice(0, 120) : undefined } } }];
 // Profils de drapeaux (liste fermée côté recette : le script n'envoie jamais de drapeau, seulement un nom de profil).
-const PROFILS = { eteint: {}, demo: { controle_contexte: true }, demo_selection: { controle_contexte: true, selection_v04: true } };
+// APP-2 : profil « eval » (chaîne banc) = demo_selection + chiffres_v04 (drapeau réservé au banc, trace traces.v04.chiffres, ENG-08 §4.3). RB-22.4 (SEC-NE-22) : tout profil qui allume chiffres_v04 est joué SANS identité (voir plus bas et « Préparer l'appel »).
+const PROFILS = { eteint: {}, demo: { controle_contexte: true }, demo_selection: { controle_contexte: true, selection_v04: true }, eval: { controle_contexte: true, selection_v04: true, chiffres_v04: true } };
+// RB-22.4 : champs qui porteraient une identité (ou une mémoire de joueur) vers le conducteur. Aucun n'est admis pour un profil qui allume chiffres_v04 ; la liste fermée des champs (OK, plus bas) les refuse déjà pour tous les profils.
+const IDENTITE = ['identite', 'compte', 'compte_test', 'data_autorisee', 'sceau', 'joueur_id', 'memoire_e1'];
 const ID = /^[A-Za-z0-9]{10,40}$/;
 const obj = v => v && typeof v === 'object' && !Array.isArray(v);
 if (!ID.test(String(P.conducteur_id || '')) || !ID.test(String(P.table_registre_id || '')) || P.conducteur_id === 'crSYXfMwpLb9zhEN') return refus('installation_incomplete', 'parametres a renseigner');
@@ -17,6 +20,9 @@ const maintenant = Date.now();
 if (maintenant >= echeance) return refus('canal_expire', 'echeance depassee');
 if (echeance - maintenant > 7 * 24 * 3600 * 1000) return refus('echeance_trop_lointaine', 'plus de 7 jours');
 if (!b) return refus('corps_invalide', 'objet JSON attendu');
+// RB-22.4 : pour un profil qui allume chiffres_v04, toute clé d'identité est refusée avec un code propre, AVANT la liste fermée : « identité absente » est imposée par le code (et non synthétique : la garde est plus stricte que RB-22.3).
+const profilDemande = typeof b.profil === 'string' && Object.prototype.hasOwnProperty.call(PROFILS, b.profil) ? PROFILS[b.profil] : null;
+if (profilDemande && profilDemande.chiffres_v04 === true) { const k = IDENTITE.find(x => Object.prototype.hasOwnProperty.call(b, x)); if (k) return refus('identite_interdite_profil_chiffres', k); }
 const OK = ['campagne', 'enveloppe', 'go_ref', 'profil', 'session_id', 'tour_id', 'message', 'session', 'historique'];
 for (const k of Object.keys(b)) if (!OK.includes(k)) return refus('champ_non_admis', k.slice(0, 30));
 if (typeof b.campagne !== 'string' || !/^CAMP-[A-Z0-9-]{2,40}$/.test(b.campagne)) return refus('campagne_invalide');

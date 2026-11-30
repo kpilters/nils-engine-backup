@@ -20,10 +20,13 @@ const NP = 'Paramètres (à renseigner par Kris)', NG = 'Garde campagne', NPR = 
 const CAMP_ENV = { 'CAMP-TEST-01': 'ENV-TEST', 'CAMP-TEST-PLAF': 'ENV-PLAF', 'CAMP-TEST-VERS': 'ENV-TEST', 'CAMP-TEST-B3': 'ENV-TEST', 'CAMP-TEST-B3C': 'ENV-TEST', 'CAMP-TEST-EMB': 'ENV-TEST', 'CAMP-TEST-LOCK': 'ENV-TEST', 'CAMP-TEST-ID': 'ENV-TEST',
   'CAMP-DIALOGUE-KRIS': 'ENV-KRIS', 'CAMP-TEST-DLG2': 'ENV-KRIS', 'CAMP-TEST-DLG3': 'ENV-KRIS',
   // OUT-1 : prévisionnel (ENV-PREV), alerte à 80 % (ENV-ALERT, ENV-ALERTD), échéance, verrou par enveloppe, E7 en script
-  'CAMP-TEST-PREV': 'ENV-PREV', 'CAMP-TEST-ALERT': 'ENV-ALERT', 'CAMP-TEST-ALERTD': 'ENV-ALERTD', 'CAMP-TEST-ALERT2': 'ENV-ALERT2', 'CAMP-TEST-ECH': 'ENV-TEST', 'CAMP-TEST-ECHD': 'ENV-KRIS', 'CAMP-TEST-ENV2': 'ENV-TEST', 'CAMP-TEST-LLMZ': 'ENV-TEST', 'CAMP-TEST-LENT': 'ENV-TEST', 'CAMP-TEST-DLGK': 'ENV-KRIS' };
+  'CAMP-TEST-PREV': 'ENV-PREV', 'CAMP-TEST-ALERT': 'ENV-ALERT', 'CAMP-TEST-ALERTD': 'ENV-ALERTD', 'CAMP-TEST-ALERT2': 'ENV-ALERT2', 'CAMP-TEST-ECH': 'ENV-TEST', 'CAMP-TEST-ECHD': 'ENV-KRIS', 'CAMP-TEST-ENV2': 'ENV-TEST', 'CAMP-TEST-LLMZ': 'ENV-TEST', 'CAMP-TEST-LENT': 'ENV-TEST', 'CAMP-TEST-DLGK': 'ENV-KRIS',
+  // APP-2 : v0.4.2 / profil eval, réponses vides ou non-objet, interruption, latence par palier (enveloppe propre : le cumul du registre partagé des autres tests ne les touche pas)
+  'CAMP-TEST-A2E': 'ENV-APP2', 'CAMP-TEST-A2V': 'ENV-APP2', 'CAMP-TEST-A2R': 'ENV-APP2', 'CAMP-TEST-A2D': 'ENV-APP2', 'CAMP-TEST-A2K': 'ENV-APP2', 'CAMP-TEST-A2X': 'ENV-APP2', 'CAMP-TEST-A2Q': 'ENV-APP2', 'CAMP-TEST-A2N': 'ENV-APP2',
+  'CAMP-EVAL-01': 'ENV-QUALYS' }; // CAMP-EVAL-01 livrée : jouée (un scénario, une passe) sur le faux conducteur v0.4.2 avec le profil eval
 // Échéance du canal (E1 à E4) : valeur modifiable par les tests ; 24 h par défaut (dans la fenêtre de 7 jours).
 const JOUR = 24 * 3600 * 1000;
-const PARAMS_TEST = { conducteur_id: 'cAnDiDaTfAkE0001', table_registre_id: 'tAbReGiStReTest01', enveloppes_usd: { 'ENV-TEST': 5, 'ENV-PLAF': 0.035, 'ENV-KRIS': 10, 'ENV-PREV': 0.525, 'ENV-ALERT': 0.1, 'ENV-ALERT2': 0.1, 'ENV-ALERTD': 0.05 }, campagne_enveloppe: CAMP_ENV,
+const PARAMS_TEST = { conducteur_id: 'cAnDiDaTfAkE0001', table_registre_id: 'tAbReGiStReTest01', enveloppes_usd: { 'ENV-TEST': 5, 'ENV-PLAF': 0.035, 'ENV-KRIS': 10, 'ENV-PREV': 0.525, 'ENV-ALERT': 0.1, 'ENV-ALERT2': 0.1, 'ENV-ALERTD': 0.05, 'ENV-APP2': 50, 'ENV-QUALYS': 15 }, campagne_enveloppe: CAMP_ENV,
   campagnes_ouvertes: Object.keys(CAMP_ENV), ouvert_jusqu_au: new Date(Date.now() + JOUR).toISOString(), fenetre_requete_usd: 5, bornes_jetons: { entree: 40000, sortie: 4000 }, tarif_embedding_usd_par_million: 0.1 };
 // Enveloppes dont le test isole un autre contrôle que le prévisionnel : bornes de jetons minimales (prévisionnel ~ 0) pour que le contrôle testé (plafond dur, alerte) soit seul en jeu.
 const BORNES_PAR_ENV = { 'ENV-PLAF': { entree: 1, sortie: 1 }, 'ENV-ALERT': { entree: 1, sortie: 1 }, 'ENV-ALERT2': { entree: 1, sortie: 1 }, 'ENV-ALERTD': { entree: 1, sortie: 1 } };
@@ -247,9 +250,50 @@ attendu('mesurer : cumul de l\'enveloppe rendu (avant, après, plafond)', m1.rep
 
 testsAlerte();
 
+// ---- APP-2 : profil eval, RB-22.4 (identité), anomalie traces_chiffres_absentes, réponse non tronquée, empreintes
+const PROFILS_SRC = new Function('return ' + /const PROFILS = (\{.*\});/.exec(codes[NG])[1])();
+const profChiffres = Object.keys(PROFILS_SRC).filter(k => PROFILS_SRC[k].chiffres_v04 === true);
+const geEval = garde(corps({ profil: 'eval' }));
+attendu('APP-2 : profil eval = controle_contexte + selection_v04 + chiffres_v04, et il est le seul profil qui allume chiffres_v04 ; les trois profils existants sont inchangés', geEval.ok === true && JSON.stringify(Object.keys(geEval.appel.drapeaux).sort()) === '["chiffres_v04","controle_contexte","selection_v04"]' && Object.values(geEval.appel.drapeaux).every(v => v === true)
+  && profChiffres.join() === 'eval' && Object.keys(PROFILS_SRC).sort().join() === 'demo,demo_selection,eteint,eval' && JSON.stringify(PROFILS_SRC.demo) === '{"controle_contexte":true}' && Object.keys(PROFILS_SRC.eteint).length === 0 && !('chiffres_v04' in PROFILS_SRC.demo_selection));
+const IDENT_CLES = ['identite', 'compte', 'compte_test', 'data_autorisee', 'sceau', 'joueur_id', 'memoire_e1'];
+const IDENT_VALEURS = [{ compte: 'a5a5a5a5-0000-4000-8000-00000000000a' }, {}, null, 'x', true, { compte: 'a5a5a5a5-0000-4000-8000-00000000000a', data_autorisee: false }];
+attendu('RB-22.4 : pour TOUT profil qui allume chiffres_v04 (déduit du code de la garde), toute clé d\'identité ou de mémoire de joueur, quelle que soit la valeur (dont le compte synthétique : « absente » est plus strict que « absente ou synthétique »), est refusée avec le code identite_interdite_profil_chiffres, sans appel',
+  profChiffres.length >= 1 && profChiffres.every(pf => IDENT_CLES.every(k => IDENT_VALEURS.every(v => { const r = garde(corps({ profil: pf, [k]: v })); return r.ok === false && r.reponse.refus === 'identite_interdite_profil_chiffres' && r.reponse.detail === k; }))));
+attendu('RB-22.4 : pour les autres profils l\'identité reste refusée en bloc par la liste fermée des champs (champ_non_admis) ; le drapeau chiffres_v04 ne peut pas être demandé par la requête (champ_non_admis) ; sans clé d\'identité, le profil eval est accepté',
+  Object.keys(PROFILS_SRC).filter(k => !profChiffres.includes(k)).every(pf => IDENT_CLES.every(k => garde(corps({ profil: pf, [k]: {} })).reponse.refus === 'champ_non_admis'))
+  && garde(corps({ profil: 'eval', drapeaux: { chiffres_v04: true } })).reponse.refus === 'champ_non_admis' && garde(corps({ profil: 'demo_selection', v04: { v: 2 } })).reponse.refus === 'champ_non_admis' && garde(corps({ profil: 'eval' })).ok === true);
+attendu('RB-22.4 : le contrôle d\'identité du profil eval précède la liste fermée et l\'échéance reste prioritaire (canal expiré = canal_expire)', garde(corps({ profil: 'eval', identite: {} }), { ouvert_jusqu_au: '2020-01-01T00:00:00Z' }).reponse.refus === 'canal_expire' && /identite_interdite_profil_chiffres/.test(codes[NG]) && codes[NG].indexOf('identite_interdite_profil_chiffres') < codes[NG].indexOf('champ_non_admis'));
+const prE = prep(corps({ profil: 'eval' }));
+const CLES_ENTREE = ['v', 'session_id', 'tour_id', 'jeton', 'version', 'client_msg_id', 'moteur_cognitif', 'message', 'session', 'historique', 'chaine', 'budget', 'date_ref', 'garde_budget', 'c5_ombre', 'contexte_c5', 'v04'];
+attendu('RB-22.4 : l\'appel du conducteur du profil eval est en chaîne banc, porte v04.drapeaux (3 drapeaux dont chiffres_v04), et aucune clé d\'identité ni de mémoire : ses clés sont exactement celles du contrat d\'appel', prE.ok === true && prE.entree.chaine.length === 1 && prE.entree.chaine[0] === 'banc' && prE.entree.v04.v === 2 && prE.entree.v04.drapeaux.chiffres_v04 === true && Object.keys(prE.entree.v04.drapeaux).length === 3
+  && IDENT_CLES.every(k => !(k in prE.entree)) && Object.keys(prE.entree).sort().join() === CLES_ENTREE.slice().sort().join() && prE.meta.drapeaux.chiffres_v04 === true);
+const tamper = extra => run(NPR, [TARIF], { [NP]: PARAMS_TEST, [NG]: { ok: true, appel: Object.assign({}, geEval.appel, extra) }, 'Lire registre': [{}] })[0].json;
+attendu('RB-22.4 (seconde barrière, Préparer l\'appel) : si un appel de profil eval portait une identité malgré la garde, l\'appel du conducteur n\'est pas construit (refus identite_interdite_profil_chiffres) ; sans ajout, il est construit', IDENT_CLES.every(k => { const t = tamper({ [k]: {} }); return t.ok === false && t.reponse.refus === 'identite_interdite_profil_chiffres' && !('entree' in t); }) && tamper({}).ok === true);
+const mEval = (extra, p) => mesx(sortieCond(extra), null, p, corps({ profil: 'eval' })).reponse;
+const chOk = { version: 'nils.v04.chiffres@1', citables: [], cites: [], declares: { n: 0 } };
+const sansChiffres = mEval();
+const avecChiffres = (() => { const o = sortieCond(); o.traces.v04.chiffres = chOk; return mesx(o, null, null, corps({ profil: 'eval' })).reponse; })();
+const chErreur = (() => { const o = sortieCond(); o.traces.v04.chiffres = { erreur: 'x' }; return mesx(o, null, null, corps({ profil: 'eval' })).reponse; })();
+const sansChiffresSel = mes(sortieCond()).reponse;
+attendu('ENG-08 §4.3 : anomalie traces_chiffres_absentes si le profil allume chiffres_v04 et que traces.v04.chiffres manque ou porte une erreur ; rien si la trace est présente ; rien pour un profil qui n\'allume pas chiffres_v04 ; la trace est recopiée en entier', sansChiffres.anomalies.includes('traces_chiffres_absentes') && chErreur.anomalies.includes('traces_chiffres_absentes') && !avecChiffres.anomalies.includes('traces_chiffres_absentes') && !sansChiffresSel.anomalies.includes('traces_chiffres_absentes') && JSON.stringify(avecChiffres.traces_v04.chiffres) === JSON.stringify(chOk));
+const longTxt = n => 'Chiffre 12 et 3,5. '.repeat(Math.ceil(n / 19)).slice(0, n);
+const mLong = n => mes(sortieCond({ reponse_fanzone: { reponse: longTxt(n), type: 'texte', choix: [] } })).reponse;
+attendu('QUAL-V042 : la réponse de l\'historique n\'est plus coupée à 1 500 caractères : 1 500, 3 001, 5 000 et 12 000 caractères sont gardés en entier, identiques au texte rendu', [1500, 1501, 3001, 5000, 12000].every(n => { const r = mLong(n); return r.historique_entree.reponse.length === n && r.historique_entree.reponse === r.texte && !r.anomalies.includes('reponse_historique_tronquee'); }));
+attendu('QUAL-V042 : au-delà de 12 000 caractères, la coupe n\'est jamais silencieuse (anomalie reponse_historique_tronquee) ; le texte rendu au script reste complet ; la ligne de registre ne porte aucun texte', (() => { const r = mLong(13000); return r.historique_entree.reponse.length === 12000 && r.texte.length === 13000 && r.anomalies.includes('reponse_historique_tronquee') && !/Chiffre/.test(JSON.stringify(mes(sortieCond({ reponse_fanzone: { reponse: longTxt(13000), type: 'texte', choix: [] } })).ligne)); })());
+{
+  const empr = fs.readFileSync(path.join(D, 'EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt'), 'utf8').trim().split('\n');
+  const shaT = s => crypto.createHash('sha256').update(s, 'utf8').digest('hex');
+  const noeudsSrc = { 'Garde campagne': 'garde.js', "Préparer l'appel": 'preparer.js', 'Mesurer': 'mesurer.js', 'Entrée du conducteur': 'entree.js', 'Paramètres (à renseigner par Kris)': 'parametres.js' };
+  attendu('APP-2 : le fichier d\'empreintes, les codes extraits et le JSON du workflow sont ceux des sources noeuds/*.js (régénérés après modification) ; 5 nœuds de code', Object.entries(noeudsSrc).every(([nom, f]) => { const s = fs.readFileSync(path.join(D, 'noeuds', f), 'utf8').replace(/\r\n/g, '\n').replace(/\n$/, ''); return codes[nom] === s && wf.nodes.find(n => n.name === nom).parameters.jsCode === s && empr.includes(shaT(s) + '  ' + nom); }) && empr.length === 5);
+}
+
 // ---- Faux webhook local : rejoue Garde, Préparer, Entrée, (faux conducteur), Mesurer avec un faux registre
 const TOKEN = 'TOK-' + crypto.randomBytes(16).toString('hex');
 const REGISTRE = [], REQUETES = [], ENTREES = [];
+// APP-2 : version et trace que rend le faux conducteur (réglées par les tests : v0.4.1 par défaut, v0.4.2 = drapeaux@4 avec traces.v04.chiffres quand chiffres_v04 est allumé)
+const FAUX = { version: 'nils.conducteur@0.4.1-cand', drapeauxVersion: undefined, chiffres: false };
+let URL_SERVEUR = '';
 function fauxConducteur(e) {
   ENTREES.push(e);
   const msg = e.message;
@@ -258,6 +302,9 @@ function fauxConducteur(e) {
   if (/PANNE/.test(msg)) return { error: { message: 'boum' } };
   const o = sortieCond({ reponse_fanzone: { reponse: 'Reponse simulee ' + e.tour_id, type: 'texte', choix: [] } });
   o.traces.v04.drapeaux.actifs = Object.keys(e.v04.drapeaux).sort();
+  o.traces.v04.version = FAUX.version; if (FAUX.drapeauxVersion) o.traces.v04.drapeaux.version = FAUX.drapeauxVersion;
+  if (FAUX.chiffres && e.v04.drapeaux.chiffres_v04) o.traces.v04.chiffres = { version: 'nils.v04.chiffres@1', citables: [], cites: [], declares: { n: 0 } };
+  if (/LONGUE/.test(msg)) o.reponse_fanzone.reponse = 'Texte long. '.repeat(334).slice(0, 4000);
   if (/BADVERSION/.test(msg)) o.traces.v04.version = 'nils.conducteur@0.4.0-cand';
   if (/LLMCOMP/.test(msg)) o.journal.appels.push({ type: 'competence', capacite: 'calendrier', competence: 'calendrier', statut: 'ok', appels_llm: 1 });
   // E7 (forme réelle du conducteur : haiku_in / haiku_out toujours présents au premier niveau, 0 par défaut) : appel modèle déclaré sans jetons rendus
@@ -275,6 +322,7 @@ function traiter(b) {
   const m = run('Mesurer', [fauxConducteur(run('Entrée du conducteur', [{}], nodes)[0].json)], nodes)[0].json;
   REGISTRE.push(m.ligne);
   if (/SANSCOUT/.test(b.message)) delete m.reponse.cout; // réponse sans coût : B3
+  if (/TOTALBAD/.test(b.message)) m.reponse.cout.total_usd = 'abc'; // APP-2 : coût illisible = erreur du script (sortie anormale : try/finally)
   return m.reponse;
 }
 const serveur = http.createServer((req, res) => {
@@ -282,6 +330,10 @@ const serveur = http.createServer((req, res) => {
     let corpsRecu = null; try { corpsRecu = JSON.parse(Buffer.concat(buf).toString('utf8')); } catch (x) { /* corps non JSON */ }
     REQUETES.push({ url: req.url, method: req.method, jeton_ok: req.headers['x-nils-campagne'] === TOKEN, content_type: req.headers['content-type'], enveloppe: corpsRecu && corpsRecu.enveloppe });
     if (req.method !== 'POST' || req.headers['x-nils-campagne'] !== TOKEN) { res.writeHead(403, { 'content-type': 'application/json' }); return res.end('{"message":"Forbidden"}'); }
+    // APP-2 / OUT-3 : réponses HTTP 200 sans objet JSON, rendues telles quelles (sans coût, sans registre) quand le message commence par un marqueur REP...
+    const BRUT = { REPVIDE: '', REPNULL: 'null', REPTAB: '[]', REPBLANC: '  \r\n  ', REPSCAL: '42', REPTAB1: '[{"ok":true}]', REPTEXTE: () => 'Bad gateway ' + URL_SERVEUR + ' https://interne.exemple.invalid/webhook/zz jeton ' + TOKEN };
+    const mBrut = corpsRecu && typeof corpsRecu.message === 'string' ? /^(REP[A-Z0-9]+)/.exec(corpsRecu.message) : null;
+    if (mBrut && mBrut[1] in BRUT) { const v = BRUT[mBrut[1]]; res.writeHead(200, { 'content-type': mBrut[1] === 'REPTEXTE' ? 'text/plain' : 'application/json' }); return res.end(typeof v === 'function' ? v() : v); }
     let r; try { r = traiter(corpsRecu); } catch (e) { r = { ok: false, refus: 'corps_invalide', detail: String(e.message).slice(0, 80) }; }
     const repondre = () => { res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(r)); };
     if (corpsRecu && typeof corpsRecu.message === 'string' && /LENT/.test(corpsRecu.message)) setTimeout(repondre, 9000); else repondre(); // LENT : réponse retardée, pour tenir un processus « en vol » (verrou par enveloppe)
@@ -302,7 +354,7 @@ const lireJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 
 (async () => {
   await new Promise(r => serveur.listen(0, '127.0.0.1', r));
-  const port = serveur.address().port, URL = 'http://127.0.0.1:' + port + '/webhook/test';
+  const port = serveur.address().port, URL = 'http://127.0.0.1:' + port + '/webhook/test'; URL_SERVEUR = URL;
   const T = fs.mkdtempSync(path.join(os.tmpdir(), 'nils-camp-test-'));
   const fJeton = path.join(T, 'jeton.txt'); fs.writeFileSync(fJeton, TOKEN + '\n');
   const fMauvais = path.join(T, 'mauvais.txt'); fs.writeFileSync(fMauvais, 'MAUVAIS-' + crypto.randomBytes(16).toString('hex'));
@@ -399,7 +451,8 @@ const lireJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
   const l1 = su.out.split(/\r?\n/).map(s => s.trim());
   const val = k => l1.filter(l => l.startsWith(k + '=')).map(l => l.slice(k.length + 1));
   const msg = k => val(k)[0] || '';
-  const refuse = (k, motif) => new RegExp(motif).test(msg(k)) && /aucun jeton lu|^REFUS/.test(msg(k)) && !/^accepte/.test(msg(k));
+  // APP-2 / T1 (QUAL-OUT2) : le texte « aucun jeton lu » est exige au niveau unitaire pour chaque refus d'URL (et non plus « aucun jeton lu » OU un message qui commence par REFUS).
+  const refuse = (k, motif) => new RegExp(motif).test(msg(k)) && /^REFUS/.test(msg(k)) && /aucun jeton lu/.test(msg(k)) && !/^accepte/.test(msg(k));
   attendu('R1 : hors -ModeTest, -FichierJeton n\'est admis que sous C:\\NILS\\restreint\\K2\\ (calcul de chaine, aucune lecture) ; accepte, y compris en minuscules et avec « / »', val('J').length === 2 && val('J').every(v => v === 'accepte'), su.out + su.err);
   attendu('R1 : hors -ModeTest, refuses avant toute lecture : un fichier hors restreint, restreint hors K2, K2\\..\\autre, un dossier voisin K22, les sorties de campagne ; en -ModeTest un jeton fictif hors restreint reste admis', val('JX').length === 5 && val('JX').every(v => /n est admis que sous C:\\NILS\\restreint\\K2\\/.test(v)) && val('JT')[0] === 'accepte', su.out + su.err);
   attendu('N2 (SEC-NE-20c) : hors -ModeTest, un -FichierJeton relatif ou lie au dossier courant (jeton.txt, .\\x, ..\\x, K2\\x, C:x, \\x, /x) est refuse avant toute lecture ; en -ModeTest un chemin relatif de jeton fictif reste admis', val('N2').length === 7 && val('N2').every(v => /doit etre un chemin absolu/.test(v)) && val('N2T')[0] === 'accepte', su.out + su.err);
@@ -670,6 +723,167 @@ const lireJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
   attendu('alerte (dialogue) : affichée aux tours 4 et 5 seulement (80 % de 0,05), non bloquante (5 tours joués, code 0, aucun arrêt), écrite dans synthese.json et journal.log, marqueur ALERTE_ENVELOPPE_80_POURCENT en dernière ligne', r.code === 0 && (r.out.match(/>>> ALERTE 80 % : enveloppe ENV-ALERTD/g) || []).length === 2 && /Fin : 5 tour/.test(r.out) && sDa.arret === null && sDa.alerte_enveloppe && sDa.alerte_enveloppe.enveloppe === 'ENV-ALERTD' && sDa.alerte_enveloppe.pourcentage === 100 && /ALERTE_80 enveloppe=ENV-ALERTD/.test(fs.readFileSync(path.join(dDa, 'journal.log'), 'utf8')) && /^ALERTE_ENVELOPPE_80_POURCENT enveloppe=ENV-ALERTD .*A REMONTER A ZEUS/.test(r.out.trim().split(/\r?\n/).pop()) && !(toutLire(dDa).map(f => fs.readFileSync(f, 'utf8')).join('\n') + r.out + r.err).includes(TOKEN), r.out + r.err);
   const fDref = camp('CAMP-DIALOGUE-KRIS', { campagne: 'CAMP-DIALOGUE-KRIS', enveloppe: 'ENV-KRIS', mode: 'scenarios', enveloppe_usd: 10, passes: [], scenarios: [] });
   await refusPs('dialoguer.ps1 : refuse un fichier qui n\'est pas un dialogue', 'dialoguer.ps1', ['-Campagne', fDref, '-GoRef', 'GO_CAMP_dlg2', '-Messages', fM, ...base], 'dialogue');
+
+  // ======== APP-2 ========
+  const sha12 = s => crypto.createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
+  const tousTextes = d => toutLire(d).map(f => fs.readFileSync(f, 'utf8')).join('\n');
+  const FUITE = /127\.0\.0\.1|localhost|interne\.exemple|webhook\/(test|zz)/i;
+  const D_ALL = { eteint: [], demo: ['controle_contexte'], demo_selection: ['controle_contexte', 'selection_v04'], eval: ['controle_contexte', 'selection_v04', 'chiffres_v04'] };
+  const c42 = (nom, o) => camp(nom, Object.assign({ campagne: nom, enveloppe: 'ENV-APP2', enveloppe_usd: 50, candidat_attendu: 'nils.conducteur@0.4.2-cand', drapeaux_version_attendue: 'nils.v04.drapeaux@4', drapeaux_attendus_par_profil: D_ALL }, o));
+  const dlg = (nom, o) => camp(nom, Object.assign({ campagne: nom, enveloppe: 'ENV-APP2', mode: 'dialogue', enveloppe_usd: 50, profil_par_defaut: 'demo', passes: [], scenarios: [] }, o));
+  const msgs = (nom, lignes) => { const f = path.join(T, nom + '.txt'); fs.writeFileSync(f, lignes.join('\n') + '\n', 'utf8'); return f; };
+  const synD = nom => lireJson(path.join(dernier(path.join(SORT, nom)), 'synthese.json'));
+  const dirD = nom => dernier(path.join(SORT, nom));
+  const verrousLibres = nom => !fs.existsSync(path.join(SORT, nom, 'verrou.lock')) && !fs.existsSync(path.join(SORT, '_enveloppes', 'ENV-APP2.lock'));
+
+  // -- 1. Compatibilite v0.4.2 (drapeaux@4, 11 drapeaux) et v0.4.1 : le candidat attendu est declare par la campagne
+  FAUX.version = 'nils.conducteur@0.4.2-cand'; FAUX.drapeauxVersion = 'nils.v04.drapeaux@4'; FAUX.chiffres = true;
+  const fA = c42('CAMP-TEST-A2E', { passes: [{ id: 'E1', profil: 'eval' }, { id: 'E2', profil: 'demo_selection' }, { id: 'E3', profil: 'eteint' }], scenarios: [un('S1', ['Bonjour', 'Un exercice LONGUE', 'Merci'])] });
+  let nA = ENTREES.length;
+  r = await ps('campagne.ps1', ['-Campagne', fA, '-GoRef', 'GO_CAMP_app21', ...base]);
+  let sA = synD('CAMP-TEST-A2E'), eA = ENTREES.slice(nA), dA = dirD('CAMP-TEST-A2E');
+  attendu('APP-2 / 1 : campagne déclarant v0.4.2 + drapeaux@4, passes eval, demo_selection, eteint : 9 tours aboutis, aucun arrêt (ni version_v04_inattendue ni drapeaux_inattendus), aucune anomalie, code 0', r.code === 0 && sA.arret === null && sA.tours_joues === 9 && sA.tours_ok === 9 && sA.anomalies.length === 0, r.out + r.err + JSON.stringify(sA.anomalies));
+  attendu('RB-22.4 (appel réel) : seuls les tours du profil eval allument chiffres_v04 ; chaîne banc, aucune identité ni mémoire dans aucun appel du conducteur', eA.length === 9 && eA.slice(0, 3).every(e => e.v04.drapeaux.chiffres_v04 === true && e.chaine[0] === 'banc') && eA.slice(3).every(e => !('chiffres_v04' in e.v04.drapeaux)) && eA.every(e => IDENT_CLES.every(k => !(k in e))));
+  attendu('ENG-08 §4.3 : la trace traces.v04.chiffres est recopiée dans le fichier de tour du profil eval ; les autres profils n\'en portent pas', lireJson(path.join(dA, 'tours', 'E1', 'S1_T01.json')).reponse.traces_v04.chiffres.version === 'nils.v04.chiffres@1' && !('chiffres' in lireJson(path.join(dA, 'tours', 'E2', 'S1_T01.json')).reponse.traces_v04) && lireJson(path.join(dA, 'tours', 'E1', 'S1_T01.json')).reponse.traces_v04.drapeaux.version === 'nils.v04.drapeaux@4');
+  attendu('QUAL-V042 (appel réel) : la réponse de 4 000 caractères du tour 2 revient en entier dans l\'historique du tour 3 (et non coupée à 1 500)', eA[2].historique.length === 2 && eA[2].historique[1].reponse.length === 4000 && lireJson(path.join(dA, 'tours', 'E1', 'S1_T02.json')).reponse.texte.length === 4000);
+  const versions = async (nom, conduc, campOpts, profil) => {
+    FAUX.version = conduc.version; FAUX.drapeauxVersion = conduc.dv; FAUX.chiffres = conduc.chiffres !== false;
+    const f = c42('CAMP-TEST-A2V', Object.assign({ passes: [{ id: 'V1', profil: profil || 'demo_selection' }], scenarios: [un('S1', ['Bonjour', 'Merci'])] }, campOpts));
+    const x = await ps('campagne.ps1', ['-Campagne', f, '-GoRef', 'GO_CAMP_app2v', ...base]);
+    return { x, s: synD('CAMP-TEST-A2V') };
+  };
+  let v = await versions('v041_vs_042', { version: 'nils.conducteur@0.4.1-cand', dv: undefined });
+  attendu('APP-2 / 1 : le conducteur v0.4.1 face à une campagne qui attend v0.4.2 : arrêt immédiat version_v04_inattendue, code 2 (1 tour)', v.x.code === 2 && v.s.arret === 'version_v04_inattendue' && v.s.tours_joues === 1, v.x.out + v.x.err);
+  v = await versions('v042_vs_041', { version: 'nils.conducteur@0.4.2-cand', dv: 'nils.v04.drapeaux@4' }, { candidat_attendu: 'nils.conducteur@0.4.1-cand' });
+  attendu('APP-2 / 1 : le conducteur v0.4.2 face à une campagne qui attend v0.4.1 : version_v04_inattendue (le candidat attendu est celui de la campagne, pas une liste implicite)', v.x.code === 2 && v.s.arret === 'version_v04_inattendue', v.x.out + v.x.err);
+  v = await versions('liste_v3', { version: 'nils.conducteur@0.4.2-cand', dv: 'nils.v04.drapeaux@3' });
+  attendu('APP-2 / 1 : v0.4.2 mais liste de drapeaux @3 au lieu de @4 (campagne qui déclare drapeaux_version_attendue) : arrêt drapeaux_inattendus, code 2', v.x.code === 2 && v.s.arret === 'drapeaux_inattendus', v.x.out + v.x.err);
+  v = await versions('eval_sans_chiffres_attendu', { version: 'nils.conducteur@0.4.2-cand', dv: 'nils.v04.drapeaux@4' }, { drapeaux_attendus_par_profil: { eval: ['controle_contexte', 'selection_v04'] } }, 'eval');
+  attendu('APP-2 / 1 : profil eval dont la liste attendue omet chiffres_v04 alors que le conducteur l\'allume : drapeaux_inattendus (la liste est vérifiée à l\'identique), code 2', v.x.code === 2 && v.s.arret === 'drapeaux_inattendus', v.x.out + v.x.err);
+  v = await versions('v041_ok', { version: 'nils.conducteur@0.4.1-cand', dv: undefined }, { candidat_attendu: 'nils.conducteur@0.4.1-cand', drapeaux_version_attendue: undefined });
+  attendu('APP-2 / 1 : v0.4.1 reste acceptée tant qu\'elle est en recette : campagne qui déclare v0.4.1 (sans version de liste) face à un conducteur v0.4.1 = 2 tours, aucun arrêt, code 0', v.x.code === 0 && v.s.arret === null && v.s.tours_ok === 2, v.x.out + v.x.err);
+  // anomalie traces_chiffres_absentes comptée dans la synthèse, non bloquante
+  FAUX.version = 'nils.conducteur@0.4.2-cand'; FAUX.drapeauxVersion = 'nils.v04.drapeaux@4'; FAUX.chiffres = false;
+  const fC = c42('CAMP-TEST-A2E', { passes: [{ id: 'E1', profil: 'eval' }], scenarios: [un('S1', ['Bonjour', 'Merci'])] });
+  r = await ps('campagne.ps1', ['-Campagne', fC, '-GoRef', 'GO_CAMP_app22', ...base]);
+  sA = synD('CAMP-TEST-A2E');
+  attendu('ENG-08 §4.3 (script) : profil eval sans traces.v04.chiffres : anomalie traces_chiffres_absentes comptée (2), campagne non arrêtée, code 0', r.code === 0 && sA.arret === null && sA.tours_ok === 2 && sA.anomalies.length === 1 && sA.anomalies[0].code === 'traces_chiffres_absentes' && sA.anomalies[0].n === 2, r.out + r.err + JSON.stringify(sA.anomalies));
+  FAUX.chiffres = true;
+  // CAMP-EVAL-01 livrée : un scénario CONT jouable, une passe, profil eval sur le faux conducteur v0.4.2
+  const cEv = lireJson(fEval); const scEv = cEv.scenarios.find(s => s.id === 'SYNTH-CONT-02-03');
+  nA = ENTREES.length;
+  r = await ps('campagne.ps1', ['-Campagne', fEval, '-GoRef', 'GO_CAMP_app23', '-Scenarios', 'SYNTH-CONT-02-03', '-Passes', 'P1', ...base]);
+  sA = synD('CAMP-EVAL-01');
+  attendu('APP-2 / 2 : CAMP-EVAL-01 livrée, scénario CONT jouable, passe P1 (profil eval) sur v0.4.2 : tours aboutis sans arrêt ni anomalie, appels en profil eval (chiffres_v04, chaîne banc, sans identité), code 0', r.code === 0 && sA.arret === null && sA.tours_ok === scEv.messages.length && sA.anomalies.length === 0 && ENTREES.slice(nA).length === scEv.messages.length && ENTREES.slice(nA).every(e => e.v04.drapeaux.chiffres_v04 === true && e.chaine[0] === 'banc' && IDENT_CLES.every(k => !(k in e))), r.out + r.err + JSON.stringify(sA.anomalies));
+
+  // -- 2. Fichiers de campagne livres : coherents avec les profils de la garde
+  const cQR = lireJson(path.join(D, 'CAMP-QR-01.json')), cInt2 = lireJson(fInt), cDlg2 = lireJson(path.join(D, 'CAMP-DIALOGUE-KRIS.json'));
+  const coherent = c => (c.passes || []).every(p => p.profil in PROFILS_SRC && JSON.stringify(Object.keys(PROFILS_SRC[p.profil]).sort()) === JSON.stringify((c.drapeaux_attendus_par_profil[p.profil] || []).slice().sort()));
+  attendu('APP-2 : chaque profil joué par une campagne livrée (INT-01, EVAL-01, QR-01) est connu de la garde et sa liste de drapeaux attendus est exactement celle de la garde ; QR-01 vise v0.4.2 sans modification et est rattachée à son enveloppe dans les Paramètres livrés', [cInt2, cEv, cQR].every(coherent) && cQR.candidat_attendu === 'nils.conducteur@0.4.2-cand' && cQR.enveloppe === livre.campagne_enveloppe[cQR.campagne] && cDlg2.profil_par_defaut in PROFILS_SRC);
+  attendu('APP-2 : CAMP-EVAL-01 livrée = v0.4.2 (drapeaux@4), 3 passes de profil eval, liste attendue controle_contexte + selection_v04 + chiffres_v04 ; CAMP-INT-01 et CAMP-DIALOGUE-KRIS restent déclarées sur v0.4.1 (toujours acceptée)', cEv.candidat_attendu === 'nils.conducteur@0.4.2-cand' && cEv.drapeaux_version_attendue === 'nils.v04.drapeaux@4' && cEv.passes.length === 3 && cEv.passes.every(p => p.profil === 'eval') && JSON.stringify(cEv.drapeaux_attendus_par_profil.eval) === '["controle_contexte","selection_v04","chiffres_v04"]'
+    && cInt2.candidat_attendu === 'nils.conducteur@0.4.1-cand' && cDlg2.candidat_attendu === 'nils.conducteur@0.4.1-cand' && !/"(identite|compte|compte_test|data_autorisee|memoire_e1)":/.test(JSON.stringify(cEv)));
+  r = await ps('campagne.ps1', ['-Campagne', fEval, '-Webhook', URL, '-GoRef', 'GO_CAMP_sim6', '-SimulationSeule', '-ModeTest', '-RacineSorties', SORT]);
+  attendu('APP-2 : -SimulationSeule de CAMP-EVAL-01 annonce le profil eval pour les trois passes (93 tours jouables)', r.code === 0 && (r.out.match(/passe P\d profil eval/g) || []).length === 3 && /93 tour\(s\)/.test(r.out), r.out + r.err);
+  const fDp = dlg('CAMP-TEST-A2D');
+  await refusPs('RB-22.4 : dialoguer.ps1 ne sait pas jouer le profil eval (chiffres_v04 n\'est pas allumable dans le dialogue de Kris) : -Profil eval refusé', 'dialoguer.ps1', ['-Campagne', fDp, '-GoRef', 'GO_CAMP_app24', '-Profil', 'eval', '-Messages', fM, ...base], 'profil inconnu');
+  let nD = ENTREES.length;
+  r = await ps('dialoguer.ps1', ['-Campagne', fDp, '-GoRef', 'GO_CAMP_app25', '-Messages', msgs('m_eval', ['/profil eval', 'Bonjour', '/fin']), ...base]);
+  attendu('RB-22.4 : « /profil eval » est refusé dans le dialogue (« Profil inconnu. ») ; le tour suivant part avec le profil précédent, sans chiffres_v04', r.code === 0 && /Profil inconnu\./.test(r.out) && ENTREES.length === nD + 1 && !('chiffres_v04' in ENTREES[nD].v04.drapeaux), r.out + r.err);
+
+  // -- 3. OUT-3 : reponse vide ou non-objet, classee et tracee
+  const CLASSES = [['REPVIDE', 'reponse_vide', 0, /REPONSE VIDE du webhook \(http 200\)/], ['REPBLANC', 'reponse_vide', 0, /REPONSE VIDE/], ['REPNULL', 'reponse_non_objet', 4, /REPONSE INATTENDUE du webhook \(http 200, 4 caracteres\)/], ['REPTAB', 'reponse_non_objet', 2, /REPONSE INATTENDUE/],
+    ['REPSCAL', 'reponse_non_objet', 2, /REPONSE INATTENDUE/], ['REPTAB1', 'reponse_non_objet', 13, /REPONSE INATTENDUE/], ['REPTEXTE', 'reponse_non_json', null, /REPONSE ILLISIBLE du webhook \(http 200,/]];
+  const resC = [];
+  for (const [mk, classe, lg, rx] of CLASSES) {
+    nD = ENTREES.length;
+    const x = await ps('dialoguer.ps1', ['-Campagne', fDp, '-GoRef', 'GO_CAMP_app26', '-Messages', msgs('m_' + mk, [mk, 'Bonjour suite', '/fin']), ...base]);
+    const d = dirD('CAMP-TEST-A2D'), t1 = lireJson(path.join(d, 'tours', 'T001.json')), t2 = lireJson(path.join(d, 'tours', 'T002.json')), jr = fs.readFileSync(path.join(d, 'journal.log'), 'utf8');
+    const tout = tousTextes(d) + x.out + x.err;
+    resC.push([mk, x.code === 0 && rx.test(x.out) && !/ERREUR : transport/.test(x.out) && /renvoyer le message/.test(x.out)
+      && t1.reponse === null && t1.diagnostic.classe === classe && (lg === null ? t1.diagnostic.longueur_corps > 0 : t1.diagnostic.longueur_corps === lg) && t1.transport === { reponse_vide: 'reponse vide', reponse_non_objet: 'reponse non objet', reponse_non_json: 'reponse non JSON' }[classe] && typeof t1.diagnostic.content_type === 'string'
+      && new RegExp(classe + ' http=200 longueur=').test(jr) && t2.reponse && t2.reponse.ok === true && /Fin : 2 tour/.test(x.out) && ENTREES.length === nD + 1 && ENTREES[nD].historique.length === 0 && ENTREES[nD].tour_id === 2
+      && !tout.includes(TOKEN) && !FUITE.test(tout)]);
+  }
+  attendu('OUT-3 / T1 : réponse HTTP 200 vide, blanche, null, [], scalaire, [{ok}] (non-objet) ou texte non JSON : classée (reponse_vide / reponse_non_objet / reponse_non_json) dans le fichier de tour avec longueur, type de contenu, journal ; message clair dans dialoguer.ps1 (et non « ERREUR : transport ») ; le tour suivant est accepté, l\'historique n\'a pas avancé ; ni jeton ni URL ni hôte nulle part', resC.every(x => x[1]), JSON.stringify(resC.filter(x => !x[1]).map(x => x[0])));
+  { const d = dirD('CAMP-TEST-A2D'); const t1 = lireJson(path.join(d, 'tours', 'T001.json'));
+    attendu('OUT-3 : un corps texte qui cite le jeton et des URL (la sienne et une autre) est conservé en extrait de 500 caractères au plus, avec jeton, URL, hôte et chemin remplacés (<jeton>, <url>)', /REPTEXTE/.test(t1.client.message) && t1.diagnostic.corps_extrait.length <= 500 && /<jeton>/.test(t1.diagnostic.corps_extrait) && (t1.diagnostic.corps_extrait.match(/<url>/g) || []).length >= 2 && !FUITE.test(t1.diagnostic.corps_extrait) && !t1.diagnostic.corps_extrait.includes(TOKEN)); }
+  nD = ENTREES.length;
+  r = await ps('dialoguer.ps1', ['-Campagne', fDp, '-GoRef', 'GO_CAMP_app27', '-Messages', msgs('m_vv', ['REPVIDE', 'REPVIDE', 'jamais envoye']), ...base]);
+  attendu('OUT-3 / décision 4 (DIAG) : deux réponses vides de suite arrêtent le dialogue (comptées comme des erreurs), aucun troisième tour', r.code === 0 && /Deux erreurs consecutives/.test(r.out) && /Fin : 2 tour/.test(r.out) && synD('CAMP-TEST-A2D').arret === 'deux_erreurs_consecutives' && ENTREES.length === nD, r.out + r.err);
+  nD = ENTREES.length;
+  r = await ps('dialoguer.ps1', ['-Campagne', fDp, '-GoRef', 'GO_CAMP_app28', '-Messages', msgs('m_vov', ['REPVIDE', 'Bonjour', 'REPNULL', 'Merci', '/fin']), ...base]);
+  attendu('OUT-3 : une réponse vide suivie d\'un tour réussi remet le compteur à zéro (4 tours, aucun arrêt)', r.code === 0 && /Fin : 4 tour/.test(r.out) && !/Deux erreurs/.test(r.out) && synD('CAMP-TEST-A2D').arret === null && ENTREES.length === nD + 2, r.out + r.err);
+  r = await ps('dialoguer.ps1', ['-Campagne', fDp, '-GoRef', 'GO_CAMP_app29', '-Messages', msgs('m_403', ['un', 'deux']), '-Webhook', URL, '-FichierJeton', fMauvais, '-ModeTest', '-RacineSorties', SORT]);
+  const d403 = dirD('CAMP-TEST-A2D'), t403 = lireJson(path.join(d403, 'tours', 'T001.json'));
+  attendu('OUT-3 / T2 : un refus HTTP (403) reste « ERREUR : transport (http 403) » (classe transport), non confondu avec une réponse vide ; le journal garde la cause nettoyée', /ERREUR : transport \(http 403\)/.test(r.out) && !/REPONSE (VIDE|INATTENDUE|ILLISIBLE)/.test(r.out) && t403.diagnostic.classe === 'transport' && t403.reponse === null && /transport http=403/.test(fs.readFileSync(path.join(d403, 'journal.log'), 'utf8')) && !(tousTextes(d403) + r.out).includes('MAUVAIS'), r.out + r.err);
+  r = await ps('dialoguer.ps1', ['-Campagne', fDp, '-GoRef', 'GO_CAMP_app30', '-Messages', msgs('m_down', ['un', 'deux']), '-Webhook', 'http://127.0.0.1:1/webhook/test', '-FichierJeton', fJeton, '-ModeTest', '-RacineSorties', SORT, '-TimeoutSec', '10']);
+  const dDw = dirD('CAMP-TEST-A2D');
+  attendu('OUT-3 / T2 / N-A : serveur injoignable (hors délai) : « ERREUR : transport (http 0) », deux erreurs arrêtent, le journal et le fichier de tour ne contiennent ni hôte, ni URL, ni port', /ERREUR : transport \(http 0\)/.test(r.out) && lireJson(path.join(dDw, 'tours', 'T001.json')).diagnostic.classe === 'transport' && !/127\.0\.0\.1|localhost|:1\/webhook/.test(tousTextes(dDw) + r.out + r.err), r.out + r.err);
+  // campagne.ps1 : reponses vides
+  const fR = c42('CAMP-TEST-A2R', { passes: [{ id: 'R1', profil: 'demo_selection' }], scenarios: [un('S1', ['REPVIDE', 'Bonjour']), un('S2', ['Merci'])] });
+  FAUX.version = 'nils.conducteur@0.4.2-cand';
+  r = await ps('campagne.ps1', ['-Campagne', fR, '-GoRef', 'GO_CAMP_app31', ...base]);
+  let sR = synD('CAMP-TEST-A2R'), dR = dirD('CAMP-TEST-A2R');
+  attendu('OUT-3 (campagne.ps1) : réponse vide au tour 1 de S1 = erreur reponse_vide comptée (n=1), non bloquante (la campagne n\'arrête qu\'à deux erreurs de suite) : tour 2 de S1 et S2 joués, 2 tours aboutis sur 3, arrêt null, code 0 ; trace du tour classée ; ni URL ni jeton', r.code === 0 && sR.arret === null && sR.tours_joues === 3 && sR.tours_ok === 2 && sR.erreurs.length === 1 && sR.erreurs[0].code === 'reponse_vide' && sR.erreurs[0].n === 1 && lireJson(path.join(dR, 'tours', 'R1', 'S1_T01.json')).diagnostic.classe === 'reponse_vide' && /reponse_vide http=200 longueur=0/.test(fs.readFileSync(path.join(dR, 'journal.log'), 'utf8')) && !FUITE.test(tousTextes(dR)), r.out + r.err + JSON.stringify(sR.erreurs));
+  const fR2 = c42('CAMP-TEST-A2R', { passes: [{ id: 'R1', profil: 'demo_selection' }], scenarios: [un('S1', ['REPNULL', 'REPTAB', 'jamais envoye']), un('S2', ['jamais non plus'])] });
+  r = await ps('campagne.ps1', ['-Campagne', fR2, '-GoRef', 'GO_CAMP_app32', ...base]);
+  sR = synD('CAMP-TEST-A2R');
+  attendu('OUT-3 (campagne.ps1) : deux réponses non-objet de suite (null puis []) arrêtent la campagne (deux_erreurs_consecutives, code 2) ; erreurs comptées par classe', r.code === 2 && sR.arret === 'deux_erreurs_consecutives' && sR.tours_joues === 2 && sR.erreurs.length === 1 && sR.erreurs[0].code === 'reponse_non_objet' && sR.erreurs[0].n === 2, r.out + r.err + JSON.stringify(sR.erreurs));
+
+  // -- 4. N-A : empreinte a la place de l'hote ; message transport nettoye
+  const jD = fs.readFileSync(path.join(dirD('CAMP-TEST-A2D'), 'journal.log'), 'utf8'), jC = fs.readFileSync(path.join(dR, 'journal.log'), 'utf8');
+  const jD1 = fs.readFileSync(path.join(d403, 'journal.log'), 'utf8');
+  attendu('N-A (SEC-NE-21b) : la ligne « debut » des deux journaux porte url_empreinte = 12 premiers caractères hexadécimaux du SHA-256 de l\'URL appelée, et plus « hote= » ; ni hôte, ni URL, ni port dans le journal', new RegExp('debut CAMP-TEST-A2R ENV-APP2 GO_CAMP_app31 url_empreinte=' + sha12(URL) + '\\r?\\n').test(jC) && new RegExp('debut CAMP-TEST-A2D ENV-APP2 GO_CAMP_app29 url_empreinte=' + sha12(URL) + '\\r?\\n').test(jD1) && !/hote=/.test(jC + jD + jD1) && !FUITE.test(jC + jD + jD1));
+  const sn2 = await psS('na', ["$u = 'https://recette.exemple.invalid:8443/webhook/abc-123_x/def'; $j = 'JETONFICTIF0123456789'",
+    "Write-Host ('M1=' + (Clear-Message -Texte ('Impossible de resoudre le nom distant : ''recette.exemple.invalid'' ; ' + $u + ' ; jeton ' + $j + ' ; chemin /webhook/abc-123_x/def ; autre http://interne.exemple.invalid/x?y=1') -Jeton $j -Url $u))",
+    "Write-Host ('M2=' + (Clear-Message -Texte ('x' * 300) -Jeton $j -Url $u -Max 200).Length)",
+    "Write-Host ('M3=' + (Clear-Message -Texte 'Le delai attendu est depasse' -Jeton $j -Url $u))",
+    "Write-Host ('E1=' + (Get-EmpreinteUrl -Url 'abc') + ' ' + (Get-EmpreinteUrl -Url $u).Length)"]);
+  const lN = sn2.out.split(/\r?\n/).map(s => s.trim()), vN = k => (lN.find(l => l.startsWith(k + '=')) || '').slice(k.length + 1);
+  attendu('N-A : le message réseau est nettoyé du jeton, de l\'URL complète, de l\'hôte (sans tenir compte de la casse), du chemin du webhook et de toute URL résiduelle ; tronqué à 200 ; un message sans URL est inchangé ; empreinte = SHA-256 (abc -> ba7816bf8f01…), 12 caractères', !/JETONFICTIF|exemple\.invalid|abc-123_x|8443|https?:/i.test(vN('M1')) && /<jeton>/.test(vN('M1')) && /<hote>/.test(vN('M1')) && /<chemin>/.test(vN('M1')) && /<url>/.test(vN('M1')) && vN('M2') === '200' && vN('M3') === 'Le delai attendu est depasse' && /^ba7816bf8f01 12$/.test(vN('E1')), sn2.out + sn2.err);
+
+  // -- 5. N-E : commentaires de la ligne 9
+  attendu('N-E (SEC-NE-21b) : ligne 9 de campagne.ps1 et de dialoguer.ps1 : la seule URL appelée est celle du fichier d\'URL de recette (plus « seule URL appelée : -Webhook »)', ['campagne.ps1', 'dialoguer.ps1'].every(f => { const L = src(f).split('\n'); return /fichier d'URL de recette/.test(L[8]) && !/URL appelee (est )?: ?-Webhook\.|URL appelee est -Webhook\./.test(src(f)); }));
+
+  // -- 6. OUT-3 : try/finally, synthese partielle en_cours, interruption
+  const fX = c42('CAMP-TEST-A2X', { passes: [{ id: 'X1', profil: 'demo' }], scenarios: [un('S1', ['Bonjour', 'Un tour TOTALBAD', 'jamais envoye'])] });
+  const nX = REQUETES.length;
+  r = await ps('campagne.ps1', ['-Campagne', fX, '-GoRef', 'GO_CAMP_app33', ...base]);
+  let sX = synD('CAMP-TEST-A2X'), dX = dirD('CAMP-TEST-A2X');
+  attendu('OUT-3 (campagne.ps1) : erreur du script au tour 2 (coût illisible) : try/finally = synthese.json écrite avec arret = interrompu et le tour 1 compté, journal « fin arret=interrompu », verrous de campagne et d\'enveloppe libérés, code non nul, aucun troisième tour', r.code !== 0 && sX.arret === 'interrompu' && sX.tours_joues === 2 && REQUETES.length === nX + 2 && /fin arret=interrompu/.test(fs.readFileSync(path.join(dX, 'journal.log'), 'utf8')) && verrousLibres('CAMP-TEST-A2X'), r.out + r.err);
+  const fDx = dlg('CAMP-TEST-A2D');
+  r = await ps('dialoguer.ps1', ['-Campagne', fDx, '-GoRef', 'GO_CAMP_app34', '-Messages', msgs('m_bad', ['Bonjour', 'Un tour TOTALBAD', 'suite']), ...base]);
+  const sDx = synD('CAMP-TEST-A2D');
+  attendu('OUT-3 (dialoguer.ps1) : erreur du script au tour 2 : synthese.json arret = interrompu (tours 2), verrous libérés, code non nul', r.code !== 0 && sDx.arret === 'interrompu' && sDx.tours === 2 && verrousLibres('CAMP-TEST-A2D'), r.out + r.err);
+  r = await ps('dialoguer.ps1', ['-Campagne', fDx, '-GoRef', 'GO_CAMP_app35', '-Messages', msgs('m_ok', ['Bonjour', 'Merci', '/fin']), ...base]);
+  attendu('OUT-3 : après une sortie anormale, le verrou est reprenable (le dialogue suivant se joue : 2 tours, arrêt null) ; la fin normale réécrit la synthèse (plus en_cours ni interrompu)', r.code === 0 && /Fin : 2 tour/.test(r.out) && synD('CAMP-TEST-A2D').arret === null && synD('CAMP-TEST-A2D').tours === 2 && verrousLibres('CAMP-TEST-A2D'), r.out + r.err);
+  r = await ps('campagne.ps1', ['-Campagne', fA, '-GoRef', 'GO_CAMP_app36', '-Scenarios', 'S1', '-Passes', 'E1', ...base]);
+  attendu('OUT-3 : fin normale de campagne.ps1 = synthese.json arret null (jamais en_cours) ; verrous libérés', r.code === 0 && synD('CAMP-TEST-A2E').arret === null && !/en_cours|interrompu/.test(fs.readFileSync(path.join(dirD('CAMP-TEST-A2E'), 'synthese.json'), 'utf8')) && verrousLibres('CAMP-TEST-A2E'), r.out + r.err);
+  // arret force du processus (fenetre fermee) : le bloc finally ne s'execute pas ; la synthese ecrite apres le dernier tour (en_cours) reste, et le verrou orphelin se reprend
+  const fK = c42('CAMP-TEST-A2K', { passes: [{ id: 'K1', profil: 'demo' }], scenarios: [un('S1', ['k1', 'k2 LENT', 'k3'])] });
+  const pk = spawn(PS, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(OUTILS, 'campagne.ps1'), '-Campagne', fK, '-GoRef', 'GO_CAMP_app37', ...base], { windowsHide: true });
+  const kClose = new Promise(res => pk.on("close", res)); const nKill = REQUETES.length;
+  const kOk = await attendre(() => REQUETES.length >= nKill + 2, 60000);
+  pk.kill(); await kClose;
+  const sK = synD('CAMP-TEST-A2K');
+  attendu('OUT-3 : arrêt forcé du processus en plein tour 2 : synthese.json du tour 1 présente avec arret = en_cours (1 tour joué, 1 ok) ; le verrou orphelin (fichier laissé, plus aucun processus) ne bloque pas', kOk && sK.arret === 'en_cours' && sK.tours_joues === 1 && sK.tours_ok === 1 && fs.existsSync(path.join(SORT, 'CAMP-TEST-A2K', 'verrou.lock')));
+  const fK2 = c42('CAMP-TEST-A2K', { passes: [{ id: 'K1', profil: 'demo' }], scenarios: [un('S1', ['k1'])] });
+  r = await ps('campagne.ps1', ['-Campagne', fK2, '-GoRef', 'GO_CAMP_app38', ...base]);
+  attendu('OUT-3 : le verrou orphelin est repris par l\'exécution suivante (1 tour, code 0, arret null) puis retiré', r.code === 0 && synD('CAMP-TEST-A2K').arret === null && verrousLibres('CAMP-TEST-A2K'), r.out + r.err);
+  // synthese en_cours pendant la campagne : relue apres le tour 1 d'un processus en vol (voir ci-dessus) ; ici, ecriture a chaque tour = le fichier existe avant la fin
+  attendu('OUT-3 : le code écrit la synthèse partielle à chaque tour (Sauver-Synthese -Arret \'en_cours\') et en bloc finally (interrompu) dans les deux scripts', ['campagne.ps1', 'dialoguer.ps1'].every(f => /Sauver-Synthese -Arret 'en_cours'/.test(src(f)) && /Sauver-Synthese -Arret 'interrompu'/.test(src(f)) && /\} finally \{/.test(src(f)) && /Liberer-Verrou -Verrou \$verrou/.test(src(f))));
+
+  // -- 7. Latence par palier
+  const slat = await psS('latence', ["$l = Get-LatenceParType -Lignes @([pscustomobject]@{ ok = $true; type_tour = 'sans_competence'; ms = 10000; appelant_ms = 9400; conducteur_ms = 8900; redaction_ms = 8200 }, [pscustomobject]@{ ok = $true; type_tour = 'sans_competence'; ms = 5000; appelant_ms = 4500; conducteur_ms = $null; redaction_ms = $null }, [pscustomobject]@{ ok = $false; type_tour = 'sans_competence'; ms = 1; appelant_ms = 1; conducteur_ms = 1; redaction_ms = 1 })",
+    "$t = $l['tous']; Write-Host ('P1=' + $t.client_ms.n + '/' + $t.appelant_ms.n + '/' + $t.conducteur_ms.n + '/' + $t.redaction_ms.n + '/' + $t.reste_ms.n)",
+    "Write-Host ('P2=' + $t.reste_ms.p50 + '/' + $t.client_vers_appelant_ms.max + '/' + $t.appelant_hors_conducteur_ms.p50 + '/' + $t.conducteur_hors_redaction_ms.p50 + '/' + $t.part_redaction_pct.p50 + '/' + $t.redaction_ms.p50 + '/' + $t.conducteur_ms.p50)",
+    "Write-Host ('P3=' + (($t.Keys) -join ','))", "Write-Host ('P4=' + $l['une_competence'].redaction_ms.n + '/' + $l['une_competence'].reste_ms.p50)"]);
+  const lL = slat.out.split(/\r?\n/).map(s => s.trim()), vL = k => (lL.find(l => l.startsWith(k + '=')) || '').slice(k.length + 1);
+  attendu('DIAG-DLG01 (3) : latence par palier, tours aboutis seulement : client / appelant / conducteur / rédaction (n par palier ; un palier absent est ignoré, jamais compté 0) ; reste = client - rédaction = 1 800 ; segments client->appelant 600, appelant->conducteur 500, conducteur->rédaction 700 ; part de la rédaction 82 % ; types sans mesure = null', vL('P1') === '2/2/1/1/1' && vL('P2') === '1800/600/500/700/82/8200/8900' && vL('P3') === 'client_ms,appelant_ms,conducteur_ms,redaction_ms,reste_ms,client_vers_appelant_ms,appelant_hors_conducteur_ms,conducteur_hors_redaction_ms,part_redaction_pct' && vL('P4') === '0/', slat.out + slat.err);
+  const lt9 = lireJson(path.join(dA, 'synthese.json')).latence_aboutis_par_type.tous;
+  attendu('DIAG-DLG01 (3) : synthese.json de campagne.ps1 porte le découpage par palier (9 tours : conducteur, rédaction 1 500 ms au faux conducteur, reste, segments, part) ; lignes avec conducteur_ms et redaction_ms ; ancien contenu (client_ms, appelant_ms) conservé', lt9.client_ms.n === 9 && lt9.conducteur_ms.n === 9 && lt9.redaction_ms.n === 9 && lt9.redaction_ms.p50 === 1500 && lt9.conducteur_ms.p50 === 2000 && lt9.reste_ms.n === 9 && lt9.part_redaction_pct.n === 9 && lt9.appelant_ms.n === 9 && lireJson(path.join(dA, 'synthese.json')).lignes.every(l => l.redaction_ms === 1500 && l.conducteur_ms === 2000));
+  const sLd = lireJson(path.join(dirD('CAMP-TEST-A2D'), 'synthese.json')).latence_aboutis_par_type.tous;
+  attendu('DIAG-DLG01 (3) : synthese.json de dialoguer.ps1 porte aussi le découpage par palier (rédaction 1 500 ms, conducteur 2 000 ms)', sLd.redaction_ms.p50 === 1500 && sLd.conducteur_ms.p50 === 2000 && sLd.reste_ms.n === sLd.client_ms.n);
 
   // -- scripts : ASCII seulement (PowerShell 5.1 lit sans BOM selon la page de code)
   attendu('scripts PowerShell : ASCII seulement', ['campagne.ps1', 'campagne_commun.ps1', 'dialoguer.ps1'].every(f => /^[\x00-\x7F]*$/.test(fs.readFileSync(path.join(OUTILS, f), 'utf8'))));

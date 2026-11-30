@@ -9,6 +9,8 @@ const m = /const CONV = (\[[\s\S]*?\n\]);/.exec(plan); if (!m) throw new Error('
 const CONV = new Function('return ' + m[1])();
 if (CONV.length !== 10 || CONV.reduce((s, c) => s + c[1].length, 0) !== 35) throw new Error('plan de démonstration inattendu (10 conversations, 35 tours)');
 const CANDIDAT = 'nils.conducteur@0.4.1-cand';
+// APP-2 : CAMP-EVAL-01 vise v0.4.2 (drapeaux@4, 11 drapeaux) et joue le profil « eval » (chaine banc, chiffres_v04 allume, sans identite : RB-22.4). CAMP-INT-01 et CAMP-DIALOGUE-KRIS restent declares sur v0.4.1 tant qu'elle est en recette : le candidat attendu est celui que la campagne declare.
+const CANDIDAT_V042 = 'nils.conducteur@0.4.2-cand', DRAPEAUX_V042 = 'nils.v04.drapeaux@4';
 const ecrire = (nom, o) => fs.writeFileSync(path.join(OUT, nom), JSON.stringify(o, null, 2) + '\n');
 // Estimation de planification (répétition à blanc : 0,011 à 0,027 USD par tour), calculée sur le nombre de tours et non saisie à la main (C6).
 const estim = tours => [Math.round(tours * 0.011 * 1000) / 1000, Math.round(tours * 0.027 * 1000) / 1000];
@@ -108,13 +110,13 @@ const G = {
 const golf = []; let k = 0;
 for (const [pid, [theme, scs]] of Object.entries(G)) for (const msgs of scs) { k++; golf.push({ id: 'EVAL-GOLF-' + String(k).padStart(2, '0'), famille: 'GOLF', statut: 'entrainement non note ; a remplacer par SC-01 a SC-40', profil_test: 'SYNTH-' + pid, theme, prerequis: ['K2-6:profil_' + pid, 'a_remplacer_par_SC-01_a_SC-40'], messages: msgs }); }
 if (golf.length !== 40) throw new Error('40 scenarios attendus');
-const passesEval = [1, 2, 3].map(n => ({ id: 'P' + n, profil: 'demo_selection', repetition: n }));
+const passesEval = [1, 2, 3].map(n => ({ id: 'P' + n, profil: 'eval', repetition: n }));
 const scEval = cont.map(c => ({ id: c.id, famille: c.famille, prerequis: c.prerequis, messages: c.messages })).concat(golf);
 const toursEvalTous = nTours(scEval, passesEval.length), toursEvalJouables = nTours(scEval.filter(s => !s.prerequis.length), passesEval.length);
 ecrire('CAMP-EVAL-01.json', {
   campagne: 'CAMP-EVAL-01', enveloppe: 'ENV-QUALYS', niveau: 3, version: 1, mode: 'scenarios', enveloppe_usd: 15, estimation_usd: estim(toursEvalTous), estimation_jouables_usd: estim(toursEvalJouables),
-  description: '50 cas CONT (couche ouverte, messages seuls) et 40 scenarios de golfeurs d\'entrainement, 3 passes (variabilite), profil demo_selection (drapeaux de l\'Alpha : controle_contexte, selection_v04). Aucun attendu dans ce fichier : la grille de qualite est celle de QUALYS. Enveloppe ENV-QUALYS (15 USD, D-082). Estimation (0,011 a 0,027 USD par tour) : ' + toursEvalTous + ' tours pour l\'ensemble, soit ' + estim(toursEvalTous).join(' a ') + ' USD ; ' + toursEvalJouables + ' tours jouables sans profil (12 cas CONT, 31 tours par passe), soit ' + estim(toursEvalJouables).join(' a ') + ' USD. Les scenarios a prerequis ne se jouent pas : -InclurePrerequis est refuse tant que la liaison au profil de test (etape 14 de la fiche 05) n\'existe pas. Les 40 golfeurs sont a remplacer par SC-01 a SC-40 (QUALYS, apres K2-6).',
-  candidat_attendu: CANDIDAT, drapeaux_attendus_par_profil: { demo_selection: ['controle_contexte', 'selection_v04'] },
+  description: '50 cas CONT (couche ouverte, messages seuls) et 40 scenarios de golfeurs d\'entrainement, 3 passes (variabilite), profil eval sur v0.4.2 (drapeaux de l\'Alpha controle_contexte et selection_v04, plus chiffres_v04 reserve au banc : trace traces.v04.chiffres ; chaine banc, SANS identite, RB-22.4). Aucun attendu dans ce fichier : la grille de qualite est celle de QUALYS. Enveloppe ENV-QUALYS (15 USD, D-082). Estimation (0,011 a 0,027 USD par tour) : ' + toursEvalTous + ' tours pour l\'ensemble, soit ' + estim(toursEvalTous).join(' a ') + ' USD ; ' + toursEvalJouables + ' tours jouables sans profil (12 cas CONT, 31 tours par passe), soit ' + estim(toursEvalJouables).join(' a ') + ' USD. Les scenarios a prerequis ne se jouent pas : -InclurePrerequis est refuse tant que la liaison au profil de test (etape 14 de la fiche 05) n\'existe pas. Les 40 golfeurs sont a remplacer par SC-01 a SC-40 (QUALYS, apres K2-6).',
+  candidat_attendu: CANDIDAT_V042, drapeaux_version_attendue: DRAPEAUX_V042, drapeaux_attendus_par_profil: { eval: ['controle_contexte', 'selection_v04', 'chiffres_v04'] },
   passes: passesEval,
   scenarios: scEval
 });

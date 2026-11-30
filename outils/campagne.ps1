@@ -6,7 +6,7 @@
 .DESCRIPTION
   - Un tour = une requete POST sur le webhook (en-tete X-NILS-Campagne = jeton, compare par n8n).
   - Le jeton est lu dans -FichierJeton (hors depot) ; jamais affiche, journalise ni ecrit.
-  - La seule URL appelee est -Webhook. Aucune autre connexion.
+  - La seule URL appelee est celle du fichier d'URL de recette (-Webhook, facultatif, doit lui etre egal). Aucune autre connexion.
   - Sorties (hors depot) : <RacineSorties>\<campagne>\<horodatage>\ : plan.json, tours\<passe>\<scenario>_T<nn>.json
     (client : message, passe, scenario, profil, type de tour, latence client ; reponse : reponse brute du webhook conservee),
     synthese.json, rapport.md, journal.log. Les sorties contiennent les textes de conversations synthetiques :
@@ -32,6 +32,11 @@
   - Cout previsionnel (D-085 b) : la recette refuse sans cout (cout_previsionnel_depasse) un tour dont cumul + estimation prudente
     depasserait le plafond ; code 2 comme tout refus.
   - Interruption de conversation (la campagne continue) : garde_indirect_non_tarife, garde_embedding_non_tarife.
+  - APP-2 / OUT-3 : le journal ne porte ni URL ni hote (url_empreinte = 12 premiers caracteres hexadecimaux du SHA-256 de l'URL) ;
+    une reponse du webhook vide, non JSON ou qui n'est pas un objet est classee (reponse_vide, reponse_non_json, reponse_non_objet)
+    et tracee (longueur, type de contenu, extrait nettoye de 500 caracteres) dans le fichier de tour ; synthese.json est reecrite
+    a chaque tour (arret = en_cours) puis a la fin, et en cas d'interruption ou d'erreur (arret = interrompu) ; les verrous sont
+    toujours liberes (try/finally) ; la latence est decoupee par palier (client, appelant, conducteur, redaction, reste).
   - -SimulationSeule : affiche le plan et l'estimation ; aucun jeton lu, aucun reseau, aucun fichier ecrit.
   - -ModeTest : URL http://127.0.0.1 ou localhost seulement ; racine de sortie libre (hors depot). Tests hors ligne.
   - Les scenarios a prerequis K2-6 sont ignores. -InclurePrerequis est REFUSE tant que la liaison au profil de test
@@ -94,10 +99,26 @@ $stamp = (Get-Date).ToString('yyyyMMdd-HHmmss')
 $sortie = Join-Path (Join-Path $racine $camp.campagne) $stamp
 $journal = Join-Path $sortie 'journal.log'
 Ecrire-Texte -Chemin (Join-Path $sortie 'plan.json') (ConvertTo-Json -Depth 6 ([ordered]@{ campagne = $camp.campagne; enveloppe = $camp.enveloppe; go_ref = $GoRef; passes = @($lesPasses | ForEach-Object { $_.id }); scenarios = @($joues | ForEach-Object { $_.id }); ignores_prerequis = @($ignores | ForEach-Object { $_.id }); tours_prevus = $toursTotal; estimation_usd = @($estMin, $estMax); enveloppe_usd = $camp.enveloppe_usd }))
-Ajouter-Journal $journal ('debut ' + $camp.campagne + ' ' + $camp.enveloppe + ' ' + $GoRef + ' hote=' + ([Uri]$Webhook).Host)
+Ajouter-Journal $journal ('debut ' + $camp.campagne + ' ' + $camp.enveloppe + ' ' + $GoRef + ' url_empreinte=' + (Get-EmpreinteUrl -Url $Webhook))   # N-A : empreinte non reversible, jamais l'hote ni l'URL
 
 $lignes = New-Object System.Collections.ArrayList
-$arret = $null; $erreursConsec = 0; $coutTotal = 0.0; $cumulServeur = $null; $nTours = 0; $alerte = $null
+$arret = $null; $erreursConsec = 0; $coutTotal = 0.0; $cumulServeur = $null; $nTours = 0; $alerte = $null; $termine = $false
+function Sauver-Synthese {
+    # Ecrit synthese.json a partir de l'etat courant. -Arret : valeur du champ arret (en_cours a chaque tour, interrompu en cas de sortie anormale, la valeur finale sinon).
+    param($Arret)
+    $erreurs = @($lignes | Where-Object { $_.erreur } | Group-Object erreur | ForEach-Object { [ordered]@{ code = $_.Name; n = $_.Count } })
+    $anom = @($lignes | ForEach-Object { $_.anomalies } | Where-Object { $_ } | Group-Object | ForEach-Object { [ordered]@{ code = $_.Name; n = $_.Count } })
+    $catego = Get-CoutCategories -Lignes $lignes
+    $synth = [ordered]@{ campagne = $camp.campagne; enveloppe = $camp.enveloppe; go_ref = $GoRef; debut = $stamp; arret = $Arret; tours_joues = $nTours; tours_ok = @($lignes | Where-Object { $_.ok }).Count; cout_total_usd = [Math]::Round($coutTotal, 6)
+        cout_note = 'quatre categories (mesure, calcule, estime, inconnu) ; aucun forfait ; un element inconnu arrete la campagne (cout_non_mesure)'
+        cout_par_categorie = $catego; cout_par_conversation = @(Get-CoutParConversation -Lignes $lignes)
+        cumul_registre_usd = $cumulServeur; enveloppe_usd = $camp.enveloppe_usd; alerte_enveloppe = $alerte
+        latence_aboutis_par_type = (Get-LatenceParType -Lignes $lignes); erreurs = $erreurs; anomalies = $anom
+        scenarios_ignores_prerequis = @($ignores | ForEach-Object { $_.id }); lignes = @($lignes) }
+    Ecrire-Texte -Chemin (Join-Path $sortie 'synthese.json') (ConvertTo-Json -InputObject $synth -Depth 8)
+    return $synth
+}
+try {
 foreach ($p in $lesPasses) {
     if ($arret) { break }
     foreach ($s in $joues) {
@@ -110,12 +131,12 @@ foreach ($p in $lesPasses) {
             if ($MaxTours -gt 0 -and $nTours -ge $MaxTours) { $arret = 'max_tours'; break }
             $rang++; $nTours++
             $r = Envoyer-Tour -Etat $etat -Message $msg -Profil $p.profil -Campagne $camp.campagne -Enveloppe $camp.enveloppe -GoRef $GoRef -Url $Webhook -Jeton $jeton -TimeoutSec $TimeoutSec
-            $ligne = [ordered]@{ passe = $p.id; scenario = $s.id; tour = $rang; profil = $p.profil; type_tour = $null; http = $r.http; ok = $r.ok; ms = $r.ms; appelant_ms = $null; cout_usd = 0.0; cout_mesure_usd = 0.0; cout_calcule_usd = 0.0; cout_estime_usd = 0.0; cout_inconnu_n = 0; statut = $null; erreur = $null; refus = $null; anomalies = @(); arrets = @() }
+            $ligne = [ordered]@{ passe = $p.id; scenario = $s.id; tour = $rang; profil = $p.profil; type_tour = $null; http = $r.http; ok = $r.ok; ms = $r.ms; appelant_ms = $null; conducteur_ms = $null; redaction_ms = $null; cout_usd = 0.0; cout_mesure_usd = 0.0; cout_calcule_usd = 0.0; cout_estime_usd = 0.0; cout_inconnu_n = 0; statut = $null; erreur = $null; refus = $null; anomalies = @(); arrets = @() }
             $stop = $false
             if ($r.reponse) {
                 $rep = $r.reponse
                 $ligne.type_tour = Get-Prop $rep 'type_tour'
-                $lat = Get-Prop $rep 'latence_ms'; $ligne.appelant_ms = Get-Prop $lat 'appelant'
+                $lat = Get-Prop $rep 'latence_ms'; $ligne.appelant_ms = Get-Prop $lat 'appelant'; $ligne.conducteur_ms = Get-Prop $lat 'conducteur'; $ligne.redaction_ms = Get-Prop $lat 'redaction'
                 $c = Get-Cout -Reponse $rep
                 if ($c.present) { $ligne.cout_usd = $c.total; $ligne.cout_mesure_usd = $c.mesure; $ligne.cout_calcule_usd = $c.calcule; $ligne.cout_estime_usd = $c.estime; $ligne.cout_inconnu_n = $c.inconnu_n; $coutTotal += $c.total }
                 $reg = Get-Prop $rep 'campagne_registre'
@@ -146,8 +167,10 @@ foreach ($p in $lesPasses) {
                     } else { $erreursConsec++ }
                 }
             } else {
-                $ligne.erreur = 'transport'; $erreursConsec++
-                Ajouter-Journal $journal ('transport http=' + $r.http + ' ' + $r.transport)
+                # OUT-3 : la cause est classee (reponse_vide, reponse_non_objet, reponse_non_json, transport) ; une reponse vide compte comme une erreur (deux de suite arretent la campagne). Le journal porte la cause, la longueur du corps et jamais d'URL ni de jeton.
+                $classe = $(if ($r.classe) { [string]$r.classe } else { 'transport' })
+                $ligne.erreur = $classe; $erreursConsec++
+                Ajouter-Journal $journal ($classe + ' http=' + $r.http + ' longueur=' + $r.longueur_corps + ' ' + $r.transport)
                 if ($r.http -eq 401 -or $r.http -eq 403) { $arret = 'acces_refuse'; $stop = $true }
             }
             # N3 : les identifiants ont ete valides a la lecture du fichier de campagne ; le chemin n'est construit que sur eux.
@@ -158,24 +181,15 @@ foreach ($p in $lesPasses) {
             Ajouter-Journal $journal ($p.id + ' ' + $s.id + ' T' + $rang + ' http=' + $r.http + ' ok=' + $r.ok + ' ms=' + $r.ms + ' cout=' + $ligne.cout_usd + $(if ($ligne.erreur) { ' erreur=' + $ligne.erreur } else { '' }) + $(if ($ligne.refus) { ' refus=' + $ligne.refus } else { '' }) + $(if ($ligne.arrets.Count) { ' arret=' + $ligne.arrets[0] } else { '' }))
             if ($erreursConsec -ge 2 -and -not $arret) { $arret = 'deux_erreurs_consecutives' }
             if ($coutTotal -ge [double]$camp.enveloppe_usd -and -not $arret) { $arret = 'enveloppe_atteinte' }
+            [void](Sauver-Synthese -Arret 'en_cours')   # OUT-3 : synthese partielle reecrite a chaque tour (une fermeture de fenetre ou un arret force laisse une synthese)
             if ($arret -or $stop) { break }
         }
     }
 }
 Ajouter-Journal $journal ('fin arret=' + $(if ($arret) { $arret } else { 'aucun' }) + ' tours=' + $nTours + ' cout=' + [Math]::Round($coutTotal, 6) + $(if ($alerte) { ' ALERTE_80 enveloppe=' + (Get-Prop $alerte 'enveloppe') + ' cumul=' + (Get-Prop $alerte 'cumul_usd') + ' plafond=' + (Get-Prop $alerte 'plafond_usd') } else { '' }))
 
-$erreurs = @($lignes | Where-Object { $_.erreur } | Group-Object erreur | ForEach-Object { [ordered]@{ code = $_.Name; n = $_.Count } })
-$anom = @($lignes | ForEach-Object { $_.anomalies } | Where-Object { $_ } | Group-Object | ForEach-Object { [ordered]@{ code = $_.Name; n = $_.Count } })
-$catego = Get-CoutCategories -Lignes $lignes
-$parConv = @(Get-CoutParConversation -Lignes $lignes)
-$latence = Get-LatenceParType -Lignes $lignes
-$synth = [ordered]@{ campagne = $camp.campagne; enveloppe = $camp.enveloppe; go_ref = $GoRef; debut = $stamp; arret = $arret; tours_joues = $nTours; tours_ok = @($lignes | Where-Object { $_.ok }).Count; cout_total_usd = [Math]::Round($coutTotal, 6)
-    cout_note = 'quatre categories (mesure, calcule, estime, inconnu) ; aucun forfait ; un element inconnu arrete la campagne (cout_non_mesure)'
-    cout_par_categorie = $catego; cout_par_conversation = $parConv
-    cumul_registre_usd = $cumulServeur; enveloppe_usd = $camp.enveloppe_usd; alerte_enveloppe = $alerte
-    latence_aboutis_par_type = $latence; erreurs = $erreurs; anomalies = $anom
-    scenarios_ignores_prerequis = @($ignores | ForEach-Object { $_.id }); lignes = @($lignes) }
-Ecrire-Texte -Chemin (Join-Path $sortie 'synthese.json') (ConvertTo-Json -InputObject $synth -Depth 8)
+$synth = Sauver-Synthese -Arret $arret
+$erreurs = @($synth.erreurs); $anom = @($synth.anomalies); $catego = $synth.cout_par_categorie; $latence = $synth.latence_aboutis_par_type
 $lt = $latence['tous']
 $rap = @('# Rapport de campagne ' + $camp.campagne, '', ('- Enveloppe : ' + $camp.enveloppe), ('- GO : ' + $GoRef), ('- Arret : ' + $(if ($arret) { $arret } else { 'aucun' })), ('- Tours joues : ' + $nTours + ' (ok : ' + $synth.tours_ok + ')'),
     ('- Cout total : ' + $synth.cout_total_usd + ' USD sur une enveloppe de campagne de ' + $camp.enveloppe_usd + ' USD'),
@@ -187,7 +201,14 @@ $rap = @('# Rapport de campagne ' + $camp.campagne, '', ('- Enveloppe : ' + $cam
     ('- Scenarios ignores (prerequis K2-6) : ' + $ignores.Count), '', 'Les sorties detaillees (textes de conversations synthetiques) restent hors depot.')
 Ecrire-Texte -Chemin (Join-Path $sortie 'rapport.md') ($rap -join "`r`n")
 Write-Host ('Termine : ' + $nTours + ' tour(s), cout ' + $synth.cout_total_usd + ' USD, arret : ' + $(if ($arret) { $arret } else { 'aucun' }) + '. Sorties : ' + $sortie)
-Liberer-Verrou -Verrou $verrou
+$termine = $true
+} finally {
+    # OUT-3 : sortie anormale (Ctrl+C, erreur du script) : synthese marquee interrompu, journal, et verrous TOUJOURS liberes. Un arret force du processus (fenetre fermee) n'execute pas ce bloc : la synthese en_cours du dernier tour reste.
+    if (-not $termine) {
+        try { Ajouter-Journal $journal ('fin arret=interrompu tours=' + $nTours + ' cout=' + [Math]::Round($coutTotal, 6)); [void](Sauver-Synthese -Arret 'interrompu') } catch { }
+    }
+    Liberer-Verrou -Verrou $verrou
+}
 # Marqueur explicite de fin : l'agent le remonte a ZEUS (Kris veut voir les resultats et decider d'un renouvellement).
 if ($alerte) { Write-Host (Format-MarqueurAlerte -Alerte $alerte) }
 if ($arret -and $arret -ne 'max_tours') { exit 2 }

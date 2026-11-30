@@ -37,5 +37,11 @@ const gb = { go_ref: a.go_ref, enveloppe_usd: 5, restant_usd: +fenetre.toFixed(6
   mesure_a: new Date().toISOString(), tarif_embedding_usd_par_million: te };
 const entree = { v: 1, session_id: a.session_id, tour_id: a.tour_id, jeton: null, version: 0, client_msg_id: 'camp-' + a.campagne + '-' + a.session_id + '-' + a.tour_id, moteur_cognitif: 'openai', message: a.message,
   session: a.session, historique: a.historique, chaine: ['banc'], budget: { ms: 25000 }, date_ref: dref, garde_budget: gb, c5_ombre: true, contexte_c5: {}, v04: { v: 2, drapeaux: Object.assign({}, a.drapeaux) } };
+// RB-22.4 (SEC-NE-22), seconde barrière : si le profil allume chiffres_v04, l'appel du conducteur est en chaîne banc et ne porte aucune identité ni mémoire de joueur, même si la garde avait laissé passer un champ.
+if (a.drapeaux && a.drapeaux.chiffres_v04 === true) {
+  const IDENTITE = ['identite', 'compte', 'compte_test', 'data_autorisee', 'sceau', 'joueur_id', 'memoire_e1'];
+  const k = IDENTITE.find(x => Object.prototype.hasOwnProperty.call(entree, x) || Object.prototype.hasOwnProperty.call(a, x));
+  if (k || !Array.isArray(entree.chaine) || entree.chaine[0] !== 'banc') return refus('identite_interdite_profil_chiffres', k || 'chaine');
+}
 return [{ json: { ok: true, entree, meta: { campagne: a.campagne, enveloppe: a.enveloppe, go_ref: a.go_ref, profil: a.profil, drapeaux: a.drapeaux, session_id: a.session_id, tour_id: a.tour_id, message: a.message,
   tarif: gb.tarif, tarifs, tarif_embedding: te, bornes, cumul_avant: cumul, plafond, fenetre, previsionnel, t0: Date.now() } } }];

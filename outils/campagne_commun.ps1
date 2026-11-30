@@ -4,6 +4,7 @@
 # Regles tenues ici :
 #  - le jeton de campagne est lu dans un fichier HORS du depot ; il n'est jamais affiche, journalise ni ecrit ;
 #    toute erreur reseau est nettoyee du jeton avant affichage ;
+#  - ni l'URL du webhook, ni son hote, ni son chemin ne sont journalises ou affiches (N-A : le journal porte une empreinte non reversible) ;
 #  - la seule URL appelee est le webhook de recette (https, egal a l'URL du fichier d'URL de recette, OUT-2 ; en -ModeTest : http sur 127.0.0.1 ou localhost seulement, passe en parametre) ;
 #    aucune redirection suivie (le jeton ne part jamais vers un autre hote) ;
 #  - les sorties vont sous C:\NILS\campagnes\ (hors depot) ; en -ModeTest : toute racine hors depot ;
@@ -158,6 +159,30 @@ function Format-MarqueurAlerte {
     return ('ALERTE_ENVELOPPE_80_POURCENT enveloppe=' + (Get-Prop $Alerte 'enveloppe') + ' cumul_usd=' + (Get-Prop $Alerte 'cumul_usd') + ' plafond_usd=' + (Get-Prop $Alerte 'plafond_usd') + ' : A REMONTER A ZEUS (Kris veut voir les resultats et decider d un renouvellement).')
 }
 
+function Get-EmpreinteUrl {
+    # N-A (SEC-NE-21b) : empreinte NON REVERSIBLE de l'URL de webhook pour le journal (12 premiers caracteres hexadecimaux du SHA-256 de l'URL, UTF-8). Ni l'URL ni l'hote ne sont jamais journalises.
+    param([string]$Url)
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try { $h = $sha.ComputeHash($script:Utf8SansBom.GetBytes($Url)) } finally { $sha.Dispose() }
+    return (([System.BitConverter]::ToString($h) -replace '-', '').ToLower().Substring(0, 12))
+}
+
+function Clear-Message {
+    # N-A (SEC-NE-21b) : nettoie un texte venu du reseau avant tout affichage ou ecriture : jeton, URL complete, hote, chemin du webhook, toute URL http(s) residuelle. Tronque a $Max caracteres.
+    param([string]$Texte, [string]$Jeton, [string]$Url, [int]$Max = 200)
+    $t = [string]$Texte
+    if ($Jeton) { $t = $t.Replace($Jeton, '<jeton>') }
+    $u = $null
+    if ($Url -and [System.Uri]::TryCreate($Url, [System.UriKind]::Absolute, [ref]$u)) {
+        $t = $t.Replace($Url, '<url>')
+        if ($u.AbsolutePath.Length -gt 1) { $t = $t.Replace($u.AbsolutePath, '<chemin>') }
+        if ($u.Host.Length -ge 3) { $t = [System.Text.RegularExpressions.Regex]::Replace($t, [System.Text.RegularExpressions.Regex]::Escape($u.Host), '<hote>', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase) }
+    }
+    $t = [System.Text.RegularExpressions.Regex]::Replace($t, '(?i)https?://\S+', '<url>')
+    if ($t.Length -gt $Max) { $t = $t.Substring(0, $Max) }
+    return $t
+}
+
 function Ecrire-Texte {
     param([string]$Chemin, [string]$Texte)
     $dir = Split-Path -Parent $Chemin
@@ -236,22 +261,34 @@ function Envoyer-Tour {
     $json = ConvertTo-Json -InputObject $corps -Depth 40 -Compress
     $octets = $script:Utf8SansBom.GetBytes($json)
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
-    $res = @{ ok = $false; http = 0; texte_brut = $null; reponse = $null; ms = 0; transport = $null }
+    # OUT-3 : classe = code de la cause quand aucune reponse exploitable n'est rendue : reponse_vide, reponse_non_objet, reponse_non_json (HTTP 2xx sans objet JSON), ou transport (exception reseau, delai, HTTP en erreur). longueur_corps, content_type et un extrait nettoye (500 caracteres, sans jeton ni URL) sont conserves pour le diagnostic.
+    $res = @{ ok = $false; http = 0; texte_brut = $null; reponse = $null; ms = 0; transport = $null; classe = $null; longueur_corps = 0; content_type = $null; corps_extrait = $null }
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $r = Invoke-WebRequest -Uri $Url -Method Post -Headers @{ 'X-NILS-Campagne' = $Jeton } -ContentType 'application/json; charset=utf-8' -Body $octets -UseBasicParsing -TimeoutSec $TimeoutSec -MaximumRedirection 0
         $res.http = [int]$r.StatusCode
         $res.texte_brut = $script:Utf8SansBom.GetString($r.RawContentStream.ToArray())
+        $ct = $r.Headers['Content-Type']; if ($ct) { $res.content_type = (Clear-Message -Texte ([string]$ct) -Jeton $Jeton -Url $Url -Max 100) }
     } catch {
         $m = [string]$_.Exception.Message
         $resp = $_.Exception.Response
         if ($resp) { $res.http = [int]$resp.StatusCode.value__ }
-        $res.transport = $m.Replace($Jeton, '<jeton>')
-        if ($res.transport.Length -gt 200) { $res.transport = $res.transport.Substring(0, 200) }
+        $res.transport = Clear-Message -Texte $m -Jeton $Jeton -Url $Url -Max 200   # N-A : ni jeton, ni URL, ni hote, ni chemin dans le message
+        $res.classe = 'transport'
     }
     $sw.Stop(); $res.ms = [int]$sw.ElapsedMilliseconds
-    if ($res.texte_brut) {
-        try { $res.reponse = $res.texte_brut | ConvertFrom-Json } catch { $res.transport = 'reponse non JSON' }
+    if ($null -eq $res.classe) {
+        $tb = ([string]$res.texte_brut).Trim().TrimStart([char]0xFEFF).Trim()
+        $res.longueur_corps = $tb.Length
+        if ($tb.Length -gt 0) { $res.corps_extrait = Clear-Message -Texte $tb -Jeton $Jeton -Url $Url -Max 500 }
+        if ($tb.Length -eq 0) { $res.classe = 'reponse_vide'; $res.transport = 'reponse vide' }
+        else {
+            $obj = $null; $lisible = $true
+            try { $obj = ConvertFrom-Json -InputObject $tb } catch { $lisible = $false }
+            if (-not $lisible) { $res.classe = 'reponse_non_json'; $res.transport = 'reponse non JSON' }
+            elseif (($tb[0] -ne '{') -or -not ($obj -is [System.Management.Automation.PSCustomObject])) { $res.classe = 'reponse_non_objet'; $res.transport = 'reponse non objet' }
+            else { $res.reponse = $obj; $res.texte_brut = $tb }
+        }
     }
     if ($res.reponse -and (Get-Prop $res.reponse 'ok') -eq $true) {
         $res.ok = $true
@@ -286,6 +323,9 @@ function Get-Verification {
     $att2 = @($att) | Where-Object { $_ } | Sort-Object
     $erreurs = @((Get-Prop $d 'erreurs') | Where-Object { $_ })
     if ((($act -join ',') -ne ($att2 -join ',')) -or ($erreurs.Count -gt 0)) { $arrets += 'drapeaux_inattendus' }
+    # APP-2 : si la campagne declare la version de la liste de drapeaux (par ex. nils.v04.drapeaux@4 pour v0.4.2), la trace doit la porter ; sinon la verification reste celle de v0.4.1 (liste seule).
+    $vd = Get-Prop $Campagne 'drapeaux_version_attendue'
+    if ($vd -and ((Get-Prop $d 'version') -ne $vd) -and ($arrets -notcontains 'drapeaux_inattendus')) { $arrets += 'drapeaux_inattendus' }
     return $arrets
 }
 
@@ -324,7 +364,10 @@ function Get-Stats {
 }
 
 function Get-LatenceParType {
-    # Centiles de latence (client et appelant) sur les tours aboutis seulement, par type de tour.
+    # Centiles de latence sur les tours aboutis seulement, par type de tour. APP-2 (DIAG-DLG01, anomalie 3) : decoupage par palier, calcule sur les champs deja rendus par la recette.
+    #  client_ms (chronometre du script), appelant_ms, conducteur_ms, redaction_ms (appel du modele), reste_ms = client - redaction (tout ce qui n'est pas le modele), et ses trois segments :
+    #  client_vers_appelant_ms = client - appelant (reseau + n8n en entree et sortie), appelant_hors_conducteur_ms = appelant - conducteur (garde, preparation, registre), conducteur_hors_redaction_ms = conducteur - redaction (aiguillage, assemblage) ; part_redaction_pct = 100 x redaction / client.
+    #  Un palier dont une des deux bornes est absente est ignore pour ce tour (jamais zero).
     param($Lignes)
     $ab = @($Lignes | Where-Object { $_.ok -eq $true })
     $res = [ordered]@{}
@@ -332,7 +375,15 @@ function Get-LatenceParType {
         if ($t -eq 'tous') { $sel = $ab } else { $sel = @($ab | Where-Object { $_.type_tour -eq $t }) }
         $cl = [double[]]@($sel | ForEach-Object { [double]$_.ms })
         $ap = [double[]]@($sel | Where-Object { $null -ne $_.appelant_ms } | ForEach-Object { [double]$_.appelant_ms })
-        $res[$t] = [ordered]@{ client_ms = (Get-Stats $cl); appelant_ms = (Get-Stats $ap) }
+        $co = [double[]]@($sel | Where-Object { $null -ne $_.conducteur_ms } | ForEach-Object { [double]$_.conducteur_ms })
+        $rd = [double[]]@($sel | Where-Object { $null -ne $_.redaction_ms } | ForEach-Object { [double]$_.redaction_ms })
+        $reste = [double[]]@($sel | Where-Object { $null -ne $_.redaction_ms } | ForEach-Object { [double]$_.ms - [double]$_.redaction_ms })
+        $s1 = [double[]]@($sel | Where-Object { $null -ne $_.appelant_ms } | ForEach-Object { [double]$_.ms - [double]$_.appelant_ms })
+        $s2 = [double[]]@($sel | Where-Object { ($null -ne $_.appelant_ms) -and ($null -ne $_.conducteur_ms) } | ForEach-Object { [double]$_.appelant_ms - [double]$_.conducteur_ms })
+        $s3 = [double[]]@($sel | Where-Object { ($null -ne $_.conducteur_ms) -and ($null -ne $_.redaction_ms) } | ForEach-Object { [double]$_.conducteur_ms - [double]$_.redaction_ms })
+        $pc = [double[]]@($sel | Where-Object { ($null -ne $_.redaction_ms) -and ([double]$_.ms -gt 0) } | ForEach-Object { [Math]::Round(100.0 * [double]$_.redaction_ms / [double]$_.ms, 1) })
+        $res[$t] = [ordered]@{ client_ms = (Get-Stats $cl); appelant_ms = (Get-Stats $ap); conducteur_ms = (Get-Stats $co); redaction_ms = (Get-Stats $rd); reste_ms = (Get-Stats $reste)
+            client_vers_appelant_ms = (Get-Stats $s1); appelant_hors_conducteur_ms = (Get-Stats $s2); conducteur_hors_redaction_ms = (Get-Stats $s3); part_redaction_pct = (Get-Stats $pc) }
     }
     return $res
 }
@@ -376,6 +427,10 @@ function Ecrire-Tour {
     param([string]$Chemin, $Client, $Res)
     $c = ConvertTo-Json -InputObject $Client -Depth 6 -Compress
     if ($Res.reponse -and $Res.texte_brut) { $t = '{"client":' + $c + ',"reponse":' + $Res.texte_brut.Trim() + '}' }
-    else { $t = '{"client":' + $c + ',"reponse":null,"transport":' + (ConvertTo-Json -InputObject ([string]$Res.transport) -Compress) + '}' }
+    else {
+        # OUT-3 : la cause est conservee (classe, longueur, type de contenu, extrait nettoye de 500 caracteres : jamais de jeton ni d'URL).
+        $diag = ConvertTo-Json -InputObject ([ordered]@{ classe = $Res.classe; longueur_corps = [int]$Res.longueur_corps; content_type = $Res.content_type; corps_extrait = $Res.corps_extrait }) -Compress
+        $t = '{"client":' + $c + ',"reponse":null,"transport":' + (ConvertTo-Json -InputObject ([string]$Res.transport) -Compress) + ',"diagnostic":' + $diag + '}'
+    }
     Ecrire-Texte -Chemin $Chemin -Texte $t
 }
