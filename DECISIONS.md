@@ -1091,3 +1091,34 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - N-A : empreinte à la place de `hote=` dans `journal.log` ; nettoyage du message `transport` ;
   - N-E : commentaires de la ligne 9 des scripts ;
   - T1 de QUALYS : exigence du texte « aucun jeton lu » au niveau unitaire.
+## D-094. Séance 2a : blocs A et B conformes ; écart `callerIds` (n8n 2.x) ; SEC-NE-21c : feu de l'étape 11 sous deux constats
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3), sur l'avis de SECURITY.
+- **Bloc A** [D Kris] :
+  - candidat v0.4.1 importé (`9RK9O2DbtINKm12l`) : empreinte vérifiée, MCP désactivé ;
+  - appelant importé (`4U4zWJNCNq1GNvk3`) : credentials posés, chemin long et aléatoire, aucune exécution conservée, MCP désactivé ;
+  - table de registre `l5r56rChrVT8xgo8` ;
+  - jeton créé, presse-papiers purgé ; fichier d'URL créé ;
+  - échéance : ce soir 23 h ; tarif d'embedding renseigné (valeur prudente).
+- **Écarts du bloc A** :
+  - (1) 6.5 : Kris avait lu l'ancienne mention du fichier d'hôte. Le fichier d'URL est créé ; la fiche v4 était déjà corrigée.
+  - (2) **9.6 : le réglage « can be called by » est absent de l'interface en n8n 2.x.** Il n'a été posé ni sur le candidat, ni sur Appels. **Appels n'a pas été modifié.**
+  - (3) C3 : même instance que la production (D-091).
+- **Bloc B** [D Kris] :
+  - simulation conforme : 210 tours, 2,31 à 5,67 USD ;
+  - 10 bis : (a) `acces_refuse`, (b) `refus:campagne_non_ouverte`, (c) `refus:canal_expire`, à coût 0 ;
+  - **K1 et K4 sans écart** ; registre vide.
+- **SEC-NE-21c** (`preparation/K2/SEC-NE-21c_ecart_callerIds.md`) : **feu pour l'étape 11 = OUI** si Kris confirme :
+  - **C11-1** : chaque nœud à credential du **candidat** porte un credential « Recette », et aucun autre ;
+  - **C11-2** : les cibles de la table `WF` d'Appels ne sont que de la recette.
+- **Faits vérifiés par SECURITY** : le JSON du candidat porte `callerPolicy: workflowsFromAList` et `callerIds: ""`, une liste vide.
+  - Si n8n 2.x applique ce champ, l'étape 11 échoue sur un refus d'appel : c'est le cas le plus restrictif.
+  - Sinon, le candidat est appelable par d'autres workflows de l'instance. Le risque est faible.
+- **Règle si l'étape 11 échoue sur un refus d'appel** : ne jamais passer la politique à « tous » et ne pas modifier Appels. Kris arrête et transmet. La suite revient à DEVOS : une variante du candidat avec l'identifiant de l'appelant, puis qualification.
+- **Conditions de l'étape 12** :
+  - C12-1 : constat par export de `settings.callerPolicy` et `settings.callerIds` du candidat et d'Appels ;
+  - C12-2 : étape 11 aboutie sans élargir aucune politique ;
+  - C12-3 : acceptation explicite par Kris du risque résiduel du cas (b), sauf si l'export montre une liste effective restreinte ;
+  - C12-4 : parents d'Appels et conservation de ses exécutions constatés au plus tard au relevé P-1 ;
+  - C12-5 : conditions antérieures maintenues.
+- **Fiche à corriger (OUT-3)** : 6.5, 9.6 et 12.3 pour n8n 2.x (constat par export, aucune modification, rien à restaurer).- **C11-1 et C11-2 confirmés conformes par Kris** [D Kris, 30/11]. **Feu de l'étape 11 donné par ZEUS.**
