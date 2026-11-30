@@ -1,11 +1,11 @@
 {
  "version": "nils.v04.tests_hors_ligne@1",
- "date": "2026-11-28",
- "node": "v22.23.5",
+ "date": "2026-11-30",
+ "node": "v22.22.3",
  "export_gele_sha256": "792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394",
- "candidat_sha256": "daf83f8b68bd41d53ef5cd5f4d4f62c36302930e3e796cb50ec02e55d0c1a24b",
- "total": 97,
- "ok": 97,
+ "candidat_sha256": "2585022664575aff63b484fe84344254254c72eb079ac6462cf90ff63b0f41ce",
+ "total": 106,
+ "ok": 106,
  "ko": 0,
  "par_groupe": {
   "V-0 structure": {
@@ -49,6 +49,10 @@
    "ko": 0
   },
   "V-6 dégradé et réversibilité (hors ligne)": {
+   "ok": 9,
+   "ko": 0
+  },
+  "ENG-02 contrôle du contexte (AV-1 §3.2)": {
    "ok": 9,
    "ko": 0
   }
@@ -202,7 +206,7 @@
    "groupe": "V-1 drapeaux",
    "nom": "chaque drapeau s'allume seul (indépendance)",
    "ok": true,
-   "detail": 7
+   "detail": 8
   },
   {
    "groupe": "V-1 aiguillage",
@@ -635,6 +639,60 @@
    "nom": "réversibilité : rallumer puis éteindre propositions_memoire rend la sortie gelée à l'identique",
    "ok": true,
    "detail": null
+  },
+  {
+   "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
+   "nom": "ENG-02 1/9 controle_contexte éteint (explicite ou absent), 128 combinaisons des 7 autres drapeaux : « Préparer la rédaction » et validation identiques à la v0.4.0",
+   "ok": true,
+   "detail": "1024 comparaisons"
+  },
+  {
+   "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
+   "nom": "ENG-02 2/9 allumé, carnet conforme : requête identique octet pour octet à la sortie gelée « (carnet) » ; conforme",
+   "ok": true,
+   "detail": "[\"session:null\",\"carnet:false\",\"rappel:true\",\"trajectoire:true\"]"
+  },
+  {
+   "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
+   "nom": "ENG-02 3/9 allumé, une référence servie est dans exclus (oubli de session) : carnet retiré, C2, aucun texte du carnet dans les traces",
+   "ok": true,
+   "detail": "C2"
+  },
+  {
+   "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
+   "nom": "ENG-02 4/9 allumé : transmis alors que memoire_actif faux, contrat ≠ carnet_lire_v1 ou statut hors {ok, vide} → C1 et retrait",
+   "ok": true,
+   "detail": "3 cas"
+  },
+  {
+   "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
+   "nom": "ENG-02 5/9 allumé, mémoire non demandée, refusée, indisponible, en erreur ou vide : aucun retrait, bloc carnet vide avec motif, conforme",
+   "ok": true,
+   "detail": "memoire_non_demandee,lecture_refus,lecture_indisponible,lecture_erreur,aucun_element_servi"
+  },
+  {
+   "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
+   "nom": "ENG-02 6/9 retrait : « Requête OpenAI (rédaction) » et « Mémoire (delta et mesures) » gelés n'échouent pas ; résultat = lecture « refus » du nœud gelé",
+   "ok": true,
+   "detail": "memoire:lecture_refus:controle_contexte"
+  },
+  {
+   "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
+   "nom": "ENG-02 7/9 topologie V-1 (i) : un seul memoire.lire ; aucun chemin vers « Requête OpenAI (rédaction) » ni « (reprise) » hors « (carnet) » puis « Préparer la rédaction »",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
+   "nom": "ENG-02 8/9 traces.v04.controle présente si allumé, absente si éteint ; drapeau non booléen → appel_invalide",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
+   "nom": "ENG-02 9/9 réversibilité : allumer puis éteindre controle_contexte rend la sortie précédente (conforme et retrait)",
+   "ok": true,
+   "detail": "ok"
   }
  ]
 }
