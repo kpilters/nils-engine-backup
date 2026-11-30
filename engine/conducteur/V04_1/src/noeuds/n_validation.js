@@ -1,4 +1,4 @@
-// NILS — conducteur v0.4.0-cand — « v0.4 Validation et restitution ». S'intercale entre « Mémoire (delta et mesures) » et « C5 ombre (mesures) ».
+// NILS — conducteur v0.4.1-cand — « v0.4 Validation et restitution ». S'intercale entre « Mémoire (delta et mesures) » et « C5 ombre (mesures) ».
 // Sans extension v04 : sortie = entrée. Avec v04.v = 2 : ajoute traces.v04 (drapeaux, aiguillage recalculé, décisions E8, contrôle R-VR).
 // AUCUNE écriture durable : les propositions ne sont jamais copiées dans « delta ». Seule exception, de SESSION : une restriction « ne_pas_mentionner »
 // non exécutable durablement est respectée dans la session sous la forme déjà connue du conducteur gelé (décision « oubli_session »), si la cible est une référence du carnet servi.
@@ -10,9 +10,11 @@ if (!D.v2) return items;
 const s = items[0].json;
 const x = essai(() => $('Comprendre et sélectionner').first().json) || {};
 const trace = __req('./aiguillage.js').construireTrace(x, a.v04.qualification, { drapeau_qualification: D.d.qualification });
-const v04 = { version: 'nils.conducteur@0.4.0-cand', drapeaux: { actifs: D.actifs, erreurs: D.erreurs, version: D.version }, aiguillage: trace,
+const v04 = { version: 'nils.conducteur@0.4.1-cand', drapeaux: { actifs: D.actifs, erreurs: D.erreurs, version: D.version }, aiguillage: trace,
   index_memoire: D.d.index_memoire ? { disponible: false, motif: 'lecture_avant_selection_non_disponible_v04' } : null,
   drapeaux_sans_effet: ['conseil_decider', 'eos_ouvert'].filter(k => D.d[k]), ecritures_durables: 0 };
+// AV-1 : trace de la garde (clé présente seulement si controle_contexte est allumé). « .last() » : passage courant (le nœud peut s'exécuter deux fois, complément).
+if (D.d.controle_contexte) v04.controle = essai(() => $('Préparer la rédaction').last().json.v04_controle) ?? null;
 let delta = s.delta;
 if (D.d.propositions_memoire) {
   const v = essai(() => $('Contrôle du conducteur').first(0, 1).json) || essai(() => $('Contrôle du conducteur').first(0, 0).json) || {};
@@ -43,4 +45,5 @@ if (D.d.propositions_memoire) {
 }
 const motifs = [...(((s.journal || {}).motifs) || [])];
 if (v04.restitution && !v04.restitution.conforme) motifs.push('v04:restitution_non_conforme');
+if (v04.controle && v04.controle.action === 'carnet_retire') motifs.push('v04:controle_contexte:carnet_retire');
 return [{ json: { ...s, delta, journal: { ...s.journal, motifs }, traces: { ...s.traces, v04 } } }];

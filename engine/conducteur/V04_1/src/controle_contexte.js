@@ -1,9 +1,9 @@
-// NILS — conducteur v0.4.0-cand — point de contrôle logique (contrat v0.4 E2 et E6 ; contrat commun v2 §1, §5.4).
+// NILS — conducteur v0.4.1-cand — point de contrôle logique (contrat v0.4 E2 et E6 ; contrat commun v2 §1, §5.4).
 // Toute lecture mémorielle (index avant sélection, blocs avant rédaction, récupération complémentaire) passe par ces fonctions.
 // Quatre blocs typés : session, rappel, carnet, trajectoire. Rappel et TRAJECTOIRE : non disponibles en v0.4 => vides, motif tracé.
 // Module pur : il FILTRE ce qu'on lui donne, il ne lit aucune base.
 'use strict';
-const VERSION_CONTROLE = 'nils.v04.controle_contexte@1';
+const VERSION_CONTROLE = 'nils.v04.controle_contexte@2';
 const CAPACITES = { session: true, carnet: true, rappel: false, trajectoire: false };
 
 const avant = (a, b) => a.tour < b.tour || (a.tour === b.tour && (a.rang ?? 0) <= (b.rang ?? 0));   // (t, r) ≤ (T, R) ; rang absent = 0 (prudence)
@@ -80,4 +80,35 @@ function recuperationComplementaire(etat, demande, deja) {
   const { engagements } = engagementsLisibles(etat);
   return { autorisee: true, motif: 'referent_' + demande.statut, candidats: engagements.map(e => ({ ref: e.ref, texte: e.texte, statut: e.statut })) };
 }
-module.exports = { indexMemoire, blocsContexte, recuperationComplementaire, engagementsLisibles, avant, CAPACITES, VERSION_CONTROLE };
+
+// ---- ENG-02 / AV-1 §3.1 : garde sur le carnet SERVI par la chaîne gelée (nœud « Préparer la rédaction (carnet) »). Pure, sans lecture de base, sans texte du carnet. ----
+// e : { decision_active, contrat, statut, transmis, refs:{ref->id}, n_lignes, n_engagements, exclus:[id] }
+// C1 : si transmis, alors decision_active === true, contrat === 'carnet_lire_v1' et statut ∈ {ok, vide}.
+// C2 : aucune valeur de refs n'appartient à exclus (oubli de session).   C3 : nombre de refs = n_lignes + n_engagements.
+// C0 (défensif, hors contrat) : entrée mal formée => non conforme (repli sûr : retrait).
+// Sortie : { version, conforme, violations:[codes], blocs:[{type, source, generation:null, vide, motif}], coupure_oubli }. Les codes ne contiennent aucun contenu.
+function controlerCarnetServi(e) {
+  const violations = [];
+  const ok = e && typeof e === 'object' && e.refs && typeof e.refs === 'object' && !Array.isArray(e.refs) && Array.isArray(e.exclus)
+    && Number.isInteger(e.n_lignes) && Number.isInteger(e.n_engagements) && typeof e.transmis === 'boolean';
+  if (!ok) violations.push('C0');
+  else {
+    if (e.transmis && !(e.decision_active === true && e.contrat === 'carnet_lire_v1' && (e.statut === 'ok' || e.statut === 'vide'))) violations.push('C1');
+    const ex = new Set(e.exclus);
+    if (Object.values(e.refs).some(id => ex.has(id))) violations.push('C2');
+    if (Object.keys(e.refs).length !== e.n_lignes + e.n_engagements) violations.push('C3');
+  }
+  const conforme = violations.length === 0;
+  const transmis = !!(ok && e.transmis);
+  let motifCarnet = null;
+  if (!conforme) motifCarnet = 'carnet_retire_controle';
+  else if (!transmis) motifCarnet = !e.decision_active ? 'memoire_non_demandee' : (['refus', 'indisponible', 'erreur'].includes(e.statut) ? 'lecture_' + e.statut : 'aucun_element_servi');
+  return { version: VERSION_CONTROLE, conforme, violations,
+    blocs: [
+      { type: 'session', source: 'chaine_gelee_v032', generation: null, vide: null, motif: 'non_evalue_par_la_garde' },
+      { type: 'carnet', source: 'carnet_lire_v1', generation: null, vide: !(conforme && transmis), motif: motifCarnet },
+      { type: 'rappel', source: null, generation: null, vide: true, motif: 'capacite_non_disponible_v04' },
+      { type: 'trajectoire', source: null, generation: null, vide: true, motif: 'capacite_non_disponible_v04' } ],
+    coupure_oubli: { active: false, motif: 'frontieres_non_fournies_e1' } };
+}
+module.exports = { controlerCarnetServi, indexMemoire, blocsContexte, recuperationComplementaire, engagementsLisibles, avant, CAPACITES, VERSION_CONTROLE };
