@@ -656,6 +656,6 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - extraction neuve à chaque rejeu, par le script seul ; recomptage EX-3 v2 automatique avant chaque lancement (A2) ; arrêts EX-8 sans nouvel essai ;
   - les sessions qui rejouent ne sont pas des sessions d'auteur des corpus neufs (D2) ;
   - le journal détaillé des rejeux est lisible par DEVOS et QUALYS.
-- **Preuve d'autonomie** : rejeu par QUALYS en mode Auto (IQ 6, EX-9), lancé par ZEUS.
+- **Preuve d'autonomie** : rejeu par QUALYS en mode Auto (IQ 6, EX-9), lancé par ZEUS. **Résultat : IQ (6) CONFORME** (`preparation/LOT-I/QUAL-IQ-6_rejeu.md`, journal `C:\NILS\repro_journaux\20261130_084628`) : une seule exécution, sans repli ni refus d'outil ; 97/97 ; candidat `daf83f8b…` recalculé hors script ; EX-3 et EX-7 conformes ; seuls changent les 2 fichiers de preuves (date, version de Node) ; dépôt inchangé (570 fichiers). **Autonomie démontrée.**
 - **Quarantaine** : son vidage par Kris est recommandé maintenant (copies déjà importées ; copies refusées VR à supprimer, SEC-NE-13). Les lots I5 et I2 (a), s'ils sont faits, repasseront par une copie neuve.
 - **Bascule** : NILS FACTORY passe de sa propre construction à la construction effective de NILS ENGINE. Demande de GO 3 présentée à Kris.
