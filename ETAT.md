@@ -2,7 +2,28 @@
 
 Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vérifié avec preuve, [D] déclaré avec source, [I] inconnu.
 
-## ▶ REPRISE APRÈS PERTE DE LA CONVERSATION — 29/11/2026 (nouvelle session, GO 0)
+## ▶▶ POINT DE REPRISE — 30/11/2026, fin de session (avant compactage) — À LIRE EN PREMIER
+
+**Niveau d'autorisation : GO 3** (D-070) : développement local de NILS ENGINE. Hors GO 3 : n8n, Supabase, connecteurs (R6), recette distante et production (sauf ENG-04, lecture de structure par Kris, D-070/D-074) ; import en recette : autorisation explicite de Kris (K2-3). **Aucune délégation en cours.**
+
+**Git [V, 30/11]** : `main` = `8edb2a9`, arbre propre, aucun distant, un seul worktree. Seul non suivi : `etudes/ATLAS-E02/` (brouillons de la session produit de Kris : **ne pas commiter, ne pas ouvrir** sans son indication, D-058). Branches toutes intégrées dans `main` (conservées) : `lot-i/*`, `eng/02-v041`, `eng/q-v041`, `eng/q-v041-r2`, `eng/q4-cont-ouvert`, `eng/repro-param`, `eng/k2-demo`, `eng/s2-campagnes`.
+
+**Acquis [V]**
+- Lot I fait (D-059 à D-069) : patrimoine importé (437 fichiers), conducteur dans `engine/conducteur/`.
+- **Candidat v0.4.1 de référence `715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca`** (`engine/conducteur/V04_1/`, 51 nœuds, 142 tests) : avenant AV-1 v1.2 gelé par Kris (D-082) ; drapeaux `controle_contexte` et `selection_v04` (allumés pour l'Alpha en recette) ; F-1 corrigé ; disponibilité/contrainte/habitude ; autocorrection. v0.4.0 (`daf83f8b…`, `V04_28-11/`) intact.
+- **Reproduction autonome** : `outils/reproduire_conducteur_v04.ps1` (empreinte en vigueur **`3ab48de3a24197dfd50d3b3ff337eb2f9529b5d5f95fd47972b311756ff02162`**, `-Profil v0.4.0 | v0.4.1`) ; Node de référence `C:\NILS\outils-externes\node-v22.22.3\node.exe` (`780f44f2…`, copie du binaire de Kris, D-066) ; rejeu QUALYS sur `main` conforme pour les deux profils (D-083). Avant chaque exécution du profil v0.4.1 : vérifier la ligne 70 (`81ad5a8a…2960`) dans les deux dossiers et l'empreinte du script (RB-18.2).
+- Banc de continuité `qualification/nrleg_cont/` (v0.3, 106 cas) et grille de qualité niveau 3 `qualification/evaluation/GRILLE_QUALITE_v1.md`.
+- **Outillage des campagnes** (`preparation/K2/campagnes/`, `outils/campagne.ps1`, `campagne_commun.ps1`, `dialoguer.ps1`) : 130 contrôles hors ligne ; SECURITY SEC-NE-19b AUTORISÉ ; QUALYS : séance 2a ACCEPTÉE, CAMP-EVAL-01 REFUSÉE (D-084).
+
+**En attente de Kris** : **paquet K2 final** `preparation/K2/PAQUET_K2.md` (K2-2 à K2-9, dont l'autorisation des 50 USD par enveloppe et l'instance de recette à nommer). Puis **séance 2a** (`preparation/K2/INTERVENTION_KRIS_05.md`, partie 2a : jeton, imports, réglages, tarif d'embedding, dialogue de Kris, ouverture de CAMP-INT-01). **Séance 1** non faite (`INTERVENTION_KRIS_04.md` étapes 1 à 3 : requêtes de structure, EC-11) : condition de la séance 2b.
+
+**Prochaines missions (sans Kris, dans l'ordre)** : ENG-08 v0.4.2 (`preparation/ENG-08/CONTRAT_CHIFFRES_CITABLES_v1.md`, dossier `V04_2`, après la séance 2a ou en parallèle si la copie de travail est libre) ; correction outillage E7, L4, attendus E3/E7 de tests ; ENG-05 (`debrief` atteignable) ; mission suivante O-1, O-11, R-4 (autocorrection) ; ENG-07 **en réserve** (garde coût indirect, D-083) ; scénarios SC-01 à SC-40 (QUALYS) après K2-6 ; CAMP-INT-01 par DEVOS après ouverture par Kris.
+
+**Règles de conduite permanentes à rappeler dans chaque mandat** : D-052 (sécurité proportionnée), D-075 (NILS ENGINE nouvelle génération ; contexte au service de l'intention), D-078 (évaluation réelle prioritaire ; budgets par campagne/agent), D-079 (après un refus d'outil, l'agent s'arrête et rapporte, sans reformuler), D-083 (ZEUS ne change pas la branche de la copie de travail tant qu'un agent l'utilise). Interdits aux agents : `git config`, `python`/`python3`, `which`, `node` du PATH (Hermes), `node -e`, heredoc, toute commande citant `AppData\Local\hermes`. Faits : `core.autocrlf=false`, `.gitattributes` = `* -text`.
+
+**Relevé** : missions du 30/11 après le lot I non encore portées dans `RELEVE_MISSIONS.md` (ENG-01 à ENG-08, qualifications v0.4.1, campagnes) : à faire à la clôture du jalon v0.4.1 en recette.
+
+## (historique) REPRISE APRÈS PERTE DE LA CONVERSATION — 29/11/2026 (nouvelle session, GO 0)
 
 - **Cause** : la conversation ROAD TO ALPHA a été supprimée par accident [D Kris]. Reprise sur les fichiers et Git seulement.
 - **Git [V]** : `main`, HEAD `81f057c`, arbre propre, aucun distant, un seul worktree. Quatre commits après `21c08ba` : `be55318` (D-049, plan dans BACKLOG), `852c0db` (D-050), `b86fcc1` (annexe §8 v1), `81f057c` (revue QUALYS). Trois fichiers ignorés, non ouverts : `U1_RELEVE_RESULTATS.md`, `MANDAT_NILS_SECURITY_SEC-U1.md`, `U2_DOSSIER_SECRETS_KRIS.md`.
