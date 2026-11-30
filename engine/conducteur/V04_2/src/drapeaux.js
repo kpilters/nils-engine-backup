@@ -4,10 +4,11 @@
 // AV-1 / ENG-02 : 8e drapeau « controle_contexte » (faux par défaut, non réservé au banc) : garde v0.4 sur le carnet servi.
 // ENG-06 : 9e drapeau « selection_v04 » (faux par défaut, non réservé au banc) : corrections de sélection S-1 à S-4 (R-SEL-1, R-5.1), nœud « Comprendre et sélectionner ». VERSION_DRAPEAUX @3.
 // ENG-08 : 10e drapeau « chiffres_v04 » (faux par défaut, RÉSERVÉ AU BANC) : trace traces.v04.chiffres (chiffres citables et leur source, M8), nœud « v0.4 Validation et restitution ». VERSION_DRAPEAUX @4 : version unique du candidat v0.4.2 (« debrief_v04 » d'ENG-05, ajouté ensuite, ne change pas la version : la liste fermée du candidat commun sera de 11).
+// ENG-05 partie A (K-1 accordé, D-089) : 11e drapeau « debrief_v04 » (faux par défaut, NON réservé au banc) : sélection de « debrief » sur une demande explicite de débrief d'une partie, nœud « Comprendre et sélectionner » ; mode fixé dans le code (DEBRIEF_APPEL, livré « desactive »), trace traces.v04.debrief. VERSION_DRAPEAUX reste @4 (liste fermée de 11).
 // Liste FERMÉE : un drapeau inconnu en v = 2 est une erreur d'appel (aucun comportement deviné).
 'use strict';
 const VERSION_DRAPEAUX = 'nils.v04.drapeaux@4';
-const DRAPEAUX = ['qualification', 'index_memoire', 'propositions_memoire', 'conseil_decider', 'eos_ouvert', 'conserver_texte_synthetique', 'aiguillage_seul', 'controle_contexte', 'selection_v04', 'chiffres_v04'];
+const DRAPEAUX = ['qualification', 'index_memoire', 'propositions_memoire', 'conseil_decider', 'eos_ouvert', 'conserver_texte_synthetique', 'aiguillage_seul', 'controle_contexte', 'selection_v04', 'chiffres_v04', 'debrief_v04'];
 // Drapeaux réservés au banc (chaine[0] === 'banc') : refusés hors banc.
 const BANC_SEUL = ['aiguillage_seul', 'conserver_texte_synthetique', 'chiffres_v04'];
 

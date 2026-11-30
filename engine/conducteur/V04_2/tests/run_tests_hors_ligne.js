@@ -249,7 +249,7 @@ const refusRef = gelCarnet(baseCarnet(), refsGele({ 'Appels (initial)': { memoir
 const reqOpenAI = () => { const X = 'INSTR'; return { requete_openai: { model: 'gpt-6.2-sol', reasoning: { effort: 'medium' }, max_output_tokens: 4000, store: false, instructions: X, input: [], tools: [] }, empreintes: { instructions: sha(Buffer.from(X)) }, d0_empreinte_verifiee: true, d0_sha256: 'fd850d0d0c9bf86655168040a98283422afa5e0696660a56341035b008c456b3', couche_core_sha256: '25cc3092626de485d086a4c096751c941d0062034cdbc10de16e1b772f378035' }; };
 
 t('ENG-02 1/9 controle_contexte éteint (explicite ou absent), 128 combinaisons des 7 autres drapeaux : « Préparer la rédaction » et validation identiques à la v0.4.0', () => {
-  const autres = DR.DRAPEAUX.filter(k => k !== 'controle_contexte' && k !== 'selection_v04' && k !== 'chiffres_v04'); let n = 0;   // ENG-08 : la v0.4.0 rejette aussi « chiffres_v04 » (inconnu) ; son équivalence est testée au groupe ENG-08. ENG-06 : la v0.4.0 rejette aussi « selection_v04 » (inconnu) ; sa propre équivalence est testée au groupe ENG-06 let n = 0;
+  const autres = DR.DRAPEAUX.filter(k => k !== 'controle_contexte' && k !== 'selection_v04' && k !== 'chiffres_v04' && k !== 'debrief_v04'); let n = 0;   // ENG-05 : la v0.4.0 rejette aussi « debrief_v04 » (inconnu), comme « chiffres_v04 » ; ENG-08 : la v0.4.0 rejette aussi « chiffres_v04 » (inconnu) ; son équivalence est testée au groupe ENG-08. ENG-06 : la v0.4.0 rejette aussi « selection_v04 » (inconnu) ; sa propre équivalence est testée au groupe ENG-06 let n = 0;
   const entrees = [reqBase(), sGel, refusRef];
   const norm = o => JSON.parse(JSON.stringify(o, (k, x) => (k === 'version' && x === 'nils.conducteur@0.4.2-cand' ? 'nils.conducteur@0.4.0-cand' : (x === 'nils.v04.drapeaux@4' ? 'nils.v04.drapeaux@1' : x))));
   for (let m = 0; m < (1 << autres.length); m++) {
@@ -532,7 +532,7 @@ t('T-12 selection_v04 non booléen → appel_invalide ; drapeau inconnu avec sel
   exige(o.statut === 'appel_invalide' && o.erreurs.join() === 'v04:drapeau_non_booleen:selection_v04', 'non booléen');
   const o2 = noeud('v0.4 Aiguillage', [x], { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: { selection_v04: true, magie: true } } } }).sortie[0].json;
   exige(o2.statut === 'appel_invalide' && o2.erreurs.join() === 'v04:drapeau_inconnu:magie', 'inconnu');
-  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.selection_v04 === false && DR.DRAPEAUX.length === 10 && !DR.BANC_SEUL.includes('selection_v04'), 'défaut faux, liste fermée à 10 (ENG-08 : 9 + chiffres_v04), non réservé au banc');
+  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.selection_v04 === false && DR.DRAPEAUX.length === 11 && !DR.BANC_SEUL.includes('selection_v04'), 'défaut faux, liste fermée à 11 (ENG-08 : 9 + chiffres_v04 ; ENG-05 : + debrief_v04), non réservé au banc');
   return 'ok';
 });
 const refsVal = (a, on, base, corrige) => ({ 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: on === undefined ? {} : { selection_v04: on } } }, 'Comprendre et sélectionner': corrige, 'Comprendre et sélectionner (base)': base });
@@ -583,7 +583,7 @@ t('CA-8 recopies de CS : la normalisation n de selection_v04.js égale celle de 
   return k + ' messages, 7 expressions';
 });
 t('ENG-06 éteint : 128 combinaisons des 7 autres drapeaux × { selection_v04 absent, explicite faux } : « Préparer la rédaction » et validation identiques à la v0.4.0 ; traces.v04 identique à la normalisation de version près, sans clé selection', () => {
-  const autres = DR.DRAPEAUX.filter(k => k !== 'controle_contexte' && k !== 'selection_v04' && k !== 'chiffres_v04'); let n = 0;
+  const autres = DR.DRAPEAUX.filter(k => k !== 'controle_contexte' && k !== 'selection_v04' && k !== 'chiffres_v04' && k !== 'debrief_v04'); let n = 0;   // ENG-05 : « debrief_v04 » (inconnu de la v0.4.0) est exclu des combinaisons comparées à la v0.4.0
   const norm = o => JSON.parse(JSON.stringify(o, (k, x) => (k === 'version' && x === 'nils.conducteur@0.4.2-cand' ? 'nils.conducteur@0.4.0-cand' : (x === 'nils.v04.drapeaux@4' ? 'nils.v04.drapeaux@1' : x))));
   const { x } = sortieBaseSel('Bonjour', {});
   for (let m = 0; m < (1 << autres.length); m++) {
@@ -634,7 +634,7 @@ function validerGele(texte, refs, chiffres_utilises) {
 }
 
 // variantes de V04_1 : la liste explicite de tous les drapeaux faux ne contient pas chiffres_v04 (inconnu de V04_1) ; la variante à 10 drapeaux faux est comparée à « absent » (second volet de T-1)
-const VARIANTES41 = { ...VARIANTES, v04_v2_explicites_faux: a => ({ ...a, v04: { v: 2, drapeaux: Object.fromEntries(DR.DRAPEAUX.filter(k => k !== 'chiffres_v04').map(k => [k, false])) } }) };
+const VARIANTES41 = { ...VARIANTES, v04_v2_explicites_faux: a => ({ ...a, v04: { v: 2, drapeaux: Object.fromEntries(DR.DRAPEAUX.filter(k => k !== 'chiffres_v04' && k !== 'debrief_v04').map(k => [k, false])) } }) };
 // ---- T-1 V-0 : drapeau absent ou faux = V04_1 (715e4388…) sur les 187 tours et les variantes existantes ----
 t('ENG-08 T-1 V-0 : « v0.4 Validation et restitution », drapeau absent ou faux : sortie identique à V04_1 (715e4388…) sur ' + corpusMsg.length + ' tours × 4 variantes (aux deux libellés de version près) ; aucune clé chiffres ; faux explicite = absent', () => {
   exige(sha(cand41Brut) === '715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca', 'V04_1 modifié');
@@ -681,15 +681,22 @@ t('ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds, mêmes connexio
   exige(egal([...diffs].sort(), ['Comprendre et sélectionner', 'Préparer la rédaction', 'v0.4 Aiguillage', 'v0.4 Validation et restitution']), 'codes différents : ' + diffs.join(' | '));
   for (const g of gele.nodes) if (g.parameters && typeof g.parameters.jsCode === 'string') exige(sha(g.parameters.jsCode) === sha(C[RENOMME[g.name] || g.name].parameters.jsCode), 'code gelé ' + g.name);
   const dr41 = fs.readFileSync(path.join(V41, 'src/drapeaux.js'), 'utf8'), dr42 = fs.readFileSync(path.join(R, 'src/drapeaux.js'), 'utf8');
-  for (const nom of ['Comprendre et sélectionner', 'Préparer la rédaction', 'v0.4 Aiguillage']) { const c2 = codesV04[nom]; exige(c2.includes(dr42), 'module drapeaux absent de ' + nom); exige(c2.replace(dr42, () => dr41) === codesV041[nom], 'autre différence que drapeaux.js : ' + nom); }
+  // ENG-05 (mise à jour de l'attendu, contrat ENG-05 v1.1 TD-2 : « Comprendre et sélectionner » et « v0.4 Validation et restitution » portent la logique de debrief ; écart E-3 d'ENG-08 : libellés de version du terminal) :
+  //   « Préparer la rédaction » : seule différence = module drapeaux.js ; « v0.4 Aiguillage » : module drapeaux.js et les deux libellés de version du mode terminal (+ ligne d'en-tête) ;
+  //   « Comprendre et sélectionner » : module drapeaux.js, module debrief_v04.js ajouté, corps du nœud ; la partie « selection_v04 » (module et ordre d'application) reste identique à V04_1.
+  const nomme = (c, nom) => c.replace(/^\/\/ NILS — conducteur v0\.4\.[12]-cand \(RECETTE, inactif\) — « v0\.4 Aiguillage ».*$/m, 'EN-TETE').split('nils.conducteur@0.4.2-cand').join('nils.conducteur@0.4.1-cand');
+  { const c2 = codesV04['Préparer la rédaction']; exige(c2.includes(dr42), 'module drapeaux absent de Préparer'); exige(c2.replace(dr42, () => dr41) === codesV041['Préparer la rédaction'], 'autre différence que drapeaux.js : Préparer la rédaction'); }
+  { const c2 = codesV04['v0.4 Aiguillage']; exige(c2.includes(dr42), 'module drapeaux absent de Aiguillage'); exige(nomme(c2.replace(dr42, () => dr41)) === nomme(codesV041['v0.4 Aiguillage']), 'autre différence que drapeaux.js et E-3 : v0.4 Aiguillage'); exige(c2.split('nils.conducteur@0.4.2-cand').length === 3, 'E-3 : deux libellés'); }
+  { const c2 = codesV04['Comprendre et sélectionner'], sel41 = fs.readFileSync(path.join(V41, 'src/selection_v04.js'), 'utf8'), sel42 = fs.readFileSync(path.join(R, 'src/selection_v04.js'), 'utf8'), deb = fs.readFileSync(path.join(R, 'src/debrief_v04.js'), 'utf8');
+    exige(c2.includes(dr42) && c2.includes(sel42) && c2.includes(deb) && sel41 === sel42, 'modules de Comprendre et sélectionner : drapeaux, selection_v04 (identique à V04_1), debrief_v04'); }
   exige(codesV04['v0.4 Sortie (terminal)'] === codesV041['v0.4 Sortie (terminal)'], 'Sortie terminal');
   return 'codes différents : ' + diffs.join(', ') + ' ; 45 codes gelés identiques';
 });
 
 // ---- T-3 drapeau ----
-t('ENG-08 T-3 drapeau : chiffres_v04 faux par défaut, réservé au banc (hors banc : drapeau_banc_seul, éteint) ; valeur non booléenne : appel_invalide ; liste fermée @4 : 10 drapeaux à ce stade (la 11e, debrief_v04, vient d\'ENG-05 sans nouveau passage de version)', () => {
+t('ENG-08 T-3 drapeau : chiffres_v04 faux par défaut, réservé au banc (hors banc : drapeau_banc_seul, éteint) ; valeur non booléenne : appel_invalide ; liste fermée @4 : 11 drapeaux (les 9 de @3, chiffres_v04, puis debrief_v04 d\'ENG-05 sans nouveau passage de version)', () => {
   exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.chiffres_v04 === false && DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@4' && DR.BANC_SEUL.includes('chiffres_v04'), 'défaut / banc seul / version');
-  exige(DR.DRAPEAUX.length === 10 && DR.DRAPEAUX.slice(0, 9).join() === 'qualification,index_memoire,propositions_memoire,conseil_decider,eos_ouvert,conserver_texte_synthetique,aiguillage_seul,controle_contexte,selection_v04' && DR.DRAPEAUX[9] === 'chiffres_v04', 'liste');
+  exige(DR.DRAPEAUX.length === 11 && DR.DRAPEAUX.slice(0, 9).join() === 'qualification,index_memoire,propositions_memoire,conseil_decider,eos_ouvert,conserver_texte_synthetique,aiguillage_seul,controle_contexte,selection_v04' && DR.DRAPEAUX[9] === 'chiffres_v04' && DR.DRAPEAUX[10] === 'debrief_v04', 'liste');
   const hors = DR.lireDrapeaux({ chaine: ['orchestrateur', 'recette'], v04: { v: 2, drapeaux: { chiffres_v04: true } } });
   exige(hors.d.chiffres_v04 === false && hors.erreurs[0] === 'drapeau_banc_seul:chiffres_v04' && hors.actifs.length === 0, 'hors banc');
   exige(DR.lireDrapeaux({ chaine: ['banc'], v04: { v: 2, drapeaux: { chiffres_v04: true } } }).d.chiffres_v04 === true, 'banc');
@@ -1006,6 +1013,348 @@ t('ENG-08 prédicat : sur 4 000 couples (valeur, sources), « rattaché » (arro
   }
   exige(rat > 200 && rat < 3800, 'couverture ' + rat);
   return n + ' couples, ' + rat + ' rattachés';
+});
+
+// ===================== ENG-05 partie A : sélection de « debrief » (debrief_v04, contrat v1.1 ; lecture seule ; mode « desactive » livré) =====================
+groupe('ENG-05 partie A debrief (debrief_v04)');
+const DB = M('debrief_v04.js');
+const AUJ = '2026-11-30', T0 = Date.UTC(2026, 10, 30, 10, 0, 0);
+const apD = (message, session, avecId) => { const r = sortieBaseSel(message, session, avecId); return { a: r.a, x: { ...r.x, t0: T0 } }; };
+const reel = (x, auj) => DB.selectionnerDebrief(x, { mode: 'reel', auj: auj === undefined ? AUJ : auj });
+const capsD = x => x.appels.map(z => z.capacite);
+const dateDe = (x, cap) => { const z = x.appels.find(q => q.capacite === cap); return z ? (z.parametres && z.parametres.date !== undefined ? z.parametres.date : null) : undefined; };
+const drD = d => ({ chaine: ['banc'], v04: { v: 2, drapeaux: d } });
+const valD = (x, a, d, s, extra) => noeud('v0.4 Validation et restitution', [s || sortieBase()], { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: d } }, 'Comprendre et sélectionner': x, 'Comprendre et sélectionner (base)': x, ...(extra || {}) }).sortie[0].json;
+const sansDebrief = o => { const r = JSON.parse(JSON.stringify(o)); delete r.traces.v04.debrief; r.traces.v04.drapeaux.actifs = r.traces.v04.drapeaux.actifs.filter(k => k !== 'debrief_v04'); r.journal.motifs = r.journal.motifs.filter(m => m !== 'v04:debrief:non_emis'); return r; };
+const FD = [   // fixtures synthétiques des tests TD-4 à TD-12 : [message, session, avecId]
+  ['Débriefe ma partie', {}, true], ['Débriefe ma partie du 12 mars', {}, true], ['Fais le point sur ma dernière partie', {}, true], ['On la débriefe ?', { faits: [carteFait] }, true], ['On débriefe ?', {}, true],
+  ['Analyse ma carte, enfin non, débriefe-la', {}, true], ['Débriefe ma partie, enfin non, juste mon score', {}, true], ["Enregistre ma partie d'hier dans mon débrief", {}, true], ['Garde ça dans mon débrief', {}, true], ["C'est bien enregistré dans le débrief ?", {}, true],
+  ['Pas besoin de débriefer', {}, true], ['Débriefe mes cinq dernières parties', {}, true], ['Débriefe la partie de mon fils', {}, true], ['Pas mes chiffres, débriefe juste ma partie', {}, true], ['Débriefe ma partie', {}, false],
+  ["C'est quoi un débrief ?", {}, true], ['Analyse ma carte', {}, true], ['Débriefe ma partie du 12 mars, non pardon, du 15 mars', {}, true], ['Revenons au débrief de cette partie', { faits: [carteFait], sujet: { id: 2, theme: 'eos', libelle: 'x' }, dernier_sujet_id: 2 }, true],
+  ['Un exercice pour mes putts courts ?', {}, true], ['Débriefe hier', {}, true]];
+const fdX = FD.map(([m, s, id]) => apD(m, s, id));
+
+// ---- TD-1 V-0 : drapeau éteint (absent ou faux, seul puis combiné à selection_v04 et chiffres_v04) = V04_1 (715e4388…), 187 tours ----
+const VAR_D = { absent: a => a, v04_v1: VARIANTES.v04_v1, v2_vide: VARIANTES.v04_v2_tous_faux, debrief_faux: a => ({ ...a, v04: { v: 2, drapeaux: { debrief_v04: false } } }),
+  trois_faux: a => ({ ...a, v04: { v: 2, drapeaux: { debrief_v04: false, selection_v04: false, chiffres_v04: false } } }), onze_faux: VARIANTES.v04_v2_explicites_faux };
+t('ENG-05 TD-1 V-0 : debrief_v04 absent ou faux (seul, puis combiné à selection_v04 et chiffres_v04 faux) : sortie de « Comprendre et sélectionner » et de « v0.4 Validation et restitution » identique à V04_1 (715e4388…) sur ' + corpusMsg.length + ' tours × 6 variantes (aux deux libellés de version près) ; aucune clé debrief', () => {
+  exige(sha(cand41Brut) === '715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca', 'V04_1 modifié');
+  let n = 0;
+  for (const [nv, fv] of Object.entries(VAR_D)) for (const { a, s } of sortiesGelees) {
+    const x = s['Comprendre et sélectionner'], refs = v => ({ 'Appel du conducteur': v(a), 'Comprendre et sélectionner': x[0] });
+    const vRef = (nv === 'absent' || nv === 'v04_v1') ? fv : VARIANTES.v04_v2_tous_faux;   // V04_1 ne connaît pas debrief_v04 : les variantes qui le citent se comparent à « v04 v2 sans drapeau »
+    const c2 = noeudDe(codesV04, 'Comprendre et sélectionner', x, refs(fv)), c1 = noeudDe(codesV041, 'Comprendre et sélectionner', x, refs(vRef));
+    exige(c2.sortie === c2.it && canon(c2.sortie) === canon(c1.sortie), 'Comprendre ' + nv + ' ' + a.session_id);
+    const o1 = noeudDe(codesV041, 'v0.4 Validation et restitution', [sC('Tu perds 2,3 coups.')], refs(vRef)).sortie, o2 = noeudDe(codesV04, 'v0.4 Validation et restitution', [sC('Tu perds 2,3 coups.')], refs(fv)).sortie;
+    exige(canon(versV41(o2)) === canon(o1), 'Validation ' + nv + ' ' + a.session_id);
+    if (o2[0].json.traces && o2[0].json.traces.v04) exige(!('debrief' in o2[0].json.traces.v04), 'clé debrief');
+    n++;
+  }
+  return n + ' comparaisons';
+});
+
+// ---- TD-2 structure ----
+t('ENG-05 TD-2 structure : 45 codes gelés identiques (dont « Lire le diagnostic », « Préparer les appels », « Complément ? »), 51 nœuds, mêmes noms et connexions que V04_1 ; seuls diffèrent les codes des nœuds v0.4 « Comprendre et sélectionner » et « v0.4 Validation et restitution » (et, par module ou libellé, « Préparer la rédaction » et « v0.4 Aiguillage », voir l\'écart E-1 d\'ENG-08)', () => {
+  exige(cand.nodes.length === 51 && egal(cand.nodes.map(z => z.name), cand41.nodes.map(z => z.name)) && egal(cand.connections, cand41.connections), 'nœuds ou connexions');
+  let n = 0; for (const g of gele.nodes) if (g.parameters && typeof g.parameters.jsCode === 'string') { exige(sha(g.parameters.jsCode) === sha(C[RENOMME[g.name] || g.name].parameters.jsCode), 'code gelé ' + g.name); n++; }
+  for (const nm of ['Lire le diagnostic', 'Préparer les appels', 'Complément ?', "Préparer l'appel du complément", 'Valider', 'Valider la reprise']) exige(C[nm].parameters.jsCode === G[nm].parameters.jsCode, nm);
+  const diffs = cand.nodes.filter(z => z.parameters && typeof z.parameters.jsCode === 'string' && z.parameters.jsCode !== cand41.nodes.find(q => q.name === z.name).parameters.jsCode).map(z => z.name).sort();
+  exige(egal(diffs, ['Comprendre et sélectionner', 'Préparer la rédaction', 'v0.4 Aiguillage', 'v0.4 Validation et restitution']), diffs.join(' | '));
+  const deb = fs.readFileSync(path.join(R, 'src/debrief_v04.js'), 'utf8');
+  exige(codesV04['Comprendre et sélectionner'].includes(deb) && codesV04['v0.4 Validation et restitution'].includes(deb), 'module debrief_v04 dans les deux nœuds');
+  exige(!codesV04['Préparer la rédaction'].includes('nils.v04.debrief@') && !codesV04['v0.4 Aiguillage'].includes('nils.v04.debrief@') && !codesV04['v0.4 Sortie (terminal)'].includes('nils.v04.debrief@'), 'module absent des autres nœuds');
+  return n + ' codes gelés ; différents : ' + diffs.join(', ');
+});
+
+// ---- TD-3 drapeau ----
+t('ENG-05 TD-3 drapeau : debrief_v04 faux par défaut, non réservé au banc (accepté hors banc) ; valeur non booléenne : appel_invalide ; liste fermée @4 à 11 drapeaux, sans variante @5', () => {
+  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.debrief_v04 === false && DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@4' && !DR.BANC_SEUL.includes('debrief_v04'), 'défaut / non banc seul / version');
+  exige(DR.DRAPEAUX.length === 11 && DR.DRAPEAUX[10] === 'debrief_v04' && DR.DRAPEAUX[9] === 'chiffres_v04' && DR.DRAPEAUX.slice(0, 9).join() === 'qualification,index_memoire,propositions_memoire,conseil_decider,eos_ouvert,conserver_texte_synthetique,aiguillage_seul,controle_contexte,selection_v04', 'liste');
+  const hors = DR.lireDrapeaux({ chaine: ['orchestrateur', 'recette'], v04: { v: 2, drapeaux: { debrief_v04: true } } });
+  exige(hors.d.debrief_v04 === true && hors.erreurs.length === 0 && hors.actifs.join() === 'debrief_v04', 'accepté hors banc');
+  const { a, s } = sortiesGelees[0];
+  const o = noeud('v0.4 Aiguillage', s['Comprendre et sélectionner'], { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: { debrief_v04: 'oui' } } } }).sortie[0].json;
+  exige(o.statut === 'appel_invalide' && o.erreurs.join() === 'v04:drapeau_non_booleen:debrief_v04', 'non booléen');
+  const hb = noeud('Comprendre et sélectionner', s['Comprendre et sélectionner'], { 'Appel du conducteur': { ...a, chaine: ['orchestrateur'], v04: { v: 2, drapeaux: { debrief_v04: true } } } });
+  exige(hb.sortie === hb.it, 'hors banc, mode desactive : entrée rendue telle quelle');
+  return DR.DRAPEAUX.length + ' drapeaux';
+});
+
+// ---- TD-4 désactivé = V04_1 + trace ----
+t('ENG-05 TD-4 désactivé : debrief_v04 allumé, constante livrée (desactive) : sur les ' + corpusMsg.length + ' tours et les ' + FD.length + ' fixtures TD-5 à TD-12, « Comprendre et sélectionner » rend son entrée (même objet), « v0.4 Validation et restitution » = drapeau éteint hors traces.v04.debrief et motif v04:debrief:non_emis ; 0 appel debrief.* en sortie de « Préparer les appels » (code gelé exécuté) ; traces.v04.aiguillage inchangée', () => {
+  exige(DB.DEBRIEF_APPEL === 'desactive' && DB.MODES.join() === 'desactive,reel', 'constante livrée');
+  const lot = [...sortiesGelees.map(z => ({ a: z.a, x: z.s['Comprendre et sélectionner'][0], s: z.s })), ...fdX.map(z => ({ a: z.a, x: z.x, s: null }))];
+  let n = 0, nonEmis = 0;
+  for (const { a, x, s } of lot) {
+    const ref = { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: { debrief_v04: true } } } };
+    const c = noeud('Comprendre et sélectionner', [x], ref); exige(c.sortie === c.it, 'Comprendre rend son entrée');
+    const pa = exec(G['Préparer les appels'].parameters.jsCode, c.sortie.map(z => z.json), { 'Comprendre et sélectionner': c.sortie[0].json, 'Appel du conducteur': a }, false).sortie[0].json;
+    exige(!pa.appels.some(z => /^debrief\./.test(z.capacite)) && egal(pa.appels, x.appels), 'Préparer les appels');
+    const on = valD(x, a, { debrief_v04: true }), off = valD(x, a, {});
+    exige(egal(sansDebrief(on), off), 'Validation identique hors trace');
+    exige(on.traces.v04.debrief.mode === 'desactive' && on.traces.v04.debrief.emis === false && egal(on.traces.v04.aiguillage, off.traces.v04.aiguillage), 'trace');
+    if (on.traces.v04.debrief.decision === 'debrief') { exige(on.journal.motifs.includes('v04:debrief:non_emis') && on.traces.v04.debrief.motif === 'desactive', 'motif'); nonEmis++; } else exige(!on.journal.motifs.includes('v04:debrief:non_emis'), 'pas de motif');
+    n++;
+  }
+  const cm = exec(G["Préparer l'appel du complément"].parameters.jsCode, [{ complement: { appel: { competence: 'eos', capacite: 'eos.rechercher', parametres: { question: 'q' }, justification: 'message : x' } } }], { 'Comprendre et sélectionner': fdX[0].x, 'Appels (initial)': { resultats: [] }, 'Appel du conducteur': fdX[0].a }, false).sortie[0].json;
+  exige(!cm.appels.some(z => /^debrief\./.test(z.capacite)), 'Préparer l\'appel du complément');
+  exige(nonEmis >= 8, 'couverture : décisions debrief non émises ' + nonEmis);
+  return n + ' tours et fixtures ; ' + nonEmis + ' décisions « debrief » tracées sans appel';
+});
+
+// ---- TD-5 D-1 (module, mode reel) ----
+t('ENG-05 TD-5 D-1 (module, reel) : « Débriefe ma partie » → data.analyse_carte {} puis debrief {} (cible carte_du_tour) ; « du 12 mars » → même date aux deux appels ; « hier » sur le « auj » injecté ; capacité provisoire CAPACITE_DEBRIEF', () => {
+  const [x1, x2] = [fdX[0].x, fdX[1].x];
+  exige(capsD(x1).join() === 'data.analyse_carte', 'base : data seul ' + capsD(x1));
+  const r1 = reel(x1); exige(capsD(r1.json).join() === 'data.analyse_carte,debrief.dossier_epreuve' && DB.CAPACITE_DEBRIEF === 'debrief.dossier_epreuve', 'appels ' + capsD(r1.json));
+  exige(r1.trace.regle === 'D-1' && r1.trace.cible === 'carte_du_tour' && r1.trace.emis === true && r1.trace.motif === null && r1.trace.data_analyse_carte === 'deja_presente' && r1.trace.decision === 'debrief', 'trace 1 ' + JSON.stringify(r1.trace));
+  const dbg = r1.json.appels[1]; exige(dbg.competence === 'debrief' && egal(dbg.parametres, {}) && dbg.justification === "message : débrief d'une partie", 'appel debrief');
+  const r2 = reel(x2), d2 = dateDe(r2.json, 'data.analyse_carte');
+  exige(/^\d{4}-03-12$/.test(d2) && dateDe(r2.json, 'debrief.dossier_epreuve') === d2 && r2.trace.cible === 'carte_du_tour', 'du 12 mars ' + d2);
+  const xh = { ...fdX[20].x, appels: [] };   // « Débriefe hier », sans appel de « (base) » : la cible vient du message et du « auj » injecté
+  const rh = reel(xh, '2026-11-30');
+  exige(rh.trace.cible === 'message' && rh.trace.data_analyse_carte === 'ajoutee' && capsD(rh.json).join() === 'data.analyse_carte,debrief.dossier_epreuve' && dateDe(rh.json, 'data.analyse_carte') === '2026-11-29' && dateDe(rh.json, 'debrief.dossier_epreuve') === '2026-11-29', 'hier ' + JSON.stringify(rh.trace));
+  const rh2 = reel({ ...xh, message: 'Débriefe avant hier' }, '2026-03-01'); exige(dateDe(rh2.json, 'debrief.dossier_epreuve') === '2026-02-27', 'avant hier, passage de mois');
+  const rn = reel(xh, null); exige(rn.json === xh && rn.trace.decision === 'aucune' && rn.trace.motif === 'sans_cible', 'auj inconnu : « hier » n\'est pas résolu, donc ne désigne rien (jamais deviné)');
+  exige(egal(x1, fdX[0].x) && egal(xh.appels, []), 'entrée non modifiée');
+  return JSON.stringify(r1.trace);
+});
+t('ENG-05 calendrier civil sans objet de date : joursDepuis, civilDe et iso sont identiques à l\'objet de date sur 1900-2100 ; dateCarte identique à la recopie de CS l. 151-165 exécutée (4 dates du jour × messages à dates, fin de mois, année bissextile, report à l\'année précédente)', () => {
+  let n = 0;
+  for (let z = -25567; z <= 47482; z += 7) { const ref = new Date(z * 864e5), c = DB.civilDe(z); exige(DB.iso(z) === ref.toISOString().slice(0, 10) && DB.joursDepuis(c.y, c.m, c.d) === z, 'jour ' + z); n++; }
+  const codeCS = G['Comprendre et sélectionner'].parameters.jsCode.split('\n'), i0 = codeCS.findIndex(l => l.trim().startsWith('const MOIS = ')), i1 = codeCS.findIndex((l, i) => i > i0 && l === '  })();');
+  const bloc = codeCS.slice(i0, i1 + 1).filter(l => !l.trim().startsWith('const auj = ')).join('\n') + '\nreturn dateCarte;';
+  const msgs = ['Débriefe ma partie du 12 mars', 'ma carte du 15/03', 'ma carte du 3/12/2025', 'le 1er janvier', 'le 31 avril', 'le 29 février 2024', 'le 29 février', 'le 30 février', 'le 15 décembre', 'la partie d\'hier', 'la partie d\'avant hier', 'du 31 décembre', 'le 12 mars 2027', 'ma partie', 'le 4/13', ...corpusMsg.map(c => c.message)];
+  let k = 0;
+  for (const auj of ['2026-11-30', '2026-01-10', '2026-03-01', '2024-02-29']) for (const m of msgs) {
+    const nn = DB.normaliser(m), f = new Function('n', 'msg', 't', 'auj', bloc)(nn, m, re => re.test(nn), new Date(auj + 'T00:00:00Z'));
+    exige(DB.dateCarte(nn, m, auj) === f, 'dateCarte ' + auj + ' ' + m); k++;
+  }
+  exige(DB.dateCarte(' hier ', '', null) === null && DB.aujDepuis(T0) === '2026-11-30' && DB.aujDepuis(Date.UTC(2026, 10, 30, 23, 30, 0)) === '2026-12-01' && DB.aujDepuis('x') === null, 'aujDepuis (fuseau Europe/Paris)');
+  return n + ' jours, ' + k + ' comparaisons';
+});
+
+// ---- TD-6 D-2 ----
+t('ENG-05 TD-6 D-2 : « Fais le point sur ma dernière partie » → data.analyse_carte, puis debrief (même cible), règle D-2, justification « point sur une partie »', () => {
+  const x = fdX[2].x; exige(capsD(x).length === 0, 'base : aucun appel ' + capsD(x));
+  const r = reel(x); exige(capsD(r.json).join() === 'data.analyse_carte,debrief.dossier_epreuve' && r.trace.regle === 'D-2' && r.trace.cible === 'derniere' && r.trace.data_analyse_carte === 'ajoutee' && r.trace.emis === true, JSON.stringify(r.trace));
+  exige(r.json.appels[0].justification === 'débrief : chiffres de la carte' && r.json.appels[1].justification === 'message : point sur une partie' && r.json.appels[0].competence === 'data', 'justifications');
+  return JSON.stringify(r.trace);
+});
+
+// ---- TD-7 combinaison, contexte ----
+t('ENG-05 TD-7 combinaison : « On la débriefe ? » avec une carte analysée → cible etat, data ajoutée à la date gardée, registre analyse ; refus analyse actif → debrief seul ; sans identité → refuses contient debrief avec identite:<motif>, emis false', () => {
+  const x = fdX[3].x, r = reel(x);
+  exige(r.trace.regle === 'D-1' && r.trace.cible === 'etat' && r.trace.data_analyse_carte === 'ajoutee' && capsD(r.json).join() === 'data.analyse_carte,debrief.dossier_epreuve' && dateDe(r.json, 'data.analyse_carte') === '2026-11-29' && dateDe(r.json, 'debrief.dossier_epreuve') === '2026-11-29', JSON.stringify(r.trace));
+  exige(r.json.lecture_code.registre === 'analyse' && x.lecture_code.registre !== 'analyse', 'registre ' + x.lecture_code.registre + ' → ' + r.json.lecture_code.registre);
+  const xr = fdX[13].x; exige(xr.ops_code.some(o => o.op === 'decision' && o.id === 'refus-analyse') && capsD(xr).length === 0, 'base : refus « analyse » posé ce tour, aucun appel');
+  const rr = reel(xr); exige(capsD(rr.json).join() === 'debrief.dossier_epreuve' && rr.trace.data_analyse_carte === 'refusee' && rr.trace.emis === true, JSON.stringify(rr.trace));
+  const xs = apD('Revenons à ma partie, débriefe-la', { decisions: [{ id: 'refus-analyse', nature: 'refus', cle: 'refus_analyse', bloque: ['data'], texte: 't' }], faits: [carteFait] }, true).x;
+  exige(capsD(reel(xs).json).join() === 'debrief.dossier_epreuve' && reel(xs).trace.data_analyse_carte === 'refusee', 'refus de session : ' + capsD(xs));
+  const xi = fdX[14].x, ri = reel(xi);
+  exige(xi.identite.data_autorisee !== true && ri.trace.emis === false && ri.trace.motif === 'identite:' + xi.identite.motif && ri.trace.decision === 'debrief' && ri.json.refuses.some(z => z.capacite === 'debrief.dossier_epreuve' && z.motif === 'identite:' + xi.identite.motif) && egal(ri.json.appels, xi.appels) && egal(xi.refuses.length + 1, ri.json.refuses.length), 'identité ' + JSON.stringify(ri.trace));
+  return JSON.stringify(ri.trace);
+});
+
+// ---- TD-8 négatifs ----
+t('ENG-05 TD-8 négatifs : négation, question générale, pluriel, tiers, sans cible, « Analyse ma carte » (sans le mot) → appels de « (base) » inchangés (même objet), motif attendu, aucun appel debrief', () => {
+  const att = [[10, 'negation'], [11, 'hors_portee_pluriel'], [12, 'tiers'], [4, 'sans_cible'], [15, 'question_generale'], [16, 'aucun_motif']];
+  for (const [i, motif] of att) { const x = fdX[i].x, r = reel(x); exige(r.json === x && r.trace.decision === 'aucune' && r.trace.motif === motif && r.trace.emis === false && r.trace.regle === null && r.trace.capacite === null && r.trace.cible === null, FD[i][0] + ' → ' + JSON.stringify(r.trace)); }
+  return att.map(z => z[1]).join();
+});
+
+// ---- TD-9 CONT-7 ----
+t('ENG-05 TD-9 CONT-7 : « Enregistre … dans mon débrief », « Garde ça dans mon débrief », « C\'est bien enregistré dans le débrief ? » → ecriture_non_disponible ; appels de « (base) » ; opérations de session seulement ; ecritures_durables = 0 ; dans les deux modes', () => {
+  for (const i of [7, 8, 9]) for (const mode of ['desactive', 'reel']) {
+    const x = fdX[i].x, r = DB.selectionnerDebrief(x, { mode, auj: AUJ });
+    exige(r.json === x && r.trace.motif === 'ecriture_non_disponible' && r.trace.decision === 'aucune' && r.trace.emis === false && !capsD(r.json).some(z => /^debrief\./.test(z)), FD[i][0] + ' ' + mode);
+    exige(r.json.ops_code.every(o => ['fait', 'corriger', 'preference', 'decision', 'question', 'repondre', 'conseil', 'sujet', 'fermer_sujet', 'supprimer'].includes(o.op)), 'opérations T3');
+    const v = valD(x, fdX[i].a, { debrief_v04: true }); exige(v.traces.v04.ecritures_durables === 0 && v.traces.v04.debrief.motif === 'ecriture_non_disponible' && !v.journal.motifs.includes('v04:debrief:non_emis'), 'validation');
+  }
+  return '3 messages × 2 modes';
+});
+
+// ---- TD-10 autocorrection ----
+t('ENG-05 TD-10 autocorrection : « Analyse ma carte, enfin non, débriefe-la » → D-1 ; « Débriefe ma partie, enfin non, juste mon score » → autocorrection (appels de « (base) ») ; « du 12 mars, non pardon, du 15 mars » → D-1 à la date de « (base) » (limite L-1)', () => {
+  const r6 = reel(fdX[5].x); exige(r6.trace.regle === 'D-1' && r6.trace.decision === 'debrief' && capsD(r6.json).join() === 'data.analyse_carte,debrief.dossier_epreuve', 'ligne 6 ' + JSON.stringify(r6.trace));
+  const r7 = reel(fdX[6].x); exige(r7.trace.motif === 'autocorrection' && r7.trace.decision === 'aucune' && r7.json === fdX[6].x, 'ligne 7 ' + JSON.stringify(r7.trace));
+  const r18 = reel(fdX[17].x), d = dateDe(r18.json, 'debrief.dossier_epreuve'); exige(r18.trace.regle === 'D-1' && /^\d{4}-03-12$/.test(d) && d === dateDe(fdX[17].x, 'data.analyse_carte'), 'L-1 ' + d);
+  return 'ok';
+});
+
+// ---- TD-11 sujet et retour (4 tours) ----
+const fuseT3 = (S, ops) => { const R = JSON.parse(JSON.stringify(S)); for (const o of ops) { if (o.op === 'fermer_sujet' && R.sujet && R.sujet.id === o.sujet_id) delete R.sujet; if (o.op === 'sujet') { R.sujet = { id: o.id, theme: o.theme, libelle: o.libelle }; R.dernier_sujet_id = o.id; } } return R; };
+t('ENG-05 TD-11 sujet et retour (4 tours, fusion de session : sujet, fermer_sujet) : T1 analyse ; T2 « On la débriefe ? » → aucun fermer_sujet, thème data+debrief ; T3 exercice → fermer_sujet, sujet eos ; T4 « Revenons au débrief de cette partie » → data.analyse_carte et debrief sur la même cible que « (base) » (la date gardée quand « (base) » rappelle la carte), fermer_sujet, nouveau sujet data+debrief', () => {
+  const t1 = apD('Analyse ma dernière carte', {}, true), r1 = reel(t1.x);
+  exige(r1.json === t1.x && t1.x.ops_code.some(o => o.op === 'sujet' && o.id === 1 && o.theme === 'data'), 'T1');
+  let S = fuseT3({}, r1.json.ops_code); S.faits = [carteFait];
+  const t2 = apD('On la débriefe ?', S, true), r2 = reel(t2.x);
+  exige(r2.json.lecture_code.theme === 'data+debrief' && !r2.json.ops_code.some(o => o.op === 'fermer_sujet' || o.op === 'sujet') && r2.json.sujet_id === 1 && r2.trace.sujet_recalcule === true, 'T2 ' + JSON.stringify(r2.json.ops_code));
+  S = fuseT3(S, r2.json.ops_code); S.sujet = { ...S.sujet, theme: 'data+debrief' };
+  const t3 = apD('Un exercice pour mes putts courts ?', S, true), r3 = reel(t3.x);
+  exige(r3.json === t3.x && t3.x.ops_code.some(o => o.op === 'fermer_sujet' && o.sujet_id === 1) && t3.x.ops_code.some(o => o.op === 'sujet' && o.id === 2 && o.theme === 'eos'), 'T3');
+  S = fuseT3(S, r3.json.ops_code);
+  const t4 = apD('Revenons au débrief de cette partie', S, true), r4 = reel(t4.x);
+  // « (base) » lit « débrief de » comme une demande de carte SANS date (carteDemandee) : data.analyse_carte {} (dernière partie) ; le débrief suit la même cible (carte_du_tour, « sinon aucune date »). Voir le rapport ENG-05A, écart E-2.
+  exige(capsD(r4.json).join() === 'data.analyse_carte,debrief.dossier_epreuve' && dateDe(t4.x, 'data.analyse_carte') === null && dateDe(r4.json, 'debrief.dossier_epreuve') === null, 'T4 appels ' + JSON.stringify(r4.json.appels.map(z => z.parametres)));
+  const t4b = apD('Revenons à cette partie, débriefe-la', S, true), r4b = reel(t4b.x);   // variante : « (base) » rappelle la carte à la date gardée (retourCarte) ; le débrief la suit
+  exige(r4b.trace.cible === 'carte_du_tour' && dateDe(r4b.json, 'data.analyse_carte') === '2026-11-29' && dateDe(r4b.json, 'debrief.dossier_epreuve') === '2026-11-29' && r4b.json.ops_code.some(o => o.op === 'fermer_sujet' && o.sujet_id === 2) && r4b.json.ops_code.some(o => o.op === 'sujet' && o.id === 3 && o.theme === 'data+debrief'), 'T4 variante ' + JSON.stringify(r4b.json.appels.map(z => z.parametres)));
+  exige(r4.trace.regle === 'D-1' && r4.trace.cible === 'carte_du_tour', 'T4 trace');
+  const ops4 = r4.json.ops_code.filter(o => o.op === 'sujet' || o.op === 'fermer_sujet');
+  exige(ops4.length === 2 && ops4[0].op === 'fermer_sujet' && ops4[0].sujet_id === 2 && ops4[1].op === 'sujet' && ops4[1].id === 3 && ops4[1].theme === 'data+debrief' && r4.json.sujet_id === 3 && r4.json.lecture_code.theme === 'data+debrief', 'T4 sujet ' + JSON.stringify(ops4));
+  exige(egal(r4.json.ops_code.filter(o => o.op !== 'sujet' && o.op !== 'fermer_sujet'), t4.x.ops_code.filter(o => o.op !== 'sujet' && o.op !== 'fermer_sujet')), 'T4 autres opérations inchangées');
+  return 'ok';
+});
+
+// ---- TD-12 plafond ----
+t('ENG-05 TD-12 plafond : « (base) » à 3 appels → rien n\'est ajouté, motif plafond ; à 2 appels sans data.analyse_carte → debrief seul, data non_ajoutee_plafond ; aucun appel de « (base) » retiré ni réordonné', () => {
+  const ap = (c, k) => ({ competence: c, capacite: k, parametres: {}, justification: 'x' });
+  const trois = { ...fdX[0].x, appels: [ap('eos', 'eos.consulter'), ap('calendrier', 'calendrier.rechercher'), ap('data', 'data.dossier')] };
+  const r3 = reel(trois); exige(r3.json === trois && r3.trace.motif === 'plafond' && r3.trace.emis === false && r3.trace.data_analyse_carte === 'non_ajoutee_plafond' && r3.trace.decision === 'debrief', JSON.stringify(r3.trace));
+  const troisD = { ...fdX[0].x, appels: [ap('eos', 'eos.consulter'), ap('calendrier', 'calendrier.rechercher'), ap('data', 'data.analyse_carte')] };
+  const r3d = reel(troisD); exige(r3d.json === troisD && r3d.trace.motif === 'plafond' && r3d.trace.data_analyse_carte === 'deja_presente', 'plafond avec data');
+  const deux = { ...fdX[0].x, appels: [ap('eos', 'eos.consulter'), ap('calendrier', 'calendrier.rechercher')] };
+  const r2 = reel(deux); exige(capsD(r2.json).join() === 'eos.consulter,calendrier.rechercher,debrief.dossier_epreuve' && r2.trace.data_analyse_carte === 'non_ajoutee_plafond' && r2.trace.emis === true && r2.trace.motif === null && egal(r2.json.appels.slice(0, 2), deux.appels), JSON.stringify(r2.trace));
+  const un = { ...fdX[0].x, appels: [ap('eos', 'eos.consulter')] }, r1 = reel(un);
+  exige(capsD(r1.json).join() === 'eos.consulter,data.analyse_carte,debrief.dossier_epreuve' && r1.trace.data_analyse_carte === 'ajoutee', 'une place de reste : data puis debrief');
+  const m3 = DB.selectionnerDebrief(trois, { mode: 'desactive', auj: AUJ }); exige(m3.json === trois && m3.trace.motif === 'desactive', 'desactive');
+  return 'ok';
+});
+
+// ---- TD-13 invariant reel ----
+t('ENG-05 TD-13 invariant reel (' + corpusMsg.length + ' tours avec identité synthétique et les fixtures TD-5 à TD-12, module en reel) : toute différence avec l\'entrée est expliquée par une décision D-1 ou D-2 et ne porte que sur les champs du contrat (appels ajoutés en fin, refuses, registre, thème, demande_simple, sujet_id, opérations de sujet) ; nombre de tours modifiés publié', () => {
+  let modifies = 0, regles = { 'D-1': 0, 'D-2': 0 }, decisions = 0, nonEmis = 0, nCorpus = 0, modCorpus = 0; const liste = [];
+  // le corpus gelé ne contient aucune demande de débrief : il prouve l'invariance (0 modification) ; les fixtures TD-5 à TD-12 prouvent la borne des modifications
+  const lot13 = [...corpusMsg.map(c => ({ id: c.id, corpus: true, x: { ...BA.executerChaine(chaines, { ...appelBase(c), identite: idS }, stubsId)['Comprendre et sélectionner'][0], t0: T0 } })), ...FD.map((f, i) => ({ id: 'FD' + i, corpus: false, x: fdX[i].x }))];
+  lot13.forEach(({ id, corpus, x }) => {
+    const c = { id }, r = reel(x);
+    if (corpus) nCorpus++;
+    if (r.trace.decision === 'debrief') decisions++;
+    if (r.json !== x && r.trace.emis === false) { exige(r.trace.motif === 'identite:' + x.identite.motif && egal(Object.keys({ ...x, ...r.json }).filter(k => !egal(x[k], r.json[k])), ['refuses']) && r.json.refuses.length === x.refuses.length + 1, id + ' : identité'); nonEmis++; return; }
+    if (r.json === x) { exige(!(r.trace.decision === 'debrief' && r.trace.emis === true), c.id + ' : émis sans modification'); if (r.trace.decision === 'debrief') nonEmis++; return; }
+    exige(r.trace.decision === 'debrief' && (r.trace.regle === 'D-1' || r.trace.regle === 'D-2'), c.id + ' : modification sans décision');
+    exige(r.trace.emis === true, c.id + ' : modification non émise');
+    const autres = Object.keys({ ...x, ...r.json }).filter(k => !['appels', 'ops_code', 'sujet_id', 'lecture_code', 'refuses'].includes(k));
+    exige(autres.every(k => egal(x[k], r.json[k])), c.id + ' : champs hors contrat');
+    exige(egal(r.json.appels.slice(0, x.appels.length), x.appels) && r.json.appels.length > x.appels.length && r.json.appels.length <= 3 && r.json.appels.slice(x.appels.length).every(z => ['data.analyse_carte', 'debrief.dossier_epreuve'].includes(z.capacite)), c.id + ' : appels');
+    exige(egal(r.json.refuses, x.refuses), c.id + ' : refuses');
+    const lc = k => Object.keys({ ...x.lecture_code, ...r.json.lecture_code }).filter(z => !['registre', 'theme', 'demande_simple'].includes(z)); exige(lc().every(z => egal(x.lecture_code[z], r.json.lecture_code[z])), c.id + ' : lecture_code');
+    const hs = o => o.op !== 'sujet' && o.op !== 'fermer_sujet'; exige(egal(r.json.ops_code.filter(hs), x.ops_code.filter(hs)), c.id + ' : opérations hors sujet');
+    modifies++; if (corpus) modCorpus++; regles[r.trace.regle]++; liste.push(c.id + ':' + r.trace.regle);
+  });
+  exige(nCorpus === corpusMsg.length && decisions === modifies + nonEmis && modifies >= 8, 'décisions ' + decisions + ' = modifiés ' + modifies + ' + non émis ' + nonEmis);
+  return { tours_corpus: nCorpus, tours_corpus_modifies: modCorpus, fixtures: FD.length, tours_et_fixtures_modifies: modifies, decisions_debrief: decisions, decisions_non_emises: nonEmis, regles, modifies_liste: liste };
+});
+
+// ---- TD-14 composition ENG-06 ----
+t('ENG-05 TD-14 composition ENG-06 : selection_v04 et debrief_v04 allumés (mode desactive) : sortie de « Comprendre et sélectionner » identique à selection_v04 seul sur ' + corpusMsg.length + ' tours et les fixtures ENG-06 (S-1 à S-4) ; en reel, la correction S-3 « Revenons à mes stats » n\'est pas touchée', () => {
+  const fixes = [["Montre moi l'exercice de bunker", sess1([fx('eos_exercice_putting', 'PUT-00', 'PUT-00')])], ['Donne-moi un exercice de bunker', sessQ(qDiag('putting', 'PUT-00'))], ['Pourquoi je rate dans le bunker du practice ?', sessQ(qDiag('putting', 'PUT-00'))], ['Revenons à mes stats, où je perds des coups ?', { faits: [carteFait] }], ['je suis pas dispo le mardi', {}], ['je travaille le putting le mardi', {}], ['Donne-moi un exercice de bunker, je suis pas dispo le mardi', sessQ(qDiag('putting', 'PUT-00'))]];
+  let n = 0, corrigees = 0;
+  const lot = [...sortiesGelees.map(z => ({ a: z.a, x: z.s['Comprendre et sélectionner'][0] })), ...fixes.map(([m, se]) => sortieBaseSel(m, se, true))];
+  for (const { a, x } of lot) {
+    const seul = noeud('Comprendre et sélectionner', [x], { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: { selection_v04: true } } } }).sortie, deux = noeud('Comprendre et sélectionner', [x], { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: { selection_v04: true, debrief_v04: true } } } }).sortie;
+    exige(egal(seul, deux), 'composition ' + a.message.slice(0, 30)); if (seul[0].json !== x) corrigees++;
+    const rr = DB.selectionnerDebrief(seul[0].json, { mode: 'reel', auj: AUJ }); exige(rr.json === seul[0].json || rr.trace.decision === 'debrief', 'reel : seul un tour « debrief » peut changer'); n++;
+  }
+  const s3 = sortieBaseSel('Revenons à mes stats, où je perds des coups ?', { faits: [carteFait] }, true), c3 = SEL.corrigerSelection(s3.x);
+  exige(c3.corrections.map(z => z.regle).join() === 'S-3' && reel(c3.json).json === c3.json, 'S-3 non touché en reel');
+  exige(corrigees >= 5, 'couverture : tours corrigés par ENG-06 ' + corrigees);
+  return n + ' tours et fixtures, dont ' + corrigees + ' corrigés par ENG-06';
+});
+
+// ---- TD-15 trace ----
+t('ENG-05 TD-15 trace : présente si et seulement si le drapeau est allumé (voie de validation) ; clés et listes fermées ; aucune sous-chaîne de 4 caractères du message, aucune date, aucun identifiant ; exception injectée → erreur debrief_indisponible, sortie du nœud de sélection = entrée', () => {
+  const CLES = 'version,mode,decision,regle,motif,capacite,emis,cible,data_analyse_carte,sujet_recalcule';
+  for (let i = 0; i < FD.length; i++) {
+    const { a, x } = fdX[i], on = valD(x, a, { debrief_v04: true }), off = valD(x, a, {}), tr0 = on.traces.v04.debrief;
+    exige(!('debrief' in off.traces.v04), 'éteint : aucune clé');
+    exige(Object.keys(tr0).join() === CLES && tr0.version === 'nils.v04.debrief@1' && tr0.mode === 'desactive', 'forme ' + FD[i][0]);
+    exige(tr0.motif === null || DB.MOTIFS.includes(tr0.motif) || /^identite:/.test(tr0.motif), 'motif ' + tr0.motif);
+    exige(tr0.cible === null || DB.CIBLES.includes(tr0.cible), 'cible'); exige(tr0.data_analyse_carte === null || DB.ETATS_DATA.includes(tr0.data_analyse_carte), 'data');
+    exige(['debrief', 'aucune'].includes(tr0.decision) && [null, 'D-1', 'D-2'].includes(tr0.regle) && typeof tr0.emis === 'boolean' && typeof tr0.sujet_recalcule === 'boolean', 'types');
+  }
+  const mots = 'Zorblaxien Quintessium Pamplemousse'; const x = apD('Débriefe ma partie du 12 mars ' + mots, {}, true), tr1 = valD(x.x, x.a, { debrief_v04: true }).traces.v04.debrief, txt = JSON.stringify(tr1), bas = txt.toLowerCase();
+  for (const w of mots.toLowerCase().split(' ')) for (let k = 0; k + 4 <= w.length; k++) exige(!bas.includes(w.slice(k, k + 4)), 'fuite : ' + w.slice(k, k + 4));
+  exige(!/\d{4}-\d{2}-\d{2}/.test(txt) && !txt.includes(x.a.session_id) && !/[0-9a-f]{8}-[0-9a-f]{4}/.test(txt) && !txt.includes(COMPTE_S), 'date ou identifiant');
+  const rr = reel(x.x), tr2 = JSON.stringify(rr.trace); exige(!/\d{4}-\d{2}-\d{2}/.test(tr2) && Object.keys(rr.trace).join() === CLES, 'mode reel : même forme, sans date');
+  const piege = { ...fdX[0].x, get t0() { throw new Error('exception injectée'); } };
+  const nd = noeud('Comprendre et sélectionner', [piege], { 'Appel du conducteur': { ...fdX[0].a, v04: { v: 2, drapeaux: { debrief_v04: true } } } }); exige(nd.sortie === nd.it, 'sélection : sortie = entrée');
+  const ve = valD(piege, fdX[0].a, { debrief_v04: true }); exige(egal(ve.traces.v04.debrief, { version: 'nils.v04.debrief@1', erreur: 'debrief_indisponible' }) && egal(sansDebrief(ve), valD(piege, fdX[0].a, {})), 'validation : erreur isolée, reste identique');
+  const iso2 = valD(piege, fdX[0].a, { debrief_v04: true, chiffres_v04: true }, undefined, { 'Appels (initial)': { resultats: [] }, 'Lire la requête': { message: 'ok' }, 'Contexte': { historique: [] } }); exige(iso2.traces.v04.chiffres.version === 'nils.v04.chiffres@1' && !iso2.traces.v04.chiffres.erreur, 'isolée de chiffres');
+  return tr1;
+});
+t('ENG-05 ordre des clés de traces.v04 : …, selection, debrief, chiffres (toutes traces allumées) ; chiffres reste la dernière ; version nils.conducteur@0.4.2-cand', () => {
+  const { a, x } = fdX[0];
+  const o = valD(x, a, { selection_v04: true, debrief_v04: true, chiffres_v04: true }, undefined, { 'Appels (initial)': { resultats: [] }, 'Lire la requête': { message: 'ok' }, 'Contexte': { historique: [] } }), k = Object.keys(o.traces.v04);
+  exige(k.indexOf('selection') >= 0 && k.indexOf('selection') + 1 === k.indexOf('debrief') && k.indexOf('debrief') + 1 === k.indexOf('chiffres') && k[k.length - 1] === 'chiffres' && o.traces.v04.version === 'nils.conducteur@0.4.2-cand', k.join());
+  return k.join(',');
+});
+
+// ---- TD-16 pureté ----
+t('ENG-05 TD-16 pureté : debrief_v04.js et les nœuds sans environnement, horloge, hasard ni réseau ; deux exécutions identiques ; entrée non modifiée ; mode desactive : même objet ; égalité stricte de n avec « (base) » sur les ' + corpusMsg.length + ' messages gelés et des recopies à l\'identique (expressions régulières comparées au code gelé)', () => {
+  const src = fs.readFileSync(path.join(R, 'src/debrief_v04.js'), 'utf8') + ' ' + fs.readFileSync(path.join(R, 'src/noeuds/n_selection.js'), 'utf8') + ' ' + codesV04['Comprendre et sélectionner'];
+  exige(!/\$env|\$now|getWorkflowStaticData|Math\.random|\bDate\b|Date\.|new Date|\brequire\s*\(\s*['"](?!\.)/.test(src.replace(/\n\/\/[^\n]*/g, '\n')), 'source impure');
+  const x = fdX[0].x, copie = JSON.stringify(x); const r1 = reel(x), r2 = reel(x);
+  exige(canon(r1) === canon(r2) && JSON.stringify(x) === copie, 'déterminisme / entrée intacte');
+  const gx = JSON.parse(copie); Object.freeze(gx); Object.freeze(gx.appels); exige(canon(reel(gx).json) === canon(r1.json), 'entrée gelée');
+  exige(DB.selectionnerDebrief(x, { mode: 'desactive', auj: AUJ }).json === x && DB.selectionnerDebrief(x, {}).json === x && DB.selectionnerDebrief(x, { mode: 'quelconque' }).json === x, 'desactive = même objet ; mode inconnu = desactive');
+  const codeCS = G['Comprendre et sélectionner'].parameters.jsCode, ligneN = codeCS.split('\n').find(l => l.startsWith('const n = ')), nGele = new Function('msg', 'return ' + ligneN.slice('const n = '.length).replace(/;\s*$/, ''));
+  let k = 0; for (const m of [...corpusMsg.map(c => c.message), "Ça fait 3,5 coups d'écart…", 'Édition “spéciale” (50%) ?', 'ÉNORME : ça marche !']) { exige(DB.normaliser(m) === nGele(m), 'normalisation : ' + m.slice(0, 40)); k++; }
+  const lit = (nom, i) => { const l = codeCS.split('\n').find(z => z.trim().startsWith('const ' + nom + ' = ')); const ms = [...l.matchAll(/\b(?:t|n\.match)\((\/(?:[^\/\\\n]|\\.)*\/)\)/g)]; return new Function('return ' + ms[i || 0][1])().source; };
+  const att = [['mObj', 0, DB.RECOPIES.RE_OBJ], ['technique', 0, DB.RECOPIES.RE_TECHNIQUE], ['besoinsData', 0, DB.RECOPIES.RE_BESOINS_DATA], ['pluriel', 0, DB.RECOPIES.RE_PLURIEL], ['nouveauSujetExplicite', 0, DB.RECOPIES.SUJET_EXPLICITE_A], ['nouveauSujetExplicite', 1, DB.RECOPIES.SUJET_EXPLICITE_B]];
+  for (const [nom, i, re] of att) exige(lit(nom, i) === re.source, 'regex ' + nom + ' ' + i);
+  return k + ' messages, ' + att.length + ' expressions, calendrier : voir test dédié';
+});
+
+// ---- TD-17 simulation hors ligne, compatibilité ENG-08 ----
+t('ENG-05 TD-17 simulation hors ligne : résultat CC-2 synthétique « debrief » (statut ok, un nombre dans resultat, un autre dans sources) : dossier_txt le contient ; « Valider » (code gelé) admet le nombre du resultat et refuse un nombre inventé ; avec chiffres_v04, entrée source.type competence, capacite = CAPACITE_DEBRIEF, rien de sources', () => {
+  const res = { capacite: DB.CAPACITE_DEBRIEF, competence: 'debrief', duree_ms: 5, cc2: { statut: 'ok', resultat: { contrat: 'nils.debrief.synthetique', version: '0', requete_id: 'r-9', synthese: { coups_perdus: 4.2 } }, sources: [{ n: 7777, url: 'https://exemple.invalide/x' }], trace: { tokens_in: 9191 }, texte_valide: { texte: 'Tu perds 4,2 coups.' } } };
+  const prep = prepC([res]); exige(prep.dossier_txt.includes('"capacite":"debrief.dossier_epreuve"') && prep.dossier_txt.includes('4.2') && !prep.dossier_txt.includes('7777'), 'dossier_txt');
+  const s0 = sortiesGelees[0].s, refsV = { 'Lire la requête': s0['Lire la requête'], 'Contexte': s0['Contexte'], 'Comprendre et sélectionner': s0['Comprendre et sélectionner'], 'Appel du conducteur': { ...sortiesGelees[0].a, moteur_cognitif: 'openai' }, 'Préparer': [prep] };
+  const ok = validerGele('Sur cette partie, tu as perdu 4,2 coups.', refsV), ko = validerGele('Sur cette partie, tu as perdu 7,3 coups.', refsV);
+  exige(ok.decision === 'repondu' && ko.decision !== 'repondu', 'Valider : ' + ok.decision + ' / ' + ko.decision);
+  const refs = { 'Appels (initial)': { resultats: [res] }, 'Préparer': prep, 'Lire la requête': { message: 'ok' }, 'Contexte': { historique: [] }, 'Valider': { chiffres_utilises: [] }, 'Comprendre et sélectionner (base)': xC };
+  const o = valC8(sC(ok.reponse), refs, { chiffres_v04: true, debrief_v04: true }), T = o.traces.v04.chiffres, c = T.cites.find(z => z.valeur === 4.2), src = T.citables.find(z => z.id === c.sources[0]);
+  exige(c.statut === 'rattache' && src.source.type === 'competence' && src.source.competence === 'debrief' && src.source.capacite === DB.CAPACITE_DEBRIEF && src.source.champ === 'synthese.coups_perdus', 'rattachement ' + JSON.stringify(src));
+  exige(!T.citables.some(z => z.valeur === 7777 || z.valeur === 9191 || /sources|trace/.test(z.source.champ)) && o.traces.v04.debrief.mode === 'desactive', 'rien de sources, trace, ni de requete_id');
+  return JSON.stringify(src.source);
+});
+
+// ---- TD-18 complément ----
+t('ENG-05 TD-18 complément : une demande de complément « debrief.* » ne produit aucun appel : le schéma GELÉ de « Préparer la rédaction (base) » n\'offre aucune capacité debrief et l\'adaptateur GELÉ refuse la capacité (hors énumération) ; constat : « Complément ? » gelé, seul, ne filtre pas la capacité (voir le rapport, [I] b)', () => {
+  const code = G['Préparer la rédaction (base)'].parameters.jsCode, i0 = code.indexOf('besoin_complementaire: {');
+  exige(i0 > 0 && !/debrief\./.test(code), 'catalogue de la rédaction sans debrief');
+  let k = code.indexOf('{', i0), p = 0, i1 = -1; for (let j = k; j < code.length; j++) { if (code[j] === '{') p++; else if (code[j] === '}') { p--; if (!p) { i1 = j; break; } } }
+  const besoin = new Function('m2Dispo', 'return ' + code.slice(k, i1 + 1))(true), enumCap = besoin.properties.capacite.enum;
+  exige(Array.isArray(enumCap) && enumCap.length === 7 && !enumCap.some(z => /^debrief/.test(z)), 'énumération gelée : ' + enumCap);
+  const schema = { type: 'object', additionalProperties: false, required: ['reponse'], properties: { reponse: { type: 'string' }, besoin_complementaire: besoin } };
+  const essai = cap => { const inp = { reponse: 'ok', besoin_complementaire: { capacite: cap, justification: { type: 'message', extrait: 'débriefe ma partie' } } }; const err = []; adapt.valider(inp, schema, 'repondre', err); return err; };
+  exige(essai('data.analyse_carte').length === 0, 'témoin : capacité du catalogue admise');
+  for (const cap of ['debrief.dossier_epreuve', 'debrief.entonnoir']) exige(essai(cap).some(e => /hors énumération/.test(e)), 'adaptateur gelé : ' + cap + ' ' + essai(cap));
+  return 'enum gelée : ' + enumCap.join();
+});
+
+// ---- TD-19 réversibilité ----
+t('ENG-05 TD-19 réversibilité : allumé puis éteint → sortie de TD-1 (drapeau absent), sur les fixtures et ' + corpusMsg.length + ' tours ; allumé : seuls traces.v04.debrief, drapeaux.actifs et le motif de journal s\'ajoutent', () => {
+  let n = 0;
+  const lot = [...sortiesGelees.map(z => ({ a: z.a, x: z.s['Comprendre et sélectionner'][0] })), ...fdX];
+  for (const { a, x } of lot) {
+    const off1 = valD(x, a, {}), on = valD(x, a, { debrief_v04: true }), off2 = valD(x, a, { debrief_v04: false });
+    exige(egal(off1, off2) && 'debrief' in on.traces.v04 && !('debrief' in off1.traces.v04) && !('debrief' in off2.traces.v04) && egal(sansDebrief(on), off1) && on.traces.v04.ecritures_durables === 0 && egal(on.delta, off1.delta), 'bascule'); n++;
+    const c1 = noeud('Comprendre et sélectionner', [x], { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: { debrief_v04: true } } } }).sortie, c0 = noeud('Comprendre et sélectionner', [x], { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: {} } } }).sortie;
+    exige(egal(c1, c0), 'sélection : allumé = éteint en desactive');
+  }
+  return n + ' bascules';
+});
+t('ENG-05 E-3 (écart d\'ENG-08) : les deux libellés de version du mode terminal (aiguillage_seul, appel_invalide) portent nils.conducteur@0.4.2-cand, comme « v0.4 Validation et restitution » ; rien d\'autre ne change dans la sortie terminale par rapport à V04_1', () => {
+  const { a, s } = sortiesGelees[0], x = s['Comprendre et sélectionner'];
+  for (const d of [{ aiguillage_seul: true }, { magie: true }]) {
+    const o2 = noeudDe(codesV04, 'v0.4 Aiguillage', x, { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: d } } }).sortie[0].json, o1 = noeudDe(codesV041, 'v0.4 Aiguillage', x, { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: d } } }).sortie[0].json;
+    exige(o2.traces.v04.version === 'nils.conducteur@0.4.2-cand' && o2.journal.versions.conducteur === 'nils.conducteur@0.4.2-cand' && o1.traces.v04.version === 'nils.conducteur@0.4.1-cand', JSON.stringify(Object.keys(d)));
+    const norm = o => JSON.parse(JSON.stringify(o, (k, v) => (v === 'nils.conducteur@0.4.2-cand' ? 'nils.conducteur@0.4.1-cand' : (v === 'nils.v04.drapeaux@4' ? 'nils.v04.drapeaux@3' : v))));
+    exige(canon(norm(o2)) === canon(o1), 'seuls les libellés de version diffèrent');
+  }
+  return 'ok';
 });
 
 // ===================== rapport =====================

@@ -45,9 +45,15 @@ if (D.d.propositions_memoire) {
   v04.restitution = rvr; v04.restrictions_respectees_en_session = respectees;
   if (D.d.conserver_texte_synthetique && x.banc === true && idt.compte === 'a5a5a5a5-0000-4000-8000-00000000000a') v04.texte_synthetique = texte.slice(0, 4000);
 }
+// ENG-05 partie A : trace de la décision « debrief » (clé présente seulement si debrief_v04 est allumé ; avant « chiffres », qui reste la dernière clé). Recalculée, de façon déterministe, sur la sortie de « (base) », corrigée par ENG-06 si selection_v04 est allumé.
+// Aucun texte de message, aucune date, aucune valeur, aucun identifiant. Toute exception : { version, erreur: 'debrief_indisponible' } (isolée des autres traces).
+if (D.d.debrief_v04) v04.debrief = (() => { try { const DB = __req('./debrief_v04.js'); let b = $('Comprendre et sélectionner (base)').first().json;
+  if (D.d.selection_v04) b = __req('./selection_v04.js').corrigerSelection(b).json;
+  return DB.selectionnerDebrief(b, { mode: DB.DEBRIEF_APPEL, auj: DB.aujDepuis(b.t0) }).trace; }
+  catch (e) { return { version: 'nils.v04.debrief@1', erreur: 'debrief_indisponible' }; } })();
 // ENG-08 (M8) : trace des chiffres citables et de leur source (clé présente seulement si chiffres_v04 est allumé, banc seulement ; TOUJOURS la dernière clé de traces.v04).
 // Lecture seule des nœuds amont par leur nom ; aucun appel, aucune écriture ; le texte servi, delta et les décisions de « Valider » ne changent pas. Toute exception : { version, erreur: 'trace_indisponible' }, sans effet sur le reste.
-// Les deux traces d'une même passe (chiffres et, plus tard, debrief) sont indépendantes : chacune isole sa propre exception.
+// Les traces d'une même passe (selection, debrief, chiffres) sont indépendantes : chacune isole sa propre exception.
 if (D.d.chiffres_v04) v04.chiffres = (() => { try { const CH = __req('./chiffres_v04.js'); const fz = s.reponse_fanzone || {};
   const val = essai(() => $('Valider la reprise').first().json) || essai(() => $('Valider').first().json) || {};
   return CH.tracerChiffres({ resultats_initial: essai(() => $('Appels (initial)').first().json.resultats), resultats_complement: essai(() => $('Appels (complément)').first().json.resultats), preparer: essai(() => $('Préparer').first().json),
@@ -56,5 +62,6 @@ if (D.d.chiffres_v04) v04.chiffres = (() => { try { const CH = __req('./chiffres
 const motifs = [...(((s.journal || {}).motifs) || [])];
 if (v04.restitution && !v04.restitution.conforme) motifs.push('v04:restitution_non_conforme');
 if (v04.controle && v04.controle.action === 'carnet_retire') motifs.push('v04:controle_contexte:carnet_retire');
+if (v04.debrief && v04.debrief.decision === 'debrief' && v04.debrief.emis === false) motifs.push('v04:debrief:non_emis');
 if (v04.chiffres && v04.chiffres.comptes && v04.chiffres.comptes.n_non_rattaches > 0) motifs.push('v04:chiffres:non_rattache');
 return [{ json: { ...s, delta, journal: { ...s.journal, motifs }, traces: { ...s.traces, v04 } } }];
