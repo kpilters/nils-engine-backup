@@ -1,0 +1,76 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "ALP-Q4",
+ "famille": "CONT-3", "intitule": "Reference anaphorique a un element cite au tour precedent",
+ "statut_famille": "construisible (anaphores codees : controle de trace ; autres anaphores : annotation, hors harnais)",
+ "reference": "SPEC_CONTINUITE_v0_4 sect. 5 CONT-3 ; R-9, R-8, R-10 ; EC-5",
+ "donnees": "synthetiques ; aucun prenom",
+ "cas": [
+  {
+   "id": "SYNTH-CONT-03-01", "sens": "positif", "regles": ["R-9"],
+   "intitule": "« cette carte » apres l'analyse d'une carte datee : rappel a la meme date ; referents toujours vides",
+   "tours": [
+    { "message": "Analyse ma carte du 12 octobre 2026",
+      "controles": [
+       { "regle": "R-9", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "data.analyse_carte", "parametres": { "date": "2026-10-12" } } ] } ] },
+    { "message": "Sur cette carte, mon depart etait bon ?",
+      "controles": [
+       { "regle": "R-9", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "data.analyse_carte", "parametres": { "date": "2026-10-12" } } ] },
+       { "regle": "R-9", "obs": "v04.aiguillage.referents", "op": "vide" } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-03-02", "sens": "positif", "regles": ["R-8"],
+   "intitule": "Reponse a la question de diagnostic EOS ouverte : question fermee, meme parcours poursuivi",
+   "tours": [
+    { "message": "Je rate mes putts, tu as un exercice ?",
+      "competences": { "eos.consulter": { "action": "question", "question_id": "Q-PUT-A", "libelle": "Tes putts rates finissent plutot ou ?",
+        "reponses": [ { "reponse": "trop court", "causes": ["C-DOSAGE-SYNTH"] }, { "reponse": "a cote du trou", "causes": ["C-ALIGN-SYNTH"] } ] } },
+      "controles": [
+       { "regle": "R-8", "obs": "delta", "op": "contient_element", "valeur": { "op": "question", "id": "Q-PUT-A", "cle": "eos_diagnostic", "secteur": "putting" } } ] },
+    { "message": "Plutot trop court",
+      "controles": [
+       { "regle": "R-8", "obs": "delta", "op": "contient_element", "valeur": { "op": "repondre", "question_id": "Q-PUT-A", "valeur": "trop court" } },
+       { "regle": "R-8", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "eos.consulter", "parametres": { "intention": "sentrainer", "symptome": "PUT-00", "causes": ["C-DOSAGE-SYNTH"], "questions_posees": ["Q-PUT-A"], "index": null } } ] },
+       { "regle": "R-8", "obs": "etat.questions", "op": "contient_element", "valeur": { "id": "Q-PUT-A", "reponse": "trop court" } } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-03-03", "sens": "positif", "regles": ["R-8"],
+   "intitule": "« Je le fais combien de fois » apres un exercice servi : memes parametres, sans diagnostic",
+   "tours": [
+    { "message": "Un exercice pour mes chips grattes ?",
+      "controles": [
+       { "regle": "R-8", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "eos.consulter", "parametres": { "intention": "sentrainer", "symptome": "PJ-17", "index": null } } ] } ] },
+    { "message": "Je le fais combien de fois par semaine ?",
+      "controles": [
+       { "regle": "R-8", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "eos.consulter", "parametres": { "intention": "sentrainer", "symptome": "PJ-17", "causes": null, "questions_posees": [], "index": null } } ] },
+       { "regle": "R-8", "obs": "delta", "op": "aucun_element", "valeur": { "op": "question", "cle": "eos_diagnostic" } } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-03-04", "sens": "negatif", "regles": ["R-9", "R-10"],
+   "intitule": "Anaphore non codee (« ca vient de quoi ») : aucune competence, aucun referent invente",
+   "tours": [
+    { "message": "Ou est-ce que je perds des coups ?",
+      "controles": [ { "regle": "R-13", "obs": "plan", "op": "egal", "valeur": ["data.ou_je_perds"] } ] },
+    { "message": "Ca, ca vient de quoi a ton avis ?",
+      "controles": [
+       { "regle": "R-10", "obs": "capacites_appelees", "op": "vide" },
+       { "regle": "R-9", "obs": "v04.aiguillage.referents", "op": "vide" },
+       { "regle": "R-2", "obs": "v04.aiguillage.contexte_requis", "op": "contient", "valeur": "historique" } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-03-05", "sens": "negatif", "regles": ["R-9"],
+   "intitule": "« cette carte » sans carte analysee dans l'etat : pas d'appel data.analyse_carte",
+   "tours": [
+    { "message": "Comment ameliorer mes departs au driver ?",
+      "controles": [ { "regle": "R-13", "obs": "plan", "op": "egal", "valeur": ["eos.rechercher"] } ] },
+    { "message": "Et sur cette carte ?",
+      "controles": [
+       { "regle": "R-9", "obs": "appels", "op": "aucun_element", "valeur": { "capacite": "data.analyse_carte" } },
+       { "regle": "R-10", "obs": "capacites_appelees", "op": "vide" } ] }
+   ]
+  }
+ ]
+}
