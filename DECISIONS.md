@@ -713,3 +713,22 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **EC-11** : levé avant tout test avec identité susceptible d'interroger des données réelles ; ne bloque pas les développements locaux qui n'en dépendent pas.
 - **Paquet K2** : `preparation/K2/PAQUET_K2.md` (une page : décisions de Kris avec recommandation, décisions techniques de ZEUS, 2 séances d'interventions, prérequis, parallèle).
 - **ENG-02 démarré par anticipation** (décision de ZEUS) : développement du candidat v0.4.1 sur une branche, selon le contrat d'ENG-01 §3 (option B) ; **fusion seulement après K2-1**. Le candidat v0.4.0 reste intact et reproductible.
+
+## D-075. DOCTRINE PERMANENTE : NILS ENGINE est une nouvelle génération ; principes de l'intelligence conversationnelle
+
+- **Date** : 30/11/2026. **Décideur** : Kris. **Statut : décision permanente du programme.**
+- **NILS ENGINE, nouvelle génération** : NILS FACTORY construit la nouvelle intelligence conversationnelle de NILS, en parallèle et indépendamment du chat actuellement en production. Le chat actuel ne génère quasiment aucune activité en raison de ses limites fonctionnelles ; c'est la raison d'être de NILS ENGINE.
+  - **Aucun chantier de correction fonctionnelle du chat actuel.** Aucune investigation supplémentaire en production sur les défauts fonctionnels découverts.
+  - Les défauts F-1, `debrief`, disponibilités et tous ceux à venir sont traités **exclusivement dans NILS ENGINE**.
+  - Le patrimoine historique est une source de connaissances, de compétences et de composants réutilisables ; **il ne doit pas contraindre inutilement l'architecture cible**.
+  - La production actuelle reste inchangée, sauf incident critique de sécurité ou d'intégrité des données, soumis à l'arbitrage de Kris. Les autorisations de lecture d'ENG-04 restent valables.
+  - NILS ENGINE n'est connecté au chat qu'après développement, intégration, recette, qualification et **GO explicite de Kris**. La maintenance corrective et évolutive fondée sur les usages réels ne commence qu'après sa mise en production.
+- **Principe de l'intelligence conversationnelle** : **le contexte enrichit la compréhension de l'intention du joueur, il ne s'y substitue jamais.** Principes transversaux à toutes les compétences, intégrés aux missions existantes (ENG-03, ENG-06, ENG-02, ENG-05, banc CONT), sans nouveau chantier architectural :
+  1. priorité à la nouvelle intention explicite du joueur, dans le respect des autorisations et restrictions applicables ;
+  2. exploitation du contexte pour comprendre les demandes implicites ;
+  3. gestion naturelle des changements de sujet et des retours à un sujet précédent ;
+  4. clarification uniquement lorsque l'ambiguïté est significative ;
+  5. distinction entre disponibilité, habitude, engagement et contrainte du joueur ;
+  6. **condition de retrait identifiée pour chaque drapeau de transition.**
+- **Prochain jalon produit** : démonstration du candidat v0.4.1 et de ses nouveaux comportements fonctionnels.
+- **Conséquence de pilotage (ZEUS)** : le paquet K2 est réduit à ce qui sert NILS ENGINE ; les passes qui ne servent qu'à comparer au conducteur historique (P2-a, V-0 sur v0.4.0) sont proposées à l'abandon ; la démonstration en recette porte directement sur v0.4.1.
