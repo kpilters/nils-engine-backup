@@ -368,37 +368,113 @@ const lireJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
   const lg = sn.out.split(/\r?\n/).map(s => s.trim());
   attendu('E5 : sans -FichierJeton et hors -ModeTest, le chemin par défaut est C:\\NILS\\restreint\\K2\\jeton_campagne.txt (calcul de chaîne, aucune lecture) ; en -ModeTest, un jeton fictif hors restreint est rendu tel quel et l\'absence de fichier est refusée', lg.includes('D1=' + OFFICIEL) && lg.includes('D2=C:\\Temp\\fictif.txt') && lg.some(l => /^D3=REFUS : en -ModeTest, -FichierJeton est obligatoire/.test(l)), sn.out + sn.err);
   attendu('E8 : racine des sorties épinglée hors -ModeTest : C:\\NILS\\campagnes (avec ou sans barre finale) acceptée ; un sous-dossier, un nom voisin, un autre disque, un chemin remonté sont refusés ; en -ModeTest toute racine hors dépôt reste admise', lg.filter(l => l === 'R=accepte').length === 2 && lg.filter(l => l === 'X=refuse').length === 4 && lg.includes('T=accepte'), sn.out + sn.err);
-  // -- SEC-NE-20b R1 (cycle 1) : destination du jeton épinglée hors -ModeTest. Aucun de ces essais ne lit ni ne crée de fichier sous C:\NILS\restreint : les chemins du jeton sont des chaînes (calcul pur), les fichiers d'hôte sont des fichiers temporaires injectés (-FichierHote est obligatoire, sans valeur par défaut).
+  // -- SEC-NE-20b R1 (cycle 1) puis OUT-2 (SEC-NE-21 Q1 et Q2, SEC-NE-20c N1 et N2, QUAL-OUT1-R1 O1) : destination du jeton epinglee hors -ModeTest. Aucun de ces essais ne lit ni ne cree de fichier sous C:\NILS\restreint : les chemins du jeton sont des chaines (calcul pur), les fichiers d'URL sont des fichiers temporaires injectes (-FichierUrl est obligatoire, sans valeur par defaut), et le banc au niveau des scripts (O1) tourne sur une COPIE dont les constantes officielles sont redirigees vers des chemins temporaires.
   const wr = (nom, txt) => { const f = path.join(T, nom); fs.writeFileSync(f, txt); return f; };
-  const hOk = wr('hote_ok.txt', 'Recette.Exemple.Invalid\r\n'), hVide = wr('hote_vide.txt', '  \r\n'), hDeux = wr('hote_deux.txt', 'recette.exemple.invalid\r\nautre.exemple.invalid\r\n'),
-    hAutre = wr('hote_autre.txt', 'autre-hote.exemple.invalid\n'), hUrl = wr('hote_url.txt', 'https://recette.exemple.invalid/\n'), hAbsent = path.join(T, 'hote_absent.txt');
-  attendu('R1 : les fichiers d\'hôte des tests sont tous des fichiers temporaires (jamais sous restreint)', [hOk, hVide, hDeux, hAutre, hUrl, hAbsent].every(f => f.startsWith(T) && !/restreint/i.test(f)));
-  const URL_R = 'https://recette.exemple.invalid/webhook/x';
-  const hotes = [['OK', hOk, ''], ['ABS', hAbsent, ''], ['VIDE', hVide, ''], ['DEUX', hDeux, ''], ['AUTRE', hAutre, ''], ['URL', hUrl, ''], ['TEST', hAbsent, ' -ModeTest']];
-  const sr1 = await psS('r1', [
+  const URL_R = 'https://recette.exemple.invalid/webhook/abc-123_x/def';
+  const uOk = wr('url_ok.txt', 'https://Recette.Exemple.Invalid/webhook/abc-123_x/def\r\n'), uAbsent = path.join(T, 'url_absent.txt'),
+    uFich = { VIDE: wr('url_vide.txt', '  \r\n'), DEUX: wr('url_deux.txt', URL_R + '\r\n' + URL_R + '\r\n'), HTTP: wr('url_http.txt', 'http://recette.exemple.invalid/webhook/abc-123_x/def\n'),
+      HOTE: wr('url_hote_seul.txt', 'recette.exemple.invalid\n'), QUERY: wr('url_query.txt', URL_R + '?a=1\n'), USER: wr('url_user.txt', 'https://u:p@recette.exemple.invalid/webhook/abc-123_x/def\n'),
+      BOUCLE: wr('url_boucle.txt', 'https://127.0.0.1/webhook/abc-123_x/def\n'), SANSWH: wr('url_sans_webhook.txt', 'https://recette.exemple.invalid/autre/abc-123_x/def\n'), POINT: wr('url_point.txt', 'https://recette.exemple.invalid/webhook/abc-123_x/../def\n'),
+      UNI: wr('url_unicode.txt', Buffer.from('https://r\u00e9cette.exemple.invalid/webhook/abc-123_x/def\n', 'utf8')), HTTPMAJ: wr('url_maj.txt', 'HTTPS://recette.exemple.invalid/webhook/abc-123_x/def\n') };
+  attendu('R1 / OUT-2 : les fichiers d\'URL des tests sont tous des fichiers temporaires (jamais sous restreint)', [uOk, uAbsent, ...Object.values(uFich)].every(f => f.startsWith(T) && !/restreint/i.test(f)));
+  const q = s => "'" + s + "'";
+  const cas = [ // [id, expression PowerShell de -Webhook (null = omis), fichier, option]
+    ['A1', q(URL_R), uOk, ''], ['A2', q('https://RECETTE.exemple.invalid/webhook/abc-123_x/def'), uOk, ''], ['A3', q('https://recette.exemple.invalid:443/webhook/abc-123_x/def'), uOk, ''], ['A4', null, uOk, ''],
+    ['B1', q('https://autre.exemple.invalid/webhook/abc-123_x/def'), uOk, ''], ['B2', q('https://recette.exemple.invalid:8443/webhook/abc-123_x/def'), uOk, ''], ['B3', q('https://recette.exemple.invalid/webhook/prod/zzz'), uOk, ''],
+    ['B4', q('https://recette.exemple.invalid/webhook/ABC-123_x/def'), uOk, ''], ['B5', q(URL_R + '/'), uOk, ''], ['B6', q('http://recette.exemple.invalid/webhook/abc-123_x/def'), uOk, ''],
+    ['B7', q(URL_R + '?a=1'), uOk, ''], ['B8', q('https://u@recette.exemple.invalid/webhook/abc-123_x/def'), uOk, ''], ['B9', q('https://recette.exemple.invalid/webhook/abc-123_x/x/../def'), uOk, ''],
+    ['B10', "('https://r' + [char]0xE9 + 'cette.exemple.invalid/webhook/abc-123_x/def')", uOk, ''], ['B11', q('https://recette.exemple.invalid/webhook/abc-123_x/%2e%2e/def'), uOk, ''],
+    ['B12', q('https://recette.exemple.invalid./webhook/abc-123_x/def'), uOk, ''], ['B13', q('HTTPS://recette.exemple.invalid/webhook/abc-123_x/def'), uOk, ''], ['B14', q('https://recette.exemple.invalid/webhook/abc-123_x'), uOk, ''],
+    ['F0', q(URL_R), uAbsent, ''], ['F0b', null, uAbsent, ''],
+    ...Object.entries(uFich).flatMap(([k, f]) => [['F' + k, q(URL_R), f, ''], ['G' + k, null, f, '']]),
+    ['T1', q('http://127.0.0.1:1234/webhook/test'), uAbsent, ' -ModeTest'], ['T2', null, uAbsent, ' -ModeTest'], ['T3', q(URL_R), uAbsent, ' -ModeTest'], ['T4', q('http://localhost/webhook/test'), uAbsent, ' -ModeTest']];
+  const su = await psS('url_recette', [
     "foreach ($x in @('C:\\NILS\\restreint\\K2\\jeton_faux.txt', 'c:/nils/restreint/k2/sous/jeton_faux.txt')) { try { [void](Resolve-FichierJeton -Fichier $x); Write-Host 'J=accepte' } catch { Write-Host 'J=refuse' } }",
     "foreach ($x in @('C:\\Temp\\fictif.txt', 'C:\\NILS\\restreint\\jeton_campagne.txt', 'C:\\NILS\\restreint\\K2\\..\\autre.txt', 'C:\\NILS\\restreint\\K22\\x.txt', 'C:\\NILS\\campagnes\\jeton.txt')) { try { [void](Resolve-FichierJeton -Fichier $x); Write-Host 'JX=accepte' } catch { Write-Host ('JX=' + $_.Exception.Message) } }",
     "try { [void](Resolve-FichierJeton -Fichier 'C:\\Temp\\fictif.txt' -ModeTest); Write-Host 'JT=accepte' } catch { Write-Host 'JT=refuse' }",
-    ...hotes.map(([n, f, opt]) => "try { Assert-HoteRecette -Url '" + URL_R + "' -FichierHote '" + f + "'" + opt + "; Write-Host '" + n + "=accepte' } catch { Write-Host ('" + n + "=' + $_.Exception.Message) }")]);
-  const l1 = sr1.out.split(/\r?\n/).map(s => s.trim());
+    // N2 : un -FichierJeton relatif (ou lie au dossier courant) est refuse hors -ModeTest ; en -ModeTest il reste admis (jeton fictif)
+    "foreach ($x in @('jeton.txt', '.\\jeton.txt', '..\\K2\\jeton_faux.txt', 'K2\\jeton_faux.txt', 'C:jeton_faux.txt', '\\NILS\\restreint\\K2\\jeton_faux.txt', '/NILS/restreint/K2/jeton_faux.txt')) { try { [void](Resolve-FichierJeton -Fichier $x); Write-Host 'N2=accepte' } catch { Write-Host ('N2=' + $_.Exception.Message) } }",
+    "try { [void](Resolve-FichierJeton -Fichier 'jeton_relatif.txt' -ModeTest); Write-Host 'N2T=accepte' } catch { Write-Host 'N2T=refuse' }",
+    ...cas.map(([id, w, f, opt]) => "try { $r = Resolve-UrlWebhook " + (w === null ? '' : '-Webhook ' + w + ' ') + "-FichierUrl '" + f + "'" + opt + "; Write-Host ('" + id + "=accepte:' + ($r -is [string]) + ':' + ($r.Length)) } catch { Write-Host ('" + id + "=' + $_.Exception.Message) }")]);
+  const l1 = su.out.split(/\r?\n/).map(s => s.trim());
   const val = k => l1.filter(l => l.startsWith(k + '=')).map(l => l.slice(k.length + 1));
-  attendu('R1 : hors -ModeTest, -FichierJeton n\'est admis que sous C:\\NILS\\restreint\\K2\\ (calcul de chaîne, aucune lecture) ; accepté, y compris en minuscules et avec « / »', val('J').length === 2 && val('J').every(v => v === 'accepte'), sr1.out + sr1.err);
-  attendu('R1 : hors -ModeTest, refusés avant toute lecture : un fichier hors restreint, restreint hors K2, K2\\..\\autre, un dossier voisin K22, les sorties de campagne ; en -ModeTest un jeton fictif hors restreint reste admis', val('JX').length === 5 && val('JX').every(v => /n est admis que sous C:\\NILS\\restreint\\K2\\/.test(v)) && val('JT')[0] === 'accepte', sr1.out + sr1.err);
-  attendu('R1 : fichier d\'hôte égal à l\'hôte du webhook (casse et fin de ligne CRLF indifférentes) : accepté', val('OK')[0] === 'accepte', sr1.out + sr1.err);
-  attendu('R1 : fichier d\'hôte absent = refus, « aucun jeton lu »', /absent/.test(val('ABS')[0]) && /aucun jeton lu/.test(val('ABS')[0]), sr1.out + sr1.err);
-  attendu('R1 : fichier d\'hôte vide = refus', /vide/.test(val('VIDE')[0]), sr1.out + sr1.err);
-  attendu('R1 : fichier d\'hôte de deux lignes, ou contenant une URL = refus (une ligne, nom d\'hôte seul)', /une seule ligne/.test(val('DEUX')[0]) && /une seule ligne/.test(val('URL')[0]), sr1.out + sr1.err);
-  attendu('R1 : hôte du webhook différent de l\'hôte enregistré = refus', /ne correspond pas/.test(val('AUTRE')[0]), sr1.out + sr1.err);
-  attendu('R1 : en -ModeTest, le fichier d\'hôte n\'est pas lu (fichier absent, accepté)', val('TEST')[0] === 'accepte', sr1.out + sr1.err);
-  attendu('R1 : aucun message de refus n\'affiche un hôte (ni celui du webhook ni celui du fichier)', ['ABS', 'VIDE', 'DEUX', 'AUTRE', 'URL'].every(k => !/exemple\.invalid|autre-hote/i.test(val(k)[0] || '')), sr1.out);
+  const msg = k => val(k)[0] || '';
+  const refuse = (k, motif) => new RegExp(motif).test(msg(k)) && /aucun jeton lu|^REFUS/.test(msg(k)) && !/^accepte/.test(msg(k));
+  attendu('R1 : hors -ModeTest, -FichierJeton n\'est admis que sous C:\\NILS\\restreint\\K2\\ (calcul de chaine, aucune lecture) ; accepte, y compris en minuscules et avec « / »', val('J').length === 2 && val('J').every(v => v === 'accepte'), su.out + su.err);
+  attendu('R1 : hors -ModeTest, refuses avant toute lecture : un fichier hors restreint, restreint hors K2, K2\\..\\autre, un dossier voisin K22, les sorties de campagne ; en -ModeTest un jeton fictif hors restreint reste admis', val('JX').length === 5 && val('JX').every(v => /n est admis que sous C:\\NILS\\restreint\\K2\\/.test(v)) && val('JT')[0] === 'accepte', su.out + su.err);
+  attendu('N2 (SEC-NE-20c) : hors -ModeTest, un -FichierJeton relatif ou lie au dossier courant (jeton.txt, .\\x, ..\\x, K2\\x, C:x, \\x, /x) est refuse avant toute lecture ; en -ModeTest un chemin relatif de jeton fictif reste admis', val('N2').length === 7 && val('N2').every(v => /doit etre un chemin absolu/.test(v)) && val('N2T')[0] === 'accepte', su.out + su.err);
+  const accepte = k => /^accepte:True:\d+$/.test(msg(k));
+  attendu('OUT-2 : URL identique au fichier d\'URL (casse de l\'hote indifferente, port 443 explicite = port effectif 443, fichier avec casse mixte et CRLF) : acceptee ; -Webhook omis : l\'URL du fichier est utilisee', accepte('A1') && accepte('A2') && accepte('A3') && accepte('A4') && msg('A4').endsWith(':' + 'https://Recette.Exemple.Invalid/webhook/abc-123_x/def'.length), su.out + su.err);
+  attendu('OUT-2 : hote different, port different (8443), chemin different (webhook de production du meme hote), casse du chemin, barre finale, hote avec point final, chemin tronque : refus « ne correspond pas », avant toute lecture du jeton', ['B1', 'B2', 'B3', 'B4', 'B5', 'B12', 'B14'].every(k => refuse(k, 'ne correspond pas')), ['B1', 'B2', 'B3', 'B4', 'B5', 'B12', 'B14'].map(msg).join(' | '));
+  attendu('OUT-2 : -Webhook en http, avec parametre, avec identifiant, avec segment .., avec %2e, en HTTPS majuscule, avec un hote non ASCII : refus de forme (ASCII https://hote[:port]/webhook/chemin)', ['B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'B13'].every(k => refuse(k, 'doit etre une URL https')), ['B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'B13'].map(msg).join(' | '));
+  attendu('OUT-2 : fichier d\'URL absent : refus « absent », « aucun jeton lu » (avec ou sans -Webhook) ; fichier vide : refus « vide »', refuse('F0', 'absent') && refuse('F0b', 'absent') && refuse('FVIDE', 'vide') && refuse('GVIDE', 'vide'), ['F0', 'F0b', 'FVIDE', 'GVIDE'].map(msg).join(' | '));
+  attendu('OUT-2 : fichier d\'URL mal forme ou contenant autre chose qu\'une URL https (deux lignes, hote seul de l\'ancien fichier d\'hote, http, parametre, identifiant, chemin hors /webhook/, segment .., majuscule du schema, non ASCII) : refus, avec ou sans -Webhook', ['DEUX', 'HTTP', 'HOTE', 'QUERY', 'USER', 'SANSWH', 'POINT', 'UNI', 'HTTPMAJ'].every(k => refuse('F' + k, 'une seule ligne') && refuse('G' + k, 'une seule ligne')), ['DEUX', 'HTTP', 'HOTE', 'QUERY', 'USER', 'SANSWH', 'POINT', 'UNI', 'HTTPMAJ'].map(k => msg('F' + k)).join(' | '));
+  attendu('OUT-2 : fichier d\'URL en https mais sur une boucle locale (127.0.0.1) : refuse', refuse('FBOUCLE', 'refusee') && refuse('GBOUCLE', 'refusee'), msg('FBOUCLE'));
+  attendu('OUT-2 : en -ModeTest, le fichier d\'URL n\'est pas lu (fichier absent, accepte) ; http://127.0.0.1 et localhost admis ; -Webhook obligatoire ; une URL https y est refusee', accepte('T1') && accepte('T4') && /obligatoire/.test(msg('T2')) && /seule une URL http/.test(msg('T3')), ['T1', 'T2', 'T3', 'T4'].map(msg).join(' | '));
+  attendu('OUT-2 : aucun message de refus n\'affiche l\'URL ni un hote (ni celui du webhook, ni celui du fichier, ni 127.0.0.1)', cas.filter(([id]) => !/^(A|T)/.test(id)).every(([id]) => msg(id) !== '' && !/exemple\.invalid|autre\.|abc-123|127\.0\.0\.1/i.test(msg(id))), cas.map(([id]) => id + '=' + msg(id)).filter(s => /exemple\.invalid|abc-123|127\.0\.0\.1/i.test(s)).join(' | '));
+  const cc = src('campagne_commun.ps1');
+  attendu('N1 (SEC-NE-20c) : comparaison ordinale et ASCII : forme ASCII [A-Za-z0-9.-]+ imposee (-cnotmatch), hote compare sur IdnHost en OrdinalIgnoreCase, chemin en Ordinal (sensible a la casse), schema en -ceq, port effectif', /-cnotmatch '\^https:\/\/\[A-Za-z0-9\.-\]\+/.test(cc) && /\$u\.IdnHost -cnotmatch '\^\[A-Za-z0-9\.-\]\+\$'/.test(cc) && /Hote = \[string\]\$u\.IdnHost/.test(cc) && /OrdinalIgnoreCase\)/.test(cc) && /\[System\.StringComparison\]::Ordinal\)/.test(cc) && /\$w\.Schema -ceq \$ref\.Schema/.test(cc) && /\$w\.Port -eq \$ref\.Port/.test(cc) && /Port = \[int\]\$u\.Port/.test(cc));
+  attendu('OUT-2 : fichier d\'URL officiel = C:\\NILS\\restreint\\K2\\url_webhook_recette.txt ; -FichierUrl obligatoire (sans valeur par defaut : aucun test ne peut lire le chemin officiel par omission) ; plus de fichier d\'hote', /FichierUrlOfficiel = 'C:\\NILS\\restreint\\K2\\url_webhook_recette\.txt'/.test(cc) && /Mandatory = \$true\)\]\[string\]\$FichierUrl,/.test(cc) && !/hote_recette|Assert-HoteRecette|FichierHoteOfficiel/.test(cc));
   for (const [nom, script, cible] of [['campagne.ps1', 'campagne.ps1', fT], ['dialoguer.ps1', 'dialoguer.ps1', fD0]]) {
     const x = await ps(script, ['-Campagne', cible, '-GoRef', 'GO_CAMP_r1a', '-Webhook', URL_R, '-FichierJeton', fJeton, '-RacineSorties', SORT]);
-    attendu('R1 : ' + nom + ' hors -ModeTest avec un -FichierJeton hors C:\\NILS\\restreint\\K2\\ : code 1, refus clair avant toute lecture (ni jeton, ni fichier d\'hôte, ni verrou, ni sortie)', x.code === 1 && /n est admis que sous C:\\NILS\\restreint\\K2\\/.test(x.out + x.err) && !(x.out + x.err).includes(TOKEN) && !fs.existsSync(SORT), (x.out + x.err).slice(0, 300));
+    attendu('R1 : ' + nom + ' hors -ModeTest avec un -FichierJeton hors C:\\NILS\\restreint\\K2\\ : code 1, refus clair avant toute lecture (ni jeton, ni fichier d\'URL, ni verrou, ni sortie)', x.code === 1 && /n est admis que sous C:\\NILS\\restreint\\K2\\/.test(x.out + x.err) && !(x.out + x.err).includes(TOKEN) && !fs.existsSync(SORT), (x.out + x.err).slice(0, 300));
+    const x2 = await ps(script, ['-Campagne', cible, '-GoRef', 'GO_CAMP_n2a', '-Webhook', URL_R, '-FichierJeton', 'jeton_relatif.txt', '-RacineSorties', SORT]);
+    attendu('N2 : ' + nom + ' hors -ModeTest avec un -FichierJeton relatif : code 1, « chemin absolu », avant toute lecture (ni fichier d\'URL, ni jeton, ni sortie)', x2.code === 1 && /doit etre un chemin absolu/.test(x2.out + x2.err) && !fs.existsSync(SORT), (x2.out + x2.err).slice(0, 300));
     const s = src(script);
-    attendu('R1 : ' + nom + ' : ordre Test-UrlWebhook, Resolve-FichierJeton, Assert-HoteRecette (fichier officiel passé explicitement), Lire-Jeton ; l\'hôte est contrôlé avant toute lecture du jeton', s.indexOf('Test-UrlWebhook') < s.indexOf('Resolve-FichierJeton -Fichier') && s.indexOf('Resolve-FichierJeton -Fichier') < s.indexOf('Assert-HoteRecette') && s.indexOf('Assert-HoteRecette') < s.indexOf('Lire-Jeton -Fichier') && /Assert-HoteRecette -Url \$Webhook -FichierHote \$script:FichierHoteOfficiel -ModeTest:\$ModeTest/.test(s));
+    attendu('OUT-2 : ' + nom + ' : -Webhook facultatif ; ordre Test-UrlWebhook, Resolve-FichierJeton, Resolve-UrlWebhook (fichier officiel passe explicitement), Lire-Jeton : l\'URL est controlee avant toute lecture du jeton', !/Mandatory = \$true\)\]\[string\]\$Webhook/.test(s) && /\[string\]\$Webhook,/.test(s) && s.indexOf('Test-UrlWebhook') < s.indexOf('Resolve-FichierJeton -Fichier') && s.indexOf('Resolve-FichierJeton -Fichier') < s.indexOf('Resolve-UrlWebhook -Webhook') && s.indexOf('Resolve-UrlWebhook -Webhook') < s.indexOf('Lire-Jeton -Fichier') && /\$Webhook = Resolve-UrlWebhook -Webhook \$Webhook -FichierUrl \$script:FichierUrlOfficiel -ModeTest:\$ModeTest/.test(s) && !/Assert-HoteRecette/.test(s));
+    const xm = await ps(script, ['-Campagne', cible, '-GoRef', 'GO_CAMP_m1a', '-FichierJeton', fJeton, '-ModeTest', '-RacineSorties', SORT]);
+    attendu('OUT-2 : ' + nom + ' -ModeTest sans -Webhook : refus (code 1), rien de reel lu, aucune sortie', xm.code === 1 && /-Webhook est obligatoire/.test(xm.out + xm.err) && !fs.existsSync(SORT), (xm.out + xm.err).slice(0, 300));
   }
-  const cc = src('campagne_commun.ps1');
-  attendu('R1 : fichier d\'hôte officiel = C:\\NILS\\restreint\\K2\\hote_recette.txt ; -FichierHote obligatoire (sans valeur par défaut : aucun test ne peut lire le chemin officiel par omission) ',/FichierHoteOfficiel = 'C:\\NILS\\restreint\\K2\\hote_recette\.txt'/.test(cc) && /Mandatory = \$true\)\]\[string\]\$FichierHote,/.test(cc));
+
+  // -- OUT-2 / O1 (QUAL-OUT1-R1) : banc au niveau des SCRIPTS sur une COPIE de outils\ dont les constantes officielles sont redirigees vers des chemins temporaires. Rien n'est lu ni cree sous C:\NILS\restreint : la copie ne contient plus aucun chemin officiel (verifie ci-dessous), et le banc ne tourne que si cette verification passe. Aucun reseau : tous les cas sont refuses avant la requete, ou s'arretent a « jeton introuvable ».
+  const B = path.join(fs.realpathSync.native(T), 'banc'), outB = path.join(B, 'depot', 'outils'), restB = path.join(B, 'restreint'), k2B = path.join(restB, 'K2'), sortB = path.join(B, 'campagnes');
+  fs.mkdirSync(outB, { recursive: true }); fs.mkdirSync(k2B, { recursive: true });
+  const redirections = [["$script:RacineSortiesOfficielle = 'C:\\NILS\\campagnes'", sortB], ["$script:FichierJetonOfficiel = 'C:\\NILS\\restreint\\K2\\jeton_campagne.txt'", path.join(k2B, 'jeton_campagne.txt')], ["$script:DossierRestreint = 'C:\\NILS\\restreint'", restB],
+    ["$script:DossierJetonRecette = 'C:\\NILS\\restreint\\K2'", k2B], ["$script:FichierUrlOfficiel = 'C:\\NILS\\restreint\\K2\\url_webhook_recette.txt'", path.join(k2B, 'url_webhook_recette.txt')]];
+  redirections.push(["$RacineSorties = 'C:\\NILS\\campagnes'", sortB]);   // valeur par defaut du parametre -RacineSorties des deux scripts (une redirection par fichier)
+  let nRed = 0;
+  for (const f of ['campagne_commun.ps1', 'campagne.ps1', 'dialoguer.ps1']) {
+    let s = src(f);
+    for (const [ancien, chemin] of redirections) { const nouveau = ancien.replace(/'.*'$/, () => "'" + chemin + "'"); if (s.includes(ancien)) { s = s.replace(ancien, () => nouveau); nRed++; } }
+    fs.writeFileSync(path.join(outB, f), s, 'ascii');
+  }
+  const sansCommentaires = t => t.replace(/<#[\s\S]*?#>/g, '').split(/\r?\n/).filter(l => !/^\s*#/.test(l)).map(l => l.replace(/\s+#\s.*$/, '')).join('\n');
+  const copieSure = nRed === 7 &&['campagne_commun.ps1', 'campagne.ps1', 'dialoguer.ps1'].every(f => !/NILS\\(restreint|campagnes)/i.test(sansCommentaires(fs.readFileSync(path.join(outB, f), 'utf8'))));
+  attendu('O1 : banc : 7 redirections (5 constantes officielles de campagne_commun.ps1 + la valeur par defaut de -RacineSorties dans chacun des deux scripts) vers des chemins temporaires dans la copie ; la copie du code ne contient plus aucun chemin C:\\NILS\\restreint ni C:\\NILS\\campagnes hors commentaires (garde : sinon le banc ne tourne pas)', copieSure, 'redirections=' + nRed);
+  if (copieSure) {
+    const fUrlB = path.join(k2B, 'url_webhook_recette.txt'), fJetonB = path.join(k2B, 'jeton_campagne.txt'), CANARI = 'CANARI-' + crypto.randomBytes(16).toString('hex');
+    const bps = (script, cible, extra) => psFichier(path.join(outB, script), ['-Campagne', cible, '-GoRef', 'GO_CAMP_o1b', '-RacineSorties', sortB, ...extra]);
+    const sans = x => !(x.out + x.err).includes(CANARI) && !/exemple\.invalid|abc-123/i.test(x.out + x.err) && !fs.existsSync(sortB);
+    const wU = s => fs.writeFileSync(fUrlB, s);
+    for (const [nom, script, cible] of [['campagne.ps1', 'campagne.ps1', fT], ['dialoguer.ps1', 'dialoguer.ps1', fD0]]) {
+      fs.rmSync(fUrlB, { force: true }); fs.rmSync(fJetonB, { force: true });
+      let x = await bps(script, cible, ['-Webhook', URL_R]);
+      attendu('O1 banc ' + nom + ' : fichier d\'URL absent, jeton absent : code 1, refus d\'URL (« absent », « aucun jeton lu »), jamais « introuvable » (l\'URL est controlee AVANT Lire-Jeton), aucune sortie', x.code === 1 && /URL de recette absent/.test(x.out + x.err) && /aucun jeton lu/.test(x.out + x.err) && !/introuvable/.test(x.out + x.err) && sans(x), (x.out + x.err).slice(0, 300));
+      fs.writeFileSync(fJetonB, CANARI + '\n'); wU(URL_R + '\n');
+      for (const [libelle, args, motif] of [['hote different', ['-Webhook', 'https://autre.exemple.invalid/webhook/abc-123_x/def'], 'ne correspond pas'], ['port different', ['-Webhook', 'https://recette.exemple.invalid:8443/webhook/abc-123_x/def'], 'ne correspond pas'],
+        ['chemin different (webhook de production du meme hote)', ['-Webhook', 'https://recette.exemple.invalid/webhook/prod/zzz'], 'ne correspond pas'], ['schema http', ['-Webhook', 'http://recette.exemple.invalid/webhook/abc-123_x/def'], 'https'], ['parametre dans l\'URL', ['-Webhook', URL_R + '?jeton=abc'], 'parametre']]) {
+        x = await bps(script, cible, args);
+        attendu('O1 banc ' + nom + ' : ' + libelle + ' (jeton canari present, fichier d\'URL valide) : code 1, refus avant toute lecture du jeton, canari et URL jamais affiches, aucune sortie', x.code === 1 && new RegExp(motif).test(x.out + x.err) && !/introuvable/.test(x.out + x.err) && sans(x), (x.out + x.err).slice(0, 300));
+      }
+      for (const [libelle, contenu] of [['vide', ''], ['hote seul (ancien format)', 'recette.exemple.invalid\n'], ['deux lignes', URL_R + '\n' + URL_R + '\n'], ['http', 'http://recette.exemple.invalid/webhook/abc-123_x/def\n'], ['hors /webhook/', 'https://recette.exemple.invalid/autre/abc-123_x/def\n']]) {
+        wU(contenu);
+        for (const args of [['-Webhook', URL_R], []]) {
+          x = await bps(script, cible, args);
+          attendu('O1 banc ' + nom + ' : fichier d\'URL ' + libelle + (args.length ? ' avec -Webhook' : ' sans -Webhook') + ' : code 1, refus, jeton canari jamais lu ni affiche, aucune sortie', x.code === 1 && /aucun jeton lu/.test(x.out + x.err) && !/introuvable/.test(x.out + x.err) && sans(x), (x.out + x.err).slice(0, 300));
+        }
+      }
+      // temoins positifs : URL egale (casse de l'hote, port 443 explicite) ou -Webhook omis : le controle d'URL passe, la chaine s'arrete a Lire-Jeton (jeton absent) sans requete
+      wU(URL_R + '\n'); fs.rmSync(fJetonB, { force: true });
+      for (const [libelle, args] of [['-Webhook identique', ['-Webhook', URL_R]], ['-Webhook identique (hote en majuscules, port 443)', ['-Webhook', 'https://RECETTE.exemple.invalid:443/webhook/abc-123_x/def']], ['-Webhook omis (URL du fichier)', []]]) {
+        const n1 = REQUETES.length; x = await bps(script, cible, args);
+        attendu('O1 banc ' + nom + ' temoin positif (' + libelle + ') : l\'URL passe, la chaine continue jusqu\'a Lire-Jeton (« introuvable », jeton absent), code 1, aucune requete, aucune sortie', x.code === 1 && /fichier de jeton introuvable/.test(x.out + x.err) && REQUETES.length === n1 && !fs.existsSync(sortB), (x.out + x.err).slice(0, 300));
+      }
+      x = await bps(script, cible, ['-Webhook', URL_R, '-FichierJeton', 'jeton_relatif.txt']);
+      attendu('O1 banc ' + nom + ' : N2 -FichierJeton relatif : code 1, « chemin absolu », avant le fichier d\'URL', x.code === 1 && /doit etre un chemin absolu/.test(x.out + x.err) && sans(x), (x.out + x.err).slice(0, 300));
+      x = await bps(script, cible, ['-Webhook', URL_R, '-FichierJeton', fJeton]);
+      attendu('O1 banc ' + nom + ' : -FichierJeton hors du K2 du banc : code 1, refus avant le fichier d\'URL', x.code === 1 && /n est admis que sous/.test(x.out + x.err) && sans(x), (x.out + x.err).slice(0, 300));
+    }
+  }
   const sl4 = await psS('l4', ["Write-Host ('C1=' + (Get-Centile ([double[]]@(0)) 0.5))", "$s = Get-Stats ([double[]]@(0)); Write-Host ('S1=' + $s.n + '/' + $s.p50 + '/' + $s.p90 + '/' + $s.p95 + '/' + $s.max)",
     "$e = Get-Centile ([double[]]@()) 0.5; Write-Host ('E1=' + $(if ($null -eq $e) { 'null' } else { 'valeur' }))", "Write-Host ('M1=' + (Get-Centile ([double[]]@(5, 1, 3)) 0.5) + '/' + (Get-Centile ([double[]]@(5, 1, 3)) 0.95))",
     "$l = Get-LatenceParType -Lignes @([pscustomobject]@{ ok = $true; type_tour = 'sans_competence'; ms = 0; appelant_ms = 0 }); Write-Host ('L1=' + $l['tous'].client_ms.n + '/' + $l['tous'].client_ms.p50 + '/' + $l['tous'].client_ms.max + '/' + $l['sans_competence'].appelant_ms.p50)"]);
