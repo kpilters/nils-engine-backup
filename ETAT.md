@@ -2,11 +2,80 @@
 
 Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vérifié avec preuve, [D] déclaré avec source, [I] inconnu.
 
-## ▶▶ POINT DE REPRISE — 30/11/2026, fin de session (avant compactage) — À LIRE EN PREMIER
+## ▶▶▶ POINT DE REPRISE — 30/11/2026, après K2 (D-085) — À LIRE EN PREMIER
+
+**Phase : mise en recette et évaluation réelle de NILS ENGINE.**
+
+**Autorisations en vigueur**
+- GO 3 (D-070).
+- **K2-2 à K2-9 accordés (D-085)** :
+  - import de v0.4.1 en recette ;
+  - canal autonome des campagnes ;
+  - profils synthétiques, après EC-11 ;
+  - **budget de 50 USD autorisé à l'exécution**.
+- Les gestes sur n8n, Supabase et le fournisseur restent faits **par Kris seul**.
+- Les agents n'utilisent que `campagne.ps1`, sur une campagne que Kris a ouverte.
+- Aucune action en production.
+- **Aucune délégation en cours.**
+
+**Budget LLM**
+
+| Enveloppe | Autorisé | Consommé | Disponible |
+|---|---:|---:|---:|
+| `ENV-DEVOS` | 10 USD | 0 | 10 |
+| `ENV-QUALYS` | 15 USD | 0 | 15 |
+| `ENV-BENCH` | 15 USD | 0 | 15 |
+| `ENV-KRIS` | 10 USD | 0 | 10 |
+
+- La consommation est nulle [V] : aucune campagne n'a été exécutée.
+- À 80 % d'une enveloppe, ZEUS présente les résultats à Kris, avec une demande de renouvellement si elle est utile.
+- Mise à jour : après chaque campagne, depuis `synthese.json`, rapprochée du tableau de bord du fournisseur par Kris.
+
+**Missions à lancer dès la reprise (ordre et parallélisme)**
+1. **SEC-NE-20** (SECURITY, en parallèle) : confirmation ciblée du jeton de campagne (D-085) :
+   - portée limitée au webhook de recette ;
+   - révocation ;
+   - protection ;
+   - **durée de validité** : proposer le mécanisme existant le plus simple, par exemple une échéance `ouvert_jusqu_au` dans « Paramètres », vérifiée par l'appelant, plus une rotation à chaque fin de séance et à chaque incident ;
+   - usage par les agents sans exposer le secret.
+   - Livrable : `preparation/K2/SEC-NE-20_jeton.md`.
+2. **OUT-1** (DEVOS, branche `eng/out-1`, sur le contrat de la note de l'appelant et de D-085) :
+   - (a) alerte à 80 % par enveloppe : code distinct, remontée à ZEUS ;
+   - (b) verrou **par enveloppe** pour les appels simultanés de plusieurs campagnes, et contrôle du coût prévisionnel avant l'appel (cumul + borne de l'appel) ;
+   - (c) échéance du jeton selon SEC-NE-20 ;
+   - E7, L4, attendus des tests E3 et E7 ;
+   - **fiche 05 alignée** : chemin du candidat sur `main` (`engine\conducteur\V04_1\candidat\…`, `715e4388…` [V 30/11]), séance 1 réduite aux étapes 1 à 3.
+   - Suite : QUALYS, puis SECURITY sur le diff, puis fusion. **Prérequis de la séance 2a.**
+3. **ENG-05** (ATHÉNA, contrat, en parallèle) : `debrief` atteignable. Puis DEVOS, dans `V04_2` avec ENG-08.
+4. **ENG-08** (DEVOS, `V04_2`, candidat v0.4.2) : après OUT-1, car la copie de travail est partagée (D-083).
+5. Ensuite :
+   - mission de sélection O-1, O-11, R-4 ;
+   - scripts d'insertion des profils `SYNTH-G01` à `G08` et évolution de l'appelant pour l'identité (étape 14 de la fiche 05), après EC-11 ;
+   - scénarios SC-01 à SC-40 (QUALYS) ;
+   - campagne de benchmark des configurations LLM (`ENV-BENCH`), à concevoir : qualité, coût, latence ; quelles configurations sont commutables ? [I].
+
+**Interventions de Kris (ordre le plus efficace)**
+- **Séance 1, maintenant possible** : étapes 1 à 3 de `INTERVENTION_KRIS_04.md` seulement. Les étapes 4 et 5 sont abandonnées (K2-2).
+  - Étape 1 : tarif.
+  - Étape 2 : 4 CSV de structure et noms des rôles.
+  - Étape 3 : tableau EC-11.
+  - **Point d'arrêt** : Kris envoie le récapitulatif ; ZEUS statue sur EC-11.
+- **EC-11 levé** si `data` (`1SHVmSS8…`) et `debrief` (`BaAmCopT…`) ne lisent que la recette.
+  - Sinon : ces compétences restent désactivées ou simulées (D-085), et la séance 2a attend une mission de neutralisation (ATHÉNA, puis DEVOS).
+- **Séance 2a**, après EC-11, OUT-1 fusionné et SEC-NE-20 : étapes 6 à 11 de la fiche 05.
+  - Kris donne le nom de l'instance au début.
+  - Kris renseigne le tarif d'embedding.
+  - Premier dialogue de Kris.
+  - Kris ouvre CAMP-INT-01 (`GO_CAMP_INT01_A`), que DEVOS joue en autonomie.
+- **Séance 2b** : profils, identité, CAMP-EVAL-01.
+
+**Format des comptes rendus à Kris (D-085)** : comportements nouveaux, conversations exécutées, qualité, défauts trouvés et corrigés, progrès entre versions, consommation, jalons, seuls arbitrages nécessaires.
+
+## ▶▶ (précédent) POINT DE REPRISE — 30/11/2026, avant K2
 
 **Niveau d'autorisation : GO 3** (D-070) : développement local de NILS ENGINE. Hors GO 3 : n8n, Supabase, connecteurs (R6), recette distante et production (sauf ENG-04, lecture de structure par Kris, D-070/D-074) ; import en recette : autorisation explicite de Kris (K2-3). **Aucune délégation en cours.**
 
-**Git [V, 30/11]** : `main` = `8edb2a9`, arbre propre, aucun distant, un seul worktree. Seul non suivi : `etudes/ATLAS-E02/` (brouillons de la session produit de Kris : **ne pas commiter, ne pas ouvrir** sans son indication, D-058). Branches toutes intégrées dans `main` (conservées) : `lot-i/*`, `eng/02-v041`, `eng/q-v041`, `eng/q-v041-r2`, `eng/q4-cont-ouvert`, `eng/repro-param`, `eng/k2-demo`, `eng/s2-campagnes`.
+**Git [V, 30/11]** : `main` = `8edb2a9` puis `3600993` (pilotage), arbre propre, aucun distant, un seul worktree. Seul non suivi : `etudes/ATLAS-E02/` (brouillons de la session produit de Kris : **ne pas commiter, ne pas ouvrir** sans son indication, D-058). Branches toutes intégrées dans `main` (conservées) : `lot-i/*`, `eng/02-v041`, `eng/q-v041`, `eng/q-v041-r2`, `eng/q4-cont-ouvert`, `eng/repro-param`, `eng/k2-demo`, `eng/s2-campagnes`.
 
 **Acquis [V]**
 - Lot I fait (D-059 à D-069) : patrimoine importé (437 fichiers), conducteur dans `engine/conducteur/`.
@@ -15,7 +84,7 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 - Banc de continuité `qualification/nrleg_cont/` (v0.3, 106 cas) et grille de qualité niveau 3 `qualification/evaluation/GRILLE_QUALITE_v1.md`.
 - **Outillage des campagnes** (`preparation/K2/campagnes/`, `outils/campagne.ps1`, `campagne_commun.ps1`, `dialoguer.ps1`) : 130 contrôles hors ligne ; SECURITY SEC-NE-19b AUTORISÉ ; QUALYS : séance 2a ACCEPTÉE, CAMP-EVAL-01 REFUSÉE (D-084).
 
-**En attente de Kris** : **paquet K2 final** `preparation/K2/PAQUET_K2.md` (K2-2 à K2-9, dont l'autorisation des 50 USD par enveloppe et l'instance de recette à nommer). Puis **séance 2a** (`preparation/K2/INTERVENTION_KRIS_05.md`, partie 2a : jeton, imports, réglages, tarif d'embedding, dialogue de Kris, ouverture de CAMP-INT-01). **Séance 1** non faite (`INTERVENTION_KRIS_04.md` étapes 1 à 3 : requêtes de structure, EC-11) : condition de la séance 2b.
+**(réglé par D-085)** ~~En attente de Kris : paquet K2 final~~  `preparation/K2/PAQUET_K2.md` (K2-2 à K2-9, dont l'autorisation des 50 USD par enveloppe et l'instance de recette à nommer). Puis **séance 2a** (`preparation/K2/INTERVENTION_KRIS_05.md`, partie 2a : jeton, imports, réglages, tarif d'embedding, dialogue de Kris, ouverture de CAMP-INT-01). **Séance 1** non faite (`INTERVENTION_KRIS_04.md` étapes 1 à 3 : requêtes de structure, EC-11) : condition de la séance 2b.
 
 **Prochaines missions (sans Kris, dans l'ordre)** : ENG-08 v0.4.2 (`preparation/ENG-08/CONTRAT_CHIFFRES_CITABLES_v1.md`, dossier `V04_2`, après la séance 2a ou en parallèle si la copie de travail est libre) ; correction outillage E7, L4, attendus E3/E7 de tests ; ENG-05 (`debrief` atteignable) ; mission suivante O-1, O-11, R-4 (autocorrection) ; ENG-07 **en réserve** (garde coût indirect, D-083) ; scénarios SC-01 à SC-40 (QUALYS) après K2-6 ; CAMP-INT-01 par DEVOS après ouverture par Kris.
 

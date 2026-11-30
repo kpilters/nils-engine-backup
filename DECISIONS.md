@@ -822,3 +822,76 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Fusion [V]** : `main` `8c4d11c` ancêtre de `ebeb9f9` ; `.claude/`, `.gitignore`, `.gitattributes`, `contrats/`, `engine/` inchangés ; `git merge --ff-only`.
 - **ENG-08** (`preparation/ENG-08/CONTRAT_CHIFFRES_CITABLES_v1.md`, ATHÉNA) : trace `traces.v04.chiffres@1` (citables avec valeur, unité, source ; cités rattachés ou non) ; dans le nœud non gelé de validation ; drapeau `chiffres_v04` banc seulement ; signalé, pas refusé, en v0.4.x ; défaut nouveau EC-7 b (un nombre égal à un ancien `tour_id` passe sans source). **Décision de ZEUS** : développement dans `V04_2` (candidat v0.4.2), après la séance 2a ; points K-1 et K-2 joints au paquet K2 (K2-9).
 - **Paquet K2 final** : `preparation/K2/PAQUET_K2.md` (K2-2 à K2-9).
+
+## D-085. K2 validé (K2-2 à K2-9) ; budget initial de 50 USD autorisé ; entrée en phase de recette et d'évaluation réelle
+
+- **Date** : 30/11/2026. **Décideur** : Kris. **Consigné par** : ZEUS.
+- **K2-2 à K2-9 accordés** tels que rédigés dans `preparation/K2/PAQUET_K2.md` :
+  - K2-2 : pas de P2-a ni de V-0 sur le conducteur historique. Les étapes 4 et 5 de `INTERVENTION_KRIS_04.md` sont abandonnées ;
+  - K2-3 : v0.4.1 (`715e4388…`) importée en recette, dans un nouveau workflow inactif. **Kris donne le nom de l'instance au début de la séance** ;
+  - K2-4 : ENG-05 (`debrief`) entre dans l'Alpha ;
+  - K2-5 : canal autonome des campagnes ;
+  - K2-6 : profils `SYNTH-G01` à `G08`, appliqués après EC-11 ;
+  - K2-7 : budgets ;
+  - K2-8 : borne d'entrée de 40 000 jetons, **hypothèse initiale**, à condition qu'elle reste prudente face aux coûts réels. Elle est à revoir sur les premières mesures ;
+  - K2-9 : ENG-08. Kris le juge **particulièrement important** : chiffres fiables, contextualisés et sourcés.
+- **Isolation (condition de Kris)** :
+  - **EC-11 est résolu avant la séance 2a**, et non plus seulement avant la 2b ;
+  - aucun test ne doit pouvoir interroger accidentellement des données réelles de production ;
+  - une compétence dont l'isolation n'est pas démontrée reste **désactivée ou simulée** jusqu'à la levée du risque.
+- **Doctrine rappelée (D-075)** :
+  - le chat en production reste inchangé ;
+  - aucune correction fonctionnelle du legacy ;
+  - NILS ENGINE ne sera connecté à la production qu'après développement, intégration, recette, qualification et GO explicite de Kris.
+- **Jeton de campagne (K2-5)** :
+  - limité au webhook des campagnes de recette ;
+  - révocable et protégé ;
+  - **durée de validité maîtrisée** ;
+  - utilisable par les agents sans exposer le secret ;
+  - **confirmation ciblée par SECURITY**, sur les mécanismes existants. Pas de nouveau chantier de sécurité sans nécessité démontrée.
+  - Objectif : DEVOS et QUALYS exécutent, analysent et rejouent leurs campagnes en autonomie.
+- **Budget LLM initial : 50 USD, exécution autorisée** :
+  - répartition : `ENV-DEVOS` 10 USD (développement et expérimentation), `ENV-QUALYS` 15 USD (évaluation indépendante), `ENV-BENCH` 15 USD (benchmark des modèles et des stratégies), `ENV-KRIS` 10 USD (dialogues de Kris) ;
+  - consommation au 30/11 : **0 USD** [V : aucune campagne exécutée].
+- **Règles de gestion du budget** :
+  - alerte à 80 % de chaque enveloppe, et plafond effectif par enveloppe ;
+  - contrôle du coût prévisionnel avant chaque nouvel appel ;
+  - prise en compte du cumul **et des appels simultanés** ;
+  - coûts classés mesurés, calculés, estimés ou inconnus, avec des estimations prudentes fondées sur les tarifs et les volumes de jetons ;
+  - un tarif manquant se règle en complétant la table des tarifs de recette, jamais en contournant une protection.
+- **Renouvellement des budgets** :
+  - les budgets sont renouvelables sur décision de Kris ; ce ne sont pas des limites définitives ;
+  - **à 80 % d'une enveloppe, ZEUS présente à Kris les résultats obtenus**, avec une demande de renouvellement si elle est utile ;
+  - les agents utilisent leur enveloppe en autonomie dans le périmètre autorisé, sans solliciter Kris pour chaque campagne.
+- **Constat de ZEUS sur l'outillage fusionné `ebeb9f9`** [V : recherche dans `outils/` et `preparation/K2/campagnes/`] :
+  - (a) aucune alerte à 80 % ;
+  - (b) le verrou existe par campagne, pas par enveloppe. Deux campagnes de la même enveloppe lancées en même temps pourraient dépasser le plafond d'un tour chacune ;
+  - (c) la validité du jeton ne dépend que de la rotation manuelle, sans échéance.
+  - Ces trois points sont **corrigés avant la séance 2a** (mission OUT-1).
+- **Évaluation réelle prioritaire** :
+  - axes évalués : intentions, qualité et naturel, continuité sur plusieurs tours, changements de sujet et retours, mémoire, personnalisation, pertinence golfique, combinaison des compétences, fiabilité des données sans invention, latence et coût par conversation, valeur réelle pour le golfeur ;
+  - les scénarios ne sont pas limités artificiellement pour économiser ;
+  - les campagnes avec identité restent conditionnées à l'isolation et aux profils synthétiques.
+- **Boucle d'amélioration continue (cycle permanent de NILS FACTORY)** :
+  1. campagnes réelles en recette ;
+  2. évaluation indépendante par QUALYS. Kris évalue en plus un échantillon sur le fond golfique, sans bloquer les cycles ;
+  3. défauts ;
+  4. analyse des causes par ZEUS, ATHÉNA et DEVOS ;
+  5. correction de la cause (conducteur, prompts, contexte ou compétences) ;
+  6. rejeu ;
+  7. mesure des progrès et des régressions **d'une version à l'autre** ;
+  8. enrichissement des bancs. **Les défauts deviennent des cas de non-régression de la couche ouverte**, sans toucher aux corpus officiels de qualification.
+  - Comparaison des configurations LLM selon trois axes : qualité, coût et latence (`ENV-BENCH`).
+- **Développements en parallèle** :
+  - ENG-05, ENG-08 et v0.4.2 ;
+  - préparation et exécution des campagnes autorisées ;
+  - préparation des profils pour la 2b ;
+  - corrections issues des évaluations.
+  - Les drapeaux restent temporaires, chacun avec une condition de retrait. Les développements locaux ne sont pas bloqués par les prérequis de recette.
+- **Interventions de Kris** : limitées à ce qui demande son accès, son identité ou une autorisation structurante. Il est accompagné pas à pas.
+- **Comptes rendus de ZEUS** : nouveaux comportements, conversations exécutées, qualité, défauts trouvés et corrigés, progrès mesurés, consommation, jalons produit, seuls arbitrages nécessaires. Pas de chantier documentaire sans nécessité.
+- **Ordre retenu par ZEUS** :
+  - **Séance 1 réduite aux étapes 1 à 3** de la fiche 04, avec un point d'arrêt sur EC-11 ;
+  - puis, dans la même séance si EC-11 est levé et si OUT-1 et l'avis SECURITY sont acquis, **séance 2a** (fiche 05, étapes 6 à 11) ;
+  - CAMP-INT-01 est ensuite jouée par DEVOS en autonomie.
+  - Missions lancées à la reprise : **SEC-NE-20** (confirmation ciblée du jeton) ; **OUT-1** (DEVOS : (a), (b), (c) ci-dessus, E7, L4, attendus E3/E7, fiche 05 alignée sur `main`) ; **ENG-05**, contrat par ATHÉNA ; **ENG-08**, DEVOS dans `V04_2` après OUT-1, car ils partagent la copie de travail (D-083).
