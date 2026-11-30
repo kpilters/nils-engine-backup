@@ -1425,3 +1425,74 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - Vérifier que `PUT-00` ne conduit pas à prescrire un exercice trop tôt, quand le diagnostic doit encore être approfondi (K3-5-6, à constater au premier rejeu et à corriger si besoin).
   - Les règles de distance restent des **aides à la sélection des connaissances**, jamais des règles de diagnostic golfique.
 - **Option A, voie 1 auprès de CORE, validée.** ZEUS prépare un prompt autonome pour CORE : extraction **ciblée** (cartes, débrief et leurs dépendances), sans le catalogue entier. Prompt : `preparation/ENG-04/PROMPT_CORE_DEFINITIONS_CARTES_v1.md`. Si des définitions manquent, notamment `analytics.acn_tj`, la voie 2 complète, en lecture seule. **Ces travaux ne bloquent pas v0.4.2-r.**
+
+## D-108. ENG-09 v1.2 : arbitrages D-107 intégrés ; RK-9 (pas de prescription prématurée) ; constats sur le contenu des arbres de putting
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3).
+- **ENG-09 v1.2** (`preparation/ENG-09/CONTRAT_V042R_v1_2.md`, ATHÉNA, proposé) : lots L, R, P, B inchangés ; DEVOS poursuit l'étape 1.
+  - **RK-4 a′** : symptôme lu dans les deux messages précédents du fil.
+  - **RK-6 révisée** : la montée ou la descente devient un indice transmis au modèle, sans arbre imposé.
+  - **RK-7 (b)** : rappel « toutes les informations déjà fournies ».
+  - **RK-9** : pas de prescription quand l'entrée vient du générique ou de la distance et qu'EOS rend un exercice sans question ; une question au plus ; la question du modèle est tracée comme candidate.
+  - K3-9 (S-6) intégré au lot C ; critères Q-22 à Q-24.
+  - **Effort du lot C : 4,75 jours ; total indicatif de v0.4.2-r : environ 9,75 jours.**
+  - **Phrase S-6 ajoutée à L-4 (K3-9), consignée par ZEUS.**
+- **Constats** [D graphrag 02 et 14, non vérifiés dans la base servie] :
+  - (1) **`PUT-08` porte sur les attentes** (« je suis mauvais à 3-5 m »), avec une seule cause principale ; il peut rendre directement cause et exercice. Une entrée choisie par la seule distance risquerait un diagnostic tiré de la distance. **K3-5-1-r ouvert pour Kris** ; recommandation d'ATHÉNA et de ZEUS : garder RK-4 (b) sous la protection de RK-9.
+  - (2) **La question d'entrée de `PUT-03` porte sur le côté** (« même côté ou des deux ») et non sur court ou long. C'est un écart de contenu EOS par rapport à K3-5-4. Il relève de la validation du graphe par Kris ; le conducteur ne le corrige pas.
+  - (3) Le document 14 compte 85 nœuds, contre 224 annoncés ailleurs ; le texte de `kg_consulter` en service n'est pas dans le dépôt.
+  - (4) **Le nœud gelé « Sortie »** enregistre `eos_exercice_<secteur>` dès qu'EOS rend un exercice. DEVOS doit lever D-3 avant de coder RK-9 : voie V9-a (retrait dans un nœud non gelé), ou V9-b avec la limite LC-3. Modifier « Sortie » est exclu sans avenant de Kris.
+- **Non recommandés, en attente de Kris** : K3-5-5-b (une entrée montée ou descente quand la pente est le seul symptôme) et K3-5-6-b (RK-9 étendue aux demandes explicites d'exercice).
+
+## D-109. APP-2 qualifié (sous réserve) et autorisé ; étape 12 bis ouverte à Kris ; rejeu QR de référence sur v0.4.2
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3).
+- **QUAL-APP2 : ACCEPTÉ SOUS RÉSERVE** (`preparation/K2/QUAL-APP2_qualification.md`).
+  - 330/330 rejoués ; 3 bancs propres à QUALYS, 77/77 ; aucune assertion affaiblie.
+  - RB-22.4 tient sur 63 cas d'identité ; 11 formes de réponse vide classées ; latence par palier recalculée sans écart ; empreintes conformes.
+  - **R-1** (fiche 12 bis.2 : reprendre seulement `enveloppes_usd`, pas `campagne_enveloppe` ; « 4 nœuds » et non 3) : **levée par ZEUS** dans la consigne transmise à Kris ; la fiche sera corrigée à la fusion.
+  - **R-2** : le conducteur gelé garde 10 tours et coupe chaque réponse d'historique à 3 000 caractères. Le rapport et la note de DEVOS sont à corriger ; la grille M8 v1.1 en tiendra compte.
+  - CAMP-EVAL-01 reste refusée comme évaluation (grille M8 v1.1, étape 14, SC-01 à SC-40 et jeu neuf restent à faire) ; un essai d'étalonnage de M8 est proposé. **CAMP-QR-01 est jouable telle quelle sur v0.4.2.**
+- **SEC-NE-24 : AUTORISÉ SOUS CONDITIONS** (`preparation/K2/SEC-NE-24_sortie_APP-2.md`) : C-24.1 (QUALYS, faite) ; C-24.2 (empreintes `9bf8de1c…` et `d726e5fc…` vérifiées avant `eval`) ; **C-24.3** (étape 12 bis seulement après l'acceptation explicite par Kris du risque `callerPolicy` et le constat B1) ; C-24.4.
+- **Fusion d'APP-2 dans `main`** : différée jusqu'à ce que la copie de travail soit libre (DEVOS développe v0.4.2-r sur `eng/v042r`, créée depuis `eng/app-2` `66ddf19`). Le contenu fusionné sera celui de `2fb5ab3`, plus le pilotage ; K5 entre dans `main` du même coup.
+- **Étape 12 bis ouverte à Kris** (le contenu de la fiche v5 est identique sur `eng/v042r`) : import de v0.4.2 et ré-import de l'appelant, sous C-24.3. Ensuite, **rejeu QR de référence sur v0.4.2** (`CAMP-QR-01`, puis la part réservée `CAMP-QR-01R`), joué par QUALYS sur `ENV-QUALYS` (environ 2,1 à 5,2 USD), dans une fenêtre ouverte par Kris (GO `GO_CAMP_QR01_A`).
+- **Grille M8 v1.1** confiée à QUALYS (en cours).
+
+## D-110. v0.4.2-r étape 1 livrée ; décisions sur les écarts ; EX-3 ; APP-3 (profil `redaction`, CAMP-QR-02)
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3).
+- **Étape 1** (DEVOS, `eng/v042r` : `890ffec` dossier `V04_2R/`, `6739666` script) [D DEVOS, non qualifiée] :
+  - candidat `0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0` (53 nœuds) ;
+  - **238/238** ; 188, 142 et 97 sur les versions antérieures ;
+  - 45 nœuds gelés identiques à l'octet, 4 renommés (K3-1) ;
+  - drapeaux éteints identiques à v0.4.2 (8 192 comparaisons) ; banc CONT identique ;
+  - bloc de rédaction en fin d'`instructions`, constant (`1d608351…`, et `9a04b402…` avec C1-c) ;
+  - surcoût estimé : environ 531 à 710 jetons par appel ;
+  - script `8411383097c6732a26265b9153e41ebede33cd7197114a37ff8971b2bd0752bc`.
+- **Décisions sur les écarts** :
+  - E-1 (drapeaux de l'étape 2 refusés s'ils sont allumés) : accepté ;
+  - 53 nœuds au lieu de 55 : accepté ;
+  - choix de lecture §6.4 et provenance littérale §6.5 : acceptés, sauf contestation de QUALYS ;
+  - D0-v2 reste due.
+- **EX-3** : `'V04_2R'` est ajouté à `ExceptionII` des trois profils existants, par un commit séparé de DEVOS contrôlé par SECURITY (précédent d'ENG-08).
+- **APP-3** (DEVOS) :
+  - profil `redaction` (étape 1 allumée, sans identité) ;
+  - `CAMP-QR-02`, mêmes cas publics que QR-01, sur v0.4.2-r et `@5`, `ENV-QUALYS` ;
+  - `/profil redaction` dans le dialogue de Kris ;
+  - étape 12 ter de la fiche, import de v0.4.2-r.
+- **En parallèle** : QUAL-V042R-E1 (QUALYS, sur extraction), SEC-NE-25 (SECURITY).
+- **Grille M8 v1.1** (QUALYS ; `qualification/evaluation/GRILLE_M8_v1_1.md`, `noter_m8.mjs`, 28 tests) :
+  - rattachement recalculé avec un prédicat strict ;
+  - trois classes : VÉRIFIÉE, EXONÉRÉE (4 motifs fermés), À LIRE (présomption DC-1) ;
+  - 3 passes et seconde lecture à l'aveugle ;
+  - seuils proposés à étalonner (M8-2 : DC-1 = 0, M8-3 ≥ 98 %).
+  - Sur T-15 de v0.4.2 : 71,0 % vérifiés mécaniquement et 545 valeurs à lire. Ces chiffres valident l'outil, pas NILS : le banc est construit pour piéger.
+  - **GO de ZEUS pour l'essai d'étalonnage de M8** sur la partie jouable de CAMP-EVAL-01 (12 cas, 93 tours, profil `eval`, 1,02 à 2,51 USD sur `ENV-QUALYS`), après l'étape 12 bis, dans la même fenêtre que QR-01 et QR-01R, lancé à la suite et jamais en même temps. Ce n'est pas une évaluation.
+- **SEC-NE-25, sortie de l'étape 1 : AUTORISÉ SOUS CONDITIONS** (`engine/conducteur/V04_2R/SEC-NE-25_sortie_etape1.md`).
+  - Vérifié : K3-1 (45 nœuds gelés identiques hors nom, code à l'octet, 8 nouveaux nœuds sans credential ni accès, insertions en série seulement) ; bloc et C1-c recalculés, conformes au contrat ; traces sans texte ni identifiant ; script `8411383…` avec les profils existants inchangés ; F = V = G+ = 0.
+  - EX-3 confirmé ; contrôle préliminaire de `7b96f59` (EX-3, script `5dae9fa6…`, 4 profils conformes) sans objection.
+  - **RB-25.1** : fusion exactement sur `6739666` + `7b96f59`, sous le candidat `0da0d185…` et le script `5dae9fa6…`, après l'avis formel de SECURITY sur `7b96f59`.
+  - **RB-25.2** : `V04_2R/` n'entre dans `main` qu'avec cet avis formel.
+  - **RB-25.3** : empreinte du script et ligne 70 des quatre lanceurs vérifiées avant chaque exécution.
+  - Non bloquants : RNB-25.1 à RNB-25.4. RNB-25.3 : revue de l'appelant avant tout allumage en ligne, c'est-à-dire APP-3.
+- **Incident récurrent** : septième mission de DEVOS avec des commandes interdites tentées (heredoc, `git config --get`). Sans effet, l'outil les refuse ; rappel renforcé dans chaque mandat.
