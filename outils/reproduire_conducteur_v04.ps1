@@ -7,7 +7,7 @@
 
 .DESCRIPTION
   Etapes (arret a la premiere erreur, EX-8) :
-   1. parametres : Node absolu, existant, sans "hermes" ; extraction neuve ; commit de main ;
+   1. parametres : Node absolu, existant, hors dossier "hermes" sauf le binaire de D-064 ; extraction neuve ; commit de main ;
    2. empreinte de node.exe egale a -NodeSha256 (avant toute execution) ; variables NODE_OPTIONS,
       NODE_PATH, C5_MODULE videes dans ce processus ; "--version" = v22.23.5 ;
    3. git clone --no-hardlinks puis checkout du commit (releve et affiche) ;
@@ -28,9 +28,17 @@
   a ne pas faire lire aux agents pour la premiere execution.
 
 .PARAMETER Node
-  Chemin absolu de node.exe. Refuse si le chemin contient "hermes" (casse ignoree).
+  Chemin absolu de node.exe. Si le chemin contient "hermes" (casse ignoree), il est refuse, sauf s'il
+  est exactement le binaire Node de Hermes autorise par D-064 (execution seule : seuls l'empreinte et
+  l'execution de ce binaire sont utilisees, rien d'autre n'est lu dans ce dossier). Une copie du
+  binaire hors de ce dossier est acceptee comme tout chemin ne contenant pas "hermes".
+.PARAMETER VersionAttendue
+  Version de Node attendue (defaut v22.22.3, D-064). Arret si "--version" differe.
+.PARAMETER ReleverNode
+  Mode de releve seul : calcule et affiche l'empreinte SHA-256 et la version du binaire -Node donne
+  (une seule commande Node : --version), puis s'arrete. Aucun clone, aucun autre fichier lu.
 .PARAMETER NodeSha256
-  Empreinte SHA-256 (64 hexa) de node.exe, relevee par Kris apres l'extraction du zip.
+  Empreinte SHA-256 (64 hexa) de node.exe, relevee par Kris (mode -ReleverNode).
 .PARAMETER Commit
   Commit de main a extraire. Defaut : pointe actuelle de main dans le depot source. Doit etre un
   ancetre (ou egal) de main. Il est resolu, affiche et verifie apres le clonage.
@@ -55,7 +63,9 @@
 #>
 [CmdletBinding(DefaultParameterSetName = 'Execution')]
 param(
-    [Parameter(ParameterSetName = 'Execution', Mandatory = $true)][string]$Node,
+    [Parameter(ParameterSetName = 'Execution', Mandatory = $true)][Parameter(ParameterSetName = 'Relever', Mandatory = $true)][string]$Node,
+    [Parameter(ParameterSetName = 'Relever', Mandatory = $true)][switch]$ReleverNode,
+    [Parameter(ParameterSetName = 'Execution')][ValidatePattern('^v[0-9]+\.[0-9]+\.[0-9]+$')][string]$VersionAttendue = 'v22.22.3',
     [Parameter(ParameterSetName = 'Execution', Mandatory = $true)][string]$NodeSha256,
     [Parameter(ParameterSetName = 'Execution')][string]$Commit = '',
     [Parameter(ParameterSetName = 'Execution')][string]$Depot = 'C:\NILS\nils-engine',
@@ -70,7 +80,7 @@ param(
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 
-$VersionAttendue = 'v22.23.5'
+$CheminNodeHermes = 'C:\Users\KT Server\AppData\Local\hermes\node\node.exe'  # D-064 : seul chemin admis dans un dossier hermes
 $RelV04 = 'engine/conducteur/V04_28-11'
 $RelCond = 'engine/conducteur'
 
@@ -199,6 +209,23 @@ function Est-DansOuEgal([string]$a, [string]$b) {
     return (($a.TrimEnd('\') + '\').StartsWith(($b.TrimEnd('\') + '\'), [StringComparison]::OrdinalIgnoreCase))
 }
 
+# D-064 : un chemin contenant "hermes" n'est admis que s'il est exactement le binaire Node autorise
+# (comparaison insensible a la casse, chemin brut et chemin normalise). Fonction pure sur chaines :
+# n'accede a aucun fichier.
+function Test-CheminNodeAutorise([string]$chemin) {
+    if ([string]::IsNullOrWhiteSpace($chemin)) { return $false }
+    try { $norm = [IO.Path]::GetFullPath($chemin) } catch { return $false }
+    foreach ($c in @($chemin, $norm)) {
+        if ($c -match '(?i)hermes') {
+            if (-not [string]::Equals($c, $CheminNodeHermes, [StringComparison]::OrdinalIgnoreCase)) { return $false }
+        }
+    }
+    return $true
+}
+function Est-NodeHermes([string]$chemin) {
+    return [string]::Equals($chemin, $CheminNodeHermes, [StringComparison]::OrdinalIgnoreCase)
+}
+
 # ---------------- mode de verification seule ----------------
 if ($PSCmdlet.ParameterSetName -eq 'Recompter') {
     if (-not [IO.Path]::IsPathRooted($Recompter)) { Write-Host 'REFUS : -Recompter doit etre un chemin absolu.'; exit 2 }
@@ -212,9 +239,24 @@ if ($PSCmdlet.ParameterSetName -eq 'Recompter') {
     Write-Host 'EX-3 : ARRET'; exit 1
 }
 
+# ---------------- mode de releve de Node (empreinte et version seulement) ----------------
+if ($PSCmdlet.ParameterSetName -eq 'Relever') {
+    if (-not [IO.Path]::IsPathRooted($Node)) { Write-Host 'REFUS : -Node doit etre un chemin absolu.'; exit 2 }
+    if (-not (Test-CheminNodeAutorise $Node)) { Write-Host 'REFUS : chemin dans un dossier "hermes" autre que le binaire Node autorise par D-064.'; exit 2 }
+    $nodeRel = [IO.Path]::GetFullPath($Node)
+    if (-not (Test-Path -LiteralPath $nodeRel -PathType Leaf)) { Write-Host 'REFUS : node.exe introuvable.'; exit 2 }
+    $shaRel = Get-FileHash -LiteralPath $nodeRel -Algorithm SHA256
+    foreach ($nom in @(Get-ChildItem Env: | Where-Object { $_.Name -like 'NODE_*' } | ForEach-Object { $_.Name })) { Remove-Item -LiteralPath ('Env:' + $nom) -ErrorAction SilentlyContinue }
+    $vRel = ([string](& $nodeRel --version | Select-Object -First 1)).Trim()
+    Write-Host ('Chemin  : ' + $nodeRel)
+    Write-Host ('SHA-256 : ' + $shaRel.Hash.ToLowerInvariant())
+    Write-Host ('Version : ' + $vRel)
+    exit 0
+}
+
 # ---------------- etat du recapitulatif ----------------
 $R = [ordered]@{
-    Decision = '(sans objet)'; Commit = '(non releve)'; Node = '(non lu)'; NodeSha = '(non lue)'; Permission = '(non evalue)'
+    Decision = '(sans objet)'; Commit = '(non releve)'; NodeChemin = '(non lu)'; Node = '(non lu)'; NodeSha = '(non lue)'; Permission = '(non evalue)'
     Ex3 = '(non evalue)'; Entrees = '(non verifiees)'; Assemblage = '(non fait)'; Tests = '(non faits)'
     ExitTests = '(n/a)'; Ex7 = '(non evalue)'; Journal = '(non cree)'; Statut = 'ARRET'
 }
@@ -223,6 +265,7 @@ function Afficher-Recap([string]$motif) {
     Write-Host ''
     Write-Host '################ RECAPITULATIF A RECOPIER A ZEUS ################'
     Write-Host ('Commit extrait : ' + $R.Commit)
+    Write-Host ('Node utilise : ' + $R.NodeChemin)
     Write-Host ('Node : ' + $R.Node + ' (attendu ' + $VersionAttendue + ') | SHA-256 node.exe : ' + $R.NodeSha)
     Write-Host ('Permissions : ' + $R.Permission + ' | decision Kris : ' + $R.Decision)
     Write-Host ('Entrees : ' + $R.Entrees)
@@ -302,10 +345,12 @@ function Git-Ext([string[]]$arguments) {
 }
 
 # ---------------- 1. parametres ----------------
-if ($Node -match '(?i)hermes') { Refuser 'le chemin de Node contient "hermes".' }
+if (-not (Test-CheminNodeAutorise $Node)) { Refuser 'le chemin de Node est dans un dossier "hermes" autre que le binaire autorise par D-064.' }
 if (-not [IO.Path]::IsPathRooted($Node)) { Refuser '-Node doit etre un chemin absolu.' }
 $Node = [IO.Path]::GetFullPath($Node)
-if ($Node -match '(?i)hermes') { Refuser 'le chemin de Node contient "hermes".' }
+if (-not (Test-CheminNodeAutorise $Node)) { Refuser 'le chemin de Node est dans un dossier "hermes" autre que le binaire autorise par D-064.' }
+$R.NodeChemin = $Node
+if (Est-NodeHermes $Node) { $R.NodeChemin = $Node + ' (binaire Node de Hermes, execution seule (D-064))' }
 if (-not (Test-Path -LiteralPath $Node -PathType Leaf)) { Refuser 'node.exe introuvable.' }
 if ($NodeSha256 -notmatch '^[0-9a-fA-F]{64}$') { Refuser '-NodeSha256 doit comporter 64 caracteres hexadecimaux.' }
 $NodeSha256 = $NodeSha256.ToLowerInvariant()
@@ -357,6 +402,7 @@ try {
     $vOut = & $Node --version
     $v = ($vOut | Select-Object -First 1).ToString().Trim()
     $R.Node = $v
+    Write-Host ('Node utilise : ' + $R.NodeChemin)
     Write-Host ('Version de Node : ' + $v)
     if ($v -ne $VersionAttendue) { Arreter ('version de Node differente de ' + $VersionAttendue) 1 }
     if ($SansPermission) {
