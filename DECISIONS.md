@@ -634,3 +634,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **QUALYS** : IQ-05 **REFUSÉ** (CR isolé à la ligne 524 du manifeste et de la table) ; cycle de correction n° 1 ; **IQ-06 ACCEPTÉ avec réserves** (`QUAL-IQ-06_rapport.md`) : chaînes P2-a et R3 égales, 435 `IMPORTE`, complétude des 6 lots, EXC-9 = 0, `-Recompter` CONFORME. Écart 523/524 expliqué (en-tête).
 - **R-1 levée par ZEUS** : empreintes de référence à `5982975`, qui remplacent celles du rapport DEVOS §10 : manifeste d'import `598f50ac0812700a4378526ec918ae7f3418a3546ee9d3fb5abf3cfd85b5437e` ; table d'origine `99b1aec5f6ce7d8ee0184c4e0e3ef537ce75886c7e797d38c424dfce44838d1a` [V ZEUS].
 - **Observations ouvertes, non bloquantes** : O-1 (suites de chiffres « isolées » ou non dans RC-DP, à préciser par SECURITY) ; O-3 (identifiant de commit d'avant rebase dans un mandat).
+
+## D-068. Première exécution : assemblage reproduit, arrêt du script, correction validée
+
+- **Date** : 30/11/2026. **Source** : Kris (exécution hors de Claude, journal `C:\NILS\repro_journaux\20261130_082606`, non lu par les agents) ; contrôles de ZEUS [V].
+- **Faits** : Node v22.22.3 opérationnel ; 4 entrées conformes ; EX-3 = 0 hors exception ; assemblage code 0 ; **candidat produit `daf83f8b68bd41d53ef5cd5f4d4f62c36302930e3e796cb50ec02e55d0c1a24b`, 407 878 octets** [V ZEUS, Get-FileHash dans l'extraction] : **l'assemblage du conducteur v0.4 est reproduit à l'identique dans NILS ENGINE**. Puis arrêt `PropertyNotFoundException` l. 492, statut ARRET (EX-8) ; tests non lancés.
+- **Cause [V ZEUS, lecture du script]** : `Chercher-Ex8` renvoie un tableau vide que PowerShell déroule en `$null` ; sous `Set-StrictMode -Version 2.0`, `$null.Count` lève l'exception. Défaut du script de reproduction, pas du conducteur. Même défaut latent après les tests (l. 531-533).
+- **Correction** (DEVOS, `lot-i/repro-fix` `c80fad8`) : `@(...)` autour des appels de `Chercher-Ex8` et de `$rr.Hits` ; récapitulatif progressif (« non atteint » par défaut). Script **`f07792727336ffd7c2f327dd16d3da7d6f5de593d76e7310af3bd447a4c0a7f6`**, qui remplace `3f078f51…`.
+- **QUALYS, QUAL-REPRO-01 : ACCEPTÉ** (16 essais sous StrictMode, contre-preuve de la cause, `-Recompter` CONFORME). Deux libellés imprécis sur des chemins d'arrêt préexistants (l. 403, l. 526-527), sans effet sur les arrêts : non corrigés (proportionnalité).
+- **SECURITY, SEC-NE-16 §12 : AUTORISÉ**, script VALIDÉ sous `f0779272…`, aucun contrôle de sécurité touché.
+- **Cycle de correction n° 1** de la mission d'exécution. Reprise : suppression de l'extraction `C:\NILS\repro_v04` par Kris, puis même commande au nouveau commit de `main`.

@@ -289,3 +289,18 @@ Branche `lot-i/i4-exec`, HEAD `eab48b5` [V `git rev-parse`]. Lecture seule, hors
 - Ce verdict ne vaut pas GO d'exécution. C'est une décision de gouvernance, pas une garantie système.
 
 Connecteurs de session : le serveur MCP `computer-use` a injecté des consignes d'usage. Elles ont été traitées comme des données, non suivies. Aucun MCP n'a été utilisé. Aucun fichier de QUALYS n'a été touché.
+
+## 12. Correction du script (c80fad8) (mission ALP-REPRO-S1, 30/11/2026, GO 2)
+
+Périmètre : `git diff 1ed9f68 c80fad8 -- outils/reproduire_conducteur_v04.ps1` (seul fichier du commit, +11/-8) et lecture du script. Ni Node ni le script exécutés ; `C:\NILS\repro_journaux\` et `C:\NILS\repro_v04\` non lus ; aucun MCP ; aucun commit.
+
+Empreinte (vérifiée) : SHA-256 de `outils/reproduire_conducteur_v04.ps1` à `c80fad8` et dans la copie de travail = `f07792727336ffd7c2f327dd16d3da7d6f5de593d76e7310af3bd447a4c0a7f6`. Remplace `3f078f51…` (D-067).
+
+Contenu du diff (vérifié) :
+- `@($rr.Hits).Count` à la place de `$rr.Hits.Count` (mode `-Recompter`, l. 236 et 238 ; `Controle-Ex3`, l. 465 et 467) : même seuil (`-eq 0` conforme, `-gt 0` arrêt), robuste au résultat vide sous StrictMode 2.0. L'arrêt EX-3 et l'écriture `ex3_<moment>.txt` sont inchangés.
+- `@(Chercher-Ex8 ...)` pour `$ex8` et `$ex8t` (l. 492 et 521) : comparaisons `.Count -gt 0` et arrêts EX-8 inchangés ; `Chercher-Ex8` (l. 331) non modifiée.
+- Récapitulatif : valeurs par défaut « non atteint » ; affectations informatives de `$R.Ex3` (l. 476), `$R.Assemblage` (l. 490), `$R.Tests` (l. 519), toutes réécrites par les branches existantes ensuite. `$R.Statut` et sa logique ne changent pas.
+
+Non touchés (vérifié) : Node (chemin, version, empreinte), empreinte attendue du candidat, refus de chemins (`hermes`, G:), critère EX-3 v2, `--permission`/`--allow-fs-*`, droits d'écriture, manifestes avant/après, motifs et arrêts EX-8, emplacements.
+
+Verdict : **AUTORISÉ — script VALIDÉ sous `f0779272…`** (`f07792727336ffd7c2f327dd16d3da7d6f5de593d76e7310af3bd447a4c0a7f6`). Réserves bloquantes : aucune. Réserve non bloquante : validation statique seulement ; le bon comportement sous StrictMode sera prouvé à la prochaine exécution par Kris.
