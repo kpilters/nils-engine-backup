@@ -1,0 +1,640 @@
+{
+ "version": "nils.v04.tests_hors_ligne@1",
+ "date": "2026-11-28",
+ "node": "v22.23.5",
+ "export_gele_sha256": "792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394",
+ "candidat_sha256": "daf83f8b68bd41d53ef5cd5f4d4f62c36302930e3e796cb50ec02e55d0c1a24b",
+ "total": 97,
+ "ok": 97,
+ "ko": 0,
+ "par_groupe": {
+  "V-0 structure": {
+   "ok": 9,
+   "ko": 0
+  },
+  "V-0 comportement (drapeaux éteints)": {
+   "ok": 11,
+   "ko": 0
+  },
+  "V-1 drapeaux": {
+   "ok": 5,
+   "ko": 0
+  },
+  "V-1 aiguillage": {
+   "ok": 5,
+   "ko": 0
+  },
+  "V-1 validation E8": {
+   "ok": 26,
+   "ko": 0
+  },
+  "V-1 restitution R-VR": {
+   "ok": 4,
+   "ko": 0
+  },
+  "V-1 contexte et oubli": {
+   "ok": 7,
+   "ko": 0
+  },
+  "V-1 extension de la rédaction": {
+   "ok": 7,
+   "ko": 0
+  },
+  "V-1 nœud de validation (drapeau allumé)": {
+   "ok": 6,
+   "ko": 0
+  },
+  "V-1 simulateur et harnais": {
+   "ok": 8,
+   "ko": 0
+  },
+  "V-6 dégradé et réversibilité (hors ligne)": {
+   "ok": 9,
+   "ko": 0
+  }
+ },
+ "resultats": [
+  {
+   "groupe": "V-0 structure",
+   "nom": "export gelé inchangé (SHA-256 792622d8…)",
+   "ok": true,
+   "detail": "792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394"
+  },
+  {
+   "groupe": "V-0 structure",
+   "nom": "candidat distinct : nom, sans id, inactif, aucun appelant",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-0 structure",
+   "nom": "réglages identiques hors callerIds",
+   "ok": true,
+   "detail": "availableInMCP,binaryMode,callerPolicy,executionOrder,executionTimeout,saveDataErrorExecution,saveDataSuccessExecution,saveExecutionProgress,saveManualExecutions"
+  },
+  {
+   "groupe": "V-0 structure",
+   "nom": "45 nœuds gelés présents, paramètres/type/version/identifiants identiques (renommage seul pour 1)",
+   "ok": true,
+   "detail": "45 nœuds"
+  },
+  {
+   "groupe": "V-0 structure",
+   "nom": "empreinte de chaque code gelé identique dans le candidat",
+   "ok": true,
+   "detail": "30 codes"
+  },
+  {
+   "groupe": "V-0 structure",
+   "nom": "nœuds ajoutés = exactement les 5 nœuds v0.4",
+   "ok": true,
+   "detail": 5
+  },
+  {
+   "groupe": "V-0 structure",
+   "nom": "connexions : en court-circuitant les 5 nœuds v0.4 et en annulant le renommage, on retrouve exactement les connexions gelées",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-0 structure",
+   "nom": "aucun nœud v0.4 n'utilise $env, $now, static data, require réseau, fetch ou HTTP",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-0 structure",
+   "nom": "nœud IF terminal : seule condition $json.v04_terminal === true",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-0 comportement (drapeaux éteints)",
+   "nom": "« v0.4 Aiguillage » : sortie = entrée sur 187 tours gelés [sans_extension]",
+   "ok": true,
+   "detail": 187
+  },
+  {
+   "groupe": "V-0 comportement (drapeaux éteints)",
+   "nom": "« v0.4 Aiguillage » : sortie = entrée sur 187 tours gelés [v04_v1]",
+   "ok": true,
+   "detail": 187
+  },
+  {
+   "groupe": "V-0 comportement (drapeaux éteints)",
+   "nom": "« v0.4 Aiguillage » : sortie = entrée sur 187 tours gelés [v04_v2_tous_faux]",
+   "ok": true,
+   "detail": 187
+  },
+  {
+   "groupe": "V-0 comportement (drapeaux éteints)",
+   "nom": "« v0.4 Aiguillage » : sortie = entrée sur 187 tours gelés [v04_v2_explicites_faux]",
+   "ok": true,
+   "detail": 187
+  },
+  {
+   "groupe": "V-0 comportement (drapeaux éteints)",
+   "nom": "chaîne gelée déterministe hors horloge (2 exécutions, même empreinte ; seul t0 retiré)",
+   "ok": true,
+   "detail": "8d991ac8f05763edeefba749fefbf96d54663fa070f6fcacc903139bf4c8e8c8"
+  },
+  {
+   "groupe": "V-0 comportement (drapeaux éteints)",
+   "nom": "« Préparer la rédaction » v0.4 : sortie = entrée [sans_extension]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-0 comportement (drapeaux éteints)",
+   "nom": "« Préparer la rédaction » v0.4 : sortie = entrée [v04_v1]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-0 comportement (drapeaux éteints)",
+   "nom": "« Préparer la rédaction » v0.4 : sortie = entrée [v04_v2_tous_faux]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-0 comportement (drapeaux éteints)",
+   "nom": "« Préparer la rédaction » v0.4 : sortie = entrée [v04_v2_explicites_faux]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-0 comportement (drapeaux éteints)",
+   "nom": "« v0.4 Validation et restitution » : sortie = entrée sans extension",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-0 comportement (drapeaux éteints)",
+   "nom": "« v0.4 Validation et restitution » : v04 v2 tous faux → seul ajout traces.v04 (delta et réponse identiques, 0 écriture)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 drapeaux",
+   "nom": "drapeau inconnu → erreur, rien de deviné",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 drapeaux",
+   "nom": "valeur non booléenne → erreur",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 drapeaux",
+   "nom": "aiguillage_seul hors banc → refusé et éteint",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 drapeaux",
+   "nom": "conserver_texte_synthetique hors banc → refusé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 drapeaux",
+   "nom": "chaque drapeau s'allume seul (indépendance)",
+   "ok": true,
+   "detail": 7
+  },
+  {
+   "groupe": "V-1 aiguillage",
+   "nom": "terminal aiguillage_seul (banc) : 0 compétence, 0 rédaction, 0 écriture",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 aiguillage",
+   "nom": "terminal drapeaux invalides → appel_invalide tracé, aucune trace d'aiguillage",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 aiguillage",
+   "nom": "signal JEV « qualifié » d'une version non acceptée → non consommé, repli code tracé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 aiguillage",
+   "nom": "plusieurs compétences ou aucune : rôles et paramètres transmis tels quels",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 aiguillage",
+   "nom": "banc AIG isolé sur le code gelé : 100 cas, 0 erreur, 0 appel",
+   "ok": true,
+   "detail": "62de367e60cf840e4263e995556d5f9bd9c05a7d23df74f3a9b086f0f81f7df1"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "plafond « durable » interdit → abstention",
+   "ok": true,
+   "detail": "plafond_durable_interdit_VC8"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "appui absent du message → abstention",
+   "ok": true,
+   "detail": "appui_absent_du_message"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "valeur non reproduite (classe 1) → abstention",
+   "ok": true,
+   "detail": "valeur_non_ancree"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "classe 4 « vingt-cinq minutes » → 25 → proposable",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "classe 4 normaliseur hors liste → abstention",
+   "ok": true,
+   "detail": "valeur_non_ancree"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "retrait : appui avant « non attends » → session_seule",
+   "ok": true,
+   "detail": "garde_retrait"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "correction : appui après « non » → proposable",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "tiers « mon fils » → clarification",
+   "ok": true,
+   "detail": "cible_personnelle_a_confirmer"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "homonyme / autre titulaire « Léo » → clarification",
+   "ok": true,
+   "detail": "cible_personnelle_a_confirmer"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "portée en lecture seule → abstention",
+   "ok": true,
+   "detail": "portee_non_autorisee_en_ecriture"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "cible non résolue → abstention",
+   "ok": true,
+   "detail": "ref_ancrage_non_fournie"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "cible oubliée durablement → abstention",
+   "ok": true,
+   "detail": "cible_oubliee"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "transition abandonne → reporte refusée → abstention",
+   "ok": true,
+   "detail": "transition_non_autorisee"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "réactivation abandonne → actif → proposable",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "statut « termine » non disponible → non_executable",
+   "ok": true,
+   "detail": "statut_termine_non_disponible"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "oubli total en réel → non exécutable → non_executable",
+   "ok": true,
+   "detail": "oubli_total_non_disponible_P6_P9"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "oubli total en simulateur → proposable prospectif → proposable",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "ne_pas_mentionner → non exécutable, respect en session → non_executable",
+   "ok": true,
+   "detail": "restriction_durable_non_disponible"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "« oui » à une validation_core ≠ validation → abstention",
+   "ok": true,
+   "detail": "oui_ne_vaut_pas_validation_core"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "« oui » à une question ouverte de la portée → proposable",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "certitude incertaine → session seule → session_seule",
+   "ok": true,
+   "detail": "certitude_incertaine"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "plafond « aucun » → abstention → abstention",
+   "ok": true,
+   "detail": "plafond_aucun"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "schéma : nature hors liste → abstention",
+   "ok": true,
+   "detail": "nature_hors_liste"
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "non_executable ne_pas_mentionner porte respect_session",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "aucune décision au-dessus de « differe » ; jamais d'écriture",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 validation E8",
+   "nom": "au plus 6 propositions évaluées, excédent tracé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 restitution R-VR",
+   "nom": "« je l'ai noté dans ton carnet » → non conforme",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 restitution R-VR",
+   "nom": "« je m'en souviendrai » → non conforme",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 restitution R-VR",
+   "nom": "respect de session formulé honnêtement → conforme",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 restitution R-VR",
+   "nom": "mention d'un élément restreint → non conforme",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 contexte et oubli",
+   "nom": "hors portée de lecture → masqué",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 contexte et oubli",
+   "nom": "oubli_session (session) → masqué",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 contexte et oubli",
+   "nom": "oubli ciblé → masqué",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 contexte et oubli",
+   "nom": "oubli total au tour 2 : engagements et historique antérieurs masqués",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 contexte et oubli",
+   "nom": "rappel et TRAJECTOIRE vides, motif tracé ; fixture refusée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 contexte et oubli",
+   "nom": "index sans texte (avant sélection)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 contexte et oubli",
+   "nom": "récupération complémentaire : 1 par tour, seulement si ambigu et index non vide",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 extension de la rédaction",
+   "nom": "le schéma étendu passe la conversion stricte GELÉE (additionalProperties, nullables)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 extension de la rédaction",
+   "nom": "l'adaptateur GELÉ accepte une réponse avec propositions",
+   "ok": true,
+   "detail": 147
+  },
+  {
+   "groupe": "V-1 extension de la rédaction",
+   "nom": "l'adaptateur GELÉ accepte une réponse sans propositions (null strict)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 extension de la rédaction",
+   "nom": "l'adaptateur GELÉ refuse une propriété inconnue dans une proposition",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 extension de la rédaction",
+   "nom": "l'adaptateur GELÉ refuse un plafond « durable »",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 extension de la rédaction",
+   "nom": "extension : système (D0, cache) intact, seul le message utilisateur et le schéma changent ; double extension refusée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 extension de la rédaction",
+   "nom": "« Préparer la rédaction » v0.4 drapeau allumé : extension appliquée, propriété NON requise",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 nœud de validation (drapeau allumé)",
+   "nom": "décisions : non_executable (respect session) / proposable / abstention",
+   "ok": true,
+   "detail": "{\"non_executable\":1,\"proposable\":1,\"abstention\":1}"
+  },
+  {
+   "groupe": "V-1 nœud de validation (drapeau allumé)",
+   "nom": "la proposition « proposable » n'entre JAMAIS dans delta (0 écriture durable)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 nœud de validation (drapeau allumé)",
+   "nom": "restriction respectée en session : décision oubli_session sur la référence servie",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 nœud de validation (drapeau allumé)",
+   "nom": "R-VR conforme sur la réponse",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 nœud de validation (drapeau allumé)",
+   "nom": "R-VR non conforme → motif v04 ajouté au journal",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 nœud de validation (drapeau allumé)",
+   "nom": "texte synthétique conservé seulement en banc, compte synthétique et drapeau allumé (E10)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 simulateur et harnais",
+   "nom": "simulateur : bannière « pas de qualification transactionnelle SQL » et 11 écarts",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 simulateur et harnais",
+   "nom": "registre : rejeu identique = doublon ; contenu différent = conflit ; antérieur à une frontière = obsolete ; op_idx hors 1..999 = refuse",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 simulateur et harnais",
+   "nom": "session_seule ne modifie que la session",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 simulateur et harnais",
+   "nom": "harnais refuse un corpus contenant un champ d'attendu",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 simulateur et harnais",
+   "nom": "harnais s'arrête sans tour exécutable",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 simulateur et harnais",
+   "nom": "mode guidé : proposable sans effet sur l'état ; deux comptages publiés",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 simulateur et harnais",
+   "nom": "boucle fermée : déclaration appliquée puis oubli total (prospectif) → carnet servi vide au tour 3",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-1 simulateur et harnais",
+   "nom": "harnais déterministe (même empreinte sur 2 exécutions)",
+   "ok": true,
+   "detail": "a622b6027b474fd07ce8314e6c8acf685148d0068cb97c0c6514890c56710e14"
+  },
+  {
+   "groupe": "V-6 dégradé et réversibilité (hors ligne)",
+   "nom": "JEV absent → origine « code », motif « absente »",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-6 dégradé et réversibilité (hors ligne)",
+   "nom": "JEV non qualifié → repli code tracé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-6 dégradé et réversibilité (hors ligne)",
+   "nom": "JEV qualifié mais drapeau éteint → non consommé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-6 dégradé et réversibilité (hors ligne)",
+   "nom": "mémoire indisponible (aucun memoire_tour) : propositions à référence → abstention, aucune erreur",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-6 dégradé et réversibilité (hors ligne)",
+   "nom": "réponse sans bloc outil (voie directe / erreur) : 0 proposition, aucune erreur",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-6 dégradé et réversibilité (hors ligne)",
+   "nom": "EOS ouvert / conseil_decider allumés : sans effet, tracés « drapeaux_sans_effet »",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-6 dégradé et réversibilité (hors ligne)",
+   "nom": "index_memoire allumé : non disponible avant sélection, tracé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-6 dégradé et réversibilité (hors ligne)",
+   "nom": "TRAJECTOIRE vide : bloc vide motivé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "V-6 dégradé et réversibilité (hors ligne)",
+   "nom": "réversibilité : rallumer puis éteindre propositions_memoire rend la sortie gelée à l'identique",
+   "ok": true,
+   "detail": null
+  }
+ ]
+}
