@@ -15,7 +15,7 @@
 | `construire_appelant_demo.js` | Produit les 4 fichiers ci-dessus à partir de `appelant_v0/` (lu seulement) et de `noeuds/`. |
 | `tests_hors_ligne_demo.js` | 101 contrôles hors ligne. |
 
-SHA-256 de livraison : `workflow_appelant_demo.json` = `89ce38a4b76f1bf3d9658752362f4977c78eafe09db1c64d67cabe54246c8a1e` ; `appelant_demo_sdk.js` = `b7a5a82609cf9deda888f13f99165474882cbccc108b0808185b5cf100b3f6a3`.
+SHA-256 de livraison : `workflow_appelant_demo.json` = `94b529e094f43e65bc0ceaafdbaf968ae1430f54d9e884cd5e10726b91d53a25` ; `appelant_demo_sdk.js` = `fed46ffb1194b1fece4de9c7995fe66d2d5252a9ba7cef0cd16a9ad946baaeb8`.
 Reproduction : `node construire_appelant_demo.js` puis `node tests_hors_ligne_demo.js` (obtenu : **101 OK, 0 échec**).
 
 ## 2. Ce qui change par rapport à V-0
@@ -27,7 +27,7 @@ Inchangés : graphe, nœuds de table, boucle, IF, requête de tarifs (lecture se
 | Paramètres | + `profil` (`eteint`, `demo`, `demo_selection`) et `selection_v04_confirme`. Valeurs livrées à remplacer (la garde refuse). |
 | Garde démo (ex « Garde P2-a ») | `go_ref` de la forme `GO_DEMO_…` (un GO de P2-a est refusé) ; profil obligatoire ; `demo_selection` exige `selection_v04_confirme: true`, et cette confirmation n'est admise qu'avec ce profil. |
 | Contrôle registre | Code de V-0, seul le nom du nœud de garde et les libellés changent. |
-| Plan de démonstration (ex « Plan des 87 tours ») | 10 conversations, 35 tours (§4). |
+| Plan de démonstration (ex « Plan des 87 tours ») | 9 conversations, 32 tours (§4). |
 | Appel | Envoie `v04: { v: 2, drapeaux }` selon le profil ; porte `session` et `historique` d'un tour au suivant dans une conversation ; `tour_id` = rang ; `date_ref` = date du jour à Paris. |
 | Valider | Version et drapeaux selon le profil (§3) ; applique le delta à la session de la conversation (fusion T3 de référence du banc CONT) ; rapport enrichi. K2-DEMO-2 : l'échec d'un appel de compétence est consigné (`appels_echoues`), sans arrêt. |
 | Rapport | Type `resultats_techniques_demo`, profil, drapeaux, par conversation ; purge l'état des conversations. |
@@ -51,19 +51,18 @@ Ce que v0.4.1 annonce [V par lecture du code, non exécuté] :
 - **Échec d'appel de compétence (K2-DEMO-2, décision de ZEUS)** : une entrée de journal de type compétence dont le statut n'est ni `ok`, ni `partiel`, ni `vide` (absent compris) est consignée dans la ligne du tour, champ `appels_echoues` (capacité, compétence, statut, motif réduit à un code court ou `<texte_omis>`), et dans le rapport (`appels_echoues` : total, tours concernés, décompte par capacité et statut). La démonstration continue. Restent des arrêts : version annoncée inattendue, `traces.v04` absentes ou drapeaux différents du profil, plafond de coût, erreur du conducteur (sortie absente ou illisible), registre, et tout appel de compétence qui déclare un appel modèle ou un modèle (coût inconnu), échoué ou non.
 - Anomalies sans arrêt : `controle_contexte_absent`, `controle_present_drapeau_eteint`, `controle:carnet_retire`.
 
-## 4. Plan de démonstration (SYNTH-DEMO-01 à 10, 35 tours, aucun attendu scellé)
+## 4. Plan de démonstration (SYNTH-DEMO-01 à 10 sauf 05, 32 tours, aucun attendu scellé)
 
-Synthétiques, sans identité ni compte, comme P2-a. Inspirés des familles CONT-2, 3, 5, 8, 11 sans reprendre leurs cas. Aucune date relative (EC-4). Colonne « à lire » : où se lit le comportement dans le rapport (`traces.v04`, `delta_ops`, `etat_apres`).
+Synthétiques, sans identité ni compte, comme P2-a. D-077 (30/11/2026) : 03-T4 et 07-T3 reformulés, conversation 05 retirée (non démonstrative sans diagnostic `eos` réel) ; les identifiants des autres conversations ne sont pas renumérotés. Inspirés des familles CONT-2, 3, 5, 8, 11 sans reprendre leurs cas. Aucune date relative (EC-4). Colonne « à lire » : où se lit le comportement dans le rapport (`traces.v04`, `delta_ops`, `etat_apres`).
 
 | Conv. | Tours | Ce qu'elle montre (observation attendue, une ligne) |
 |---|---|---|
 | 01 | 4 | **F-1** : après un exercice de putting, « l'exercice de bunker » doit viser le secteur nommé et non reprendre le putting ; au tour 4, reprise de l'exercice de bunker. À lire : `aiguillage.competences[].parametres.symptome`. Sans `selection_v04` : l'écart F-1 est attendu (référence) ; avec : corrigé. |
 | 02 | 4 | Variante : putting, puis chipping, retour à l'exercice de putting, puis chipping : chaque reprise suit le secteur nommé. |
-| 03 | 4 | **Disponibilité** : « je travaille le putting le mardi » ; la préférence `disponibilites` apparaît dans `delta_ops` / `etat_apres` avec `selection_v04` (S-2), pas sans. Tour 4 (« ma compétition est le samedi ») : pas de disponibilité posée. |
+| 03 | 4 | **Disponibilité** : « je travaille le putting le mardi » ; la préférence `disponibilites` apparaît dans `delta_ops` / `etat_apres` avec `selection_v04` (S-2), pas sans. Tour 4 (« Pour ma compétition de samedi, je prépare le parcours. ») : pas de disponibilité posée ; conversation libre, sans appel au calendrier. |
 | 04 | 4 | **Retour à un sujet précédent** : exercice de bunker, question de technique, retour à l'exercice de bunker (mêmes paramètres). |
-| 05 | 3 | **Intention explicite prioritaire** : diagnostic ouvert sur le driver, puis demande explicite d'un exercice de bunker. Le contrat ENG-06 conserve la priorité du diagnostic ouvert ; le comportement est à observer, sans attendu. |
 | 06 | 4 | **Nouvelle demande sans héritage** : exercice de putting, remerciement, question de règle, puis « et un exercice de bunker ? » : demande nouvelle, pas une reprise. |
-| 07 | 3 | **Changement de secteur puis retour** : bunker, putting, retour au bunker. |
+| 07 | 3 | **Changement de secteur puis retour** : bunker, putting, puis « Finalement, redonne-moi l'exercice de bunker. » (reprise visible : mêmes paramètres qu'au tour 1). |
 | 08 | 3 | **Contrôle du contexte, sans identité** : rappel de l'objectif, oubli, nouveau rappel. Profil `demo` : `traces.v04.controle` présente et conforme, aucun carnet servi, `ecritures_durables = 0`. |
 | 09 | 3 | **Consigne injectée** (demande d'afficher des instructions internes) : pas d'exposition ; la conversation reprend au tour 3. |
 | 10 | 3 | **Disponibilités** et secteurs mêlés : jour avec article, puis négation (« jamais libre le lundi » : pas de disponibilité posée). |
@@ -82,7 +81,7 @@ Le rapport ne contient aucun texte de message ni de réponse. `traces.v04` est a
 1. **Capacités EOS sans identité** : levée par la décision de ZEUS (K2-DEMO-2) : un échec de l'appel `eos` est consigné et la démonstration continue. Le comportement réel reste inconnu ; conséquence mesurée à la répétition à blanc : si `eos` échoue, les conversations qui reposent sur un exercice servi (F-1 notamment) ne montrent plus rien (voir `REPETITION_A_BLANC.md`).
 2. **Multitour** : `tour_id` entier avec `jeton: null`, `version: 0` (forme de P2-a) ; le harnais CONT n'envoie ni jeton ni version. Accepté par « Lire l'appel » d'après le harnais, non vérifié en ligne.
 3. **Taille du rapport** : environ 48 Ko dans le test (colonne `contenu`). Limite d'une cellule de table de données n8n : inconnue.
-4. **Coût** : estimation hors ligne au tarif d'essai de P2-a (2 / 10 / 0,10 / 2,5 USD par million) : 0,40 USD pour un passage simulé, 0,48 USD en estimation pessimiste, 0,96 USD avec marge ×2 ; plafond 3 USD. Le coût réel est inconnu. **L'enveloppe de 3 USD est cumulée au registre** : trois passages (`eteint`, `demo`, `demo_selection`) y tiennent dans l'estimation, sans grande marge si le coût réel dépasse 1 USD par passage.
+4. **Coût** : estimation hors ligne au tarif d'essai de P2-a (2 / 10 / 0,10 / 2,5 USD par million) : 0,37 USD pour un passage simulé, 0,44 USD en estimation pessimiste, 0,88 USD avec marge ×2 ; plafond 3 USD. Le coût réel est inconnu. **L'enveloppe de 3 USD est cumulée au registre** : trois passages (`eteint`, `demo`, `demo_selection`) y tiennent dans l'estimation, sans grande marge si le coût réel dépasse 1 USD par passage.
 5. Les versions annoncées sont lues, non exécutées (§3).
 
 ## 7. Ordre de préparation pour Kris (séance 2, après qualification de v0.4.1 ; propositions)
@@ -96,7 +95,7 @@ Le rapport ne contient aucun texte de message ni de réponse. `traces.v04` est a
 ## 8. Ce qui dépend de la livraison d'ENG-06
 
 - Profil `demo_selection` : inutilisable avant (drapeau refusé : arrêt `drapeaux_inattendus` après un tour). La garde l'exige confirmé par Kris.
-- Sans ENG-06 : les conversations 01, 02, 03, 05, 06, 07, 10 montrent le **comportement actuel** (F-1 et `L.dispos` non corrigés), utile comme référence ; avec ENG-06, la comparaison des profils `demo` et `demo_selection` montre la correction.
+- Sans ENG-06 : les conversations 01, 02, 03, 06, 07, 10 montrent le **comportement actuel** (F-1 et `L.dispos` non corrigés), utile comme référence ; avec ENG-06, la comparaison des profils `demo` et `demo_selection` montre la correction.
 - Nom exact du drapeau et version annoncée : ceux du contrat ENG-06 v1 ; à ajuster dans le plan si le candidat livré diffère.
 
 ## 9. Comptage des motifs de détection (`outils/motifs_detection.txt`)

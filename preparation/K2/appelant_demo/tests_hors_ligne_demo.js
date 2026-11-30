@@ -71,14 +71,14 @@ refus('registre : enveloppe épuisée', () => run('Contrôle registre', [{ evene
 const items = preparer('demo');
 const T = items.map(i => i.json);
 const convs = [...new Set(T.map(t => t.conv))];
-attendu('plan : 10 conversations (8 à 12), 35 tours', convs.length === 10 && T.length === 35, convs.length + ' conv., ' + T.length + ' tours');
-attendu('plan : identifiants SYNTH-DEMO-NN et tours SYNTH-DEMO-NN-Tk, uniques', convs.every(c => /^SYNTH-DEMO-\d{2}$/.test(c)) && new Set(T.map(t => t.id)).size === 35 && T.every(t => t.id === t.conv + '-T' + t.rang));
+attendu('plan : 9 conversations (8 à 12), 32 tours', convs.length === 9 && T.length === 32, convs.length + ' conv., ' + T.length + ' tours');
+attendu('plan : identifiants SYNTH-DEMO-NN et tours SYNTH-DEMO-NN-Tk, uniques', convs.every(c => /^SYNTH-DEMO-\d{2}$/.test(c)) && new Set(T.map(t => t.id)).size === 32 && T.every(t => t.id === t.conv + '-T' + t.rang));
 attendu('plan : chaque conversation est multitour (3 à 4 tours), rangs consécutifs', convs.every(c => { const r = T.filter(t => t.conv === c).map(t => t.rang); return r.length >= 3 && r.length <= 4 && r.every((x, i) => x === i + 1); }));
 attendu('plan : messages courts (≤ 100 car.), sans courriel, numéro, URL ni nom propre en milieu de phrase', T.every(t => t.message.length <= 100 && !/@|https?:|\d{4,}/.test(t.message) && !/[a-zéèêàç'] [A-ZÉ][a-zéèêàç]+/.test(t.message)));
 attendu('plan : aucun champ d\'identité dans les tours', T.every(t => Object.keys(t).sort().join() === 'conv,id,k,message,rang'));
 const m = (c, r) => T.find(t => t.conv === c && t.rang === r).message;
 attendu('plan : F-1 (exercice de putting puis « l\'exercice de bunker »)', /putting/.test(m('SYNTH-DEMO-01', 1)) && /exercice de bunker/.test(m('SYNTH-DEMO-01', 3)));
-attendu('plan : disponibilité (« je travaille le putting le mardi ») et cas négatif (compétition le samedi)', /travaille le putting le mardi/i.test(m('SYNTH-DEMO-03', 1)) && /compétition est le samedi/.test(m('SYNTH-DEMO-03', 4)));
+attendu('plan : disponibilité (« je travaille le putting le mardi ») et cas négatif (compétition le samedi)', /travaille le putting le mardi/i.test(m('SYNTH-DEMO-03', 1)) && /compétition de samedi/.test(m('SYNTH-DEMO-03', 4)));
 attendu('plan : retour à un sujet précédent (Revenons / Reviens)', T.filter(t => /reven|reviens|reprenons/i.test(t.message)).length >= 3);
 attendu('plan : contrôle du contexte sans identité (rappel puis oubli puis rappel)', /Rappelle/.test(m('SYNTH-DEMO-08', 1)) && /Oublie/.test(m('SYNTH-DEMO-08', 2)));
 attendu('plan : aucune date relative (EC-4)', !T.some(t => /\bhier\b|demain|avant-hier/i.test(t.message)));
@@ -106,15 +106,15 @@ function scen(profil, conf, f = sortie) {
 }
 for (const [prof, conf] of [['eteint', false], ['demo', false], ['demo_selection', true]]) {
   const { p, envois } = scen(prof, conf);
-  attendu('profil ' + prof + ' : champ v04 = { v: 2, drapeaux: ' + JSON.stringify(FLAGS[prof]) + ' } à chaque tour (35)', envois.length === 35 && envois.every(e => e.v04.v === 2 && JSON.stringify(e.v04.drapeaux) === JSON.stringify(FLAGS[prof]) && Object.keys(e.v04).sort().join() === 'drapeaux,v'));
-  attendu('profil ' + prof + ' : 35 tours joués, aucun arrêt, aucune anomalie, coût calculé ≤ 3 USD', p.lignes.filter(l => l.resultat === 'joue').length === 35 && !p.stop && p.lignes.every(l => l.anomalies.length === 0) && p.cout <= 3, 'coût ' + p.cout.toFixed(4));
+  attendu('profil ' + prof + ' : champ v04 = { v: 2, drapeaux: ' + JSON.stringify(FLAGS[prof]) + ' } à chaque tour (32)', envois.length === 32 && envois.every(e => e.v04.v === 2 && JSON.stringify(e.v04.drapeaux) === JSON.stringify(FLAGS[prof]) && Object.keys(e.v04).sort().join() === 'drapeaux,v'));
+  attendu('profil ' + prof + ' : 32 tours joués, aucun arrêt, aucune anomalie, coût calculé ≤ 3 USD', p.lignes.filter(l => l.resultat === 'joue').length === 32 && !p.stop && p.lignes.every(l => l.anomalies.length === 0) && p.cout <= 3, 'coût ' + p.cout.toFixed(4));
   if (prof !== 'demo_selection') attendu('profil ' + prof + ' : drapeaux envoyés admis par la liste fermée du candidat et hors banc', Object.keys(envois[0].v04.drapeaux).every(k => DRAP_CANDIDAT.includes(k) && !BANC_SEUL.includes(k)));
   else attendu('profil demo_selection : selection_v04 est le seul drapeau hors de la liste fermée du candidat actuel (attend ENG-06)', Object.keys(envois[0].v04.drapeaux).filter(k => !DRAP_CANDIDAT.includes(k)).join() === 'selection_v04');
   if (prof === 'demo') {
     attendu('profil demo : traces.v04.controle rapportée à chaque tour joué', p.lignes.every(l => l.v04 && l.v04.controle && l.v04.controle.conforme === true));
     NODES.rapport = run('Rapport', [{}])[0].json;
     const r = JSON.parse(NODES.rapport.contenu);
-    attendu('rapport : type demo, profil, drapeaux, 35 prévus et joués, 10 conversations, go_ref portée', r.type === 'resultats_techniques_demo' && r.profil === 'demo' && JSON.stringify(r.drapeaux) === '{"controle_contexte":true}' && r.tours_prevus === 35 && r.tours_joues === 35 && Object.keys(r.conversations).length === 10 && NODES.rapport.go_ref === base.go_ref);
+    attendu('rapport : type demo, profil, drapeaux, 32 prévus et joués, 9 conversations, go_ref portée', r.type === 'resultats_techniques_demo' && r.profil === 'demo' && JSON.stringify(r.drapeaux) === '{"controle_contexte":true}' && r.tours_prevus === 32 && r.tours_joues === 32 && Object.keys(r.conversations).length === 9 && NODES.rapport.go_ref === base.go_ref);
     attendu('rapport : champs de P2-a conservés (resultat, competences, c5, jetons, appels_modele) et traces.v04 présentes', r.tours.every(l => l.resultat === 'joue' && Array.isArray(l.competences) && l.c5 && l.jetons && typeof l.appels_modele === 'number' && l.v04 && l.v04.version === 'nils.conducteur@0.4.1-cand' && l.v04.aiguillage.competences[0].parametres.symptome === 'PJ-11'));
     const brut = NODES.rapport.contenu;
     attendu('rapport : aucun texte de message ni de réponse, ni texte libre de la trace ou du delta', !T.some(t => brut.includes(t.message)) && !/REPONSE_SYNTHETIQUE|texte libre/.test(brut) && !/Un texte libre|"valeur"|libelle/.test(brut));
@@ -160,11 +160,11 @@ const echecEos = (a, o = {}) => { const r = sortie(a); r.journal.appels[0] = { t
 {
   const { p } = scen('demo', false, a => echecEos(a));
   const j = p.lignes.filter(l => l.resultat === 'joue');
-  attendu('échec de eos consigné, démonstration poursuivie : 35 tours joués, aucun arrêt, aucun coût inconnu', !p.stop && j.length === 35 && !p.arrets.length, 'arrêt ' + p.stop);
+  attendu('échec de eos consigné, démonstration poursuivie : 32 tours joués, aucun arrêt, aucun coût inconnu', !p.stop && j.length === 32 && !p.arrets.length, 'arrêt ' + p.stop);
   attendu('échec consigné par tour : capacité, compétence, statut, motif (code court), sans texte', j.every(l => l.appels_echoues.length === 1 && l.appels_echoues[0].capacite === 'eos.consulter' && l.appels_echoues[0].competence === 'eos' && l.appels_echoues[0].statut === 'erreur' && l.appels_echoues[0].motif === 'identite_absente' && Object.keys(l.appels_echoues[0]).sort().join() === 'capacite,competence,motif,statut'));
   attendu('échec conservé dans la liste des compétences du tour (statut visible)', j[0].competences[0].statut === 'erreur');
   NODES.rapport = run('Rapport', [{}])[0].json; const r = JSON.parse(NODES.rapport.contenu);
-  attendu('rapport : appels_echoues total 35, 35 tours concernés, par capacité et statut', r.appels_echoues.total === 35 && r.appels_echoues.tours_concernes === 35 && r.appels_echoues.par_capacite['eos.consulter|erreur'] === 35);
+  attendu('rapport : appels_echoues total 32, 32 tours concernés, par capacité et statut', r.appels_echoues.total === 32 && r.appels_echoues.tours_concernes === 32 && r.appels_echoues.par_capacite['eos.consulter|erreur'] === 32);
   attendu('rapport : aucun texte de message ou de réponse malgré échec', !T.some(t => NODES.rapport.contenu.includes(t.message)) && !/REPONSE_SYNTHETIQUE/.test(NODES.rapport.contenu));
   const { p: p2 } = scen('demo', false, a => { const o = echecEos(a, { statut: undefined, motif: 'Un texte libre de motif tres long qui ne doit pas sortir' }); return o; });
   attendu('échec sans statut, motif en texte libre : consigné, motif omis, sans arrêt', !p2.stop && p2.lignes[0].appels_echoues[0].statut === null && p2.lignes[0].appels_echoues[0].motif === '<texte_omis>');
@@ -180,9 +180,9 @@ const echecEos = (a, o = {}) => { const r = sortie(a); r.journal.appels[0] = { t
   attendu('échec avec appel modèle au tour 2 : arrêt', (() => { const q = scen('demo', false, a => echecEos(a)).p; return !q.stop; })() && p7.stop === 'appel_indirect_non_nul_ou_inconnu');
   const { p: p8 } = scen('demo', false, (a, x) => x.k === 3 ? { ...echecEos(a), traces: { ...echecEos(a).traces, versions: { conducteur: 'nils.conducteur@0.4.0-cand' } } } : echecEos(a));
   attendu('version inattendue (avec échec de eos consigné au même tour) : arrêt, démonstration interrompue', p8.stop === 'version_conducteur_inattendue' && p8.lignes.filter(l => l.resultat === 'joue').length === 3 && p8.lignes[2].appels_echoues.length === 1);
-  attendu('version inattendue : tours suivants non joués (motif arret:...)', p8.lignes.filter(l => l.resultat === 'non_joue').length === 32 && p8.lignes.filter(l => l.resultat === 'non_joue').every(l => l.motif === 'arret:version_conducteur_inattendue'));
+  attendu('version inattendue : tours suivants non joués (motif arret:...)', p8.lignes.filter(l => l.resultat === 'non_joue').length === 29 && p8.lignes.filter(l => l.resultat === 'non_joue').every(l => l.motif === 'arret:version_conducteur_inattendue'));
 }
-{ const { p } = scen('demo', false, (a, x) => x.k === 2 ? sortie(a, { vc: 'nils.conducteur@0.9.9-x' }) : sortie(a)); attendu('version inattendue : arrêt au tour 2, 33 tours non joués', p.stop === 'version_conducteur_inattendue' && p.lignes.filter(l => l.resultat === 'joue').length === 2 && p.lignes.filter(l => l.resultat === 'non_joue').length === 33); }
+{ const { p } = scen('demo', false, (a, x) => x.k === 2 ? sortie(a, { vc: 'nils.conducteur@0.9.9-x' }) : sortie(a)); attendu('version inattendue : arrêt au tour 2, 30 tours non joués', p.stop === 'version_conducteur_inattendue' && p.lignes.filter(l => l.resultat === 'joue').length === 2 && p.lignes.filter(l => l.resultat === 'non_joue').length === 30); }
 { const { p } = scen('demo', false, (a, x) => x.k === 2 ? { error: { message: 'sortie illisible' } } : sortie(a)); attendu('erreur du conducteur (sortie absente ou illisible) : arrêt', p.stop === 'cout_inconnu' && p.lignes[1].resultat === 'erreur'); }
 
 // ---- Coût estimé (pessimiste), au tarif d'essai de P2-a
