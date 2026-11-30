@@ -481,3 +481,44 @@ Compare-Object (Get-Content .claude\settings.json.avant_K6) (Get-Content .claude
   - que le joker `mcp__*` couvre tout serveur ;
   - que l'application de bureau charge `.claude/agents/` du projet comme Claude Code [I : les six agents actuels sont chargés] ;
   - que le Bloc-notes enregistre en UTF-8 sans BOM (le contrôle `ConvertFrom-Json` couvre la validité).
+
+## SEC-NE-27f — Relecture des corrections A6 à A8 (30/11/2026)
+
+**Mandant** : ZEUS. **GO** : 3. **Objet** : vérifier l'application de A6, A7 et A8 (§e.3) dans le commit `2c838dc` sur `main`, puis consigner les empreintes finales des deux fichiers d'agents.
+
+### f.1 Contrôles exécutés [V]
+
+- `git diff cc74637 2c838dc -- preparation/AGENTS/hephaistos.md preparation/AGENTS/poseidon.md` :
+  - `hephaistos.md` : 2 lignes retirées, 2 ajoutées (`--numstat` : `2 2`), aux lignes 15 et 21, et rien d'autre ;
+  - `poseidon.md` : 1 ligne retirée, 1 ajoutée (`1 1`), à la ligne 20, et rien d'autre ;
+  - nombre de lignes inchangé (34 et 34, avant comme après).
+- Texte exact, comparé caractère pour caractère par le shell (pas à l'œil) :
+  - **A6** : `hephaistos.md` l. 15 est identique à la citation du §e.3 (l. 357 de cet avis, sans le préfixe `> `) ;
+  - **A7** : `hephaistos.md` l. 21 est identique à la ligne 21 de `cc74637` où la seule phrase visée a été remplacée par la citation du §e.3 (l. 361) ; le reste de la ligne est inchangé ;
+  - **A8** : `poseidon.md` l. 20 est identique à la ligne 20 de `cc74637` où la seule phrase visée a été remplacée par la citation du §e.3 (l. 365) ; le reste de la ligne est inchangé.
+- Aucun ajout d'URL, d'hôte, de jeton, de mot de passe ni de chemin du dossier restreint dans le diff (recherche de motifs, aucun résultat). Les en-têtes (`tools`, `disallowedTools`, `model`) ne sont pas touchés.
+- Copie de travail identique au commit pour `preparation/AGENTS/` (`git diff --quiet HEAD`), et l'empreinte de chaque fichier de travail est égale à celle du blob de `2c838dc` (pas de conversion de fins de ligne).
+- Contrôle de cohérence : l'empreinte de `poseidon.md` à `cc74637` est égale à celle consignée au §e.2 (`0174B5A7…`) : la référence de départ est bien l'état relu.
+
+### f.2 Empreintes finales (à reporter dans INTERVENTION_KRIS_06 pour E1 et E3)
+
+SHA-256 complets, état `2c838dc`, en majuscules comme les affiche `Get-FileHash` :
+
+- `preparation/AGENTS/hephaistos.md` : `02E3B4464D90560820DF7F9C553EB40905D2A0D95802AFBF8817E6F76F9F688A`
+- `preparation/AGENTS/poseidon.md` : `F17589879D53D99043C5DC9F85FD9ED5B02673B585A4ED919611427DC75C6CE0`
+
+Ces valeurs remplacent les empreintes « non finales » du §e.2. Toute modification ultérieure des deux fichiers les rend caduques et demande une nouvelle relecture de SECURITY.
+
+### f.3 Avis
+
+**AUTORISÉ.** Le blocage des fichiers d'agents (§e.5, réserve bloquante A6) est **levé** : la condition qui le motivait est vérifiée. A7 et A8 sont appliquées.
+
+**Réserves bloquantes** : aucune.
+
+**Réserves non bloquantes** (inchangées) :
+
+- O1 (`qualys.md`) et O2 (mention « contrôle `/mcp` » dans D-112) restent ouvertes, hors de ce contrôle.
+- A6 reste une **règle de mandat** : le filtre de la configuration sur le dossier restreint n'est pas une isolation. Aucune garantie technique n'empêche un agent disposant de PowerShell de faire lire le jeton par un autre moyen.
+- Les limites [NV] du §e.5 restent valables.
+
+**Portée de l'avis** : il couvre le contenu des deux fichiers dans le dépôt. L'installation (E1 à E4) reste à faire par Kris, dans sa propre fenêtre. Après E3, le constat de ZEUS doit montrer des empreintes égales à celles du §f.2 pour les copies installées.

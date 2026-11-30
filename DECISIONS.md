@@ -1669,4 +1669,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - O1 (`qualys.md` ne cite pas les scripts d'accès) : **non retenu par ZEUS**, les mandats de QUALYS suffisent ;
   - O2 reporté.
   - **Prochaine étape** : SEC-NE-27f (diff contre `cc74637`, sha256 complets des deux fichiers d'agents), puis la fiche INTERVENTION_KRIS_06.
+- **SEC-NE-27f : AUTORISÉ, blocage des fichiers d'agents levé.** Seules les lignes visées par A6 à A8 ont changé. Empreintes : `hephaistos.md` `02e3b446…`, `poseidon.md` `f1758987…`.
+- **Fiche de séance unique `preparation/AGENTS/INTERVENTION_KRIS_06.md` (ZEUS)** :
+  - ordre : §A empreintes ; E0 `psql` ; n8n ; PostgreSQL ; C1 ; agents E1 à E4 ;
+  - **table de 19 empreintes faisant foi**, vérifiée par ZEUS [V : 19/19 présentes et identiques aux fichiers de `main`] ;
+  - corrections aux fiches détaillées :
+    - seul l'appelant en service est tagué, car les candidats v0.4.2 et v0.4.2-r seront créés par HÉPHAÏSTOS ;
+    - échéance de la clé au plus tard le 28/02/2027 ;
+    - `lister` doit rendre un seul workflow ;
+  - constat E4 par ZEUS ; N7 corrigé avant 12 bis.4.
 - **Incident récurrent** : septième mission de DEVOS avec des commandes interdites tentées (heredoc, `git config --get`). Sans effet, l'outil les refuse ; rappel renforcé dans chaque mandat.
