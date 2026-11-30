@@ -1,5 +1,7 @@
 # Intervention n° 4 de Kris : fiche pas à pas (deux séances)
 
+> **Seules les étapes 1 à 3 restent valables. Les étapes 4 et 5 et la séance 2 sont obsolètes (K2-2). La suite est dans INTERVENTION_KRIS_05.**
+
 - **Mission** : K2-FICHE. **Auteur** : ATHÉNA. **Date** : 30/11/2026. **Version** : 1. **Statut** : prête pour la séance 1. La séance 2 contient des points **[À PRÉCISER]** (§7).
 - **Sources** : `PAQUET_K2.md` §3 ; `ALP-C4/SEC-NE-17_prealables_C5_C6.md` (RB-17.1 à 17.11, RN-17.1 à 17.5) ; `ENG-04/requetes_structure_lecture_seule.sql` et `ECARTS_RECETTE_PRODUCTION_v1.md` ; `docs/reference/patrimoine/integration_mnemo_e1/v2/E2_2/P2A_28-11/` (dossier, `appelant_p2a_sdk.js`, `EMPREINTES_CODE_PAR_NOEUD.txt`) ; `engine/conducteur/V04_28-11/` ; `DECISIONS.md` D-071 et D-074.
 - **Exécutant** : Kris seul, hors de Claude. Aucun agent ne se connecte à n8n, à Supabase ni à OpenAI.

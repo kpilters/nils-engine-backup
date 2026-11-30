@@ -16,7 +16,14 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 - Les gestes sur n8n, Supabase et le fournisseur restent faits **par Kris seul**.
 - Les agents n'utilisent que `campagne.ps1`, sur une campagne que Kris a ouverte.
 - Aucune action en production.
-- **Aucune délégation en cours.**
+
+**▶ Délégations en cours (30/11, après le compactage)**
+- **SEC-NE-20** (SECURITY) → `preparation/K2/SEC-NE-20_jeton.md`.
+- **ENG-05** contrat (ATHÉNA) → `preparation/ENG-05/CONTRAT_DEBRIEF_v1.md`.
+- Un fichier absent signifie que la mission n'est pas faite ; elle est à relancer, pas à reprendre.
+- **Kris fait en ce moment la séance 1** (étapes 1 à 3). Un bandeau d'obsolescence a été ajouté en tête de `INTERVENTION_KRIS_04.md`.
+- La copie de travail reste sur `main`.
+- OUT-1 (DEVOS) part dès le retour de SEC-NE-20.
 
 **Budget LLM**
 
