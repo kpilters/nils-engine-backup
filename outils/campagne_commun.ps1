@@ -4,7 +4,7 @@
 # Regles tenues ici :
 #  - le jeton de campagne est lu dans un fichier HORS du depot ; il n'est jamais affiche, journalise ni ecrit ;
 #    toute erreur reseau est nettoyee du jeton avant affichage ;
-#  - la seule URL appelee est le webhook passe en parametre (https ; en -ModeTest : http sur 127.0.0.1 ou localhost seulement) ;
+#  - la seule URL appelee est le webhook de recette (https, egal a l'URL du fichier d'URL de recette, OUT-2 ; en -ModeTest : http sur 127.0.0.1 ou localhost seulement, passe en parametre) ;
 #    aucune redirection suivie (le jeton ne part jamais vers un autre hote) ;
 #  - les sorties vont sous C:\NILS\campagnes\ (hors depot) ; en -ModeTest : toute racine hors depot ;
 #  - ce fichier ne lit ni n'ecrit rien dans le depot, n'utilise aucune variable d'environnement de secret.
@@ -73,9 +73,9 @@ function Resolve-RacineSorties {
 # SEC-NE-20 E5 : chemin officiel du jeton (hors depot). Valeur par defaut hors -ModeTest ; refuse en -ModeTest.
 $script:FichierJetonOfficiel = 'C:\NILS\restreint\K2\jeton_campagne.txt'
 $script:DossierRestreint = 'C:\NILS\restreint'
-# SEC-NE-20b R1 : hors -ModeTest, -FichierJeton n'est admis que sous ce dossier ; l'hote du webhook doit egaler le contenu du fichier d'hote de recette (une ligne, nom d'hote seul, ecrit par Kris, jamais dans le depot).
+# SEC-NE-20b R1 : hors -ModeTest, -FichierJeton n'est admis que sous ce dossier. OUT-2 (SEC-NE-21 Q1) : l'URL COMPLETE du webhook doit egaler le contenu du fichier d'URL de recette (une ligne, ecrit par Kris, jamais dans le depot) ; il remplace l'ancien fichier d'hote de SEC-NE-20b.
 $script:DossierJetonRecette = 'C:\NILS\restreint\K2'
-$script:FichierHoteOfficiel = 'C:\NILS\restreint\K2\hote_recette.txt'
+$script:FichierUrlOfficiel = 'C:\NILS\restreint\K2\url_webhook_recette.txt'
 
 function Resolve-FichierJeton {
     # Ne lit rien et ne teste l'existence de rien : calcul de chaine seulement. En -ModeTest, tout chemin sous C:\NILS\restreint (dont le chemin officiel) est refuse AVANT toute lecture.
@@ -85,22 +85,52 @@ function Resolve-FichierJeton {
         if ($ModeTest) { throw 'REFUS : en -ModeTest, -FichierJeton est obligatoire (jeton fictif de test seulement).' }
         return $script:FichierJetonOfficiel
     }
+    # OUT-2 (SEC-NE-20c N2) : hors -ModeTest, un chemin relatif (ou lie au dossier courant : C:x, \x) est refuse ; calcul de chaine, aucune lecture.
+    if (-not $ModeTest -and (-not [System.IO.Path]::IsPathRooted($Fichier) -or $Fichier -cnotmatch '^[A-Za-z]:[\\/]')) { throw 'REFUS : hors -ModeTest, -FichierJeton doit etre un chemin absolu (lecteur compris) ; aucune lecture.' }
     if ($ModeTest -and (Test-SousDossier -Chemin $Fichier -Dossier $script:DossierRestreint)) { throw 'REFUS : en -ModeTest, le chemin officiel du jeton est refuse (jeton fictif seulement) ; aucune lecture.' }
     if (-not $ModeTest -and -not (Test-SousDossier -Chemin $Fichier -Dossier $script:DossierJetonRecette)) { throw ('REFUS : hors -ModeTest, -FichierJeton n est admis que sous ' + $script:DossierJetonRecette + '\ ; aucune lecture.') }
     return $Fichier
 }
 
-function Assert-HoteRecette {
-    # R1 : hors -ModeTest, l'hote du webhook doit etre egal au contenu du fichier d'hote de recette. Refus (avant toute lecture du jeton) si le fichier manque, est vide, n'est pas une ligne d'un nom d'hote seul, ou ne correspond pas. L'hote n'est jamais affiche.
-    # -FichierHote est OBLIGATOIRE (pas de valeur par defaut) : les scripts passent $script:FichierHoteOfficiel ; les tests passent un fichier temporaire.
-    param([Parameter(Mandatory = $true)][string]$Url, [Parameter(Mandatory = $true)][string]$FichierHote, [switch]$ModeTest)
-    if ($ModeTest) { return }   # en -ModeTest, Test-UrlWebhook n'admet deja que 127.0.0.1 ou localhost
-    if (-not (Test-Path -LiteralPath $FichierHote -PathType Leaf)) { throw 'REFUS : fichier d hote de recette absent (a creer par Kris, etape 6 de la fiche 05) ; aucun jeton lu.' }
-    $h = [System.IO.File]::ReadAllText($FichierHote, $script:Utf8SansBom).Trim()
-    if (-not $h) { throw 'REFUS : fichier d hote de recette vide ; aucun jeton lu.' }
-    if ($h -match '[\s/:@?#]') { throw 'REFUS : le fichier d hote de recette doit contenir une seule ligne : un nom d hote seul ; aucun jeton lu.' }
-    $u = [System.Uri]$Url
-    if ($u.Host -ine $h) { throw 'REFUS : l hote du webhook ne correspond pas a l hote de recette enregistre ; aucun jeton lu.' }
+function Get-ElementsUrl {
+    # OUT-2 (SEC-NE-21 Q1, SEC-NE-20c N1) : valide la FORME d'une URL de webhook et rend ses quatre elements a comparer (schema, hote, port effectif, chemin). N'affiche jamais l'URL.
+    # Forme admise, en ASCII seulement : https://hote[:port]/webhook/<chemin> ; hote [A-Za-z0-9.-]+ ; chemin [A-Za-z0-9._~/-]+ sans segment . ou .. ni // ; ni identifiant, ni parametre, ni fragment.
+    param([string]$Url)
+    if (-not $Url -or $Url.Length -gt 2048) { return $null }
+    if ($Url -cnotmatch '^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?/webhook/[A-Za-z0-9._~/-]+$') { return $null }
+    $chemin = $Url.Substring($Url.IndexOf('/webhook/'))
+    if ($chemin -cmatch '(^|/)\.\.?(/|$)' -or $chemin.Contains('//')) { return $null }
+    $u = $null
+    if (-not [System.Uri]::TryCreate($Url, [System.UriKind]::Absolute, [ref]$u)) { return $null }
+    if ($u.Port -lt 1 -or $u.Port -gt 65535) { return $null }
+    if ($u.IdnHost -cnotmatch '^[A-Za-z0-9.-]+$') { return $null }
+    return @{ Schema = [string]$u.Scheme; Hote = [string]$u.IdnHost; Port = [int]$u.Port; Chemin = [string]$u.AbsolutePath }
+}
+
+function Resolve-UrlWebhook {
+    # OUT-2 (SEC-NE-21 Q1, D-091) : hors -ModeTest, l'URL COMPLETE du webhook est epinglee a celle du fichier d'URL de recette (une ligne, ecrite par Kris, hors depot).
+    # Comparaison ORDINALE : schema (https), hote (ASCII, IdnHost, insensible a la casse), port EFFECTIF, chemin (sensible a la casse). Refus (avant toute lecture du jeton) si le fichier manque, est vide, mal forme, ne contient pas une URL https, ou si -Webhook differe.
+    # -Webhook omis hors -ModeTest : l'URL du fichier est utilisee (l'agent n'ecrit jamais l'URL). Ni l'URL ni l'hote ne sont jamais affiches. Rend l'URL a appeler.
+    # -FichierUrl est OBLIGATOIRE (pas de valeur par defaut) : les scripts passent $script:FichierUrlOfficiel ; les tests passent un fichier temporaire. En -ModeTest, rien n'est lu : -Webhook (http, 127.0.0.1 ou localhost) est obligatoire.
+    param([string]$Webhook, [Parameter(Mandatory = $true)][string]$FichierUrl, [switch]$ModeTest)
+    if ($ModeTest) {
+        if (-not $Webhook) { throw 'REFUS : en -ModeTest, -Webhook est obligatoire (URL http://127.0.0.1 ou localhost de test).' }
+        [void](Test-UrlWebhook -Url $Webhook -ModeTest)
+        return $Webhook
+    }
+    if (-not (Test-Path -LiteralPath $FichierUrl -PathType Leaf)) { throw 'REFUS : fichier d URL de recette absent (a creer par Kris, etape 6.5 de la fiche 05) ; aucun jeton lu.' }
+    if ((Get-Item -LiteralPath $FichierUrl).Length -gt 4096) { throw 'REFUS : fichier d URL de recette trop long ; aucun jeton lu.' }
+    $t = [System.IO.File]::ReadAllText($FichierUrl, $script:Utf8SansBom).Trim()
+    if (-not $t) { throw 'REFUS : fichier d URL de recette vide ; aucun jeton lu.' }
+    $ref = Get-ElementsUrl -Url $t
+    if ($null -eq $ref) { throw 'REFUS : le fichier d URL de recette doit contenir une seule ligne : une URL https de la forme https://hote[:port]/webhook/chemin (ASCII, sans identifiant ni parametre) ; aucun jeton lu.' }
+    try { [void](Test-UrlWebhook -Url $t) } catch { throw 'REFUS : l URL de recette enregistree est refusee (https hors boucle locale, sans identifiant ni parametre) ; aucun jeton lu.' }
+    if (-not $Webhook) { return $t }
+    $w = Get-ElementsUrl -Url $Webhook
+    if ($null -eq $w) { throw 'REFUS : -Webhook doit etre une URL https de la forme https://hote[:port]/webhook/chemin (ASCII) ; aucun jeton lu.' }
+    $egal = ($w.Schema -ceq $ref.Schema) -and [string]::Equals($w.Hote, $ref.Hote, [System.StringComparison]::OrdinalIgnoreCase) -and ($w.Port -eq $ref.Port) -and [string]::Equals($w.Chemin, $ref.Chemin, [System.StringComparison]::Ordinal)
+    if (-not $egal) { throw 'REFUS : l URL du webhook (schema, hote, port ou chemin) ne correspond pas a l URL de recette enregistree ; aucun jeton lu.' }
+    return $t
 }
 
 # SEC-NE-20 E4 : refus d'echeance du canal (rendus par la garde de l'appelant, sans cout).
