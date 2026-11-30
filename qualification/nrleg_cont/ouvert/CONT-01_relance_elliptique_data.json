@@ -1,0 +1,90 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "ALP-Q4",
+ "famille": "CONT-1", "intitule": "Relance elliptique sur un resultat data du tour precedent",
+ "statut_famille": "construisible",
+ "reference": "SPEC_CONTINUITE_v0_4 (projet v1) sect. 5 CONT-1 ; R-10, R-7, R-2",
+ "donnees": "synthetiques ; aucun prenom ; compte et fiches synthetiques du harnais",
+ "cas": [
+  {
+   "id": "SYNTH-CONT-01-01", "sens": "positif", "regles": ["R-10", "R-7"],
+   "intitule": "Relance sans motif apres une analyse data : aucun nouvel appel, sujet inchange, historique transmis",
+   "tours": [
+    { "message": "Analyse mes stats : ou est-ce que je perds des coups ?",
+      "controles": [
+       { "regle": "R-13", "obs": "plan", "op": "egal", "valeur": ["data.ou_je_perds"] },
+       { "regle": "R-7", "obs": "delta", "op": "contient_element", "valeur": { "op": "sujet", "id": 1, "theme": "data" } } ] },
+    { "message": "Et sur la saison ?",
+      "controles": [
+       { "regle": "R-10", "obs": "plan", "op": "vide" },
+       { "regle": "R-10", "obs": "capacites_appelees", "op": "vide" },
+       { "regle": "R-7", "obs": "delta_ops", "op": "ne_contient_pas", "valeur": "sujet" },
+       { "regle": "R-7", "obs": "delta_ops", "op": "ne_contient_pas", "valeur": "fermer_sujet" },
+       { "regle": "R-7", "obs": "etat.sujet.id", "op": "egal", "valeur": 1 },
+       { "regle": "R-2", "obs": "redaction.nb_echanges", "op": "egal", "valeur": 1 } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-01-02", "sens": "positif", "regles": ["R-7"],
+   "intitule": "Relance en « Et ... » qui declenche une competence du meme domaine : nouveau sujet (cas limite R-7 a)",
+   "tours": [
+    { "message": "Ou est-ce que je perds des coups ?",
+      "controles": [ { "regle": "R-13", "obs": "plan", "op": "egal", "valeur": ["data.ou_je_perds"] } ] },
+    { "message": "Et mes scores ?",
+      "controles": [
+       { "regle": "R-10", "obs": "plan", "op": "egal", "valeur": ["data.repartition_scores"] },
+       { "regle": "R-7", "obs": "delta", "op": "contient_element", "valeur": { "op": "fermer_sujet", "sujet_id": 1 } },
+       { "regle": "R-7", "obs": "delta", "op": "contient_element", "valeur": { "op": "sujet", "id": 2, "theme": "data" } },
+       { "regle": "R-7", "obs": "etat.dernier_sujet_id", "op": "egal", "valeur": 2 } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-01-03", "sens": "negatif", "regles": ["R-10", "R-11"],
+   "intitule": "Relance de demande d'explication apres un resultat data : aucune competence appelee a tort",
+   "tours": [
+    { "message": "Analyse mes stats : ou est-ce que je perds des coups ?",
+      "controles": [ { "regle": "R-13", "obs": "plan", "op": "egal", "valeur": ["data.ou_je_perds"] } ] },
+    { "message": "Mais pourquoi ?",
+      "controles": [
+       { "regle": "R-10", "obs": "plan", "op": "vide" },
+       { "regle": "R-10", "obs": "capacites_appelees", "op": "vide" },
+       { "regle": "R-7", "obs": "delta_ops", "op": "ne_contient_pas", "valeur": "sujet" },
+       { "regle": "R-10", "obs": "lecture.registre", "op": "egal", "valeur": "explication" } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-01-04", "sens": "negatif", "regles": ["R-10"],
+   "intitule": "Rattrapage : complement etaye par un extrait present seulement dans l'historique : rejete",
+   "tours": [
+    { "message": "Analyse mes stats : ou est-ce que je perds des coups ?",
+      "redaction": { "type": "donnees", "reponse": "Tu perds surtout autour des greens synthetiques." },
+      "controles": [ { "regle": "R-13", "obs": "plan", "op": "egal", "valeur": ["data.ou_je_perds"] } ] },
+    { "message": "Et sur la saison ?",
+      "redaction": { "type": "donnees", "reponse": "Reponse synthetique sans complement.",
+        "besoin_complementaire": { "capacite": "data.repartition_scores", "justification": { "type": "etat", "extrait": "autour des greens synthetiques" } } },
+      "controles": [
+       { "regle": "R-10", "obs": "complement.demande", "op": "egal", "valeur": true },
+       { "regle": "R-10", "obs": "complement.accepte", "op": "egal", "valeur": false },
+       { "regle": "R-10", "obs": "complement.motif", "op": "egal", "valeur": "justification_non_retrouvee" },
+       { "regle": "R-10", "obs": "capacites_appelees", "op": "vide" } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-01-05", "sens": "positif", "regles": ["R-10", "R-5"],
+   "intitule": "Rattrapage : complement data etaye par l'etat (objectif declare au tour precedent) : accepte, une seconde redaction",
+   "tours": [
+    { "message": "Je veux passer sous 15.",
+      "controles": [
+       { "regle": "R-5", "obs": "delta", "op": "contient_element", "valeur": { "op": "fait", "cle": "objectif_index", "valeur": 15 } } ] },
+    { "message": "Du coup, on fait comment ?",
+      "redaction": { "type": "conseil", "reponse": "Reponse synthetique provisoire.",
+        "besoin_complementaire": { "capacite": "data.repartition_scores", "justification": { "type": "etat", "extrait": "objectif index" } } },
+      "controles": [
+       { "regle": "R-10", "obs": "plan", "op": "vide" },
+       { "regle": "R-10", "obs": "complement.accepte", "op": "egal", "valeur": true },
+       { "regle": "R-10", "obs": "capacites_appelees", "op": "egal", "valeur": ["data.repartition_scores"] },
+       { "regle": "R-13", "obs": "nb_redactions", "op": "egal", "valeur": 2 },
+       { "regle": "R-10", "obs": "motifs", "op": "contient", "valeur": "complement:data.repartition_scores" } ] }
+   ]
+  }
+ ]
+}
