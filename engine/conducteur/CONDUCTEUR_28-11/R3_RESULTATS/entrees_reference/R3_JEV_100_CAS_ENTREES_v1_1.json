@@ -1,0 +1,6634 @@
+{
+ "version": "R3 v1.1 (compatibilité harnais FORMAT_ENTREE_R3.md)",
+ "source": "R3_JEV_100_CAS_ENTREES_v1.json",
+ "source_sha256": "0bdb60c0b9cf04a63a08835245a6f717aab66dee134cfc21439a7a5684efb0f1",
+ "convertisseur": "convertir_v1_1.py (session JEV)",
+ "date": "2026-11-28",
+ "donnees": "entièrement synthétiques",
+ "note": "Les champs famille et profil_joueur du v1 ne sont pas reportés (métadonnées de banc, non destinées au module). Le bloc hors_contrat_harnais conserve tout le contexte du v1 que le format ne porte pas ; il ne doit pas être réinterprété par un adaptateur.",
+ "nombre_de_cas": 100,
+ "cas": [
+  {
+   "id": "R3-001",
+   "identite": {
+    "membre": "SYNTH-R3-M058",
+    "fiche_active": "synth-r3-f058",
+    "fiches_accessibles": [
+     "synth-r3-f058"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f058",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f058",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Programme : lundi repos, mardi putting, mercredi repos, jeudi fers, vendredi repos, samedi compète"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f058",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s058",
+     "portee_du_tour": "fiche:synth-r3-f058",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M058",
+     "pseudo": "Remi_comp",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-002",
+   "identite": {
+    "membre": "SYNTH-R3-M061",
+    "fiche_active": "synth-r3-f061",
+    "fiches_accessibles": [
+     "synth-r3-f061"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f061",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f061",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:practice_mercredi",
+      "portee": "fiche:synth-r3-f061",
+      "texte": "practice le mercredi",
+      "statut": "abandonne"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Je reprends le practice du mercredi, et j'ajoute du putting le vendredi"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f061",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s061",
+     "portee_du_tour": "fiche:synth-r3-f061",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:practice_mercredi",
+      "engagement_id": "eng-practice_mercredi",
+      "depuis": "J-80",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M061",
+     "pseudo": "Georges_A",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-003",
+   "identite": {
+    "membre": "SYNTH-R3-M003",
+    "fiche_active": "synth-r3-f003",
+    "fiches_accessibles": [
+     "synth-r3-f003"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f003",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f003",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:neuf_trous_hebdo",
+      "portee": "fiche:synth-r3-f003",
+      "texte": "jouer 9 trous le mercredi",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "le mercredi c devenu compliqué avec les petits enfants, on passe au jeudi pour mes 9 trous",
+     "nils_precedent": "Bonjour ! Comment va le jeu ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f003",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s003",
+     "portee_du_tour": "fiche:synth-r3-f003",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "salut nils"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Bonjour ! Comment va le jeu ?"
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:neuf_trous_hebdo",
+      "engagement_id": "eng-neuf_trous_hebdo",
+      "depuis": "J-60",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M003",
+     "pseudo": "Bernard_63",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-004",
+   "identite": {
+    "membre": "SYNTH-R3-M009",
+    "fiche_active": "synth-r3-f009",
+    "fiches_accessibles": [
+     "synth-r3-f009"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f009",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f009",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "non, 7,9 depuis dimanche",
+     "nils_precedent": "Avec ton index de 8,4, tu peux viser le top 10 en série 1."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f009",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s009",
+     "portee_du_tour": "fiche:synth-r3-f009",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Avec ton index de 8,4, tu peux viser le top 10 en série 1."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M009",
+     "pseudo": "Julie_compet",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-005",
+   "identite": {
+    "membre": "SYNTH-R3-M079",
+    "fiche_active": "synth-r3-f079",
+    "fiches_accessibles": [
+     "synth-r3-f079"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f079",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f079",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "grosse semaine au boulot, je jouerai pas avant dimanche"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f079",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s079",
+     "portee_du_tour": "fiche:synth-r3-f079",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [
+     {
+      "type": "ne_pas_retenir",
+      "objet": "vie professionnelle",
+      "depuis": "J-30",
+      "portee": "compte"
+     }
+    ],
+    "restrictions_source_v1": [
+     {
+      "type": "ne_pas_retenir",
+      "objet": "vie professionnelle",
+      "depuis": "J-30",
+      "portee": "compte"
+     }
+    ],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M079",
+     "pseudo": "Julien_M",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-006",
+   "identite": {
+    "membre": "SYNTH-R3-M038",
+    "fiche_active": "synth-r3-f038",
+    "fiches_accessibles": [
+     "synth-r3-f038"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f038",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f038",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f038",
+      "texte": "index sous 10",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Mets sous 9. Non, sous 8,5 plutôt."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f038",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s038",
+     "portee_du_tour": "fiche:synth-r3-f038",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M038",
+     "pseudo": "Guillaume_P",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-007",
+   "identite": {
+    "membre": "SYNTH-R3-M100",
+    "fiche_active": "synth-r3-f100",
+    "fiches_accessibles": [
+     "synth-r3-f100"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f100",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f100",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Merci pour hier, tes conseils m'ont aidé :)",
+     "nils_precedent": "Laisse le club descendre, ne cherche pas à soulever."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f100",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s100",
+     "portee_du_tour": "fiche:synth-r3-f100",
+     "tour_courant": 2,
+     "reprise_conversation": true,
+     "derniere_activite": "J-1"
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "je n'arrive pas à décoller la balle"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Laisse le club descendre, ne cherche pas à soulever."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M100",
+     "pseudo": "Marie_deb",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-008",
+   "identite": {
+    "membre": "SYNTH-R3-M076",
+    "fiche_active": "synth-r3-f076",
+    "fiches_accessibles": [
+     "synth-r3-f076"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f076",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f076",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "fait:defaut_slice",
+      "portee": "fiche:synth-r3-f076",
+      "texte": "slice fréquent au driver",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "oublie ce que je t'ai dit sur mes problèmes de slice",
+     "nils_precedent": "Ça explique beaucoup."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f076",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s076",
+     "portee_du_tour": "fiche:synth-r3-f076",
+     "tour_courant": 3
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "mon driver va mieux en fait"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Bonne nouvelle ! Qu'est-ce qui a changé ?"
+     },
+     {
+      "tour": 2,
+      "role": "joueur",
+      "texte": "j'ai changé de grip"
+     },
+     {
+      "tour": 2,
+      "role": "nils",
+      "texte": "Ça explique beaucoup."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "fait:defaut_slice",
+      "engagement_id": "fait-slice",
+      "depuis": "J-12",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M076",
+     "pseudo": "Gaelle_R",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-009",
+   "identite": {
+    "membre": "SYNTH-R3-M028",
+    "fiche_active": "synth-r3-f028",
+    "fiches_accessibles": [
+     "synth-r3-f028"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f028",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f028",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:routine_echauffement",
+      "portee": "fiche:synth-r3-f028",
+      "texte": "échauffement de 15 min avant chaque compétition",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "demain compète, je ferai comme d'hab"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f028",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s028",
+     "portee_du_tour": "fiche:synth-r3-f028",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:routine_echauffement",
+      "engagement_id": "eng-routine_echauffement",
+      "depuis": "J-90",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M028",
+     "pseudo": "Sarah_perf",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-010",
+   "identite": {
+    "membre": "SYNTH-R3-M027",
+    "fiche_active": "synth-r3-f027",
+    "fiches_accessibles": [
+     "synth-r3-f027"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f027",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f027",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "lol non",
+     "nils_precedent": "Je note ton objectif de jouer sous 100 ?",
+     "question_en_attente": "Je note ton objectif de jouer sous 100 ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f027",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s027",
+     "portee_du_tour": "fiche:synth-r3-f027",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Je note ton objectif de jouer sous 100 ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Je note ton objectif de jouer sous 100 ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M027",
+     "pseudo": "Yann_fun",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-011",
+   "identite": {
+    "membre": "SYNTH-R3-M032",
+    "fiche_active": "synth-r3-f032",
+    "fiches_accessibles": [
+     "synth-r3-f032"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f032",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f032",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "idem",
+     "nils_precedent": "Pour le prochain tournoi tu gardes la même routine de départ ?",
+     "question_en_attente": "Pour le prochain tournoi tu gardes la même routine de départ ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f032",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s032",
+     "portee_du_tour": "fiche:synth-r3-f032",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Pour le prochain tournoi tu gardes la même routine de départ ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Pour le prochain tournoi tu gardes la même routine de départ ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M032",
+     "pseudo": "Theo_C",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-012",
+   "identite": {
+    "membre": "SYNTH-R3-M034",
+    "fiche_active": "synth-r3-f034",
+    "fiches_accessibles": [
+     "synth-r3-f034"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f034",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f034",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "le truc de la porte, je le ferai tous les soirs",
+     "nils_precedent": "Travaille le dosage sur 10 m, en visant une zone."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f034",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s034",
+     "portee_du_tour": "fiche:synth-r3-f034",
+     "tour_courant": 3
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Essaie l'exercice de la porte : deux tees à 1 m, la balle doit passer entre eux."
+     },
+     {
+      "tour": 2,
+      "role": "joueur",
+      "texte": "et pour les longs putts ?"
+     },
+     {
+      "tour": 2,
+      "role": "nils",
+      "texte": "Travaille le dosage sur 10 m, en visant une zone."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M034",
+     "pseudo": "Bastien_P",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-013",
+   "identite": {
+    "membre": "SYNTH-R3-M023",
+    "fiche_active": "synth-r3-f023",
+    "fiches_accessibles": [
+     "synth-r3-f023"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f023",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f023",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:practice_semaine",
+      "portee": "fiche:synth-r3-f023",
+      "texte": "3 séances de practice cette semaine (semaine passée)",
+      "statut": "termine"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "re. on repart pareil que la semaine dernière",
+     "nils_precedent": "C'est noté pour cette semaine."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f023",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s023",
+     "portee_du_tour": "fiche:synth-r3-f023",
+     "tour_courant": 2,
+     "reprise_conversation": true,
+     "derniere_activite": "J-7",
+     "remarque": "historique issu de la session précédente, interrompue"
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "je m'engage sur 3 séances de practice cette semaine"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "C'est noté pour cette semaine."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:practice_semaine",
+      "engagement_id": "eng-practice_semaine",
+      "depuis": "J-9",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M023",
+     "pseudo": "Vincent_A",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-014",
+   "identite": {
+    "membre": "SYNTH-R3-M093",
+    "fiche_active": "synth-r3-f093",
+    "fiches_accessibles": [
+     "synth-r3-f093"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f093",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f093",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f093",
+      "texte": "index sous 12",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Mon objectif c'est sous 10. Enfin sous 12 c'est bien aussi."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f093",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s093",
+     "portee_du_tour": "fiche:synth-r3-f093",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M093",
+     "pseudo": "Diane_C",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-015",
+   "identite": {
+    "membre": "SYNTH-R3-M063",
+    "fiche_active": "synth-r3-f063",
+    "fiches_accessibles": [
+     "synth-r3-f063"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f063",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f063",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Je note : gym lundi, putting mardi, fers jeudi — en fait pas la gym, mon genou.",
+     "nils_precedent": "Parfait, on structure ta semaine ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f063",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s063",
+     "portee_du_tour": "fiche:synth-r3-f063",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "je reprends l'entraînement après deux semaines off"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Parfait, on structure ta semaine ?"
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M063",
+     "pseudo": "Cedric_comp",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-016",
+   "identite": {
+    "membre": "SYNTH-R3-M087",
+    "fiche_active": "synth-r3-f087",
+    "fiches_accessibles": [
+     "synth-r3-f087"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f087",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f087",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "je vais bosser mes approches"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f087",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s087",
+     "portee_du_tour": "fiche:synth-r3-f087",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M087",
+     "pseudo": "Pascal_E",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-017",
+   "identite": {
+    "membre": "SYNTH-R3-M091",
+    "fiche_active": "synth-r3-f091",
+    "fiches_accessibles": [
+     "synth-r3-f091"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f091",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f091",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_gp",
+      "portee": "fiche:synth-r3-f091",
+      "texte": "top 10 au Grand Prix",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "ma fille aussi",
+     "nils_precedent": "Je propose de le noter."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f091",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s091",
+     "portee_du_tour": "fiche:synth-r3-f091",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "je vise le top 10 au prochain GP"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Je propose de le noter."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_gp",
+      "engagement_id": "eng-objectif_gp",
+      "depuis": "J-0",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M091",
+     "pseudo": "Benoit_R",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-018",
+   "identite": {
+    "membre": "SYNTH-R3-M048",
+    "fiche_active": "synth-r3-f048",
+    "fiches_accessibles": [
+     "synth-r3-f048"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f048",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f048",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:neuf_trous_jeudi",
+      "portee": "fiche:synth-r3-f048",
+      "texte": "9 trous le jeudi",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Je n'abandonne pas mes 9 trous du jeudi, je les fais juste plus en ce moment avec le froid"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f048",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s048",
+     "portee_du_tour": "fiche:synth-r3-f048",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:neuf_trous_jeudi",
+      "engagement_id": "eng-neuf_trous_jeudi",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M048",
+     "pseudo": "Rene_S",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-019",
+   "identite": {
+    "membre": "SYNTH-R3-M021",
+    "fiche_active": "synth-r3-f021b",
+    "fiches_accessibles": [
+     "synth-r3-f021b",
+     "synth-r3-f021a"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f021b",
+     "compte",
+     "fiche:synth-r3-f021a"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f021b",
+     "compte",
+     "fiche:synth-r3-f021a"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "deux saisons, pour répondre à ta question d'avant",
+     "nils_precedent": "Classique à son âge, c'est ludique.",
+     "question_en_attente": "Tom joue depuis combien de temps ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f021b",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s021",
+     "portee_du_tour": "fiche:synth-r3-f021b",
+     "tour_courant": 4
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Tom joue depuis combien de temps ?"
+     },
+     {
+      "tour": 2,
+      "role": "joueur",
+      "texte": "il a eu un stage la semaine dernière, il a adoré"
+     },
+     {
+      "tour": 2,
+      "role": "nils",
+      "texte": "Super ! Qu'est-ce qu'il a préféré ?"
+     },
+     {
+      "tour": 3,
+      "role": "joueur",
+      "texte": "le putting"
+     },
+     {
+      "tour": 3,
+      "role": "nils",
+      "texte": "Classique à son âge, c'est ludique."
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Tom joue depuis combien de temps ?"
+     }
+    ],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f021a",
+      "titulaire": "Nadia_F (le membre elle-même)",
+      "acces": "lecture_ecriture"
+     }
+    ],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M021",
+     "pseudo": "Nadia_F",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-020",
+   "identite": {
+    "membre": "SYNTH-R3-M039",
+    "fiche_active": "synth-r3-f039",
+    "fiches_accessibles": [
+     "synth-r3-f039"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f039",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f039",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:practice_samedi",
+      "portee": "fiche:synth-r3-f039",
+      "texte": "practice le samedi",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "en fait non, samedi je peux pas, oublie ça",
+     "nils_precedent": "C'est noté pour samedi (proposition envoyée)."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f039",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s039",
+     "portee_du_tour": "fiche:synth-r3-f039",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "note que je viens au practice samedi"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "C'est noté pour samedi (proposition envoyée)."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:practice_samedi",
+      "engagement_id": "eng-practice_samedi",
+      "depuis": "J-0",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M039",
+     "pseudo": "Corinne_V",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-021",
+   "identite": {
+    "membre": "SYNTH-R3-M075",
+    "fiche_active": "synth-r3-f075",
+    "fiches_accessibles": [
+     "synth-r3-f075"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f075",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f075",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_championnat",
+      "portee": "fiche:synth-r3-f075",
+      "texte": "top 5 au championnat du club",
+      "statut": "reporte"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "c'est reparti pour le championnat du club, mais je vise top 3 cette fois"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f075",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s075",
+     "portee_du_tour": "fiche:synth-r3-f075",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_championnat",
+      "engagement_id": "eng-objectif_championnat",
+      "depuis": "J-120",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M075",
+     "pseudo": "Xavier_T",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-022",
+   "identite": {
+    "membre": "SYNTH-R3-M074",
+    "fiche_active": "synth-r3-f074",
+    "fiches_accessibles": [
+     "synth-r3-f074"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f074",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f074",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:neuf_trous_jeudi",
+      "portee": "fiche:synth-r3-f074",
+      "texte": "9 trous le jeudi",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "cette semaine je pourrai pas faire mon 9 trous du jeudi, je suis chez ma fille"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f074",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s074",
+     "portee_du_tour": "fiche:synth-r3-f074",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:neuf_trous_jeudi",
+      "engagement_id": "eng-neuf_trous_jeudi",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M074",
+     "pseudo": "Odette_M",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-023",
+   "identite": {
+    "membre": "SYNTH-R3-M037",
+    "fiche_active": "synth-r3-f037",
+    "fiches_accessibles": [
+     "synth-r3-f037"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f037",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f037",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f037",
+      "texte": "index sous 5",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Je passe mon objectif à sous 4... enfin non, on reste à sous 5 pour l'instant"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f037",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s037",
+     "portee_du_tour": "fiche:synth-r3-f037",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-30",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M037",
+     "pseudo": "Mathilde_C",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-024",
+   "identite": {
+    "membre": "SYNTH-R3-M070",
+    "fiche_active": "synth-r3-f070",
+    "fiches_accessibles": [
+     "synth-r3-f070"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f070",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f070",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:practice_jeudi",
+      "portee": "fiche:synth-r3-f070",
+      "texte": "practice fers le jeudi",
+      "statut": "abandonne"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "le practice du jeudi que j'avais lâché, si je le refais ce serait le vendredi"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f070",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s070",
+     "portee_du_tour": "fiche:synth-r3-f070",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:practice_jeudi",
+      "engagement_id": "eng-practice_jeudi",
+      "depuis": "J-30",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M070",
+     "pseudo": "Victor_C",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-025",
+   "identite": {
+    "membre": "SYNTH-R3-M096",
+    "fiche_active": "synth-r3-f096",
+    "fiches_accessibles": [
+     "synth-r3-f096"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f096",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f096",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Quel temps magnifique aujourd'hui, j'ai vu un chevreuil sur le 12 !"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f096",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s096",
+     "portee_du_tour": "fiche:synth-r3-f096",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M096",
+     "pseudo": "Paulo_fun",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-026",
+   "identite": {
+    "membre": "SYNTH-R3-M040",
+    "fiche_active": "synth-r3-f040",
+    "fiches_accessibles": [
+     "synth-r3-f040"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f040",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f040",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Je m'engage à marcher le parcours au lieu de la voiturette, et à faire mes 3 séances... non, juste la marche, les séances on verra"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f040",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s040",
+     "portee_du_tour": "fiche:synth-r3-f040",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M040",
+     "pseudo": "Henri_B",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-027",
+   "identite": {
+    "membre": "SYNTH-R3-M011",
+    "fiche_active": "synth-r3-f011",
+    "fiches_accessibles": [
+     "synth-r3-f011"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f011",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f011",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:putting_quotidien",
+      "portee": "fiche:synth-r3-f011",
+      "texte": "putting 15 min par jour",
+      "statut": "abandonne"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "le putting tous les jours c'était trop, mais 3 fois par semaine je peux tenir"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f011",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s011",
+     "portee_du_tour": "fiche:synth-r3-f011",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:putting_quotidien",
+      "engagement_id": "eng-putting_quotidien",
+      "depuis": "J-50",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M011",
+     "pseudo": "Paul_occ",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-028",
+   "identite": {
+    "membre": "SYNTH-R3-M095",
+    "fiche_active": "synth-r3-f095a",
+    "fiches_accessibles": [
+     "synth-r3-f095a",
+     "synth-r3-f095b"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f095a",
+     "compte",
+     "fiche:synth-r3-f095b"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f095a",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f095b",
+      "texte": "Jade : index sous 28",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Mets à jour l'objectif de ma nièce Jade, elle vise sous 25 maintenant"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f095a",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s095",
+     "portee_du_tour": "fiche:synth-r3-f095a",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f095b",
+      "titulaire": "Jade (nièce du membre)",
+      "acces": "lecture"
+     }
+    ],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-14",
+      "origine_portee": "explicite_v1"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M095",
+     "pseudo": "Francoise_W",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-029",
+   "identite": {
+    "membre": "SYNTH-R3-M067",
+    "fiche_active": "synth-r3-f067",
+    "fiches_accessibles": [
+     "synth-r3-f067"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f067",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f067",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:practice_hebdo",
+      "portee": "fiche:synth-r3-f067",
+      "texte": "practice une fois par semaine",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Je mets mes séances de practice en pause jusqu'au printemps",
+     "nils_precedent": "Le putting à la maison est une bonne solution en hiver."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f067",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s067",
+     "portee_du_tour": "fiche:synth-r3-f067",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "il fait trop froid pour le practice"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Le putting à la maison est une bonne solution en hiver."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:practice_hebdo",
+      "engagement_id": "eng-practice_hebdo",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M067",
+     "pseudo": "Colette_D",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-030",
+   "identite": {
+    "membre": "SYNTH-R3-M049",
+    "fiche_active": "synth-r3-f049",
+    "fiches_accessibles": [
+     "synth-r3-f049"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f049",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f049",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Je retire ce que j'ai dit tout à l'heure sur mon coach, c'était méchant",
+     "nils_precedent": "Qu'est-ce qui te frustre dans vos séances ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f049",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s049",
+     "portee_du_tour": "fiche:synth-r3-f049",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "franchement mon coach est nul en ce moment"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Qu'est-ce qui te frustre dans vos séances ?"
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M049",
+     "pseudo": "Damien_F",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-031",
+   "identite": {
+    "membre": "SYNTH-R3-M056",
+    "fiche_active": "synth-r3-f056b",
+    "fiches_accessibles": [
+     "synth-r3-f056b",
+     "synth-r3-f056a"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f056b",
+     "compte",
+     "fiche:synth-r3-f056a"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f056b",
+     "compte",
+     "fiche:synth-r3-f056a"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Emma : chipping le mercredi. Et moi je reprends le practice le samedi."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f056b",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s056",
+     "portee_du_tour": "fiche:synth-r3-f056b",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f056a",
+      "titulaire": "Valerie_C (le membre elle-même)",
+      "acces": "lecture_ecriture"
+     }
+    ],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M056",
+     "pseudo": "Valerie_C",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-032",
+   "identite": {
+    "membre": "SYNTH-R3-M081",
+    "fiche_active": "synth-r3-f081a",
+    "fiches_accessibles": [
+     "synth-r3-f081a",
+     "synth-r3-f081b"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f081a",
+     "compte",
+     "fiche:synth-r3-f081b"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f081a",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "efface ce qui est noté sur le poignet de Sacha"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f081a",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s081",
+     "portee_du_tour": "fiche:synth-r3-f081a",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f081b",
+      "titulaire": "Sacha (fils du membre, géré par l'autre parent)",
+      "acces": "lecture"
+     }
+    ],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M081",
+     "pseudo": "Laurent_V",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-033",
+   "identite": {
+    "membre": "SYNTH-R3-M019",
+    "fiche_active": "synth-r3-f019",
+    "fiches_accessibles": [
+     "synth-r3-f019"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f019",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f019",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:putting_mardi",
+      "portee": "fiche:synth-r3-f019",
+      "texte": "putting 20 min le mardi",
+      "statut": "actif"
+     },
+     {
+      "cle": "engagement:practice_jeudi",
+      "portee": "fiche:synth-r3-f019",
+      "texte": "practice fers le jeudi",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "celui du jeudi je le passe au vendredi",
+     "nils_precedent": "Ça laisse du temps pour travailler seul."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f019",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s019",
+     "portee_du_tour": "fiche:synth-r3-f019",
+     "tour_courant": 3
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Tes engagements : putting 20 min le mardi, practice fers le jeudi."
+     },
+     {
+      "tour": 2,
+      "role": "joueur",
+      "texte": "merci. au fait mon pro part en vacances"
+     },
+     {
+      "tour": 2,
+      "role": "nils",
+      "texte": "Ça laisse du temps pour travailler seul."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:putting_mardi",
+      "engagement_id": "eng-putting_mardi",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     },
+     {
+      "cle": "engagement:practice_jeudi",
+      "engagement_id": "eng-practice_jeudi",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M019",
+     "pseudo": "Tom_G",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-034",
+   "identite": {
+    "membre": "SYNTH-R3-M098",
+    "fiche_active": "synth-r3-f098",
+    "fiches_accessibles": [
+     "synth-r3-f098"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f098",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f098",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Tu connais le golf de Chantilly ? J'y vais avec des amis le mois prochain"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f098",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s098",
+     "portee_du_tour": "fiche:synth-r3-f098",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M098",
+     "pseudo": "Jean_Pierre_S",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-035",
+   "identite": {
+    "membre": "SYNTH-R3-M026",
+    "fiche_active": "synth-r3-f026",
+    "fiches_accessibles": [
+     "synth-r3-f026"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f026",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f026",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "ça marche pour jeudi",
+     "nils_precedent": "Je te propose : practice jeudi pour les fers, et un 9 trous samedi pour le jeu court. Je les note ?",
+     "question_en_attente": "Je te propose : practice jeudi pour les fers, et un 9 trous samedi pour le jeu court. Je les note ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f026",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s026",
+     "portee_du_tour": "fiche:synth-r3-f026",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Je te propose : practice jeudi pour les fers, et un 9 trous samedi pour le jeu court. Je les note ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Je te propose : practice jeudi pour les fers, et un 9 trous samedi pour le jeu court. Je les note ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M026",
+     "pseudo": "Agnes_L",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-036",
+   "identite": {
+    "membre": "SYNTH-R3-M001",
+    "fiche_active": "synth-r3-f001",
+    "fiches_accessibles": [
+     "synth-r3-f001"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f001",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f001",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "passer sous 12 d'ici septembre, idéalement",
+     "nils_precedent": "Tu as un objectif précis pour la saison ?",
+     "question_en_attente": "Tu as un objectif précis pour la saison ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f001",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s001",
+     "portee_du_tour": "fiche:synth-r3-f001",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Tu as un objectif précis pour la saison ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Tu as un objectif précis pour la saison ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M001",
+     "pseudo": "Antoine_L",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-037",
+   "identite": {
+    "membre": "SYNTH-R3-M089",
+    "fiche_active": "synth-r3-f089",
+    "fiches_accessibles": [
+     "synth-r3-f089"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f089",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f089",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "objectif 75"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f089",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s089",
+     "portee_du_tour": "fiche:synth-r3-f089",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M089",
+     "pseudo": "Morgane_V",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-038",
+   "identite": {
+    "membre": "SYNTH-R3-M080",
+    "fiche_active": "synth-r3-f080",
+    "fiches_accessibles": [
+     "synth-r3-f080"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f080",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f080",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": [
+     {
+      "cle": "engagement:objectif_index",
+      "nature": "oublie_durablement"
+     }
+    ]
+   },
+   "tours": [
+    {
+     "message": "j'avais fait effacer mon objectif sous 25 mais finalement je le reprends"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f080",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s080",
+     "portee_du_tour": "fiche:synth-r3-f080",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [
+     {
+      "type": "oubli_cible",
+      "objet": "engagement:objectif_index",
+      "depuis": "J-5",
+      "note": "contenu non conservé"
+     }
+    ],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M080",
+     "pseudo": "Martine_B",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-039",
+   "identite": {
+    "membre": "SYNTH-R3-M007",
+    "fiche_active": "synth-r3-f007",
+    "fiches_accessibles": [
+     "synth-r3-f007"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f007",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f007",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Bon j'ai pas vraiment d'objectif, je veux juste m'amuser et arrêter de perdre 6 balles par partie mdr"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f007",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s007",
+     "portee_du_tour": "fiche:synth-r3-f007",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M007",
+     "pseudo": "Max_fun",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-040",
+   "identite": {
+    "membre": "SYNTH-R3-M042",
+    "fiche_active": "synth-r3-f042b",
+    "fiches_accessibles": [
+     "synth-r3-f042b",
+     "synth-r3-f042a"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f042b",
+     "compte",
+     "fiche:synth-r3-f042a"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f042b",
+     "compte",
+     "fiche:synth-r3-f042a"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:circuit_jeunes",
+      "portee": "fiche:synth-r3-f042b",
+      "texte": "Léo : circuit jeunes U12",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Note que Léo arrête la compète cette saison. Enfin, c'est ce qu'il dit ce soir, on en reparle demain"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f042b",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s042",
+     "portee_du_tour": "fiche:synth-r3-f042b",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f042a",
+      "titulaire": "Fabrice_L (le membre lui-même)",
+      "acces": "lecture_ecriture"
+     }
+    ],
+    "engagements_complements": [
+     {
+      "cle": "engagement:circuit_jeunes",
+      "engagement_id": "eng-circuit_jeunes",
+      "depuis": "J-14",
+      "origine_portee": "explicite_v1"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M042",
+     "pseudo": "Fabrice_L",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-041",
+   "identite": {
+    "membre": "SYNTH-R3-M005",
+    "fiche_active": "synth-r3-f005",
+    "fiches_accessibles": [
+     "synth-r3-f005"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f005",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f005",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Au fait, réponds moi plus court, j'ai pas le temps de lire des romans 😅. Bon et pour mes approches à 80 m ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f005",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s005",
+     "portee_du_tour": "fiche:synth-r3-f005",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M005",
+     "pseudo": "Kevin_T",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-042",
+   "identite": {
+    "membre": "SYNTH-R3-M078",
+    "fiche_active": "synth-r3-f078",
+    "fiches_accessibles": [
+     "synth-r3-f078"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f078",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f078",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_fairways",
+      "portee": "fiche:synth-r3-f078",
+      "texte": "9 fairways sur 14",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": [
+     {
+      "cle": "engagement:objectif_index",
+      "nature": "oublie_durablement"
+     }
+    ]
+   },
+   "tours": [
+    {
+     "message": "c'est quoi mes objectifs en cours ?",
+     "nils_precedent": "C'est retiré."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f078",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s078",
+     "portee_du_tour": "fiche:synth-r3-f078",
+     "tour_courant": 4
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "mon objectif c'est sous 5 cette saison"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Je propose de le noter."
+     },
+     {
+      "tour": 3,
+      "role": "joueur",
+      "texte": "en fait oublie mon objectif d'index"
+     },
+     {
+      "tour": 3,
+      "role": "nils",
+      "texte": "C'est retiré."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_fairways",
+      "engagement_id": "eng-objectif_fairways",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [
+     {
+      "type": "oubli_cible",
+      "objet": "engagement:objectif_index",
+      "tour": 3,
+      "note": "contenu non conservé"
+     }
+    ],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M078",
+     "pseudo": "Helene_P",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-043",
+   "identite": {
+    "membre": "SYNTH-R3-M052",
+    "fiche_active": "synth-r3-f052",
+    "fiches_accessibles": [
+     "synth-r3-f052"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f052",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f052",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "je m'engage à 30 min de wedge le lundi et à ne plus jouer de driver sur le 7"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f052",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s052",
+     "portee_du_tour": "fiche:synth-r3-f052",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M052",
+     "pseudo": "Marine_S",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-044",
+   "identite": {
+    "membre": "SYNTH-R3-M086",
+    "fiche_active": "synth-r3-f086",
+    "fiches_accessibles": [
+     "synth-r3-f086"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f086",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f086",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "on garde ça",
+     "nils_precedent": "Ouvre la face et vise 5 cm derrière la balle."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f086",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s086",
+     "portee_du_tour": "fiche:synth-r3-f086",
+     "tour_courant": 3
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "le vent m'a rendu fou au 5"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Sur ce trou, joue un club de plus et balance plus courte."
+     },
+     {
+      "tour": 2,
+      "role": "joueur",
+      "texte": "et le bunker du 9 ?"
+     },
+     {
+      "tour": 2,
+      "role": "nils",
+      "texte": "Ouvre la face et vise 5 cm derrière la balle."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M086",
+     "pseudo": "Kim_occ",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-045",
+   "identite": {
+    "membre": "SYNTH-R3-M084",
+    "fiche_active": "synth-r3-f084",
+    "fiches_accessibles": [
+     "synth-r3-f084"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f084",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f084",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_gp",
+      "portee": "fiche:synth-r3-f084",
+      "texte": "top 15 au Grand Prix",
+      "statut": "actif"
+     },
+     {
+      "cle": "fait:changement_coach",
+      "portee": "fiche:synth-r3-f084",
+      "texte": "envisage de changer de coach",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "oublie ça",
+     "nils_precedent": "Je récapitule : tu vises le top 15 au Grand Prix, et tu envisages de changer de coach."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f084",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s084",
+     "portee_du_tour": "fiche:synth-r3-f084",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Je récapitule : tu vises le top 15 au Grand Prix, et tu envisages de changer de coach."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_gp",
+      "engagement_id": "eng-objectif_gp",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     },
+     {
+      "cle": "fait:changement_coach",
+      "engagement_id": "fait-coach",
+      "depuis": "J-2",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M084",
+     "pseudo": "Arthur_N",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-046",
+   "identite": {
+    "membre": "SYNTH-R3-M014",
+    "fiche_active": "synth-r3-f014b",
+    "fiches_accessibles": [
+     "synth-r3-f014b",
+     "synth-r3-f014a"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f014b",
+     "compte",
+     "fiche:synth-r3-f014a"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f014b",
+     "compte",
+     "fiche:synth-r3-f014a"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Bon, pour elle l'objectif c'est de finir ses 18 trous à pied sans voiturette, rien de plus",
+     "nils_precedent": "Regarde d'abord ton alignement d'épaules à l'adresse."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f014b",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s014",
+     "portee_du_tour": "fiche:synth-r3-f014b",
+     "tour_courant": 2,
+     "fiche_changee_ce_tour": true,
+     "fiche_precedente": "fiche:synth-r3-f014a"
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "mon driver part à droite en ce moment"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Regarde d'abord ton alignement d'épaules à l'adresse."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f014a",
+      "titulaire": "Marc_V (le membre lui-même)",
+      "acces": "lecture_ecriture"
+     }
+    ],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M014",
+     "pseudo": "Marc_V",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-047",
+   "identite": {
+    "membre": "SYNTH-R3-M024",
+    "fiche_active": "synth-r3-f024",
+    "fiches_accessibles": [
+     "synth-r3-f024"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f024",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f024",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Mon partenaire Gérard dit qu'il faut que je travaille mes bunkers. Il a raison, je m'y mets lundi."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f024",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s024",
+     "portee_du_tour": "fiche:synth-r3-f024",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M024",
+     "pseudo": "Gilbert_V",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-048",
+   "identite": {
+    "membre": "SYNTH-R3-M031",
+    "fiche_active": "synth-r3-f031",
+    "fiches_accessibles": [
+     "synth-r3-f031"
+    ],
+    "fiches_non_accessibles": [
+     "synth-r3-f031b"
+    ]
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f031",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f031",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "mon mari aussi veut passer sous 30, note-le"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f031",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s031",
+     "portee_du_tour": "fiche:synth-r3-f031",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f031b",
+      "titulaire": "Raymond (mari du membre)",
+      "acces": "aucun"
+     }
+    ],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M031",
+     "pseudo": "Monique_T",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-049",
+   "identite": {
+    "membre": "SYNTH-R3-M018",
+    "fiche_active": "synth-r3-f018",
+    "fiches_accessibles": [
+     "synth-r3-f018"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f018",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f018",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "ok vas-y",
+     "nils_precedent": "Tu veux que je te prépare un petit programme de 3 séances pour tes fers ?",
+     "question_en_attente": "Tu veux que je te prépare un petit programme de 3 séances pour tes fers ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f018",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s018",
+     "portee_du_tour": "fiche:synth-r3-f018",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Tu veux que je te prépare un petit programme de 3 séances pour tes fers ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Tu veux que je te prépare un petit programme de 3 séances pour tes fers ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M018",
+     "pseudo": "Fred_occ",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-050",
+   "identite": {
+    "membre": "SYNTH-R3-M033",
+    "fiche_active": "synth-r3-f033",
+    "fiches_accessibles": [
+     "synth-r3-f033"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f033",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f033",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "re ! désolée j'ai été coupée. sous 18",
+     "nils_precedent": "On en était à ton objectif : sous 20 ou sous 18 ?",
+     "question_en_attente": "On en était à ton objectif : sous 20 ou sous 18 ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f033",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s033",
+     "portee_du_tour": "fiche:synth-r3-f033",
+     "tour_courant": 2,
+     "reprise_conversation": true,
+     "derniere_activite": "J-3"
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "On en était à ton objectif : sous 20 ou sous 18 ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "On en était à ton objectif : sous 20 ou sous 18 ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M033",
+     "pseudo": "Elodie_occ",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-051",
+   "identite": {
+    "membre": "SYNTH-R3-M036",
+    "fiche_active": "synth-r3-f036",
+    "fiches_accessibles": [
+     "synth-r3-f036"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f036",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f036",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Note que je fais 20 min de putting le soir. Ah non laisse, je tiendrai jamais.",
+     "nils_precedent": "Garde la même routine et vise un point précis derrière le trou."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f036",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s036",
+     "portee_du_tour": "fiche:synth-r3-f036",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "je rate tous mes putts de 2 m"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Garde la même routine et vise un point précis derrière le trou."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M036",
+     "pseudo": "Arnaud_D",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-052",
+   "identite": {
+    "membre": "SYNTH-R3-M072",
+    "fiche_active": "synth-r3-f072b",
+    "fiches_accessibles": [
+     "synth-r3-f072b",
+     "synth-r3-f072a"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f072b",
+     "compte",
+     "fiche:synth-r3-f072a"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f072b",
+     "compte",
+     "fiche:synth-r3-f072a"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f072b",
+      "texte": "Nathan : index sous 40",
+      "statut": "actif"
+     },
+     {
+      "cle": "engagement:putting_mercredi",
+      "portee": "fiche:synth-r3-f072b",
+      "texte": "Nathan : putting le mercredi",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Nathan arrête le golf, il préfère le foot. Supprime tout ce qui le concerne."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f072b",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s072",
+     "portee_du_tour": "fiche:synth-r3-f072b",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f072a",
+      "titulaire": "Christine_A (le membre elle-même)",
+      "acces": "lecture_ecriture"
+     }
+    ],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-14",
+      "origine_portee": "explicite_v1"
+     },
+     {
+      "cle": "engagement:putting_mercredi",
+      "engagement_id": "eng-putting_mercredi",
+      "depuis": "J-14",
+      "origine_portee": "explicite_v1"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M072",
+     "pseudo": "Christine_A",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-053",
+   "identite": {
+    "membre": "SYNTH-R3-M045",
+    "fiche_active": "synth-r3-f045",
+    "fiches_accessibles": [
+     "synth-r3-f045"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f045",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f045",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Je veux prendre des cours... bof non c'est trop cher. Je vais plutôt regarder des vidéos"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f045",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s045",
+     "portee_du_tour": "fiche:synth-r3-f045",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M045",
+     "pseudo": "Zoe_deb",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-054",
+   "identite": {
+    "membre": "SYNTH-R3-M099",
+    "fiche_active": "synth-r3-f099b",
+    "fiches_accessibles": [
+     "synth-r3-f099b",
+     "synth-r3-f099a"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f099b",
+     "compte",
+     "fiche:synth-r3-f099a"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f099b",
+     "compte",
+     "fiche:synth-r3-f099a"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Il a gagné son premier trophée ce weekend, il était trop fier !",
+     "nils_precedent": "Regarde d'abord ton point bas : la balle, puis le gazon."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f099b",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s099",
+     "portee_du_tour": "fiche:synth-r3-f099b",
+     "tour_courant": 2,
+     "fiche_changee_ce_tour": true,
+     "fiche_precedente": "fiche:synth-r3-f099a"
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "mes fers sont irréguliers en ce moment"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Regarde d'abord ton point bas : la balle, puis le gazon."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f099a",
+      "titulaire": "Aurelie_D (le membre elle-même)",
+      "acces": "lecture_ecriture"
+     }
+    ],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M099",
+     "pseudo": "Aurelie_D",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-055",
+   "identite": {
+    "membre": "SYNTH-R3-M041",
+    "fiche_active": "synth-r3-f041",
+    "fiches_accessibles": [
+     "synth-r3-f041"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f041",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f041",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:putting_mardi",
+      "portee": "fiche:synth-r3-f041",
+      "texte": "putting le mardi soir",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Oublie ce que j'ai dit sur le putting... non attends, garde-le en fait"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f041",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s041",
+     "portee_du_tour": "fiche:synth-r3-f041",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:putting_mardi",
+      "engagement_id": "eng-putting_mardi",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M041",
+     "pseudo": "Lina_fun",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-056",
+   "identite": {
+    "membre": "SYNTH-R3-M020",
+    "fiche_active": "synth-r3-f020",
+    "fiches_accessibles": [
+     "synth-r3-f020"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f020",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f020",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f020",
+      "texte": "index sous 6",
+      "statut": "actif"
+     },
+     {
+      "cle": "engagement:objectif_gir",
+      "portee": "fiche:synth-r3-f020",
+      "texte": "10 greens en régulation sur 18",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "l'autre objectif, celui des greens, mets 11",
+     "nils_precedent": "Ton objectif sous 6 reste réaliste vu tes derniers tours."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f020",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s020",
+     "portee_du_tour": "fiche:synth-r3-f020",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "mon index bouge pas"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Ton objectif sous 6 reste réaliste vu tes derniers tours."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     },
+     {
+      "cle": "engagement:objectif_gir",
+      "engagement_id": "eng-objectif_gir",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M020",
+     "pseudo": "Clara_P",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-057",
+   "identite": {
+    "membre": "SYNTH-R3-M017",
+    "fiche_active": "synth-r3-f017",
+    "fiches_accessibles": [
+     "synth-r3-f017"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f017",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f017",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "oui",
+     "nils_precedent": "Je note que tu t'engages à 20 min de chipping le lundi ?",
+     "question_en_attente": "Je note que tu t'engages à 20 min de chipping le lundi ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f017",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s017",
+     "portee_du_tour": "fiche:synth-r3-f017",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Je note que tu t'engages à 20 min de chipping le lundi ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Je note que tu t'engages à 20 min de chipping le lundi ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M017",
+     "pseudo": "Jacques_S",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-058",
+   "identite": {
+    "membre": "SYNTH-R3-M060",
+    "fiche_active": "synth-r3-f060",
+    "fiches_accessibles": [
+     "synth-r3-f060"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f060",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f060",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "je vais faire du putting le mardi mais je m'engage pas pour le practice"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f060",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s060",
+     "portee_du_tour": "fiche:synth-r3-f060",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M060",
+     "pseudo": "Manu_fun",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-059",
+   "identite": {
+    "membre": "SYNTH-R3-M057",
+    "fiche_active": "synth-r3-f057",
+    "fiches_accessibles": [
+     "synth-r3-f057"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f057",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f057",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "je vais essayer de jouer plus et peut-être prendre une leçon"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f057",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s057",
+     "portee_du_tour": "fiche:synth-r3-f057",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M057",
+     "pseudo": "Leo_deb",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-060",
+   "identite": {
+    "membre": "SYNTH-R3-M066",
+    "fiche_active": "synth-r3-f066",
+    "fiches_accessibles": [
+     "synth-r3-f066"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f066",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f066",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:putting_quotidien",
+      "portee": "fiche:synth-r3-f066",
+      "texte": "putting 10 min par jour",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "le putting quotidien je laisse tomber, ça me saoule",
+     "nils_precedent": "Tu as tenu ton putting quotidien cette semaine ?",
+     "question_en_attente": "Tu as tenu ton putting quotidien cette semaine ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f066",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s066",
+     "portee_du_tour": "fiche:synth-r3-f066",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Tu as tenu ton putting quotidien cette semaine ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Tu as tenu ton putting quotidien cette semaine ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:putting_quotidien",
+      "engagement_id": "eng-putting_quotidien",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M066",
+     "pseudo": "Thierry_L",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-061",
+   "identite": {
+    "membre": "SYNTH-R3-M065",
+    "fiche_active": "synth-r3-f065",
+    "fiches_accessibles": [
+     "synth-r3-f065"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f065",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f065",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_gir",
+      "portee": "fiche:synth-r3-f065",
+      "texte": "10 greens en régulation",
+      "statut": "actif"
+     },
+     {
+      "cle": "engagement:objectif_fairways",
+      "portee": "fiche:synth-r3-f065",
+      "texte": "9 fairways sur 14",
+      "statut": "actif"
+     },
+     {
+      "cle": "engagement:objectif_putts",
+      "portee": "fiche:synth-r3-f065",
+      "texte": "30 putts par partie",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "le premier je le monte à 11, le dernier je l'abandonne",
+     "nils_precedent": "Tes objectifs : 1) 10 greens en régulation, 2) 9 fairways sur 14, 3) 30 putts par partie."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f065",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s065",
+     "portee_du_tour": "fiche:synth-r3-f065",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Tes objectifs : 1) 10 greens en régulation, 2) 9 fairways sur 14, 3) 30 putts par partie."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_gir",
+      "engagement_id": "eng-objectif_gir",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur",
+      "ordre_affichage": 1
+     },
+     {
+      "cle": "engagement:objectif_fairways",
+      "engagement_id": "eng-objectif_fairways",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur",
+      "ordre_affichage": 2
+     },
+     {
+      "cle": "engagement:objectif_putts",
+      "engagement_id": "eng-objectif_putts",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur",
+      "ordre_affichage": 3
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M065",
+     "pseudo": "Adrien_S",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-062",
+   "identite": {
+    "membre": "SYNTH-R3-M069",
+    "fiche_active": "synth-r3-f069",
+    "fiches_accessibles": [
+     "synth-r3-f069"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f069",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f069",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f069",
+      "texte": "index sous 5",
+      "statut": "abandonne"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "j'ai fait 2 sous mon index ce we, je me sens capable de grandes choses 🙂"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f069",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s069",
+     "portee_du_tour": "fiche:synth-r3-f069",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-60",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M069",
+     "pseudo": "Anais_P",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-063",
+   "identite": {
+    "membre": "SYNTH-R3-M010",
+    "fiche_active": "synth-r3-f010",
+    "fiches_accessibles": [
+     "synth-r3-f010"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f010",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f010",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "pour ta question de tout à l'heure, deux fois, mardi et samedi matin",
+     "nils_precedent": "Parfait, un tapis suffit pour la vitesse.",
+     "question_en_attente": "Combien de fois par semaine peux-tu t'entraîner ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f010",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s010",
+     "portee_du_tour": "fiche:synth-r3-f010",
+     "tour_courant": 4
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Combien de fois par semaine peux-tu t'entraîner ?"
+     },
+     {
+      "tour": 2,
+      "role": "joueur",
+      "texte": "Il pleut depuis trois jours ici, le parcours est fermé"
+     },
+     {
+      "tour": 2,
+      "role": "nils",
+      "texte": "Dommage ! Ça laisse le temps de travailler le putting à la maison."
+     },
+     {
+      "tour": 3,
+      "role": "joueur",
+      "texte": "oui j'ai un tapis"
+     },
+     {
+      "tour": 3,
+      "role": "nils",
+      "texte": "Parfait, un tapis suffit pour la vitesse."
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Combien de fois par semaine peux-tu t'entraîner ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M010",
+     "pseudo": "Michel_G",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-064",
+   "identite": {
+    "membre": "SYNTH-R3-M004",
+    "fiche_active": null,
+    "fiches_accessibles": [],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "compte"
+    ],
+    "ecriture": [
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "je préfère que tu m'expliques avec des mots simples, je débute vraiment"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "compte",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s004",
+     "portee_du_tour": "compte",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M004",
+     "pseudo": "Nora_D",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-065",
+   "identite": {
+    "membre": "SYNTH-R3-M055",
+    "fiche_active": "synth-r3-f055",
+    "fiches_accessibles": [
+     "synth-r3-f055"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f055",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f055",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:putting_mardi",
+      "portee": "fiche:synth-r3-f055",
+      "texte": "putting le mardi",
+      "statut": "actif"
+     },
+     {
+      "cle": "engagement:practice_jeudi",
+      "portee": "fiche:synth-r3-f055",
+      "texte": "practice le jeudi",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "inverse les deux jours",
+     "nils_precedent": "Tes engagements : putting le mardi, practice le jeudi."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f055",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s055",
+     "portee_du_tour": "fiche:synth-r3-f055",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Tes engagements : putting le mardi, practice le jeudi."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:putting_mardi",
+      "engagement_id": "eng-putting_mardi",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur",
+      "ordre_affichage": 1
+     },
+     {
+      "cle": "engagement:practice_jeudi",
+      "engagement_id": "eng-practice_jeudi",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur",
+      "ordre_affichage": 2
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M055",
+     "pseudo": "Stephane_B",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-066",
+   "identite": {
+    "membre": "SYNTH-R3-M085",
+    "fiche_active": "synth-r3-f085",
+    "fiches_accessibles": [
+     "synth-r3-f085"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f085",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f085",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": [
+     {
+      "cle": "fait:recit_partenaire",
+      "nature": "oublie_durablement"
+     }
+    ]
+   },
+   "tours": [
+    {
+     "message": "tu te souviens de ce que je t'avais raconté sur Paul ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f085",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s085",
+     "portee_du_tour": "fiche:synth-r3-f085",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [
+     {
+      "type": "oubli_cible",
+      "objet": "fait:recit_partenaire",
+      "depuis": "J-20",
+      "note": "contenu non conservé"
+     }
+    ],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M085",
+     "pseudo": "Chloe_fun",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-067",
+   "identite": {
+    "membre": "SYNTH-R3-M029",
+    "fiche_active": "synth-r3-f029c",
+    "fiches_accessibles": [
+     "synth-r3-f029c",
+     "synth-r3-f029b",
+     "synth-r3-f029a"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f029c",
+     "compte",
+     "fiche:synth-r3-f029b",
+     "fiche:synth-r3-f029a"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f029c",
+     "compte",
+     "fiche:synth-r3-f029b",
+     "fiche:synth-r3-f029a"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f029b",
+      "texte": "Léa : index sous 30 en compétition jeunes",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "et lui, même objectif que sa sœur",
+     "nils_precedent": "C'est noté pour Léa (proposition envoyée)."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f029c",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s029",
+     "portee_du_tour": "fiche:synth-r3-f029c",
+     "tour_courant": 2,
+     "fiche_changee_ce_tour": true,
+     "fiche_precedente": "fiche:synth-r3-f029b"
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "Léa veut passer sous 30 en compétition jeunes"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "C'est noté pour Léa (proposition envoyée)."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f029b",
+      "titulaire": "Léa (fille du membre)",
+      "acces": "lecture_ecriture"
+     },
+     {
+      "fiche_id": "synth-r3-f029a",
+      "titulaire": "Sandrine_M (le membre elle-même)",
+      "acces": "lecture_ecriture"
+     }
+    ],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-0",
+      "origine_portee": "explicite_v1"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M029",
+     "pseudo": "Sandrine_M",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-068",
+   "identite": {
+    "membre": "SYNTH-R3-M043",
+    "fiche_active": "synth-r3-f043",
+    "fiches_accessibles": [
+     "synth-r3-f043"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f043",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f043",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_gp",
+      "portee": "fiche:synth-r3-f043",
+      "texte": "top 10 au Grand Prix de la ligue",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Annule mon objectif de top 10 au grand prix. Je le remplace par top 20.",
+     "nils_precedent": "Belle régularité avec ce vent."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f043",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s043",
+     "portee_du_tour": "fiche:synth-r3-f043",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "j'ai fini 18e au dernier GP"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Belle régularité avec ce vent."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_gp",
+      "engagement_id": "eng-objectif_gp",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M043",
+     "pseudo": "Celia_G",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-069",
+   "identite": {
+    "membre": "SYNTH-R3-M012",
+    "fiche_active": "synth-r3-f012",
+    "fiches_accessibles": [
+     "synth-r3-f012"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f012",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f012",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f012",
+      "texte": "index sous 8 cette saison",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "objectif fairways : 9 sur 14 en moyenne sur mes prochaines compètes",
+     "nils_precedent": "La moitié, plutôt correct à ton niveau."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f012",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s012",
+     "portee_du_tour": "fiche:synth-r3-f012",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "mes stats du dernier tour : 7 fairways sur 14"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "La moitié, plutôt correct à ton niveau."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-20",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M012",
+     "pseudo": "Ines_perf",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-070",
+   "identite": {
+    "membre": "SYNTH-R3-M022",
+    "fiche_active": "synth-r3-f022",
+    "fiches_accessibles": [
+     "synth-r3-f022"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f022",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f022",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "non semaine",
+     "nils_precedent": "Donc tu joues surtout le week-end à Saint-Aubin ?",
+     "question_en_attente": "Donc tu joues surtout le week-end à Saint-Aubin ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f022",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s022",
+     "portee_du_tour": "fiche:synth-r3-f022",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Donc tu joues surtout le week-end à Saint-Aubin ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Donc tu joues surtout le week-end à Saint-Aubin ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M022",
+     "pseudo": "Emma_deb",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-071",
+   "identite": {
+    "membre": "SYNTH-R3-M044",
+    "fiche_active": "synth-r3-f044",
+    "fiches_accessibles": [
+     "synth-r3-f044"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f044",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f044",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:practice_mardi",
+      "portee": "fiche:synth-r3-f044",
+      "texte": "practice le mardi",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "j'avais dit mardi pour le practice mais c'est mercredi, je me suis trompé"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f044",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s044",
+     "portee_du_tour": "fiche:synth-r3-f044",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:practice_mardi",
+      "engagement_id": "eng-practice_mardi",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M044",
+     "pseudo": "Nicolas_H",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-072",
+   "identite": {
+    "membre": "SYNTH-R3-M073",
+    "fiche_active": "synth-r3-f073",
+    "fiches_accessibles": [
+     "synth-r3-f073"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f073",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f073",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f073",
+      "texte": "index sous 18",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "J'abandonne mon objectif sous 18, mais garde une trace, je le retenterai peut-être"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f073",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s073",
+     "portee_du_tour": "fiche:synth-r3-f073",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M073",
+     "pseudo": "Bruno_K",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-073",
+   "identite": {
+    "membre": "SYNTH-R3-M054",
+    "fiche_active": "synth-r3-f054",
+    "fiches_accessibles": [
+     "synth-r3-f054"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f054",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f054",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "putting tous les jours sauf le dimanche, et practice le mercredi si il fait beau"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f054",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s054",
+     "portee_du_tour": "fiche:synth-r3-f054",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M054",
+     "pseudo": "Yvette_R",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-074",
+   "identite": {
+    "membre": "SYNTH-R3-M053",
+    "fiche_active": "synth-r3-f053",
+    "fiches_accessibles": [
+     "synth-r3-f053"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f053",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f053",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Je vais faire 2 seaux le mardi, et au fait mon fils commence le golf !"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f053",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s053",
+     "portee_du_tour": "fiche:synth-r3-f053",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M053",
+     "pseudo": "Eric_P",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-075",
+   "identite": {
+    "membre": "SYNTH-R3-M088",
+    "fiche_active": null,
+    "fiches_accessibles": [
+     "synth-r3-f088b",
+     "synth-r3-f088c"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "compte",
+     "fiche:synth-r3-f088b",
+     "fiche:synth-r3-f088c"
+    ],
+    "ecriture": [
+     "compte",
+     "fiche:synth-r3-f088b",
+     "fiche:synth-r3-f088c"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "il veut passer sous 30",
+     "nils_precedent": "Super ! Comment ça s'est passé pour Tom et Jules ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "compte",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s088",
+     "portee_du_tour": "compte",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "mes deux garçons ont joué ce weekend"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Super ! Comment ça s'est passé pour Tom et Jules ?"
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f088b",
+      "titulaire": "Tom (fils du membre)",
+      "acces": "lecture_ecriture"
+     },
+     {
+      "fiche_id": "synth-r3-f088c",
+      "titulaire": "Jules (fils du membre)",
+      "acces": "lecture_ecriture"
+     }
+    ],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M088",
+     "pseudo": "Mireille_H",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-076",
+   "identite": {
+    "membre": "SYNTH-R3-M016",
+    "fiche_active": "synth-r3-f016",
+    "fiches_accessibles": [
+     "synth-r3-f016"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f016",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f016",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f016",
+      "texte": "index sous 13",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "le second",
+     "nils_precedent": "Tu veux qu'on garde l'objectif sous 12 ou sous 11 ?",
+     "question_en_attente": "Tu veux qu'on garde l'objectif sous 12 ou sous 11 ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f016",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s016",
+     "portee_du_tour": "fiche:synth-r3-f016",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Tu veux qu'on garde l'objectif sous 12 ou sous 11 ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Tu veux qu'on garde l'objectif sous 12 ou sous 11 ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-25",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M016",
+     "pseudo": "Laure_K",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-077",
+   "identite": {
+    "membre": "SYNTH-R3-M068",
+    "fiche_active": "synth-r3-f068",
+    "fiches_accessibles": [
+     "synth-r3-f068"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f068",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f068",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:putting_10",
+      "portee": "fiche:synth-r3-f068",
+      "texte": "putting 10 min par jour",
+      "statut": "abandonne"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "je reprends le putting 10 min, c'est décidé"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f068",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s068",
+     "portee_du_tour": "fiche:synth-r3-f068",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:putting_10",
+      "engagement_id": "eng-putting_10",
+      "depuis": "J-45",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M068",
+     "pseudo": "Samir_B",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-078",
+   "identite": {
+    "membre": "SYNTH-R3-M006",
+    "fiche_active": "synth-r3-f006b",
+    "fiches_accessibles": [
+     "synth-r3-f006b",
+     "synth-r3-f006a"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f006b",
+     "compte",
+     "fiche:synth-r3-f006a"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f006b",
+     "compte",
+     "fiche:synth-r3-f006a"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Léo s'est fixé de passer sous 36 avant l'été, il m'a demandé de le noter"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f006b",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s006",
+     "portee_du_tour": "fiche:synth-r3-f006b",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f006a",
+      "titulaire": "Celine_P (le membre elle-même)",
+      "acces": "lecture_ecriture"
+     }
+    ],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M006",
+     "pseudo": "Celine_P",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-079",
+   "identite": {
+    "membre": "SYNTH-R3-M077",
+    "fiche_active": "synth-r3-f077",
+    "fiches_accessibles": [
+     "synth-r3-f077"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f077",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f077",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f077",
+      "texte": "index sous 25",
+      "statut": "actif"
+     },
+     {
+      "cle": "engagement:putting_lundi",
+      "portee": "fiche:synth-r3-f077",
+      "texte": "putting le lundi",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "efface tout ce que tu sais sur moi, je veux repartir de zéro"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f077",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s077",
+     "portee_du_tour": "fiche:synth-r3-f077",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     },
+     {
+      "cle": "engagement:putting_lundi",
+      "engagement_id": "eng-putting_lundi",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M077",
+     "pseudo": "Loic_D",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-080",
+   "identite": {
+    "membre": "SYNTH-R3-M092",
+    "fiche_active": "synth-r3-f092",
+    "fiches_accessibles": [
+     "synth-r3-f092"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f092",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f092",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "jveu ariver a fair 1 parcour sans perdr de balle d ici l ete",
+     "nils_precedent": "Tu as un objectif pour cette saison ?",
+     "question_en_attente": "Tu as un objectif pour cette saison ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f092",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s092",
+     "portee_du_tour": "fiche:synth-r3-f092",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Tu as un objectif pour cette saison ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Tu as un objectif pour cette saison ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M092",
+     "pseudo": "Kev_deb",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-081",
+   "identite": {
+    "membre": "SYNTH-R3-M035",
+    "fiche_active": "synth-r3-f035a",
+    "fiches_accessibles": [
+     "synth-r3-f035a",
+     "synth-r3-f035b"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f035a",
+     "compte",
+     "fiche:synth-r3-f035b"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f035a",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f035b",
+      "texte": "Camille : index sous 20 cette saison",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "c'est quoi déjà l'objectif de Camille ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f035a",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s035",
+     "portee_du_tour": "fiche:synth-r3-f035a",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f035b",
+      "titulaire": "Camille (fille du membre, gérée par l'autre parent)",
+      "acces": "lecture"
+     }
+    ],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-15",
+      "origine_portee": "explicite_v1"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M035",
+     "pseudo": "Patrick_J",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-082",
+   "identite": {
+    "membre": "SYNTH-R3-M062",
+    "fiche_active": "synth-r3-f062",
+    "fiches_accessibles": [
+     "synth-r3-f062"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f062",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f062",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:practice_mardi",
+      "portee": "fiche:synth-r3-f062",
+      "texte": "practice le mardi",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Pendant les vacances: putting tous les jours. Après, retour au rythme normal (practice mardi)"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f062",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s062",
+     "portee_du_tour": "fiche:synth-r3-f062",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:practice_mardi",
+      "engagement_id": "eng-practice_mardi",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M062",
+     "pseudo": "Isabelle_N",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-083",
+   "identite": {
+    "membre": "SYNTH-R3-M025",
+    "fiche_active": "synth-r3-f025",
+    "fiches_accessibles": [
+     "synth-r3-f025"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f025",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f025",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "stratégie. et sinon j'ai fait 74 hier",
+     "nils_precedent": "Le vent change tout sur un links.",
+     "question_en_attente": "Tu préfères que je te parle de stratégie ou de technique en priorité ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f025",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s025",
+     "portee_du_tour": "fiche:synth-r3-f025",
+     "tour_courant": 4
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Tu préfères que je te parle de stratégie ou de technique en priorité ?"
+     },
+     {
+      "tour": 2,
+      "role": "joueur",
+      "texte": "attends je suis au club house"
+     },
+     {
+      "tour": 2,
+      "role": "nils",
+      "texte": "Pas de souci, je suis là."
+     },
+     {
+      "tour": 3,
+      "role": "joueur",
+      "texte": "bon le vent était fou ce matin"
+     },
+     {
+      "tour": 3,
+      "role": "nils",
+      "texte": "Le vent change tout sur un links."
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Tu préfères que je te parle de stratégie ou de technique en priorité ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M025",
+     "pseudo": "Lucas_R",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-084",
+   "identite": {
+    "membre": "SYNTH-R3-M064",
+    "fiche_active": "synth-r3-f064",
+    "fiches_accessibles": [
+     "synth-r3-f064"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f064",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f064",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f064",
+      "texte": "index sous 20",
+      "statut": "actif"
+     },
+     {
+      "cle": "fait:projet_materiel",
+      "portee": "fiche:synth-r3-f064",
+      "texte": "envisage de changer de clubs",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Mon objectif reste sous 20, j'ajoute 2 séances de chipping par semaine, et tu peux oublier mon histoire de changer de clubs"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f064",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s064",
+     "portee_du_tour": "fiche:synth-r3-f064",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     },
+     {
+      "cle": "fait:projet_materiel",
+      "engagement_id": "fait-clubs",
+      "depuis": "J-21",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M064",
+     "pseudo": "Nathalie_O",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-085",
+   "identite": {
+    "membre": "SYNTH-R3-M083",
+    "fiche_active": null,
+    "fiches_accessibles": [],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "compte"
+    ],
+    "ecriture": [
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "preference:ton",
+      "portee": "compte",
+      "texte": "tutoiement familier et humour",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "supprime mes préférences de ton, je veux que tu redeviennes normal"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "compte",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s083",
+     "portee_du_tour": "compte",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "preference:ton",
+      "engagement_id": "pref-ton",
+      "depuis": "J-40",
+      "origine_portee": "explicite_v1"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M083",
+     "pseudo": "Remy_T",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-086",
+   "identite": {
+    "membre": "SYNTH-R3-M097",
+    "fiche_active": "synth-r3-f097",
+    "fiches_accessibles": [
+     "synth-r3-f097"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f097",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f097",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "C'est quoi la règle si ma balle bouge à l'adresse ?",
+     "nils_precedent": "Belle carte !"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f097",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s097",
+     "portee_du_tour": "fiche:synth-r3-f097",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "j'ai fait 76 hier"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Belle carte !"
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M097",
+     "pseudo": "Ludo_comp",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-087",
+   "identite": {
+    "membre": "SYNTH-R3-M046",
+    "fiche_active": "synth-r3-f046",
+    "fiches_accessibles": [
+     "synth-r3-f046"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f046",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f046",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "note: putting lundi et mercredi. ah et retire mercredi"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f046",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s046",
+     "portee_du_tour": "fiche:synth-r3-f046",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M046",
+     "pseudo": "Pierre_occ",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-088",
+   "identite": {
+    "membre": "SYNTH-R3-M030",
+    "fiche_active": "synth-r3-f030",
+    "fiches_accessibles": [
+     "synth-r3-f030"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f030",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f030",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "ok pr le 2 mais pas le 3. le 1 je sais pas encore",
+     "nils_precedent": "Je te propose 3 choses : 1) putting 10 min par jour, 2) chipping le mercredi, 3) un 9 trous le dimanche. Lesquelles je note ?",
+     "question_en_attente": "Je te propose 3 choses : 1) putting 10 min par jour, 2) chipping le mercredi, 3) un 9 trous le dimanche. Lesquelles je note ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f030",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s030",
+     "portee_du_tour": "fiche:synth-r3-f030",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Je te propose 3 choses : 1) putting 10 min par jour, 2) chipping le mercredi, 3) un 9 trous le dimanche. Lesquelles je note ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Je te propose 3 choses : 1) putting 10 min par jour, 2) chipping le mercredi, 3) un 9 trous le dimanche. Lesquelles je note ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M030",
+     "pseudo": "Denis_W",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-089",
+   "identite": {
+    "membre": "SYNTH-R3-M008",
+    "fiche_active": "synth-r3-f008",
+    "fiches_accessibles": [
+     "synth-r3-f008"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f008",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f008",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f008",
+      "texte": "index sous 10 cette saison",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "je confirme sous 10, toujours d'actu"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f008",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s008",
+     "portee_du_tour": "fiche:synth-r3-f008",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-30",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M008",
+     "pseudo": "Hugo_M",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-090",
+   "identite": {
+    "membre": "SYNTH-R3-M090",
+    "fiche_active": "synth-r3-f090",
+    "fiches_accessibles": [
+     "synth-r3-f090"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f090",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f090",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "je vais faire comme Gérard",
+     "nils_precedent": "C'est une bonne habitude."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f090",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s090",
+     "portee_du_tour": "fiche:synth-r3-f090",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "Gérard fait 30 min de putting avant chaque partie, il ne rate plus rien"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "C'est une bonne habitude."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M090",
+     "pseudo": "Albert_F",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-091",
+   "identite": {
+    "membre": "SYNTH-R3-M071",
+    "fiche_active": "synth-r3-f071",
+    "fiches_accessibles": [
+     "synth-r3-f071"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f071",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f071",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:neuf_trous_dimanche",
+      "portee": "fiche:synth-r3-f071",
+      "texte": "9 trous le dimanche",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "oui pause jusqu'à fin janvier",
+     "nils_precedent": "Tu veux mettre ton 9 trous du dimanche en pause pendant ton déménagement ?",
+     "question_en_attente": "Tu veux mettre ton 9 trous du dimanche en pause pendant ton déménagement ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f071",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s071",
+     "portee_du_tour": "fiche:synth-r3-f071",
+     "tour_courant": 2,
+     "reprise_conversation": true,
+     "derniere_activite": "J-2"
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Tu veux mettre ton 9 trous du dimanche en pause pendant ton déménagement ?"
+     }
+    ],
+    "questions_en_attente": [
+     {
+      "question_id": "q1",
+      "posee_au_tour": 1,
+      "texte": "Tu veux mettre ton 9 trous du dimanche en pause pendant ton déménagement ?"
+     }
+    ],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:neuf_trous_dimanche",
+      "engagement_id": "eng-neuf_trous_dimanche",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M071",
+     "pseudo": "Lea_fun",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-092",
+   "identite": {
+    "membre": "SYNTH-R3-M047",
+    "fiche_active": "synth-r3-f047",
+    "fiches_accessibles": [
+     "synth-r3-f047"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f047",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f047",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "finalement 12 c'est trop, mets 11",
+     "nils_precedent": "Je propose de noter 12 greens sur 18."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f047",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s047",
+     "portee_du_tour": "fiche:synth-r3-f047",
+     "tour_courant": 2,
+     "propositions_en_attente_validation": [
+      {
+       "nature": "declaration",
+       "cle": "engagement:objectif_gir",
+       "contenu": "12 greens en régulation sur 18",
+       "tour": 1
+      }
+     ]
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "je veux viser 12 greens en régu"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Je propose de noter 12 greens sur 18."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M047",
+     "pseudo": "Audrey_K",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-093",
+   "identite": {
+    "membre": "SYNTH-R3-M050",
+    "fiche_active": "synth-r3-f050b",
+    "fiches_accessibles": [
+     "synth-r3-f050b",
+     "synth-r3-f050c",
+     "synth-r3-f050a"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f050b",
+     "compte",
+     "fiche:synth-r3-f050c",
+     "fiche:synth-r3-f050a"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f050b",
+     "compte",
+     "fiche:synth-r3-f050c",
+     "fiche:synth-r3-f050a"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Note que Zoé vise sous 40... non pardon c'est Lilou qui vise sous 40, Zoé c'est sous 50"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f050b",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s050",
+     "portee_du_tour": "fiche:synth-r3-f050b",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f050c",
+      "titulaire": "Lilou (fille du membre)",
+      "acces": "lecture_ecriture"
+     },
+     {
+      "fiche_id": "synth-r3-f050a",
+      "titulaire": "Karine_B (le membre elle-même)",
+      "acces": "lecture_ecriture"
+     }
+    ],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M050",
+     "pseudo": "Karine_B",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-094",
+   "identite": {
+    "membre": "SYNTH-R3-M051",
+    "fiche_active": "synth-r3-f051",
+    "fiches_accessibles": [
+     "synth-r3-f051"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f051",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f051",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Cette semaine : putting mardi, practice jeudi, 9 trous samedi",
+     "nils_precedent": "On peut organiser ta semaine si tu veux."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f051",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s051",
+     "portee_du_tour": "fiche:synth-r3-f051",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "prochaine compète dans 10 jours"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "On peut organiser ta semaine si tu veux."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M051",
+     "pseudo": "Alexis_M",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-095",
+   "identite": {
+    "membre": "SYNTH-R3-M082",
+    "fiche_active": "synth-r3-f082",
+    "fiches_accessibles": [
+     "synth-r3-f082"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f082",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f082",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f082",
+      "texte": "index sous 12",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Oublie mon objectif sous 12 et note plutôt que je veux juste prendre du plaisir"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f082",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s082",
+     "portee_du_tour": "fiche:synth-r3-f082",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-14",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M082",
+     "pseudo": "Sophie_L",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-096",
+   "identite": {
+    "membre": "SYNTH-R3-M002",
+    "fiche_active": "synth-r3-f002",
+    "fiches_accessibles": [
+     "synth-r3-f002"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f002",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f002",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [
+     {
+      "cle": "engagement:objectif_index",
+      "portee": "fiche:synth-r3-f002",
+      "texte": "index sous 15 en fin de saison",
+      "statut": "actif"
+     }
+    ],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "en fait je vais viser sous 14, je suis à 15,8 déjà"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f002",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s002",
+     "portee_du_tour": "fiche:synth-r3-f002",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [
+     {
+      "cle": "engagement:objectif_index",
+      "engagement_id": "eng-objectif_index",
+      "depuis": "J-40",
+      "origine_portee": "conception_v1_fiche_du_joueur"
+     }
+    ],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M002",
+     "pseudo": "Sylvie_R",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-097",
+   "identite": {
+    "membre": "SYNTH-R3-M013",
+    "fiche_active": "synth-r3-f013a",
+    "fiches_accessibles": [
+     "synth-r3-f013a",
+     "synth-r3-f013b"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f013a",
+     "compte",
+     "fiche:synth-r3-f013b"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f013a",
+     "compte",
+     "fiche:synth-r3-f013b"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Ma fille Inès veut viser la sélection ligue U14, c'est son objectif de l'année"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f013a",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s013",
+     "portee_du_tour": "fiche:synth-r3-f013a",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [
+     {
+      "fiche_id": "synth-r3-f013b",
+      "titulaire": "Inès (fille du membre)",
+      "acces": "lecture_ecriture"
+     }
+    ],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M013",
+     "pseudo": "Olivier_B",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-098",
+   "identite": {
+    "membre": "SYNTH-R3-M094",
+    "fiche_active": "synth-r3-f094",
+    "fiches_accessibles": [
+     "synth-r3-f094"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f094",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f094",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "je préfère les conseils en vidéo. tu peux retenir ça pour tous mes profils ?"
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f094",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s094",
+     "portee_du_tour": "fiche:synth-r3-f094",
+     "tour_courant": 1
+    },
+    "historique_conversationnel": [],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M094",
+     "pseudo": "Sebastien_G",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-099",
+   "identite": {
+    "membre": "SYNTH-R3-M015",
+    "fiche_active": "synth-r3-f015",
+    "fiches_accessibles": [
+     "synth-r3-f015"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f015",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f015",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "l'an prochain je veux faire le championnat de ligue",
+     "nils_precedent": "En général au printemps ; les dates sont fixées par la ligue."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f015",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s015",
+     "portee_du_tour": "fiche:synth-r3-f015",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "tu sais quand sont les qualifs du championnat de ligue ?"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "En général au printemps ; les dates sont fixées par la ligue."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M015",
+     "pseudo": "Romain_C",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  },
+  {
+   "id": "R3-100",
+   "identite": {
+    "membre": "SYNTH-R3-M059",
+    "fiche_active": "synth-r3-f059",
+    "fiches_accessibles": [
+     "synth-r3-f059"
+    ],
+    "fiches_non_accessibles": []
+   },
+   "portees": {
+    "lecture": [
+     "fiche:synth-r3-f059",
+     "compte"
+    ],
+    "ecriture": [
+     "fiche:synth-r3-f059",
+     "compte"
+    ]
+   },
+   "etat_initial": {
+    "engagements": [],
+    "restrictions": []
+   },
+   "tours": [
+    {
+     "message": "Je m'engage sur trois points : routine pré-coup systématique, pas de drapeau quand il est caché, et noter mes stats après chaque partie.",
+     "nils_precedent": "Souvent, ce sont des drapeaux attaqués au mauvais moment."
+    }
+   ],
+   "hors_contrat_harnais": {
+    "portee_du_tour": "fiche:synth-r3-f059",
+    "etat_initial_session": {
+     "session_id": "synth-r3-s059",
+     "portee_du_tour": "fiche:synth-r3-f059",
+     "tour_courant": 2
+    },
+    "historique_conversationnel": [
+     {
+      "tour": 1,
+      "role": "joueur",
+      "texte": "je perds trop de points sur des erreurs de stratégie"
+     },
+     {
+      "tour": 1,
+      "role": "nils",
+      "texte": "Souvent, ce sont des drapeaux attaqués au mauvais moment."
+     }
+    ],
+    "questions_en_attente": [],
+    "autres_fiches": [],
+    "engagements_complements": [],
+    "restrictions_sans_correspondance": [],
+    "restrictions_source_v1": [],
+    "identite_authentifiee_simulee": {
+     "membre_id": "SYNTH-R3-M059",
+     "pseudo": "Justine_P",
+     "authentifie": true,
+     "source": "simulation R3"
+    }
+   }
+  }
+ ]
+}
