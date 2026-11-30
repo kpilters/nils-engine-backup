@@ -615,4 +615,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Script** `outils/reproduire_conducteur_v04.ps1` `e38afd1e68dc654d3f8c5f04a0beb2fe299bd704dc9b69e3b1849e6b2674be95` (commit `4eba2c9`) **VALIDÉ** pour l'exécution par Kris. Diff limité à D-064 : version attendue `v22.22.3`, seul chemin `hermes` admis = le chemin exact de D-064, mode `-ReleverNode`. Rien d'autre n'est lu dans le dossier de Hermes.
 - **RB-16.2 levée** à condition que ZEUS consigne ici l'empreinte et la version relevées par Kris avant l'exécution, et que cette empreinte soit passée par `-NodeSha256`. **RB-16.3 levée** (D-064).
 - **Risque résiduel signalé** : Windows et Node chargent des DLL et modules placés à côté de `node.exe` ; non atteint par le conducteur (modules intégrés et relatifs seulement). **Parade de SECURITY : la copie du binaire hors du dossier de Hermes**, qui sert aussi aux rejeux autonomes.
+- **Suite en D-066.**
 - **Non bloquants** : RN-16.16 (aide du script encore en v22.23.5) ; RN-16.17 (`-VersionAttendue` à ne pas changer sans décision) ; RN-16.18 (liens et jonctions non résolus) ; RN-16.19.
+
+## D-066. Node de référence, copie R3 et D1
+
+- **Date** : 30/11/2026. **Source** : Kris (intervention n° 3a, hors de Claude) ; contrôles de ZEUS [V Get-FileHash].
+- **Node de référence (RB-16.2)** : copie du binaire existant, hors du dossier de Hermes : `C:\NILS\outils-externes\node-v22.22.3\node.exe`, **SHA-256 `780f44f2c53c108bae261ada21a525b4bfe733c020ac85e41bfe94479090ac9b`** [D Kris, V ZEUS], version **v22.22.3** [D Kris, relevé `-ReleverNode`]. C'est l'invariant des exécutions et des rejeux : toute autre empreinte arrête le script. **RB-16.2 levée.**
+- **Copie R3** : simulation conforme [D Kris] ; copie faite : `C:\NILS\quarantaine\LOT-I\I4-R3\R3_JEV_100_CAS_ENTREES_v1_1.json`, 157 104 octets, SHA-256 `4a5d49ee5b0efb51e621eff5ed4dc0c7559c1e41b345d6815bc8100d73ddc9b7` = valeur de JEV [V ZEUS]. Manifeste source `2f88d38b…37d8f18` [V], identique à l'octet à `LISTE_I4-R3.tsv` (une seule ligne égale : l'ancrage repose sur la vérification de Kris, comme pour I1-B).
+- **D1** : corpus déclaré entièrement synthétique ; 100 identités simulées, 100 identifiants préfixés `SYNTH-R3`, aucune adresse électronique détectée [D Kris]. Condition RC-DP de SEC-NE-16 §1 remplie.
+- **Suite** : import d'R3 par DEVOS (seul dans son commit, SEC-NE-16 §1), qualification de `lot-i/i4-exec` par QUALYS, fusion dans `main`, puis première exécution par Kris.
