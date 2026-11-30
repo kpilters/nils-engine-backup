@@ -682,4 +682,17 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **C5, conditions bloquantes RB-17.7 à 17.11** : instance désignée par Kris ; import dans un **nouveau** workflow, jamais dans le gel (`versionId` du gel `ea0847e1…` vérifiée inchangée) ; inactif, `callerIds` vide, aucune exécution ; ré-export (`pinData`, `staticData` vides, comptage F, V, G+) ; `verifier_import.js` = `identique: true` (exécutable hors ligne par DEVOS ou QUALYS avec le Node de référence) complété par une comparaison complète des `settings`, du nom, des 50 nœuds et des credentials.
 - **RN-17.5** : `settings.availableInMCP: true` hérité du gel ; Kris s'assure qu'aucun agent n'a accès au MCP de l'instance n8n.
 - **Restent bloquants pour la suite** : simulateur avant le harnais R4 ; O-6, R-17.N1, N3 avant `propositions_memoire` ; O-2 avant V-4 ; GO `callerIds` du candidat avant **V-0 en ligne**.
+- **Suite : D-072.**
 - **Correction de ZEUS** : P2-a mesure le conducteur gelé v0.3.2, pas v0.4. Le premier comportement **du conducteur v0.4** visible en recette est **V-0 en ligne** (après C5 et le GO `callerIds` du candidat).
+
+## D-072. ENG-01 et ENG-03 rendus ; arbitrages de ZEUS sur le banc de continuité
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS pour A-1, A-2, A-4 (organisation du banc, dans le mandat GO 3) ; Kris pour le reste.
+- **ENG-01** (`preparation/ENG-01/AVENANT_v0_4_E1_E2_projet.md`) : avenant AV-1. E-1 sans code (champ `v04` contractuel) ; E-2, option B recommandée (drapeau `controle_contexte`, candidat v0.4.1, 9 tests, CA-1 à CA-7). Points P-1 à P-6 **présentés à Kris (paquet K2)**.
+- **ENG-03** (`preparation/ENG-03/SPEC_CONTINUITE_v0_4.md`, projet v1) : 17 règles R-0 à R-17 reliées au code ; le conducteur n'a pas d'état propre (tout vient de `session` et `historique` renvoyés par l'appelant). Écarts contrat/code EC-1 à EC-8, dont **EC-3 : `debrief`, déclaré « intégré en lecture » au registre §8, n'est jamais sélectionné par le conducteur** (« Débriefe ma partie » part vers `data.analyse_carte`) ; EC-4 : dates résolues sur l'horloge du serveur, pas sur `date_ref`.
+- **Arbitrages de ZEUS pour le banc NR-LEG CONT, couche ouverte** :
+  - **A-1** : CONT-2, CONT-4 et CONT-7 construits **sans `debrief`** (avec `data` et `eos`) ; EC-3 est consigné comme constat fonctionnel à traiter dans le développement, et présenté à Kris (le périmètre de l'Alpha n'est pas modifié par ZEUS) ;
+  - **A-2** : la fusion T3 minimale proposée par ATHÉNA sert de référence au banc, consignée avec lui ;
+  - **A-4** : dans le banc, `date_ref` est fixé à la date d'exécution (consigne du banc) ; la sélection n'est pas corrigée, pour ne pas rompre V-0.
+- **Restent à Kris** : A-3 (consigne de référence du comportement textuel, O-7) ; A-5 (liste fermée EOS de référence : 15, 26 ou 10) ; CONT-6 bloquée d'ici là ; CONT-5 dépend d'AV-1.
+- **Lancé** : ALP-Q4 (QUALYS, couche ouverte CONT, cas synthétiques).
