@@ -581,4 +581,17 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Incohérences de production consignées, sans intervention** : libellé de version réécrit en `q1.5` par « Qualifier ? » alors que q1.6 est envoyé (21 champs) ; décodage par un contrat embarqué q1.4 qui ne liste pas `merite`, alors que la porte Mérite s'ouvre si Jev répond `merite` avec une confiance ≥ 0,60 (depuis v2.9.46) ; conservation du thème au journal non vérifiée ; ligne q1.7 = c2 périmée dans `REGISTRE_COMPOSANTS`.
 - **Sessions historiques** : CORE et JEV ne sont plus sollicités, sauf information indispensable et introuvable. **NILS FACTORY reprend la responsabilité de ces composants.**
 - **Cadre** : aucune modification de la production. Objectif : préparer la reproduction locale du conducteur, présenter seulement les arbitrages indispensables, viser le **GO 3**.
+- **Suite en D-063.**
 - **Constat de ZEUS [V, 30/11]** : la seule installation de Node du W3 est celle de Hermes (`…\AppData\Local\hermes\node\node.exe`) ; aucune installation indépendante aux emplacements usuels. EX-4 interdit le moteur de Hermes. Le fichier d'entrées R3 n'est pas en quarantaine (écarté par les listes).
+
+## D-063. Conditions de la première exécution du conducteur (SEC-NE-16) ; script de reproduction validé
+
+- **Date** : 30/11/2026. **Source** : `preparation/LOT-I/SEC-NE-16_execution_conducteur.md` (SECURITY, §1 à §9).
+- **Avis : AUTORISÉ sous conditions** pour la première exécution 5.5.2. Veto de gouvernance, pas blocage système.
+- **RB-9 levée** pour le seul fichier `R3_JEV_100_CAS_ENTREES_v1_1.json` (`4a5d49ee…`), aux 6 conditions du §1 (dont D1 et D2 de Kris ; import seul dans son commit, annoté « CORP-01 A, banc ouvert » ; 0 occurrence de l'empreinte des attendus `a01d78c7…`).
+- **Contradiction sous-processus : résolue** [V statique, SECURITY] : la seule occurrence de `child_process` et de `fetch` est le littéral d'une expression de garde (`run_tests_hors_ligne.js` l. 70) ; les scripts ne chargent que `fs`, `path`, `crypto` ; le code évalué par `new Function` n'a aucun accès réseau.
+- **EX-5** : SECURITY recommande (b) pour la première exécution, avec le **critère EX-3 v2** (§8.2 : liste fermée de membres autorisés de `process`, alias et crochets comptés). Pour les rejeux, SECURITY recommande (a) un pare-feu permanent sur le `node.exe` portable ; ZEUS recommande le recomptage automatique (sans modification de Windows). **Décision de Kris attendue (RB-16.3).**
+- **Node portable v22.23.5** suffisant pour EX-4 (§4) : téléchargé et vérifié par Kris, hors `PATH`, empreinte de `node.exe` vérifiée par le script.
+- **Script `outils/reproduire_conducteur_v04.ps1` VALIDÉ** : `b192ac9f1c03feeda1871e16f2defefef5a2371b10194be0a935947256557dd6` (commit `877ec4c`, branche `lot-i/i4-exec`) ; **RB-16.4 levée** (§9). Repli `-EcritureDossierTests` admis seulement après un premier lancement arrêté par le refus d'un fichier dans `--allow-fs-write`, consigné par ZEUS, interdit dans les rejeux sans nouvel avis. `-SansPermission` seulement sur décision écrite de Kris. Recomptage EX-3 v2 sur le code actuel : 0 hors exception [D DEVOS].
+- **Rejeux en mode Auto par DEVOS et QUALYS (GO 3)** : autorisés après une première exécution réussie et consignée (`daf83f8b…`, 97 sur 97, EX-7 conforme), invariants figés, extraction neuve et script seuls, arrêts EX-8 (§5).
+- **Restent bloquants** : RB-16.1 (conditions RB-9, dont le commit d'R3 et du plan P2-a dans `main` avant le clone), RB-16.2 (Node), RB-16.3 (décision de Kris sur EX-5 et le critère v2).
