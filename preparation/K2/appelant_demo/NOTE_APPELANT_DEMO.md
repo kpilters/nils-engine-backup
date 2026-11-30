@@ -13,10 +13,10 @@
 | `codes_noeuds_demo.json`, `EMPREINTES_CODE_PAR_NOEUD_DEMO.txt` | Code de chaque nœud (7) et son SHA-256. |
 | `noeuds/*.js` | Sources du code des nœuds modifiés (paramètres, garde, plan, appel, valider, rapport). |
 | `construire_appelant_demo.js` | Produit les 4 fichiers ci-dessus à partir de `appelant_v0/` (lu seulement) et de `noeuds/`. |
-| `tests_hors_ligne_demo.js` | 86 contrôles hors ligne. |
+| `tests_hors_ligne_demo.js` | 101 contrôles hors ligne. |
 
 SHA-256 de livraison : `workflow_appelant_demo.json` = `89ce38a4b76f1bf3d9658752362f4977c78eafe09db1c64d67cabe54246c8a1e` ; `appelant_demo_sdk.js` = `b7a5a82609cf9deda888f13f99165474882cbccc108b0808185b5cf100b3f6a3`.
-Reproduction : `node construire_appelant_demo.js` puis `node tests_hors_ligne_demo.js` (obtenu : **86 OK, 0 échec**).
+Reproduction : `node construire_appelant_demo.js` puis `node tests_hors_ligne_demo.js` (obtenu : **101 OK, 0 échec**).
 
 ## 2. Ce qui change par rapport à V-0
 
@@ -29,7 +29,7 @@ Inchangés : graphe, nœuds de table, boucle, IF, requête de tarifs (lecture se
 | Contrôle registre | Code de V-0, seul le nom du nœud de garde et les libellés changent. |
 | Plan de démonstration (ex « Plan des 87 tours ») | 10 conversations, 35 tours (§4). |
 | Appel | Envoie `v04: { v: 2, drapeaux }` selon le profil ; porte `session` et `historique` d'un tour au suivant dans une conversation ; `tour_id` = rang ; `date_ref` = date du jour à Paris. |
-| Valider | Version et drapeaux selon le profil (§3) ; applique le delta à la session de la conversation (fusion T3 de référence du banc CONT) ; rapport enrichi. |
+| Valider | Version et drapeaux selon le profil (§3) ; applique le delta à la session de la conversation (fusion T3 de référence du banc CONT) ; rapport enrichi. K2-DEMO-2 : l'échec d'un appel de compétence est consigné (`appels_echoues`), sans arrêt. |
 | Rapport | Type `resultats_techniques_demo`, profil, drapeaux, par conversation ; purge l'état des conversations. |
 
 Noms de nœuds changés : « Lancer démo », « Garde démo », « Plan de démonstration », « Conducteur visé (candidat v0.4.1) ». Le JSON n'a pas été importé dans n8n [I] : mêmes limites que V-0 (champs des nœuds de table, expressions dans les identifiants ; repli décrit dans la note V-0 §4). Les empreintes de code font foi.
@@ -48,6 +48,7 @@ Ce que v0.4.1 annonce [V par lecture du code, non exécuté] :
 - `traces.v04.version = nils.conducteur@0.4.1-cand` dès que `v04.v = 2` est envoyé, **drapeaux éteints comme allumés** (nœud « v0.4 Validation et restitution »). Drapeaux éteints, `traces.v04.drapeaux.actifs = []`, pas de `traces.v04.controle`. `controle_contexte` allumé : `traces.v04.controle` présent (clé absente sinon).
 - La version d'enveloppe `traces.versions.conducteur` n'est pas réécrite par ces nœuds (le nœud gelé « Mémoire » la pose : `nils.conducteur@0.3.2-mem`) ; la version `0.4.1-cand` n'y figure que sur la voie terminale `aiguillage_seul`, réservée au banc.
 - « Valider » admet donc `traces.versions.conducteur` dans {`0.3.2-mem`, `0.4.1-cand`}, exige `traces.v04.version` = `0.4.1-cand`, des `actifs` égaux au profil et aucune erreur de drapeau. Sinon arrêt (`version_conducteur_inattendue`, `traces_v04_absentes`, `version_v04_inattendue`, `drapeaux_inattendus`) après un tour payé au plus. Si ENG-06 change la version annoncée, la liste est dans le nœud « Plan de démonstration » (`versions_v04_ok`, `versions_conducteur_ok`) : modification d'une ligne, à relire.
+- **Échec d'appel de compétence (K2-DEMO-2, décision de ZEUS)** : une entrée de journal de type compétence dont le statut n'est ni `ok`, ni `partiel`, ni `vide` (absent compris) est consignée dans la ligne du tour, champ `appels_echoues` (capacité, compétence, statut, motif réduit à un code court ou `<texte_omis>`), et dans le rapport (`appels_echoues` : total, tours concernés, décompte par capacité et statut). La démonstration continue. Restent des arrêts : version annoncée inattendue, `traces.v04` absentes ou drapeaux différents du profil, plafond de coût, erreur du conducteur (sortie absente ou illisible), registre, et tout appel de compétence qui déclare un appel modèle ou un modèle (coût inconnu), échoué ou non.
 - Anomalies sans arrêt : `controle_contexte_absent`, `controle_present_drapeau_eteint`, `controle:carnet_retire`.
 
 ## 4. Plan de démonstration (SYNTH-DEMO-01 à 10, 35 tours, aucun attendu scellé)
@@ -78,7 +79,7 @@ Le rapport ne contient aucun texte de message ni de réponse. `traces.v04` est a
 
 ## 6. Incertitudes à connaître [I]
 
-1. **Capacités EOS sans identité** : le plan P2-a ne contenait aucun message d'exercice. Si l'appel `eos` échoue sans enveloppe (EC-11) ou fait un appel modèle indirect, « Valider » s'arrête (`cout_inconnu` ou `appel_indirect_non_nul_ou_inconnu`) au premier tour concerné : **la démonstration pourrait s'arrêter dès la conversation 01**. Le comportement réel des appels `eos` sans identité est inconnu ; à confirmer avant la séance (ZEUS).
+1. **Capacités EOS sans identité** : levée par la décision de ZEUS (K2-DEMO-2) : un échec de l'appel `eos` est consigné et la démonstration continue. Le comportement réel reste inconnu ; conséquence mesurée à la répétition à blanc : si `eos` échoue, les conversations qui reposent sur un exercice servi (F-1 notamment) ne montrent plus rien (voir `REPETITION_A_BLANC.md`).
 2. **Multitour** : `tour_id` entier avec `jeton: null`, `version: 0` (forme de P2-a) ; le harnais CONT n'envoie ni jeton ni version. Accepté par « Lire l'appel » d'après le harnais, non vérifié en ligne.
 3. **Taille du rapport** : environ 48 Ko dans le test (colonne `contenu`). Limite d'une cellule de table de données n8n : inconnue.
 4. **Coût** : estimation hors ligne au tarif d'essai de P2-a (2 / 10 / 0,10 / 2,5 USD par million) : 0,40 USD pour un passage simulé, 0,48 USD en estimation pessimiste, 0,96 USD avec marge ×2 ; plafond 3 USD. Le coût réel est inconnu. **L'enveloppe de 3 USD est cumulée au registre** : trois passages (`eteint`, `demo`, `demo_selection`) y tiennent dans l'estimation, sans grande marge si le coût réel dépasse 1 USD par passage.
@@ -104,8 +105,8 @@ Comptage par script local, nombre de lignes concernées, sans affichage de conte
 
 ## 10. Non exécuté
 
-Import dans n8n, exécution, appel payant, lecture d'un export réel, rejeu du script `reproduire_conducteur_v04.ps1` (non concerné), exécution du candidat v0.4.1 lui-même. Les 86 contrôles hors ligne n'établissent ni la recette ni la sécurité.
+Import dans n8n, exécution, appel payant, lecture d'un export réel, rejeu du script `reproduire_conducteur_v04.ps1` (non concerné), exécution du candidat v0.4.1 lui-même. Les 101 contrôles hors ligne n'établissent ni la recette ni la sécurité.
 
 ## 11. Prochaine action proposée
 
-QUALYS relit les nœuds modifiés (garde, plan, Appel, Valider) ; SECURITY donne son avis sur le JSON et les paramètres ; ZEUS tranche l'incertitude 1 du §6 (appels `eos` sans identité) et intègre le §7 à la fiche de la séance 2.
+QUALYS relit les nœuds modifiés (garde, plan, Appel, Valider) ; SECURITY donne son avis sur le JSON et les paramètres ; ZEUS lit `REPETITION_A_BLANC.md` (conversations à garder, retirer ou reformuler) et intègre le §7 à la fiche de la séance 2.
