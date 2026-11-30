@@ -238,6 +238,19 @@ function Read-N8nPolitique {
         if ($id -isnot [string] -or $id -cnotmatch '^[A-Za-z0-9]{1,64}$' -or $ty -isnot [string] -or -not $ty) { Stop-N8nTech 'politique invalide : credential.' }
         $creds += , @{ Id = $id; Type = $ty; Nom = [string](Get-N8nProp $c 'nom'); Role = [string](Get-N8nProp $c 'role'); SeulementNoeud = [string](Get-N8nProp $c 'seulement_noeud') }
     }
+    # N4 (SEC-NE-26b, SEC-NE-26c) : la garde de l'appelant ne s'applique qu'aux noeuds qui portent le credential a role jeton (Test-N8nPorteJeton).
+    # Echec ferme (code 1) si cette entree manque, est en double, est mal formee (type, noeud, A_COMPLETER, role mal ecrit), ou si un autre credential httpHeaderAuth existe.
+    $nbJeton = 0
+    foreach ($c in $creds) {
+        if ($c.Role -ceq 'jeton') {
+            $nbJeton++
+            if ($c.Type -cne 'httpHeaderAuth' -or $c.SeulementNoeud -cne 'webhook') { Stop-N8nTech 'politique invalide : l entree du jeton doit etre de type httpHeaderAuth et reservee au noeud webhook.' }
+        } elseif ($c.Type -ceq 'httpHeaderAuth') {
+            Stop-N8nTech 'politique invalide : un credential httpHeaderAuth autre que le jeton est interdit.'
+        }
+    }
+    if ($nbJeton -eq 0) { Stop-N8nTech 'politique invalide : entree du jeton (role jeton, httpHeaderAuth, webhook) absente ou non completee ; la garde de l appelant serait desarmee.' }
+    if ($nbJeton -gt 1) { Stop-N8nTech 'politique invalide : plusieurs entrees a role jeton.' }
     $cibles = @()
     foreach ($c in @(Get-N8nProp $o 'cibles_executeWorkflow')) {
         if ($null -eq $c) { continue }
@@ -583,15 +596,21 @@ function Read-N8nFichierMain {
     param([string]$Chemin)
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = 'git'
-    $psi.Arguments = '-C "' + $script:DepotRacine + '" show main:' + $Chemin
+    # C7 : refs/heads/main (une etiquette nommee main ne l'emporte pas) ; --no-replace-objects (aucun objet de remplacement) ;
+    # aucune variable GIT_* heritee (GIT_DIR, GIT_NAMESPACE, GIT_REPLACE_REF_BASE, GIT_OBJECT_DIRECTORY, GIT_ALTERNATE_OBJECT_DIRECTORIES, GIT_CONFIG*...).
+    $psi.Arguments = '--no-replace-objects -C "' + $script:DepotRacine + '" show refs/heads/main:' + $Chemin
     $psi.RedirectStandardOutput = $true
     $psi.RedirectStandardError = $true
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true
     $psi.StandardOutputEncoding = $script:Utf8
+    foreach ($k in @($psi.EnvironmentVariables.Keys | ForEach-Object { [string]$_ })) {
+        if ($k -match '^GIT_') { $psi.EnvironmentVariables.Remove($k) }
+    }
     $p = [System.Diagnostics.Process]::Start($psi)
+    $tErr = $p.StandardError.ReadToEndAsync()
     $out = $p.StandardOutput.ReadToEnd()
-    [void]$p.StandardError.ReadToEnd()
+    [void]$tErr.Wait(10000)
     $p.WaitForExit()
     if ($p.ExitCode -ne 0) { return $null }
     return $out
@@ -1037,6 +1056,32 @@ function Hide-N8nEntetesTexte {
     return $t
 }
 
+function Format-N8nAffichageLire {
+    # N6 (SEC-NE-26b, SEC-NE-26c) : affichage de `lire`. Voie retenue : le champ pinData (donnees epinglees dans l'interface, pouvant contenir l'en-tete
+    # x-nils-campagne, donc le jeton) est RETIRE de l'affichage et remplace par la mention "[expurge]". Ce champ n'est jamais emis par `modifier`
+    # (New-N8nCorps ne garde que name, nodes, connections, settings, staticData) : l'affichage reste donc reutilisable tel quel pour `modifier`,
+    # sans fichier supplementaire. Le reste de l'etat n'est PAS modifie. Seconde garde : si l'expurgation des en-tetes (texte) change quelque chose
+    # hors pinData, une ligne d'avertissement signale que cet affichage n'est plus reutilisable pour `modifier`.
+    # La reponse de l'API n8n ne contient que l'id et le nom des credentials (jamais leur valeur) ; la cle et l'URL restent masquees par Write-N8nLigne.
+    param($Etat)
+    $aff = New-Object System.Collections.Specialized.OrderedDictionary
+    if ($Etat -is [System.Collections.IDictionary] -or $Etat -is [System.Management.Automation.PSCustomObject]) {
+        foreach ($nom in (Get-N8nNoms $Etat)) {
+            $v = Get-N8nBrut $Etat $nom
+            if ($nom -ceq 'pinData') {
+                $vide = ($null -eq $v) -or (($v -is [System.Array]) -and ($v.Count -eq 0)) -or ((Test-N8nObjet $v) -and (@(Get-N8nNoms $v).Count -eq 0))
+                if ($vide) { $aff[$nom] = $v } else { $aff[$nom] = $script:Expurge }
+            } else { $aff[$nom] = $v }
+        }
+    } else { $aff = $Etat }
+    $txt = ConvertTo-Json -InputObject $aff -Depth 100
+    $exp = Hide-N8nEntetesTexte -Texte $txt
+    if ($exp -cne $txt) {
+        return ($exp + "`r`n" + 'AVERTISSEMENT : des valeurs d en-tete (x-nils-campagne, authorization, x-n8n-api-key) ont ete expurgees hors pinData ; cet affichage ne doit pas etre reutilise pour modifier.')
+    }
+    return $txt
+}
+
 # ---------------------------------------------------------------- operations
 
 function Invoke-N8nOperation {
@@ -1118,7 +1163,7 @@ function Invoke-N8nOperation {
     $etat = Get-N8nEtat -Id $Id
     Assert-N8nPerimetre -Wf $etat -Id $Id
     if ($Operation -ceq 'lire') {
-        Write-N8nLigne (ConvertTo-Json -InputObject $etat -Depth 100)
+        Write-N8nLigne (Format-N8nAffichageLire -Etat $etat)
     } elseif ($Operation -ceq 'modifier') {
         $brut = Read-N8nFichierWorkflow -Fichier $Fichier
         $corps = New-N8nCorps -Brut $brut -Suffixe $Suffixe

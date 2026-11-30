@@ -36,7 +36,7 @@ Il n'existe **aucun paramètre** pour donner un autre chemin de clé, d'URL ou d
 | Opération | Effet | Garde |
 |---|---|---|
 | `lister` | id, actif, date, nom des workflows du périmètre | filtre nom + tag |
-| `lire -Id` | affiche le workflow (JSON) | périmètre |
+| `lire -Id` | affiche le workflow (JSON) ; **`pinData` remplacé par `[expurgé]`** (N6 : il n'est jamais émis par `modifier`, l'affichage reste donc réutilisable tel quel) ; si un en-tête sensible est expurgé ailleurs, une ligne AVERTISSEMENT le signale | périmètre |
 | `creer -Fichier` | crée le workflow puis pose le tag `nils-engine` sur l'identifiant reçu (statut 200 ou 201) ; échec du tag : le workflow créé est supprimé. **`availableInMCP: true` est forcé à `false`** (ligne affichée, champ `reglage_force` du journal) ; aucune autre opération ne force quoi que ce soit | contenu E9 à E20 |
 | `modifier -Id -Fichier` | remplace nom, nœuds, connexions, réglages ; ne touche ni aux tags ni à l'état actif | périmètre actuel puis contenu E9 à E20 |
 | `publier -Id` | active le workflow | périmètre ; contenu de l'état actuel revérifié (dont webhook E16, réglages E17) |

@@ -34,9 +34,10 @@ param(
     [string]$RacineTest,
     [string]$SimulateurTest
 )
+Set-PSDebug -Off
 $ErrorActionPreference = 'Stop'
-# N1 (SEC-NE-26b) : pas de valeurs de parametres par defaut heritees de la session appelante (cette mesure reduit les fuites accidentelles ; elle ne protege pas contre R1).
-# La remise a zero de la trace de session n'est pas ajoutee : le test E2 interdit toute commande de debogage dans le code (point signale a ZEUS et a SECURITY).
+# N1 (SEC-NE-26b, SEC-NE-26c) : la ligne ci-dessus, seule forme admise, coupe toute trace de session (-Trace) heritee de l'appelant avant le chargement du module ;
+# pas de valeurs de parametres par defaut heritees de la session appelante (ces mesures reduisent les fuites accidentelles ; elles ne protegent pas contre R1).
 $PSDefaultParameterValues = @{}
 . (Join-Path $PSScriptRoot 'n8n_acces_commun.ps1')
 

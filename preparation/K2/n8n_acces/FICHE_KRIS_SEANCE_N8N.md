@@ -55,7 +55,7 @@ Noms attendus (fixes, aucun paramètre ne permet d'en changer) : `cle_api.txt`, 
 
 ## Étape 5 : compléter et déposer la politique
 
-Source : `preparation\K2\n8n_acces\politique_modele.json` (non secret ; relue par SECURITY). Tout champ `A_COMPLETER...` est ignoré par le script : une entrée non complétée n'autorise rien.
+Source : `preparation\K2\n8n_acces\politique_modele.json` (non secret ; relue par SECURITY). Tout champ `A_COMPLETER...` est ignoré par le script : une entrée non complétée n'autorise rien. **Exception (N4)** : l'entrée `NILS Campagne - jeton` doit être complétée, et il n'en faut qu'une seule (`type httpHeaderAuth`, `role jeton`, `seulement_noeud webhook`, sans aucun autre credential `httpHeaderAuth`). Sinon le script refuse de démarrer (code 1, message « politique invalide », aucune requête) : c'est voulu, la garde de l'appelant ne doit pas être désarmée par une erreur de saisie.
 
 **Étape 1 bis : identifiant du tag.** n8n n'affiche pas l'identifiant d'un tag. Dans ta propre session PowerShell (pas un agent), affiche seulement les identifiants et les noms :
 

@@ -338,6 +338,8 @@ T 'E2' 'contenu de workflow contenant la cle : masque a l affichage (lire)' {
 }
 T 'E2' 'aucun mode verbeux, debogage ni transcription dans le code' {
     $t = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8) + [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces.ps1'), $Utf8)
+    # N1 (SEC-NE-26c) : seule la ligne litterale "Set-PSDebug -Off" est admise (une occurrence, voir le test N1) ; toute autre forme reste refusee.
+    $t = $t.Replace("`nSet-PSDebug -Off`r`n", "`n").Replace("`nSet-PSDebug -Off`n", "`n")
     $t -notmatch '(?i)Write-Verbose|Write-Debug|Start-Transcript|Set-PSDebug|\$VerbosePreference|\$DebugPreference'
 }
 T 'E2' 'aucun fichier temporaire ni ecriture de la cle dans le code' {
@@ -714,7 +716,8 @@ T 'E10' 'credentials : valeur non objet refusee' {
     (Get-CodeRefus { Test-N8nContenu -Wf $wf -Etat $null -Operation 'creer' }) -ceq 'E10'
 }
 T 'E10' 'entree de politique non completee (A_COMPLETER) : n autorise rien' {
-    $p = New-PolHash -Journal (Join-Path $Tmp 'jp'); $p.credentials = @(@{ id = 'A_COMPLETER_X'; nom = 'x'; type = 'postgres' })
+    # N4 (SEC-NE-26c) : la politique doit porter l'entree du jeton completee ; elle est ajoutee a la fixture (l'attendu du test est inchange).
+    $p = New-PolHash -Journal (Join-Path $Tmp 'jp'); $p.credentials = @(@{ id = 'A_COMPLETER_X'; nom = 'x'; type = 'postgres' }, @{ id = 'JetonCred0001'; nom = 'NILS Campagne - jeton'; type = 'httpHeaderAuth'; role = 'jeton'; seulement_noeud = 'webhook' })
     $e = New-EnvTest 'e10p' $p; $s = New-SimBase
     $f = Save-Json (Wf ($script:Prefixe + 'P') @((Nd (B 'postgres') 'Pg' @{} @{ postgres = @{ id = 'A_COMPLETER_X'; name = 'x' } }))) 'e10p.json'
     $r = Run -Env $e -Op 'creer' -Fichier $f -Sim $s
@@ -1010,7 +1013,7 @@ T 'E19' 'reference illisible : erreur technique (pas de contournement)' {
 }
 T 'E19' 'la reference est lue sur main par git show (pas dans la copie de travail)' {
     $t = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8)
-    ($t -match "show main:'\s*\+\s*\`$script:ReferenceEmpreintes|show main:") -and ($t -notmatch 'ReadAllText\([^)]*EMPREINTES')
+    ($t -match "show refs/heads/main:'\s*\+\s*\`$Chemin|show refs/heads/main:") -and ($t -notmatch 'ReadAllText\([^)]*EMPREINTES')
 }
 T 'E19' 'lecture reelle sur main (git show) : cinq empreintes lisibles' {
     $d = ConvertFrom-N8nEmpreintes -Texte (Read-N8nEmpreintesMain)
@@ -1338,9 +1341,11 @@ T 'E26' 'modele de politique livre : JSON valide, prefixe exact, placeholders ig
     $m = [System.IO.File]::ReadAllText((Join-Path $Depot 'preparation\K2\n8n_acces\politique_modele.json'), $Utf8)
     $o = $m | ConvertFrom-Json
     $o.tag.id = 'TagNils01'; $o.dossier_journal = (Join-Path $Tmp 'jmodele')
+    # N4 (SEC-NE-26c) : l'entree du jeton doit etre completee (sinon refus) ; elle compte donc parmi les credentials retenus (3 -> 4).
+    foreach ($c in $o.credentials) { if ($c.role -ceq 'jeton') { $c.id = 'JetonCred0001' } }
     $f = Join-Path $Tmp 'politique_modele_complete.json'; [System.IO.File]::WriteAllText($f, (ConvertTo-Json -InputObject $o -Depth 10), $Utf8)
     $p = Read-N8nPolitique -Fichier $f
-    ($o.prefixe -ceq $script:Prefixe) -and (@($p.Credentials).Count -eq 3) -and ($p.Cibles -ccontains 'QsgMYbHgIoSNeYG2') -and (@($p.Cibles).Count -eq 1) -and (@($p.Tables).Count -eq 0) -and ($p.Plafonds['ENV-DEVOS'] -eq 10) -and ($p.Plafonds['ENV-QUALYS'] -eq 15) -and ($p.Plafonds['ENV-BENCH'] -eq 15) -and ($p.Plafonds['ENV-KRIS'] -eq 10)
+    ($o.prefixe -ceq $script:Prefixe) -and (@($p.Credentials).Count -eq 4) -and ($p.Cibles -ccontains 'QsgMYbHgIoSNeYG2') -and (@($p.Cibles).Count -eq 1) -and (@($p.Tables).Count -eq 0) -and ($p.Plafonds['ENV-DEVOS'] -eq 10) -and ($p.Plafonds['ENV-QUALYS'] -eq 15) -and ($p.Plafonds['ENV-BENCH'] -eq 15) -and ($p.Plafonds['ENV-KRIS'] -eq 10)
 }
 T 'E26' 'modele de politique tel quel (tag a completer) : refuse' {
     $e = New-EnvTest 'e26b'
@@ -1878,6 +1883,188 @@ T 'C6' 'fiche de Kris : verification des empreintes des deux scripts (Get-FileHa
 T 'C6' 'procedure : prerequis de fusion sur main (C3, C5) et profil QUALYS en lecture' {
     $t = [System.IO.File]::ReadAllText((Join-Path $Depot 'preparation\K2\n8n_acces\PROCEDURE_AGENTS.md'), $Utf8)
     ($t -match 'fusion') -and ($t -match 'CODES_ADMIS_E15') -and ($t.Replace('`', '') -match 'lister, lire, executions, execution')
+}
+
+# ================================================================== ACCES-C3 (SEC-NE-26c) : C7, N1, N4, N6
+# ---- C7 : references lues par git sur refs/heads/main, sans objet de remplacement, sans variable GIT_*
+function Invoke-GitTest {
+    param([string]$Dossier, [string[]]$Arguments)
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = 'git'
+    $psi.Arguments = '-C "' + $Dossier + '" -c user.name=test -c user.email=test@exemple.invalid -c commit.gpgsign=false ' + ($Arguments -join ' ')
+    $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true; $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+    $p = [System.Diagnostics.Process]::Start($psi)
+    $tErr = $p.StandardError.ReadToEndAsync()
+    $o = $p.StandardOutput.ReadToEnd(); [void]$tErr.Wait(10000); $p.WaitForExit()
+    if ($p.ExitCode -ne 0) { throw ('git a echoue : ' + ($Arguments -join ' ')) }
+    return $o.Trim()
+}
+function New-DepotRef {
+    # Depot git synthetique : le chemin de reference des codes admis sur la branche main, avec le contenu donne.
+    param([string]$Dossier, [string]$Contenu)
+    $rel = $script:ReferenceCodesAdmis
+    [void](New-Item -ItemType Directory -Force -Path (Split-Path -Parent (Join-Path $Dossier $rel.Replace('/', '\'))))
+    [void](Invoke-GitTest $Dossier @('init', '-q'))
+    [void](Invoke-GitTest $Dossier @('symbolic-ref', 'HEAD', 'refs/heads/main'))
+    [System.IO.File]::WriteAllBytes((Join-Path $Dossier $rel.Replace('/', '\')), $Utf8.GetBytes($Contenu))
+    [void](Invoke-GitTest $Dossier @('add', $rel))
+    [void](Invoke-GitTest $Dossier @('commit', '-q', '-m', 'reference'))
+}
+$RefA = 'REFERENCE_A_MAIN'
+$RefB = 'REFERENCE_B_DETOURNEE'
+T 'C7' 'git --no-replace-objects, refs/heads/main, variables GIT_* retirees (lecture du code)' {
+    $t = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8)
+    $t.Contains('--no-replace-objects -C') -and $t.Contains('show refs/heads/main:') -and $t.Contains('^GIT_') -and $t.Contains('EnvironmentVariables.Remove') -and ($t -notmatch "show main:")
+}
+T 'C7' 'une etiquette nommee main ne change pas la reference lue (depot synthetique)' {
+    $d = Join-Path $Tmp 'depot_c7a'
+    New-DepotRef $d $RefA
+    [void](Invoke-GitTest $d @('checkout', '-q', '-b', 'autre'))
+    [System.IO.File]::WriteAllBytes((Join-Path $d $script:ReferenceCodesAdmis.Replace('/', '\')), $Utf8.GetBytes($RefB))
+    [void](Invoke-GitTest $d @('commit', '-q', '-a', '-m', 'detournee'))
+    [void](Invoke-GitTest $d @('tag', 'main'))
+    $sauve = $script:DepotRacine
+    try { $script:DepotRacine = $d; $t = Read-N8nFichierMain -Chemin $script:ReferenceCodesAdmis } finally { $script:DepotRacine = $sauve }
+    $t.Contains($RefA) -and (-not $t.Contains($RefB))
+}
+T 'C7' 'un objet de remplacement (git replace) ne change pas la reference lue' {
+    $d = Join-Path $Tmp 'depot_c7b'
+    New-DepotRef $d $RefA
+    $blobA = Invoke-GitTest $d @('rev-parse', ('refs/heads/main:' + $script:ReferenceCodesAdmis))
+    $fb = Join-Path $Tmp 'ref_b.txt'; [System.IO.File]::WriteAllBytes($fb, $Utf8.GetBytes($RefB))
+    $blobB = Invoke-GitTest $d @('hash-object', '-w', ('"' + $fb + '"'))
+    [void](Invoke-GitTest $d @('replace', $blobA, $blobB))
+    $contraste = Invoke-GitTest $d @('show', ('refs/heads/main:' + $script:ReferenceCodesAdmis))
+    $sauve = $script:DepotRacine
+    try { $script:DepotRacine = $d; $t = Read-N8nFichierMain -Chemin $script:ReferenceCodesAdmis } finally { $script:DepotRacine = $sauve }
+    $contraste.Contains($RefB) -and $t.Contains($RefA) -and (-not $t.Contains($RefB))
+}
+T 'C7' 'GIT_DIR pose dans le processus parent est ignore (variables GIT_* retirees)' {
+    $d = Join-Path $Tmp 'depot_c7c'; $e = Join-Path $Tmp 'depot_c7d'
+    New-DepotRef $d $RefA
+    New-DepotRef $e $RefB
+    $sauve = $script:DepotRacine
+    [Environment]::SetEnvironmentVariable('GIT_DIR', (Join-Path $e '.git'))
+    try { $script:DepotRacine = $d; $t = Read-N8nFichierMain -Chemin $script:ReferenceCodesAdmis } finally { $script:DepotRacine = $sauve; [Environment]::SetEnvironmentVariable('GIT_DIR', $null) }
+    $t.Contains($RefA) -and (-not $t.Contains($RefB))
+}
+T 'C7' 'un fichier absent de main rend $null (liste vide pour les codes admis) meme avec un depot synthetique' {
+    $d = Join-Path $Tmp 'depot_c7e'
+    New-DepotRef $d $RefA
+    $sauve = $script:DepotRacine
+    try { $script:DepotRacine = $d; $t = Read-N8nFichierMain -Chemin 'preparation/inexistant_zzz.txt' } finally { $script:DepotRacine = $sauve }
+    $null -eq $t
+}
+
+# ---- N1 : une seule ligne litterale Set-PSDebug -Off, en tete du script principal, avant le chargement du module
+T 'N1' 'Set-PSDebug -Off : une seule ligne litterale dans n8n_acces.ps1, aucune dans le module, avant le chargement du module et apres le bloc param' {
+    $a = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces.ps1'), $Utf8)
+    $b = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8)
+    $ms = [regex]::Matches($a, '(?im)Set-PSDebug')
+    $ligne = [regex]::Matches($a, '(?m)^Set-PSDebug -Off\r?$')
+    $iDbg = $a.IndexOf('Set-PSDebug -Off')
+    $iParam = $a.IndexOf("`n)", $a.IndexOf('param('))
+    $iCharge = $a.IndexOf('n8n_acces_commun.ps1')
+    ($ms.Count -eq 1) -and ($ligne.Count -eq 1) -and ($b -notmatch '(?i)Set-PSDebug') -and ($iParam -gt 0) -and ($iDbg -gt $iParam) -and ($iDbg -lt $iCharge) -and ($iDbg -lt $a.IndexOf('$PSDefaultParameterValues = @{}')) -and ($a.IndexOf("`$ErrorActionPreference = 'Stop'") -gt $iDbg)
+}
+T 'N1' 'aucune autre forme de Set-PSDebug (-Trace, -Step, -Strict) ni dans le script principal ni dans le module' {
+    $a = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces.ps1'), $Utf8)
+    $b = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8)
+    [regex]::Matches(($a + $b), '(?i)Set-PSDebug\s+-(Trace|Step|Strict)').Count -eq 0
+}
+
+# ---- N4 : l'entree du jeton de la politique ne peut pas etre desarmee par une erreur de saisie (echec ferme, code 1, aucune requete)
+function Get-CodePol {
+    param([scriptblock]$Modif)
+    $pol = New-PolHash -Journal (Join-Path $Tmp 'n4_journal')
+    & $Modif $pol
+    $e = New-EnvTest ('n4_' + [guid]::NewGuid().ToString('N')) $pol
+    $s = New-SimBase
+    $r = Run -Env $e -Op 'lister' -Sim $s
+    return @{ Code = $r.Code; Texte = $r.Texte; Req = $s.Req.Count }
+}
+$jetonOk = { @{ id = 'JetonCred0001'; nom = 'NILS Campagne - jeton'; type = 'httpHeaderAuth'; role = 'jeton'; seulement_noeud = 'webhook' } }
+T 'N4' 'politique conforme (une entree jeton httpHeaderAuth / webhook) : acceptee' {
+    $x = Get-CodePol { param($p) }
+    ($x.Code -eq 0) -and ($x.Req -eq 1)
+}
+$casN4 = @(
+    @{ N = 'entree du jeton absente'; M = { param($p) $p.credentials = @($p.credentials | Where-Object { $_.role -ne 'jeton' }) } },
+    @{ N = 'entree du jeton non completee (A_COMPLETER)'; M = { param($p) foreach ($c in $p.credentials) { if ($c.role -eq 'jeton') { $c.id = 'A_COMPLETER_ID_DU_CREDENTIAL' } } } },
+    @{ N = 'role mal ecrit (Jeton)'; M = { param($p) foreach ($c in $p.credentials) { if ($c.role -eq 'jeton') { $c.role = 'Jeton' } } } },
+    @{ N = 'role mal ecrit (jeton avec espace)'; M = { param($p) foreach ($c in $p.credentials) { if ($c.role -eq 'jeton') { $c.role = 'jeton ' } } } },
+    @{ N = 'role retire'; M = { param($p) foreach ($c in $p.credentials) { if ($c.role -eq 'jeton') { $c.Remove('role') } } } },
+    @{ N = 'entree en double (meme id)'; M = { param($p) $p.credentials = @($p.credentials) + @(@{ id = 'JetonCred0001'; nom = 'copie'; type = 'httpHeaderAuth'; role = 'jeton'; seulement_noeud = 'webhook' }) } },
+    @{ N = 'deuxieme entree jeton, autre id'; M = { param($p) $p.credentials = @($p.credentials) + @(@{ id = 'JetonCred0002'; nom = 'autre'; type = 'httpHeaderAuth'; role = 'jeton'; seulement_noeud = 'webhook' }) } },
+    @{ N = 'type change (openAiApi)'; M = { param($p) foreach ($c in $p.credentials) { if ($c.role -eq 'jeton') { $c.type = 'openAiApi' } } } },
+    @{ N = 'type change (casse httpheaderauth)'; M = { param($p) foreach ($c in $p.credentials) { if ($c.role -eq 'jeton') { $c.type = 'httpheaderauth' } } } },
+    @{ N = 'seulement_noeud change (code)'; M = { param($p) foreach ($c in $p.credentials) { if ($c.role -eq 'jeton') { $c.seulement_noeud = 'code' } } } },
+    @{ N = 'seulement_noeud retire'; M = { param($p) foreach ($c in $p.credentials) { if ($c.role -eq 'jeton') { $c.Remove('seulement_noeud') } } } },
+    @{ N = 'autre credential httpHeaderAuth sans role'; M = { param($p) $p.credentials = @($p.credentials) + @(@{ id = 'AutreHeader001'; nom = 'autre'; type = 'httpHeaderAuth' }) } },
+    @{ N = 'autre credential httpHeaderAuth avec un autre role'; M = { param($p) $p.credentials = @($p.credentials) + @(@{ id = 'AutreHeader002'; nom = 'autre'; type = 'httpHeaderAuth'; role = 'autre'; seulement_noeud = 'webhook' }) } },
+    @{ N = 'liste de credentials vide'; M = { param($p) $p.credentials = @() } }
+)
+foreach ($cn in $casN4) {
+    $cc = $cn
+    T 'N4' ('politique refusee (code 1, aucune requete) : ' + $cc.N) {
+        $x = Get-CodePol $cc.M
+        ($x.Code -eq 1) -and ($x.Req -eq 0) -and $x.Texte.Contains('politique invalide')
+    }
+}
+T 'N4' 'le modele livre avec le tag complete mais le jeton non complete : refuse (code 1)' {
+    $m = [System.IO.File]::ReadAllText((Join-Path $Depot 'preparation\K2\n8n_acces\politique_modele.json'), $Utf8)
+    $o = $m | ConvertFrom-Json
+    $o.tag.id = 'TagNils01'; $o.dossier_journal = (Join-Path $Tmp 'jmodele4')
+    $e = New-EnvTest 'n4m'; $s = New-SimBase
+    [System.IO.File]::WriteAllText((Join-Path $e.Racine 'politique_n8n_acces.json'), (ConvertTo-Json -InputObject $o -Depth 10), $Utf8)
+    $r = Run -Env $e -Op 'lister' -Sim $s
+    ($r.Code -eq 1) -and ($s.Req.Count -eq 0)
+}
+T 'N4' 'le refus vaut aussi pour QUALYS (lecture) : aucune requete' {
+    $pol = New-PolHash -Journal (Join-Path $Tmp 'n4q_journal'); $pol.credentials = @($pol.credentials | Where-Object { $_.role -ne 'jeton' })
+    $e = New-EnvTest 'n4q' $pol; $s = New-SimBase
+    $r = Run -Env $e -Op 'lire' -Id 'ConducteurV042' -Sim $s -Agent 'QUALYS'
+    ($r.Code -eq 1) -and ($s.Req.Count -eq 0)
+}
+
+# ---- N6 : `lire` n'affiche ni le pinData ni un en-tete de campagne ; ce qui sert a `modifier` n'est pas altere
+$pinSecret = [ordered]@{ 'Webhook campagne' = @(@{ json = [ordered]@{ headers = [ordered]@{ 'x-nils-campagne' = 'SECRET-PIN-A'; 'X-N8N-API-KEY' = 'SECRET-PIN-B'; 'Authorization' = 'Bearer SECRET-PIN-C' }; body = '{"x-nils-campagne":"SECRET-PIN-D"}' } }) }
+T 'N6' 'lire : pinData avec en-tete x-nils-campagne (clair, autre en-tete, chaine JSON imbriquee) : aucune valeur affichee, mention expurgee' {
+    $e = New-EnvTest 'n6a'; $s = New-SimBase
+    Add-SimWf $s 'WfPin0000001' ($script:Prefixe + 'avec pin') (Get-TagsOk) $false @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1' } @{ pinData = $pinSecret }
+    $r = Run -Env $e -Op 'lire' -Id 'WfPin0000001' -Sim $s
+    ($r.Code -eq 0) -and -not $r.Texte.Contains('SECRET-PIN') -and -not $r.Texte.Contains('x-nils-campagne') -and $r.Texte.Contains($script:Expurge) -and $r.Texte.Contains('"pinData"') -and $r.Texte.Contains('manualTrigger')
+}
+T 'N6' 'lire : pinData sans en-tete (donnees quelconques) : non affiche non plus' {
+    $e = New-EnvTest 'n6b'; $s = New-SimBase
+    Add-SimWf $s 'WfPin0000002' ($script:Prefixe + 'pin banal') (Get-TagsOk) $false @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1' } @{ pinData = @{ D = @(@{ json = @{ valeur = 'VALEUR-PIN-QUELCONQUE' } }) } }
+    $r = Run -Env $e -Op 'lire' -Id 'WfPin0000002' -Sim $s
+    ($r.Code -eq 0) -and -not $r.Texte.Contains('VALEUR-PIN-QUELCONQUE')
+}
+T 'N6' 'lire : ce qui sert a modifier est inchange (affichage identique a l ancien affichage hors pinData ; modifier accepte la sortie de lire)' {
+    $e = New-EnvTest 'n6c'; $s = New-SimBase
+    $nodes = @((Nd (B 'manualTrigger') 'D'), (Nd (B 'code') 'C' @{ jsCode = 'return [{ json: { a: 1 } }];' }))
+    Add-SimWf $s 'WfPin0000003' ($script:Prefixe + 'pin modifiable') (Get-TagsOk) $false $nodes @{ executionOrder = 'v1' } @{ pinData = $pinSecret }
+    Add-SimWf $s 'WfSansPin001' ($script:Prefixe + 'sans pin') (Get-TagsOk) $false $nodes
+    $r = Run -Env $e -Op 'lire' -Id 'WfPin0000003' -Sim $s
+    $o = $r.Texte | ConvertFrom-Json
+    $etatSans = J $s.Wf['WfSansPin001']
+    $attendu = ConvertTo-Json -InputObject $etatSans -Depth 100
+    $affSans = Format-N8nAffichageLire -Etat $etatSans
+    $f = Join-Path $Tmp 'n6c.json'; [System.IO.File]::WriteAllText($f, $r.Texte, $Utf8)
+    $r2 = Run -Env $e -Op 'modifier' -Id 'WfPin0000003' -Fichier $f -Sim $s
+    ($affSans -ceq $attendu) -and ($r2.Code -eq 0) -and (@($o.nodes).Count -eq 2) -and ($o.nodes[1].parameters.jsCode -ceq 'return [{ json: { a: 1 } }];') -and ($o.name -ceq ($script:Prefixe + 'pin modifiable'))
+}
+T 'N6' 'lire : sans pinData, la sortie est identique a l ancienne (non-regression)' {
+    $s = New-SimBase
+    $w = J $s.Wf['ConducteurV042']
+    (Format-N8nAffichageLire -Etat $w) -ceq (ConvertTo-Json -InputObject $w -Depth 100)
+}
+T 'N6' 'lire : un en-tete expurge hors pinData ajoute un avertissement (affichage non reutilisable pour modifier)' {
+    $e = New-EnvTest 'n6d'; $s = New-SimBase
+    Add-SimWf $s 'WfHdr0000001' ($script:Prefixe + 'entete') (Get-TagsOk) $false @((Nd (B 'httpRequest') 'H' @{ options = @{ headers = @{ 'x-nils-campagne' = 'SECRET-HORS-PIN' } } }))
+    $r = Run -Env $e -Op 'lire' -Id 'WfHdr0000001' -Sim $s
+    ($r.Code -eq 0) -and -not $r.Texte.Contains('SECRET-HORS-PIN') -and $r.Texte.Contains('AVERTISSEMENT')
 }
 
 # ------------------------------------------------------------------ bilan
