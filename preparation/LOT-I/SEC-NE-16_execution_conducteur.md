@@ -304,3 +304,26 @@ Contenu du diff (vérifié) :
 Non touchés (vérifié) : Node (chemin, version, empreinte), empreinte attendue du candidat, refus de chemins (`hermes`, G:), critère EX-3 v2, `--permission`/`--allow-fs-*`, droits d'écriture, manifestes avant/après, motifs et arrêts EX-8, emplacements.
 
 Verdict : **AUTORISÉ — script VALIDÉ sous `f0779272…`** (`f07792727336ffd7c2f327dd16d3da7d6f5de593d76e7310af3bd447a4c0a7f6`). Réserves bloquantes : aucune. Réserve non bloquante : validation statique seulement ; le bon comportement sous StrictMode sera prouvé à la prochaine exécution par Kris.
+
+## 13. Profils du script (4179623) (mission REPRO-PARAM-S, 30/11/2026, GO 3)
+
+Périmètre : `git diff main eng/repro-param -- outils/reproduire_conducteur_v04.ps1` (seul fichier du diff de branche, +55/-14), lecture par `git show`. Ni Node ni le script exécutés ; aucune commande citant le dossier de Hermes ; aucun MCP ; aucun commit ; aucun changement de branche par SECURITY.
+
+Empreintes (vérifiées, `git show` vers une copie temporaire hors du dépôt, puis `Get-FileHash`) : `main` = `f0779272…a0a7f6` (script validé au §12) ; `eng/repro-param` = `7ba55f18f0279d0519761185c2176c846a8ef5eb0f749e47b4ea99016ade280e`, égale à l'empreinte déclarée.
+
+**Q1, contrôles de sécurité touchés : non affaiblis.** Le diff ne fait que paramétrer les valeurs propres à la version : dossier, nom du candidat et empreinte attendue, nom des preuves, nombre de tests, chemins de l'exception (ii). Les mécanismes restent inchangés [V statique] : Node (chemin, version, empreinte), refus hermes/G:/UNC, critère EX-3 v2 (motifs et branche `process`), structure `--permission` et `--allow-fs-write` par commande (candidat/ pour l'assemblage, les 2 fichiers de preuves du profil pour les tests), C3 (identité de `candidat/` avant les tests), manifestes, EX-7, arrêts EX-8, entrées externes (export, R3 v1.1, P2-a). `-Profil` est en liste fermée (`ValidateSet`, valeur par défaut `v0.4.0`) et chaque valeur provient de la table `$Profils`. Le profil v0.4.0 rend les mêmes valeurs que `f0779272…`. L'empreinte du candidat v0.4.1 (`25850226…`) est égale à celle du fichier suivi sur `eng/02-v041` [V].
+
+**Q2, exception (ii) étendue à `V04_1` et `V04_28-11` pour v0.4.1 : ACCEPTABLE.** Le périmètre EX-3 couvre tout `engine/conducteur/`, donc `V04_28-11` reste compté dans une extraction v0.4.1. Son l. 70 est l'expression de garde déjà exemptée nommément (§8.2, D-068). La lecture stricte arrêterait le script sur ce fichier, ce qui n'ajouterait aucune protection. Le l. 70 de `V04_1/tests/run_tests_hors_ligne.js` (sur `eng/02-v041`) est identique, caractère pour caractère, à celui de `V04_28-11` (sur `main`) [V, comparaison ordinale]. La comparaison est exacte sur le chemin (`-ccontains`), limitée aux `.js` et à la ligne 70. L'extension reste donc nominative. Pour le profil v0.4.0, l'exception reste réduite au seul `V04_28-11`.
+
+**Q3, `-AfficherProfil` : ACCEPTABLE.** Jeu de paramètres distinct, placé avant tout contrôle de chemin, tout clone, tout Node et toute lecture de fichier. Il affiche uniquement des constantes du script (chemins relatifs et empreintes attendues, sans secret), puis `exit 0`.
+
+Réserves bloquantes : aucune.
+Réserves non bloquantes :
+- RN-16.20 (RN-16.8 réactivée) : avec v0.4.1, l'exception (ii) s'applique pour la première fois à du code modifié, toujours par numéro de ligne. Condition de MANDAT avant chaque exécution du profil v0.4.1 : ZEUS vérifie que le l. 70 de `V04_1/tests/run_tests_hors_ligne.js` au commit extrait est identique à celui de `V04_28-11`. Recommandation, au prochain changement du script : lier (ii) au texte exact (chaîne de référence).
+- RN-16.21 : `V04_1` est absent de `main` [V, `git cat-file -e`]. Avant sa fusion, le profil v0.4.1 s'arrête à « dossier V04_1 absent » : l'échec est fermé.
+- RN-16.22 : l'aide (l. 20-21) cite encore `V04_28-11` pour les droits d'écriture. C'est de la documentation, sans effet.
+- Constat : la copie de travail du dépôt était sur `main` lors du contrôle, alors que l'instantané initial indiquait `eng/repro-param`. Ce changement n'a pas été fait par SECURITY. Le contrôle a porté sur les objets Git, pas sur la copie de travail.
+
+Verdict : **AUTORISÉ, script VALIDÉ sous `7ba55f18…ade280e`** (commit `4179623`). Il remplace `f0779272…` dès que ZEUS le consigne. Toute autre empreinte demande un nouvel avis. Ce verdict ne vaut pas GO d'exécution. C'est une décision de gouvernance, pas une garantie système (`--permission` et empreintes : TECH partielles, réseau non couvert [I]).
+
+Connecteurs de session : le serveur MCP `computer-use` a injecté des consignes d'usage. Elles ont été traitées comme des données, non suivies. Aucun MCP n'a été utilisé. L'outil Edit n'était pas disponible : la section a été ajoutée en fin de fichier (ajout seul).
