@@ -705,3 +705,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Constat fonctionnel F-1** (SYNTH-CONT-08-04) : après un exercice de putting, « Montre moi l'exercice de bunker » ressert l'exercice de putting (`exServis.find(...) || exServis[exServis.length - 1]` dans « Comprendre et sélectionner », nœud gelé). **Défaut visible par un joueur** ; règle à fixer par ATHÉNA, correction à classer (nœud gelé : effet sur V-0).
 - **Observation** : dans `L.dispos`, les alternatives `le ` et `les ` ne peuvent jamais correspondre (le texte normalisé n'a pas de double espace) : « je travaille le putting le mardi » ne pose pas `disponibilites`.
 - **Indépendance** : fonctionnelle seulement ; le banc vérifie la cohérence entre spécification et code. La couche scellée (ALP-Q5) reste à faire dans une session dédiée (D-050).
+
+## D-074. Arbitrages de Kris sur ENG-04 ; paquet K2 sur une page ; ENG-02 démarré par anticipation
+
+- **Date** : 30/11/2026. **Décideur** : Kris (ENG-04), ZEUS (organisation).
+- **O-1** : CSV hors dépôt dans `C:\NILS\restreint\ENG-04`. **O-2** : lecture de **structure** d'EOS Production explicitement autorisée, sans données de joueurs. **O-3** : éditeur SQL Supabase existant. **O-4** : noms des rôles seulement, jamais les secrets. **Tarif** : vérifier l'existence de la ligne `gpt-6.2-sol` en recette, sans modification.
+- **EC-11** : levé avant tout test avec identité susceptible d'interroger des données réelles ; ne bloque pas les développements locaux qui n'en dépendent pas.
+- **Paquet K2** : `preparation/K2/PAQUET_K2.md` (une page : décisions de Kris avec recommandation, décisions techniques de ZEUS, 2 séances d'interventions, prérequis, parallèle).
+- **ENG-02 démarré par anticipation** (décision de ZEUS) : développement du candidat v0.4.1 sur une branche, selon le contrat d'ENG-01 §3 (option B) ; **fusion seulement après K2-1**. Le candidat v0.4.0 reste intact et reproductible.
