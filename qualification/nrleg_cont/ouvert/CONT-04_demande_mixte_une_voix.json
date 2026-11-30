@@ -1,0 +1,66 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "ALP-Q4",
+ "famille": "CONT-4", "intitule": "Demande mixte mobilisant deux competences de l'Alpha, une seule voix (data + eos, D-072 A-1)",
+ "statut_famille": "construisible avec data + eos (A-1) ; non construisible avec debrief (EC-3)",
+ "reference": "SPEC_CONTINUITE_v0_4 sect. 5 CONT-4 ; R-13",
+ "donnees": "synthetiques ; aucun prenom",
+ "cas": [
+  {
+   "id": "SYNTH-CONT-04-01", "sens": "positif", "regles": ["R-13"],
+   "intitule": "data + eos au meme tour : deux capacites, une seule redaction, registre conseil",
+   "tours": [
+    { "message": "Ou est-ce que je perds des coups ? Et donne moi un exercice de putting.",
+      "controles": [
+       { "regle": "R-13", "obs": "plan", "op": "egal", "valeur": ["data.ou_je_perds", "eos.consulter"] },
+       { "regle": "R-13", "obs": "nb_redactions", "op": "egal", "valeur": 1 },
+       { "regle": "R-13", "obs": "methode", "op": "egal", "valeur": "redaction" },
+       { "regle": "R-13", "obs": "lecture.registre", "op": "egal", "valeur": "conseil" },
+       { "regle": "R-13", "obs": "statut", "op": "egal", "valeur": "ok" } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-04-02", "sens": "positif", "regles": ["R-13", "R-5"],
+   "intitule": "Objectif + analyse + exercice : trois capacites (plafond), une redaction",
+   "tours": [
+    { "message": "Je veux passer sous 12, ou est-ce que je perds des coups, et un exercice de bunker",
+      "controles": [
+       { "regle": "R-13", "obs": "plan", "op": "egal", "valeur": ["data.dossier", "data.ou_je_perds", "eos.consulter"] },
+       { "regle": "R-13", "obs": "nb_redactions", "op": "egal", "valeur": 1 },
+       { "regle": "R-5", "obs": "delta", "op": "contient_element", "valeur": { "op": "fait", "cle": "objectif_index", "valeur": 12 } } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-04-03", "sens": "negatif", "regles": ["R-13"],
+   "intitule": "Quatre besoins dans un message : la selection initiale s'arrete a trois capacites",
+   "tours": [
+    { "message": "Quand est la prochaine competition, je veux passer sous 12, ou est-ce que je perds des coups, et un exercice de bunker",
+      "controles": [
+       { "regle": "R-13", "obs": "plan", "op": "longueur", "valeur": 3 },
+       { "regle": "R-13", "obs": "plan", "op": "ne_contient_pas", "valeur": "eos.consulter" },
+       { "regle": "R-13", "obs": "nb_redactions", "op": "egal", "valeur": 1 } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-04-04", "sens": "positif", "regles": ["R-13"],
+   "intitule": "Exception : demande simple de calendrier seule servie en voie directe, sans redaction",
+   "tours": [
+    { "message": "C'est quand la prochaine competition ?",
+      "controles": [
+       { "regle": "R-13", "obs": "plan", "op": "egal", "valeur": ["calendrier.prochaines_epreuves"] },
+       { "regle": "R-13", "obs": "methode", "op": "egal", "valeur": "calendrier_direct" },
+       { "regle": "R-13", "obs": "nb_redactions", "op": "egal", "valeur": 0 } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-04-05", "sens": "negatif", "regles": ["R-13"],
+   "intitule": "Calendrier + data au meme tour : pas de voie directe, une seule redaction",
+   "tours": [
+    { "message": "Quand est la prochaine competition, et ou est-ce que je perds des coups ?",
+      "controles": [
+       { "regle": "R-13", "obs": "plan", "op": "longueur", "valeur": 2 },
+       { "regle": "R-13", "obs": "methode", "op": "egal", "valeur": "redaction" },
+       { "regle": "R-13", "obs": "nb_redactions", "op": "egal", "valeur": 1 } ] }
+   ]
+  }
+ ]
+}
