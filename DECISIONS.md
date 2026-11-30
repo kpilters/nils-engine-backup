@@ -1318,3 +1318,51 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - Proposition de ZEUS : **deux étapes sur la même branche**, une seule qualification finale. Étape 1 : lots L, R, P (environ 3 jours), puis un premier rejeu QR. Étape 2 : lots C et B.
   - Nom retenu par ZEUS : `V04_2R/`, `nils.conducteur@0.4.2-r-cand`.
 - **Pièces commitées** : CAUSES-DLG01, QUAL-DLG01, F5-ETUDE v1 et v1.1, ENG-09.
+## D-103. Arbitrages définitifs de Kris : K3, v0.4.2-r en deux étapes, F-5, option A (source 1), K5 après APP-2
+
+- **Date** : 30/11/2026. **Décideur** : Kris. **Consigné par** : ZEUS.
+- **K3-1 à K3-8 : oui. Découpage en deux étapes : oui**, délais indicatifs, sans attente artificielle entre les étapes.
+- **K3-5** : la distance d'un putt est un **indice** de diagnostic, pas un diagnostic automatique. Les règles s'appuient sur les connaissances GI et EOS déjà validées.
+- Compréhension de l'intention et maintien du fil technique : **transversaux** à toutes les compétences.
+- **F-5** :
+  - F5-1 : S3 ;
+  - F5-2 : relevé GJ-0.2 en lecture seule, oui ;
+  - F5-3 : Kris valide le fond golfique, QUALYS la cohérence ;
+  - F5-4 : reformulation oui, liens vidéo non tant que les droits ne sont pas établis ;
+  - F5-5 : réutilisation documentaire du Skill, oui (copie de `SKILL.md` par Kris dans `preparation/F5/`) ;
+  - **F5-6 : deux questions discriminantes comme cible initiale, pas comme plafond absolu.** Une seule question peut suffire ; une de plus peut être posée si elle apporte une réelle valeur ;
+  - F5-7 : non.
+- **Entonnoir** : naturel, adaptatif, intelligent, jamais mécanique. Réutiliser les connaissances existantes et les intégrer progressivement dans EOS.
+- **Option A, source 1.** Vérifier d'abord si les scripts SQL existent dans le patrimoine repris par NILS FACTORY ; à défaut, dire précisément quels fichiers demander à SKILLS. Installation strictement en recette, avec des données synthétiques. **Le script qualifié est présenté à Kris avant toute application.**
+  - **Constat de ZEUS [V, 30/11]** : le dépôt ne contient aucun script de création des objets de cartes (recherche des `create table|view|function` sur la liste B-1 et B-2 : 0 fichier ; seuls des relevés et des documents les citent). La recherche se poursuit sur G: (ATHÉNA, sous A3).
+- **K5** : Kris commitera `settings.json` sur `main` après APP-2, avec le chemin Git explicite, au signal de ZEUS.
+- **Exécution** : v0.4.2-r et APP-2 lancés ; enveloppes utilisées pleinement (QR, benchmarks). En parallèle : grand jeu, cartes synthétiques, entonnoir v0.4.3. Les développements locaux ne sont pas bloqués par les interventions manuelles indépendantes.
+- **Objectif** : mesurer une amélioration réelle de la pertinence golfique, de la qualité conversationnelle, de la continuité, du diagnostic et de la latence.- **K5, commit de Kris** [V ZEUS] : `83522bc` « K5: regles de refus… » a été fait sur la branche `eng/app-2`, sur laquelle se trouvait la copie de travail ; son parent est `876a244` (`main`). Il entrera dans `main` comme commit distinct, en avance rapide, avec la fusion d'APP-2.
+  - ZEUS a tenté d'avancer `main` sur ce commit sans changer de branche (`git fetch . 83522bc:main`). **Refusé par l'outil** (classificateur). Non contourné (D-079), signalé à Kris.
+- **SKILL.md de `graphe-secteur-nils`** : Kris déclare l'avoir déposé sous `docs\reference\skills\graphe-secteur-nils\SKILL.md`. **Introuvable [V ZEUS, Glob]** dans la copie de travail. Chemin à confirmer par Kris. Une recherche plus large, en PowerShell sur `C:\NILS`, a été refusée par l'outil ; non contournée.
+## D-104. ENG-09 v1.1 (règles K3-5) et ENG-05 v1.2 (politique « approfondir ou répondre ») proposés ; référence graphe-secteur-nils reçue
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3).
+- **ENG-09 v1.1** (`preparation/ENG-09/CONTRAT_V042R_v1_1.md`) : lots L, R, P, B inchangés, donc l'étape 1 de DEVOS part sur la v1.
+  - **K3-5** : règles RK-1 à RK-8. La distance n'est qu'un indice ; le code choisit l'entrée de l'arbre, EOS pose la question qui départage, R-8 suit la réponse ; le mot du joueur l'emporte sur la distance.
+    - **Le contenu des arbres `PUT-xx` n'est décrit par aucune source du dépôt** [V ATHÉNA]. Seuls les libellés du catalogue le sont : `PUT-03` « putts courts (1 m) », `PUT-08` « putts de 3-5 m ».
+  - Transversalité : TX-1 à TX-6.
+  - **Ouvert** : S-6, relecture tolérante des déclencheurs calendrier et données (K3-9, recommandée).
+  - **K3-5-a, consigné par ZEUS** : le renvoi de la ligne L-4 de l'avenant v1.3 vers « CONTRAT §5.2 » vise le §5.2 de la v1.1.
+- **Points de fond golfique soumis à Kris** :
+  - K3-5-1 : 3 à 5 m → `PUT-08` ;
+  - K3-5-2 : le mot du joueur l'emporte sur la distance ;
+  - K3-5-3 : pas de règle de distance entre 1 et 3 m, ni au-delà de 5 m ;
+  - K3-5-4 : au putting court, demander d'abord le sens de l'erreur ;
+  - K3-5-5 : montée et descente non sélectionnées.
+  - K3-5-6 (ce que rend `eos.consulter` sur `PUT-00`) sera établi au premier rejeu.
+- **ENG-05 v1.2** (`preparation/ENG-05/CONTRAT_DEBRIEF_v1_2.md`) : la partie B devient une politique unique « approfondir ou répondre », commune à la technique (B-T) et au débrief (B-D).
+  - Répondre par défaut. Approfondir seulement si une question départage et que sa réponse n'est pas déjà connue.
+  - Une question à la fois, avant la prescription. Deux visées ; une troisième sous conditions ; une garde technique à 3.
+  - Réponses libres ; sorties naturelles ; conclusion qui nomme le levier.
+  - Questions du modèle tracées comme candidates pour EOS et GI.
+  - 16 cas multitours proposés à QUALYS, environ 2 USD.
+  - La partie B-T ne dépend pas du relevé P-1.
+- **Décision de ZEUS sur la charge de Kris** : les points K d'ENG-05 v1.2 (K-2, K-4 à K-10) sont regroupés en un seul paquet présenté au lancement de v0.4.3, après P-1. Seuls K3-5-1 à K3-5-5 et K3-9, nécessaires au lot C de l'étape 2 de v0.4.2-r, sont soumis maintenant.
+- **Référence graphe-secteur-nils** : document transmis par Kris, rangé sous `docs/reference/skills/graphe-secteur-nils/REFERENCE_graphe-secteur-nils.md`. Il est renommé (pas de `SKILL.md` hors `.claude`) et la référence du projet EOS y est masquée.
+  - Documents graphrag demandés à Kris : 02 (squelette putting), 03 (matrice des exercices), 24 (banc), ainsi que la description des tables `kg_*` et de `kg_consulter`, s'il en existe une à part.
