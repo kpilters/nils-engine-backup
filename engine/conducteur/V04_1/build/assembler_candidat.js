@@ -1,4 +1,4 @@
-// Assemble le workflow candidat v0.4.0-cand à partir de l'export GELÉ (lu, jamais modifié). Sortie : ../candidat/
+// Assemble le workflow candidat v0.4.1-cand à partir de l'export GELÉ (lu, jamais modifié). Sortie : ../candidat/
 // Usage : node assembler_candidat.js <export_gele.json>
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -6,16 +6,16 @@ const SRC = path.join(__dirname, '..', 'src');
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const gele = fs.readFileSync(process.argv[2]);
 const w = JSON.parse(gele);
-const MODULES = { './normaliseurs.js': 'normaliseurs.js', './drapeaux.js': 'drapeaux.js', './aiguillage.js': 'aiguillage.js', './validation_propositions.js': 'validation_propositions.js', './restitution.js': 'restitution.js', './schema_propositions.js': 'schema_propositions.js' };
+const MODULES = { './normaliseurs.js': 'normaliseurs.js', './drapeaux.js': 'drapeaux.js', './aiguillage.js': 'aiguillage.js', './validation_propositions.js': 'validation_propositions.js', './restitution.js': 'restitution.js', './schema_propositions.js': 'schema_propositions.js', './controle_contexte.js': 'controle_contexte.js' };
 const prelude = noms => {
-  let p = '// ---- modules v0.4 intégrés (sources : V04_28-11/src, empreintes dans MANIFESTE) ----\nconst __mods = {};\nconst __req = n => { if (!(n in __mods)) throw new Error("V04 : module absent " + n); return __mods[n]; };\n';
+  let p = '// ---- modules v0.4 intégrés (sources : V04_1/src, empreintes dans MANIFESTE) ----\nconst __mods = {};\nconst __req = n => { if (!(n in __mods)) throw new Error("V04 : module absent " + n); return __mods[n]; };\n';
   for (const n of noms) { const src = fs.readFileSync(path.join(SRC, MODULES[n]), 'utf8'); p += `(function () { const module = { exports: {} }; const require = __req;\n${src}\n__mods[${JSON.stringify(n)}] = module.exports; })();\n`; }
   return p + '// ---- fin des modules ----\n';
 };
 const NOEUDS = {
   'v0.4 Aiguillage': { f: 'n_aiguillage.js', m: ['./drapeaux.js', './aiguillage.js'] },
   'v0.4 Sortie (terminal)': { f: 'n_sortie_aiguillage.js', m: [] },
-  'Préparer la rédaction': { f: 'n_preparer_redaction.js', m: ['./drapeaux.js', './normaliseurs.js', './validation_propositions.js', './schema_propositions.js'] },
+  'Préparer la rédaction': { f: 'n_preparer_redaction.js', m: ['./drapeaux.js', './normaliseurs.js', './validation_propositions.js', './schema_propositions.js', './controle_contexte.js'] },
   'v0.4 Validation et restitution': { f: 'n_validation.js', m: ['./drapeaux.js', './aiguillage.js', './normaliseurs.js', './validation_propositions.js', './restitution.js'] }
 };
 const codeNoeud = nm => { const d = NOEUDS[nm]; return (d.m.length ? prelude(d.m) : '') + fs.readFileSync(path.join(SRC, 'noeuds', d.f), 'utf8'); };
@@ -49,11 +49,11 @@ lien(RENOMME, 'Préparer la rédaction'); lien('Préparer la rédaction', apresC
 const apresMemoire = suiv('Mémoire (delta et mesures)');              // « C5 ombre (mesures) »
 lien('Mémoire (delta et mesures)', 'v0.4 Validation et restitution'); lien('v0.4 Validation et restitution', apresMemoire);
 // 4. identité du candidat : distinct, inactif, aucun appelant autorisé
-const cand = { name: 'NILS — Conducteur v0.4.0-cand (RECETTE, inactif)', nodes: w.nodes, connections: C,
+const cand = { name: 'NILS — Conducteur v0.4.1-cand (RECETTE, inactif)', nodes: w.nodes, connections: C,
   settings: { ...w.settings, callerPolicy: 'workflowsFromAList', callerIds: '' }, active: false };
 const out = path.join(__dirname, '..', 'candidat'); fs.mkdirSync(out, { recursive: true });
 const txt = JSON.stringify(cand, null, 2);
-fs.writeFileSync(path.join(out, 'workflow_conducteur_v0_4_0_cand.json'), txt);
+fs.writeFileSync(path.join(out, 'workflow_conducteur_v0_4_1_cand.json'), txt);
 const codes = Object.fromEntries(Object.keys(NOEUDS).map(n => [n, codeNoeud(n)]));
 fs.writeFileSync(path.join(out, 'codes_noeuds_v04.json'), JSON.stringify(codes, null, 2));
 console.log(JSON.stringify({ source_sha256: sha(gele), candidat_sha256: sha(txt), octets: Buffer.byteLength(txt), noeuds: cand.nodes.length, liens: { apresComprendre, apresCarnet, apresMemoire } }, null, 1));

@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(z => [z, x[z]])) : x));
 const imp = JSON.parse(fs.readFileSync(process.argv[2]));
-const cand = JSON.parse(fs.readFileSync(process.argv[3] || path.join(__dirname, '..', 'candidat', 'workflow_conducteur_v0_4_0_cand.json')));
+const cand = JSON.parse(fs.readFileSync(process.argv[3] || path.join(__dirname, '..', 'candidat', 'workflow_conducteur_v0_4_1_cand.json')));
 const vue = w => ({ noeuds: Object.fromEntries(w.nodes.map(n => [n.name, { type: n.type, typeVersion: n.typeVersion, parameters: n.parameters, credentials: n.credentials || null }])), connexions: w.connections,
   reglages: { callerPolicy: (w.settings || {}).callerPolicy, callerIds: (w.settings || {}).callerIds || '', executionTimeout: (w.settings || {}).executionTimeout, saveDataSuccessExecution: (w.settings || {}).saveDataSuccessExecution } });
 const a = vue(imp), b = vue(cand), ecarts = [];
