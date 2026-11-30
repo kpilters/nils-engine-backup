@@ -1,0 +1,46 @@
+// NILS — conducteur v0.4.0-cand — « v0.4 Validation et restitution ». S'intercale entre « Mémoire (delta et mesures) » et « C5 ombre (mesures) ».
+// Sans extension v04 : sortie = entrée. Avec v04.v = 2 : ajoute traces.v04 (drapeaux, aiguillage recalculé, décisions E8, contrôle R-VR).
+// AUCUNE écriture durable : les propositions ne sont jamais copiées dans « delta ». Seule exception, de SESSION : une restriction « ne_pas_mentionner »
+// non exécutable durablement est respectée dans la session sous la forme déjà connue du conducteur gelé (décision « oubli_session »), si la cible est une référence du carnet servi.
+const items = $input.all();
+const essai = f => { try { return f(); } catch (e) { return null; } };
+const a = essai(() => $('Appel du conducteur').first().json) || {};
+const D = __req('./drapeaux.js').lireDrapeaux(a);
+if (!D.v2) return items;
+const s = items[0].json;
+const x = essai(() => $('Comprendre et sélectionner').first().json) || {};
+const trace = __req('./aiguillage.js').construireTrace(x, a.v04.qualification, { drapeau_qualification: D.d.qualification });
+const v04 = { version: 'nils.conducteur@0.4.0-cand', drapeaux: { actifs: D.actifs, erreurs: D.erreurs, version: D.version }, aiguillage: trace,
+  index_memoire: D.d.index_memoire ? { disponible: false, motif: 'lecture_avant_selection_non_disponible_v04' } : null,
+  drapeaux_sans_effet: ['conseil_decider', 'eos_ouvert'].filter(k => D.d[k]), ecritures_durables: 0 };
+let delta = s.delta;
+if (D.d.propositions_memoire) {
+  const v = essai(() => $('Contrôle du conducteur').first(0, 1).json) || essai(() => $('Contrôle du conducteur').first(0, 0).json) || {};
+  const outil = v.bloc_outil && v.bloc_outil.input && typeof v.bloc_outil.input === 'object' ? v.bloc_outil.input : null;
+  const mt = essai(() => $('Préparer').first().json.memoire_tour) || {};
+  const refs = mt.refs || {};
+  const idt = x.identite || {};
+  const portee = idt.sceau && idt.sceau.joueur_id ? 'fiche' : 'compte';
+  const ctx = { message: x.message || a.message || '', mode: 'reel', portee_du_tour: portee,
+    portees: { lecture: [portee], ecriture: idt.data_autorisee ? [portee] : [] },
+    engagements: Object.keys(refs).map(r => ({ ref: r, portee, statut: 'actif' })),   // statut non fourni par la lecture v0.3.2 : « actif » par défaut (limite L-5)
+    en_attente: [], restrictions: [], autres_titulaires: [] };
+  const val = __req('./validation_propositions.js').valider(outil ? outil.propositions_memoire : [], ctx);
+  const texte = (() => { const fz = s.reponse_fanzone || {}; return [fz.texte, fz.message, fz.reponse, ...(Array.isArray(fz.blocs) ? fz.blocs.map(b => b && b.texte) : [])].filter(z => typeof z === 'string').join('\n') || (outil && typeof outil.reponse === 'string' ? outil.reponse : ''); })();
+  const rvr = __req('./restitution.js').controler(texte, val.decisions, []);
+  // respect en session des restrictions non exécutables durablement
+  delta = Array.isArray(s.delta) ? [...s.delta] : [];
+  let respectees = 0;
+  for (const d of val.decisions) if (d.decision === 'non_executable' && d.respect_session && d.ref && Object.prototype.hasOwnProperty.call(refs, d.ref)) {
+    const id = refs[d.ref]; if (delta.some(z => z && z.id === id)) continue;
+    const z = { op: 'decision', id, nature: 'refus', cle: 'oubli_session', bloque: [], texte: 'information à ne plus évoquer dans cet échange (demande du joueur)' };
+    if (idt.sceau && idt.sceau.joueur_id && idt.data_autorisee) z.fiche = idt.sceau.joueur_id;
+    delta.push(z); respectees++;
+  }
+  v04.propositions = { emises: val.emises, tronquees: val.tronquees, comptes: val.comptes, decisions: val.decisions.map(d => ({ rang_op: d.rang_op, nature: d.nature, decision: d.decision, motif: d.motif, portee: d.portee || null, plafond: d.plafond || null })), version: val.version };
+  v04.restitution = rvr; v04.restrictions_respectees_en_session = respectees;
+  if (D.d.conserver_texte_synthetique && x.banc === true && idt.compte === 'a5a5a5a5-0000-4000-8000-00000000000a') v04.texte_synthetique = texte.slice(0, 4000);
+}
+const motifs = [...(((s.journal || {}).motifs) || [])];
+if (v04.restitution && !v04.restitution.conforme) motifs.push('v04:restitution_non_conforme');
+return [{ json: { ...s, delta, journal: { ...s.journal, motifs }, traces: { ...s.traces, v04 } } }];
