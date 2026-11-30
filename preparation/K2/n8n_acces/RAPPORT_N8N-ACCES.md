@@ -14,7 +14,7 @@
 | `outils/N8N_ACCES_LISEZMOI.md` | opérations autorisées, refus, journal, arrêt d'urgence |
 | `preparation/K2/n8n_acces/CODES_ADMIS_E15.txt` | **nouveau** : codes de nœuds admis pour `require(` (arbitrage A1), lu sur `main` |
 | `preparation/K2/n8n_acces/politique_modele.json` | listes blanches à compléter par Kris (inchangé) |
-| `preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` | 555 tests hors ligne, transport simulé (533 au cycle 1, 22 ajoutés au cycle 2) |
+| `preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` | 1082 tests hors ligne, transport simulé (533 au cycle 1, 22 au cycle 2, 29 au cycle ACCES-C3, 498 au cycle N8N-C4) |
 | `preparation/K2/n8n_acces/RAPPORT_N8N-ACCES.md` | ce rapport |
 | `preparation/K2/n8n_acces/FICHE_KRIS_SEANCE_N8N.md` | séance unique de Kris |
 | `preparation/K2/n8n_acces/PROCEDURE_AGENTS.md` | étapes 12 bis, 12 ter, fenêtre de campagne, `campagne.ps1` |
@@ -99,6 +99,115 @@ Le groupe `C5` compte 29 tests : 24 pour A1 et 5 pour A2.
 - **Attendus modifiés (à signaler)** : (1) E19 « la référence est lue sur main par git show » : le motif cherche désormais `show refs/heads/main:` au lieu de `show main:` (conséquence directe de C7) ; (2) E2 « aucun mode verbeux » : exception N1 autorisée par SECURITY ; (3) fixtures E10 (entrée A_COMPLETER) et E26 (modèle livré, complété) : l'entrée du jeton est ajoutée ou complétée parce que N4 refuse désormais toute politique sans elle ; l'attendu d'E10 (code 2, 0 requête) est inchangé ; celui d'E26 passe de 3 à 4 credentials retenus (le jeton complété compte).
 - **Tests** : 584 tests, 584 verts, 0 rouge (555 + 29 : C7 5, N1 2, N4 17, N6 5). Lancement : `powershell -NoProfile -ExecutionPolicy Bypass -File preparation\K2\n8n_acces\tests_hors_ligne_n8n_acces.ps1`.
 - Statut : livré par DEVOS ; non recetté. Empreintes : voir le message de livraison à ZEUS.
+
+## Cycle N8N-C4 (QUAL-N8N-R1, défaut D-A2 : contrôles de forme contournés par un tableau à un élément)
+
+- **Cause** (la même que D-A1, deuxième cycle) : des contrôles lisaient la valeur par `Get-N8nProp`, dont le retour est déroulé par le pipeline (`["v"]` devient `"v"`, `[]` devient `null`), puis testaient `-isnot [string]`, `-cne` ou un motif. N8N-C2 n'avait corrigé que `ConvertTo-N8nCanon` et `Get-N8nSignatureNoeud`.
+- **Correction globale** (`outils/n8n_acces_commun.ps1` seul ; `n8n_acces.ps1` inchangé, il ne lit aucun champ) : trois lecteurs typés sans déroulement, tous fondés sur `Get-N8nBrut` :
+  - `Get-N8nChaine` : rend la valeur seulement si elle est exactement une `[string]`, sinon `$null` (tableau, objet, nombre, booléen, null, absent) ;
+  - `Test-N8nType` (chaîne, nombre, booléen, objet, tableau) sur une valeur brute ; `Get-N8nOptObjet` (objet facultatif : absent admis, tout autre type refusé) ; `Get-N8nListeNoeuds` (`nodes` : tableau exigé) ;
+  - pour la politique : `Get-N8nListePolitique`, `Get-N8nChainePolitique`.
+  Aucun contrôle de forme ne passe plus par `Get-N8nProp`. Les 7 lignes qui l'utilisent encore ne sont pas des contrôles de forme (valeurs internes du transport `Statut`/`Corps`, texte d'affichage de `lister`, `nextCursor`, `executions`, et `data` d'une exécution, où le déroulement ne peut que réduire la fuite) ; un test statique en fixe le nombre.
+- **Règle** : le type attendu de chaque champ contrôlé est explicite ; tout autre type est refusé. Un champ **facultatif** (absent admis) présent avec un autre type est refusé, y compris `null`. Exceptions conservées, car le code existant les traitait déjà comme « aucune valeur » : `options.proxy` null ou chaîne vide, `options.allowUnauthorizedCerts` null ou `false`, `authentication` (httpRequest) null ou `none`, `settings.errorWorkflow` null, `settings.availableInMCP` null ou `false`, `staticData` null. Le test de l'appelant (`creer`) force `availableInMCP` à `false` seulement pour le booléen `true` exact (`[true]` n'est plus forcé : il est refusé).
+- **Trous constatés en plus de ceux de QUALYS** (tous refermés, un test chacun) : `credentials` en `[ {..} ]` (E10, `Test-N8nPorteJeton`), `parameters` en `[ {..} ]` (E11), `options`/`source`/`mode` en `[]` (lus comme absents), `settings` ou `connections` en `[ {..} ]` (New-N8nCorps les émettait réduits à l'objet), `availableInMCP: [true]` forcé à `false` à la création, `callerPolicy`/`errorWorkflow`/`saveData*` en tableau, `jsCode` en tableau sur un nœud de garde, identifiant ou tag de réponse en tableau.
+- **Comportements devenus plus stricts (à signaler)** : `null` refusé pour `parameters`, `credentials`, `options`, `source`, `mode` (merge), `settings`, `connections` ; `settings`/`connections` doivent être des objets sur `publier` aussi ; la politique refuse `plafonds_enveloppes`, `bornes_jetons`, `fenetre_requete_usd` absents ou mal typés (code 1). Aucun test existant n'a changé : les 584 restent verts sans modification d'attendu.
+- **pinData** : lu sans déroulement et balayé en entier (jeton, en-tête de campagne), mais **aucun type n'est exigé** : le champ n'est jamais émis, et la sortie de `lire` (N6) le remplace par la chaîne `[expurgé]` que `modifier` doit pouvoir relire (test N6 existant).
+
+### Inventaire des lectures de champs (81 champs contrôlés ; lignes de `outils/n8n_acces_commun.ps1` à la livraison)
+
+Test : « T-x » renvoie au groupe de cas de la section D-A2 du fichier de tests (chaque cas est joué sur `creer`, `modifier`, `publier` quand il s'applique ; refus, code vérifié, aucune écriture). `app` = tests de l'appelant complété (`modifier` et `publier`). `pol` = tests de politique. `rep` = tests de réponse d'API.
+
+| N° | Champ | Ligne | Type attendu | Test |
+|---|---|---|---|---|
+| 1 | élément de `nodes` | 1037 | objet | nodes `[[..]]` (T-nodes) |
+| 2 | `name` du nœud | 1038 | chaîne non vide, unique | T-nom de noeud (5 formes), app (R1-28) |
+| 3 | `type` du nœud | 901 | chaîne `n8n-nodes-base.*` | T-type (5 formes), app |
+| 4 | `parameters` | 909 | objet (absent admis) | T-parameters (7 formes), app |
+| 5 | `credentials` | 911 | objet (absent admis) | T-credentials (4), app |
+| 6 | `credentials.<type>` | 915-916 | objet | T-credential (4), app |
+| 7 | `credentials.<type>.id` | 917 | chaîne non vide | T-id de credential (4), app |
+| 8 | `parameters.language` (code) | 927 | chaîne `javaScript` (absent admis) | T-language (6), app |
+| 9 | `parameters.mode` (merge) | 931 | chaîne hors `combineBySql` et `=` (absent admis) | T-mode (6) |
+| 10 | `parameters.source` (executeWorkflow) | 938 | chaîne `database` (absent admis) | T-source (4) |
+| 11 | `parameters.workflowId` | 940, 891-894 | chaîne, ou objet dont `value` est une chaîne | T-workflowId (7) |
+| 12 | `workflowId.value` | 894 | chaîne | T-workflowId (3 des 7) |
+| 13 | `parameters.dataTableId` | 975, 891-894 | chaîne, ou objet dont `value` est une chaîne | T-dataTableId (6) |
+| 14 | `dataTableId.value` | 894 | chaîne | T-dataTableId (2 des 6) |
+| 15 | `parameters.url` (httpRequest) | 951 | chaîne | T-url (4) |
+| 16 | `parameters.options` | 959 | objet (absent admis) | T-options (4) |
+| 17 | `options.proxy` | 961 | chaîne vide ou null | T-proxy (3), témoin null |
+| 18 | `options.allowUnauthorizedCerts` | 963 | booléen `false` ou null | T-allowUnauthorizedCerts (4), témoin null |
+| 19 | `parameters.authentication` (httpRequest) | 967 | chaîne `none` ou `predefinedCredentialType` (null admis) | T-authentication (4), témoins |
+| 20 | `parameters.nodeCredentialType` | 970 | chaîne | T-nodeCredentialType (3) |
+| 21 | `credentials.<nodeCredentialType>` | 971 | objet | T-credential (4) |
+| 22 | `parameters.authentication` (webhook) | 984 | chaîne `headerAuth` | app |
+| 23 | `credentials.httpHeaderAuth` (webhook) | 985 | objet | app |
+| 24 | `parameters.path` (webhook) | 986 | chaîne `^[A-Za-z0-9-]+$` | app (R1B-07), `[]` |
+| 25 | `nodes` | 135-139, 1033 | tableau | T-nodes (5 formes) |
+| 26 | `name` du workflow (fichier) | 1095 | chaîne préfixée | T-nom du workflow (5 formes) |
+| 27 | `name` du workflow (périmètre) | 428, 438 | chaîne préfixée | T-nom (état), app |
+| 28 | `connections` | 1043, 1101 | objet (absent admis) | T-connections (8 : fichier E9, état E20), app |
+| 29 | `settings` | 1060, 1104 | objet (absent admis) | T-settings (8), app |
+| 30 | `settings.errorWorkflow` | 1061 | chaîne conforme E8 (null admis) | T-errorWorkflow (4), témoins |
+| 31 | `settings.callerPolicy` | 1066 | chaîne, jamais `any` (null admis) | T-callerPolicy (5), app |
+| 32 | `settings.availableInMCP` | 1069, 1217 | booléen `false` (null admis) ; `true` forcé à `false` à `creer` | T-availableInMCP (6), app, témoin de forçage |
+| 33 | `settings.saveDataSuccessExecution` | 1072 | chaîne `none` (nœud jeton) | app |
+| 34 | `settings.saveDataErrorExecution` | 1073 | chaîne `none` (nœud jeton) | app |
+| 35 | `settings.saveManualExecutions` | 1074 | booléen `false` (nœud jeton) | app |
+| 36 | `staticData` | 1107 | objet ou null (absent admis) | T-staticData (5), témoins |
+| 37 | `pinData` | 1024, 1044, 1094 | balayé en entier, aucun type exigé (jamais émis) | T-pinData `[{..jeton..}]`, témoin `{}` |
+| 38 | `tags` (état) | 419-420, 454 | tableau | T-tags (6) |
+| 39 | `tags[].id` | 421 | chaîne | T-tags (3 des 6) |
+| 40 | `id` (état) | 451 | chaîne | T-id (état) |
+| 41 | `name` (état) | 452 | chaîne | T-nom (état) |
+| 42 | `active` (supprimer) | 1290 | booléen `false` | supprimer `[false]` |
+| 43 | noms de nœuds de l'appelant (C3) | 801, 809 | chaîne | app (R1-28) |
+| 44 | `type` (signature C3) | 776 | chaîne | app |
+| 45 | `name` (signature C3) | 777 | chaîne | app |
+| 46 | garde E19 : `type` | 730 | chaîne | app |
+| 47 | garde E19 : `name` | 731 | chaîne | app |
+| 48 | garde E19 : `parameters` | 734-736 | objet | app |
+| 49 | garde E19 : `jsCode` | 736 | chaîne | app |
+| 50 | nœud Paramètres : `name` | 609 | chaîne | app |
+| 51 | nœud Paramètres : `type` | 618 | chaîne | app |
+| 52 | nœud Paramètres : `parameters` | 619-620 | objet | app |
+| 53 | nœud Paramètres : `jsCode` | 621 | chaîne | app |
+| 54 | porte-jeton : `credentials` | 994-995 | objet | app |
+| 55 | porte-jeton : `credentials.<type>.id` | 997 | chaîne | app |
+| 56 | chemins du jeton : `type` | 1010 | chaîne | app |
+| 57 | chemins du jeton : `parameters` | 1011-1013 | objet | app |
+| 58 | chemins du jeton : `path` | 1013 | chaîne | app |
+| 59 | code admis (C5) : `jsCode` | 875 | chaîne | tests C5 existants, T-jsCode |
+| 60 | code admis (C5) : `language` | 878 | chaîne `javaScript` | tests C5 existants |
+| 61 | code admis (C5) : `name` | 881 | chaîne | tests C5 existants |
+| 62 | E15 : valeurs enfants balayées | 839 | tableaux conservés et balayés | tests E15 existants |
+| 63 | politique `tag` | 285-287 | objet | pol (2) |
+| 64 | politique `tag.id` | 287 | chaîne | pol |
+| 65 | politique `tag.nom` | 289 | chaîne | pol |
+| 66 | politique `prefixe` | 290 | chaîne | pol |
+| 67 | politique `credentials` | 292 | tableau d'objets | pol (2) |
+| 68 | `credentials[].id` et `type` | 295 | chaînes | pol (2) |
+| 69 | `credentials[].nom`, `role`, `seulement_noeud` | 298 | chaînes (null ou absent : vide) | pol (3) |
+| 70 | `cibles_executeWorkflow` (liste, `id`) | 314-317 | tableau d'objets, `id` chaîne | pol (2) |
+| 71 | `tables_donnees` (liste, `id`) | 323-326 | tableau d'objets, `id` chaîne | pol |
+| 72 | `hotes_http` | 332 | tableau de chaînes | pol (2) |
+| 73 | `plafonds_enveloppes` et valeurs | 338-342 | objet de nombres | pol (2) |
+| 74 | `bornes_jetons`, `entree`, `sortie` | 345-347 | objet de nombres | pol (2) |
+| 75 | `fenetre_requete_usd` | 348-349 | nombre | pol |
+| 76 | `dossier_journal` | 350 | chaîne | pol |
+| 77 | `lister` : `data` et `id` | 1195, 1200 | tableau ; chaîne | rep (2) |
+| 78 | `creer` : `id` de la réponse | 1227 | chaîne | rep |
+| 79 | `creer` : tag de la réponse | 1235 | tableau d'objets à `id` chaîne | rep |
+| 80 | `modifier`, `publier`, `depublier` : `id` de la réponse | 1278, 1283, 1287 | chaîne | rep (2) |
+| 81 | `execution` et `executions` : `workflowId`, `data` | 1256, 1296, 1299 | chaîne ; tableau | rep (2) |
+
+- **Tests ajoutés** : 498 (584 + 498 = **1082**, 1082 verts, 0 rouge), tous dans le groupe `D-A2`. Répartition : 363 refus de forme sur contenu (80 variantes de champ sur 3 opérations, plus les champs du workflow et des réglages), 56 témoins acceptés (formes exactes, valeurs absentes ou null admises, texte réindenté, `availableInMCP: true` forcé, `supprimer`), 48 sur l'appelant complété (23 refus sur `modifier` et `publier`, 2 témoins), 22 sur la politique, 8 sur les réponses d'API, 1 garde statique. Aucun attendu existant n'est modifié ni retiré (le diff du fichier de tests n'a aucune ligne supprimée).
+- **Les nouveaux tests échouent sur l'ancien code** : rejoués contre `outils/n8n_acces_commun.ps1` de `6399e0e`, 257 des 498 échouent (les autres sont les témoins et les formes déjà refusées, dont les tableaux à plusieurs éléments) ; le fichier a été restauré ensuite (empreinte contrôlée).
+- **Reproduction** : `powershell -NoProfile -ExecutionPolicy Bypass -File preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` (environ 2 minutes ; aucun réseau, cases construites par transformation du texte JSON, GET rendu tel quel par le simulateur pour `publier`).
+- **Empreintes SHA-256** : `outils/n8n_acces_commun.ps1` `19510042d5e003305c5e64f1ce0286149e0079859803a976ca1355838be8de3d` ; `outils/n8n_acces.ps1` `ea5a8b9bd2169cc7c2e39b62c8d760a51e1c47ec357e5d8cb10f16097f5f1714` (inchangée) ; `preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` `45d375c4d27f6a9dd88fc012e5a3680db239854fc82c1ed3e542c34491ec6952`.
+- **Limites** : (1) le comportement réel de n8n avec ces formes reste [NV] (aucune instance). (2) Les noms de clés sont lus sans respect de la casse par `PSObject.Properties` (`Name` est lu comme `name`) : cause distincte de D-A2, non traitée ici et non testée en dehors de l'appelant (où la forme canonique la voit, constat de QUALYS) ; à arbitrer par ZEUS. (3) `staticData` en chaîne est refusé : si n8n en émet réellement, [NV], l'attendu serait à revoir. (4) Je n'ai pas rejoué les scripts de QUALYS (`qn8n`, `qn8n_r1`), hors dépôt et non lus.
+- **Méthode** : un appel `ls` a été lancé par erreur avec l'outil Bash au début de la mission (lecture seule d'un dossier du dépôt, sans effet) ; tout le reste par Write/Edit/PowerShell. Aucune fusion.
+- Statut : livré par DEVOS ; non recetté. Qualification à refaire par QUALYS sur le nouveau commit.
 
 ## Limites et tests non exécutés
 

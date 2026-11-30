@@ -92,6 +92,27 @@ function Get-N8nBrut {
     return , $p.Value
 }
 
+function Get-N8nChaine {
+    # D-A2 : lecteur type sans deroulement. Rend la chaine si la valeur brute est EXACTEMENT une [string] ; sinon $null (tableau, meme a un element, objet, nombre, booleen, null, absent).
+    param($Objet, [string]$Nom)
+    $v = Get-N8nBrut $Objet $Nom
+    if ($v -is [string]) { return $v }
+    return $null
+}
+
+function Test-N8nType {
+    # D-A2 : type exact d'une valeur BRUTE (lue par Get-N8nBrut). Types : chaine, nombre, booleen, objet, tableau. Tout autre type, y compris null, rend $false.
+    param($V, [string]$Type)
+    switch ($Type) {
+        'chaine' { return ($V -is [string]) }
+        'booleen' { return ($V -is [bool]) }
+        'nombre' { return (($V -is [int]) -or ($V -is [long]) -or ($V -is [double]) -or ($V -is [decimal]) -or ($V -is [single])) }
+        'objet' { return (Test-N8nObjet $V) }
+        'tableau' { return ($V -is [System.Array]) }
+    }
+    return $false
+}
+
 function Test-N8nProp {
     param($Objet, [string]$Nom)
     if ($null -eq $Objet) { return $false }
@@ -109,6 +130,23 @@ function Get-N8nNoms {
 function Test-N8nObjet {
     param($V)
     return (($null -ne $V) -and ($V -isnot [string]) -and ($V -isnot [System.Array]) -and ($V -isnot [ValueType]) -and (($V -is [System.Collections.IDictionary]) -or ($V -is [System.Management.Automation.PSCustomObject])))
+}
+
+function Get-N8nListeNoeuds {
+    # D-A2 : le champ nodes d'un workflow doit etre un tableau (lu sans deroulement) ; objet, chaine, null ou absent : refus E20. Rend le tableau tel quel.
+    param($Wf)
+    $nodes = Get-N8nBrut $Wf 'nodes'
+    if (-not (Test-N8nType $nodes 'tableau')) { Stop-N8nRefus 'E20' 'nodes : liste attendue.' }
+    return , $nodes
+}
+
+function Get-N8nOptObjet {
+    # D-A2 : champ objet facultatif. Absent : rend $null. Present : doit etre EXACTEMENT un objet (tableau, null, chaine, nombre... : refus avec le code et le message donnes).
+    param($Objet, [string]$Nom, [string]$Code, [string]$Message)
+    if (-not (Test-N8nProp $Objet $Nom)) { return $null }
+    $v = Get-N8nBrut $Objet $Nom
+    if (-not (Test-N8nType $v 'objet')) { Stop-N8nRefus $Code $Message }
+    return $v
 }
 
 function Test-N8nSousDossier {
@@ -218,6 +256,24 @@ function Test-N8nPlaceholder {
     return (($S -is [string]) -and $S.StartsWith('A_COMPLETER', [System.StringComparison]::Ordinal))
 }
 
+function Get-N8nListePolitique {
+    # D-A2 : liste de la politique, lue sans deroulement. Absente ou null : liste vide. Presente : doit etre un tableau (objet, chaine... : erreur technique).
+    param($O, [string]$Nom)
+    $v = Get-N8nBrut $O $Nom
+    if ($null -eq $v) { return , @() }
+    if (-not (Test-N8nType $v 'tableau')) { Stop-N8nTech ('politique invalide : ' + $Nom + ' doit etre une liste.') }
+    return , $v
+}
+
+function Get-N8nChainePolitique {
+    # D-A2 : champ texte facultatif d'une entree de la politique. Absent ou null : chaine vide. Present : doit etre une chaine (tableau, objet... : erreur technique).
+    param($C, [string]$Nom)
+    $v = Get-N8nBrut $C $Nom
+    if ($null -eq $v) { return '' }
+    if ($v -isnot [string]) { Stop-N8nTech ('politique invalide : ' + $Nom + ' doit etre une chaine.') }
+    return $v
+}
+
 function Read-N8nPolitique {
     # Politique (listes blanches), copiee par Kris sous le dossier restreint. Les entrees non completees (A_COMPLETER...) sont ignorees : elles n'autorisent rien.
     param([string]$Fichier)
@@ -225,18 +281,21 @@ function Read-N8nPolitique {
     if ((Get-Item -LiteralPath $Fichier).Length -gt 262144) { Stop-N8nTech 'politique trop longue.' }
     try { $o = [System.IO.File]::ReadAllText($Fichier, $script:Utf8) | ConvertFrom-Json } catch { Stop-N8nTech 'politique illisible (JSON invalide).' }
     if (-not (Test-N8nObjet $o)) { Stop-N8nTech 'politique invalide.' }
-    $tag = Get-N8nProp $o 'tag'
-    $tagId = Get-N8nProp $tag 'id'
-    if ($tagId -isnot [string] -or (Test-N8nPlaceholder $tagId) -or $tagId -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nRefus 'E8' 'politique incomplete : identifiant du tag nils-engine a renseigner par Kris.' }
-    if ((Get-N8nProp $tag 'nom') -cne $script:NomTag) { Stop-N8nTech 'politique invalide : nom du tag.' }
-    if ((Get-N8nProp $o 'prefixe') -cne $script:Prefixe) { Stop-N8nTech 'politique invalide : prefixe.' }
+    # D-A2 : tous les champs de la politique sont lus sans deroulement (Get-N8nBrut, Get-N8nChaine) ; un tableau a un element n'est jamais pris pour sa valeur.
+    $tag = Get-N8nBrut $o 'tag'
+    $tagId = $null
+    if (Test-N8nType $tag 'objet') { $tagId = Get-N8nChaine $tag 'id' }
+    if ($null -eq $tagId -or (Test-N8nPlaceholder $tagId) -or $tagId -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nRefus 'E8' 'politique incomplete : identifiant du tag nils-engine a renseigner par Kris.' }
+    if ((Get-N8nChaine $tag 'nom') -cne $script:NomTag) { Stop-N8nTech 'politique invalide : nom du tag.' }
+    if ((Get-N8nChaine $o 'prefixe') -cne $script:Prefixe) { Stop-N8nTech 'politique invalide : prefixe.' }
     $creds = @()
-    foreach ($c in @(Get-N8nProp $o 'credentials')) {
+    foreach ($c in (Get-N8nListePolitique $o 'credentials')) {
         if ($null -eq $c) { continue }
-        $id = Get-N8nProp $c 'id'; $ty = Get-N8nProp $c 'type'
+        if (-not (Test-N8nType $c 'objet')) { Stop-N8nTech 'politique invalide : credential.' }
+        $id = Get-N8nChaine $c 'id'; $ty = Get-N8nChaine $c 'type'
         if (Test-N8nPlaceholder $id) { continue }
-        if ($id -isnot [string] -or $id -cnotmatch '^[A-Za-z0-9]{1,64}$' -or $ty -isnot [string] -or -not $ty) { Stop-N8nTech 'politique invalide : credential.' }
-        $creds += , @{ Id = $id; Type = $ty; Nom = [string](Get-N8nProp $c 'nom'); Role = [string](Get-N8nProp $c 'role'); SeulementNoeud = [string](Get-N8nProp $c 'seulement_noeud') }
+        if ($null -eq $id -or $id -cnotmatch '^[A-Za-z0-9]{1,64}$' -or $null -eq $ty -or -not $ty) { Stop-N8nTech 'politique invalide : credential.' }
+        $creds += , @{ Id = $id; Type = $ty; Nom = (Get-N8nChainePolitique $c 'nom'); Role = (Get-N8nChainePolitique $c 'role'); SeulementNoeud = (Get-N8nChainePolitique $c 'seulement_noeud') }
     }
     # N4 (SEC-NE-26b, SEC-NE-26c) : la garde de l'appelant ne s'applique qu'aux noeuds qui portent le credential a role jeton (Test-N8nPorteJeton).
     # Echec ferme (code 1) si cette entree manque, est en double, est mal formee (type, noeud, A_COMPLETER, role mal ecrit), ou si un autre credential httpHeaderAuth existe.
@@ -252,41 +311,44 @@ function Read-N8nPolitique {
     if ($nbJeton -eq 0) { Stop-N8nTech 'politique invalide : entree du jeton (role jeton, httpHeaderAuth, webhook) absente ou non completee ; la garde de l appelant serait desarmee.' }
     if ($nbJeton -gt 1) { Stop-N8nTech 'politique invalide : plusieurs entrees a role jeton.' }
     $cibles = @()
-    foreach ($c in @(Get-N8nProp $o 'cibles_executeWorkflow')) {
+    foreach ($c in (Get-N8nListePolitique $o 'cibles_executeWorkflow')) {
         if ($null -eq $c) { continue }
-        $id = Get-N8nProp $c 'id'
+        if (-not (Test-N8nType $c 'objet')) { Stop-N8nTech 'politique invalide : cible executeWorkflow.' }
+        $id = Get-N8nChaine $c 'id'
         if (Test-N8nPlaceholder $id) { continue }
-        if ($id -isnot [string] -or $id -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nTech 'politique invalide : cible executeWorkflow.' }
+        if ($null -eq $id -or $id -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nTech 'politique invalide : cible executeWorkflow.' }
         $cibles += $id
     }
     $tables = @()
-    foreach ($c in @(Get-N8nProp $o 'tables_donnees')) {
+    foreach ($c in (Get-N8nListePolitique $o 'tables_donnees')) {
         if ($null -eq $c) { continue }
-        $id = Get-N8nProp $c 'id'
+        if (-not (Test-N8nType $c 'objet')) { Stop-N8nTech 'politique invalide : table de donnees.' }
+        $id = Get-N8nChaine $c 'id'
         if (Test-N8nPlaceholder $id) { continue }
-        if ($id -isnot [string] -or $id -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nTech 'politique invalide : table de donnees.' }
+        if ($null -eq $id -or $id -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nTech 'politique invalide : table de donnees.' }
         $tables += $id
     }
     $hotes = @()
-    foreach ($h in @(Get-N8nProp $o 'hotes_http')) {
+    foreach ($h in (Get-N8nListePolitique $o 'hotes_http')) {
         if ($null -eq $h) { continue }
         if ($h -isnot [string] -or $h -cnotmatch '^[a-z0-9.-]{3,100}$') { Stop-N8nTech 'politique invalide : hote HTTP.' }
         $hotes += $h
     }
     $plaf = New-Object 'System.Collections.Generic.Dictionary[string,double]' ([System.StringComparer]::Ordinal)
-    $pp = Get-N8nProp $o 'plafonds_enveloppes'
+    $pp = Get-N8nBrut $o 'plafonds_enveloppes'
+    if (-not (Test-N8nType $pp 'objet')) { Stop-N8nTech 'politique invalide : plafond d enveloppe.' }
     foreach ($n in (Get-N8nNoms $pp)) {
-        $v = Get-N8nProp $pp $n
-        if ($v -isnot [ValueType] -or $v -is [bool] -or [double]$v -lt 0) { Stop-N8nTech 'politique invalide : plafond d enveloppe.' }
+        $v = Get-N8nBrut $pp $n
+        if (-not (Test-N8nType $v 'nombre') -or [double]$v -lt 0) { Stop-N8nTech 'politique invalide : plafond d enveloppe.' }
         $plaf[$n] = [double]$v
     }
-    $b = Get-N8nProp $o 'bornes_jetons'
-    $bE = Get-N8nProp $b 'entree'; $bS = Get-N8nProp $b 'sortie'
-    if ($bE -isnot [ValueType] -or $bS -isnot [ValueType]) { Stop-N8nTech 'politique invalide : bornes de jetons.' }
-    $fen = Get-N8nProp $o 'fenetre_requete_usd'
-    if ($fen -isnot [ValueType]) { Stop-N8nTech 'politique invalide : fenetre de requete.' }
-    $dj = Get-N8nProp $o 'dossier_journal'
-    if ($dj -isnot [string] -or $dj -cnotmatch '^[A-Za-z]:[\\/]') { Stop-N8nTech 'politique invalide : dossier du journal (chemin absolu attendu).' }
+    $b = Get-N8nBrut $o 'bornes_jetons'
+    $bE = Get-N8nBrut $b 'entree'; $bS = Get-N8nBrut $b 'sortie'
+    if (-not (Test-N8nType $b 'objet') -or -not (Test-N8nType $bE 'nombre') -or -not (Test-N8nType $bS 'nombre')) { Stop-N8nTech 'politique invalide : bornes de jetons.' }
+    $fen = Get-N8nBrut $o 'fenetre_requete_usd'
+    if (-not (Test-N8nType $fen 'nombre')) { Stop-N8nTech 'politique invalide : fenetre de requete.' }
+    $dj = Get-N8nChaine $o 'dossier_journal'
+    if ($null -eq $dj -or $dj -cnotmatch '^[A-Za-z]:[\\/]') { Stop-N8nTech 'politique invalide : dossier du journal (chemin absolu attendu).' }
     $djp = [System.IO.Path]::GetFullPath($dj)
     if (Test-N8nSousDossier -Chemin $djp -Dossier $script:DepotRacine) { Stop-N8nTech 'politique invalide : le journal ne doit pas etre dans le depot.' }
     if (Test-N8nSousDossier -Chemin $djp -Dossier $script:DossierRestreint) { Stop-N8nTech 'politique invalide : le journal ne doit pas etre dans le dossier restreint.' }
@@ -352,16 +414,19 @@ function Send-N8n {
 
 function Get-N8nTagIds {
     param($Wf)
+    # D-A2 : tags doit etre un tableau (lu sans deroulement) ; chaque identifiant doit etre exactement une chaine. Sinon : aucun identifiant (donc hors perimetre).
     $ids = @()
-    foreach ($t in @(Get-N8nProp $Wf 'tags')) { $i = Get-N8nProp $t 'id'; if ($i -is [string]) { $ids += $i } }
+    $tags = Get-N8nBrut $Wf 'tags'
+    if (-not (Test-N8nType $tags 'tableau')) { return $ids }
+    foreach ($t in $tags) { $i = Get-N8nChaine $t 'id'; if ($null -ne $i) { $ids += $i } }
     return $ids
 }
 
 function Test-N8nPerimetre {
     # E8 : nom commencant par le prefixe (comparaison ordinale, tiret cadratin U+2014) ET tag nils-engine.
     param($Wf)
-    $nom = Get-N8nProp $Wf 'name'
-    if ($nom -isnot [string]) { return $false }
+    $nom = Get-N8nChaine $Wf 'name'
+    if ($null -eq $nom) { return $false }
     if (-not $nom.StartsWith($script:Prefixe, [System.StringComparison]::Ordinal)) { return $false }
     foreach ($i in (Get-N8nTagIds $Wf)) { if ($i -ceq $script:Ctx.Pol.TagId) { return $true } }
     return $false
@@ -370,7 +435,7 @@ function Test-N8nPerimetre {
 function Assert-N8nPerimetre {
     param($Wf, [string]$Id)
     if (-not (Test-N8nPerimetre $Wf)) { Stop-N8nRefus 'E8' ('workflow ' + $Id + ' hors perimetre (nom ou tag).') }
-    $script:Ctx.NomWf = [string](Get-N8nProp $Wf 'name')
+    $script:Ctx.NomWf = [string](Get-N8nChaine $Wf 'name')
     $script:Ctx.IdWf = $Id
 }
 
@@ -383,9 +448,10 @@ function Get-N8nEtat {
     if ($r.Statut -eq 404) { return $null }
     $w = $r.Json
     if (-not (Test-N8nObjet $w)) { Stop-N8nTech 'reponse inattendue : objet attendu.' }
-    if ((Get-N8nProp $w 'id') -cne $Id) { Stop-N8nTech 'reponse inattendue : identifiant different.' }
-    if ((Get-N8nProp $w 'name') -isnot [string]) { Stop-N8nTech 'reponse inattendue : nom manquant.' }
+    if ((Get-N8nChaine $w 'id') -cne $Id) { Stop-N8nTech 'reponse inattendue : identifiant different.' }
+    if ($null -eq (Get-N8nChaine $w 'name')) { Stop-N8nTech 'reponse inattendue : nom manquant.' }
     if (-not (Test-N8nProp $w 'tags')) { Stop-N8nTech 'reponse inattendue : tags manquants.' }
+    if (-not (Test-N8nType (Get-N8nBrut $w 'tags') 'tableau')) { Stop-N8nTech 'reponse inattendue : tags : liste attendue.' }
     return $w
 }
 
@@ -539,7 +605,8 @@ function Read-N8nParametres {
 
 function Get-N8nNoeudParametres {
     param($Wf)
-    foreach ($n in @(Get-N8nProp $Wf 'nodes')) { if ((Get-N8nProp $n 'name') -ceq $script:NomParametres) { return $n } }
+    # D-A2 : nom lu comme chaine exacte (un nom ["Parametres..."] n'est pas le noeud Parametres) ; nodes doit etre un tableau.
+    foreach ($n in (Get-N8nListeNoeuds $Wf)) { if ((Get-N8nChaine $n 'name') -ceq $script:NomParametres) { return $n } }
     return $null
 }
 
@@ -548,8 +615,10 @@ function Read-N8nParametresDuWf {
     param($Wf)
     $n = Get-N8nNoeudParametres $Wf
     if ($null -eq $n) { return $null }
-    if ((Get-N8nProp $n 'type') -cne ($script:PrefixeType + 'code')) { Stop-N8nRefus 'E18' 'Parametres : le noeud doit etre un noeud de code.' }
-    return (Read-N8nParametres -Code (Get-N8nProp (Get-N8nProp $n 'parameters') 'jsCode'))
+    if ((Get-N8nChaine $n 'type') -cne ($script:PrefixeType + 'code')) { Stop-N8nRefus 'E18' 'Parametres : le noeud doit etre un noeud de code.' }
+    $pn = Get-N8nBrut $n 'parameters'
+    if (-not (Test-N8nType $pn 'objet')) { Stop-N8nRefus 'E18' 'Parametres : parameters doit etre un objet.' }
+    return (Read-N8nParametres -Code (Get-N8nBrut $pn 'jsCode'))
 }
 
 function Test-N8nEgalNombres {
@@ -656,11 +725,15 @@ function Test-N8nGardeAppelant {
     $texte = & $script:Ctx.EmpreintesRef
     $ref = ConvertFrom-N8nEmpreintes -Texte ([string]$texte)
     $vus = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
-    foreach ($n in @(Get-N8nProp $Wf 'nodes')) {
-        if ((Get-N8nProp $n 'type') -cne ($script:PrefixeType + 'code')) { continue }
-        $nom = [string](Get-N8nProp $n 'name')
+    # D-A2 : type, nom et code lus sans deroulement ; un nom ou un code en tableau n'est pas une chaine.
+    foreach ($n in (Get-N8nListeNoeuds $Wf)) {
+        if ((Get-N8nChaine $n 'type') -cne ($script:PrefixeType + 'code')) { continue }
+        $nom = Get-N8nChaine $n 'name'
+        if ($null -eq $nom) { Stop-N8nRefus 'E19' 'noeud de code sans nom.' }
         if ($nom -ceq $script:NomParametres) { continue }
-        $code = Get-N8nProp (Get-N8nProp $n 'parameters') 'jsCode'
+        $pn = Get-N8nBrut $n 'parameters'
+        $code = $null
+        if (Test-N8nType $pn 'objet') { $code = Get-N8nBrut $pn 'jsCode' }
         if ($code -isnot [string]) { Stop-N8nRefus 'E19' 'noeud de code sans code.' }
         if (-not $ref.ContainsKey($nom)) { Stop-N8nRefus 'E19' ('noeud de code absent de la reference : ' + $nom + '.') }
         if ((Get-N8nSha256 -Texte $code) -cne $ref[$nom]) { Stop-N8nRefus 'E19' ('empreinte du code differente de la reference (main) : ' + $nom + '.') }
@@ -699,8 +772,9 @@ function Get-N8nSignatureNoeud {
     # C3 : type, typeVersion, parametres (hors chemin du webhook et code de Parametres, couverts par E16 et E18) et indicateurs. Exclus : id, position, webhookId, notes, credentials (E10).
     param($N)
     # D-A1 : lecture sans deroulement des tableaux (Get-N8nBrut) ; tableau, objet, scalaire, null et absent restent distincts.
-    $type = Get-N8nProp $N 'type'
-    $nom = Get-N8nProp $N 'name'
+    # D-A2 : type et nom lus comme chaines exactes (un tableau ne declenche aucune exclusion).
+    $type = Get-N8nChaine $N 'type'
+    $nom = Get-N8nChaine $N 'name'
     $excl = @()
     if ($type -ceq ($script:PrefixeType + 'webhook')) { $excl = @('path') }
     if ($type -ceq ($script:PrefixeType + 'code') -and $nom -ceq $script:NomParametres) { $excl = @('jsCode') }
@@ -724,14 +798,16 @@ function Test-N8nStructureAppelant {
     if ($null -eq $refNodes -or $refNodes -isnot [System.Array] -or $refNodes.Count -eq 0) { Stop-N8nTech 'appelant de reference sans noeuds.' }
     $sigRef = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
     foreach ($n in $refNodes) {
-        $nm = Get-N8nProp $n 'name'
-        if ($nm -isnot [string] -or $sigRef.ContainsKey($nm)) { Stop-N8nTech 'appelant de reference invalide (noms de noeuds).' }
+        $nm = Get-N8nChaine $n 'name'
+        if ($null -eq $nm -or $sigRef.ContainsKey($nm)) { Stop-N8nTech 'appelant de reference invalide (noms de noeuds).' }
         $sigRef[$nm] = Get-N8nSignatureNoeud -N $n
     }
     $vus = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
-    $nodes = Get-N8nBrut $Wf 'nodes'
+    # D-A2 : nodes = tableau ; nom de chaque noeud = chaine exacte (un nom en tableau est refuse, il n'est pas le nom de la reference).
+    $nodes = Get-N8nListeNoeuds $Wf
     foreach ($n in $nodes) {
-        $nm = [string](Get-N8nProp $n 'name')
+        $nm = Get-N8nChaine $n 'name'
+        if ($null -eq $nm) { Stop-N8nRefus 'E19' 'structure de l appelant : nom de noeud absent ou qui n est pas une chaine.' }
         if (-not $sigRef.ContainsKey($nm)) { Stop-N8nRefus 'E19' ('structure de l appelant : noeud absent de la reference (main) : ' + $nm + '.') }
         if ((Get-N8nSignatureNoeud -N $n) -cne $sigRef[$nm]) { Stop-N8nRefus 'E19' ('structure de l appelant : noeud different de la reference (main) : ' + $nm + '.') }
         [void]$vus.Add($nm)
@@ -760,7 +836,7 @@ function Test-N8nTexteInterdit {
         return
     }
     if ($V -is [System.Array]) { foreach ($x in $V) { Test-N8nTexteInterdit -V $x -Profondeur ($Profondeur + 1) -CodeAdmis $CodeAdmis }; return }
-    if (Test-N8nObjet $V) { foreach ($n in (Get-N8nNoms $V)) { Test-N8nTexteInterdit -V (Get-N8nProp $V $n) -Profondeur ($Profondeur + 1) -CodeAdmis $CodeAdmis } }
+    if (Test-N8nObjet $V) { foreach ($n in (Get-N8nNoms $V)) { Test-N8nTexteInterdit -V (Get-N8nBrut $V $n) -Profondeur ($Profondeur + 1) -CodeAdmis $CodeAdmis } }
 }
 
 function ConvertFrom-N8nCodesAdmis {
@@ -795,13 +871,15 @@ function Get-N8nCodeAdmisDuNoeud {
     # C5 : rend le code exact du noeud s'il est admis (noeud code JavaScript, empreinte ET nom presents dans la liste lue sur main), sinon $null. Journalise le nom.
     param($N, $Params, [string]$Court)
     if ($Court -cne 'code') { return $null }
-    $code = Get-N8nProp $Params 'jsCode'
+    # D-A2 : code, language et nom lus sans deroulement ; un code, un language ou un nom en tableau n'est jamais admis.
+    $code = Get-N8nBrut $Params 'jsCode'
     if ($code -isnot [string]) { return $null }
     if (-not [regex]::IsMatch($code, $script:MotifRequire, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) { return $null }
-    $lang = Get-N8nProp $Params 'language'
+    $lang = Get-N8nBrut $Params 'language'
     if ((Test-N8nProp $Params 'language') -and ($lang -isnot [string] -or $lang -cne 'javaScript')) { return $null }
     $liste = Get-N8nCodesAdmis
-    $nom = [string](Get-N8nProp $N 'name')
+    $nom = Get-N8nChaine $N 'name'
+    if ($null -eq $nom) { return $null }
     if (-not $liste.ContainsKey((Get-N8nSha256 -Texte $code) + '|' + $nom)) { return $null }
     if ($script:Ctx.E15Admis -cnotcontains $nom) { [void]$script:Ctx.E15Admis.Add($nom) }
     return $code
@@ -810,32 +888,34 @@ function Get-N8nCodeAdmisDuNoeud {
 function Get-N8nValeurLocator {
     # Valeur d'un parametre de type "resource locator" ({ __rl, mode, value }) ou d'une chaine simple.
     param($V)
+    # D-A2 : $V doit etre la valeur BRUTE (Get-N8nBrut) : chaine, ou objet dont value est exactement une chaine. Tout autre type (tableau compris) : $null.
     if ($V -is [string]) { return $V }
-    $x = Get-N8nProp $V 'value'
-    if ($x -is [string]) { return $x }
-    return $null
+    if (-not (Test-N8nObjet $V)) { return $null }
+    return (Get-N8nChaine $V 'value')
 }
 
 function Test-N8nNoeud {
     param($N, $P, [string]$Operation)
     $pol = $script:Ctx.Pol
-    $type = Get-N8nProp $N 'type'
-    $nomN = [string](Get-N8nProp $N 'name')
+    # D-A2 : chaque champ controle est lu par Get-N8nBrut (ou Get-N8nChaine) puis soumis a un type exact ; tout autre type est refuse.
+    $type = Get-N8nBrut $N 'type'
     if ($type -isnot [string] -or -not $type.StartsWith($script:PrefixeType, [System.StringComparison]::Ordinal)) {
         $aff = [string]$type; if ($aff.Length -gt 60) { $aff = $aff.Substring(0, 60) }
         Stop-N8nRefus 'E11' ('type de noeud non admis : ' + $aff)
     }
     $court = $type.Substring($script:PrefixeType.Length)
     if ($script:TypesAdmis -cnotcontains $court) { Stop-N8nRefus 'E11' ('type de noeud non admis : ' + $court) }
-    $params = Get-N8nProp $N 'parameters'
-    $creds = Get-N8nProp $N 'credentials'
+    # parameters : objet (absent admis) ; un tableau, meme a un element, un null, une chaine ou un nombre est refuse.
+    $params = Get-N8nOptObjet $N 'parameters' 'E11' 'parameters : objet attendu.'
+    # credentials : objet (absent admis) ; un tableau, meme vide ou a un element, un null, une chaine est refuse.
+    $creds = Get-N8nOptObjet $N 'credentials' 'E10' 'credentials : objet attendu.'
     # E10 : identifiant ET type dans la liste blanche ; le jeton seulement sur un noeud webhook.
     if ($null -ne $creds) {
-        if (-not (Test-N8nObjet $creds)) { Stop-N8nRefus 'E10' 'credentials : objet attendu.' }
         foreach ($cn in (Get-N8nNoms $creds)) {
-            $cv = Get-N8nProp $creds $cn
-            $cid = Get-N8nProp $cv 'id'
-            if ($cid -isnot [string] -or -not $cid) { Stop-N8nRefus 'E10' ('credential sans identifiant (type ' + $cn + ').') }
+            $cv = Get-N8nBrut $creds $cn
+            if (-not (Test-N8nType $cv 'objet')) { Stop-N8nRefus 'E10' ('credential : objet attendu (type ' + $cn + ').') }
+            $cid = Get-N8nChaine $cv 'id'
+            if ($null -eq $cid -or -not $cid) { Stop-N8nRefus 'E10' ('credential sans identifiant (type ' + $cn + ').') }
             $ent = $null
             foreach ($e in $pol.Credentials) { if (($e.Id -ceq $cid) -and ($e.Type -ceq $cn)) { $ent = $e; break } }
             if ($null -eq $ent) { Stop-N8nRefus 'E10' ('credential hors liste blanche (identifiant et type) : ' + $cid + ' / ' + $cn) }
@@ -844,19 +924,20 @@ function Test-N8nNoeud {
     }
     # C4 (E11) : un noeud code ne porte que du JavaScript (language absent ou javaScript) ; le noeud merge refuse le mode combineBySql (SQL execute dans le processus n8n).
     if ($court -ceq 'code') {
-        if ((Test-N8nProp $params 'language') -and ((Get-N8nProp $params 'language') -isnot [string] -or (Get-N8nProp $params 'language') -cne 'javaScript')) { Stop-N8nRefus 'E11' 'noeud code : JavaScript seulement (language absent ou javaScript).' }
+        $lang = Get-N8nBrut $params 'language'
+        if ((Test-N8nProp $params 'language') -and ($lang -isnot [string] -or $lang -cne 'javaScript')) { Stop-N8nRefus 'E11' 'noeud code : JavaScript seulement (language absent ou javaScript).' }
     }
     if ($court -ceq 'merge') {
-        $mmode = Get-N8nProp $params 'mode'
-        if ($null -ne $mmode -and ($mmode -isnot [string] -or $mmode.StartsWith('=', [System.StringComparison]::Ordinal) -or $mmode.IndexOf('combineBySql', [System.StringComparison]::OrdinalIgnoreCase) -ge 0)) { Stop-N8nRefus 'E11' 'noeud merge : mode combineBySql ou expression de mode refuses.' }
+        $mmode = Get-N8nBrut $params 'mode'
+        if ((Test-N8nProp $params 'mode') -and ($mmode -isnot [string] -or $mmode.StartsWith('=', [System.StringComparison]::Ordinal) -or $mmode.IndexOf('combineBySql', [System.StringComparison]::OrdinalIgnoreCase) -ge 0)) { Stop-N8nRefus 'E11' 'noeud merge : mode combineBySql ou expression de mode refuses (le mode est une chaine).' }
     }
     # C5 (E15) : un code admis par la liste lue sur main ne leve que le motif require( (voir Get-N8nCodeAdmisDuNoeud).
     $codeAdmis = Get-N8nCodeAdmisDuNoeud -N $N -Params $params -Court $court
     Test-N8nTexteInterdit -V $params -CodeAdmis $codeAdmis
     if ($court -ceq 'executeWorkflow') {
-        $src = Get-N8nProp $params 'source'
-        if ($null -ne $src -and $src -cne 'database') { Stop-N8nRefus 'E12' 'executeWorkflow : source database seulement.' }
-        $w = Get-N8nValeurLocator (Get-N8nProp $params 'workflowId')
+        $src = Get-N8nBrut $params 'source'
+        if ((Test-N8nProp $params 'source') -and ($src -isnot [string] -or $src -cne 'database')) { Stop-N8nRefus 'E12' 'executeWorkflow : source database seulement (chaine).' }
+        $w = Get-N8nValeurLocator (Get-N8nBrut $params 'workflowId')
         if ([string]::IsNullOrEmpty($w)) { Stop-N8nRefus 'E12' 'executeWorkflow : workflowId absent.' }
         if ($w.StartsWith('=', [System.StringComparison]::Ordinal)) {
             if ($w -cne (Get-N8nExprParametre 'conducteur_id')) { Stop-N8nRefus 'E12' 'executeWorkflow : expression non admise.' }
@@ -867,29 +948,31 @@ function Test-N8nNoeud {
         } elseif (-not (Test-N8nIdConforme -Id $w)) { Stop-N8nRefus 'E12' ('executeWorkflow : cible hors perimetre : ' + $w) }
     }
     if ($court -ceq 'httpRequest') {
-        $url = Get-N8nProp $params 'url'
+        $url = Get-N8nBrut $params 'url'
         if ($url -isnot [string] -or [string]::IsNullOrEmpty($url) -or $url.Contains('{{') -or $url.StartsWith('=', [System.StringComparison]::Ordinal)) { Stop-N8nRefus 'E13' 'httpRequest : url litterale exigee.' }
         $u = $null
         if (-not [System.Uri]::TryCreate($url, [System.UriKind]::Absolute, [ref]$u)) { Stop-N8nRefus 'E13' 'httpRequest : url invalide.' }
         if ($u.Scheme -ne 'https' -or $u.UserInfo -or -not $u.IsDefaultPort) { Stop-N8nRefus 'E13' 'httpRequest : https (port par defaut), sans identifiant.' }
         if ($pol.Hotes -cnotcontains $u.Host.ToLowerInvariant()) { Stop-N8nRefus 'E13' ('httpRequest : hote hors liste blanche : ' + $u.Host) }
         # N3 (SEC-NE-26b) : ni proxy, ni certificats non verifies.
-        $opts = Get-N8nProp $params 'options'
+        # options : objet (absent admis). proxy : null ou chaine vide ; allowUnauthorizedCerts : null ou false (booleen exact) ; tout tableau est refuse.
+        $opts = Get-N8nOptObjet $params 'options' 'E13' 'httpRequest : options : objet attendu.'
         if ($null -ne $opts) {
-            $px = Get-N8nProp $opts 'proxy'
+            $px = Get-N8nBrut $opts 'proxy'
             if ($null -ne $px -and -not (($px -is [string]) -and [string]::IsNullOrEmpty($px))) { Stop-N8nRefus 'E13' 'httpRequest : options.proxy refuse.' }
-            $uc = Get-N8nProp $opts 'allowUnauthorizedCerts'
+            $uc = Get-N8nBrut $opts 'allowUnauthorizedCerts'
             if ($null -ne $uc -and -not (($uc -is [bool]) -and -not $uc)) { Stop-N8nRefus 'E13' 'httpRequest : allowUnauthorizedCerts refuse.' }
         }
-        $auth = Get-N8nProp $params 'authentication'
-        if ($null -ne $auth -and $auth -cne 'none') {
-            if ($auth -cne 'predefinedCredentialType') { Stop-N8nRefus 'E13' 'httpRequest : authentification none ou predefinedCredentialType seulement.' }
-            $nct = Get-N8nProp $params 'nodeCredentialType'
-            if ($nct -isnot [string] -or $null -eq (Get-N8nProp $creds $nct)) { Stop-N8nRefus 'E13' 'httpRequest : credential predefini absent du noeud.' }
+        # authentication : chaine (none ou predefinedCredentialType) ; null et absent valent none ; tout autre type est refuse.
+        $auth = Get-N8nBrut $params 'authentication'
+        if ($null -ne $auth -and ($auth -isnot [string] -or $auth -cne 'none')) {
+            if ($auth -isnot [string] -or $auth -cne 'predefinedCredentialType') { Stop-N8nRefus 'E13' 'httpRequest : authentification none ou predefinedCredentialType seulement (chaine).' }
+            $nct = Get-N8nBrut $params 'nodeCredentialType'
+            if ($nct -isnot [string] -or -not (Test-N8nType (Get-N8nBrut $creds $nct) 'objet')) { Stop-N8nRefus 'E13' 'httpRequest : credential predefini absent du noeud.' }
         }
     }
     if ($court -ceq 'dataTable') {
-        $t = Get-N8nValeurLocator (Get-N8nProp $params 'dataTableId')
+        $t = Get-N8nValeurLocator (Get-N8nBrut $params 'dataTableId')
         if ([string]::IsNullOrEmpty($t)) { Stop-N8nRefus 'E14' 'dataTable : dataTableId absent.' }
         if ($t.StartsWith('=', [System.StringComparison]::Ordinal)) {
             if ($t -cne (Get-N8nExprParametre 'table_registre_id')) { Stop-N8nRefus 'E14' 'dataTable : expression non admise.' }
@@ -898,19 +981,21 @@ function Test-N8nNoeud {
         } elseif ($pol.Tables -cnotcontains $t) { Stop-N8nRefus 'E14' ('dataTable : table hors liste blanche : ' + $t) }
     }
     if ($court -ceq 'webhook') {
-        if ((Get-N8nProp $params 'authentication') -cne 'headerAuth') { Stop-N8nRefus 'E16' 'webhook : authentification headerAuth exigee.' }
-        if ($null -eq (Get-N8nProp $creds 'httpHeaderAuth')) { Stop-N8nRefus 'E16' 'webhook : credential headerAuth exige.' }
-        $path = Get-N8nProp $params 'path'
+        if ((Get-N8nChaine $params 'authentication') -cne 'headerAuth') { Stop-N8nRefus 'E16' 'webhook : authentification headerAuth exigee (chaine).' }
+        if (-not (Test-N8nType (Get-N8nBrut $creds 'httpHeaderAuth') 'objet')) { Stop-N8nRefus 'E16' 'webhook : credential headerAuth exige.' }
+        $path = Get-N8nBrut $params 'path'
         if ($path -isnot [string] -or $path -cnotmatch '^[A-Za-z0-9-]+$') { Stop-N8nRefus 'E16' 'webhook : chemin en lettres, chiffres et tirets seulement.' }
     }
 }
 
 function Test-N8nPorteJeton {
     param($N)
-    $creds = Get-N8nProp $N 'credentials'
-    if ($null -eq $creds -or -not (Test-N8nObjet $creds)) { return $false }
+    # D-A2 : credentials objet exact, entree objet exacte, identifiant chaine exacte ; sinon le noeud ne porte pas le jeton (et Test-N8nNoeud le refuse avant).
+    $creds = Get-N8nBrut $N 'credentials'
+    if (-not (Test-N8nType $creds 'objet')) { return $false }
     foreach ($cn in (Get-N8nNoms $creds)) {
-        $cid = Get-N8nProp (Get-N8nProp $creds $cn) 'id'
+        $cid = Get-N8nChaine (Get-N8nBrut $creds $cn) 'id'
+        if ($null -eq $cid) { continue }
         foreach ($e in $script:Ctx.Pol.Credentials) { if ($e.Role -ceq 'jeton' -and $e.Id -ceq $cid -and $e.Type -ceq $cn) { return $true } }
     }
     return $false
@@ -920,8 +1005,14 @@ function Get-N8nCheminsJeton {
     # Chemins des noeuds webhook qui portent le credential jeton (tries).
     param($Wf)
     $l = @()
-    foreach ($n in @(Get-N8nProp $Wf 'nodes')) {
-        if ((Get-N8nProp $n 'type') -ceq ($script:PrefixeType + 'webhook') -and (Test-N8nPorteJeton $n)) { $l += [string](Get-N8nProp (Get-N8nProp $n 'parameters') 'path') }
+    # D-A2 : type et chemin lus comme chaines exactes (chemin en tableau : chaine vide, qui differe de tout chemin valide).
+    foreach ($n in (Get-N8nListeNoeuds $Wf)) {
+        if ((Get-N8nChaine $n 'type') -ceq ($script:PrefixeType + 'webhook') -and (Test-N8nPorteJeton $n)) {
+            $pn = Get-N8nBrut $n 'parameters'
+            $cp = $null
+            if (Test-N8nType $pn 'objet') { $cp = Get-N8nChaine $pn 'path' }
+            $l += [string]$cp
+        }
     }
     return @($l | Sort-Object)
 }
@@ -930,6 +1021,8 @@ function Test-N8nPinData {
     # E20 : aucun champ pinData contenant le mot jeton ou un en-tete X-NILS-Campagne.
     param($Pin)
     if ($null -eq $Pin) { return }
+    # D-A2 : $Pin est la valeur BRUTE (Get-N8nBrut) : un tableau est serialise tel quel et balaye en entier. Aucun type n'est exige : pinData n'est jamais emis
+    # (New-N8nCorps) et la sortie de `lire` (N6) le remplace par une chaine que `modifier` doit pouvoir relire ; seul le contenu (jeton, en-tete de campagne) est controle.
     $pt = ConvertTo-Json -InputObject $Pin -Depth 100 -Compress
     if ($pt.IndexOf('jeton', [System.StringComparison]::OrdinalIgnoreCase) -ge 0 -or $pt.IndexOf('X-NILS-Campagne', [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { Stop-N8nRefus 'E20' 'pinData : jeton ou en-tete de campagne interdit.' }
 }
@@ -937,15 +1030,18 @@ function Test-N8nPinData {
 function Test-N8nContenu {
     # E9 a E20 (et E27) sur un contenu : nouveau corps (creer, modifier) ou etat actuel (publier). $Etat = etat actuel pour modifier ; $null pour creer.
     param($Wf, $Etat, [string]$Operation)
-    $nodes = Get-N8nBrut $Wf 'nodes'
-    if ($null -eq $nodes -or $nodes -isnot [System.Array]) { Stop-N8nRefus 'E20' 'nodes : liste attendue.' }
+    $nodes = Get-N8nListeNoeuds $Wf
     $vus = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
     foreach ($n in $nodes) {
-        $nm = Get-N8nProp $n 'name'
-        if ($nm -isnot [string] -or [string]::IsNullOrEmpty($nm)) { Stop-N8nRefus 'E20' 'noeud sans nom.' }
+        # D-A2 : chaque noeud est un objet, son nom une chaine exacte (un nom ["x"] est refuse, il n'est pas lu comme "x").
+        if (-not (Test-N8nType $n 'objet')) { Stop-N8nRefus 'E20' 'noeud : objet attendu.' }
+        $nm = Get-N8nChaine $n 'name'
+        if ($null -eq $nm -or [string]::IsNullOrEmpty($nm)) { Stop-N8nRefus 'E20' 'noeud sans nom.' }
         if (-not $vus.Add($nm)) { Stop-N8nRefus 'E20' 'noms de noeuds non uniques.' }
     }
-    Test-N8nPinData -Pin (Get-N8nProp $Wf 'pinData')
+    # D-A2 : connections est un objet (absent admis) ; sur creer et modifier, New-N8nCorps l'a deja refuse (E9) ; sur publier, c'est ce controle.
+    [void](Get-N8nOptObjet $Wf 'connections' 'E20' 'connections : objet attendu.')
+    Test-N8nPinData -Pin (Get-N8nBrut $Wf 'pinData')
     $P = Read-N8nParametresDuWf $Wf
     $portejeton = $false
     foreach ($n in $nodes) {
@@ -960,19 +1056,22 @@ function Test-N8nContenu {
         if ((@($anciens) -join '|') -cne (@($chemins) -join '|')) { Stop-N8nRefus 'E16' 'modifier : le chemin du webhook portant le jeton doit rester inchange.' }
     }
     # E17 : reglages.
-    $s = Get-N8nProp $Wf 'settings'
-    $ew = Get-N8nProp $s 'errorWorkflow'
+    # D-A2 : settings est un objet (absent admis) ; chaque reglage controle est lu sans deroulement et soumis a son type exact.
+    $s = Get-N8nOptObjet $Wf 'settings' 'E17' 'settings : objet attendu.'
+    $ew = Get-N8nBrut $s 'errorWorkflow'
     if ($null -ne $ew) {
-        if ($ew -isnot [string]) { Stop-N8nRefus 'E17' 'errorWorkflow : identifiant attendu.' }
+        if ($ew -isnot [string]) { Stop-N8nRefus 'E17' 'errorWorkflow : identifiant attendu (chaine).' }
         if ($ew -ne '' -and -not (Test-N8nIdConforme -Id $ew)) { Stop-N8nRefus 'E17' 'errorWorkflow : cible hors perimetre.' }
     }
-    if ((Get-N8nProp $s 'callerPolicy') -ceq 'any') { Stop-N8nRefus 'E17' 'callerPolicy : any interdit.' }
-    $mcp = Get-N8nProp $s 'availableInMCP'
+    $cpol = Get-N8nBrut $s 'callerPolicy'
+    if ((Test-N8nProp $s 'callerPolicy') -and $null -ne $cpol -and $cpol -isnot [string]) { Stop-N8nRefus 'E17' 'callerPolicy : chaine attendue.' }
+    if ($cpol -ceq 'any') { Stop-N8nRefus 'E17' 'callerPolicy : any interdit.' }
+    $mcp = Get-N8nBrut $s 'availableInMCP'
     if ($null -ne $mcp -and ($mcp -isnot [bool] -or $mcp)) { Stop-N8nRefus 'E17' 'availableInMCP doit etre absent ou false.' }
     if ($portejeton) {
-        if ((Get-N8nProp $s 'saveDataSuccessExecution') -cne 'none') { Stop-N8nRefus 'E17' 'saveDataSuccessExecution doit valoir none (B1).' }
-        if ((Get-N8nProp $s 'saveDataErrorExecution') -cne 'none') { Stop-N8nRefus 'E17' 'saveDataErrorExecution doit valoir none (B1).' }
-        $sm = Get-N8nProp $s 'saveManualExecutions'
+        if ((Get-N8nChaine $s 'saveDataSuccessExecution') -cne 'none') { Stop-N8nRefus 'E17' 'saveDataSuccessExecution doit valoir none (B1).' }
+        if ((Get-N8nChaine $s 'saveDataErrorExecution') -cne 'none') { Stop-N8nRefus 'E17' 'saveDataErrorExecution doit valoir none (B1).' }
+        $sm = Get-N8nBrut $s 'saveManualExecutions'
         if ($sm -isnot [bool] -or $sm) { Stop-N8nRefus 'E17' 'saveManualExecutions doit valoir false (B1).' }
     }
     # E18 : valeurs de Parametres (le format canonique a deja ete verifie par Read-N8nParametresDuWf).
@@ -991,21 +1090,25 @@ function New-N8nCorps {
     # E9 : seuls name, nodes, connections, settings (et staticData) sont emis ; tags, active, id, shared, projectId et le reste sont retires.
     param($Brut, [string]$Suffixe)
     if (-not (Test-N8nObjet $Brut)) { Stop-N8nRefus 'E9' 'le fichier doit contenir un objet de workflow.' }
-    Test-N8nPinData -Pin (Get-N8nProp $Brut 'pinData')
-    $nom = Get-N8nProp $Brut 'name'
+    # D-A2 : chaque champ emis est lu sans deroulement (Get-N8nBrut) et soumis a son type exact : name chaine, nodes tableau, connections et settings objets (absents : objet vide), staticData objet ou null.
+    Test-N8nPinData -Pin (Get-N8nBrut $Brut 'pinData')
+    $nom = Get-N8nBrut $Brut 'name'
     if ($Suffixe) { $nom = $script:Prefixe + $Suffixe }
-    if ($nom -isnot [string] -or -not $nom.StartsWith($script:Prefixe, [System.StringComparison]::Ordinal)) { Stop-N8nRefus 'E9' 'le nom doit commencer par le prefixe NILS ENGINE (tiret cadratin) ; utiliser -Suffixe.' }
+    if ($nom -isnot [string] -or -not $nom.StartsWith($script:Prefixe, [System.StringComparison]::Ordinal)) { Stop-N8nRefus 'E9' 'le nom doit etre une chaine qui commence par le prefixe NILS ENGINE (tiret cadratin) ; utiliser -Suffixe.' }
     $c = [ordered]@{}
     $c['name'] = $nom
     $c['nodes'] = Get-N8nBrut $Brut 'nodes'
-    $cn = Get-N8nProp $Brut 'connections'
+    $cn = Get-N8nOptObjet $Brut 'connections' 'E9' 'connections : objet attendu.'
     if ($null -eq $cn) { $cn = New-Object PSObject }
     $c['connections'] = $cn
-    $st = Get-N8nProp $Brut 'settings'
+    $st = Get-N8nOptObjet $Brut 'settings' 'E9' 'settings : objet attendu.'
     if ($null -eq $st) { $st = New-Object PSObject }
     $c['settings'] = $st
-    $sd = Get-N8nProp $Brut 'staticData'
-    if ($null -ne $sd) { $c['staticData'] = $sd }
+    $sd = Get-N8nBrut $Brut 'staticData'
+    if ($null -ne $sd) {
+        if (-not (Test-N8nType $sd 'objet')) { Stop-N8nRefus 'E9' 'staticData : objet ou null attendu.' }
+        $c['staticData'] = $sd
+    }
     return $c
 }
 
@@ -1094,7 +1197,7 @@ function Invoke-N8nOperation {
         $n = 0
         foreach ($w in $data) {
             if (Test-N8nPerimetre $w) {
-                $wid = [string](Get-N8nProp $w 'id')
+                $wid = [string](Get-N8nChaine $w 'id')
                 if ($wid -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nTech 'reponse inattendue : identifiant invalide.' }
                 Write-N8nLigne ($wid + "`t" + [string](Get-N8nProp $w 'active') + "`t" + [string](Get-N8nProp $w 'updatedAt') + "`t" + [string](Get-N8nProp $w 'name'))
                 $n++
@@ -1110,7 +1213,9 @@ function Invoke-N8nOperation {
         $corps = New-N8nCorps -Brut $brut -Suffixe $Suffixe
         # C5 (A2) : availableInMCP a la valeur booleenne true est force a false, a creer seulement, AVANT les controles et le calcul de l'empreinte du corps ; affiche et journalise.
         $stc = $corps['settings']
-        if ((Test-N8nProp $stc 'availableInMCP') -and ((Get-N8nProp $stc 'availableInMCP') -is [bool]) -and (Get-N8nProp $stc 'availableInMCP')) {
+        # D-A2 : seul le booleen exact true est force ; [true], "true" ou tout autre type ne l'est pas et est refuse ensuite par E17.
+        $mcpc = Get-N8nBrut $stc 'availableInMCP'
+        if ((Test-N8nProp $stc 'availableInMCP') -and ($mcpc -is [bool]) -and $mcpc) {
             if ($stc -is [System.Collections.IDictionary]) { $stc['availableInMCP'] = $false } else { $stc.availableInMCP = $false }
             $script:Ctx.ReglageForce = 'availableInMCP'
             Write-N8nLigne 'reglage force a la creation : availableInMCP true -> false.'
@@ -1119,15 +1224,15 @@ function Invoke-N8nOperation {
         $json = ConvertTo-N8nJsonCorps -Corps $corps
         $script:Ctx.NomWf = [string]$corps['name']
         $r = Send-N8n -Action 'creer' -Corps $json -Statuts @(200, 201)
-        $nid = Get-N8nProp $r.Json 'id'
-        if ($nid -isnot [string] -or $nid -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nTech 'reponse inattendue : identifiant du workflow cree manquant ou invalide.' }
+        $nid = Get-N8nChaine $r.Json 'id'
+        if ($null -eq $nid -or $nid -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nTech 'reponse inattendue : identifiant du workflow cree manquant ou invalide.' }
         $script:Ctx.IdWf = $nid
         $script:Ctx.IdCree = $nid
         $okTag = $false
         try {
             $rt = Send-N8n -Action 'tag_creation' -Id $nid -Corps (ConvertTo-Json -InputObject @(@{ id = $pol.TagId }) -Depth 5 -Compress)
             $trouve = $false
-            foreach ($t in @($rt.Json)) { if ((Get-N8nProp $t 'id') -ceq $pol.TagId) { $trouve = $true } }
+            if (Test-N8nType $rt.Json 'tableau') { foreach ($t in $rt.Json) { if ((Get-N8nChaine $t 'id') -ceq $pol.TagId) { $trouve = $true } } }
             if (-not $trouve) { Stop-N8nTech 'reponse inattendue : tag non applique.' }
             $okTag = $true
         } catch {
@@ -1148,8 +1253,8 @@ function Invoke-N8nOperation {
         $re = Send-N8n -Action 'execution' -Id $Id
         $exec = $re.Json
         if (-not (Test-N8nObjet $exec)) { Stop-N8nTech 'reponse inattendue : objet attendu.' }
-        $wid = Get-N8nProp $exec 'workflowId'
-        if ($wid -isnot [string] -or $wid -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nTech 'reponse inattendue : workflowId manquant.' }
+        $wid = Get-N8nChaine $exec 'workflowId'
+        if ($null -eq $wid -or $wid -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nTech 'reponse inattendue : workflowId manquant.' }
         $script:Ctx.IdWf = $wid
         $w = Get-N8nEtat -Id $wid -Tolerer404
         if ($null -eq $w) { Stop-N8nRefus 'E8' ('workflow ' + $wid + ' introuvable ou hors perimetre.') }
@@ -1170,19 +1275,19 @@ function Invoke-N8nOperation {
         Test-N8nContenu -Wf $corps -Etat $etat -Operation 'modifier'
         $json = ConvertTo-N8nJsonCorps -Corps $corps
         $r = Send-N8n -Action 'modifier' -Id $Id -Corps $json
-        if ((Get-N8nProp $r.Json 'id') -cne $Id) { Stop-N8nTech 'reponse inattendue : identifiant different.' }
+        if ((Get-N8nChaine $r.Json 'id') -cne $Id) { Stop-N8nTech 'reponse inattendue : identifiant different.' }
         Write-N8nLigne ('modifie ' + $Id + '.')
     } elseif ($Operation -ceq 'publier') {
         Test-N8nContenu -Wf $etat -Etat $etat -Operation 'publier'
         $r = Send-N8n -Action 'activer' -Id $Id
-        if ((Get-N8nProp $r.Json 'id') -cne $Id) { Stop-N8nTech 'reponse inattendue : identifiant different.' }
+        if ((Get-N8nChaine $r.Json 'id') -cne $Id) { Stop-N8nTech 'reponse inattendue : identifiant different.' }
         Write-N8nLigne ('publie ' + $Id + '.')
     } elseif ($Operation -ceq 'depublier') {
         $r = Send-N8n -Action 'desactiver' -Id $Id
-        if ((Get-N8nProp $r.Json 'id') -cne $Id) { Stop-N8nTech 'reponse inattendue : identifiant different.' }
+        if ((Get-N8nChaine $r.Json 'id') -cne $Id) { Stop-N8nTech 'reponse inattendue : identifiant different.' }
         Write-N8nLigne ('depublie ' + $Id + '.')
     } elseif ($Operation -ceq 'supprimer') {
-        $act = Get-N8nProp $etat 'active'
+        $act = Get-N8nBrut $etat 'active'
         if ($act -isnot [bool] -or $act) { Stop-N8nRefus 'E8' ('workflow ' + $Id + ' actif ou etat inconnu : depublier d abord.') }
         [void](Send-N8n -Action 'supprimer' -Id $Id)
         Write-N8nLigne ('supprime ' + $Id + '.')
@@ -1191,7 +1296,7 @@ function Invoke-N8nOperation {
         $data = Get-N8nBrut $r.Json 'data'
         if ($null -eq $data -or $data -isnot [System.Array]) { Stop-N8nTech 'reponse inattendue : liste d executions manquante.' }
         foreach ($x in $data) {
-            if ([string](Get-N8nProp $x 'workflowId') -cne $Id) { Stop-N8nTech 'reponse inattendue : execution d un autre workflow.' }
+            if ((Get-N8nChaine $x 'workflowId') -cne $Id) { Stop-N8nTech 'reponse inattendue : execution d un autre workflow.' }
             Write-N8nLigne ([string](Get-N8nProp $x 'id') + "`t" + [string](Get-N8nProp $x 'status') + "`t" + [string](Get-N8nProp $x 'startedAt') + "`t" + [string](Get-N8nProp $x 'stoppedAt') + "`t" + [string](Get-N8nProp $x 'mode'))
         }
         Write-N8nLigne (@($data).Count.ToString() + ' execution(s).')

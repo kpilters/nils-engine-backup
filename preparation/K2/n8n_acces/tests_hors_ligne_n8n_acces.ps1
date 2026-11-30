@@ -2067,6 +2067,302 @@ T 'N6' 'lire : un en-tete expurge hors pinData ajoute un avertissement (affichag
     ($r.Code -eq 0) -and -not $r.Texte.Contains('SECRET-HORS-PIN') -and $r.Texte.Contains('AVERTISSEMENT')
 }
 
+# ================================================================== D-A2 (QUAL-N8N-R1) : lecteur type sans deroulement pour TOUS les controles de forme
+# Chaque champ controle est teste avec la forme tableau-d'un-element (et [], null, objet, nombre quand c'est pertinent) : refus, code attendu, aucune ecriture.
+# Les cas sont construits par transformation du TEXTE JSON (aucune re-serialisation PowerShell du cas modifie) ; pour publier l'etat est rendu tel quel par GET.
+$EF = New-EnvTest 'forme'
+$FormeId = 'FormeWf0001'
+$FormeNom = $script:Prefixe + 'Forme'
+$FormeNoeuds = @(
+    '{"name":"Declencheur","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,0],"parameters":{}}',
+    '{"name":"Code libre","type":"n8n-nodes-base.code","typeVersion":2,"position":[0,0],"parameters":{"language":"javaScript","jsCode":"return [];"}}',
+    '{"name":"Fusion","type":"n8n-nodes-base.merge","typeVersion":3,"position":[0,0],"parameters":{"mode":"append"}}',
+    '{"name":"Appel HTTP","type":"n8n-nodes-base.httpRequest","typeVersion":4,"position":[0,0],"parameters":{"url":"https://api.openai.com/v1/models","authentication":"predefinedCredentialType","nodeCredentialType":"openAiApi","options":{"proxy":"","allowUnauthorizedCerts":false}},"credentials":{"openAiApi":{"id":"WSQpdzVhUBRiXYDs","name":"OpenAI"}}}',
+    '{"name":"Sous-flux","type":"n8n-nodes-base.executeWorkflow","typeVersion":1,"position":[0,0],"parameters":{"source":"database","workflowId":{"__rl":true,"mode":"id","value":"QsgMYbHgIoSNeYG2"}}}',
+    '{"name":"Table","type":"n8n-nodes-base.dataTable","typeVersion":1,"position":[0,0],"parameters":{"dataTableId":{"__rl":true,"mode":"id","value":"TableReg0001"}}}'
+)
+$FormeNoeudsTxt = '[' + ($FormeNoeuds -join ',') + ']'
+$FormeBase = '{"id":"' + $FormeId + '","name":"' + $FormeNom + '","active":false,"tags":[{"id":"' + $TagId + '","name":"nils-engine"}],"nodes":' + $FormeNoeudsTxt + ',"connections":{},"settings":{"executionOrder":"v1"}}'
+$script:NFich = 0
+function Mut {
+    param([string]$T, [string]$Old, [string]$New)
+    $i = $T.IndexOf($Old, [System.StringComparison]::Ordinal)
+    if ($i -lt 0) { throw ('mutation sans effet : ' + $Old) }
+    return ($T.Substring(0, $i) + $New + $T.Substring($i + $Old.Length))
+}
+function Run-Forme {
+    # Texte = contenu soumis (fichier pour creer et modifier, etat rendu par GET pour publier) ; Etat = etat actuel rendu par GET pour modifier (defaut : FormeBase).
+    param([string]$Op, [string]$Texte, [string]$Etat = '', [string]$Id = $FormeId, [string]$Nom = $FormeNom)
+    $s = New-SimBase
+    Add-SimWf $s $Id $Nom (Get-TagsOk) $false
+    $etatTxt = $Etat
+    if ($Op -ceq 'publier' -or $Op -ceq 'supprimer') { $etatTxt = $Texte } elseif (-not $etatTxt) { $etatTxt = $FormeBase }
+    $s.Force[('GET /workflows/' + $Id)] = @{ Statut = 200; Corps = $etatTxt }
+    $f = $null
+    if ($Op -ceq 'creer' -or $Op -ceq 'modifier') { $script:NFich++; $f = Join-Path $Tmp ('forme_' + $script:NFich + '.json'); [System.IO.File]::WriteAllText($f, $Texte, $Utf8) }
+    if ($Op -ceq 'creer') { $r = Run -Env $EF -Op 'creer' -Fichier $f -Sim $s }
+    elseif ($Op -ceq 'modifier') { $r = Run -Env $EF -Op 'modifier' -Id $Id -Fichier $f -Sim $s }
+    else { $r = Run -Env $EF -Op $Op -Id $Id -Sim $s }
+    return @{ Code = $r.Code; Ecritures = @(Get-Ecritures $s).Count; Texte = $r.Texte }
+}
+$script:FormeCas = New-Object System.Collections.ArrayList
+$script:FormeTemoins = New-Object System.Collections.ArrayList
+function Add-Cas {
+    # Refus attendu. X : code de refus present dans la sortie ; Codes : codes de sortie admis (2 refus, 1 erreur technique sur etat illisible) ; Etat : la mutation porte sur l'etat actuel.
+    param([string]$N, [string]$O, [string]$V, [string]$X = '', [string[]]$Ops = @('creer', 'modifier', 'publier'), [int[]]$Codes = @(2), [bool]$Etat = $false)
+    [void]$script:FormeCas.Add(@{ N = $N; O = $O; V = $V; X = $X; Ops = $Ops; Codes = $Codes; Etat = $Etat })
+}
+function Add-Temoin {
+    param([string]$N, [string]$O, [string]$V, [string[]]$Ops = @('creer', 'modifier', 'publier'))
+    [void]$script:FormeTemoins.Add(@{ N = $N; O = $O; V = $V; Ops = $Ops })
+}
+function Add-CasVariantes {
+    # Une mutation par valeur de remplacement ; $Cle est le debut de la valeur (ex. "language":) et $Valeurs la liste des valeurs JSON de remplacement.
+    param([string]$N, [string]$Ancien, [string]$Cle, [string[]]$Valeurs, [string]$X, [string[]]$Ops = @('creer', 'modifier', 'publier'))
+    foreach ($v in $Valeurs) { Add-Cas -N ($N + ' = ' + $v) -O $Ancien -V ($Cle + $v) -X $X -Ops $Ops }
+}
+
+# ---- noeuds : nom, type, parameters, credentials
+Add-CasVariantes 'nom de noeud' '"name":"Code libre"' '"name":' @('["Code libre"]', '[]', 'null', '{"a":1}', '5') 'E20'
+Add-CasVariantes 'type de noeud' '"type":"n8n-nodes-base.code"' '"type":' @('["n8n-nodes-base.code"]', '[]', 'null', '{"a":1}', '1') 'E11'
+Add-CasVariantes 'parameters du noeud merge' '"parameters":{"mode":"append"}' '"parameters":' @('[{"mode":"append"}]', '[]', 'null', '"x"') 'E11'
+Add-CasVariantes 'parameters du declencheur' '"parameters":{}' '"parameters":' @('[{}]', '[]', 'null') 'E11'
+Add-CasVariantes 'credentials du noeud HTTP' '"credentials":{"openAiApi":{"id":"WSQpdzVhUBRiXYDs","name":"OpenAI"}}' '"credentials":' @('[{"openAiApi":{"id":"WSQpdzVhUBRiXYDs"}}]', '[]', 'null', '"x"') 'E10'
+Add-CasVariantes 'credential du noeud HTTP' '"openAiApi":{"id":"WSQpdzVhUBRiXYDs","name":"OpenAI"}' '"openAiApi":' @('[{"id":"WSQpdzVhUBRiXYDs"}]', '[]', 'null', '"WSQpdzVhUBRiXYDs"') 'E10'
+Add-CasVariantes 'id de credential' '"id":"WSQpdzVhUBRiXYDs"' '"id":' @('["WSQpdzVhUBRiXYDs"]', '[]', 'null', '5') 'E10'
+# ---- noeud code (C4) et merge (C4)
+Add-CasVariantes 'language du noeud code' '"language":"javaScript"' '"language":' @('["javaScript"]', '[]', 'null', '{"a":1}', '["python"]', '1') 'E11'
+Add-CasVariantes 'mode du noeud merge' '"mode":"append"' '"mode":' @('["append"]', '[]', 'null', '{"a":1}', '["combineBySql"]', '1') 'E11'
+# ---- httpRequest (E13)
+Add-CasVariantes 'url du noeud HTTP' '"url":"https://api.openai.com/v1/models"' '"url":' @('["https://api.openai.com/v1/models"]', '[]', 'null', '{"a":1}') 'E13'
+Add-CasVariantes 'authentication du noeud HTTP' '"authentication":"predefinedCredentialType"' '"authentication":' @('["predefinedCredentialType"]', '[]', '["none"]', '{"a":1}') 'E13'
+Add-CasVariantes 'nodeCredentialType du noeud HTTP' '"nodeCredentialType":"openAiApi"' '"nodeCredentialType":' @('["openAiApi"]', '[]', 'null') 'E13'
+Add-CasVariantes 'options du noeud HTTP' '"options":{"proxy":"","allowUnauthorizedCerts":false}' '"options":' @('[]', '[{"proxy":""}]', 'null', '"x"') 'E13'
+Add-CasVariantes 'proxy du noeud HTTP' '"proxy":""' '"proxy":' @('[""]', '[]', '["x"]') 'E13'
+Add-CasVariantes 'allowUnauthorizedCerts du noeud HTTP' '"allowUnauthorizedCerts":false' '"allowUnauthorizedCerts":' @('[false]', '[]', '[true]', '"false"') 'E13'
+# ---- executeWorkflow (E12) et dataTable (E14)
+Add-CasVariantes 'source de executeWorkflow' '"source":"database"' '"source":' @('["database"]', '[]', 'null', '{"a":1}') 'E12'
+Add-CasVariantes 'workflowId de executeWorkflow' '"workflowId":{"__rl":true,"mode":"id","value":"QsgMYbHgIoSNeYG2"}' '"workflowId":' @('["QsgMYbHgIoSNeYG2"]', '[{"__rl":true,"mode":"id","value":"QsgMYbHgIoSNeYG2"}]', '[]', 'null', '{"__rl":true,"mode":"id","value":["QsgMYbHgIoSNeYG2"]}', '{"__rl":true,"mode":"id","value":[]}', '{"__rl":true,"mode":"id","value":null}') 'E12'
+Add-CasVariantes 'dataTableId de dataTable' '"dataTableId":{"__rl":true,"mode":"id","value":"TableReg0001"}' '"dataTableId":' @('["TableReg0001"]', '[{"__rl":true,"mode":"id","value":"TableReg0001"}]', '[]', 'null', '{"__rl":true,"mode":"id","value":["TableReg0001"]}', '{"__rl":true,"mode":"id","value":[]}') 'E14'
+# ---- workflow : name, nodes, connections, settings, staticData, pinData
+Add-Cas 'nom du workflow = ["..."] (fichier)' ('"name":"' + $FormeNom + '"') ('"name":["' + $FormeNom + '"]') 'E9' @('creer', 'modifier')
+foreach ($v in @('[]', 'null', '{"a":1}', '5')) { Add-Cas ('nom du workflow = ' + $v + ' (fichier)') ('"name":"' + $FormeNom + '"') ('"name":' + $v) 'E9' @('creer', 'modifier') }
+Add-Cas 'nom du workflow = ["..."] (etat actuel)' ('"name":"' + $FormeNom + '"') ('"name":["' + $FormeNom + '"]') '' @('modifier', 'publier') @(1) $true
+Add-Cas 'id du workflow = ["..."] (etat actuel)' ('"id":"' + $FormeId + '"') ('"id":["' + $FormeId + '"]') '' @('modifier', 'publier') @(1) $true
+foreach ($v in @('{"a":1}', '[[{"id":"TagNils01"}]]', '[]', '[{"id":["TagNils01"],"name":"nils-engine"}]', '[{"id":null}]')) { Add-Cas ('tags de l etat = ' + $v) ('"tags":[{"id":"' + $TagId + '","name":"nils-engine"}]') ('"tags":' + $v) '' @('modifier', 'publier') @(1, 2) $true }
+Add-Cas 'tags de l etat = null' ('"tags":[{"id":"' + $TagId + '","name":"nils-engine"}]') '"tags":null' '' @('modifier', 'publier') @(1) $true
+Add-CasVariantes 'liste nodes' ('"nodes":' + $FormeNoeudsTxt) '"nodes":' @('{"a":1}', ('[' + $FormeNoeudsTxt + ']'), 'null', '"x"', '{}') 'E20'
+foreach ($v in @('[]', '[{}]', 'null', '"x"')) { Add-Cas ('connections = ' + $v + ' (fichier)') '"connections":{}' ('"connections":' + $v) 'E9' @('creer', 'modifier') }
+foreach ($v in @('[]', '[{}]', 'null', '"x"')) { Add-Cas ('connections = ' + $v + ' (etat)') '"connections":{}' ('"connections":' + $v) 'E20' @('publier') }
+foreach ($v in @('[{"executionOrder":"v1"}]', '[]', 'null', '"x"')) { Add-Cas ('settings = ' + $v + ' (fichier)') '"settings":{"executionOrder":"v1"}' ('"settings":' + $v) 'E9' @('creer', 'modifier') }
+foreach ($v in @('[{"executionOrder":"v1"}]', '[]', 'null', '"x"')) { Add-Cas ('settings = ' + $v + ' (etat)') '"settings":{"executionOrder":"v1"}' ('"settings":' + $v) 'E17' @('publier') }
+foreach ($v in @('["x"]', '[]', '"x"', '1', '[{"a":1}]')) { Add-Cas ('staticData = ' + $v) '"settings":{"executionOrder":"v1"}}' ('"settings":{"executionOrder":"v1"},"staticData":' + $v + '}') 'E9' @('creer', 'modifier') }
+Add-Cas 'pinData = [{... jeton ...}]' '"connections":{}' '"connections":{},"pinData":[{"k":"jeton"}]' 'E20'
+# ---- reglages (E17)
+$SetO = '"settings":{"executionOrder":"v1"}'
+foreach ($v in @('["ConducteurV042"]', '[]', '{"a":1}', '1')) { Add-Cas ('errorWorkflow = ' + $v) $SetO ('"settings":{"executionOrder":"v1","errorWorkflow":' + $v + '}') 'E17' }
+foreach ($v in @('["workflowsFromSameOwner"]', '["any"]', '[]', '1', '{"a":1}')) { Add-Cas ('callerPolicy = ' + $v) $SetO ('"settings":{"executionOrder":"v1","callerPolicy":' + $v + '}') 'E17' }
+foreach ($v in @('[false]', '[true]', '[]', '"false"', '0', '{"a":1}')) { Add-Cas ('availableInMCP = ' + $v) $SetO ('"settings":{"executionOrder":"v1","availableInMCP":' + $v + '}') 'E17' }
+
+foreach ($c in $script:FormeCas) {
+    foreach ($op in $c.Ops) {
+        T 'D-A2' ('refus : ' + $c.N + ' : ' + $op) {
+            $m = Mut $FormeBase $c.O $c.V
+            if ($c.Etat -and $op -ceq 'modifier') { $r = Run-Forme $op $FormeBase $m } else { $r = Run-Forme $op $m }
+            ($c.Codes -contains $r.Code) -and ($r.Ecritures -eq 0) -and ((-not $c.X) -or $r.Texte.Contains($c.X))
+        }
+    }
+}
+
+# ---- temoins : les formes exactes restent acceptees (aucun controle assoupli)
+foreach ($op in @('creer', 'modifier', 'publier')) {
+    T 'D-A2' ('temoin : workflow de base accepte : ' + $op) { $r = Run-Forme $op $FormeBase; ($r.Code -eq 0) -and ($r.Ecritures -ge 1) }
+}
+Add-Temoin 'callerPolicy chaine' $SetO '"settings":{"executionOrder":"v1","callerPolicy":"workflowsFromSameOwner"}'
+Add-Temoin 'errorWorkflow chaine conforme' $SetO '"settings":{"executionOrder":"v1","errorWorkflow":"ConducteurV042"}'
+Add-Temoin 'errorWorkflow chaine vide' $SetO '"settings":{"executionOrder":"v1","errorWorkflow":""}'
+Add-Temoin 'availableInMCP false' $SetO '"settings":{"executionOrder":"v1","availableInMCP":false}'
+Add-Temoin 'pinData objet vide' '"connections":{}' '"connections":{},"pinData":{}'
+Add-Temoin 'proxy null' '"proxy":""' '"proxy":null'
+Add-Temoin 'allowUnauthorizedCerts null' '"allowUnauthorizedCerts":false' '"allowUnauthorizedCerts":null'
+Add-Temoin 'authentication none' '"authentication":"predefinedCredentialType"' '"authentication":"none"'
+Add-Temoin 'authentication null (valeur par defaut)' '"authentication":"predefinedCredentialType"' '"authentication":null'
+Add-Temoin 'mode du merge absent' '"parameters":{"mode":"append"}' '"parameters":{}'
+Add-Temoin 'language du code absent' '"language":"javaScript",' ''
+Add-Temoin 'workflowId en chaine simple' '"workflowId":{"__rl":true,"mode":"id","value":"QsgMYbHgIoSNeYG2"}' '"workflowId":"QsgMYbHgIoSNeYG2"'
+Add-Temoin 'dataTableId en chaine simple' '"dataTableId":{"__rl":true,"mode":"id","value":"TableReg0001"}' '"dataTableId":"TableReg0001"'
+Add-Temoin 'source absente' '"source":"database",' ''
+Add-Temoin 'staticData objet' '"settings":{"executionOrder":"v1"}}' '"settings":{"executionOrder":"v1"},"staticData":{"k":1}}' @('creer', 'modifier')
+Add-Temoin 'staticData null' '"settings":{"executionOrder":"v1"}}' '"settings":{"executionOrder":"v1"},"staticData":null}' @('creer', 'modifier')
+Add-Temoin 'connections et settings absents' ',"connections":{},"settings":{"executionOrder":"v1"}' '' @('creer', 'modifier')
+Add-Temoin 'texte reindente (espaces, sauts de ligne)' '"nodes":[' ("`n  " + '"nodes": [' + "`n")
+foreach ($t in $script:FormeTemoins) {
+    foreach ($op in $t.Ops) {
+        T 'D-A2' ('temoin : ' + $t.N + ' : ' + $op) {
+            $r = Run-Forme $op (Mut $FormeBase $t.O $t.V)
+            ($r.Code -eq 0) -and ($r.Ecritures -ge 1)
+        }
+    }
+}
+T 'D-A2' 'temoin : creer force availableInMCP true a false (booleen exact) et accepte' {
+    $r = Run-Forme 'creer' (Mut $FormeBase $SetO '"settings":{"executionOrder":"v1","availableInMCP":true}')
+    ($r.Code -eq 0) -and $r.Texte.Contains('availableInMCP true -> false')
+}
+T 'D-A2' 'supprimer : active = [false] refuse (E8), aucune ecriture ; active = false accepte' {
+    $r = Run-Forme 'supprimer' (Mut $FormeBase '"active":false' '"active":[false]')
+    $r2 = Run-Forme 'supprimer' $FormeBase
+    ($r.Code -eq 2) -and $r.Texte.Contains('E8') -and ($r.Ecritures -eq 0) -and ($r2.Code -eq 0) -and ($r2.Ecritures -eq 1)
+}
+
+# ---- appelant de campagne (C3, E10, E11, E16, E17, E18, E19, E20) : publier et modifier, sans ecriture
+function New-AppelantEtat {
+    $a = New-Appelant
+    Add-Member -InputObject $a -NotePropertyName id -NotePropertyValue 'AppelantId01' -Force
+    Add-Member -InputObject $a -NotePropertyName tags -NotePropertyValue @(@{ id = $TagId; name = 'nils-engine' }) -Force
+    Add-Member -InputObject $a -NotePropertyName active -NotePropertyValue $false -Force
+    return $a
+}
+function Run-FormeApp {
+    param([string]$Op, [scriptblock]$Mod)
+    $a = New-AppelantEtat
+    if ($null -ne $Mod) { & $Mod $a }
+    $base = ConvertTo-Js (New-AppelantEtat)
+    return (Run-Forme -Op $Op -Texte (ConvertTo-Js $a) -Etat $base -Id 'AppelantId01' -Nom ((New-Appelant).name))
+}
+$AppCas = @(
+    @{ N = 'nom du noeud Garde campagne = ["Garde campagne"] (R1-28)'; X = 'E20'; M = { param($w) (Get-NoeudParNom $w 'Garde campagne').name = @('Garde campagne') } },
+    @{ N = 'nom du noeud Parametres = [..]'; X = 'E20'; M = { param($w) (Get-NoeudParNom $w $script:NomParametres).name = @($script:NomParametres) } },
+    @{ N = 'type du webhook = [..]'; X = 'E11'; M = { param($w) (Get-NoeudParType $w 'n8n-nodes-base.webhook').type = @('n8n-nodes-base.webhook') } },
+    @{ N = 'type de Garde ok ? = [..]'; X = 'E11'; M = { param($w) (Get-NoeudParNom $w 'Garde ok ?').type = @('n8n-nodes-base.if') } },
+    @{ N = 'parameters de Garde ok ? = [objet]'; X = 'E11'; M = { param($w) $n = Get-NoeudParNom $w 'Garde ok ?'; $n.parameters = @($n.parameters) } },
+    @{ N = 'parameters de Garde ok ? = []'; X = 'E11'; M = { param($w) (Get-NoeudParNom $w 'Garde ok ?').parameters = @() } },
+    @{ N = 'chemin du webhook = ["chemin"] (R1B-07)'; X = 'E16'; M = { param($w) $p = (Get-NoeudParType $w 'n8n-nodes-base.webhook').parameters; $p.path = @($p.path) } },
+    @{ N = 'chemin du webhook = []'; X = 'E16'; M = { param($w) (Get-NoeudParType $w 'n8n-nodes-base.webhook').parameters.path = @() } },
+    @{ N = 'authentication du webhook = ["headerAuth"]'; X = 'E16'; M = { param($w) (Get-NoeudParType $w 'n8n-nodes-base.webhook').parameters.authentication = @('headerAuth') } },
+    @{ N = 'credential httpHeaderAuth du webhook = [objet]'; X = 'E10'; M = { param($w) $c = (Get-NoeudParType $w 'n8n-nodes-base.webhook').credentials; $c.httpHeaderAuth = @($c.httpHeaderAuth) } },
+    @{ N = 'credentials du webhook = [objet]'; X = 'E10'; M = { param($w) $n = Get-NoeudParType $w 'n8n-nodes-base.webhook'; $n.credentials = @($n.credentials) } },
+    @{ N = 'id du credential jeton = ["JetonCred0001"]'; X = 'E10'; M = { param($w) (Get-NoeudParType $w 'n8n-nodes-base.webhook').credentials.httpHeaderAuth.id = @('JetonCred0001') } },
+    @{ N = 'language du noeud Garde campagne = ["javaScript"]'; X = 'E11'; M = { param($w) (Get-NoeudParNom $w 'Garde campagne').parameters.language = @('javaScript') } },
+    @{ N = 'jsCode de Garde campagne = ["code"]'; X = 'E19'; M = { param($w) $p = (Get-NoeudParNom $w 'Garde campagne').parameters; $p.jsCode = @($p.jsCode) } },
+    @{ N = 'jsCode de Parametres = ["code"]'; X = 'E18'; M = { param($w) $p = (Get-NoeudParNom $w $script:NomParametres).parameters; $p.jsCode = @($p.jsCode) } },
+    @{ N = 'parameters de Parametres = [objet]'; X = 'E18'; M = { param($w) $n = Get-NoeudParNom $w $script:NomParametres; $n.parameters = @($n.parameters) } },
+    @{ N = 'saveDataSuccessExecution = ["none"]'; X = 'E17'; M = { param($w) $w.settings.saveDataSuccessExecution = @('none') } },
+    @{ N = 'saveDataErrorExecution = ["none"]'; X = 'E17'; M = { param($w) $w.settings.saveDataErrorExecution = @('none') } },
+    @{ N = 'saveManualExecutions = [false]'; X = 'E17'; M = { param($w) $w.settings.saveManualExecutions = @($false) } },
+    @{ N = 'callerPolicy = ["any"]'; X = 'E17'; M = { param($w) $w.settings.callerPolicy = @('any') } },
+    @{ N = 'availableInMCP = [false]'; X = 'E17'; M = { param($w) $w.settings.availableInMCP = @($false) } },
+    @{ N = 'settings = [objet]'; X = 'REFUS E'; M = { param($w) $w.settings = @($w.settings) } },
+    @{ N = 'connections = [objet]'; X = 'REFUS E'; M = { param($w) $w.connections = @($w.connections) } }
+)
+foreach ($ac in $AppCas) {
+    foreach ($op in @('modifier', 'publier')) {
+        T 'D-A2' ('appelant : refus : ' + $ac.N + ' : ' + $op) {
+            $r = Run-FormeApp $op $ac.M
+            ($r.Code -eq 2) -and $r.Texte.Contains($ac.X) -and ($r.Ecritures -eq 0)
+        }
+    }
+}
+foreach ($op in @('modifier', 'publier')) {
+    T 'D-A2' ('appelant : temoin complet accepte : ' + $op) { $r = Run-FormeApp $op $null; ($r.Code -eq 0) -and ($r.Ecritures -eq 1) }
+}
+
+# ---- politique (Read-N8nPolitique) : un tableau a un element n'est jamais pris pour sa valeur
+function Get-RefusPolitique {
+    param([scriptblock]$Mod)
+    $nom = 'pol' + [guid]::NewGuid().ToString('N').Substring(0, 8)
+    $p = New-PolHash -Journal (Join-Path $Tmp ($nom + '_j'))
+    & $Mod $p
+    $e = New-EnvTest $nom $p
+    return (Get-CodeRefus { [void](Read-N8nPolitique -Fichier (Join-Path $e.Racine 'politique_n8n_acces.json')) })
+}
+$PolCas = @(
+    @{ N = 'tag.id = [..]'; C = 'E8'; M = { param($p) $p['tag'] = @{ id = @($TagId); nom = 'nils-engine' } } },
+    @{ N = 'tag = [objet]'; C = 'E8'; M = { param($p) $p['tag'] = @(@{ id = $TagId; nom = 'nils-engine' }) } },
+    @{ N = 'tag.nom = [..]'; C = 'TECH'; M = { param($p) $p['tag'] = @{ id = $TagId; nom = @('nils-engine') } } },
+    @{ N = 'prefixe = [..]'; C = 'TECH'; M = { param($p) $p['prefixe'] = @($script:Prefixe) } },
+    @{ N = 'credentials = objet'; C = 'TECH'; M = { param($p) $p['credentials'] = @{ id = 'WSQpdzVhUBRiXYDs'; type = 'openAiApi' } } },
+    @{ N = 'credential.id = [..]'; C = 'TECH'; M = { param($p) $p['credentials'][0]['id'] = @('RnVmtAcnLn3TDf0f') } },
+    @{ N = 'credential.type = [..]'; C = 'TECH'; M = { param($p) $p['credentials'][0]['type'] = @('postgres') } },
+    @{ N = 'credential.role = [jeton]'; C = 'TECH'; M = { param($p) $p['credentials'][3]['role'] = @('jeton') } },
+    @{ N = 'credential.seulement_noeud = [webhook]'; C = 'TECH'; M = { param($p) $p['credentials'][3]['seulement_noeud'] = @('webhook') } },
+    @{ N = 'credential.type du jeton = [httpHeaderAuth]'; C = 'TECH'; M = { param($p) $p['credentials'][3]['type'] = @('httpHeaderAuth') } },
+    @{ N = 'cibles.id = [..]'; C = 'TECH'; M = { param($p) $p['cibles_executeWorkflow'] = @(@{ id = @('QsgMYbHgIoSNeYG2') }) } },
+    @{ N = 'cibles_executeWorkflow = objet'; C = 'TECH'; M = { param($p) $p['cibles_executeWorkflow'] = @{ id = 'QsgMYbHgIoSNeYG2' } } },
+    @{ N = 'tables.id = [..]'; C = 'TECH'; M = { param($p) $p['tables_donnees'] = @(@{ id = @('TableReg0001') }) } },
+    @{ N = 'hotes_http = chaine'; C = 'TECH'; M = { param($p) $p['hotes_http'] = 'api.openai.com' } },
+    @{ N = 'hote = [..]'; C = 'TECH'; M = { param($p) $p['hotes_http'] = @(, @('api.openai.com')) } },
+    @{ N = 'plafond = [10]'; C = 'TECH'; M = { param($p) $p['plafonds_enveloppes']['ENV-DEVOS'] = @(10) } },
+    @{ N = 'plafonds_enveloppes = [objet]'; C = 'TECH'; M = { param($p) $p['plafonds_enveloppes'] = @(@{ 'ENV-DEVOS' = 10 }) } },
+    @{ N = 'bornes_jetons.entree = [..]'; C = 'TECH'; M = { param($p) $p['bornes_jetons'] = @{ entree = @(40000); sortie = 4000 } } },
+    @{ N = 'bornes_jetons = [objet]'; C = 'TECH'; M = { param($p) $p['bornes_jetons'] = @(@{ entree = 40000; sortie = 4000 }) } },
+    @{ N = 'fenetre_requete_usd = [5]'; C = 'TECH'; M = { param($p) $p['fenetre_requete_usd'] = @(5) } },
+    @{ N = 'dossier_journal = [chemin]'; C = 'TECH'; M = { param($p) $p['dossier_journal'] = @('C:/tmp/journal_forme') } }
+)
+foreach ($pc in $PolCas) {
+    T 'D-A2' ('politique : refus : ' + $pc.N) { (Get-RefusPolitique $pc.M) -ceq $pc.C }
+}
+T 'D-A2' 'politique : temoin accepte (formes exactes)' { (Get-RefusPolitique { param($p) }) -ceq 'OK' }
+
+# ---- reponses de l'API : identifiant, tags, workflowId en tableau
+T 'D-A2' 'creer : identifiant de la reponse = ["NewWf1"] : erreur technique, pas de pose de tag' {
+    $s = New-SimBase; $s.Force['POST /workflows'] = @{ Statut = 200; Corps = '{"id":["NewWf1"],"name":"x"}' }
+    $f = Join-Path $Tmp 'forme_id_creer.json'; [System.IO.File]::WriteAllText($f, $FormeBase, $Utf8)
+    $r = Run -Env $EF -Op 'creer' -Fichier $f -Sim $s
+    ($r.Code -eq 1) -and (@(Get-Ecritures $s).Count -eq 1)
+}
+T 'D-A2' 'creer : tag de la reponse = [{"id":["TagNils01"]}] : tag non applique, workflow supprime' {
+    $s = New-SimBase; $s.Force['PUT /workflows/*/tags'] = @{ Statut = 200; Corps = ('[{"id":["' + $TagId + '"],"name":"nils-engine"}]') }
+    $f = Join-Path $Tmp 'forme_tag_creer.json'; [System.IO.File]::WriteAllText($f, $FormeBase, $Utf8)
+    $r = Run -Env $EF -Op 'creer' -Fichier $f -Sim $s
+    ($r.Code -eq 1) -and ((@(Get-Ecritures $s) -join '|').Contains('DELETE'))
+}
+T 'D-A2' 'modifier : identifiant de la reponse = [..] : erreur technique' {
+    $s = New-SimBase; Add-SimWf $s $FormeId $FormeNom (Get-TagsOk) $false
+    $s.Force['PUT /workflows/FormeWf0001'] = @{ Statut = 200; Corps = ('{"id":["' + $FormeId + '"]}') }
+    $f = Join-Path $Tmp 'forme_id_modifier.json'; [System.IO.File]::WriteAllText($f, $FormeBase, $Utf8)
+    $r = Run -Env $EF -Op 'modifier' -Id $FormeId -Fichier $f -Sim $s
+    $r.Code -eq 1
+}
+T 'D-A2' 'publier, depublier : identifiant de la reponse = [..] : erreur technique' {
+    $s = New-SimBase; Add-SimWf $s $FormeId $FormeNom (Get-TagsOk) $false
+    $s.Force['POST /workflows/FormeWf0001/*'] = @{ Statut = 200; Corps = ('{"id":["' + $FormeId + '"]}') }
+    $r1 = Run -Env $EF -Op 'publier' -Id $FormeId -Sim $s
+    $r2 = Run -Env $EF -Op 'depublier' -Id $FormeId -Sim $s
+    ($r1.Code -eq 1) -and ($r2.Code -eq 1)
+}
+T 'D-A2' 'lister : identifiant d un element = [..] : erreur technique' {
+    $s = New-SimBase
+    $corps = '{"data":[{"id":["X1"],"name":"' + $FormeNom + '","active":false,"tags":[{"id":"' + $TagId + '"}]}],"nextCursor":null}'
+    $s.Force['GET /workflows?tags=*'] = @{ Statut = 200; Corps = $corps }
+    (Run -Env $EF -Op 'lister' -Sim $s).Code -eq 1
+}
+T 'D-A2' 'lister : nom d un element = [..] : element hors perimetre (non liste)' {
+    $s = New-SimBase
+    $corps = '{"data":[{"id":"X1","name":["' + $FormeNom + '"],"active":false,"tags":[{"id":"' + $TagId + '"}]}],"nextCursor":null}'
+    $s.Force['GET /workflows?tags=*'] = @{ Statut = 200; Corps = $corps }
+    $r = Run -Env $EF -Op 'lister' -Sim $s
+    ($r.Code -eq 0) -and $r.Texte.Contains('0 workflow(s)')
+}
+T 'D-A2' 'execution : workflowId de l execution = [..] : erreur technique' {
+    $s = New-SimBase; $s.Force['GET /executions/*'] = @{ Statut = 200; Corps = '{"id":"Ex000001","workflowId":["ConducteurV042"],"data":null}' }
+    (Run -Env $EF -Op 'execution' -Id 'Ex000001' -Sim $s).Code -eq 1
+}
+T 'D-A2' 'executions : workflowId d un element = [..] : erreur technique' {
+    $s = New-SimBase; $s.Force['GET /executions?workflowId=*'] = @{ Statut = 200; Corps = '{"data":[{"id":"1","workflowId":["ConducteurV042"],"status":"success"}],"nextCursor":null}' }
+    (Run -Env $EF -Op 'executions' -Id 'ConducteurV042' -Sim $s).Code -eq 1
+}
+
+# ---- garde statique : plus aucun controle de forme ne lit par Get-N8nProp (valeur deroulee)
+T 'D-A2' 'statique : les seules lectures Get-N8nProp restantes ne sont pas des controles de forme (transport, affichage, expurgation)' {
+    $lignes = @([System.IO.File]::ReadAllLines((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8) | Where-Object { $_ -match 'Get-N8nProp' -and $_ -notmatch '^function Get-N8nProp' })
+    $ok = ($lignes.Count -eq 7)
+    foreach ($l in $lignes) {
+        if ($l -match 'Statut|Corps|Write-N8nLigne|\$exec ') { continue }
+        $ok = $false
+    }
+    $ok
+}
+
 # ------------------------------------------------------------------ bilan
 Remove-Item -LiteralPath $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 $groupes = $script:Resultats | Group-Object { $_.E }
