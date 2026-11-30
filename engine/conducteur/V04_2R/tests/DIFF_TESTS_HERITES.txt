@@ -1,0 +1,129 @@
+diff --git a/V04_2/tests/run_tests_hors_ligne.js b/V04_2R/tests/run_tests_hors_ligne.js
+index 8b84585..24c8eaf 100644
+--- a/V04_2/tests/run_tests_hors_ligne.js
++++ b/V04_2R/tests/run_tests_hors_ligne.js
+@@ -1 +1 @@
+-// NILS v0.4.2-cand — tests HORS LIGNE V-0, V-1, V-6 (contrat v0.4 §V). Aucun réseau, aucune base, aucun modèle. Usage : node run_tests_hors_ligne.js
++// NILS v0.4.2-r-cand — tests HORS LIGNE : 188 tests hérités de v0.4.2 (copie de V04_2/tests/run_tests_hors_ligne.js, écarts dans DIFF_TESTS_HERITES.txt : chemin, libellés de version, structure K3-1, liste fermée à 16, 2 tests relatifs à V04_1 retirés) puis tests_etape1.js (étape 1 d'ENG-09). Aucun réseau, aucune base, aucun modèle. Usage : node run_tests_hors_ligne.js
+@@ -8 +8 @@ const gelBrut = fs.readFileSync(GEL), gele = JSON.parse(gelBrut);
+-const candBrut = fs.readFileSync(path.join(R, 'candidat/workflow_conducteur_v0_4_2_cand.json')), cand = JSON.parse(candBrut);
++const candBrut = fs.readFileSync(path.join(R, 'candidat/workflow_conducteur_v0_4_2r_cand.json')), cand = JSON.parse(candBrut);   // ENG-09 : candidat v0.4.2-r (copie héritée de V04_2/tests ; modifications listées dans DIFF_TESTS_HERITES.txt)
+@@ -35,2 +35,2 @@ const C = Object.fromEntries(cand.nodes.map(n => [n.name, n]));
+-const AJOUTS = ['Comprendre et sélectionner', 'v0.4 Aiguillage', 'v0.4 Aiguillage seul ?', 'v0.4 Sortie (terminal)', 'Préparer la rédaction', 'v0.4 Validation et restitution'];
+-const RENOMME = { 'Préparer la rédaction': 'Préparer la rédaction (carnet)', 'Comprendre et sélectionner': 'Comprendre et sélectionner (base)' };
++const AJOUTS = ['Comprendre et sélectionner', 'v0.4 Aiguillage', 'v0.4 Aiguillage seul ?', 'v0.4 Sortie (terminal)', 'Préparer la rédaction', 'v0.4 Validation et restitution', 'Requête OpenAI (rédaction)', 'Requête OpenAI (reprise)'];   // ENG-09 K3-1 : + les 2 nœuds R-I
++const RENOMME = { 'Préparer la rédaction': 'Préparer la rédaction (carnet)', 'Comprendre et sélectionner': 'Comprendre et sélectionner (base)', 'Requête OpenAI (rédaction)': 'Requête OpenAI (rédaction) (mémoire)', 'Requête OpenAI (reprise)': 'Requête OpenAI (reprise) (mémoire)' }; const RENOMME_INV = Object.fromEntries(Object.entries(RENOMME).map(([a, b]) => [b, a]));   // ENG-09 K3-1 : 4 renommages, code identique
+@@ -41 +41 @@ t('export gelé inchangé (SHA-256 792622d8…)', () => exige(sha(gelBrut) === '
+-t('candidat distinct : nom, sans id, inactif, aucun appelant', () => exige(cand.name === 'NILS — Conducteur v0.4.2-cand (RECETTE, inactif)' && !('id' in cand) && cand.active === false && cand.settings.callerIds === '' && cand.settings.callerPolicy === 'workflowsFromAList'));
++t('candidat distinct : nom, sans id, inactif, aucun appelant', () => exige(cand.name === 'NILS — Conducteur v0.4.2-r-cand (RECETTE, inactif)' && !('id' in cand) && cand.active === false && cand.settings.callerIds === '' && cand.settings.callerPolicy === 'workflowsFromAList'));
+@@ -43 +43 @@ t('réglages identiques hors callerIds', () => { const a = { ...gele.settings },
+-t('45 nœuds gelés présents, paramètres/type/version/identifiants identiques (renommage seul pour 2)', () => {
++t('45 nœuds gelés présents, paramètres/type/version/identifiants identiques (renommage seul pour 4)', () => {
+@@ -56,2 +56,2 @@ t('empreinte de chaque code gelé identique dans le candidat', () => {
+-t('nœuds ajoutés = exactement les 6 nœuds v0.4', () => { const plus = cand.nodes.map(n => n.name).filter(nm => !gele.nodes.some(g => (RENOMME[g.name] || g.name) === nm)); return exige(egal(plus.sort(), [...AJOUTS].sort()), plus.join(',')) && plus.length; });
+-t('connexions : en court-circuitant les 6 nœuds v0.4 et en annulant les 2 renommages, on retrouve exactement les connexions gelées', () => {
++t('nœuds ajoutés = exactement les 8 nœuds v0.4 (6 de v0.4.2 + 2 nœuds R-I)', () => { const plus = cand.nodes.map(n => n.name).filter(nm => !gele.nodes.some(g => (RENOMME[g.name] || g.name) === nm)); return exige(egal(plus.sort(), [...AJOUTS].sort()), plus.join(',')) && plus.length; });
++t('connexions : en court-circuitant les 8 nœuds v0.4 et en annulant les 4 renommages, on retrouve exactement les connexions gelées', () => {
+@@ -62 +62 @@ t('connexions : en court-circuitant les 6 nœuds v0.4 et en annulant les 2 renom
+-    if (nm === 'v0.4 Validation et restitution') return suivre(Cc[nm].main[0][0].node);
++    if (nm === 'v0.4 Validation et restitution' || nm === 'Requête OpenAI (rédaction)' || nm === 'Requête OpenAI (reprise)') return suivre(Cc[nm].main[0][0].node);   // ENG-09 K3-1 : + les 2 nœuds R-I
+@@ -66,2 +66,2 @@ t('connexions : en court-circuitant les 6 nœuds v0.4 et en annulant les 2 renom
+-    const kk = k === 'Préparer la rédaction (carnet)' ? 'Préparer la rédaction' : (k === 'Comprendre et sélectionner (base)' ? 'Comprendre et sélectionner' : k);
+-    out[kk] = { ...v, main: v.main.map(br => (br || []).map(e => { const nn = suivre(e.node); return { ...e, node: nn === 'Préparer la rédaction (carnet)' ? 'Préparer la rédaction' : (nn === 'Comprendre et sélectionner (base)' ? 'Comprendre et sélectionner' : nn) }; })) }; }
++    const kk = RENOMME_INV[k] || k;
++    out[kk] = { ...v, main: v.main.map(br => (br || []).map(e => { const nn = suivre(e.node); return { ...e, node: RENOMME_INV[nn] || nn }; })) }; }
+@@ -72,0 +73,4 @@ t('nœud IF terminal : seule condition $json.v04_terminal === true', () => exige
++// ENG-09 : un test hérité dont l'objet est la relation du code de v0.4.2 à celui de V04_1 (différence « seulement le module drapeaux.js », 51 nœuds) n'a plus d'objet pour v0.4.2-r (nouveaux modules dans les nœuds v0.4, 53 nœuds, renommages K3-1).
++// Il n'est PAS exécuté ; il est listé dans « retires » et remplacé par des tests relatifs à V04_2 dans tests_etape1.js (groupe « V-0 relatif à v0.4.2 »).
++const retires = [];
++const tRetire = (nom) => { retires.push(nom); };
+@@ -82,0 +87 @@ const VARIANTES = { sans_extension: a => a, v04_v1: a => ({ ...a, v04: { v: 1, d
++const NOUVEAUX_R = ['redaction_v04', 'savoir_modele_v04', 'comprehension_v04', 'mesures_latence_v04', 'effort_bas_banc'];   // ENG-09 : drapeaux inconnus des versions antérieures à v0.4.2-r (exclus des combinaisons comparées à V04_28-11 et V04_1, comme debrief_v04 l'était)
+@@ -108 +113 @@ t('conserver_texte_synthetique hors banc → refusé', () => exige(DR.lireDrapea
+-t('chaque drapeau s\'allume seul (indépendance)', () => { for (const k of DR.DRAPEAUX) { const d = DR.lireDrapeaux({ chaine: ['banc'], v04: { v: 2, drapeaux: { [k]: true } } }); exige(d.actifs.length === 1 && d.actifs[0] === k, k); } return DR.DRAPEAUX.length; });
++t('chaque drapeau livré s\'allume seul (indépendance) ; ENG-09 : « savoir_modele_v04 » (exige redaction_v04) et les deux drapeaux de l\'étape 2 (non livrés) sont testés à part dans run_tests_etape1.js', () => { for (const k of DR.DRAPEAUX.filter(z => z !== 'savoir_modele_v04' && !DR.NON_LIVRES.includes(z))) { const d = DR.lireDrapeaux({ chaine: ['banc'], v04: { v: 2, drapeaux: { [k]: true } } }); exige(d.actifs.length === 1 && d.actifs[0] === k, k); } return DR.DRAPEAUX.length; });
+@@ -252 +257 @@ t('ENG-02 1/9 controle_contexte éteint (explicite ou absent), 128 combinaisons
+-  const autres = DR.DRAPEAUX.filter(k => k !== 'controle_contexte' && k !== 'selection_v04' && k !== 'chiffres_v04' && k !== 'debrief_v04'); let n = 0;   // ENG-05 : la v0.4.0 rejette aussi « debrief_v04 » (inconnu), comme « chiffres_v04 » ; ENG-08 : la v0.4.0 rejette aussi « chiffres_v04 » (inconnu) ; son équivalence est testée au groupe ENG-08. ENG-06 : la v0.4.0 rejette aussi « selection_v04 » (inconnu) ; sa propre équivalence est testée au groupe ENG-06 let n = 0;
++  const autres = DR.DRAPEAUX.filter(k => k !== 'controle_contexte' && k !== 'selection_v04' && k !== 'chiffres_v04' && k !== 'debrief_v04' && !NOUVEAUX_R.includes(k)); let n = 0;   // ENG-05 : la v0.4.0 rejette aussi « debrief_v04 » (inconnu), comme « chiffres_v04 » ; ENG-08 : la v0.4.0 rejette aussi « chiffres_v04 » (inconnu) ; son équivalence est testée au groupe ENG-08. ENG-06 : la v0.4.0 rejette aussi « selection_v04 » (inconnu) ; sa propre équivalence est testée au groupe ENG-06 let n = 0;
+@@ -254 +259 @@ t('ENG-02 1/9 controle_contexte éteint (explicite ou absent), 128 combinaisons
+-  const norm = o => JSON.parse(JSON.stringify(o, (k, x) => (k === 'version' && x === 'nils.conducteur@0.4.2-cand' ? 'nils.conducteur@0.4.0-cand' : (x === 'nils.v04.drapeaux@4' ? 'nils.v04.drapeaux@1' : x))));
++  const norm = o => JSON.parse(JSON.stringify(o, (k, x) => (k === 'version' && x === 'nils.conducteur@0.4.2-r-cand' ? 'nils.conducteur@0.4.0-cand' : (x === 'nils.v04.drapeaux@5' ? 'nils.v04.drapeaux@1' : x))));
+@@ -345 +350 @@ t('ENG-02 8/9 traces.v04.controle présente si allumé, absente si éteint ; dra
+-  exige(egal(vOn.traces.v04.controle, oOn.v04_controle) && vOn.traces.v04.controle.conforme === true && vOn.traces.v04.version === 'nils.conducteur@0.4.2-cand', 'allumé');
++  exige(egal(vOn.traces.v04.controle, oOn.v04_controle) && vOn.traces.v04.controle.conforme === true && vOn.traces.v04.version === 'nils.conducteur@0.4.2-r-cand', 'allumé');
+@@ -350 +355 @@ t('ENG-02 8/9 traces.v04.controle présente si allumé, absente si éteint ; dra
+-  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.controle_contexte === false && DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@4', 'défaut faux');
++  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.controle_contexte === false && DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@5', 'défaut faux');
+@@ -379 +384 @@ t('T-2 structure : 51 nœuds ; « (base) » → « Comprendre et sélectionner 
+-  exige(cand.nodes.length === 51, cand.nodes.length + ' nœuds');
++  exige(cand.nodes.length === 53, cand.nodes.length + ' nœuds');   // ENG-09 : 51 + 2 nœuds R-I (étape 1)
+@@ -535 +540 @@ t('T-12 selection_v04 non booléen → appel_invalide ; drapeau inconnu avec sel
+-  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.selection_v04 === false && DR.DRAPEAUX.length === 11 && !DR.BANC_SEUL.includes('selection_v04'), 'défaut faux, liste fermée à 11 (ENG-08 : 9 + chiffres_v04 ; ENG-05 : + debrief_v04), non réservé au banc');
++  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.selection_v04 === false && DR.DRAPEAUX.length === 16 && !DR.BANC_SEUL.includes('selection_v04'), 'défaut faux, liste fermée à 16 (ENG-08 : 9 + chiffres_v04 ; ENG-05 : + debrief_v04 ; ENG-09 : + 5), non réservé au banc');
+@@ -586,2 +591,2 @@ t('ENG-06 éteint : 128 combinaisons des 7 autres drapeaux × { selection_v04 ab
+-  const autres = DR.DRAPEAUX.filter(k => k !== 'controle_contexte' && k !== 'selection_v04' && k !== 'chiffres_v04' && k !== 'debrief_v04'); let n = 0;   // ENG-05 : « debrief_v04 » (inconnu de la v0.4.0) est exclu des combinaisons comparées à la v0.4.0
+-  const norm = o => JSON.parse(JSON.stringify(o, (k, x) => (k === 'version' && x === 'nils.conducteur@0.4.2-cand' ? 'nils.conducteur@0.4.0-cand' : (x === 'nils.v04.drapeaux@4' ? 'nils.v04.drapeaux@1' : x))));
++  const autres = DR.DRAPEAUX.filter(k => k !== 'controle_contexte' && k !== 'selection_v04' && k !== 'chiffres_v04' && k !== 'debrief_v04' && !NOUVEAUX_R.includes(k)); let n = 0;   // ENG-05 : « debrief_v04 » (inconnu de la v0.4.0) est exclu des combinaisons comparées à la v0.4.0
++  const norm = o => JSON.parse(JSON.stringify(o, (k, x) => (k === 'version' && x === 'nils.conducteur@0.4.2-r-cand' ? 'nils.conducteur@0.4.0-cand' : (x === 'nils.v04.drapeaux@5' ? 'nils.v04.drapeaux@1' : x))));
+@@ -609 +614 @@ const cand41Brut = fs.readFileSync(path.join(V41, 'candidat/workflow_conducteur_
+-const versV41 = o => JSON.parse(JSON.stringify(o, (k, x) => (k === 'version' && x === 'nils.conducteur@0.4.2-cand' ? 'nils.conducteur@0.4.1-cand' : (x === 'nils.v04.drapeaux@4' ? 'nils.v04.drapeaux@3' : x))));
++const versV41 = o => JSON.parse(JSON.stringify(o, (k, x) => (k === 'version' && x === 'nils.conducteur@0.4.2-r-cand' ? 'nils.conducteur@0.4.1-cand' : (x === 'nils.v04.drapeaux@5' ? 'nils.v04.drapeaux@3' : x))));
+@@ -637 +642 @@ function validerGele(texte, refs, chiffres_utilises) {
+-const VARIANTES41 = { ...VARIANTES, v04_v2_explicites_faux: a => ({ ...a, v04: { v: 2, drapeaux: Object.fromEntries(DR.DRAPEAUX.filter(k => k !== 'chiffres_v04' && k !== 'debrief_v04').map(k => [k, false])) } }) };
++const VARIANTES41 = { ...VARIANTES, v04_v2_explicites_faux: a => ({ ...a, v04: { v: 2, drapeaux: Object.fromEntries(DR.DRAPEAUX.filter(k => k !== 'chiffres_v04' && k !== 'debrief_v04' && !NOUVEAUX_R.includes(k)).map(k => [k, false])) } }) };
+@@ -670 +675 @@ t('ENG-08 T-1 bis : les autres nœuds v0.4 (Aiguillage, Comprendre et sélection
+-t('ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds, mêmes connexions et mêmes nœuds que V04_1 ; seuls diffèrent les codes qui embarquent un module modifié (drapeaux.js) et le code de « v0.4 Validation et restitution » ; pour les trois premiers, la seule différence est le module drapeaux.js', () => {
++tRetire('ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds, mêmes connexions et mêmes nœuds que V04_1 ; seuls diffèrent les codes qui embarquent un module modifié (drapeaux.js) et le code de « v0.4 Validation et restitution » ; pour les trois premiers, la seule différence est le module drapeaux.js', () => {
+@@ -687 +692 @@ t('ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds, mêmes connexio
+-  const nomme = (c, nom) => c.replace(/^\/\/ NILS — conducteur v0\.4\.[12]-cand \(RECETTE, inactif\) — « v0\.4 Aiguillage ».*$/m, 'EN-TETE').split('nils.conducteur@0.4.2-cand').join('nils.conducteur@0.4.1-cand');
++  const nomme = (c, nom) => c.replace(/^\/\/ NILS — conducteur v0\.4\.[12]-cand \(RECETTE, inactif\) — « v0\.4 Aiguillage ».*$/m, 'EN-TETE').split('nils.conducteur@0.4.2-r-cand').join('nils.conducteur@0.4.1-cand');
+@@ -689 +694 @@ t('ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds, mêmes connexio
+-  { const c2 = codesV04['v0.4 Aiguillage']; exige(c2.includes(dr42), 'module drapeaux absent de Aiguillage'); exige(nomme(c2.replace(dr42, () => dr41)) === nomme(codesV041['v0.4 Aiguillage']), 'autre différence que drapeaux.js et E-3 : v0.4 Aiguillage'); exige(c2.split('nils.conducteur@0.4.2-cand').length === 3, 'E-3 : deux libellés'); }
++  { const c2 = codesV04['v0.4 Aiguillage']; exige(c2.includes(dr42), 'module drapeaux absent de Aiguillage'); exige(nomme(c2.replace(dr42, () => dr41)) === nomme(codesV041['v0.4 Aiguillage']), 'autre différence que drapeaux.js et E-3 : v0.4 Aiguillage'); exige(c2.split('nils.conducteur@0.4.2-r-cand').length === 3, 'E-3 : deux libellés'); }
+@@ -698,2 +703,2 @@ t('ENG-08 T-3 drapeau : chiffres_v04 faux par défaut, réservé au banc (hors b
+-  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.chiffres_v04 === false && DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@4' && DR.BANC_SEUL.includes('chiffres_v04'), 'défaut / banc seul / version');
+-  exige(DR.DRAPEAUX.length === 11 && DR.DRAPEAUX.slice(0, 9).join() === 'qualification,index_memoire,propositions_memoire,conseil_decider,eos_ouvert,conserver_texte_synthetique,aiguillage_seul,controle_contexte,selection_v04' && DR.DRAPEAUX[9] === 'chiffres_v04' && DR.DRAPEAUX[10] === 'debrief_v04', 'liste');
++  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.chiffres_v04 === false && DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@5' && DR.BANC_SEUL.includes('chiffres_v04'), 'défaut / banc seul / version');
++  exige(DR.DRAPEAUX.length === 16 && DR.DRAPEAUX.slice(0, 9).join() === 'qualification,index_memoire,propositions_memoire,conseil_decider,eos_ouvert,conserver_texte_synthetique,aiguillage_seul,controle_contexte,selection_v04' && DR.DRAPEAUX[9] === 'chiffres_v04' && DR.DRAPEAUX[10] === 'debrief_v04', 'liste (ENG-09 : 16 ; les 11 premiers inchangés)');
+@@ -905 +910 @@ t('ENG-08 T-14 réversibilité : allumé puis éteint → sortie de T-1 (sortie
+-t('ENG-08 ordre des clés de traces.v04 : …, selection, …, chiffres en dernier (toutes traces allumées) ; version nils.conducteur@0.4.2-cand', () => {
++t('ENG-08 ordre des clés de traces.v04 : …, selection, …, chiffres en dernier (toutes traces allumées) ; version nils.conducteur@0.4.2-r-cand', () => {
+@@ -910 +915 @@ t('ENG-08 ordre des clés de traces.v04 : …, selection, …, chiffres en derni
+-  exige(k[k.length - 1] === 'chiffres' && k.indexOf('selection') >= 0 && k.indexOf('selection') < k.indexOf('chiffres') && k.indexOf('propositions') < k.indexOf('chiffres') && o.traces.v04.version === 'nils.conducteur@0.4.2-cand', k.join());
++  exige(k[k.length - 1] === 'chiffres' && k.indexOf('selection') >= 0 && k.indexOf('selection') < k.indexOf('chiffres') && k.indexOf('propositions') < k.indexOf('chiffres') && o.traces.v04.version === 'nils.conducteur@0.4.2-r-cand', k.join());
+@@ -1057 +1062 @@ t('ENG-05 TD-1 V-0 : debrief_v04 absent ou faux (seul, puis combiné à selectio
+-t('ENG-05 TD-2 structure : 45 codes gelés identiques (dont « Lire le diagnostic », « Préparer les appels », « Complément ? »), 51 nœuds, mêmes noms et connexions que V04_1 ; seuls diffèrent les codes des nœuds v0.4 « Comprendre et sélectionner » et « v0.4 Validation et restitution » (et, par module ou libellé, « Préparer la rédaction » et « v0.4 Aiguillage », voir l\'écart E-1 d\'ENG-08)', () => {
++tRetire('ENG-05 TD-2 structure : 45 codes gelés identiques (dont « Lire le diagnostic », « Préparer les appels », « Complément ? »), 51 nœuds, mêmes noms et connexions que V04_1 ; seuls diffèrent les codes des nœuds v0.4 « Comprendre et sélectionner » et « v0.4 Validation et restitution » (et, par module ou libellé, « Préparer la rédaction » et « v0.4 Aiguillage », voir l\'écart E-1 d\'ENG-08)', () => {
+@@ -1071,2 +1076,2 @@ t('ENG-05 TD-3 drapeau : debrief_v04 faux par défaut, non réservé au banc (ac
+-  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.debrief_v04 === false && DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@4' && !DR.BANC_SEUL.includes('debrief_v04'), 'défaut / non banc seul / version');
+-  exige(DR.DRAPEAUX.length === 11 && DR.DRAPEAUX[10] === 'debrief_v04' && DR.DRAPEAUX[9] === 'chiffres_v04' && DR.DRAPEAUX.slice(0, 9).join() === 'qualification,index_memoire,propositions_memoire,conseil_decider,eos_ouvert,conserver_texte_synthetique,aiguillage_seul,controle_contexte,selection_v04', 'liste');
++  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.debrief_v04 === false && DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@5' && !DR.BANC_SEUL.includes('debrief_v04'), 'défaut / non banc seul / version');
++  exige(DR.DRAPEAUX.length === 16 && DR.DRAPEAUX[10] === 'debrief_v04' && DR.DRAPEAUX[9] === 'chiffres_v04' && DR.DRAPEAUX.slice(0, 9).join() === 'qualification,index_memoire,propositions_memoire,conseil_decider,eos_ouvert,conserver_texte_synthetique,aiguillage_seul,controle_contexte,selection_v04', 'liste');
+@@ -1286 +1291 @@ t('ENG-05 TD-15 trace : présente si et seulement si le drapeau est allumé (voi
+-t('ENG-05 ordre des clés de traces.v04 : …, selection, debrief, chiffres (toutes traces allumées) ; chiffres reste la dernière ; version nils.conducteur@0.4.2-cand', () => {
++t('ENG-05 ordre des clés de traces.v04 : …, selection, debrief, chiffres (toutes traces allumées) ; chiffres reste la dernière ; version nils.conducteur@0.4.2-r-cand', () => {
+@@ -1289 +1294 @@ t('ENG-05 ordre des clés de traces.v04 : …, selection, debrief, chiffres (tou
+-  exige(k.indexOf('selection') >= 0 && k.indexOf('selection') + 1 === k.indexOf('debrief') && k.indexOf('debrief') + 1 === k.indexOf('chiffres') && k[k.length - 1] === 'chiffres' && o.traces.v04.version === 'nils.conducteur@0.4.2-cand', k.join());
++  exige(k.indexOf('selection') >= 0 && k.indexOf('selection') + 1 === k.indexOf('debrief') && k.indexOf('debrief') + 1 === k.indexOf('chiffres') && k[k.length - 1] === 'chiffres' && o.traces.v04.version === 'nils.conducteur@0.4.2-r-cand', k.join());
+@@ -1349 +1354 @@ t('ENG-05 TD-19 réversibilité : allumé puis éteint → sortie de TD-1 (drape
+-t('ENG-05 E-3 (écart d\'ENG-08) : les deux libellés de version du mode terminal (aiguillage_seul, appel_invalide) portent nils.conducteur@0.4.2-cand, comme « v0.4 Validation et restitution » ; rien d\'autre ne change dans la sortie terminale par rapport à V04_1', () => {
++t('ENG-05 E-3 (écart d\'ENG-08) : les deux libellés de version du mode terminal (aiguillage_seul, appel_invalide) portent nils.conducteur@0.4.2-r-cand, comme « v0.4 Validation et restitution » ; rien d\'autre ne change dans la sortie terminale par rapport à V04_1', () => {
+@@ -1353,2 +1358,2 @@ t('ENG-05 E-3 (écart d\'ENG-08) : les deux libellés de version du mode termina
+-    exige(o2.traces.v04.version === 'nils.conducteur@0.4.2-cand' && o2.journal.versions.conducteur === 'nils.conducteur@0.4.2-cand' && o1.traces.v04.version === 'nils.conducteur@0.4.1-cand', JSON.stringify(Object.keys(d)));
+-    const norm = o => JSON.parse(JSON.stringify(o, (k, v) => (v === 'nils.conducteur@0.4.2-cand' ? 'nils.conducteur@0.4.1-cand' : (v === 'nils.v04.drapeaux@4' ? 'nils.v04.drapeaux@3' : v))));
++    exige(o2.traces.v04.version === 'nils.conducteur@0.4.2-r-cand' && o2.journal.versions.conducteur === 'nils.conducteur@0.4.2-r-cand' && o1.traces.v04.version === 'nils.conducteur@0.4.1-cand', JSON.stringify(Object.keys(d)));
++    const norm = o => JSON.parse(JSON.stringify(o, (k, v) => (v === 'nils.conducteur@0.4.2-r-cand' ? 'nils.conducteur@0.4.1-cand' : (v === 'nils.v04.drapeaux@5' ? 'nils.v04.drapeaux@3' : v))));
+@@ -1359,0 +1365,3 @@ t('ENG-05 E-3 (écart d\'ENG-08) : les deux libellés de version du mode termina
++// ===================== ENG-09 étape 1 (lots L, R, P ; V-0 relatif à v0.4.2) : bibliothèque de tests, mêmes exécuteur de résultats =====================
++const NB_HERITES = res.length;
++require('./tests_etape1.js')({ t, groupe });
+@@ -1363,3 +1371,3 @@ const parGroupe = {}; for (const r of res) { parGroupe[r.groupe] = parGroupe[r.g
+-const rapport = { version: 'nils.v04.tests_hors_ligne@1', date: new Date().toISOString().slice(0, 10), node: process.version, export_gele_sha256: sha(gelBrut), candidat_sha256: sha(candBrut), total: res.length, ok, ko: res.length - ok, par_groupe: parGroupe, resultats: res };
+-fs.writeFileSync(path.join(__dirname, 'PREUVES_TESTS_HORS_LIGNE_v0_4_2.json'), JSON.stringify(rapport, null, 1));
+-const lignes = [`NILS v0.4.2-cand — tests hors ligne — ${rapport.date} — ${ok}/${res.length} OK`, `export gelé ${rapport.export_gele_sha256}`, `candidat    ${rapport.candidat_sha256}`, ''];
++const rapport = { version: 'nils.v04.tests_hors_ligne@1', date: new Date().toISOString().slice(0, 10), node: process.version, export_gele_sha256: sha(gelBrut), candidat_sha256: sha(candBrut), total: res.length, ok, ko: res.length - ok, herites: NB_HERITES, etape1: res.length - NB_HERITES, retires, par_groupe: parGroupe, resultats: res };
++fs.writeFileSync(path.join(__dirname, 'PREUVES_TESTS_HORS_LIGNE_v0_4_2r.json'), JSON.stringify(rapport, null, 1));
++const lignes = [`NILS v0.4.2-r-cand — tests hors ligne — ${rapport.date} — ${ok}/${res.length} OK (${NB_HERITES} hérités de v0.4.2 sur 188 d'origine, dont ${retires.length} retirés et remplacés ; ${res.length - NB_HERITES} de l'étape 1)`, `export gelé ${rapport.export_gele_sha256}`, `candidat    ${rapport.candidat_sha256}`, 'retirés : ' + retires.map(z => z.slice(0, 60)).join(' | '), ''];
+@@ -1367 +1375 @@ let g = ''; for (const r of res) { if (r.groupe !== g) { g = r.groupe; lignes.pu
+-fs.writeFileSync(path.join(__dirname, 'PREUVES_TESTS_HORS_LIGNE_v0_4_2.txt'), lignes.join('\n') + '\n');
++fs.writeFileSync(path.join(__dirname, 'PREUVES_TESTS_HORS_LIGNE_v0_4_2r.txt'), lignes.join('\n') + '\n');
