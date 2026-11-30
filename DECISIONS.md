@@ -1621,4 +1621,42 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - **R-C5a, bloquant différé** : la règle lexicale de C5 diverge du lexeur PostgreSQL quand un caractère non ASCII ou un chiffre précède `$`. Correction (refuser `[0-9\u0080-￿]\$` dans `Test-PgResidu`, avec tests) **avant la première inscription dans `autorises.json`**. Elle ne bloque ni la séance ni la fusion, puisque la liste est vide.
   - Non bloquants : N11, N13 (un rôle peut modifier ses propres délais ; corriger la notice), N14 (propriétaire de `nils_m` à vérifier après la séance), N15, N16.
   - N17 (fichier modifié dans la copie de travail) : levé, il s'agissait du travail de DEVOS avant son commit `e3e2454` [V `git status`].
+- **SEC-NE-26c : levée du bloquant 2 (clé n8n) BLOQUÉE sur C7**. C1 à C6, A1, A2, D-A1 et O-A1 sont conformes ; l'appelant APP-3 `15c8bf6d…` est conforme ; la mise à jour sur place en 12 bis est autorisée, sous conditions.
+  - **C7** : `Read-N8nFichierMain` lit `main:` avec l'environnement hérité. Une étiquette `main`, un `git replace` ou `GIT_DIR` détourneraient E19, C3 et A1. Correction sur le modèle de `pg_acces` (`refs/heads/main`, `--no-replace-objects`, `GIT_*` retirées). SECURITY déclare avoir omis ce point en SEC-NE-26b.
+  - **N1** : `Set-PSDebug -Off` autorisé, avec l'attendu E2 ajusté.
+  - **N4** : bloquant avant la première écriture d'un agent sur l'appelant (12 bis.4) : la garde de l'appelant dépend de l'entrée `role: jeton` de la politique.
+  - **N6** : bloquant avant le premier `lire` d'un workflow qui porte le jeton (12 bis.2) : `lire` n'expurge pas (`pinData`).
+  - **Cycle ACCES-C3 confié à DEVOS** : C7, N1, N4, N6 côté n8n ; R-C5a et N13 côté PostgreSQL. Ensuite QUALYS, puis SECURITY (C7, N4, N6) et l'avis de levée avec les empreintes finales.
+- **QUAL-PG-R1 : ACCEPTÉ, sauf l'opération `executer` REFUSÉE (D-R1-1)** (`preparation/AGENTS/pg_acces/QUAL-PG-R1_requalification.md`).
+  - Rejeu : 362/362 ; 327 cas indépendants ; 11 cas sur `refs/heads/main`.
+  - D-R1-1 = R-C5a de SECURITY, trouvé de façon indépendante. **`executer` reste non qualifié, et aucune inscription dans `autorises.json`**, tant que la correction (cycle ACCES-C3 en cours), le contrôle court de SECURITY et la requalification ne sont pas faits.
+  - Les 11 empreintes de l'étape V sont identiques chez SECURITY et chez QUALYS.
+- **QUAL-N8N-R1** (`preparation/K2/n8n_acces/QUAL-N8N-R1_requalification.md`, sur `e3e2454`) :
+  - **lot B (appelant APP-3) ACCEPTÉ** : 344/344 rejoués dans le dépôt par la commande `node` épinglée, admise cette fois ; D-1 et D-2 levés ;
+  - **lot A REFUSÉ, défaut D-A2** : même cause que D-A1 (`Get-N8nProp` déroule un tableau à un élément) dans les contrôles de forme hors forme canonique (nom de nœud, `path` du webhook, `language`, nom du workflow, `type`). Le tableau est émis tel quel vers n8n. D-A1 est corrigé là où il a été traité.
+  - **Décision de ZEUS** : D-A2 est le **deuxième cycle** sur la même cause racine (lecture déroulée). Correction **globale** demandée : un lecteur typé, sans déroulement, pour **tous** les contrôles de forme, avec un test par champ, sur la suite d'ACCES-C3 (`371f11f`). Un troisième échec sur cette cause entraînerait la suspension et un arbitrage, selon la règle des trois cycles.
+- **SEC-NE-27d : AUTORISÉ. R-C5a levée** sur `pg_acces_commun.ps1` `62f76d9de2149f9ad605e4e746cbdd858759c34fc4c695b36aabd25f7a3dd5ee`. **Liste finale des onze empreintes de l'étape V** (elle remplace celle de SEC-NE-27c), en fin de `preparation/AGENTS/pg_acces/SEC-NE-27b_revue_code_sql.md` : seule `pg_acces_commun.ps1` change.
+  - **N18, non bloquante** : la notice surestime la protection « côté base » des délais et de la lecture seule par défaut. Ce ne sont que des valeurs par défaut de session, modifiables par `SET`. La lecture seule du rôle de lecture repose sur ses **privilèges**. Correction de la notice seulement, par DEVOS, avant la séance.
+  - Inscription dans `autorises.json` possible après la requalification de QUALYS et la revue du fichier par SECURITY (P20).
+- **QUAL-PG-R2** (`preparation/AGENTS/pg_acces/QUAL-PG-R2_requalification.md`) : **`executer` QUALIFIÉ sur `6399e0e`** ; le reste du code, le SQL, la politique et la fiche sont acceptés.
+  - Preuves : 375/375 ; 463 cas propres à QUALYS ; balayage exhaustif des 65 408 unités U+0080 à U+FFFF suivies de `$`, toutes refusées.
+  - Les onze empreintes de l'étape V sont confirmées.
+  - D-R2-1 (= N18, notice) ouvert, non bloquant ; O-R2-1 (faux positif sûr : `$i$`, à documenter), O-R2-2 et O-R2-3 notés.
+  - **Le volet PostgreSQL est prêt pour la fusion et la séance**, après la correction de la notice par DEVOS (N18 et O-R2-2, sans toucher au code) et le contrôle de QUALYS à la lecture.
+- **N8N-C4 livré** (`1a7c885`) : lecteurs typés pour 81 champs contrôlés ; 1082 tests, dont 257 nouveaux qui échouent sur l'ancien code. **PG-NOTICE** (`aa6de1d`) : notice corrigée (N18, D-R2-1, O-R2-1, O-R2-2) ; les onze empreintes de l'étape V restent inchangées.
+- **QUAL-N8N-R2** (`preparation/K2/n8n_acces/QUAL-N8N-R2_requalification.md`) : **D-A2 levé** ; C7, N1, N4, N6 conformes ; 1082/1082 rejoués ; 157 cas propres à QUALYS.
+  - **Refus pour un seul motif, D-A3** : une clé écrite dans une autre casse (`Parameters`, `Name`, `OnError`, `SaveManualExecutions`…) est acceptée par le script puis émise telle quelle ; n8n pourrait l'ignorer et désarmer la garde [NV].
+  - **Décision de ZEUS** : **D-A3 est corrigé, pas accepté** (le doute vaut refus). Cycle N8N-C5 : casse exacte, refus des clés de casse différente.
+  - Ce n'est pas la même cause racine que D-A1 et D-A2 (lecture déroulée) ; le compteur des trois cycles s'applique à chaque cause.
+- **SEC-NE-26d : levée du bloquant 2 (clé n8n) AUTORISÉE, sous la condition suspensive QUAL-N8N-R3 ACCEPTÉ sur `3f30c9d`** (octets exacts).
+  - C7, N1, N4, N6 conformes ; D-A2 et D-A3 refermés ; liste fermée des clés acceptable ; **N18 levée** ; N4 et N6, conditions de 12 bis, levées.
+  - **Empreintes finales pour Kris** (elles remplacent celles de SEC-NE-26c) :
+    - `n8n_acces.ps1` `ea5a8b9b…`, `n8n_acces_commun.ps1` `3168825f…` ;
+    - `CODES_ADMIS_E15.txt` `1e5aac46…`, `politique_modele.json` `463a8671…` ;
+    - appelant `15c8bf6d…`, `EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt` `698fa5d2…`.
+  - Non bloquants : **N7** (une clé de nœud inconnue échappe à C3 ; correction recommandée avant 12 bis.4), O-26d-1 à O-26d-5.
+  - **Décision de ZEUS** : N7 est corrigé **après la séance de Kris et avant 12 bis.4** (première écriture d'HÉPHAÏSTOS sur l'appelant). On évite ainsi de changer les empreintes que Kris vérifie. Contre-contrôle court de SECURITY sur ce cycle.
+  - Après la fusion sans modification d'octet, HÉPHAÏSTOS vérifie les blobs sur `main` avant 12 bis.
+- **QUAL-N8N-R3 : lot A ACCEPTÉ sur `3f30c9d`** (`preparation/K2/n8n_acces/QUAL-N8N-R3_requalification.md`) : 1232/1232 ; 129 des 150 tests D-A3 échouent sur l'ancien code ; 122 cas propres à QUALYS. **La condition suspensive de SEC-NE-26d est remplie : la levée du bloquant 2 est acquise.**
+- **Fusion dans `main` (ZEUS)** : branche `eng/n8n-acces`, qui contient APP-2, K5 (commit de Kris), v0.4.2-r étape 1, EX-3, APP-3 et son cycle, les scripts d'accès n8n et PostgreSQL, et la notice ; tous qualifiés et autorisés.
 - **Incident récurrent** : septième mission de DEVOS avec des commandes interdites tentées (heredoc, `git config --get`). Sans effet, l'outil les refuse ; rappel renforcé dans chaque mandat.

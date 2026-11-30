@@ -325,3 +325,70 @@ Conditions de validité :
 3. Fusion par ZEUS, puis étape V par Kris avec les onze empreintes.
 4. Après la séance : `verifier` et `verifier_ecriture` sur les deux cibles, constats N14 et S1 (`search_path`, propriétaire de `nils_m`) ; SECURITY rend l'avis d'activation court sur les journaux.
 5. Arbitrages réservés à Kris, inchangés : `REVOKE CREATE ON SCHEMA public FROM PUBLIC` si G4 le révèle ; voie de N9.
+
+## SEC-NE-27d : contrôle court du lot PostgreSQL d'ACCES-C3 (R-C5a, N13, empreintes)
+
+- **Date** : 30/11/2026. **Auteur** : SECURITY. **Mandant** : ZEUS (GO 3). **Mission** : SEC-NE-27d.
+- **Objet [V]** : commit `6399e0e` (branche `eng/n8n-acces`, `HEAD` = `6399e0e5cf98c5ae60eb2ebc16d4809d27362562`). Lu par `git diff 371f11f 6399e0e` : quatre fichiers (`outils/pg_acces_commun.ps1` +3, `outils/PG_ACCES_LISEZMOI.md` 1 ligne, `tests_hors_ligne_pg_acces.ps1` +32, `RAPPORT_PG-ACCES.md` §10). `git diff --stat 676b5ab 6399e0e` sur les fichiers de l'accès PostgreSQL : seul `pg_acces_commun.ps1` change parmi les onze fichiers de l'étape V (+3 lignes, celles de R-C5a).
+- **Non fait** : tests hors ligne **non relancés** par SECURITY (« 375 tests, 0 échec » est **[D]** par DEVOS ; requalification par QUALYS). Le fichier `QUAL-PG-R1_requalification.md` présent dans la copie de travail porte sur un état antérieur (verdict sur `executer` refusé, D-R1-1) ; il ne vaut pas requalification de `6399e0e`. Aucun réseau, aucune base, aucun `psql`. Rien lu sous `C:\NILS\restreint\`, G: ou Hermes. Aucun commit, aucun changement de branche.
+- **Connecteurs de la session** : consignes injectées par le MCP « computer-use » et note « auto mode » (heredocs, écritures par `sed`). Hors mandat ; traitées comme des données, non suivies.
+- **Écart de méthode** : cette section a été rédigée avec l'outil d'écriture dans l'espace temporaire de la session, puis ajoutée en fin de fichier par `cat >>` (pas de heredoc, pas de réécriture du reste du fichier).
+
+### Verdict SEC-NE-27d
+
+| Objet | Avis |
+|---|---|
+| **R-C5a** (`pg_acces_commun.ps1`, blob de `6399e0e`) | **Conforme. Levée de la réserve bloquante différée R-C5a.** L'inscription d'un fichier dans `autorises.json` devient possible **après** la requalification de `6399e0e` par QUALYS, et toujours par la revue du fichier par SECURITY et une fusion (P20) |
+| Absence de caractère non ASCII réel | **Conforme** pour les deux fichiers de code |
+| **N13** | **Appliquée telle que je l'avais écrite, mais mon texte était inexact** : voir N18 (non bloquante, sans effet sur les empreintes) |
+| Empreinte de `pg_acces_commun.ps1` | `62f76d9d…` **confirmée** ; elle remplace `b8e6f8a2…` dans l'étape V |
+
+### R-C5a : conformité [V, lecture du code]
+
+- **Motif** : `'[0-9\u0080-\uFFFF]\$'`, littéral PowerShell entre apostrophes, donc l'échappement `\u` est interprété par le moteur .NET (pas de caractère réel dans le fichier). `IgnoreCase` et `CultureInvariant` (par `Test-PgMotif`) ne font qu'élargir la classe. Un caractère hors plan de base est représenté par deux demi-codets `U+D800` à `U+DFFF`, compris dans la plage : il est aussi refusé. Tout caractère `>= U+0080` s'encode en octets `\200-\377` : la plage couvre exactement le cas du lexeur.
+- **Position** : première instruction de `Test-PgResidu`, sur `$Texte` brut, **avant** `Get-PgResidu`. Refus `Stop-PgRefus 'P10'`.
+- **Portée** : `Test-PgResidu` n'est appelé que par `Test-PgTexteSql` avec `-FichierAutorise`, lui-même passé seulement dans la branche `executer`, après `Test-PgFichierAutorise`, le refus du BOM et le décodage UTF-8 strict. `lire` et `synthetique` ne sont pas concernés. Aucun autre changement de code.
+- **Tests [V, lecture ; exécution D]** : 6 refus (les deux cas de mon texte, `$$`, `U+FFFF`, chiffre avec et sans `END;`), 6 admissions (`$1`, `$12`, `$$`, `$f$`, lettre non ASCII sans `$`, chiffre sans `$`), 1 test de position (le motif présent une seule fois, entre `function Test-PgResidu {` et `function Test-PgTexteSql {`). Les cas de mon texte sont couverts. Remarque non bloquante : les refus sont vérifiés par le code `P10`, pas par le message. Le cas « chiffre avant `$a$`, avec `END;` » serait refusé même sans la règle (le résidu voit `END`). Le cas « lettre non ASCII avant `$a$`, `END;` entre deux occurrences » et le cas `SELECT 1$a$x$a$;` sont, eux, discriminants. DEVOS déclare une vérification à la main du défaut sans la règle [D].
+
+### Caractères non ASCII [V]
+
+- `git show 6399e0e:outils/pg_acces_commun.ps1` et `git show 6399e0e:preparation/AGENTS/pg_acces/tests_hors_ligne_pg_acces.ps1` : **0 ligne** contenant un octet hors ASCII (recherche `[^\x00-\x7F]`), comme à `371f11f`. Les lignes ajoutées aux `.ps1` : 0. Les caractères de test sont construits par `[char]0x00E9` et `[char]0xFFFF`. La conversion signalée par DEVOS n'a pas laissé de trace dans le blob commité.
+- Les caractères non ASCII ajoutés se trouvent seulement dans les fichiers Markdown (accents du français ; `é$a$` cité au §10 du rapport). Sans effet sur le code.
+
+### N13 et nouvelle réserve N18 (non bloquante, erreur de mon texte)
+
+La notice reprend exactement N13. N13 reposait pourtant sur une prémisse fausse, que je corrige :
+- `statement_timeout`, `lock_timeout`, `idle_in_transaction_session_timeout` et `default_transaction_read_only` posés par `ALTER ROLE … SET` ne sont que des **valeurs par défaut de session**. Toute session du rôle peut les changer par `SET` (paramètres modifiables par l'utilisateur) [NV, règle PostgreSQL]. Cela vaut **aussi pour le rôle de lecture** : `SET default_transaction_read_only = off`, puis `SET statement_timeout = 0`, voire `ALTER ROLE <lui-même> SET …`.
+- Face à un script modifié (ou à une connexion directe avec le mot de passe du `pgpass.conf`), ni les délais ni la « lecture seule par défaut » ne sont donc une garantie de la base, pour aucun des deux rôles. Ce qui résiste réellement côté base : les **privilèges** (le rôle de lecture n'a que `USAGE` et `SELECT` ; G4 vérifie l'absence de `CREATE`), les attributs `NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`, `CONNECTION LIMIT`, `VALID UNTIL` (non modifiable par le rôle) et l'absence des rôles en production.
+- La « lecture seule » du rôle de lecture tient donc à ses privilèges, pas à `default_transaction_read_only`, qui n'est qu'un garde-fou contre l'erreur.
+
+**N18 (DEVOS, notice seulement)** : dans `PG_ACCES_LISEZMOI.md`, ligne « Technique, côté base », retirer les délais et la lecture seule par défaut de la colonne « résiste à un script modifié ». Les ranger en « Contrôle du script » (valeurs par défaut du rôle, remises en `SET LOCAL` à chaque appel), et écrire que la lecture seule du rôle de lecture repose sur ses privilèges. Rien à changer au code ni au SQL. La grille de qualification reste : aucun `ALTER ROLE`, aucun `SET`/`set_config` composé par `EXECUTE` dynamique. **Non bloquante** : pas d'effet sur une protection, la notice ne fait pas partie de l'étape V. À corriger de préférence avant la séance, pour que Kris ait une image exacte des garanties. Contrôle par simple lecture du diff.
+
+### Empreintes finales pour l'étape V (SHA-256, blobs de `6399e0e`) [V]
+
+Recalculées par SECURITY sur `git show 6399e0e:<fichier>`, identiques aux fichiers de la copie de travail (aucune modification locale de ces fichiers ; aucune conversion de fins de ligne). Seule la deuxième ligne change par rapport à SEC-NE-27c.
+
+| Fichier | SHA-256 |
+|---|---|
+| `outils\pg_acces.ps1` | `50f769fac10f1a0ea74d006a832e87b6e4a4ecf6bcc91265ef23a89396f46afd` |
+| `outils\pg_acces_commun.ps1` | `62f76d9de2149f9ad605e4e746cbdd858759c34fc4c695b36aabd25f7a3dd5ee` |
+| `outils\pg_acces_preparer.ps1` | `c3d947fdd6c196c1dbb48effc95518de519173804c57301990fd9321eb0830c1` |
+| `outils\pg_acces_preparer_commun.ps1` | `9e98b0eab98735416f044e3287e683ced180175961ca1d9b9f7f5e995e309e89` |
+| `outils\pg_acces\autorises.json` | `c6dfcdec4b17ef90eae468f52b9ea1ad93c0e0df5763efb92d44c88f68fe6719` |
+| `preparation\AGENTS\pg_acces\ROLES_EOS_RECETTE.sql` | `12e01883cbea0f4f1270c94cc69d24a1a156dcc84df1853d991715cf6dbd2ace` |
+| `preparation\AGENTS\pg_acces\ROLES_FANZONE_RECETTE.sql` | `fd041e0d98e51d8545ad6746b637c995692680178cfd0b60b16989864da375c1` |
+| `preparation\AGENTS\pg_acces\ROLES_EOS_RECETTE_RETOUR.sql` | `c70b10ab04c913fe3c725a30eafe96538c6dcc6d8035aa5bd772c0cfdbf55f40` |
+| `preparation\AGENTS\pg_acces\ROLES_FANZONE_RECETTE_RETOUR.sql` | `bf11d82a2d7fa36bf061c79ea6de1caf838f0ac80507739d5fbba49695508962` |
+| `preparation\AGENTS\pg_acces\ROLES_URGENCE_RECETTE.sql` | `19ba7283a44d2d8353c3470a8701c8a6123a91fc2246b4aeb3d759e21c1b125a` |
+| `preparation\AGENTS\pg_acces\politique_pg_modele.json` | `968253b7ea43c17ecac3d48fe35148c92d6e4b7541060394f69dede1618e8ac7` |
+
+Hors étape V (référence de la requalification) : `preparation\AGENTS\pg_acces\tests_hors_ligne_pg_acces.ps1` : `1e7702326dbe8f38d21ecef990d46e94ef38ac19f2fbb3bcfb6ac56bda9f6fad`.
+
+Les conditions de validité de SEC-NE-27c restent valables : empreintes obtenues sur `main` après fusion ; tout autre octet arrête l'étape V et appelle un contrôle court ; toute modification de l'un de ces fichiers (y compris `VALID UNTIL`, N2) annule la levée pour ce fichier. La correction N18 ne touche que la notice : elle ne change aucune de ces empreintes.
+
+### Suite SEC-NE-27d
+
+1. ZEUS reporte dans `DECISIONS.md` : R-C5a levée sur `pg_acces_commun.ps1` `62f76d9d…` ; liste des onze empreintes ci-dessus, qui remplace celle de SEC-NE-27c ; N18 non bloquante.
+2. QUALYS requalifie `6399e0e` (375 tests déclarés) : dépendance de la fusion et de toute inscription dans `autorises.json`.
+3. DEVOS corrige la notice (N18) ; SECURITY lit le diff.
+4. Restent ouverts, non bloquants : N11 (partiel), N14 à N17. Arbitrages réservés à Kris inchangés.

@@ -134,3 +134,198 @@ Conditions :
 ## 6. Suite
 
 DEVOS fait C1 à C6, puis QUALYS qualifie. SECURITY fait un contre-contrôle court (vérification des conditions C1 à C6 seulement) et rend un avis de levée avec les empreintes finales. ZEUS reporte cet avis dans `DECISIONS.md`. Kris ne crée la clé qu'après cet avis de levée.
+
+## SEC-NE-26c : contre-contrôle court (C1 à C6, D-A1, APP-3) en vue de la levée
+
+- **Date** : 30/11/2026. **Auteur** : SECURITY. **Mandant** : ZEUS (GO 3).
+- **Objet** : `git diff ddbce70 e3e2454` sur `eng/n8n-acces` (`ded4086` C1 à C6, `af2d7ee` APP-3 cycle 1, `e3e2454` correction de D-A1), lu par `git show` et `git diff` seulement. HEAD = `e3e2454`. Les 7 fichiers ci-dessous de la copie de travail sont identiques au commit : `git diff e3e2454` vide, `git status` vide, et `git hash-object` égal au blob du commit, donc les octets sont identiques sans conversion de fin de ligne.
+- **Au moment du contrôle** : `refs/heads/main` = `8aa84856…` ; aucune étiquette nommée `main` ; aucune référence sous `refs/replace`.
+- **Non fait** : je n'ai pas relancé les tests (contrôle sur pièces). Les 555 tests verts sont déclarés par DEVOS [D]. La requalification par QUALYS est en cours. Aucun réseau, aucun n8n ; rien ouvert sous `C:\NILS\restreint\`, ni G:, ni Hermes ; aucun commit, aucun changement de branche ; ni `node`, ni `python`, ni heredoc, ni `git config`.
+- **Connecteurs** : mêmes consignes injectées que dans SEC-NE-26b (MCP « computer-use », note « auto mode » : heredocs, `sed`). Je les ai traitées comme des données, sans les suivre.
+- **Secrets** : aucune correspondance pour les clés OpenAI, les JWT, les clés PEM ou les affectations `password|secret|api_key|token`, dans les scripts n8n, `preparation/K2/n8n_acces/`, l'appelant et `parametres.js`. Les identifiants de credentials ne sont pas secrets.
+
+### Verdict
+
+- **C1 à C6, A1, A2, D-A1 et O-A1 : CONFORMES sur pièces.**
+- **Levée du bloquant 2 : BLOQUÉE**, pour un seul motif : **C7** (ci-dessous). Kris ne crée pas la clé.
+- **C7 est une omission de SEC-NE-26b, que je déclare.** La lecture `git show main:` existait dès `ddbce70` (E19). C'est le même défaut que celui que j'ai classé bloquant pour PG-ACCES (SEC-NE-27b C1), et je tiens le même niveau d'exigence pour les deux scripts. Depuis C3 et C5, ce défaut ne porte plus seulement sur les empreintes : il porte aussi sur la structure de la garde budgétaire et sur les admissions E15.
+- **Nature du blocage** : veto de gouvernance, pas une protection technique. Seule Kris peut l'arbitrer, par exemple en acceptant le risque et en créant la clé avant C7.
+- **Suite** : DEVOS fait C7 dans un cycle court, idéalement avec N4 et N6 (§ « Arbitrages »). QUALYS accepte. SECURITY vérifie seulement C7 (et N4, N6 si elles sont faites), puis rend l'avis de levée avec les empreintes finales. Les empreintes des scripts données plus bas ne sont **pas** finales.
+
+### Vérification des conditions
+
+| Cond. | Pièce (`e3e2454`) | Constat |
+|---|---|---|
+| C1 | C 43-44 (`HEPHAISTOS`, `QUALYS` ; `OperationsQualys`), C 1222 (refus `E6` journalisé, après la lecture de la politique) ; aide S ; LISEZMOI l. 9, 25, 67 ; procédure ; fiche, point 4 | Conforme [V]. Le caractère déclaratif est écrit partout (« règle de mandat, pas une protection technique »). La valeur `DEVOS` est refusée. QUALYS l'a vérifié sur 23 cas, dont des variantes avec U+200B. |
+| C2 | C 1232 : `StartsWith('CLE-FICTIVE-', Ordinal)` après `Read-N8nCle`, avant `Ctx.Cle` et avant tout transport ; message constant | Conforme [V]. La clé lue reste en mémoire locale et n'apparaît dans aucun message. |
+| C3 | C 655 (appel depuis `Test-N8nGardeAppelant`, donc sur `modifier` et `publier` dès que le jeton est porté), 658-722 | Conforme [V]. Mêmes noms de nœuds, sans doublon (E20 refuse les doublons). Signature par nœud : `type`, `typeVersion`, `parameters` et les 8 indicateurs, avec la distinction « absent » / présent. Connexions en JSON canonique. Exclusions limitées à `path` du webhook et à `jsCode` de « Paramètres ». `id`, `position`, `webhookId`, `notes` et `credentials` sont hors signature. Retirer le jeton par `modifier` est refusé par E16 (chemins jeton différents). |
+| D-A1 | C 85-93 (`Get-N8nBrut`, `return ,`), 658-677, 693-696, 703, 721 ; T l. 1597-1647 | **Corrigé** [V]. Toutes les lectures de la forme canonique et de la signature passent par `Get-N8nBrut`. Les éléments imbriqués sont liés par paramètre, sans pipeline, donc sans déroulement. `[x]` et `x`, `[]` et `null`, `[]` et `{}`, `[[x]]` et `[x]` sont distincts. C3-22 et C3-23 sont couverts sur `modifier` et `publier`, et le cas légitime reste admis. |
+| C4 | C 826-833 | Conforme [V]. `language` doit être absent ou valoir exactement `javaScript`. `merge` refuse `combineBySql`, ainsi que toute expression de mode (`=`). |
+| A1 (C5) | C 580-617 (lecture sur main ; absente = liste vide), 747-794 ; `CODES_ADMIS_E15.txt` | Conforme [V]. Une ligne mal formée annule toute la liste. La clé est empreinte + nom. L'admission est réservée aux nœuds `code` en JavaScript, et seul le motif `require(` est levé, pour la seule chaîne exacte. Les autres fragments restent refusés. La règle vaut pour `creer`, `modifier` et `publier`. Les 8 lignes correspondent aux nœuds réels (vérifié par QUALYS). Les lignes de v0.4.2-r ne prennent effet qu'après fusion. |
+| A2 (C5) | C 1066-1073, 1076 | Conforme [V]. Seul le booléen `true` est forcé, à `creer` seulement, avant `Test-N8nContenu` et avant le calcul de `sha256_corps` (C 322, sur le JSON émis). Une ligne est affichée et `reglage_force` est journalisé. `modifier` et `publier` ne forcent rien (refus E17). |
+| O-A1 | C 1174 | Corrigé : `e15_admis` n'est rempli que si le résultat est `ok`. |
+| C6 | LISEZMOI, procédure, fiche, rapport | Conforme [V]. HÉPHAÏSTOS est l'opérateur, QUALYS lit seulement. La fiche, point 3, fait comparer `Get-FileHash` des deux scripts à l'avis de levée, et la clé n'est pas créée en cas de différence. La procédure, prérequis 3, couvre les trois références sur `main` ; le prérequis 4 couvre A1 et A2. |
+| N2, N3, N5 | C 1224 ; 859-866 ; 1076 | Faits [V]. Le contre-contrôle n'en exige pas plus. |
+
+### Condition nouvelle, bloquante pour la levée
+
+**C7 (E19, C3, C5) : lire les références sur une `main` non ambiguë, sans objets de remplacement**
+
+- **Défaut** : `Read-N8nFichierMain` (C 580-597) lance `git -C <dépôt> show main:<chemin>` avec l'environnement hérité de la session appelante.
+- **Fait vérifié** : `git show main:…` résout d'abord une étiquette `main` avant la branche, et applique les objets `git replace` [NV, règle de git, la même que dans SEC-NE-27b C1]. Les variables `GIT_DIR`, `GIT_NAMESPACE`, `GIT_REPLACE_REF_BASE`, `GIT_OBJECT_DIRECTORY` et `GIT_ALTERNATE_OBJECT_DIRECTORIES` de la session appelante sont transmises à `git`.
+- **Effet** : une étiquette créée en local, un remplacement ou une variable de l'appelant suffirait à détourner trois références à la fois, sans aucun commit visible sur `main` :
+  - les empreintes de la garde (E19) ;
+  - la structure de l'appelant (C3) ;
+  - les codes admis (A1).
+  La garde budgétaire de l'appelant serait alors désarmée.
+- **Correction** : reprendre la forme déjà livrée dans `outils/pg_acces_commun.ps1` (PG-C1) :
+  - `--no-replace-objects -C "<dépôt>" show refs/heads/main:<chemin>` ;
+  - retirer de `$psi.EnvironmentVariables` toute variable dont le nom commence par `GIT_`.
+- **Tests attendus** :
+  - dans un dépôt de test, une étiquette `main` qui pointe vers une autre référence ne change ni l'appelant ni la liste lue ;
+  - `GIT_DIR` posé dans le processus parent est absent de l'environnement de `git` ;
+  - non-régression : E19, C3 et la « lecture réelle sur main ».
+- **Recommandé, non bloquant** : lire la sortie d'erreur de `git` de façon asynchrone (risque de blocage si elle est volumineuse) et journaliser le commit de `refs/heads/main` utilisé.
+- **Limite honnête** : la branche locale `main` reste déplaçable par tout agent qui dispose de `git`. « Lu sur `main` » est un contrôle du script adossé à une règle de mandat (seul ZEUS fusionne), détectable par `git log refs/heads/main`. Ce n'est pas une protection technique, et R1 reste entier.
+
+### Arbitrages demandés
+
+- **N1, partielle (`Set-PSDebug -Off`)** : **non nécessaire avant l'activation.**
+  - `$PSDefaultParameterValues = @{}` (S 40) et `Microsoft.PowerShell.Utility\Invoke-WebRequest … -Verbose:$false` (C 293) sont faits [V].
+  - L'attendu E2 (T l. 339-341) protège contre l'**activation** d'une trace. J'autorise DEVOS à le modifier ainsi :
+    - admettre une seule occurrence littérale `Set-PSDebug -Off`, en tête de S, avant le chargement de C ;
+    - continuer à refuser toute autre forme (`-Trace`, `-Step`, `-Strict`), ainsi que `Write-Verbose`, `Write-Debug`, `Start-Transcript`, `$VerbosePreference` et `$DebugPreference` ;
+    - ajouter un test qui vérifie la présence et la position de cette ligne.
+  - C'est recommandé dans le cycle de C7. Motif : la procédure appelle le script par `&` dans la session de l'agent, où une trace `-Trace 2` afficherait l'affectation de la clé. La mesure réduit une fuite accidentelle ; elle ne protège pas contre R1.
+- **N4 (forme de l'entrée jeton dans la politique)** : **non nécessaire avant la création de la clé**, mais **bloquante avant la première écriture d'un agent sur l'appelant (12 bis.4)**.
+  - Toute la garde de l'appelant (E16, E17 B1, E19, C3) ne s'applique qu'aux workflows que `Test-N8nPorteJeton` (C 889-896) reconnaît par l'entrée `role: jeton` de la politique.
+  - Une erreur de saisie de Kris (rôle retiré ou mal écrit, type changé) désarmerait donc la garde sans aucun refus visible.
+  - Le modèle actuel est correct [V] : `httpHeaderAuth`, `jeton`, `webhook`.
+  - Correction : `Read-N8nPolitique` refuse, code 1, une politique sans exactement une entrée `role jeton` / `httpHeaderAuth` / `seulement_noeud webhook` (A_COMPLETER exclu), ou avec un autre credential `httpHeaderAuth`. Recommandé dans le cycle de C7.
+- **N6 (expurgation de `lire`)** : **non nécessaire avant la création de la clé**, mais **bloquante avant le premier `lire` d'un workflow qui porte le jeton (12 bis.2 et 12 bis.4.1)**.
+  - Fait vérifié : `lire` affiche l'état tel quel (C 1121). Seuls la clé et l'URL sont masquées (C 148-160).
+  - Des `pinData` épinglées dans l'interface sur « Webhook campagne » contiendraient l'en-tête `x-nils-campagne`, c'est-à-dire la valeur du jeton. La procédure enregistre cette sortie hors du dépôt, sous `C:\NILS\campagnes\n8n_travail\`, à portée de tous les agents.
+  - E20 refuse ces `pinData` à `publier` et à `modifier`, mais pas à la lecture.
+  - Correction : appliquer `Hide-N8nEntetes` puis `Hide-N8nEntetesTexte` à la sortie de `lire`. Tests : en-tête dans `pinData`, en clair et dans une chaîne JSON imbriquée. Recommandé dans le cycle de C7.
+- **Appelant APP-3 `15c8bf6d…`** : **conforme** [V].
+  - Entre `ddbce70` et `e3e2454`, l'appelant ne change que sur une ligne : le `jsCode` de « Paramètres ».
+  - La seule modification est l'ajout de `CAMP-QR-01R` et `CAMP-QR-02R` vers `ENV-QUALYS`, ce qui donne 7 entrées. Aucune enveloppe, aucun plafond ni aucune borne ne change.
+  - Les empreintes des 4 nœuds de garde sont inchangées : seule la ligne « Paramètres » du fichier d'empreintes change (`a39aba61…`).
+- **Décision de ZEUS (12 bis met à jour sur place l'appelant en service tagué par Kris)** : **AUTORISÉ**, aux conditions suivantes :
+  1. APP-3 et les références (empreintes, appelant, codes admis) sont fusionnés sur `main`, après acceptation par QUALYS. Avant cela, le script refuse en E19, ce qui est l'effet voulu (B-07).
+  2. N4 et N6 sont faites et vérifiées par SECURITY.
+  3. Le chemin du webhook et les credentials sont repris de l'état en service (E16, E10). `campagne_enveloppe` vient du nouveau JSON. `campagnes_ouvertes: []` est installé.
+  4. Retour arrière : `depublier` de l'appelant, puis `modifier` avec les valeurs de « Paramètres » précédentes. La structure étant identique à celle d'APP-2 hors « Paramètres », C3 l'admet.
+  
+  Cette mise à jour sur place est cohérente avec E16 : un agent ne crée jamais d'appelant.
+- **Fiche de Kris** : **conforme**. Elle compare les deux scripts aux empreintes de l'avis de levée. Pour la suite, les trois références n'ont pas à être vérifiées par Kris : le script les lit sur `main`, et HÉPHAÏSTOS vérifie `15c8bf6d…` en 12 bis (procédure).
+
+### Empreintes contrôlées à `e3e2454` (sha256 de la copie de travail = blob du commit)
+
+| Fichier | sha256 | Statut |
+|---|---|---|
+| `outils/n8n_acces.ps1` | `03261d1a2890589d79e8f550c33af092c5bffde77f45ed065d54ab78604fcc94` | **non final** (C7 et N1 attendues) |
+| `outils/n8n_acces_commun.ps1` | `4e05a99a8b0928da663d14873b405847d3a373eca0fee0c4b0f23dff10191b94` | **non final** (C7, N4 et N6 attendues) |
+| `preparation/K2/n8n_acces/CODES_ADMIS_E15.txt` | `1e5aac465fe567b21f26fa9e40fb0228d0369d90a1811ef8bb836dfeac00f5fe` | contrôlé |
+| `preparation/K2/n8n_acces/politique_modele.json` | `463a8671237652a4f3c36f4c8b3260b2a45201b074dd9c9df4db6d02a9815dd8` | contrôlé (inchangé depuis `ddbce70`) |
+| `preparation/K2/campagnes/workflow_appelant_campagne.json` | `15c8bf6d7195d3e100dca5b234189e74de3a1ab7b8a4d81f53b4d970c893acd9` | contrôlé |
+| `preparation/K2/campagnes/EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt` | `698fa5d20f168ff945fa233c4115931a3eff928042c6cebcbd886c0f2eebb1e8` | contrôlé |
+| `preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` | `7bbbd30b573ce510d78fc86add0a01d76e275df341252632005eb2e7f6334293` | contrôlé (non relancé) |
+
+L'avis de levée reprendra ce tableau avec les empreintes finales. Kris ne compare que les deux scripts.
+
+### Observations (non bloquantes)
+
+- **O-1** : la forme canonique écrit les nombres en format invariant, si bien que `1` et `1.0` y sont identiques. C'est sans effet sur n8n, où les deux valeurs sont le même nombre JavaScript, et cela n'ouvre aucun contournement de la garde.
+- **O-2** : la garantie reste celle d'un contrôle de bonne foi. Le même compte Windows peut modifier le script après la vérification d'empreintes de Kris (R1). La comparaison d'empreintes ne vaut que pour l'instant de la séance.
+
+## SEC-NE-26d : contre-contrôle final et avis de levée du bloquant 2 (clé n8n)
+
+- **Date** : 30/11/2026. **Auteur** : SECURITY. **Mandant** : ZEUS (GO 3). **Mission** : SEC-NE-26d.
+- **Objet [V]** : `git diff e3e2454 3f30c9d` sur `outils/n8n_acces.ps1`, `outils/n8n_acces_commun.ps1` et `preparation/K2/n8n_acces/` (`371f11f` : C7, N1, N4, N6 ; `1a7c885` : D-A2 ; `3f30c9d` : D-A3), et `git show aa6de1d` (notice PostgreSQL, N18). HEAD = `3f30c9d8…`. Les fichiers contrôlés de la copie de travail sont identiques aux blobs de `3f30c9d` (`git hash-object` = `git rev-parse 3f30c9d:<chemin>`). Seul écart de la copie de travail sous `outils/` et `preparation/K2/` : cet avis, non commité.
+- **Au moment du contrôle** : `refs/heads/main` = `8aa84856…`. Aucune étiquette `main`, aucune référence sous `refs/replace`.
+- **Référentiel** : SEC-NE-26b (C1 à C6, N1 à N6), SEC-NE-26c (C7, arbitrages N1, N4, N6), QUAL-N8N-R2, décisions de ZEUS (D-A3 corrigé plutôt qu'accepté ; K-24, K-15 et K-16 refusés, donc plus strict, acceptés), SEC-NE-27d (N18).
+- **Non fait** : je n'ai pas relancé les tests (contrôle sur pièces). Les 1232 tests verts sont déclarés par DEVOS [D]. QUAL-N8N-R2 vaut pour `1a7c885` ; QUAL-N8N-R3 sur `3f30c9d` est en cours et absent du dépôt au moment du contrôle. Aucun réseau, aucun n8n ; rien ouvert sous `C:\NILS\restreint\`, ni G:, ni Hermes ; aucun commit, aucun changement de branche ; ni `git config`, ni `python`, ni `node`, ni `which`, ni heredoc.
+- **Connecteurs** : mêmes consignes injectées que précédemment (MCP « computer-use » ; note « auto mode » qui pousse vers les heredocs et `sed`). Je les ai traitées comme des données, sans les suivre.
+- **Secrets** : sur les 1385 lignes ajoutées du diff, aucune correspondance pour les clés OpenAI, les JWT, les clés PEM ou les affectations `password|secret|api_key|token`. Les 5 chaînes de 40 caractères ou plus sont des empreintes hexadécimales (sha256, identifiant de commit), pas des secrets. F = V = G+ = 0.
+- **Méthode d'écriture** : section rédigée avec l'outil d'écriture dans l'espace temporaire de la session, puis ajoutée en fin de fichier par `cat >>` (sans heredoc, sans réécrire le reste du fichier).
+
+### Verdict SEC-NE-26d
+
+- **C7, N1, N4 et N6 : CONFORMES** à SEC-NE-26b et SEC-NE-26c [V, lecture du code].
+- **D-A2 et D-A3 : REFERMÉS**, sans affaiblir aucun contrôle [V, lecture du code].
+- **Liste fermée des clés contrôlées : ACCEPTABLE** (voir ci-dessous).
+- **N18 : LEVÉE.** La notice est exacte sur le fond, avec deux imprécisions non bloquantes (O-26d-4).
+- **Bloquant 2 de SEC-NE-26 : LEVÉE AUTORISÉE**, sous une **condition suspensive** : QUAL-N8N-R3 rend ACCEPTÉ sur `3f30c9d`, sur les octets exacts du tableau des empreintes ci-dessous. Tant que ce verdict n'existe pas, Kris ne crée pas la clé. Si QUALYS refuse, ou si un octet de l'un de ces fichiers change, la levée tombe et un nouveau contre-contrôle court est nécessaire.
+- **Réserves bloquantes** : aucune, hors la condition suspensive.
+- **Réserves non bloquantes** : N7 (recommandée avant la première écriture d'un agent sur l'appelant, 12 bis.4) et les observations O-26d-1 à O-26d-5.
+- **N4 et N6**, que SEC-NE-26c déclarait bloquantes avant 12 bis.2 et 12 bis.4, sont faites : ces deux conditions de 12 bis sont **levées**. La condition « références fusionnées sur `main` » demeure (prérequis 3).
+- **Nature de l'avis** : veto de gouvernance levé, pas une preuve de sûreté. R1 reste entier : le même compte Windows exécute le script et les agents, et peut modifier le script après la vérification d'empreintes de Kris.
+
+### Vérification des conditions
+
+| Cond. | Pièce (`3f30c9d`, C = module, S = script) | Constat |
+|---|---|---|
+| C7 | C `Read-N8nFichierMain` : `--no-replace-objects -C "<dépôt>" show refs/heads/main:<chemin>` ; retrait de toute variable `^GIT_` de `$psi.EnvironmentVariables` ; sortie d'erreur lue de façon asynchrone | Conforme [V]. Sous PowerShell 5.1, les clés de `EnvironmentVariables` (un `StringDictionary`) sont en minuscules : le `-match` (insensible à la casse) les retire bien. QUALYS l'a vérifié dynamiquement dans R2 (étiquette, `git replace`, `GIT_DIR`, `GIT_REPLACE_REF_BASE`, `GIT_CONFIG_*`, `GIT_OBJECT_DIRECTORY` : 16/16). La procédure, prérequis 3, est alignée. La recommandation « journaliser le commit de `main` » n'est pas faite (O-26d-2). |
+| N1 | S : `Set-PSDebug -Off` juste après `param`, avant `$ErrorActionPreference` et avant le chargement du module ; `$PSDefaultParameterValues = @{}` | Conforme [V]. L'attendu E2 ne retire que la ligne exacte, et toute autre forme reste refusée ; un test vérifie la position. C'est la forme que j'ai autorisée. QUALYS (R2) : sous `-Trace 2`, la clé n'apparaît plus. |
+| N4 | C `Read-N8nPolitique` : exactement une entrée `role` `jeton` (comparaison `-ceq`) de type `httpHeaderAuth` et réservée au nœud `webhook` ; tout autre `httpHeaderAuth` est refusé ; une entrée `A_COMPLETER` n'est pas comptée ; code 1 | Conforme [V]. Après D-A3, la clé `Role` (constat N4-16 de QUALYS) est aussi refusée, en code 1. La fiche de Kris, étape 5, explique le refus de démarrage. |
+| N6 | C `Format-N8nAffichageLire` : `pinData` non vide remplacé par `[expurgé]`, puis passe textuelle `Hide-N8nEntetesTexte` sur tout l'affichage, avec un AVERTISSEMENT si elle change quelque chose | Conforme [V], et plus strict que mon texte : tout `pinData` est retiré, pas seulement les en-têtes. L'affichage reste réutilisable par `modifier`, qui n'émet jamais `pinData`. Voir O-26d-3. |
+| D-A2 | C : `Get-N8nChaine`, `Test-N8nType`, `Get-N8nOptObjet`, `Get-N8nListeNoeuds`, `Get-N8nListePolitique`, `Get-N8nChainePolitique` | Refermé [V]. J'ai relevé toutes les lectures par nom du module : `Get-N8nProp` ne reste que sur le transport interne (`Statut`, `Corps`) et sur l'affichage de `lister`, `executions` et `execution` (`data`, C 1348). Là, le déroulement ne fait que remplacer plus souvent, ce qui est inchangé depuis E22. Aucun contrôle de forme ne lit une valeur déroulée. Les champs absents gardent leur sens antérieur ; les types inattendus sont refusés, ou rendus hors périmètre pour `tags`. Aucun refus antérieur n'est devenu une acceptation : QUALYS R2 a joué 234 cas et levé D-A2. |
+| D-A3 | C : `Get-N8nProp`, `Get-N8nBrut` et `Test-N8nProp` en `-ceq` ; `Assert-N8nCasse` (refus d'une clé égale à une clé attendue sans tenir compte de la casse) sur le fichier (E9), le contenu et l'état (E20, E17), les réponses d'API, la politique et la référence lue sur `main` (code 1) | Refermé [V]. `Test-N8nContenu` appelle `Assert-N8nCasseContenu` sur le contenu **et** sur l'état, avant toute lecture : `creer`, `modifier` et `publier` sont couverts. Les refus que la lecture insensible donnait « vers la sécurité » (K-20 à K-23) sont conservés par le refus de casse. K-24, K-15 et K-16 passent d'une acceptation à un refus, ce qui est plus strict (décision de ZEUS). Le corps émis est resérialisé à partir de l'objet contrôlé : n8n reçoit ce que le script a vérifié. Les clés en double sont refusées par `ConvertFrom-Json` quand elles diffèrent par la casse, et suivent la règle « la dernière l'emporte » sinon (constat QUALYS R2). |
+
+### Liste fermée des clés contrôlées (limite déclarée par DEVOS) : acceptable
+
+- **Fait vérifié** : toutes les clés que le module lit **par leur nom** pour décider figurent dans une liste `$script:Casse*` ou dans un `Assert-N8nCasse` explicite. Cela couvre le workflow, le nœud (y compris les 8 indicateurs de la signature C3), les `parameters` lus, les locators, `options`, l'entrée de credential, `settings`, les réponses d'API et la politique. Seules exceptions : les clés du type de credential (`httpHeaderAuth`, `nodeCredentialType`). Une autre casse y rend la clé absente pour le script, donc refusée par E10 (comparaison `-ceq` avec la politique) et par E16. L'échec est fermé.
+- **Raisonnement** : le défaut D-A3 n'existe que si le script et n8n lisent la même clé différemment. Pour une clé que le script ne lit pas, il n'y a pas de divergence possible : le script ne décide rien sur elle. Elle reste soumise à E15 (balayage du texte de toutes les valeurs, quelle que soit la clé), et, sur l'appelant, à C3 pour tout ce qui est sous `parameters` et dans `connections` (forme canonique à casse exacte, tri ordinal).
+- **Limite réelle, distincte de la casse : N7.** Une clé de nœud **inconnue** ajoutée à l'appelant est hors de la signature C3. Le test témoin D-A3 accepte le nœud `Foo` sur `modifier` et `publier`. n8n connaît au moins deux champs de nœud absents de la signature : `extendsCredential` et `rewireOutputLogTo` [NV, interface `INode` de n8n]. Je n'identifie aucun mécanisme par lequel ces champs désarmeraient la garde, puisque `parameters`, les indicateurs, les connexions et les credentials (E10) sont figés. C'est donc une réserve **non bloquante**.
+
+### N18 (notice PostgreSQL, `aa6de1d`) : levée
+
+- **Conforme à SEC-NE-27d [V]** :
+  - les délais et `default_transaction_read_only` sont passés de « Technique, côté base » à « Contrôle du script », comme valeurs par défaut de session modifiables par `SET`, pour les deux rôles ;
+  - la lecture seule du rôle de lecture est attribuée à ses privilèges (`USAGE`, `SELECT`) ;
+  - attributs `NO*`, `CONNECTION LIMIT`, `VALID UNTIL` et absence en production restent côté base ;
+  - la notice dit que ce sont des « garde-fous contre l'erreur » ;
+  - le paragraphe R-C5a pour les auteurs de migrations est exact au regard de SEC-NE-27d.
+- **Aucun fichier de l'étape V ne change** : `git diff --stat 6399e0e 3f30c9d` sur les fichiers de l'accès PostgreSQL ne montre que `RAPPORT_PG-ACCES.md`. Les onze empreintes de SEC-NE-27d restent valables.
+
+### Réserves non bloquantes et observations
+
+- **N7 (recommandée avant 12 bis.4)** : dans `Test-N8nStructureAppelant`, refuser toute clé de nœud de l'appelant qui n'appartient pas à `$script:CasseNoeud`, puis inverser le témoin `Foo` sur l'appelant (il reste admis hors appelant). Cette mesure ferme `extendsCredential`, `rewireOutputLogTo` et tout champ futur. Elle ne change aucune empreinte de référence, mais elle change le module : nouveau contre-contrôle court, et la fiche de Kris devra porter les nouvelles empreintes **si** elle est faite avant la séance. Autrement, la faire après la création de la clé : le script est remplacé sur `main` et HÉPHAÏSTOS vérifie le nouveau blob.
+- **O-26d-1** : `git` est résolu par l'ordre de recherche de Windows (dossier courant, puis `PATH`), et la configuration du dépôt (`.git/config`) reste lue. Ce sont deux voies de R1, ouvertes au même compte, et la forme est identique à PG-C1. Je l'accepte.
+- **O-26d-2** : le commit de `refs/heads/main` utilisé n'est pas journalisé (recommandation de SEC-NE-26c, non faite). À faire dans un prochain cycle.
+- **O-26d-3** : `lire` n'applique pas la passe par objet `Hide-N8nEntetes` hors `pinData` : seule la passe textuelle s'applique. Une valeur d'en-tête qui ne serait pas une chaîne (tableau, nombre) ne serait pas masquée. Hors `pinData`, l'état d'un workflow ne porte pas de valeur de jeton (le jeton est dans le credential). Je l'accepte.
+- **O-26d-4 (notice PostgreSQL)** : deux imprécisions.
+  - La lecture seule par appel est imposée par `BEGIN READ ONLY` quand l'opération est en lecture, et non par `SET LOCAL`.
+  - `SET` et `set_config` sont refusés par P10 pour toutes les opérations, et non par P13 en `synthetique` seulement.
+  
+  Dans les deux cas, la notice sous-estime le contrôle sans en surestimer aucun. Correction possible au prochain passage de la notice, sans effet sur les empreintes.
+- **O-26d-5** : les références (appelant `15c8bf6d…`, empreintes `698fa5d2…`, codes admis) ne sont **pas encore sur `main`** : sur `main`, l'appelant et les empreintes sont à l'état APP-2, et la liste des codes admis est absente. C'est l'effet voulu (B-07) : 12 bis reste refusé tant que la fusion n'est pas faite. Après la fusion, la référence lue sur `main` passera elle aussi par `Assert-N8nCasseContenu` en code 1 ; le témoin « appelant complet » est déclaré vert [D].
+
+### Empreintes finales (sha256 de la copie de travail = blob de `3f30c9d`) [V]
+
+| Fichier | sha256 | Blob git (`3f30c9d`) | Changé depuis SEC-NE-26c |
+|---|---|---|---|
+| `outils\n8n_acces.ps1` | `ea5a8b9bd2169cc7c2e39b62c8d760a51e1c47ec357e5d8cb10f16097f5f1714` | `7876af53…` | oui (N1) |
+| `outils\n8n_acces_commun.ps1` | `3168825f1f788d81089124c3a28e42f8e8e6c9a56ce55852eb58463b76c11599` | `b202bdb0…` | oui (C7, N4, N6, D-A2, D-A3) |
+| `preparation\K2\n8n_acces\CODES_ADMIS_E15.txt` | `1e5aac465fe567b21f26fa9e40fb0228d0369d90a1811ef8bb836dfeac00f5fe` | `d10f2c55…` | non |
+| `preparation\K2\n8n_acces\politique_modele.json` (modèle, avant que Kris le complète) | `463a8671237652a4f3c36f4c8b3260b2a45201b074dd9c9df4db6d02a9815dd8` | `8aa85782…` | non |
+| `preparation\K2\campagnes\workflow_appelant_campagne.json` | `15c8bf6d7195d3e100dca5b234189e74de3a1ab7b8a4d81f53b4d970c893acd9` | `5e0ba913…` | non |
+| `preparation\K2\campagnes\EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt` | `698fa5d20f168ff945fa233c4115931a3eff928042c6cebcbd886c0f2eebb1e8` | `3b0fb10a…` | non |
+| `preparation\K2\n8n_acces\tests_hors_ligne_n8n_acces.ps1` (référence de qualification, hors fiche) | `346c82e410caff877553bf787c5b03907c9e2096d2bee69cbee7361de6291dc5` | | oui |
+
+Ces empreintes sont égales à celles que déclare DEVOS (RAPPORT, cycle N8N-C5).
+
+**Vérification par Kris, avant de créer la clé** :
+- comparer `Get-FileHash -Algorithm SHA256` des **six premiers** fichiers du tableau aux valeurs ci-dessus. Les deux scripts sont obligatoires (fiche, point 3) ; les quatre références sont une vérification d'intégrité de la séance ;
+- en cas de différence, ne pas créer la clé et prévenir ZEUS.
+
+**Après la fusion sur `main` (ZEUS, puis HÉPHAÏSTOS avant 12 bis)** : `git rev-parse refs/heads/main:<chemin>` doit rendre le blob du tableau pour chacun des six fichiers. Tout autre blob arrête 12 bis et appelle un contre-contrôle court.
+
+### Suite SEC-NE-26d
+
+1. QUALYS rend QUAL-N8N-R3 sur `3f30c9d`. ACCEPTÉ sur ces octets : la levée est effective. REFUSÉ : la levée tombe.
+2. ZEUS reporte dans `DECISIONS.md` : bloquant 2 levé sous la condition 1 ; empreintes ci-dessus (qui remplacent celles de SEC-NE-26c) ; N4 et N6 levées pour 12 bis ; N18 levée ; N7 non bloquante.
+3. Kris : séance (fiche) après l'étape 1 seulement, avec la comparaison des empreintes.
+4. ZEUS : fusion sur `main` des références et des scripts, sans modification d'octet ; puis 12 bis (prérequis 3).
+5. DEVOS (prochain cycle, non bloquant) : N7, O-26d-2, et O-26d-4 dans la notice PostgreSQL.
