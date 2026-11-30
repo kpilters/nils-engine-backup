@@ -1,0 +1,26 @@
+{
+  "campagne": "CAMP-DIALOGUE-KRIS",
+  "niveau": 2,
+  "version": 1,
+  "mode": "dialogue",
+  "enveloppe_usd": 5,
+  "estimation_usd": [
+    0.011,
+    0.027
+  ],
+  "description": "Dialogue libre de Kris avec v0.4.1 en recette (outils/dialoguer.ps1), sans identite. Enveloppe proposee : 5 USD (a confirmer par Kris avec K2). Estimation par tour : 0,011 a 0,027 USD (repetition a blanc), soit environ 185 a 450 tours.",
+  "candidat_attendu": "nils.conducteur@0.4.1-cand",
+  "profil_par_defaut": "demo_selection",
+  "drapeaux_attendus_par_profil": {
+    "eteint": [],
+    "demo": [
+      "controle_contexte"
+    ],
+    "demo_selection": [
+      "controle_contexte",
+      "selection_v04"
+    ]
+  },
+  "passes": [],
+  "scenarios": []
+}

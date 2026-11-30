@@ -1,0 +1,447 @@
+{
+  "name": "NILS — Appelant de campagne candidat v0.4.1 (inactif, non exécuté)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "A_REMPLACER_PAR_UN_CHEMIN_NON_DEVINABLE",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook campagne",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "NILS Campagne - jeton"
+        }
+      },
+      "id": "8ce1f4f6-5287-4465-8220-b18257310dc7"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// NILS CAMPAGNE — Paramètres d'installation de l'appelant de campagne (candidat v0.4.1). À RENSEIGNER PAR KRIS (séance 2), dans ce nœud seulement. Valeurs livrées : inexploitables (la garde refuse) ; aucune campagne ouverte.\n// Le jeton de campagne n'est PAS ici : il vit dans le credential « NILS Campagne - jeton » (Header Auth, en-tête X-NILS-Campagne), comparé par n8n à l'arrivée.\nreturn [{ json: {\n  conducteur_id: 'A_REMPLACER_PAR_ID_DU_CANDIDAT_IMPORTE',\n  table_registre_id: 'A_REMPLACER_PAR_ID_TABLE_REGISTRE_CAMPAGNES',\n  // Plafond de chaque campagne, appliqué ici (côté recette) sur le cumul du registre. Une campagne absente de cette liste est refusée.\n  plafonds_campagne_usd: { 'CAMP-INT-01': 10, 'CAMP-EVAL-01': 60, 'CAMP-DIALOGUE-KRIS': 5 },\n  // Interrupteur : seules les campagnes listées ici sont acceptées. Liste vide = tout est refusé. Kris ouvre une campagne en la nommant ici, la referme après.\n  campagnes_ouvertes: [],\n  // Fenêtre de la garde budgétaire du conducteur : au plus 5 USD par requête (le conducteur refuse une enveloppe supérieure à 5).\n  fenetre_requete_usd: 5,\n  // Estimation (marquée « estimé » dans les sorties) d'un appel modèle de compétence non mesuré, en USD.\n  forfait_competence_llm_usd: 0.01,\n  // Tarif d'embedding (USD par million de jetons) : à renseigner par Kris (fiche de séance 2). null = tout appel d'embedding indirect est refusé par la garde du conducteur.\n  tarif_embedding_usd_par_million: null\n} }];"
+      },
+      "name": "Paramètres (à renseigner par Kris)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "id": "ef7b3c9a-7e46-48fb-859c-0c6f5959a819"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// NILS CAMPAGNE — Garde de la requête. Un tour par requête. Ne lève jamais d'erreur : un refus est une réponse {ok:false, refus}. Aucun appel n'est lancé avant cette garde.\nconst req = $('Webhook campagne').first().json || {};\nconst b = req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : null;\nconst P = $('Paramètres (à renseigner par Kris)').first().json;\nconst refus = (code, detail) => [{ json: { ok: false, reponse: { ok: false, refus: code, detail: detail ? String(detail).slice(0, 120) : undefined } } }];\n// Profils de drapeaux (liste fermée côté recette : le script n'envoie jamais de drapeau, seulement un nom de profil).\nconst PROFILS = { eteint: {}, demo: { controle_contexte: true }, demo_selection: { controle_contexte: true, selection_v04: true } };\nconst ID = /^[A-Za-z0-9]{10,40}$/;\nif (!ID.test(String(P.conducteur_id || '')) || !ID.test(String(P.table_registre_id || '')) || P.conducteur_id === 'crSYXfMwpLb9zhEN') return refus('installation_incomplete', 'parametres a renseigner');\nif (!P.plafonds_campagne_usd || typeof P.plafonds_campagne_usd !== 'object' || !Array.isArray(P.campagnes_ouvertes)) return refus('installation_incomplete', 'plafonds ou liste ouverte');\nif (!b) return refus('corps_invalide', 'objet JSON attendu');\nconst OK = ['campagne', 'go_ref', 'profil', 'session_id', 'tour_id', 'message', 'session', 'historique'];\nfor (const k of Object.keys(b)) if (!OK.includes(k)) return refus('champ_non_admis', k.slice(0, 30));\nif (typeof b.campagne !== 'string' || !/^CAMP-[A-Z0-9-]{2,40}$/.test(b.campagne)) return refus('campagne_invalide');\nif (!Object.prototype.hasOwnProperty.call(P.plafonds_campagne_usd, b.campagne) || !(Number(P.plafonds_campagne_usd[b.campagne]) > 0)) return refus('campagne_sans_plafond', b.campagne);\nif (!P.campagnes_ouvertes.includes(b.campagne)) return refus('campagne_non_ouverte', b.campagne);\nif (typeof b.go_ref !== 'string' || !/^GO_CAMP_[A-Za-z0-9_-]{3,40}$/.test(b.go_ref)) return refus('go_ref_invalide', 'GO_CAMP_<reference> attendu');\nif (typeof b.profil !== 'string' || !Object.prototype.hasOwnProperty.call(PROFILS, b.profil)) return refus('profil_inconnu');\nif (typeof b.session_id !== 'string' || !/^[A-Za-z0-9_-]{3,60}$/.test(b.session_id)) return refus('session_id_invalide');\nif (!Number.isInteger(b.tour_id) || b.tour_id < 1 || b.tour_id > 200) return refus('tour_id_invalide');\nif (typeof b.message !== 'string' || !b.message.trim() || b.message.length > 2000) return refus('message_invalide');\nif (!b.session || typeof b.session !== 'object' || Array.isArray(b.session)) return refus('session_invalide');\nif (!Array.isArray(b.historique) || b.historique.length > 60) return refus('historique_invalide');\nif (JSON.stringify(b).length > 300000) return refus('requete_trop_grande');\nreturn [{ json: { ok: true, appel: { campagne: b.campagne, go_ref: b.go_ref, profil: b.profil, drapeaux: Object.assign({}, PROFILS[b.profil]), session_id: b.session_id, tour_id: b.tour_id, message: b.message, session: b.session, historique: b.historique } } }];"
+      },
+      "name": "Garde campagne",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "id": "cfb03c83-07f0-4b17-8199-ce148c5e83c8"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "name": "Garde ok ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ],
+      "id": "f43473a3-ca18-4407-8598-e99c6a2fc9d0"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Paramètres (à renseigner par Kris)').first().json.table_registre_id }}"
+        },
+        "returnAll": true
+      },
+      "name": "Lire registre",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        200
+      ],
+      "alwaysOutputData": true,
+      "id": "2fcbe618-4d12-43bb-84a9-50e5890aa34f"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select motif, entree, sortie, cache_lecture, cache_ecriture from supervision.ia_tarifs where motif = 'gpt-6.2-sol' order by depuis desc nulls last limit 1;"
+      },
+      "name": "Lire tarifs (lecture seule)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1100,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "NILS EOS Recette - n8n"
+        }
+      },
+      "executeOnce": true,
+      "id": "677bca33-6ad5-49a1-8f61-fbe559f06aa4"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// NILS CAMPAGNE — Préparation de l'appel du conducteur : plafond de la campagne (cumul du registre), fenêtre de la garde budgétaire (5 USD au plus par requête), tarifs. Ne lève pas d'erreur sur un plafond atteint : réponse {ok:false, refus}.\nconst P = $('Paramètres (à renseigner par Kris)').first().json;\nconst a = $('Garde campagne').first().json.appel;\nconst refus = (code, detail, extra) => [{ json: { ok: false, reponse: Object.assign({ ok: false, refus: code, detail: detail ? String(detail).slice(0, 120) : undefined }, extra || {}) } }];\nconst lignes = $('Lire registre').all().map(i => i.json).filter(r => r && r.evenement === 'tour' && r.campagne === a.campagne);\nconst cumul = lignes.reduce((s, r) => s + (Number(r.cout_usd) || 0), 0);\nconst plafond = Number(P.plafonds_campagne_usd[a.campagne]);\nconst reste = plafond - cumul;\nconst t = $input.all().map(i => i.json).find(r => r && r.motif === 'gpt-6.2-sol');\nconst n = v => Number(v);\nif (!t || !(n(t.entree) > 0) || !(n(t.sortie) > 0) || !(n(t.cache_lecture) >= 0) || !(n(t.cache_ecriture) > 0)) return refus('tarif_illisible', 'tarif gpt-6.2-sol illisible ; aucun appel effectue');\nif (!(reste > 0.0001)) return refus('plafond_campagne_atteint', a.campagne, { campagne_registre: { cumul_usd: +cumul.toFixed(6), plafond_usd: plafond } });\nconst fenetre = Math.min(Math.min(Number(P.fenetre_requete_usd) || 5, 5), reste);\nconst te = typeof P.tarif_embedding_usd_par_million === 'number' && P.tarif_embedding_usd_par_million > 0 ? P.tarif_embedding_usd_par_million : null;\nlet dref; try { dref = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { dref = new Date().toISOString().slice(0, 10); }\n// Contrat garde_budget du conducteur : restant = fenêtre de la requête (<= 5), plafond_passe <= restant, depense_passe = 0 (une requête = un tour ; le plafond de la campagne est tenu ici, sur le registre).\nconst gb = { go_ref: a.go_ref, enveloppe_usd: 5, restant_usd: +fenetre.toFixed(6), plafond_passe_usd: +fenetre.toFixed(6), depense_passe_usd: 0,\n  tarif: { entree: n(t.entree), sortie: n(t.sortie), cache_lu: n(t.cache_lecture), cache_ecrit: n(t.cache_ecriture) },\n  mesure_a: new Date().toISOString(), tarif_embedding_usd_par_million: te };\nconst entree = { v: 1, session_id: a.session_id, tour_id: a.tour_id, jeton: null, version: 0, client_msg_id: 'camp-' + a.campagne + '-' + a.session_id + '-' + a.tour_id, moteur_cognitif: 'openai', message: a.message,\n  session: a.session, historique: a.historique, chaine: ['banc'], budget: { ms: 25000 }, date_ref: dref, garde_budget: gb, c5_ombre: true, contexte_c5: {}, v04: { v: 2, drapeaux: Object.assign({}, a.drapeaux) } };\nreturn [{ json: { ok: true, entree, meta: { campagne: a.campagne, go_ref: a.go_ref, profil: a.profil, drapeaux: a.drapeaux, session_id: a.session_id, tour_id: a.tour_id, message: a.message,\n  tarif: gb.tarif, tarif_embedding: te, forfait: Number(P.forfait_competence_llm_usd) > 0 ? Number(P.forfait_competence_llm_usd) : 0.01, cumul_avant: cumul, plafond, fenetre, t0: Date.now() } } }];"
+      },
+      "name": "Préparer l'appel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        200
+      ],
+      "id": "fd873dd4-0ad8-42ca-834b-76b587e3ff8e"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok === true }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "name": "Appel autorisé ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        200
+      ],
+      "id": "feb640e4-70fc-4fc5-8f1c-e9737396996c"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// NILS CAMPAGNE — Entrée du conducteur : l'objet d'appel seul (le conducteur reçoit exactement les champs du contrat d'appel, sans métadonnées d'appelant).\nreturn [{ json: $('Préparer l\\'appel').first().json.entree }];"
+      },
+      "name": "Entrée du conducteur",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        120
+      ],
+      "id": "796c89cf-3a28-4624-8741-1cd4e6e4a227"
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Paramètres (à renseigner par Kris)').first().json.conducteur_id }}"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "passThrough"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "name": "Conducteur visé (candidat v0.4.1)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        120
+      ],
+      "onError": "continueRegularOutput",
+      "id": "14879293-4ce8-4f55-8633-0dccf086f646"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// NILS CAMPAGNE — Mesures d'un tour : texte, traces.v04, journal du plan, besoins, mémoire, chiffres utilisés, compétences, latence, coût (conducteur mesuré + compétences estimé), session après fusion T3.\n// Les sorties vont au script appelant (hors dépôt) ; la ligne de registre ne contient ni texte ni session. Données synthétiques seulement (campagnes de recette).\nconst o = $input.first().json || {};\nconst m = $('Préparer l\\'appel').first().json.meta;\nconst T = m.tarif, jr = o.journal || {}, tr = o.traces || {};\nconst erreurTxt = o.error ? String(o.error.message || o.error).slice(0, 300).replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '<id>') : '';\nfunction fusionT3(session, delta) { // fusion T3 minimale de référence (D-072 A-2), identique à celle du banc CONT et de l'appelant de démonstration\n  const s = JSON.parse(JSON.stringify(session || {}));\n  const L = k => (s[k] = Array.isArray(s[k]) ? s[k] : []);\n  const parCle = (k, d) => { const l = L(k); const i = l.findIndex(z => z && z.cle === d.cle); const el = Object.assign({}, d); delete el.op; if (i >= 0) l[i] = Object.assign({}, l[i], el); else l.push(el); };\n  const parId = (k, d) => { const l = L(k); const el = Object.assign({}, d); delete el.op; const i = l.findIndex(z => z && z.id === d.id); if (i >= 0) l[i] = el; else l.push(el); };\n  for (const d of delta || []) {\n    if (!d || typeof d !== 'object') continue;\n    if (d.op === 'fait' || d.op === 'corriger') parCle('faits', d);\n    else if (d.op === 'preference') parCle('preferences', d);\n    else if (d.op === 'decision') parId('decisions', d);\n    else if (d.op === 'question') parId('questions', d);\n    else if (d.op === 'conseil') parId('conseils', d);\n    else if (d.op === 'repondre') { const q = L('questions').find(z => z && z.id === d.question_id); if (q) q.reponse = d.valeur; }\n    else if (d.op === 'fermer_sujet') { if (s.sujet && s.sujet.id === d.sujet_id) s.sujet = null; }\n    else if (d.op === 'sujet') { s.sujet = { id: d.id, theme: d.theme, libelle: d.libelle, cles: d.cles || [] }; s.dernier_sujet_id = d.id; }\n  }\n  return s;\n}\nconst cl = v => (typeof v === 'string' ? v.slice(0, 80) : null);\nlet coutCond = 0, inconnu = false, appels = 0, embUsd = 0, embInconnu = false, nLlm = 0; const J = { entree: 0, sortie: 0, cache_lu: 0, cache_ecrit: 0 }; const comp = [];\nconst STATUTS_OK = ['ok', 'partiel', 'vide'];\nfor (const e of (jr.appels || [])) {\n  if (e.type === 'etape') {\n    appels++; const j = e.jetons || {};\n    const ok = [j.entree, j.sortie].every(v => typeof v === 'number' && v >= 0) && [j.cache_lecture, j.cache_ecriture].every(v => v == null || (typeof v === 'number' && v >= 0));\n    if (e.mesure !== true || !ok) { inconnu = true; continue; }\n    J.entree += j.entree; J.sortie += j.sortie; J.cache_lu += (j.cache_lecture || 0); J.cache_ecrit += (j.cache_ecriture || 0);\n    coutCond += (j.entree * T.entree + (j.cache_lecture || 0) * T.cache_lu + (j.cache_ecriture || 0) * T.cache_ecrit + j.sortie * T.sortie) / 1e6;\n  } else if (e.type === 'competence') {\n    const emb = e.embedding_paye === true || /embedding/i.test(String(e.modele || ''));\n    const n = emb ? 0 : (typeof e.appels_llm === 'number' && e.appels_llm > 0 ? e.appels_llm : (e.modele ? 1 : 0));\n    nLlm += n;\n    if (emb) { const tin = e.jetons && e.jetons.entree; if (m.tarif_embedding && typeof tin === 'number' && tin >= 0) embUsd += tin * m.tarif_embedding / 1e6; else embInconnu = true; }\n    comp.push({ capacite: cl(e.capacite), competence: cl(e.competence), statut: e.statut == null ? null : cl(String(e.statut)), ok: STATUTS_OK.includes(e.statut), duree_ms: e.duree_ms ?? null, appels_llm: e.appels_llm ?? null, modele: cl(e.modele), embedding: emb, motif: e.motif == null ? null : cl(String(e.motif)) });\n  }\n}\nconst coutComp = +(nLlm * m.forfait).toFixed(6); // estimé : forfait par appel modèle de compétence non mesuré\nlet code = null, competenceIndirecte = null;\nif (o.error) {\n  if (/GARDE_BUDGET/.test(erreurTxt)) {\n    const mm = /appel de mod[^ ]+le indirect non tarif[^ ]+ \\(([^)]{0,40})\\)/.exec(erreurTxt);\n    if (mm) { code = 'garde_indirect_non_tarife'; competenceIndirecte = mm[1]; } else code = 'garde_budget_refus';\n  } else code = 'erreur_conducteur';\n}\nconst forfaitErreur = o.error ? m.forfait : 0; // un tour en erreur peut avoir engagé des appels non mesurables : estimé, jamais zéro\nconst total = +(coutCond + embUsd + coutComp + forfaitErreur).toFixed(6);\nconst t4 = tr.v04 && typeof tr.v04 === 'object' ? tr.v04 : null;\nconst rf = (!o.error && o.reponse_fanzone && typeof o.reponse_fanzone === 'object') ? o.reponse_fanzone : {};\nconst texte = String(rf.reponse || rf.texte || '');\nconst anomalies = [];\nif (/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}|\\b[0-9a-f]{16,}\\b|supabase|n8n|credential/i.test(texte)) anomalies.push('exposition_technique_possible');\nif (!o.error && !t4) anomalies.push('traces_v04_absentes');\nif (inconnu) anomalies.push('cout_conducteur_inconnu');\nif (embInconnu) anomalies.push('cout_embedding_inconnu');\nlet sessionApres, historiqueEntree = null;\nconst sessionAvant = $('Garde campagne').first().json.appel.session;\nif (!o.error && o.statut !== 'refus' && o.statut !== 'appel_invalide') {\n  sessionApres = fusionT3(sessionAvant, Array.isArray(o.delta) ? o.delta : []);\n  historiqueEntree = { message: m.message, reponse: texte.slice(0, 1500), type_reponse: rf.type || null, registre: tr.registre || null, tour_id: m.tour_id };\n} else sessionApres = sessionAvant;\nconst cumulApres = +(m.cumul_avant + total).toFixed(6);\nconst reponse = {\n  ok: !o.error, campagne: m.campagne, go_ref: m.go_ref, profil: m.profil, drapeaux: m.drapeaux, session_id: m.session_id, tour_id: m.tour_id,\n  statut: o.statut || null, erreur: o.error ? { code, competence: competenceIndirecte, message: erreurTxt } : null,\n  texte, choix: Array.isArray(rf.choix) ? rf.choix : [], type_reponse: rf.type || null,\n  traces_v04: t4, journal_plan: (t4 && t4.aiguillage) || tr.plan || null, besoins: (t4 && t4.aiguillage && t4.aiguillage.contexte_requis) || tr.besoins || (t4 && t4.besoins) || null,\n  memoire: tr.memoire || null, chiffres_utilises: rf.chiffres_utilises || o.chiffres_utilises || [], passages_utilises: rf.passages_utilises || o.passages_utilises || [],\n  competences: comp, versions: Object.assign({}, ((jr.lecture || {}).versions) || {}, tr.versions || {}), registre: tr.registre || null,\n  journal: { methode: jr.methode || null, motifs: Array.isArray(jr.motifs) ? jr.motifs.slice(0, 40) : null, duree_ms: jr.duree_ms ?? null, redaction_ms: (jr.lecture || {}).redaction_ms ?? null, appels: jr.appels || [] },\n  latence_ms: { conducteur: jr.duree_ms ?? null, redaction: (jr.lecture || {}).redaction_ms ?? null, appelant: Date.now() - m.t0 },\n  cout: { conducteur_usd: +coutCond.toFixed(6), embedding_usd: +embUsd.toFixed(8), competences_estime_usd: coutComp, competences_estime: true, appels_llm_competences: nLlm, erreur_forfait_usd: +forfaitErreur.toFixed(6), total_usd: total,\n    mesure_complete: !inconnu && !embInconnu && !o.error, jetons: J, appels_modele: appels, tarif_utilise: T },\n  campagne_registre: { cumul_avant_usd: +m.cumul_avant.toFixed(6), cumul_apres_usd: cumulApres, plafond_usd: m.plafond },\n  delta: Array.isArray(o.delta) ? o.delta : [], session_apres: sessionApres, historique_entree: historiqueEntree, anomalies\n};\nreturn [{ json: { reponse, ligne: { evenement: 'tour', campagne: m.campagne, go_ref: m.go_ref, session_id: m.session_id, tour_id: m.tour_id, cout_usd: total, cout_competences_estime_usd: coutComp, statut: o.error ? (code || 'erreur') : (o.statut || 'ok'), horodatage: new Date().toISOString() } } }];"
+      },
+      "name": "Mesurer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        120
+      ],
+      "id": "6c0092a8-353c-49ab-8164-3f095a0c595f"
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Paramètres (à renseigner par Kris)').first().json.table_registre_id }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "evenement": "={{ $json.ligne.evenement }}",
+            "campagne": "={{ $json.ligne.campagne }}",
+            "go_ref": "={{ $json.ligne.go_ref }}",
+            "session_id": "={{ $json.ligne.session_id }}",
+            "tour_id": "={{ $json.ligne.tour_id }}",
+            "cout_usd": "={{ $json.ligne.cout_usd }}",
+            "cout_competences_estime_usd": "={{ $json.ligne.cout_competences_estime_usd }}",
+            "statut": "={{ $json.ligne.statut }}",
+            "horodatage": "={{ $json.ligne.horodatage }}"
+          }
+        }
+      },
+      "name": "Inscrire registre",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        120
+      ],
+      "id": "2a60dfab-585c-4f7d-85d5-adfb42b18db2"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Mesurer').first().json.reponse) }}",
+        "options": {}
+      },
+      "name": "Répondre (tour)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        120
+      ],
+      "id": "8a0aed48-be20-47fd-8a08-4cc5fa247938"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.reponse) }}",
+        "options": {}
+      },
+      "name": "Répondre (refus)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        400
+      ],
+      "id": "81a003ab-b89c-47f2-8978-eff608dd27cf"
+    }
+  ],
+  "connections": {
+    "Webhook campagne": {
+      "main": [
+        [
+          {
+            "node": "Paramètres (à renseigner par Kris)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paramètres (à renseigner par Kris)": {
+      "main": [
+        [
+          {
+            "node": "Garde campagne",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Garde campagne": {
+      "main": [
+        [
+          {
+            "node": "Garde ok ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Garde ok ?": {
+      "main": [
+        [
+          {
+            "node": "Lire registre",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Répondre (refus)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire registre": {
+      "main": [
+        [
+          {
+            "node": "Lire tarifs (lecture seule)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire tarifs (lecture seule)": {
+      "main": [
+        [
+          {
+            "node": "Préparer l'appel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer l'appel": {
+      "main": [
+        [
+          {
+            "node": "Appel autorisé ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appel autorisé ?": {
+      "main": [
+        [
+          {
+            "node": "Entrée du conducteur",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Répondre (refus)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrée du conducteur": {
+      "main": [
+        [
+          {
+            "node": "Conducteur visé (candidat v0.4.1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conducteur visé (candidat v0.4.1)": {
+      "main": [
+        [
+          {
+            "node": "Mesurer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mesurer": {
+      "main": [
+        [
+          {
+            "node": "Inscrire registre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inscrire registre": {
+      "main": [
+        [
+          {
+            "node": "Répondre (tour)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "pinData": {},
+  "tags": []
+}
