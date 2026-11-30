@@ -1,11 +1,11 @@
-// NILS v0.4.0-cand — tests HORS LIGNE V-0, V-1, V-6 (contrat v0.4 §V). Aucun réseau, aucune base, aucun modèle. Usage : node run_tests_hors_ligne.js
+// NILS v0.4.1-cand — tests HORS LIGNE V-0, V-1, V-6 (contrat v0.4 §V). Aucun réseau, aucune base, aucun modèle. Usage : node run_tests_hors_ligne.js
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const R = path.join(__dirname, '..'), E2 = path.join(R, '..');
 const GEL = path.join(E2, 'CONDUCTEUR_28-11/GEL_C5_v0_1_1/export_conducteur_crSYXfMwpLb9zhEN_ea0847e1.json');
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const gelBrut = fs.readFileSync(GEL), gele = JSON.parse(gelBrut);
-const candBrut = fs.readFileSync(path.join(R, 'candidat/workflow_conducteur_v0_4_0_cand.json')), cand = JSON.parse(candBrut);
+const candBrut = fs.readFileSync(path.join(R, 'candidat/workflow_conducteur_v0_4_1_cand.json')), cand = JSON.parse(candBrut);
 const codesV04 = JSON.parse(fs.readFileSync(path.join(R, 'candidat/codes_noeuds_v04.json')));
 const M = n => require(path.join(R, 'src', n));
 const DR = M('drapeaux.js'), AI = M('aiguillage.js'), CC = M('controle_contexte.js'), VP = M('validation_propositions.js'), RS = M('restitution.js'), SP = M('schema_propositions.js'), SIM = M('simulateur_core.js'), H = M('harnais_r4.js'), BA = M('banc_aig.js');
@@ -38,7 +38,7 @@ const RENOMME = { 'Préparer la rédaction': 'Préparer la rédaction (carnet)' 
 // ===================== V-0 =====================
 groupe('V-0 structure');
 t('export gelé inchangé (SHA-256 792622d8…)', () => exige(sha(gelBrut) === '792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394') && sha(gelBrut));
-t('candidat distinct : nom, sans id, inactif, aucun appelant', () => exige(cand.name === 'NILS — Conducteur v0.4.0-cand (RECETTE, inactif)' && !('id' in cand) && cand.active === false && cand.settings.callerIds === '' && cand.settings.callerPolicy === 'workflowsFromAList'));
+t('candidat distinct : nom, sans id, inactif, aucun appelant', () => exige(cand.name === 'NILS — Conducteur v0.4.1-cand (RECETTE, inactif)' && !('id' in cand) && cand.active === false && cand.settings.callerIds === '' && cand.settings.callerPolicy === 'workflowsFromAList'));
 t('réglages identiques hors callerIds', () => { const a = { ...gele.settings }, b = { ...cand.settings }; delete a.callerIds; delete b.callerIds; return exige(egal(a, b)) && Object.keys(a).join(','); });
 t('45 nœuds gelés présents, paramètres/type/version/identifiants identiques (renommage seul pour 1)', () => {
   const ecarts = [];
@@ -225,13 +225,147 @@ t('index_memoire allumé : non disponible avant sélection, tracé', () => { con
 t('TRAJECTOIRE vide : bloc vide motivé', () => exige(CC.blocsContexte({}).blocs.trajectoire.en_tete.vide === true));
 t('réversibilité : rallumer puis éteindre propositions_memoire rend la sortie gelée à l\'identique', () => { const on = noeud('Préparer la rédaction', [reqBase()], { 'Appel du conducteur': { chaine: ['banc'], v04: { v: 2, drapeaux: { propositions_memoire: true } } } }).sortie[0].json; const off = noeud('Préparer la rédaction', [reqBase()], { 'Appel du conducteur': { chaine: ['banc'], v04: { v: 2, drapeaux: { propositions_memoire: false } } } }).sortie[0].json; return exige(!egal(on, reqBase()) && egal(off, reqBase())); });
 
+// ===================== ENG-02 / AV-1 §3.2 : garde du carnet servi (controle_contexte) =====================
+groupe('ENG-02 contrôle du contexte (AV-1 §3.2)');
+const codesV040 = JSON.parse(fs.readFileSync(path.join(E2, 'V04_28-11/candidat/codes_noeuds_v04.json')));
+function exec(code, entree, refs, strict) {
+  const it = entree.map(j => ({ json: j }));
+  const $input = { first: () => it[0], last: () => it[it.length - 1], all: () => it };
+  const $ = n => { if (!(n in refs)) throw new Error('nœud non exécuté : ' + n); const l = [].concat(refs[n]).map(j => ({ json: j })); return { first: (r, k) => (k == null ? l[0] : l[k] || l[0]), last: () => l[l.length - 1], all: () => l }; };
+  const f = new Function('$input', '$', (strict ? '"use strict";\n' : '') + code);
+  return { sortie: f($input, $), it };
+}
+const MARQ = 'SENTINELLE-CARNET-7Q';   // marqueur synthétique : ne doit apparaître dans aucune trace
+const resultatCarnet = () => ({ contrat: 'carnet_lire_v1', lu_le: '2026-11-30T10:00:00Z', fiche: { tours_non_consolides: 0, lignes: [{ cle: 'objectif', texte: 'Passer sous 10 ' + MARQ }], engagements: [{ cle: 'putting', texte: 'Putter 25 minutes ' + MARQ }] }, compte: { tours_non_consolides: 1, lignes: [{ cle: 'club', texte: 'Club de test ' + MARQ }], engagements: [] } });
+const baseCarnet = () => { const b = reqBase(); delete b.memoire_tour; b.radar_txt = 'radar-base'; return b; };
+const refsGele = (o) => ({ 'Appels (initial)': { memoire: { cc2: { statut: 'ok', resultat: resultatCarnet() }, duree_ms: 12 } }, 'Lecture mémoire (décision)': { memoire_actif: true }, 'Comprendre et sélectionner': { session: { decisions: [] } }, ...(o || {}) });
+const gelCarnet = (base, refs) => exec(G['Préparer la rédaction'].parameters.jsCode, [base], refs, false).sortie[0].json;   // nœud GELÉ « (carnet) », code de l'export
+const appelC = (d, chaine) => ({ chaine: chaine || ['orchestrateur', 'recette'], v04: { v: 2, drapeaux: d } });
+const garde = (sortieCarnet, refs, appel) => exec(codesV04['Préparer la rédaction'], [sortieCarnet], { 'Appel du conducteur': appel || appelC({ controle_contexte: true }), 'Préparer la rédaction (base)': baseCarnet(), ...refs }, true).sortie[0].json;
+const sansCle = (o, k) => { const r = { ...o }; delete r[k]; return r; };
+const sGel = gelCarnet(baseCarnet(), refsGele());
+const idL1 = sGel.memoire_tour.refs.L1;
+const refusRef = gelCarnet(baseCarnet(), refsGele({ 'Appels (initial)': { memoire: { cc2: { statut: 'refus', manques: ['x'] }, duree_ms: 12, motif: 'controle_contexte' } } }));   // lecture « refus » du nœud gelé, motif aligné
+const reqOpenAI = () => { const X = 'INSTR'; return { requete_openai: { model: 'gpt-6.2-sol', reasoning: { effort: 'medium' }, max_output_tokens: 4000, store: false, instructions: X, input: [], tools: [] }, empreintes: { instructions: sha(Buffer.from(X)) }, d0_empreinte_verifiee: true, d0_sha256: 'fd850d0d0c9bf86655168040a98283422afa5e0696660a56341035b008c456b3', couche_core_sha256: '25cc3092626de485d086a4c096751c941d0062034cdbc10de16e1b772f378035' }; };
+
+t('ENG-02 1/9 controle_contexte éteint (explicite ou absent), 128 combinaisons des 7 autres drapeaux : « Préparer la rédaction » et validation identiques à la v0.4.0', () => {
+  const autres = DR.DRAPEAUX.filter(k => k !== 'controle_contexte'); let n = 0;
+  const entrees = [reqBase(), sGel, refusRef];
+  const norm = o => JSON.parse(JSON.stringify(o, (k, x) => (k === 'version' && x === 'nils.conducteur@0.4.1-cand' ? 'nils.conducteur@0.4.0-cand' : (x === 'nils.v04.drapeaux@2' ? 'nils.v04.drapeaux@1' : x))));
+  for (let m = 0; m < (1 << autres.length); m++) {
+    const d = {}; autres.forEach((k, i) => { d[k] = !!(m & (1 << i)); });
+    for (const variante of [d, { ...d, controle_contexte: false }]) {
+      const REF = variante === d ? codesV040 : codesV04;   // la v0.4.0 rejette « controle_contexte » (inconnu) : la variante explicite se compare à la v0.4.1 sans la clé
+      const a = { chaine: ['banc'], v04: { v: 2, drapeaux: variante } };
+      for (const e of entrees) {
+        const rf = { 'Appel du conducteur': a }; const ancien = exec(REF['Préparer la rédaction'], [JSON.parse(JSON.stringify(e))], { 'Appel du conducteur': { chaine: ['banc'], v04: { v: 2, drapeaux: d } } }, true).sortie, nouveau = exec(codesV04['Préparer la rédaction'], [JSON.parse(JSON.stringify(e))], rf, true).sortie;
+        exige(egal(ancien, nouveau), 'préparer ' + JSON.stringify(variante)); n++;
+      }
+      const rv = { ...refsN, 'Appel du conducteur': a };
+      const o0 = exec(REF['v0.4 Validation et restitution'], [sv()], { ...refsN, 'Appel du conducteur': { chaine: ['banc'], v04: { v: 2, drapeaux: d } } }, true).sortie[0].json, o1 = exec(codesV04['v0.4 Validation et restitution'], [sv()], rv, true).sortie[0].json;
+      exige(egal({ ...o0, traces: sansCle(o0.traces, 'v04') }, { ...o1, traces: sansCle(o1.traces, 'v04') }), 'validation hors traces.v04 ' + JSON.stringify(variante));
+      exige(egal(norm(o0.traces.v04), norm(o1.traces.v04)) && !('controle' in o1.traces.v04), 'traces.v04 ' + JSON.stringify(variante)); n++;
+    }
+  }
+  return n + ' comparaisons';
+});
+
+t('ENG-02 2/9 allumé, carnet conforme : requête identique octet pour octet à la sortie gelée « (carnet) » ; conforme', () => {
+  exige(sGel.memoire_tour.transmis === true && sGel.memoire_tour.n_lignes === 2 && sGel.memoire_tour.n_engagements === 1 && sGel.requete_anthropic.messages[0].content.includes(MARQ), 'fixture : carnet non servi par le nœud gelé');
+  const o = garde(sGel, refsGele());
+  exige(JSON.stringify(o.requete_anthropic) === JSON.stringify(sGel.requete_anthropic), 'requête différente');
+  exige(o.radar_txt === sGel.radar_txt && egal(o.memoire_tour, sGel.memoire_tour), 'radar ou memoire_tour');
+  exige(egal(sansCle(o, 'v04_controle'), sGel) && Object.keys(o).filter(k => !(k in sGel)).join() === 'v04_controle', 'seule clé ajoutée : v04_controle');
+  exige(o.v04_controle.conforme === true && o.v04_controle.violations.length === 0 && o.v04_controle.action === null && o.v04_controle.blocs.find(b => b.type === 'carnet').vide === false, 'trace');
+  return JSON.stringify(o.v04_controle.blocs.map(b => b.type + ':' + b.vide));
+});
+
+t('ENG-02 3/9 allumé, une référence servie est dans exclus (oubli de session) : carnet retiré, C2, aucun texte du carnet dans les traces', () => {
+  const refs = refsGele({ 'Comprendre et sélectionner': { session: { decisions: [{ id: idL1, nature: 'refus', cle: 'oubli_session' }] } } });
+  const o = garde(sGel, refs);
+  exige(o.v04_controle.violations.join() === 'C2' && o.v04_controle.action === 'carnet_retire' && o.v04_controle.conforme === false, 'violation');
+  exige(JSON.stringify(o.requete_anthropic) === JSON.stringify(baseCarnet().requete_anthropic) && o.radar_txt === 'radar-base', 'requête non restaurée');
+  exige(!JSON.stringify(o).includes(MARQ) && !JSON.stringify(o).includes('Passer sous'), 'texte du carnet encore présent');
+  const v = exec(codesV04['v0.4 Validation et restitution'], [sortieBase()], { 'Appel du conducteur': appelC({ controle_contexte: true }), 'Comprendre et sélectionner': sortiesGelees[0].s['Comprendre et sélectionner'][0], 'Préparer la rédaction': o }, true).sortie[0].json;
+  exige(v.traces.v04.controle.action === 'carnet_retire' && v.journal.motifs.includes('v04:controle_contexte:carnet_retire'), 'trace validation');
+  exige(!JSON.stringify(v).includes(MARQ) && !JSON.stringify(v.traces).includes('Passer sous'), 'texte du carnet dans traces/journal');   // CA-7
+  return o.v04_controle.violations.join();
+});
+
+t('ENG-02 4/9 allumé : transmis alors que memoire_actif faux, contrat ≠ carnet_lire_v1 ou statut hors {ok, vide} → C1 et retrait', () => {
+  const cas = [['memoire_actif faux', refsGele({ 'Lecture mémoire (décision)': { memoire_actif: false } })],
+    ['contrat autre', refsGele({ 'Appels (initial)': { memoire: { cc2: { statut: 'ok', resultat: { ...resultatCarnet(), contrat: 'carnet_lire_v2' } }, duree_ms: 12 } } })],
+    ['statut refus brut', refsGele({ 'Appels (initial)': { memoire: { cc2: { statut: 'refus', resultat: resultatCarnet() }, duree_ms: 12 } } })]];
+  for (const [nom, rf] of cas) { const o = garde(sGel, rf); exige(o.v04_controle.violations.includes('C1') && o.v04_controle.action === 'carnet_retire' && o.memoire_tour.transmis === false && o.memoire_tour.statut === 'refus' && !JSON.stringify(o).includes(MARQ), nom); }
+  return cas.length + ' cas';
+});
+
+t('ENG-02 5/9 allumé, mémoire non demandée, refusée, indisponible, en erreur ou vide : aucun retrait, bloc carnet vide avec motif, conforme', () => {
+  const nonDem = { 'Lecture mémoire (décision)': { memoire_actif: false }, 'Comprendre et sélectionner': { session: {} } };
+  const mk = st => refsGele({ 'Appels (initial)': { memoire: { cc2: { statut: st, manques: ['m'], resultat: st === 'vide' ? { contrat: 'carnet_lire_v1', lu_le: 'x', fiche: { lignes: [], engagements: [] }, compte: { lignes: [], engagements: [] } } : null }, duree_ms: 3 } } });
+  const cas = [['non demandée', gelCarnet(baseCarnet(), nonDem), nonDem], ...['refus', 'indisponible', 'erreur', 'vide'].map(st => [st, gelCarnet(baseCarnet(), mk(st)), mk(st)])];
+  const motifs = [];
+  for (const [nom, sg, rf] of cas) {
+    exige(sg.memoire_tour.transmis !== true, nom + ' : fixture servie');
+    const o = garde(sg, rf); const b = o.v04_controle.blocs.find(z => z.type === 'carnet');
+    exige(o.v04_controle.conforme === true && o.v04_controle.action === null && b.vide === true && typeof b.motif === 'string' && egal(sansCle(o, 'v04_controle'), sg), nom); motifs.push(b.motif);
+  }
+  return motifs.join();
+});
+
+t('ENG-02 6/9 retrait : « Requête OpenAI (rédaction) » et « Mémoire (delta et mesures) » gelés n\'échouent pas ; résultat = lecture « refus » du nœud gelé', () => {
+  const o = garde(sGel, refsGele({ 'Comprendre et sélectionner': { session: { decisions: [{ id: idL1 }] } } }));
+  exige(o.v04_controle.action === 'carnet_retire', 'pas de retrait');
+  exige(egal(o.memoire_tour, refusRef.memoire_tour), 'forme de memoire_tour ≠ lecture refus gelée : ' + JSON.stringify(o.memoire_tour));
+  exige(egal(sansCle(o, 'v04_controle'), refusRef), 'sortie ≠ sortie gelée en refus');
+  const rq = j => exec(G['Requête OpenAI (rédaction)'].parameters.jsCode, [reqOpenAI()], { 'Préparer la rédaction': j }, false).sortie[0].json;
+  exige(egal(rq(o), rq(refusRef)), 'Requête OpenAI (rédaction) : résultat différent');
+  const mem = (j, refsM) => exec(G['Mémoire (delta et mesures)'].parameters.jsCode, [{ delta: [], journal: { motifs: [], lecture: {} }, traces: {} }], { 'Appels (initial)': refsM, 'Préparer': j, 'Lecture mémoire (décision)': { memoire_actif: true }, 'Comprendre et sélectionner': { identite: {} } }, false).sortie[0].json;
+  const A = mem(o, { memoire: { cc2: { statut: 'ok', resultat: resultatCarnet() }, duree_ms: 12 } }), B = mem(refusRef, { memoire: { cc2: { statut: 'refus', manques: ['x'] }, duree_ms: 12, motif: 'controle_contexte' } });
+  for (const x of [A, B]) { delete x.journal.memoire.lignes_lues; delete x.journal.memoire.engagements_lus; delete x.traces.memoire.lignes_lues; delete x.traces.memoire.engagements_lus; }
+  exige(egal(A, B), 'Mémoire (delta et mesures) : résultat différent'); exige(A.journal.memoire.transmis_au_modele === false && A.journal.memoire.section_caracteres === 0 && A.journal.motifs.join() === 'memoire:lecture_refus:controle_contexte', 'mesures');
+  return A.journal.motifs.join();
+});
+
+t('ENG-02 7/9 topologie V-1 (i) : un seul memoire.lire ; aucun chemin vers « Requête OpenAI (rédaction) » ni « (reprise) » hors « (carnet) » puis « Préparer la rédaction »', () => {
+  const lire = cand.nodes.filter(n => JSON.stringify(n.parameters || {}).includes('memoire.lire')).map(n => n.name);
+  exige(lire.length === 1 && lire[0] === 'Préparer les appels' && (cand.connections['Préparer les appels'].main[0] || []).map(e => e.node).join() === 'Appels (initial)', 'memoire.lire : ' + lire.join());   // écart de rédaction du contrat : le plan est dans « Préparer les appels », l'exécution dans « Appels (initial) »
+  const lecteurs = cand.nodes.filter(n => /\$\('Appels \(initial\)'\)[^;\n]*\.memoire/.test((n.parameters || {}).jsCode || '')).map(n => n.name).sort();
+  exige(egal(lecteurs, ['Mémoire (delta et mesures)', 'Préparer la rédaction', 'Préparer la rédaction (carnet)']), 'lecteurs du résultat memoire : ' + lecteurs.join('|'));
+  const succ = nm => ((cand.connections[nm] || {}).main || []).flat().filter(Boolean).map(e => e.node);
+  const atteint = (cible, interdit) => { const vu = new Set(['Appel du conducteur']), pile = ['Appel du conducteur']; while (pile.length) { const c = pile.pop(); if (c === cible) return true; for (const s of succ(c)) if (s !== interdit && !vu.has(s)) { vu.add(s); pile.push(s); } } return false; };
+  exige(egal(succ('Préparer la rédaction (carnet)'), ['Préparer la rédaction']), 'successeur de (carnet)');
+  for (const cible of ['Requête OpenAI (rédaction)', 'Requête OpenAI (reprise)']) { exige(atteint(cible, null), 'inatteignable (test vide) ' + cible); exige(!atteint(cible, 'Préparer la rédaction (carnet)') && !atteint(cible, 'Préparer la rédaction'), 'chemin hors point de contrôle vers ' + cible); }
+  return 'ok';
+});
+
+t('ENG-02 8/9 traces.v04.controle présente si allumé, absente si éteint ; drapeau non booléen → appel_invalide', () => {
+  const val = (a, pr) => exec(codesV04['v0.4 Validation et restitution'], [sortieBase()], { 'Appel du conducteur': a, 'Comprendre et sélectionner': sortiesGelees[0].s['Comprendre et sélectionner'][0], 'Préparer la rédaction': pr }, true).sortie[0].json;
+  const oOn = garde(sGel, refsGele()), vOn = val(appelC({ controle_contexte: true }), oOn);
+  exige(egal(vOn.traces.v04.controle, oOn.v04_controle) && vOn.traces.v04.controle.conforme === true && vOn.traces.v04.version === 'nils.conducteur@0.4.1-cand', 'allumé');
+  for (const d of [{}, { controle_contexte: false }]) exige(!('controle' in val(appelC(d), sGel).traces.v04), 'éteint ' + JSON.stringify(d));
+  const x = sortiesGelees[0].s['Comprendre et sélectionner'];
+  const o = exec(codesV04['v0.4 Aiguillage'], x, { 'Appel du conducteur': { ...sortiesGelees[0].a, v04: { v: 2, drapeaux: { controle_contexte: 'oui' } } } }, true).sortie[0].json;
+  exige(o.statut === 'appel_invalide' && o.erreurs.join() === 'v04:drapeau_non_booleen:controle_contexte', 'non booléen');
+  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.controle_contexte === false && DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@2', 'défaut faux');
+  return 'ok';
+});
+
+t('ENG-02 9/9 réversibilité : allumer puis éteindre controle_contexte rend la sortie précédente (conforme et retrait)', () => {
+  for (const [nom, rf] of [['conforme', refsGele()], ['retrait', refsGele({ 'Comprendre et sélectionner': { session: { decisions: [{ id: idL1 }] } } })]]) {
+    const off1 = garde(sGel, rf, appelC({ controle_contexte: false })), on = garde(sGel, rf, appelC({ controle_contexte: true })), off2 = garde(sGel, rf, appelC({ controle_contexte: false }));
+    exige(egal(off1, sGel) && egal(off2, off1) && !egal(on, off1) && 'v04_controle' in on && !('v04_controle' in off2), nom);
+  }
+  return 'ok';
+});
+
 // ===================== rapport =====================
 const ok = res.filter(r => r.ok).length;
 const parGroupe = {}; for (const r of res) { parGroupe[r.groupe] = parGroupe[r.groupe] || { ok: 0, ko: 0 }; parGroupe[r.groupe][r.ok ? 'ok' : 'ko']++; }
 const rapport = { version: 'nils.v04.tests_hors_ligne@1', date: new Date().toISOString().slice(0, 10), node: process.version, export_gele_sha256: sha(gelBrut), candidat_sha256: sha(candBrut), total: res.length, ok, ko: res.length - ok, par_groupe: parGroupe, resultats: res };
-fs.writeFileSync(path.join(__dirname, 'PREUVES_TESTS_HORS_LIGNE_v0_4.json'), JSON.stringify(rapport, null, 1));
-const lignes = [`NILS v0.4.0-cand — tests hors ligne — ${rapport.date} — ${ok}/${res.length} OK`, `export gelé ${rapport.export_gele_sha256}`, `candidat    ${rapport.candidat_sha256}`, ''];
+fs.writeFileSync(path.join(__dirname, 'PREUVES_TESTS_HORS_LIGNE_v0_4_1.json'), JSON.stringify(rapport, null, 1));
+const lignes = [`NILS v0.4.1-cand — tests hors ligne — ${rapport.date} — ${ok}/${res.length} OK`, `export gelé ${rapport.export_gele_sha256}`, `candidat    ${rapport.candidat_sha256}`, ''];
 let g = ''; for (const r of res) { if (r.groupe !== g) { g = r.groupe; lignes.push('## ' + g); } lignes.push((r.ok ? '[OK] ' : '[KO] ') + r.nom + (r.detail ? '  — ' + (typeof r.detail === 'string' ? r.detail : JSON.stringify(r.detail)) : '')); }
-fs.writeFileSync(path.join(__dirname, 'PREUVES_TESTS_HORS_LIGNE_v0_4.txt'), lignes.join('\n') + '\n');
+fs.writeFileSync(path.join(__dirname, 'PREUVES_TESTS_HORS_LIGNE_v0_4_1.txt'), lignes.join('\n') + '\n');
 console.log(lignes.filter(l => l.startsWith('[KO]') || l.startsWith('NILS') || l.startsWith('##')).join('\n'));
 process.exit(res.length === ok ? 0 : 1);
