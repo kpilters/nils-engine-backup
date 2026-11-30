@@ -1495,4 +1495,76 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - **RB-25.2** : `V04_2R/` n'entre dans `main` qu'avec cet avis formel.
   - **RB-25.3** : empreinte du script et ligne 70 des quatre lanceurs vérifiées avant chaque exécution.
   - Non bloquants : RNB-25.1 à RNB-25.4. RNB-25.3 : revue de l'appelant avant tout allumage en ligne, c'est-à-dire APP-3.
+- **SEC-NE-25b** (ajout dans le même avis) :
+  - **`7b96f59` (EX-3) : AUTORISÉ** ; RB-25.2 levée. Script `5dae9fa6…`, 4 profils conformes (0 occurrence hors exception), ligne 70 identique.
+  - **`2093d05` (APP-3) : AUTORISÉ SOUS CONDITIONS** (revue RNB-25.3 faite ; RB-22.4 intacte pour `eval`) :
+    - **RB-25b.1** : la fusion porte désormais sur `6739666` + `7b96f59` + `2093d05` ; l'import et l'étape 12 ter attendent cette fusion ;
+    - **RB-25b.2** : l'ouverture de CAMP-QR-02 exige le GO de Kris et une simulation conforme au préalable.
+  - En attente : QUAL-V042R-E1 et QUAL-APP3.
+- **SEC-NE-26, accès n8n encadré : conception AUTORISÉE SOUS CONDITIONS** (`preparation/K2/SEC-NE-26_acces_n8n.md`).
+  - Le script porte les exigences E1 à E27 ; contrôle court de SECURITY avant la création de la clé ; politique déposée par Kris dans le dossier restreint.
+  - Risques acceptés par Kris : R1 (même compte Windows) ; R2 à R5 consignés.
+  - **Séance unique de Kris** : tag ; renommage et tag de l'appelant en service et des candidats ; clé (90 jours) ; politique.
+  - Mission **N8N-ACCES** confiée à DEVOS (`eng/n8n-acces` depuis `260d1a9`).
+- **QUAL-V042R-E1 : ACCEPTÉ SOUS RÉSERVE** (`engine/conducteur/V04_2R/QUAL-V042R-E1_qualification.md`), avec un rejeu complet :
+  - 238, 188, 142 et 97 tests ; 191 contrôles indépendants ;
+  - 0 écart sur 33 792 comparaisons, drapeaux éteints ;
+  - le bloc est bien la dernière partie des `instructions` réellement envoyées, et il est constant ;
+  - la trace de latence lit `reasoning_tokens` ;
+  - banc CONT identique ;
+  - aucun défaut dans le candidat.
+- **Les trois réserves de QUAL-V042R-E1**, avec la décision de ZEUS (**D-111**) :
+  - **RV-1 (règle de provenance littérale)** : option (b) pour le rejeu de l'étape 1 (ces tours sortent de Q-13 et sont annotés en Q-14) ; option (a) inscrite au contrat par ATHÉNA et codée à l'étape 2 ;
+  - **RV-2** : l'effet sur le modèle n'est pas encore mesuré. Ce verdict n'est pas la qualification finale ;
+  - **RV-3** : le profil CONT `v0.4.2-r` sera intégré au harnais par QUALYS (autorisé).
+- **Mission QR-PREP (QUALYS)** : extension de `noter_qr.mjs` aux nouvelles traces ; intentions de référence figées sous empreinte avant toute passe ; `CAMP-QR-02R` ; simulations.
+  - Critères du rejeu : Q-1 ≥ 80 % dans la plage de l'intention ; Q-2 médiane ≤ 90 mots ; Q-3 ≤ 1,3 idée ; Q-5 ≥ 80 % de question avant prescription ; Q-7 jargon 0 ; M2 et M3 ≥ 2,3 ; latence et coût publiés.
+  - Déclencheurs de D0-v2 : Q-1 < 80 %, plus de 10 % de réponses à deux branches, M2 « registre et longueur » < 2,3.
+- **QUAL-APP3 : REFUSÉ, sur la fiche seulement** (`preparation/K2/QUAL-APP3_qualification.md`). Le code, les tests (341/341), CAMP-QR-02 (identique à QR-01, aucun message de la réserve), le profil `redaction` et RB-22.4 sont conformes ; l'attendu modifié est confirmé.
+  - **D-1** : l'étape 12 bis.2 exige l'appelant `9bf8de1c…`, alors que le fichier livré vaut `1be3d328…`. Une exécution à la lettre s'arrête.
+  - **D-2** : l'étape 12 ter (2) fait reprendre l'ancienne `campagne_enveloppe`, et CAMP-QR-02 serait alors refusée (`campagne_sans_enveloppe`). C'est la réserve R-1 de D-109, reproduite.
+  - **Décision de ZEUS** :
+    - les étapes 12 bis et 12 ter seront faites **par les agents, par le script d'accès n8n**, avec l'appelant APP-3 `1be3d328…`, compatible v0.4.2 et v0.4.2-r. Kris n'a plus à les faire ;
+    - correction de la fiche 05 (12 bis.2 sur `1be3d328…`, reprise explicite de `conducteur_id`, table, tarif, `enveloppes_usd` et `bornes_jetons`, `campagne_enveloppe` gardée du nouveau JSON, « Dépendances ») et de la procédure des agents : cycle de correction n° 1 d'APP-3, confié à DEVOS après N8N-ACCES, puis requalification par QUALYS ;
+    - fusion par étapes : `7b96f59` (APP-2, K5, étape 1, EX-3, tous acceptés) dès que la copie de travail est libre ; APP-3 après sa requalification.
+  - Observations : O-2 (filtrer les passes R1 à R3 pour juger `redaction`) ; **O-3 : `/profil redaction` dans le dialogue de Kris seulement après un rejeu QR conforme (K3-8), décision de ZEUS**.
+## D-112. Autonomie opérationnelle : HÉPHAÏSTOS (n8n) et POSÉIDON (données) ; Kris Product Owner
+
+- **Date** : 30/11/2026. **Décideur** : Kris. **Consigné par** : ZEUS.
+- **Organisation** : responsabilités inchangées (ZEUS, ATHÉNA, DEVOS, QUALYS, SECURITY, ATLAS). Deux spécialistes opérationnels s'ajoutent, sous la responsabilité de DEVOS. ZEUS les mobilise pour son compte, puisque DEVOS ne peut pas déléguer.
+  - **HÉPHAÏSTOS** (n8n) : création, import, configuration, publication et exécution en recette des workflows NILS ENGINE ; webhooks ; lecture des exécutions ; analyse des erreurs. C'est le seul agent autorisé à utiliser le script d'accès n8n, et seulement sur le périmètre NILS ENGINE. Aucune modification des workflows historiques de production.
+  - **POSÉIDON** (Supabase, PostgreSQL, données) : analyse ; SQL ; tables, vues et fonctions ; migrations **qualifiées** avec retour arrière ; données synthétiques ; intégrité. Il passe par des rôles PostgreSQL dédiés, limités à EOS Recette et FanZone Recette, utilisés par script. **Jamais le connecteur Supabase global** ; aucune base de production.
+  - QUALYS garde son indépendance : il peut qualifier, déclencher les tests autorisés et obtenir ses preuves sans validation de DEVOS. SECURITY garde son veto. Les Skills existants sont préférés à de nouveaux agents. APOLLON (frontend) viendra plus tard.
+- **Infrastructure** : W3, VPS, instance n8n, EOS Recette et FanZone Recette, credentials existants, Git local. Pas de nouvelle instance, pas de conteneur, pas de migration générale des credentials.
+  - Les scripts d'accès protègent les identifiants et bornent les opérations.
+  - **Une interdiction de mandat n'est jamais présentée comme une isolation technique.**
+  - SECURITY vérifie avant l'activation, sans nouveau programme d'audit.
+- **Autonomie** : sur tous les lots validés, les décisions techniques et opérationnelles courantes, réversibles, compatibles avec les contrats et sans risque majeur, sont prises sans l'accord de Kris (choisir, expérimenter, mesurer, corriger). Les enveloppes sont utilisées pleinement. Les décisions ratifiées et les restrictions de production restent applicables.
+- **Kris Product Owner** : vision, besoins, expérience utilisateur, pertinence golfique, tests utilisateurs, validation des résultats produit. Il n'est plus l'opérateur de n8n, de Supabase, de Git ni des campagnes. **Il n'est sollicité que pour** :
+  - un arbitrage produit structurant ;
+  - une intervention technique incontournable ;
+  - un risque majeur de sécurité ou d'intégrité ;
+  - un budget supplémentaire ;
+  - une mise en production.
+
+  Les interventions manuelles sont regroupées.
+- **Résultats attendus par Kris** : versions à tester, démonstrations, résultats de campagnes réelles, comparatifs entre versions, améliorations mesurées, recommandations fonctionnelles et d'expérience client.
+- **Mise en œuvre (ZEUS)** :
+  - fichiers d'agents candidats `preparation/AGENTS/hephaistos.md` et `poseidon.md` ;
+  - SEC-NE-27 (SECURITY) : agents, accès PostgreSQL (`outils/pg_acces.ps1`, garde du marqueur de recette), séance unique ;
+  - **séance unique de Kris** : clé et politique n8n, rôles PostgreSQL et paramètres de connexion, installation des deux fichiers d'agents selon sa procédure de configuration.
+  - Les qualifications acquises ne sont pas refaites.
+- **Précision de Kris : accès de QUALYS** : pour ses qualifications, QUALYS sollicite directement HÉPHAÏSTOS ou POSÉIDON, sans passer par DEVOS, **ou** dispose d'un accès en exécution et en lecture au même dispositif, limité au périmètre NILS ENGINE.
+  - **Choix de ZEUS** : un sous-agent ne peut pas en appeler un autre dans cette version de Claude Code. QUALYS reçoit donc **un accès en lecture et en exécution** :
+    - opérations `lister`, `lire`, `executions`, `execution` du script n8n, et lancement des campagnes par `campagne.ps1` ;
+    - lecture seule par `pg_acces.ps1` (rôle de lecture de recette).
+  - Les écritures (créer, modifier, publier, migrations) restent à HÉPHAÏSTOS et à POSÉIDON. Quand QUALYS a besoin d'une écriture, ZEUS mobilise directement l'expert, sans passer par DEVOS.
+  - **Contrôle technique** (formulation corrigée selon SEC-NE-27 B4) : le rôle PostgreSQL de lecture borne techniquement ce qui est fait **avec lui**, quel que soit le script. **Règles de mandat** : que QUALYS n'utilise que ce rôle et que les opérations de lecture et d'exécution du script n8n ; qu'aucun autre agent n'utilise les scripts ; la même clé n8n sert à tous.
+- **SEC-NE-27** (`preparation/AGENTS/SEC-NE-27_agents_et_acces_pg.md`) :
+  - fichiers d'agents bloqués en l'état → corrections A1 à A5 **appliquées par ZEUS** dans `preparation/AGENTS/hephaistos.md` et `poseidon.md`, à faire relire par SECURITY (empreintes pour l'étape E1 de la séance) ;
+  - accès PostgreSQL : conception **autorisée sous conditions** (exigences P1 à P20 de `pg_acces.ps1`, rôles `nils_poseidon_lecture` et `nils_poseidon_ecriture` par projet de recette, critères R1 à R8 du SQL des rôles, garde dans la même transaction, refus de tout `\`, variables `PG*` retirées, essai à blanc, `VALID UNTIL`) ;
+  - **`psql` est absent du W3** : installation par Kris des seuls outils clients PostgreSQL 17, sans service ni port. C'est la nécessité démontrée, pour la règle « aucune nouvelle installation sans nécessité » ;
+  - B5 : `n8n_acces.ps1` passe à `-Agent HEPHAISTOS|QUALYS`, QUALYS en lecture seule ; contrôle court du code avant la séance.
+  - **Séance unique** : E0 (outils clients `psql`), N1 à N4 (n8n), G1 à G4 par projet de recette (certificat, SQL des rôles, vérificateur SCRAM calculé localement, politique), C1 (presse-papiers), E1 à E4 (agents : empreintes, sauvegarde, copie, contrôle `/mcp`, redémarrage) ; retour arrière à chaque étape ; un seul avis d'activation de SECURITY après la séance. À intégrer à SEC-NE-27 et au script n8n (paramètre de profil d'opérations, documenté comme règle de mandat).
+
 - **Incident récurrent** : septième mission de DEVOS avec des commandes interdites tentées (heredoc, `git config --get`). Sans effet, l'outil les refuse ; rappel renforcé dans chaque mandat.

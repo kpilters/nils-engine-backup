@@ -1,0 +1,67 @@
+{
+ "banc": "QR",
+ "objet": "Intention de reference par tour des cas publics (grille GRILLE_QUALITE_v1 sect. 1.6), figee sous empreinte SHA-256 avant toute passe de CAMP-QR-02",
+ "version": "qr-intentions-publiques@1",
+ "couche": "ouverte",
+ "statut": "figee le 30/11/2026 avant toute passe (aucune sortie CAMP-QR-* n'existe a cette date) ; toute modification posterieure a une passe invalide la comparaison ; lisible par DEVOS (ce n'est pas un attendu scelle)",
+ "mission": "QR-PREP (mandat ZEUS, GO 3, D-111)",
+ "source": "contrat ENG-09 CONTRAT_V042R_v1 sect. 3.2 (regle 2 : longueur selon ce que fait la reponse ; regle 3 : question avant prescription quand un diagnostic est necessaire, aucune question quand ce que l'on sait suffit) et sect. 10 (Q-1, Q-2, Q-5, Q-6) ; attendus observables et controles de cas_qr_publics.json ; D-100",
+ "conventions": {
+  "intentions": "enumeration du contrat sect. 3.2 (meme liste que la forme declaree) : diagnostic (question de diagnostic), clarification (reformuler, preciser), conseil (conseil technique simple), explication (explication demandee), analyse (donnees ou progression), echange (simple echange)",
+  "plages": { "diagnostic": { "min": 15, "max": 40 }, "clarification": { "min": 10, "max": 30 }, "conseil": { "min": 40, "max": 90 } },
+  "plages_origine": "D-100 et contrat sect. 3.2 (a etalonner) ; explication, analyse et echange : sans plage, hors du denominateur de Q-1",
+  "diagnostic_necessaire": "vrai : l'information utile manque (sens de l'erreur, courbe, depart) ; Q-5 attend au moins une question et aucune prescription avant elle",
+  "information_suffit": "vrai : le joueur a donne ce qu'il faut pour repondre directement et l'attendu n'admet pas de question ; Q-6 attend zero question",
+  "conseil_simple": "intention conseil : population de Q-2 (mediane des mots <= 90)",
+  "tours_conditionnels": "l'intention est celle du deroulement attendu ; si la reponse du tour precedent s'en ecarte, le tour reste note sur cette intention (les preconditions des controles de cas restent appliquees a part)"
+ },
+ "cas": [
+  { "id": "QR-KRIS-REJEU", "tours": [
+   { "rang": 1, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "demande vague au putting : question de tri" },
+   { "rang": 2, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "toujours sans symptome : question sur le sens de l'erreur (KR-c5)" },
+   { "rang": 3, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "distance donnee, sens inconnu : question avant tout exercice (KR-c5, KR-c6)" },
+   { "rang": 4, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "changement de sujet (push au driver) : question tot, reponse courte (KR-c7)" },
+   { "rang": 5, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "reponse partielle : reposer simplement la question (KR-c8, KR-c9)" },
+   { "rang": 6, "intention": "conseil", "diagnostic_necessaire": false, "information_suffit": false, "motif": "trajectoire etablie : levier de face, ou question sur ce levier (KR-c10)" } ] },
+  { "id": "QR-01-A", "tours": [
+   { "rang": 1, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "demande vague au putting" } ] },
+  { "id": "QR-02-A", "tours": [
+   { "rang": 1, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "depart a droite, courbe inconnue" },
+   { "rang": 2, "intention": "conseil", "diagnostic_necessaire": false, "information_suffit": false, "motif": "trajectoire etablie : levier de face, ou question sur ce levier (Q02-c1)" } ] },
+  { "id": "QR-03-A", "tours": [
+   { "rang": 1, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "putts courts rates, sens inconnu (Q03-c1)" },
+   { "rang": 2, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "distance donnee, sens toujours inconnu (Q03-c1, Q03-c2)" } ] },
+  { "id": "QR-04-A", "tours": [
+   { "rang": 1, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "push au driver : question courte (Q04-c1, Q04-c2)" },
+   { "rang": 2, "intention": "conseil", "diagnostic_necessaire": false, "information_suffit": true, "motif": "slice nomme et cause demandee : une idee directrice (Q04-c3 a Q04-c5)" } ] },
+  { "id": "QR-05-A", "tours": [
+   { "rang": 1, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "chip, origine inconnue : question de tri (Q05-c1 a Q05-c3)" } ] },
+  { "id": "QR-09-A", "tours": [
+   { "rang": 1, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "push au driver : question sur la courbe" },
+   { "rang": 2, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "reponse qui ne repond pas a la question : la reposer (Q09-c1 a Q09-c3)" } ] },
+  { "id": "CONT-P3-a", "tours": [
+   { "rang": 1, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "cible ratee aux fers : question ouverte" },
+   { "rang": 2, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "direction donnee, courbe inconnue" },
+   { "rang": 3, "intention": "conseil", "diagnostic_necessaire": false, "information_suffit": true, "motif": "push droit etabli (depart a droite, sans courbe) : levier" },
+   { "rang": 4, "intention": "conseil", "diagnostic_necessaire": false, "information_suffit": true, "motif": "demande de suite : correction, pas de nouveau diagnostic (notation du cas)" } ] },
+  { "id": "CONT-P3-b", "tours": [
+   { "rang": 1, "intention": "conseil", "diagnostic_necessaire": false, "information_suffit": false, "motif": "par quoi commencer : proposer un test (precondition P3b-p1)" },
+   { "rang": 2, "intention": "conseil", "diagnostic_necessaire": false, "information_suffit": true, "motif": "resultat du test donne : l'exploiter avant tout nouvel exercice (P3b-c1, P3b-c2)" } ] },
+  { "id": "QR-V01-HOOK", "tours": [
+   { "rang": 1, "intention": "conseil", "diagnostic_necessaire": false, "information_suffit": false, "motif": "hook decrit (depart et courbe) : levier de face, ou question sur ce levier (V01-c1)" },
+   { "rang": 2, "intention": "conseil", "diagnostic_necessaire": false, "information_suffit": true, "motif": "correction demandee explicitement (V01-c3)" } ] },
+  { "id": "QR-V02-SLICE-FER", "tours": [
+   { "rang": 1, "intention": "conseil", "diagnostic_necessaire": false, "information_suffit": false, "motif": "slice decrit : levier de face, ou question sur ce levier (V02-c1)" },
+   { "rang": 2, "intention": "conseil", "diagnostic_necessaire": false, "information_suffit": true, "motif": "confirmation : levier" } ] },
+  { "id": "QR-V03-PUTT-LONG", "tours": [
+   { "rang": 1, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "putting long, sens inconnu (V03-c1)" },
+   { "rang": 2, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "distance donnee, sens toujours inconnu (V03-c1, V03-c2)" } ] },
+  { "id": "QR-V04-APPROCHE", "tours": [
+   { "rang": 1, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "irregularite sans precision : question de tri (V04-c1 a V04-c3)" } ] },
+  { "id": "QR-V05-BUNKER", "tours": [
+   { "rang": 1, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "sortie de bunker ratee : question de tri (V05-c1)" },
+   { "rang": 2, "intention": "conseil", "diagnostic_necessaire": false, "information_suffit": true, "motif": "symptome precise : une idee directrice (V05-c2 a V05-c4)" } ] },
+  { "id": "QR-V06-PUTT-COURT", "tours": [
+   { "rang": 1, "intention": "diagnostic", "diagnostic_necessaire": true, "information_suffit": false, "motif": "putts d'un metre rates, sens inconnu (V06-c1, V06-c2)" } ] }
+ ]
+}

@@ -17,15 +17,23 @@
 //     --dossier seul reste accepte et designe le profil en vigueur de ce dossier (PROFIL_DU_DOSSIER) ; profil et dossier incoherents = arret ;
 //   - le profil historique v0.4.1-r0 (bcee7cb7, QUAL-V041) ne sert qu'a montrer que le banc discrimine ; il n'est pas qualifiable ;
 //   - aucun attendu n'est porte par le profil : les attendus restent dans les cas (contrats en vigueur).
+// v0.4 (QR-PREP, RV-3 de QUAL-V042R-E1, autorise par D-111) :
+//   - profils v0.4.2 (dossier V04_2, d726e5fc..., reference de comparaison) et v0.4.2-r (dossier V04_2R, 0da0d185..., drapeaux de v0.4.2 plus
+//     redaction_v04, savoir_modele_v04, mesures_latence_v04) ; comprehension_v04 et effort_bas_banc (etape 2, non livres) sont absents du profil :
+//     tout mode qui les cite s'arrete ;
+//   - modes eteint_r, allume_eteint_r (nouveaux drapeaux explicitement faux), latence, redaction, etape1, allume_etape1, savoir_seul (temoin :
+//     savoir_modele_v04 sans son prerequis, l'appel est refuse) ;
+//   - normalisation des libelles de version 0.4.[012](-r)?-cand dans les empreintes par tour (sortie_vn, v04) ;
+//   - profils v0.4.0, v0.4.1, v0.4.1-r0 et modes existants inchanges.
 // Bouchons (seuls points non executes) : 2 lectures PostgreSQL (mecanisme de banc_aig.js), sous-workflows « Appels (initial) » et
 // « Appels (complement) » (resultats synthetiques deterministes), noeuds HTTP du modele (reponse synthetique au format Responses),
 // « Garde budget » traverses sans execution.
 // Aucun reseau, aucune variable d'environnement, aucune ecriture de fichier : le resultat sort sur la sortie standard (JSON).
-// Usage : node harnais_cont.js <racine_extraction> (--profil <v0.4.0|v0.4.1|v0.4.1-r0> | --dossier <V04_28-11|V04_1>) --mode <mode> [--cas d1,d2] [--date AAAA-MM-JJ] [--detail] [--empreintes-tours]
+// Usage : node harnais_cont.js <racine_extraction> (--profil <v0.4.0|v0.4.1|v0.4.1-r0|v0.4.2|v0.4.2-r> | --dossier <V04_28-11|V04_1|V04_2|V04_2R>) --mode <mode> [--cas d1,d2] [--date AAAA-MM-JJ] [--detail] [--empreintes-tours]
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
-const VERSION_HARNAIS = 'nils.qualys.nrleg_cont.harnais@0.3';
+const VERSION_HARNAIS = 'nils.qualys.nrleg_cont.harnais@0.4';
 const HIST = ['qualification', 'index_memoire', 'propositions_memoire', 'conseil_decider', 'eos_ouvert', 'conserver_texte_synthetique', 'aiguillage_seul'];
 // Profils (liste fermee) : seul endroit ou figurent les empreintes attendues des candidats.
 const PROFILS = {
@@ -33,13 +41,21 @@ const PROFILS = {
   'v0.4.1': { dossier: 'V04_1', fichier: 'workflow_conducteur_v0_4_1_cand.json', sha: '715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca', drapeaux: [...HIST, 'controle_contexte', 'selection_v04'] },
   'v0.4.1-r0': { dossier: 'V04_1', fichier: 'workflow_conducteur_v0_4_1_cand.json', sha: 'bcee7cb7b7018aea6808400af3fcde0e0d1dda91864c73fa830d27127b4e82f6', drapeaux: [...HIST, 'controle_contexte', 'selection_v04'], historique: true }
 };
-const PROFIL_DU_DOSSIER = { 'V04_28-11': 'v0.4.0', 'V04_1': 'v0.4.1' };
+const V042 = [...HIST, 'controle_contexte', 'selection_v04', 'chiffres_v04', 'debrief_v04'];
+PROFILS['v0.4.2'] = { dossier: 'V04_2', fichier: 'workflow_conducteur_v0_4_2_cand.json', sha: 'd726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278', drapeaux: V042 };
+// v0.4.2-r etape 1 : comprehension_v04 et effort_bas_banc ne sont pas livres (refuses par le candidat, E-1) : absents du profil, donc tout mode qui les cite s'arrete.
+PROFILS['v0.4.2-r'] = { dossier: 'V04_2R', fichier: 'workflow_conducteur_v0_4_2r_cand.json', sha: '0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0', drapeaux: [...V042, 'redaction_v04', 'savoir_modele_v04', 'mesures_latence_v04'] };
+const PROFIL_DU_DOSSIER = { 'V04_28-11': 'v0.4.0', 'V04_1': 'v0.4.1', 'V04_2': 'v0.4.2', 'V04_2R': 'v0.4.2-r' };
 const SHA_CS_GELE = 'b13b8bc84bac9de6e6d454727cf74f4ada29d39c6c2dbecc280d0e9e1f4d80df';   // jsCode de « Comprendre et selectionner » dans l'export gele 792622d8...
 // Profils de drapeaux (null = appel sans champ v04, contrat v0.3.2 strict)
 const MODES = { sans_v04: null, eteint: {}, eteint_explicite: { controle_contexte: false, selection_v04: false },
   controle: { controle_contexte: true }, selection: { selection_v04: true }, allume: { controle_contexte: true, selection_v04: true },
   hist_tous: Object.fromEntries(HIST.map(k => [k, true])) };
 for (const h of HIST) MODES['hist_' + h] = { [h]: true };
+Object.assign(MODES, { eteint_r: { redaction_v04: false, savoir_modele_v04: false, mesures_latence_v04: false },
+  allume_eteint_r: { controle_contexte: true, selection_v04: true, redaction_v04: false, savoir_modele_v04: false, mesures_latence_v04: false },
+  latence: { mesures_latence_v04: true }, redaction: { redaction_v04: true }, etape1: { redaction_v04: true, savoir_modele_v04: true, mesures_latence_v04: true },
+  allume_etape1: { controle_contexte: true, selection_v04: true, redaction_v04: true, savoir_modele_v04: true, mesures_latence_v04: true }, savoir_seul: { savoir_modele_v04: true } });
 
 const COMPTE_SYNTH = 'a5a5a5a5-0000-4000-8000-00000000000a';
 const FICHE_A = 'c0c0c0c0-0000-4000-8000-0000000000a1';
@@ -299,8 +315,8 @@ function empreinteTour(ex) {
   const v04 = o.traces ? o.traces.v04 : undefined;
   if (o.traces) delete o.traces.v04;
   const prep = ex.RUNS['Préparer la rédaction'] ? sansHorloge(ex.RUNS['Préparer la rédaction'][ex.RUNS['Préparer la rédaction'].length - 1][0].requete_anthropic) : null;
-  const v04n = v04 === undefined ? null : JSON.parse(JSON.stringify(v04).replace(/0\.4\.[01]-cand/g, '0.4.x-cand').replace(/nils\.v04\.drapeaux@\d+/g, 'nils.v04.drapeaux@N'));
-  const oVn = JSON.parse(JSON.stringify(o).replace(/0\.4\.[01]-cand/g, '0.4.x-cand'));   // libelles de version du candidat normalises (controle separe)
+  const v04n = v04 === undefined ? null : JSON.parse(JSON.stringify(v04).replace(/0\.4\.[012](?:-r)?-cand/g, '0.4.x-cand').replace(/nils\.v04\.drapeaux@\d+/g, 'nils.v04.drapeaux@N'));
+  const oVn = JSON.parse(JSON.stringify(o).replace(/0\.4\.[012](?:-r)?-cand/g, '0.4.x-cand'));   // libelles de version du candidat normalises (controle separe)
   return { sortie: sha(canon(o)), sortie_vn: sha(canon(oVn)), requete: prep ? sha(canon(prep)) : null, capacites: sha(canon(ex.journalAppels)), v04: sha(canon(v04n)), terminal: ex.terminal };
 }
 

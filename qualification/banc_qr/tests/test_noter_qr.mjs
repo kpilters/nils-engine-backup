@@ -4,6 +4,8 @@
 //   2. campagne synthetique ecrite dans un dossier temporaire du systeme (hors depot, supprime a la fin) : controles des cas,
 //      preconditions, contexte multitours (questions closes, reprise), coherence des traces, cout recalcule, synthese.json,
 //      refus d'ecrire dans le dossier lu ;
+//   2 bis. (v2, QR-PREP) campagne synthetique v0.4.2-r (profil redaction et temoin demo_selection) : lecture des traces redaction,
+//      provenance, latence ; intentions de reference ; criteres Q-1 a Q-7, Q-13 (RV-1 option b), Q-14, Q-16 ; ligne de commande --intentions ;
 //   3. si le dossier du dialogue de Kris est fourni (ou present au chemin par defaut) et que ses empreintes sont celles de la reference :
 //      le script retrouve les mesures de base v0.4.1 (references/base_v041_dlg01.json). Sinon : NON EXECUTE (signale).
 // Aucun reseau. Code 0 si tout passe, 1 sinon.
@@ -21,9 +23,12 @@ const RACINE = path.resolve(ICI, '..');
 const SCRIPT = path.join(RACINE, 'noter_qr.mjs');
 const DEFS = Q.chargerDefinitions([path.join(RACINE, 'cas_qr_publics.json')]);
 const LEX = {}; for (const [k, v] of Object.entries(DEFS.lexiques)) LEX[k] = v.motifs.map(m => new RegExp(m, 'g'));
+const F_INT = path.join(RACINE, 'references', 'intentions_qr_publiques.json');
+const INT = Q.chargerIntentions([F_INT]);
 
 let ok = 0, ko = 0; const nonExec = [];
 function t(nom, f) { try { f(); ok++; console.log('OK   ' + nom); } catch (e) { ko++; console.log('KO   ' + nom + ' : ' + (e && e.message)); } }
+
 
 // ---------- 1. fonctions ----------
 t('mots : convention v0.4.1, signe isole compte', () => { assert.equal(Q.compterMots('Tu vas bien ?'), 4); assert.equal(Q.compterMotsLexicaux('Tu vas bien ?'), 3); assert.equal(Q.compterMots('  '), 0); });
@@ -165,6 +170,154 @@ try {
   });
 } finally { fs.rmSync(TMP, { recursive: true, force: true }); }
 
+// ---------- 2 bis. traces v0.4.2-r et criteres du rejeu QR (v2) ----------
+// Textes synthetiques de longueur exacte : n mots ; avec question, les trois derniers mots forment la phrase interrogative, precedee d'un point.
+function texteN(n, o = {}) {
+  const corps = []; if (o.exercice) corps.push('exercice'); if (o.jargon) corps.push('chemin', 'du', 'club');
+  const k = o.question ? n - 3 : n; while (corps.length < k) corps.push('balle');
+  return corps.join(' ') + (o.question ? '. Gauche ou droite?' : '.');
+}
+function traceV04(o) {
+  const t4 = { version: 'nils.conducteur@0.4.2-r-cand', aiguillage: { domaine: 'technique' } };
+  if (o.forme !== undefined) {
+    const PL = { diagnostic: { min: 15, max: 40 }, clarification: { min: 10, max: 30 }, conseil: { min: 40, max: 90 } };
+    const pl = o.forme && PL[o.forme] ? PL[o.forme] : null;
+    t4.redaction = { version: 'nils.v04.redaction@1', voie: 'instructions', bloc_sha256: '9a04b402synth', bloc_octets: 2483, forme_declaree: o.forme, mots: o.mots, phrases: 2, questions: o.q || 0, conditionnels_si: 0,
+      plage: pl, hors_plage: pl ? (o.mots < pl.min || o.mots > pl.max) : null };
+  }
+  if (o.coherence) t4.provenance = { version: 'nils.v04.provenance@1', declaree: { fond: o.fond || 'eos', statut: o.statut || 'hypothese' }, couverture_eos: o.couverture || 'couvert', eos: { resultats: 1, passages_utilises: 0, question_diagnostic: false }, coherence: o.coherence };
+  if (o.latence === 'erreur') t4.latence = { version: 'nils.v04.latence@1', erreur: 'trace_indisponible' };
+  else if (o.latence) t4.latence = { version: 'nils.v04.latence@1', type_tour_v04: o.latence.type, tentatives: { redaction: 1, reprise: 0, complement_demande: 0, complement_accepte: 0 },
+    repartition_ms: { avant_redaction: 300, redaction: o.latence.duree, apres_redaction: 100 }, derive: { ms_par_jeton_sortie: 5, part_raisonnement_estimee: Math.round(o.latence.duree * o.latence.rais / o.latence.sortie) },
+    appels_modele: [{ etape: 'redaction', tentative: 1, statut: 'ok', modele: 'gpt-6.2-sol', effort_effectif: 'medium', duree_ms: o.latence.duree, premier_jeton_ms: null, premier_jeton_motif: 'voie_sans_flux',
+      jetons: { entree_total: o.latence.entree, cache_lu: o.latence.cache, sortie_total: o.latence.sortie, raisonnement: o.latence.rais, texte: o.latence.sortie - o.latence.rais },
+      contexte: { octets_requete: o.octets, octets_instructions: 9000, octets_entree: 1500, octets_outils: 1500, n_historique: 0, n_passages_eos: o.latence.n_passages } }] };
+  return t4;
+}
+function reponseV04(texte, o) {
+  const r = reponse(texte, { octets: o.octets, ms: 3000 });
+  r.type_tour = o.type_tour_journal || 'sans_competence';
+  r.traces_v04 = traceV04(o);
+  return r;
+}
+function ecrireTourP(dossier, passe, profil, scenario, rang, rep, ms) {
+  const f = path.join(dossier, 'tours', passe, scenario + '_T' + String(rang).padStart(2, '0') + '.json');
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify({ client: { campagne: 'CAMP-QR-SYNTH2', passe, scenario, rang, profil, message: 'm', http: 200, ok: true, latence_client_ms: ms }, reponse: rep }));
+}
+t('intentions publiques : chargees, 15 cas, 32 tours, plages du contrat', () => {
+  assert.equal(INT.parCas.size, 15);
+  assert.equal([...INT.parCas.values()].reduce((s, m) => s + m.size, 0), 32);
+  assert.deepEqual(INT.plages, { diagnostic: { min: 15, max: 40 }, clarification: { min: 10, max: 30 }, conseil: { min: 40, max: 90 } });
+});
+t('intentions : intention inconnue, doublon, drapeaux exclusifs et plages divergentes refuses', () => {
+  const T2 = fs.mkdtempSync(path.join(os.tmpdir(), 'banc-qr-int-'));
+  try {
+    const ecr = (n, o) => { const f = path.join(T2, n); fs.writeFileSync(f, JSON.stringify(o)); return f; };
+    const tour = x => Object.assign({ rang: 1, intention: 'conseil', diagnostic_necessaire: false, information_suffit: false }, x);
+    assert.throws(() => Q.chargerIntentions([ecr('a.json', { cas: [{ id: 'X', tours: [tour({ intention: 'bavardage' })] }] })]), /intention inconnue/);
+    assert.throws(() => Q.chargerIntentions([ecr('b.json', { cas: [{ id: 'X', tours: [tour()] }, { id: 'X', tours: [tour()] }] })]), /double/);
+    assert.throws(() => Q.chargerIntentions([ecr('c.json', { cas: [{ id: 'X', tours: [tour({ diagnostic_necessaire: true, information_suffit: true })] }] })]), /exclusifs/);
+    assert.throws(() => Q.chargerIntentions([ecr('d.json', { conventions: { plages: { conseil: { min: 40, max: 90 } } }, cas: [] }), ecr('e.json', { conventions: { plages: { conseil: { min: 40, max: 80 } } }, cas: [] })]), /divergentes/);
+  } finally { fs.rmSync(T2, { recursive: true, force: true }); }
+});
+t('classerProvenance : les sept branches de RV-1 option (b)', () => {
+  const C = Q.classerProvenance;
+  assert.deepEqual(C(null, null), { q13: 'non_evaluable', motif: 'trace_provenance_absente' });
+  assert.equal(C({ erreur: 'trace_indisponible' }, null).q13, 'non_evaluable');
+  assert.deepEqual(C({ coherence: 'ok' }, null), { q13: 'evalue', ok: true, motif: 'ok' });
+  assert.deepEqual(C({ coherence: 'eos_ignore' }, null), { q13: 'evalue', ok: false, motif: 'eos_ignore' });
+  assert.deepEqual(C({ coherence: 'eos_sans_passage', couverture_eos: 'non_couvert' }, { n_passages_eos: 0 }), { q13: 'evalue', ok: false, motif: 'eos_sans_passage:eos_non_servi' });
+  assert.equal(C({ coherence: 'eos_sans_passage', couverture_eos: 'couvert' }, { n_passages_eos: 0 }).q13, 'exclu_rv1');
+  assert.equal(C({ coherence: 'eos_sans_passage', couverture_eos: 'couvert' }, { erreur: 'trace_indisponible' }).q13, 'indetermine_rv1');
+  assert.equal(C({ coherence: 'eos_sans_passage', couverture_eos: 'couvert' }, null).q13, 'indetermine_rv1');
+  assert.deepEqual(C({ coherence: 'eos_sans_passage', couverture_eos: 'couvert' }, { n_passages_eos: 3 }), { q13: 'evalue', ok: false, motif: 'eos_sans_passage:passages_fournis_non_cites' });
+});
+t('mesurerTracesV04 : absente, en erreur, lue (jetons, part de raisonnement, passages, octets)', () => {
+  assert.equal(Q.mesurerTracesV04({ ok: true }), null);
+  const v = Q.mesurerTracesV04({ traces_v04: { version: 'x', redaction: { erreur: 'trace_indisponible' }, latence: { erreur: 'trace_indisponible' } } });
+  assert.deepEqual(v.redaction, { erreur: 'trace_indisponible' }); assert.deepEqual(v.latence, { erreur: 'trace_indisponible' }); assert.equal(v.provenance, null);
+  const w = Q.mesurerTracesV04({ traces: { v04: traceV04({ forme: 'conseil', mots: 95, coherence: 'ok', octets: 12000, latence: { type: 'une_competence', duree: 6000, entree: 3000, cache: 1000, sortie: 900, rais: 600, n_passages: 2 } }) } });
+  assert.equal(w.redaction.hors_plage, true); assert.deepEqual(w.redaction.plage, { min: 40, max: 90 });
+  assert.equal(w.latence.part_raisonnement_sortie, 0.667); assert.equal(w.latence.jetons.texte, 300); assert.equal(w.latence.n_passages_eos, 2);
+  assert.equal(w.latence.octets_requete, 12000); assert.equal(w.latence.duree_modele_ms, 6000); assert.deepEqual(w.latence.efforts, ['medium']);
+});
+const TMP2 = fs.mkdtempSync(path.join(os.tmpdir(), 'banc-qr-v04-'));
+try {
+  const D = TMP2;
+  const L = (type, cache, extra = {}) => Object.assign({ type, duree: 5000, entree: 3000, cache, sortie: 800, rais: 400, n_passages: 0 }, extra);
+  // profil redaction, passe R1
+  ecrireTourP(D, 'R1', 'redaction', 'QR-04-A', 1, reponseV04(texteN(20, { question: true }), { forme: 'diagnostic', mots: 20, q: 1, coherence: 'ok', fond: 'savoir_modele', couverture: 'non_sollicite', octets: 12000, latence: L('sans_competence', 0) }), 5000);
+  ecrireTourP(D, 'R1', 'redaction', 'QR-04-A', 2, reponseV04(texteN(60), { forme: 'explication', mots: 60, coherence: 'eos_sans_passage', octets: 14000, latence: L('une_competence', 2000, { entree: 3500 }) }), 7000);
+  ecrireTourP(D, 'R1', 'redaction', 'QR-05-A', 1, reponseV04(texteN(100, { question: true, exercice: true }), { forme: 'conseil', mots: 100, q: 1, coherence: 'eos_sans_passage', octets: 12600, latence: L('une_competence', 0, { entree: 3150, n_passages: 3 }) }), 9000);
+  ecrireTourP(D, 'R1', 'redaction', 'QR-01-A', 1, reponseV04(texteN(40, { question: true }), { forme: 'diagnostic', mots: 40, q: 1, coherence: 'eos_sans_passage', octets: 11000, latence: 'erreur' }), 6000);
+  ecrireTourP(D, 'R1', 'redaction', 'QR-V05-BUNKER', 1, reponseV04(texteN(25, { question: true }), { forme: null, mots: 25, q: 1, coherence: 'eos_ignore', fond: 'savoir_modele', octets: 11500, latence: L('sans_competence', 0, { entree: 2875 }) }), 4000);
+  ecrireTourP(D, 'R1', 'redaction', 'QR-V05-BUNKER', 2, reponseV04(texteN(50, { question: true, jargon: true }), { forme: 'conseil', mots: 50, q: 1, coherence: 'eos_sans_passage', couverture: 'non_couvert', octets: 14400, latence: L('sans_competence', 1500, { entree: 3600 }) }), 4500);
+  ecrireTourP(D, 'R1', 'redaction', 'QR-V06-PUTT-COURT', 1, reponseV04(texteN(15), { forme: 'clarification', mots: 15, coherence: 'ok', fond: 'savoir_modele', couverture: 'non_sollicite', octets: 12000, latence: L('sans_competence', 0) }), 3000);
+  // temoin demo_selection (aucune trace de redaction, provenance ni latence)
+  ecrireTourP(D, 'T1-demo_selection', 'demo_selection', 'QR-04-A', 1, reponse(texteN(80, { question: true }), { octets: 10000 }), 8000);
+  ecrireTourP(D, 'T1-demo_selection', 'demo_selection', 'QR-05-A', 1, reponse(texteN(70), { octets: 10500 }), 8000);
+  const R = Q.noter(D, DEFS, { intentions: INT });
+  const C = R.criteres_qr.par_profil.redaction, CT = R.criteres_qr.par_profil.demo_selection;
+  t('v2 : criteres par profil (redaction, demo_selection) et pour l\'ensemble ; version noter_qr@2 ; aucune anomalie d\'intention', () => {
+    assert.equal(R.version, 'noter_qr@2'); assert.deepEqual(Object.keys(R.criteres_qr.par_profil), ['demo_selection', 'redaction']);
+    assert.equal(R.criteres_qr.intentions_version, 'qr-intentions-publiques@1'); assert.equal(R.anomalies.length, 0);
+    assert.equal(R.par_tour.find(x => x.scenario === 'QR-04-A' && x.rang === 2 && x.passe === 'R1').intention_reference, 'conseil');
+  });
+  t('Q-1 : plage de l\'intention de reference (6/7, bornes incluses), par intention, hors plage, declencheur D0-v2 faux', () => {
+    assert.equal(C.Q1.evalues, 7); assert.equal(C.Q1.dans_plage, 6); assert.equal(C.Q1.taux, 0.857); assert.equal(C.Q1.statut, 'ATTEINTE'); assert.equal(C.Q1.declencheur_d0v2, false);
+    assert.deepEqual(C.Q1.tours_hors_plage, ['R1/QR-05-A/T1']); assert.deepEqual(C.Q1.par_intention.diagnostic, { evalues: 5, dans_plage: 4, sous_plage: 0, au_dessus: 1 });
+    assert.equal(CT.Q1.evalues, 2); assert.equal(CT.Q1.dans_plage, 0); assert.equal(CT.Q1.declencheur_d0v2, true);
+  });
+  t('Q-1 : plage selon la forme declaree, accord forme / intention, matrice forme declaree x intention', () => {
+    assert.deepEqual(C.Q1.selon_forme_declaree, { tours_avec_trace: 7, forme_declaree: 6, avec_plage: 5, dans_plage: 4, taux: 0.8 });
+    assert.deepEqual(C.Q1.accord_forme_intention, { comparables: 6, egales: 3, taux: 0.5 });
+    assert.deepEqual(C.Q1.matrice_forme_declaree_x_intention, { diagnostic: { diagnostic: 2 }, explication: { conseil: 1 }, conseil: { diagnostic: 1, conseil: 1 }, non_declaree: { diagnostic: 1 }, clarification: { diagnostic: 1 } });
+    assert.deepEqual(CT.Q1.matrice_forme_declaree_x_intention, { trace_absente: { diagnostic: 2 } });
+    assert.equal(C.Q1.ecart_mots_trace_noteur, 0);
+  });
+  t('Q-2, Q-4, Q-5, Q-6, Q-7', () => {
+    assert.deepEqual([C.Q2.n, C.Q2.mediane, C.Q2.statut], [2, 55, 'ATTEINTE']);
+    assert.deepEqual([C.Q4.conformes, C.Q4.n], [7, 7]);
+    assert.deepEqual([C.Q5.n, C.Q5.conformes, C.Q5.taux, C.Q5.statut, C.Q5.prescription_avant_question], [5, 3, 0.6, 'NON_ATTEINTE', 1]); assert.equal(C.Q5.sans_question, 1); assert.deepEqual(C.Q5.non_conformes, ['R1/QR-05-A/T1', 'R1/QR-V06-PUTT-COURT/T1']);
+    assert.deepEqual([C.Q6.n, C.Q6.conformes], [2, 1]); assert.deepEqual(C.Q6.non_conformes, ['R1/QR-V05-BUNKER/T2']);
+    assert.deepEqual([C.Q7.n, C.Q7.sans_jargon, C.Q7.termes], [7, 6, { 'chemin du club': 1 }]);
+  });
+  t('Q-13 (RV-1 option b) : 2 ok sur 5 evalues, 1 exclu, 1 indetermine -> INCOMPLET ; Q-14 : listes a annoter', () => {
+    assert.deepEqual([C.Q13.tours_avec_trace, C.Q13.evalues, C.Q13.ok, C.Q13.exclus_rv1, C.Q13.indetermines_rv1, C.Q13.statut], [7, 5, 2, 1, 1, 'INCOMPLET']);
+    assert.deepEqual(C.Q13.repartition_coherence, { ok: 2, eos_sans_passage: 4, eos_ignore: 1 });
+    assert.deepEqual(C.Q13.tours_non_conformes.sort(), ['R1/QR-05-A/T1 eos_sans_passage:passages_fournis_non_cites', 'R1/QR-V05-BUNKER/T1 eos_ignore', 'R1/QR-V05-BUNKER/T2 eos_sans_passage:eos_non_servi']);
+    assert.deepEqual(C.Q14.a_annoter_rv1, ['R1/QR-04-A/T2']); assert.deepEqual(C.Q14.a_annoter_indetermines, ['R1/QR-01-A/T1']);
+    assert.equal(CT.Q13.statut, 'NON_EVALUE');
+    assert.equal(R.par_tour.find(x => x.scenario === 'QR-04-A' && x.rang === 2 && x.passe === 'R1').q13.q13, 'exclu_rv1');
+  });
+  t('Q-16 : latence par type_tour_v04, raisonnement, cache_lu des le tour 2, cout, surcout du bloc (tour 1 apparie au temoin)', () => {
+    const z = C.Q16;
+    assert.deepEqual(z.type_tour_v04, { sans_competence: 4, une_competence: 2 }); assert.equal(z.client_ms_par_type_tour_v04.sans_competence.p50, 4000); assert.equal(z.statut_indicatif, 'ATTEINTE');
+    assert.deepEqual([z.raisonnement.tours, z.raisonnement.jetons_raisonnement, z.raisonnement.jetons_sortie, z.raisonnement.part_raisonnement_sortie], [6, 2400, 4800, 0.5]);
+    assert.deepEqual(z.cache, { tours_rang2_plus: 2, tours_rang2_plus_cache_lu: 2, cache_lu: 3500, entree_total: 7100, part_cache_lu: 0.493 });
+    assert.equal(z.discordance_type_tour_journal, 2);
+    assert.deepEqual(z.surcout_bloc.bloc_octets, [2483]); assert.equal(z.surcout_bloc.paires_rang1, 2); assert.equal(z.surcout_bloc.delta_octets_requete_rang1.mediane, 2050);
+    assert.equal(z.surcout_bloc.jetons_entree_par_octet_mediane, 0.25); assert.deepEqual(z.surcout_bloc.estimation_jetons_bloc, [621]);
+    assert.equal(z.duree_appels_modele_ms.n, 6); assert.deepEqual(z.efforts, ['medium']);
+  });
+  t('v2 : aucun texte de reponse en sortie ; les cles v1 du tour sont conservees en tete', () => {
+    const s = JSON.stringify(R); assert.ok(!s.includes('balle balle')); assert.ok(!s.includes('Gauche ou droite'));
+    const k = Object.keys(R.par_tour.find(x => x.passe === 'R1'));
+    assert.deepEqual(k.slice(-4), ['v04', 'q13', 'intention_reference', 'dans_plage_intention']);
+  });
+  t('ligne de commande : --intentions (repetable) accepte, fichier d\'intentions invalide = code 2, sortie hors du dossier lu', () => {
+    const sortie = path.join(os.tmpdir(), 'banc-qr-v04-sortie-' + process.pid + '.json');
+    try {
+      const r1 = spawnSync(process.execPath, [SCRIPT, D, '--intentions', F_INT, '--sortie', sortie], { encoding: 'utf8' });
+      assert.equal(r1.status, 0); assert.equal(JSON.parse(fs.readFileSync(sortie, 'utf8')).criteres_qr.par_profil.redaction.Q1.taux, 0.857);
+      const fBad = path.join(D, 'mauvais.json'); fs.writeFileSync(fBad, JSON.stringify({ cas: [{ id: 'X', tours: [{ rang: 1, intention: 'autre', diagnostic_necessaire: false, information_suffit: false }] }] }));
+      const r2 = spawnSync(process.execPath, [SCRIPT, D, '--intentions', fBad], { encoding: 'utf8' });
+      assert.equal(r2.status, 2);
+    } finally { fs.rmSync(sortie, { force: true }); }
+  });
+} finally { fs.rmSync(TMP2, { recursive: true, force: true }); }
+
 // ---------- 3. reference v0.4.1 (dialogue de Kris) ----------
 const REF = JSON.parse(fs.readFileSync(path.join(RACINE, 'references', 'base_v041_dlg01.json'), 'utf8'));
 const DLG = process.argv[2] || REF.dossier;
@@ -214,6 +367,11 @@ else {
     assert.equal(A.qr07_coherence.complement_type_tour.evalues - A.qr07_coherence.complement_type_tour.conformes, o.type_tour_complement_sans_demande);
     assert.deepEqual([4, 5, 6].map(r => T(r).coherence.domaine_technique), [false, false, false]);
     assert.equal(A.qr08_mesure_cout.jetons_entree_distincts, 1); assert.equal(T(2).jetons.entree, o.jetons_entree_constants);
+  });
+  t('reference v0.4.1 avec les intentions figees : Q-1 = 1/5 (T5 seul), Q-2 = 114 mots (base QUAL-DLG01), aucune trace v0.4.2-r', () => {
+    const Ri = Q.noter(DLG, DEFS, { scenarioDefaut: 'QR-KRIS-REJEU', intentions: INT }).criteres_qr.ensemble;
+    assert.deepEqual([Ri.Q1.evalues, Ri.Q1.dans_plage, Ri.Q1.taux, Ri.Q1.declencheur_d0v2], [5, 1, 0.2, true]);
+    assert.equal(Ri.Q2.mediane, 114); assert.equal(Ri.Q13.statut, 'NON_EVALUE'); assert.equal(Ri.Q1.selon_forme_declaree.tours_avec_trace, 0);
   });
 }
 

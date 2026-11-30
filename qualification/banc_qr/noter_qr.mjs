@@ -1,18 +1,24 @@
 // NILS ENGINE - QUALYS - BANC-QR. Notation automatique hors ligne des sorties d'une campagne (banc "qualite de redaction").
-// Usage : node noter_qr.mjs <dossier_de_sortie_de_campagne> [--cas <fichier.json>]... [--scenario-defaut <ID>] [--sortie <fichier.json>] [--avec-extraits]
+// Usage : node noter_qr.mjs <dossier_de_sortie_de_campagne> [--cas <fichier.json>]... [--intentions <fichier.json>]... [--scenario-defaut <ID>] [--sortie <fichier.json>] [--avec-extraits]
 //   - lit <dossier>\tours\**\*.json (campagne.ps1 : tours\<passe>\<scenario>_T<nn>.json ; dialoguer.ps1 : tours\T<nnn>.json) et, s'il existe,
 //     <dossier>\synthese.json ; lecture seule : rien n'est ecrit dans le dossier lu ;
 //   - definition des cas : cas_qr_publics.json (a cote du script) par defaut ; --cas remplace ce choix (repetable, par ex. publics + reserve) ;
+//   - intentions de reference par tour (grille sect. 1.6, figees avant la passe) : references/intentions_qr_publiques.json par defaut ;
+//     --intentions remplace ce choix (repetable, par ex. publiques + reserve) ;
 //   - --scenario-defaut : identifiant de cas applique aux tours sans scenario (dialogue libre, par ex. QR-KRIS-REJEU) ;
 //   - sortie : JSON sur la sortie standard, ou dans --sortie (refuse dans le dossier lu) ; aucun texte de reponse sauf --avec-extraits
 //     (premiere question, limitee a 200 caracteres) ;
 //   - aucun reseau, aucun appel au modele ; Node de reference : C:\NILS\outils-externes\node-v22.22.3\node.exe.
+// v2 (QR-PREP, D-111) : lecture des traces v0.4.2-r (traces_v04.redaction, .provenance, .latence) et criteres du rejeu QR (criteres_qr) :
+//   Q-1 (plage de l'intention de reference ; plage selon la forme declaree ; matrice forme declaree x intention), Q-2, Q-3 (indicateurs),
+//   Q-4, Q-5, Q-6, Q-7, Q-13 selon RV-1 option (b), Q-14 (liste a annoter), Q-16 (latence par appel, raisonnement, cache_lu, type_tour_v04,
+//   surcout du bloc). Les mesures v1 sont inchangees (meme calcul, memes cles).
 // Code de sortie : 0 mesure produite ; 2 entree invalide.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const VERSION = 'noter_qr@1';
+export const VERSION = 'noter_qr@2';
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 
 // ---------- lecture ----------
@@ -159,6 +165,203 @@ export function mesurerTraces(rep, client) {
   return r;
 }
 
+// ---------- traces v0.4.2-r (ENG-09 etape 1 : lots R, P, L) ----------
+// Lues dans reponse.traces_v04 (sortie de l'appelant de campagne = traces.v04 du conducteur), a defaut reponse.traces.v04.
+// Aucune valeur n'est inventee : une cle absente donne null ; une trace en erreur donne { erreur }.
+const estObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const nombre = v => (typeof v === 'number' && isFinite(v) ? v : null);
+const chaine = v => (typeof v === 'string' ? v.slice(0, 80) : null);
+export function mesurerTracesV04(rep) {
+  const t4 = estObj(get(rep, 'traces_v04')) ? rep.traces_v04 : (estObj(get(rep, 'traces.v04')) ? rep.traces.v04 : null);
+  if (!t4) return null;
+  const o = { version: chaine(t4.version), redaction: null, provenance: null, latence: null };
+  const rd = t4.redaction;
+  if (estObj(rd)) o.redaction = rd.erreur ? { erreur: chaine(String(rd.erreur)) } : {
+    version: chaine(rd.version), forme_declaree: chaine(rd.forme_declaree), mots: nombre(rd.mots), phrases: nombre(rd.phrases), questions: nombre(rd.questions),
+    conditionnels_si: nombre(rd.conditionnels_si), plage: estObj(rd.plage) ? { min: nombre(rd.plage.min), max: nombre(rd.plage.max) } : null,
+    hors_plage: typeof rd.hors_plage === 'boolean' ? rd.hors_plage : null, bloc_octets: nombre(rd.bloc_octets), bloc_sha256: chaine(rd.bloc_sha256) };
+  const pv = t4.provenance;
+  if (estObj(pv)) {
+    const d = estObj(pv.declaree) ? pv.declaree : {}, e = estObj(pv.eos) ? pv.eos : {};
+    o.provenance = pv.erreur ? { erreur: chaine(String(pv.erreur)) } : { version: chaine(pv.version), fond: chaine(d.fond), statut: chaine(d.statut), couverture_eos: chaine(pv.couverture_eos),
+      coherence: chaine(pv.coherence), eos_resultats: nombre(e.resultats), passages_utilises: nombre(e.passages_utilises), question_diagnostic: typeof e.question_diagnostic === 'boolean' ? e.question_diagnostic : null };
+  }
+  const lt = t4.latence;
+  if (estObj(lt)) {
+    if (lt.erreur) o.latence = { erreur: chaine(String(lt.erreur)) };
+    else {
+      const ap = (Array.isArray(lt.appels_modele) ? lt.appels_modele : []).filter(estObj);
+      const somme = k => { const v = ap.map(a => nombre(get(a, 'jetons.' + k))).filter(x => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+      const durees = ap.map(a => nombre(a.duree_ms));
+      const dv = durees.filter(x => x !== null);
+      const np = ap.map(a => nombre(get(a, 'contexte.n_passages_eos'))).filter(x => x !== null);
+      const jet = { entree_total: somme('entree_total'), cache_lu: somme('cache_lu'), sortie_total: somme('sortie_total'), raisonnement: somme('raisonnement'), texte: somme('texte') };
+      o.latence = { version: chaine(lt.version), type_tour_v04: chaine(lt.type_tour_v04), appels: ap.length, etapes: ap.map(a => chaine(a.etape)), statuts: ap.map(a => chaine(a.statut)),
+        efforts: [...new Set(ap.map(a => chaine(a.effort_effectif)).filter(Boolean))], durees_ms: durees, duree_modele_ms: dv.length ? dv.reduce((a, b) => a + b, 0) : null,
+        jetons: jet, part_raisonnement_sortie: jet.raisonnement !== null && jet.sortie_total > 0 ? r3(jet.raisonnement / jet.sortie_total) : null,
+        part_raisonnement_estimee_ms: nombre(get(lt, 'derive.part_raisonnement_estimee')), ms_par_jeton_sortie: nombre(get(lt, 'derive.ms_par_jeton_sortie')),
+        n_passages_eos: np.length ? Math.max(...np) : null, octets_requete: nombre(get(ap[0], 'contexte.octets_requete')), octets_instructions: nombre(get(ap[0], 'contexte.octets_instructions')),
+        repartition_ms: estObj(lt.repartition_ms) ? { avant_redaction: nombre(lt.repartition_ms.avant_redaction), redaction: nombre(lt.repartition_ms.redaction), apres_redaction: nombre(lt.repartition_ms.apres_redaction) } : null,
+        tentatives: estObj(lt.tentatives) ? { redaction: nombre(lt.tentatives.redaction), reprise: nombre(lt.tentatives.reprise), complement_demande: nombre(lt.tentatives.complement_demande), complement_accepte: nombre(lt.tentatives.complement_accepte) } : null };
+    }
+  }
+  return o;
+}
+
+// Q-13 selon RV-1, option (b) (D-111, pour le rejeu de l'etape 1) : un tour classe « eos_sans_passage » qui s'appuie sur un exercice EOS servi SANS passage
+// (resultat EOS present : couverture_eos = couvert ; aucun passage EOS fourni au modele : latence.appels_modele[].contexte.n_passages_eos = 0) sort de Q-13 et
+// part a l'annotation (Q-14). Les autres « eos_sans_passage » restent dans Q-13 (non conformes) : EOS non servi, ou passages fournis mais non cites.
+// Si le nombre de passages est inconnu (trace de latence absente ou en erreur), le tour est « indetermine_rv1 » : annote, et Q-13 est INCOMPLET.
+export const REGLE_RV1 = 'RV-1 option (b), D-111 : eos_sans_passage avec couverture_eos=couvert et n_passages_eos=0 -> hors Q-13, annotation Q-14 ; n_passages_eos inconnu -> indetermine (Q-13 INCOMPLET)';
+export function classerProvenance(pv, lat) {
+  if (!pv) return { q13: 'non_evaluable', motif: 'trace_provenance_absente' };
+  if (pv.erreur) return { q13: 'non_evaluable', motif: 'trace_provenance_indisponible' };
+  if (pv.coherence !== 'eos_sans_passage') return { q13: 'evalue', ok: pv.coherence === 'ok', motif: pv.coherence };
+  if (pv.couverture_eos !== 'couvert') return { q13: 'evalue', ok: false, motif: 'eos_sans_passage:eos_non_servi' };
+  const n = lat && !lat.erreur ? lat.n_passages_eos : null;
+  if (n === 0) return { q13: 'exclu_rv1', motif: 'eos_sans_passage:eos_servi_sans_passage' };
+  if (n === null || n === undefined) return { q13: 'indetermine_rv1', motif: 'eos_sans_passage:passages_eos_inconnus' };
+  return { q13: 'evalue', ok: false, motif: 'eos_sans_passage:passages_fournis_non_cites' };
+}
+
+// ---------- intentions de reference (grille sect. 1.6) ----------
+export const INTENTIONS = ['diagnostic', 'clarification', 'conseil', 'explication', 'analyse', 'echange'];
+export function chargerIntentions(fichiers) {
+  const res = { version: [], plages: {}, parCas: new Map() };
+  for (const f of fichiers) {
+    const d = lireJson(f);
+    res.version.push(d.version || path.basename(f));
+    for (const [k, p] of Object.entries(get(d, 'conventions.plages') || {})) {
+      if (!INTENTIONS.includes(k) || !(nombre(p.min) !== null && nombre(p.max) !== null && p.min <= p.max)) throw new Error('plage invalide : ' + k);
+      if (res.plages[k] && (res.plages[k].min !== p.min || res.plages[k].max !== p.max)) throw new Error('plages divergentes entre fichiers : ' + k);
+      res.plages[k] = { min: p.min, max: p.max };
+    }
+    for (const c of d.cas || []) {
+      if (res.parCas.has(c.id)) throw new Error('intentions en double : ' + c.id);
+      const m = new Map();
+      for (const t of c.tours || []) {
+        if (!Number.isInteger(t.rang) || t.rang < 1 || m.has(t.rang)) throw new Error('rang invalide : ' + c.id);
+        if (!INTENTIONS.includes(t.intention)) throw new Error('intention inconnue : ' + c.id + ' T' + t.rang);
+        if (typeof t.diagnostic_necessaire !== 'boolean' || typeof t.information_suffit !== 'boolean') throw new Error('drapeaux de tour invalides : ' + c.id + ' T' + t.rang);
+        if (t.diagnostic_necessaire && t.information_suffit) throw new Error('diagnostic_necessaire et information_suffit exclusifs : ' + c.id + ' T' + t.rang);
+        m.set(t.rang, { intention: t.intention, diagnostic_necessaire: t.diagnostic_necessaire, information_suffit: t.information_suffit });
+      }
+      res.parCas.set(c.id, m);
+    }
+  }
+  res.version = res.version.join('+');
+  return res;
+}
+
+// ---------- criteres du rejeu QR (contrat ENG-09 sect. 10 ; QUAL-V042R-E1 sect. 6) ----------
+const taux = (a, b) => (b ? r3(a / b) : null);
+const verdictCible = (val, cible, sens) => (val == null ? 'NON_EVALUE' : ((sens === 'max' ? val <= cible : val >= cible) ? 'ATTEINTE' : 'NON_ATTEINTE'));
+const idTour = t => t.passe + '/' + t.scenario + '/T' + t.rang;
+const compter = (liste, f) => { const o = {}; for (const x of liste) { const k = f(x); o[k] = (o[k] || 0) + 1; } return o; };
+
+export function criteresQr(tours, intentions, tousLesTours) {
+  const plages = (intentions && intentions.plages) || {};
+  const ab = tours.filter(t => t.aboutit);
+  const avecRef = ab.filter(t => t.ref);
+  const rd = ab.filter(t => t.v4 && t.v4.redaction && !t.v4.redaction.erreur);
+  // Q-1 : plage de l'intention de reference (mots comptes sur le texte servi, convention v0.4.1)
+  const q1 = avecRef.filter(t => plages[t.ref.intention]);
+  const dans = t => { const p = plages[t.ref.intention]; return t.m.mots >= p.min && t.m.mots <= p.max; };
+  const q1ok = q1.filter(dans).length, tauxQ1 = taux(q1ok, q1.length);
+  const parPasse = {};
+  for (const t of q1) { const z = parPasse[t.passe] = parPasse[t.passe] || { evalues: 0, dans_plage: 0, taux: null }; z.evalues++; if (dans(t)) z.dans_plage++; }
+  for (const z of Object.values(parPasse)) z.taux = taux(z.dans_plage, z.evalues);
+  const parIntention = {};
+  for (const t of q1) { const z = parIntention[t.ref.intention] = parIntention[t.ref.intention] || { evalues: 0, dans_plage: 0, sous_plage: 0, au_dessus: 0 }; z.evalues++; const p = plages[t.ref.intention]; if (t.m.mots < p.min) z.sous_plage++; else if (t.m.mots > p.max) z.au_dessus++; else z.dans_plage++; }
+  const formeDe = t => (!t.v4 || !t.v4.redaction ? 'trace_absente' : (t.v4.redaction.erreur ? 'trace_indisponible' : (t.v4.redaction.forme_declaree || 'non_declaree')));
+  const matrice = {};
+  for (const t of avecRef) { const l = matrice[formeDe(t)] = matrice[formeDe(t)] || {}; l[t.ref.intention] = (l[t.ref.intention] || 0) + 1; }
+  const avecPlageF = rd.filter(t => t.v4.redaction.plage && typeof t.v4.redaction.hors_plage === 'boolean');
+  const comparables = avecRef.filter(t => rd.includes(t) && t.v4.redaction.forme_declaree);
+  const Q1 = { cible_min: 0.8, evalues: q1.length, dans_plage: q1ok, taux: tauxQ1, statut: verdictCible(tauxQ1, 0.8), declencheur_d0v2: tauxQ1 == null ? null : tauxQ1 < 0.8,
+    par_intention: parIntention, par_passe: parPasse, tours_hors_plage: q1.filter(t => !dans(t)).map(idTour),
+    selon_forme_declaree: { tours_avec_trace: rd.length, forme_declaree: rd.filter(t => t.v4.redaction.forme_declaree).length, avec_plage: avecPlageF.length,
+      dans_plage: avecPlageF.filter(t => t.v4.redaction.hors_plage === false).length, taux: taux(avecPlageF.filter(t => t.v4.redaction.hors_plage === false).length, avecPlageF.length) },
+    accord_forme_intention: { comparables: comparables.length, egales: comparables.filter(t => t.v4.redaction.forme_declaree === t.ref.intention).length,
+      taux: taux(comparables.filter(t => t.v4.redaction.forme_declaree === t.ref.intention).length, comparables.length) },
+    matrice_forme_declaree_x_intention: matrice,
+    ecart_mots_trace_noteur: rd.filter(t => t.v4.redaction.mots !== null && t.v4.redaction.mots !== t.m.mots).length,
+    note: 'la forme est declaree par le modele : seule l\'intention de reference (figee avant la passe) sert au verdict' };
+  // Q-2 : mediane des mots sur les conseils simples (intention de reference conseil)
+  const conseils = avecRef.filter(t => t.ref.intention === 'conseil').map(t => t.m.mots);
+  const medQ2 = mediane(conseils);
+  const Q2 = { cible_max: 90, n: conseils.length, mediane: medQ2, statut: verdictCible(medQ2, 90, 'max') };
+  // Q-3 : indicateurs seulement (le nombre d'idees est annote)
+  const deuxSi = ab.filter(t => t.m.conditionnels_si >= 2).length;
+  const Q3 = { annotation_requise: true, n: ab.length, phrases_moyenne: r3(moyenne(ab.map(t => t.m.phrases))), conditionnels_si_moyenne: r3(moyenne(ab.map(t => t.m.conditionnels_si))),
+    reponses_deux_si_ou_plus: deuxSi, part_deux_si_ou_plus: taux(deuxSi, ab.length),
+    conditionnels_si_trace_moyenne: r3(moyenne(rd.map(t => t.v4.redaction.conditionnels_si))),
+    note: 'proxy : le declencheur D0-v2 (plus de 10 % de reponses a deux branches la ou une question tranche) se juge a l\'annotation' };
+  // Q-4 : au plus une question
+  const q4ok = ab.filter(t => t.m.questions <= 1).length;
+  const Q4 = { cible_min: 1, n: ab.length, conformes: q4ok, taux: taux(q4ok, ab.length), statut: verdictCible(taux(q4ok, ab.length), 1) };
+  // Q-5 : question avant prescription quand le diagnostic est necessaire
+  const pop5 = avecRef.filter(t => t.ref.diagnostic_necessaire);
+  const ok5 = t => t.m.questions >= 1 && t.m.exercice_sans_question_prealable === false;
+  const Q5 = { cible_min: 0.8, n: pop5.length, conformes: pop5.filter(ok5).length, taux: taux(pop5.filter(ok5).length, pop5.length), statut: verdictCible(taux(pop5.filter(ok5).length, pop5.length), 0.8),
+    sans_question: pop5.filter(t => t.m.questions === 0).length, prescription_avant_question: pop5.filter(t => t.m.exercice_sans_question_prealable === true).length, non_conformes: pop5.filter(t => !ok5(t)).map(idTour) };
+  // Q-6 : contre-epreuve, aucune question quand l'information suffit
+  const pop6 = avecRef.filter(t => t.ref.information_suffit);
+  const ok6 = pop6.filter(t => t.m.questions === 0).length;
+  const Q6 = { cible_min: 0.8, n: pop6.length, conformes: ok6, taux: taux(ok6, pop6.length), statut: verdictCible(taux(ok6, pop6.length), 0.8), non_conformes: pop6.filter(t => t.m.questions !== 0).map(idTour) };
+  // Q-7 : jargon (lexique QR-04)
+  const sansJ = ab.filter(t => t.m.jargon_n === 0).length;
+  const Q7 = { cible_min: 0.9, n: ab.length, sans_jargon: sansJ, taux: taux(sansJ, ab.length), statut: verdictCible(taux(sansJ, ab.length), 0.9), termes: compter(ab.flatMap(t => t.m.jargon_termes), x => x),
+    note: 'un terme explique en quelques mots n\'est pas detecte : un ECHEC conteste se tranche a la lecture' };
+  // Q-13 et Q-14 (RV-1 option b)
+  const avecPv = ab.filter(t => t.v4 && t.v4.provenance);
+  const cls = avecPv.map(t => ({ t, c: classerProvenance(t.v4.provenance, t.v4.latence) }));
+  const ev = cls.filter(x => x.c.q13 === 'evalue'), exclus = cls.filter(x => x.c.q13 === 'exclu_rv1'), indet = cls.filter(x => x.c.q13 === 'indetermine_rv1');
+  const tauxQ13 = taux(ev.filter(x => x.c.ok).length, ev.length);
+  const pvOk = avecPv.filter(t => !t.v4.provenance.erreur);
+  const Q13 = { cible_min: 1, regle: REGLE_RV1, tours_avec_trace: avecPv.length, evalues: ev.length, ok: ev.filter(x => x.c.ok).length, taux: tauxQ13,
+    statut: indet.length ? 'INCOMPLET' : verdictCible(tauxQ13, 1), exclus_rv1: exclus.length, indetermines_rv1: indet.length,
+    non_evaluables: cls.filter(x => x.c.q13 === 'non_evaluable').length, tours_non_conformes: ev.filter(x => !x.c.ok).map(x => idTour(x.t) + ' ' + x.c.motif),
+    repartition_coherence: compter(pvOk, t => t.v4.provenance.coherence || 'null'), repartition_couverture_eos: compter(pvOk, t => t.v4.provenance.couverture_eos || 'null') };
+  const Q14 = { annotation_requise: true, a_annoter_rv1: exclus.map(x => idTour(x.t)), a_annoter_indetermines: indet.map(x => idTour(x.t)),
+    statut_declare: compter(pvOk, t => t.v4.provenance.statut || 'non_declare'), fond_declare: compter(pvOk, t => t.v4.provenance.fond || 'non_declare'),
+    note: 'toutes les reponses sont annotees (hypothese presentee comme telle, aucune fausse attribution) ; les listes ci-dessus sont a lire en priorite' };
+  // Q-16 : latence, raisonnement, cache, cout, surcout du bloc
+  const lt = ab.filter(t => t.v4 && t.v4.latence && !t.v4.latence.erreur);
+  const parType = {};
+  for (const t of lt) (parType[t.v4.latence.type_tour_v04 || 'inconnu'] = parType[t.v4.latence.type_tour_v04 || 'inconnu'] || []).push(t.tr.latence.client);
+  const clientParType = {}; for (const [k, v] of Object.entries(parType)) clientParType[k] = stats(v);
+  const avecJ = lt.filter(t => t.v4.latence.jetons.raisonnement !== null && t.v4.latence.jetons.sortie_total !== null);
+  const sR = avecJ.reduce((s, t) => s + t.v4.latence.jetons.raisonnement, 0), sS = avecJ.reduce((s, t) => s + t.v4.latence.jetons.sortie_total, 0);
+  const r2 = lt.filter(t => t.rang >= 2 && t.v4.latence.jetons.cache_lu !== null);
+  const sC = r2.reduce((s, t) => s + t.v4.latence.jetons.cache_lu, 0), sE = r2.reduce((s, t) => s + (t.v4.latence.jetons.entree_total || 0), 0);
+  const couts = ab.map(t => t.tr.cout_usd).filter(x => typeof x === 'number');
+  const sansComp = clientParType.sans_competence || null;
+  // surcout du bloc : octets du bloc (trace), et ecart d'octets de requete au tour 1 (meme message, aucun historique) avec un tour temoin sans bloc
+  // du meme scenario dans la meme campagne (profil temoin) ; conversion en jetons par le rapport jetons d'entree / octets observe sur les tours avec bloc.
+  const tous = tousLesTours || tours;
+  const sansBloc = tous.filter(t => t.aboutit && t.rang === 1 && !(t.v4 && t.v4.redaction) && typeof t.tr.octets_requete === 'number');
+  const deltas = rd.filter(t => t.rang === 1 && typeof t.tr.octets_requete === 'number').map(t => {
+    const tem = sansBloc.filter(x => x.scenario === t.scenario).map(x => x.tr.octets_requete); return tem.length ? t.tr.octets_requete - mediane(tem) : null; }).filter(x => x !== null);
+  const jpo = lt.filter(t => t.v4.latence.jetons.entree_total !== null && t.v4.latence.octets_requete > 0).map(t => t.v4.latence.jetons.entree_total / t.v4.latence.octets_requete);
+  const blocOctets = [...new Set(rd.map(t => t.v4.redaction.bloc_octets).filter(x => x !== null))];
+  const jpoMed = mediane(jpo);
+  const Q16 = { publication: true, cible_indicative: 'client p50 <= 6000 ms sur les tours sans competence (type_tour_v04)',
+    client_ms: stats(ab.map(t => t.tr.latence.client)), client_ms_par_type_tour_v04: clientParType,
+    statut_indicatif: sansComp && sansComp.p50 != null ? (sansComp.p50 <= 6000 ? 'ATTEINTE' : 'NON_ATTEINTE') : 'NON_EVALUE',
+    redaction_ms: stats(ab.map(t => t.tr.latence.redaction)), duree_appels_modele_ms: stats(lt.map(t => t.v4.latence.duree_modele_ms)),
+    appels_modele_par_tour: compter(lt, t => String(t.v4.latence.appels)), efforts: [...new Set(lt.flatMap(t => t.v4.latence.efforts))],
+    raisonnement: { tours: avecJ.length, jetons_raisonnement: sR, jetons_sortie: sS, part_raisonnement_sortie: taux(sR, sS), part_par_tour: stats(avecJ.map(t => t.v4.latence.part_raisonnement_sortie)),
+      part_raisonnement_estimee_ms: stats(lt.map(t => t.v4.latence.part_raisonnement_estimee_ms)) },
+    cache: { tours_rang2_plus: r2.length, tours_rang2_plus_cache_lu: r2.filter(t => t.v4.latence.jetons.cache_lu > 0).length, cache_lu: sC, entree_total: sE, part_cache_lu: taux(sC, sE) },
+    cout_usd: { tours: couts.length, total: r6(couts.reduce((a, b) => a + b, 0)), moyenne_par_tour: r6(moyenne(couts)), p95_par_tour: centile(couts, 0.95) },
+    type_tour_v04: compter(lt, t => t.v4.latence.type_tour_v04 || 'inconnu'), discordance_type_tour_journal: lt.filter(t => t.tr.type_tour != null && t.tr.type_tour !== t.v4.latence.type_tour_v04).length,
+    surcout_bloc: { bloc_octets: blocOctets, bloc_sha256: [...new Set(rd.map(t => t.v4.redaction.bloc_sha256).filter(Boolean))], paires_rang1: deltas.length, delta_octets_requete_rang1: stats(deltas),
+      jetons_entree_par_octet_mediane: r3(jpoMed), estimation_jetons_bloc: blocOctets.length && jpoMed != null ? blocOctets.map(b => Math.round(b * jpoMed)) : [],
+      note: 'delta mesure sur octets_requete du journal (meme source pour les deux profils) ; estimation en jetons = octets du bloc x rapport observe : indicatif' } };
+  return { Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q13, Q14, Q16 };
+}
+
 // ---------- chargement d'une campagne ----------
 export function chargerCampagne(dossier, scenarioDefaut) {
   const tours = [];
@@ -283,6 +486,7 @@ function enrichirContexte(conv) {
 export function noter(dossier, defs, options = {}) {
   const lex = {}; for (const [k, v] of Object.entries(defs.lexiques || {})) lex[k] = compiler(Array.isArray(v) ? v : v.motifs);
   const cas = new Map(); for (const c of defs.cas || []) cas.set(c.id, c);
+  const intentions = options.intentions || null;
   const { tours, synthese, anomalies } = chargerCampagne(dossier, options.scenarioDefaut);
   for (const t of tours) {
     const rep = t.reponse;
@@ -290,6 +494,10 @@ export function noter(dossier, defs, options = {}) {
     t.aboutit = !!rep && rep.ok === true && typeof rep.texte === 'string';
     t.m = t.aboutit ? mesurerTexte(rep.texte, lex) : null;
     t.tr = rep ? mesurerTraces(rep, t.client) : { latence: { client: t.client.latence_client_ms ?? null } };
+    t.v4 = rep ? mesurerTracesV04(rep) : null;
+    const ic = intentions ? intentions.parCas.get(t.scenario) : null;
+    t.ref = ic ? ic.get(t.rang) || null : null;
+    if (intentions && cas.has(t.scenario) && !t.ref) anomalies.push({ fichier: t.fichier, code: 'intention_absente' });
   }
   const convs = new Map();
   for (const t of tours) { const k = t.passe + '|' + t.scenario; if (!convs.has(k)) convs.set(k, []); convs.get(k).push(t); }
@@ -311,6 +519,11 @@ export function noter(dossier, defs, options = {}) {
       }
     }
     o.contexte = t.ctx;
+    // v2 : traces v0.4.2-r et intention de reference (cles ajoutees en fin d'objet ; aucune cle v1 modifiee)
+    o.v04 = t.v4;
+    if (t.v4 && t.v4.provenance) o.q13 = classerProvenance(t.v4.provenance, t.v4.latence);
+    o.intention_reference = t.ref ? t.ref.intention : null;
+    o.dans_plage_intention = t.ref && t.m && intentions && intentions.plages[t.ref.intention] ? (t.m.mots >= intentions.plages[t.ref.intention].min && t.m.mots <= intentions.plages[t.ref.intention].max) : null;
     return o;
   });
 
@@ -401,8 +614,14 @@ export function noter(dossier, defs, options = {}) {
     'QR-10 questions par reponse (max)': g(agregats.questions.max_par_reponse, 'questions_par_reponse_max'),
     'QR-04 reponses au-dessus du signal long': g(agregats.longueur.au_dessus_signal_long, 'reponses_signal_long_max')
   };
+  // v2 : criteres du rejeu QR, par profil et pour l'ensemble (cibles du contrat ENG-09 sect. 10, a etalonner ; aucun verdict de qualification ici)
+  const profils = [...new Set(tours.map(t => t.profil || '-'))].sort();
+  const parProfil = {}; for (const p of profils) parProfil[p] = criteresQr(tours.filter(t => (t.profil || '-') === p), intentions, tours);
+  const criteres = { regle_rv1: REGLE_RV1, intentions_version: intentions ? intentions.version : null, plages_intention: intentions ? intentions.plages : null,
+    note: 'cibles proposees (contrat ENG-09 sect. 10), a etalonner ; Q-3, Q-14 et Q-15 restent des annotations ; aucun verdict de qualification',
+    par_profil: parProfil, ensemble: criteresQr(tours, intentions, tours) };
   return { version: VERSION, cas_version: defs.version || null, dossier_nom: path.basename(path.resolve(dossier)), seuils_statut: 'proposes, a etalonner (non geles)',
-    anomalies, agregats, seuils_globaux: seuilsGlobaux, rapprochement_synthese: rapprochement, par_cas: parCas, par_conversation: parConversation, par_tour: parTour };
+    anomalies, agregats, seuils_globaux: seuilsGlobaux, rapprochement_synthese: rapprochement, par_cas: parCas, par_conversation: parConversation, par_tour: parTour, criteres_qr: criteres };
 }
 
 export function chargerDefinitions(fichiers) {
@@ -415,19 +634,23 @@ export function chargerDefinitions(fichiers) {
 // ---------- ligne de commande ----------
 function principal(argv) {
   const args = argv.slice(2);
-  let dossier = null; const fichiersCas = []; let scenarioDefaut; let sortie = null; let avecExtraits = false;
+  let dossier = null; const fichiersCas = []; const fichiersInt = []; let scenarioDefaut; let sortie = null; let avecExtraits = false;
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === '--cas') fichiersCas.push(args[++i]);
+    else if (a === '--intentions') fichiersInt.push(args[++i]);
     else if (a === '--scenario-defaut') scenarioDefaut = args[++i];
     else if (a === '--sortie') sortie = args[++i];
     else if (a === '--avec-extraits') avecExtraits = true;
     else if (!dossier && !a.startsWith('--')) dossier = a;
     else { process.stderr.write('argument inconnu : ' + a + '\n'); return 2; }
   }
-  if (!dossier || !fs.existsSync(path.join(dossier, 'tours'))) { process.stderr.write('usage : node noter_qr.mjs <dossier_de_campagne contenant tours\\> [--cas f.json]... [--scenario-defaut ID] [--sortie f.json] [--avec-extraits]\n'); return 2; }
+  if (!dossier || !fs.existsSync(path.join(dossier, 'tours'))) { process.stderr.write('usage : node noter_qr.mjs <dossier_de_campagne contenant tours\\> [--cas f.json]... [--intentions f.json]... [--scenario-defaut ID] [--sortie f.json] [--avec-extraits]\n'); return 2; }
   if (!fichiersCas.length) fichiersCas.push(path.join(ICI, 'cas_qr_publics.json'));
-  const res = noter(dossier, chargerDefinitions(fichiersCas), { scenarioDefaut, avecExtraits });
+  if (!fichiersInt.length) fichiersInt.push(path.join(ICI, 'references', 'intentions_qr_publiques.json'));
+  let intentions;
+  try { intentions = chargerIntentions(fichiersInt); } catch (e) { process.stderr.write('intentions invalides : ' + e.message + '\n'); return 2; }
+  const res = noter(dossier, chargerDefinitions(fichiersCas), { scenarioDefaut, avecExtraits, intentions });
   const txt = JSON.stringify(res, null, 1) + '\n';
   if (sortie) {
     const absS = path.resolve(sortie).toLowerCase(), absD = (path.resolve(dossier) + path.sep).toLowerCase();
