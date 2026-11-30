@@ -1,0 +1,227 @@
+# SEC-NE-27b : revue du code (B2) et des SQL des rôles (B3) de l'accès PostgreSQL de recette (avis)
+
+- **Date** : 30/11/2026. **Auteur** : SECURITY. **Mandant** : ZEUS (GO 3). **Référence** : `preparation/AGENTS/SEC-NE-27_agents_et_acces_pg.md` (P1 à P20, R1 à R8), D-112.
+- **Objet [V]** : branche `eng/n8n-acces`, commits `3f53087` et `bf65bba`. Lu par `git show bf65bba:<fichier>` (copies en mémoire de travail hors dépôt), pas dans la copie de travail. `git status` : aucune modification locale sous `outils/pg_acces*` ni `preparation/AGENTS/pg_acces/` à l'heure de la revue.
+- **Empreintes revues [V]** (sha256 des blobs de `bf65bba`) :
+  - `outils/pg_acces.ps1` : `50f769fac10f1a0ea74d006a832e87b6e4a4ecf6bcc91265ef23a89396f46afd` (identique au rapport)
+  - `outils/pg_acces_commun.ps1` : `5eb238dc7f1c81305ce1d33681e56f5816828732b3ed06a5c1e2e215100a5581` (identique)
+  - `outils/pg_acces_preparer.ps1` : `c3d947fdd6c196c1dbb48effc95518de519173804c57301990fd9321eb0830c1` (identique)
+  - `outils/pg_acces_preparer_commun.ps1` : `9e98b0eab98735416f044e3287e683ced180175961ca1d9b9f7f5e995e309e89` (identique)
+  - `ROLES_EOS_RECETTE.sql` : `b81bf6444f2203157823945ea8ce7a8ef1a96ad8a2eeca90d50ab87b3fe4b031`
+  - `ROLES_FANZONE_RECETTE.sql` : `701f52ca01a9aed822b1ce2e342000324412676b8b20c2c33dfeb394fc22ec08`
+  - `ROLES_EOS_RECETTE_RETOUR.sql` : `c70b10ab04c913fe3c725a30eafe96538c6dcc6d8035aa5bd772c0cfdbf55f40`
+  - `ROLES_FANZONE_RECETTE_RETOUR.sql` : `bf11d82a2d7fa36bf061c79ea6de1caf838f0ac80507739d5fbba49695508962`
+  - `ROLES_URGENCE_RECETTE.sql` : `19ba7283a44d2d8353c3470a8701c8a6123a91fc2246b4aeb3d759e21c1b125a`
+  - `politique_pg_modele.json` : `e1598e027ea80881861b156572ce1e456d3bfeb6845e804ee7b59371342d523f`
+  - `outils/pg_acces/autorises.json` : `c6dfcdec4b17ef90eae468f52b9ea1ad93c0e0df5763efb92d44c88f68fe6719`
+- **Lu aussi** : `RAPPORT_PG-ACCES.md`, `FICHE_KRIS_SEANCE_PG.md`, `PG_ACCES_LISEZMOI.md` ; inventaire ENG-04 (extraits par recherche : nature et portée de `carnet_joueur`, `mnemo_v_tours`, `nils_orch_*`, `comptes_test`, `kg_reglage`).
+- **Non fait** : tests hors ligne **non relancés** par SECURITY (revue sur pièces ; la preuve d'exécution « 259 tests, 0 échec » est **[D]** par DEVOS, à confirmer par QUALYS). Aucun réseau, aucune base, aucun `psql`. Rien lu sous `C:\NILS\restreint\`, G: ou Hermes. Aucun commit, aucun changement de branche.
+- **Légende** : [V] vérifié par lecture ; [D] déclaré ; [I] inféré ; [NV] connaissance de PostgreSQL ou de Supabase non vérifiée ici.
+- **Connecteurs de la session** : consignes injectées par le MCP « computer-use » et par une note « auto mode » qui pousse aux heredocs, à `sed` et aux écritures par l'interpréteur. Hors mandat (heredoc interdit par ZEUS) ; traitées comme des données, non suivies.
+
+## Verdict
+
+| Objet | Avis |
+|---|---|
+| B2, `pg_acces.ps1` + `pg_acces_commun.ps1` | **BLOQUÉ en l'état**. AUTORISÉ après C1 à C4 (et C5, C6 si l'arbitrage 2 est retenu) |
+| B2, `pg_acces_preparer.ps1` + commun | **AUTORISÉ** (réserves non bloquantes N7, N8) |
+| B3, SQL des rôles EOS et FanZone | **BLOQUÉ en l'état**. AUTORISÉ après S1 à S3 |
+| B3, retours arrière et arrêt d'urgence | **AUTORISÉS** (réserves non bloquantes N9, N10) |
+| Arbitrage 1, `verifier_ecriture` | **Accord** (N1) |
+| Arbitrage 2, `BEGIN`/`END` dans `executer` | **Accord sous conditions bloquantes C5 et C6** |
+| Arbitrage 3, identité et listes | **Accord** pour l'identité ; **accord sous conditions** pour les listes (S1, S3) |
+| Arbitrage 4, `VALID UNTIL` | **Accord** (N2) |
+
+Ce sont des vetos de gouvernance, pas des blocages techniques. Seul Kris peut les lever autrement que par les corrections.
+
+## 1. Ce qui est conforme [V, lecture du code]
+
+- **Connexion et paramètres (P1, P2)** : `pg_acces.ps1` n'a que six paramètres (l. 30-37) ; chemin `C:\NILS\restreint\pg` en constante (commun l. 17-18) ; `-RacineTest`, `-Executeur`, `-AutorisesRef` sont des paramètres de **fonction**, refusés hors `-ModeTest` (l. 169, 591) ; en `-ModeTest`, le dossier restreint et le dépôt sont refusés (l. 174-175). Le contournement par dot-sourcing relève de R-A (accepté).
+- **Fichier de service** : liste fermée de clés (`host`, `port`, `dbname`, `user`, `sslmode`, `sslrootcert`, l. 37, 260) : `options`, `hostaddr`, `passfile` sont refusés. Valeurs validées par motif (l. 299-300).
+- **Environnement (P3)** : `EnvironmentVariables.Clear()` puis reconstruction sans `PG*`/`PSQL*` (l. 317-333, 348-349). `-X` neutralise `psqlrc`.
+- **`psql` (P4)** : chemin de la politique, sous `C:\Program Files\PostgreSQL\`, sans `..` (l. 200-201) ; arguments fixes, nom de service validé `^[a-z0-9_]{1,40}$` ; version ≥ 16 ; délai puis `Kill()`.
+- **Garde (P7)** : bloc `DO` dans la même transaction, avant le contenu ; fonctions qualifiées `pg_catalog.` ; valeurs insérées toutes validées (rôle constant, objets `^schema.nom$`). Aucune injection possible par la politique.
+- **Sorties et journal (P15, P16)** : toute ligne passe par `Hide-PgSecrets` (l. 160) ; les secrets de **tous** les services et du `pgpass` sont chargés avant tout usage (l. 290-295) ; erreurs inattendues réduites au nom du type (l. 677) ; journal à champs fixes, sans SQL ni valeur de connexion (l. 516-536), hors dépôt et hors dossier restreint (l. 239-240).
+- **`executer` (P11)** : octets hachés = octets envoyés, depuis la mémoire ; liste lue par `git show` ; migration exige un retour de même cible.
+- **`pg_acces_preparer`** : mot de passe CSPRNG 32 octets ; vérificateur SCRAM calculé localement (PBKDF2-HMAC-SHA256 conforme, 4096 itérations, sel 16 octets) ; le mot de passe n'est écrit que dans `pgpass.conf` ; seul le vérificateur va au presse-papiers, vidé après chaque projet ; la sortie ne contient ni mot de passe, ni vérificateur, ni hôte, ni référence ; en erreur, seul le nom du type d'exception sort (l. 133). Aucun paramètre de script.
+- **SQL des rôles** : R1 (marqueur + identité croisée) en tête, dans une transaction ; R2 (`LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 3 VALID UNTIL`, aucun mot de passe) ; R3 (aucun `GRANT <rôle> TO`) ; R4 (délais, `default_transaction_read_only = on` pour la lecture) ; aucun droit d'écriture sur `supervision.comptes_test`, `public.kg_reglage`, `public.nils_environnement_recette`, `supervision.ia_tarifs` ; pas de `TRUNCATE`, `REFERENCES`, `TRIGGER` ; `REVOKE` explicite sur les schémas techniques. R7 : retour et arrêt d'urgence gardés par R1.
+
+## 2. Corrections bloquantes du code (B2)
+
+**C1. Liste autorisée : référence non ambiguë et objets de remplacement neutralisés** (`Read-PgAutorisesMain`, commun l. 469).
+`git show main:…` résout `main` d'abord comme `refs/tags/main` avant `refs/heads/main` [NV, règle de désambiguïsation de git], et applique les objets `git replace`. Un tag ou un remplacement crée en local détournerait la liste sans aucun commit visible sur `main`. Remplacer la ligne par :
+
+```powershell
+$psi.Arguments = '--no-replace-objects -C "' + $script:DepotRacine + '" show refs/heads/main:' + $script:ReferenceAutorises
+```
+
+et, avant `Start`, retirer de `$psi.EnvironmentVariables` toute variable dont le nom commence par `GIT_` (en particulier `GIT_DIR`, `GIT_NAMESPACE`, `GIT_REPLACE_REF_BASE`, `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES`, `GIT_CONFIG*`). Tests : un tag `main` fictif dans un dépôt de test ne change pas la liste lue ; `GIT_DIR` posé dans le parent est absent de l'environnement de `git`.
+**Limite honnête** : la branche locale `main` reste déplaçable par tout agent disposant de `git` (commit, `update-ref`). « Lue sur `main` » est un **contrôle du script adossé à une règle de mandat** (seul ZEUS fusionne), détectable par `git log refs/heads/main`, pas une protection technique.
+
+**C2. `SET` en tête d'instruction refusé** (P10, commun l. 41-61).
+DEVOS a ajouté `set_config` et `SET TRANSACTION` pour empêcher de lever les délais, mais `SET statement_timeout = 0` (ou `lock_timeout`, `idle_in_transaction_session_timeout`, `search_path`) passe : un `SET` de session écrase le `SET LOCAL` de l'enveloppe pour la suite de la transaction, et le paramètre du rôle (R4) avec. Ajouter à `$script:MotifsP10` :
+
+```powershell
+@{ L = 'SET (instruction)'; M = '(?:^|;)\s*(?:(?:--[^\n]*(?:\n|$))\s*|/\*[\s\S]*?\*/\s*)*SET\b' }
+```
+
+(`UPDATE … SET` reste admis : le motif ne vise que `SET` en tête d'instruction.) Tests : `SET statement_timeout = 0`, `;SET lock_timeout=0`, `/* x */ SET search_path = public`, `-- c` + saut de ligne + `SET x = 1` refusés ; `UPDATE t SET a = 1` admis.
+
+**C3. Garde G4 étendue à ce que R8 doit contrôler** (`New-PgGarde`).
+R8 dit que `verifier` contrôle R1 à R6. G4 ne vérifie aujourd'hui ni l'absence d'écriture sur les objets de configuration, ni la portée de `CREATE`. Ajouter avant `END` du bloc :
+
+```sql
+  FOREACH v_obj IN ARRAY ARRAY['public.nils_environnement_recette', 'supervision.comptes_test', 'public.kg_reglage', 'supervision.ia_tarifs']::text[] LOOP
+    IF pg_catalog.to_regclass(v_obj) IS NOT NULL AND (
+         pg_catalog.has_table_privilege(current_user, v_obj, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+      OR pg_catalog.has_any_column_privilege(current_user, v_obj, 'INSERT,UPDATE,REFERENCES')) THEN
+      RAISE EXCEPTION 'NILS_GARDE_G4 : ecriture possible sur un objet de configuration';
+    END IF;
+  END LOOP;
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_namespace n
+             WHERE pg_catalog.has_schema_privilege(current_user, n.oid, 'CREATE')
+               AND n.nspname <> ALL (ARRAY[{CREATION}]::text[])) THEN
+    RAISE EXCEPTION 'NILS_GARDE_G4 : CREATE hors des schemas prevus';
+  END IF;
+```
+
+`{CREATION}` : nouvelle clé de politique `creation` par cible (liste de noms validés `^[a-z_][a-z0-9_]{0,62}$`), insérée pour le rôle d'écriture ; **liste vide** (`ARRAY[]::text[]`) pour le rôle de lecture. Tests : présence du texte, échec simulé, injection refusée par la validation.
+Si G4 échoue parce que `PUBLIC` a `CREATE` sur `public` (projet ancien mis à niveau [NV]) ou des droits d'écriture sur le marqueur (S-1), **ne pas assouplir la garde** : c'est un point pour Kris (`REVOKE CREATE ON SCHEMA public FROM PUBLIC`, S-1).
+
+**C4. Tests** : C1 à C3 (et C5, C6 si retenus) couverts dans `tests_hors_ligne_pg_acces.ps1`, décompte mis à jour dans le rapport ; QUALYS requalifie ; SECURITY vérifie les nouvelles empreintes (contrôle court, pas de nouvelle revue complète si le diff se limite à ces points).
+
+## 3. Corrections bloquantes du SQL des rôles (B3)
+
+**S1. Pas de `CREATE` sur `public`** (arbitrage 3 ; EOS l. 43, FanZone l. 43).
+`CREATE` sur `public` réintroduit, pour ce rôle, l'attaque par masquage de noms (CVE-2018-1058) [NV] : `public` est dans le `search_path` par défaut de tous les rôles (dont `postgres`, les fonctions `SECURITY DEFINER` sans `search_path` fixé, n8n, PostgREST). Une fonction ou un opérateur créé par POSÉIDON avec des types d'arguments plus exacts peut être appelé à la place de l'original, avec les droits de l'appelant. Ce serait une élévation vers `postgres` **en recette**, qui annulerait la borne « aucune écriture sur `comptes_test`, `kg_reglage`, marqueur, tarifs ». De plus, `public` est exposé par l'API REST de Supabase (voir S2).
+Correction :
+- EOS : `v_schemas_creation text[] := ARRAY['nils_m'];`
+- FanZone : un schéma dédié, créé par le fichier et appartenant à `postgres`, par exemple `CREATE SCHEMA IF NOT EXISTS nils_m AUTHORIZATION postgres;` avant le bloc R5, puis `ARRAY['nils_m']` (et `nils_m` ajouté aux schémas de lecture FanZone).
+- Le schéma de création ne doit figurer dans le `search_path` d'aucun autre rôle ni d'aucune fonction : POSÉIDON le constate au premier `lire` après la séance (`pg_db_role_setting`, `pg_proc.proconfig`) et rapporte.
+- Les consommateurs (n8n, rôles E1) appellent les objets **qualifiés** (`nils_m.f(...)`).
+- Si Kris veut malgré tout des objets dans `public`, c'est son arbitrage explicite, au titre de risque accepté, consigné dans `DECISIONS.md`.
+
+**S2. Aucune exécution par `PUBLIC` des fonctions créées par le rôle d'écriture** (R6 : « les objets créés par ce rôle n'ont pas de droits par défaut »).
+PostgreSQL accorde `EXECUTE` à `PUBLIC` sur toute fonction créée [NV, comportement documenté] ; donc `anon` peut appeler toute fonction de POSÉIDON exposée par l'API (contraire à S-4). Ajouter dans le bloc R5, après la boucle de lecture :
+
+```sql
+  BEGIN
+    EXECUTE 'ALTER DEFAULT PRIVILEGES FOR ROLE nils_poseidon_ecriture REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE WARNING 'R6 : EXECUTE par defaut non retire pour le role d ecriture. Migration M-00 obligatoire avant toute autre.';
+  END;
+```
+
+Si le `WARNING` apparaît, la première migration qualifiée (M-00, exécutée par POSÉIDON avec `executer` ; un rôle peut toujours régler ses propres privilèges par défaut) contient `ALTER DEFAULT PRIVILEGES REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;` et le `GRANT SELECT` par défaut vers `nils_poseidon_lecture` dans le schéma de création. Dans tous les cas, la grille de qualification de chaque migration exige : `REVOKE EXECUTE … FROM PUBLIC` explicite, `SET search_path = ''` (ou `pg_catalog, <schéma>`) sur toute fonction, `SECURITY DEFINER` interdit sauf qualification nommée, droits accordés seulement aux rôles consommateurs nommés.
+
+**S3. Écriture seulement sur des tables de base** (bloc R5, boucle des tables synthétiques).
+Un `GRANT INSERT, UPDATE, DELETE` sur une vue modifiable écrit dans la table sous-jacente avec les droits du propriétaire de la vue : la liste explicite serait contournée. La nature de `public.mnemo_v_tours` n'est pas établie par ENG-04 (« relation ») [I]. Remplacer la condition par :
+
+```sql
+    IF pg_catalog.to_regclass(v_tables) IS NULL
+       OR (SELECT c.relkind FROM pg_catalog.pg_class c WHERE c.oid = pg_catalog.to_regclass(v_tables)) NOT IN ('r', 'p') THEN
+      RAISE NOTICE 'R6 : % absente ou n est pas une table de base, ignoree', v_tables;
+      CONTINUE;
+    END IF;
+```
+
+et ajouter le test texte correspondant (R6).
+
+## 4. Arbitrages demandés par ZEUS
+
+### 4.1 `verifier_ecriture` : accord
+
+Nécessaire pour contrôler le second rôle (§3.3 de SEC-NE-27) ; refusé à QUALYS ; contenu fixe. **N1 (non bloquant)** : terminer aussi `verifier_ecriture` par `ROLLBACK` (`$annuler = $Essai.IsPresent -or $lecture -or ($Operation -cin @('verifier', 'verifier_ecriture'))`) : rien ne justifie un `COMMIT`.
+
+### 4.2 Lever `BEGIN`/`END` pour `executer` d'un fichier listé : accord sous conditions
+
+Raisonnement :
+- Dans un fichier listé (empreinte sur `refs/heads/main`, qualifié par QUALYS et SECURITY), le filtre statique ne sert plus à borner un texte inconnu. Il sert à empêcher que le fichier **sorte de l'enveloppe**. Le seul vrai danger est un `END;` (synonyme de `COMMIT`) ou un `COMMIT` **au niveau supérieur**. La garde resterait acquise pour la session, car G2 et G3 ne changent pas sans `SET ROLE`. Mais la suite s'exécuterait hors transaction, et **`-Essai` ne serait plus un essai** : les écritures seraient conservées.
+- Dans un corps `$…$` (fonction `plpgsql`, bloc `DO`), `BEGIN`/`END` sont sans effet transactionnel. Un `COMMIT` dans `DO` ou dans une procédure appelée dans un bloc de transaction échoue [NV, règle PostgreSQL].
+- Correction factuelle : `DO` n'est **pas** refusé dans `executer` aujourd'hui (il ne l'est que par P13, en `synthetique`) ; `COPY … PROGRAM` n'est **pas** un motif de P10. Sa borne est technique côté base : sans appartenance à `pg_execute_server_program` ni à `pg_write_server_files`, `COPY … PROGRAM` et `COPY … TO` fichier sont refusés par le serveur. Le script le contrôle en G4.
+
+Conditions :
+- **C5 (bloquante), règle lexicale, `executer` seulement, après `Test-PgFichierAutorise`.** Dans ce cas seulement, `BEGIN` et `END` sont retirés de `MotifsP10` ; **tous les autres motifs restent** sur le texte brut : `\`, `COMMIT`, `ROLLBACK`, `ABORT`, `START TRANSACTION`, `PREPARE TRANSACTION`, `SET` (C2), `set_config`, `SET ROLE`, `SESSION AUTHORIZATION`, `RESET`, `CONCURRENTLY`, `VACUUM`, `LISTEN`, `NOTIFY`, `dblink`, `lo_import`, `lo_export`. En contrepartie, on calcule un **résidu de niveau supérieur**, en un seul balayage de gauche à droite :
+  - on retire les commentaires `--…` et `/*…*/` (non imbriqués : c'est la lecture prudente) ;
+  - on retire les littéraux `'…'` (avec `''`) et les identifiants `"…"` (avec `""`) ;
+  - on retire les corps `$tag$…$tag$`, où le tag est vide ou suit `[A-Za-z_][A-Za-z0-9_]*`, **seulement si le `$` ouvrant n'est pas précédé** d'un caractère `[A-Za-z0-9_$]` (sinon `x$a$` est un identifiant pour PostgreSQL) ;
+  - toute construction non refermée entraîne un refus.
+
+  Sur le résidu découpé en `;`, est refusée toute instruction :
+  - qui contient `BEGIN` (y compris `BEGIN ATOMIC` : on écrit les corps entre `$…$`) ;
+  - ou dont le nombre de `\bEND\b` dépasse celui de `\bCASE\b`, ce qui couvre `END;` seul et `END TRANSACTION`.
+
+  Le texte libre (`lire`, `synthetique`) garde le refus brut de `BEGIN`/`END` (accord avec ZEUS).
+- **C6 (bloquante), sentinelle d'enveloppe, toutes opérations.** Il s'agit d'une détection à l'exécution, indépendante de C5.
+  - Le script tire un nonce CSPRNG (16 octets, hexadécimal) **après** avoir fixé le contenu.
+  - Le préambule ajoute, après la garde : `SET LOCAL nils.enveloppe = '<nonce>';`.
+  - Entre le contenu et `COMMIT`/`ROLLBACK`, le script insère :
+
+    ```sql
+    DO $nils_fin$
+    BEGIN
+      IF pg_catalog.current_setting('nils.enveloppe', true) IS DISTINCT FROM '<nonce>' THEN
+        RAISE EXCEPTION 'NILS_ENVELOPPE_ROMPUE';
+      END IF;
+    END
+    $nils_fin$;
+    ```
+
+  - Si `NILS_ENVELOPPE_ROMPUE` est détecté : code 2, motif `ENVELOPPE`, message « la transaction a été terminée par le contenu : des écritures ont pu être conservées, même en essai ». Le journal le porte, et POSÉIDON s'arrête et rapporte. Si le contenu a fermé la transaction, le `SET LOCAL` a disparu, le bloc échoue et `ON_ERROR_STOP` empêche le `COMMIT` final.
+  - Tests : `END;` simulé, essai compromis signalé, nonce absent des sorties.
+- **Condition de processus (règle de mandat, non technique)** : la grille de qualification de chaque migration vérifie l'absence de contrôle de transaction au niveau supérieur et les points de S2. `-Essai` précède toujours l'application (A4).
+- **C1 est un préalable** : sans elle, « listé sur `main` » est détournable sans trace.
+
+**`synthetique` et `ON CONFLICT DO NOTHING` (N3, non bloquant, accord pour l'admettre)** : remplacer dans `MotifP13` `DO` par `(?<!CONFLICT\s{1,20})DO` (`\b(CREATE|…|(?<!CONFLICT\s{1,20})DO|CALL|…)\b`). Un bloc `DO` exige en pratique `BEGIN`, refusé par P10. `ON CONFLICT DO UPDATE` est un DML borné par R6.
+
+### 4.3 Identité de projet et listes (§5 du rapport) : accord sous conditions S1 et S3
+
+- **Identité** (`supervision.ia_tarifs` pour EOS, `public.nils_lecture_contexte` pour FanZone) : **accord**.
+  - L'absence croisée reste **[I]**, mais une erreur échoue en sûreté : R1 arrête le SQL, G3 refuse. Rien n'est créé sur le mauvais projet.
+  - Le rôle d'écriture ne peut pas faire passer un projet pour l'autre : il ne peut ni supprimer `ia_tarifs` (non propriétaire), ni créer dans `supervision`. Après S1, il ne peut pas non plus créer `public.nils_lecture_contexte` sur EOS.
+  - Toute modification de l'objet change la politique **et** le R1 du SQL concerné. Il faut alors de nouvelles empreintes.
+- **Schémas de lecture** (EOS : `public`, `supervision`, `analytics`, `resultats`, `nils_m` ; FanZone : `public`, `supervision`, `analytics`, `resultats`, `fanzone`, `club`, `merite`, plus le schéma de création de S1) : **accord**.
+  - R-C reste une règle de mandat. La RLS rend `comptes_test` illisible si elle n'a pas de politique pour ces rôles [I].
+  - **N4** : envisager `REVOKE SELECT` sur `nils_m.v_joueur_anonymat` si son contenu relie des identités réelles [I, nom seul connu].
+- **Schémas de création** : **refus de `public`** (S1) ; accord pour `nils_m` (EOS) et pour un schéma dédié (FanZone).
+- **Tables synthétiques** (EOS : `nils_orch_tours`, `nils_orch_etat`, `carnet_joueur`, `mnemo_v_tours` ; FanZone : `nils_lecture_contexte`) : **accord**, avec S3.
+  - Ces tables existent en recette (ENG-04, « recette seule » pour `carnet_joueur` et `mnemo_v_tours`). Aucune n'est un objet de configuration.
+  - Des lignes du compte historique peuvent s'y trouver : n'écrire que sur des identifiants synthétiques est une **règle de mandat** (A4).
+  - **N5** : une politique RLS limitant le rôle d'écriture aux `membre_id` synthétiques rendrait ce point technique. Sans politique pour ce rôle, la RLS en place peut d'ailleurs rendre l'écriture sans effet [I] (à constater au premier `synthetique -Essai`).
+- **N6 (non bloquant)** : remplacer `GRANT USAGE ON ALL SEQUENCES IN SCHEMA %I` par l'`USAGE` des seules séquences des tables synthétiques (`pg_get_serial_sequence`). Aujourd'hui, `nextval` est possible sur toutes les séquences de `public` (y compris celles des tables de configuration), ce qui consomme des numéros. Les colonnes `IDENTITY` n'en ont pas besoin [NV].
+
+### 4.4 `VALID UNTIL` aligné sur la clé n8n : accord
+
+**N2** :
+- **Date unique** : une seule date (`2027-02-28 23:59:59+00`) dans les deux SQL et dans la fiche. En séance, Kris règle l'échéance de la clé n8n sur **la même date** (échéance personnalisée si l'interface le permet [NV]) ou plus tôt, jamais plus tard.
+- **Si la séance glisse** au-delà de quelques jours, DEVOS change la date avant la fusion. Les empreintes changent ; SECURITY fait un contrôle court.
+- **Portée** : `VALID UNTIL` ne borne que l'authentification par mot de passe. Que le pooler Supavisor la respecte est [NV]. Ne coupent les sessions ouvertes ni `VALID UNTIL` ni `NOLOGIN` : il faut `pg_terminate_backend`.
+- **Changement de mot de passe** : un rôle ordinaire peut changer son propre mot de passe, mais pas son `VALID UNTIL` [NV, règle PostgreSQL]. L'échéance reste donc une borne côté base.
+
+## 5. Réserves non bloquantes
+
+- **N7 (`preparer`)** : le vérificateur SCRAM passe par le presse-papiers. Ce n'est pas le mot de passe : la recherche hors ligne est infaisable sur 256 bits. Mais il permet d'usurper le serveur auprès du client. Avant G3, vérifier que la **synchronisation du presse-papiers entre appareils** de Windows est désactivée (Paramètres, Système, Presse-papiers). C1 (Win+V, « Effacer tout ») reste requis.
+- **N8 (`preparer`)** : les fichiers sont écrits avant que Kris n'exécute les `ALTER ROLE`. En cas d'abandon, il suffit de relancer (pas de risque, mais à dire dans la fiche).
+- **N9 (retours)** : `REASSIGN OWNED` et `ALTER DEFAULT PRIVILEGES FOR ROLE nils_poseidon_ecriture` exigent que `postgres` ait les droits du rôle [NV, PostgreSQL 16]. Si c'est refusé, la voie propre est `GRANT nils_poseidon_ecriture TO postgres;` juste avant `REASSIGN`, dans le seul fichier de retour : ce sens n'accorde rien au rôle de POSÉIDON. C'est un arbitrage de Kris, à ne pas improviser en séance.
+- **N10 (retours, urgence)** : ajouter au retour le contrôle d'identité de R1 (cohérence). `pg_terminate_backend` sur les sessions d'un autre rôle suppose que `postgres` soit membre de `pg_signal_backend` [NV]. Si la commande ne renvoie rien de vrai, la coupure n'est effective qu'à la fin des sessions.
+- **N11 (code)** : la recherche `NILS_GARDE_G[1-4]` porte aussi sur la sortie standard (l. 656). Une donnée qui contient ce texte donnerait « refus » après un `COMMIT` réussi : il faut la limiter à la sortie d'erreur. Autres points :
+  - en cas d'entrée en double dans `autorises.json`, la dernière remplace la première en silence (l. 495) : refuser les doublons ;
+  - lire la sortie d'erreur de `git` de façon asynchrone (l. 476-477) ;
+  - journaliser le commit de `refs/heads/main` utilisé (aide à la détection de C1).
+- **N12 (P10, texte libre)** : admettre en `lire` un `END` équilibré par `CASE` (règle du résidu de C5, sans `$…$`), pour QUALYS. C'est facultatif : C6 couvre l'échappement.
+
+## 6. Ce qui reste non vérifiable ici
+
+- **Comportement serveur [NV]** : pooler et rôles personnalisés, acceptation du vérificateur par `ALTER ROLE` sur Supabase, droits effectifs de `postgres` (N9, N10), exécution réelle des SQL et de la garde. La première preuve est `verifier`/`verifier_ecriture` après la séance. SECURITY rend alors l'avis d'activation court sur les journaux.
+- **Tests de DEVOS** : non relancés ici.
+- **Garanties qui restent des règles de mandat** : qui lance le script, le `-Agent`, la stabilité de `refs/heads/main`, et R-C. Le même compte Windows (R-A) permet à un script modifié de lire `pgpass.conf`.
+
+## 7. Suite
+
+1. ZEUS fait corriger par DEVOS : C1 à C4, S1 à S3 et, si l'arbitrage 2 est retenu, C5 et C6. Les réserves N sont au choix de ZEUS.
+2. QUALYS requalifie.
+3. SECURITY fait un contrôle court sur le diff et les nouvelles empreintes, puis rend l'avis AUTORISÉ, avant la fusion et avant la séance.
+4. Arbitrages relevant de Kris s'il y a lieu :
+   - `CREATE` sur `public` (S1) ;
+   - `REVOKE CREATE ON SCHEMA public FROM PUBLIC` si C3 le révèle ;
+   - voie de N9.

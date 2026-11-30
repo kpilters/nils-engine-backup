@@ -1567,4 +1567,48 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - B5 : `n8n_acces.ps1` passe à `-Agent HEPHAISTOS|QUALYS`, QUALYS en lecture seule ; contrôle court du code avant la séance.
   - **Séance unique** : E0 (outils clients `psql`), N1 à N4 (n8n), G1 à G4 par projet de recette (certificat, SQL des rôles, vérificateur SCRAM calculé localement, politique), C1 (presse-papiers), E1 à E4 (agents : empreintes, sauvegarde, copie, contrôle `/mcp`, redémarrage) ; retour arrière à chaque étape ; un seul avis d'activation de SECURITY après la séance. À intégrer à SEC-NE-27 et au script n8n (paramètre de profil d'opérations, documenté comme règle de mandat).
 
+- **SEC-NE-26b, contrôle du code du script n8n : AUTORISÉ SOUS CONDITIONS** (`preparation/K2/n8n_acces/SEC-NE-26b_controle_code.md`). Le bloquant 2 de SEC-NE-26 reste en place : **Kris ne crée pas encore la clé**.
+  - Vérifié : E1 à E27 sur pièces ; garde de la clé ; transport réel relu ; 417 sur 418 tests sur extraction, l'échec venant de l'environnement (pas de dépôt Git) ; secrets 0.
+  - **Corrections C1 à C6** :
+    - C1 : `-Agent HEPHAISTOS|QUALYS`, QUALYS en lecture (règle de mandat) ;
+    - C2 : en mode test, toute clé qui ne commence pas par `CLE-FICTIVE-` est refusée ;
+    - C3 : **la structure de l'appelant est figée** sur la référence de `main` (indicateur `disabled`, `onError`, conditions, connexions), sinon la garde budgétaire peut être contournée ;
+    - C4 : le nœud `code` est limité à JavaScript, et le mode `combineBySql` du nœud `merge` est refusé ;
+    - C5 : les deux arbitrages ci-dessous ;
+    - C6 : la documentation fait d'HÉPHAÏSTOS l'opérateur ; Kris compare les empreintes à l'avis de levée.
+  - **Arbitrages** :
+    - E15 : liste `codes_admis_sha256` dans un fichier du dépôt lu sur `main`. Une entrée n'est admise que pour un candidat qualifié et fusionné, et ne lève que `require(`, pour un nœud dont l'empreinte et le nom correspondent ;
+    - `availableInMCP: true` est forcé à `false` à la création seulement, journalisé ;
+    - les choix de DEVOS (fichiers, `-Suffixe`, suppression des seuls workflows inactifs, journal) sont acceptés.
+  - **Précision demandée par Kris sur C1** : **C1 est une règle de mandat, pas une protection technique.** Le script ne peut pas identifier l'agent qui l'appelle : `-Agent` est déclaratif, et n'importe quel agent disposant de PowerShell peut déclarer `HEPHAISTOS`.
+    - Technique : seulement la cohérence interne. Une valeur d'`-Agent` inconnue est refusée, et `-Agent QUALYS` ne permet que la lecture.
+    - Règle de mandat : qui déclare quoi.
+    - Il en va de même pour `pg_acces.ps1`. Seuls les droits des rôles PostgreSQL bornent techniquement ce qui est fait avec chacun d'eux.
+    - La fiche de Kris, le LISEZMOI et la procédure doivent l'écrire ainsi (C6).
+  - **Ordre retenu par ZEUS** : PG-ACCES (en cours) ; puis un cycle unique de DEVOS (C1 à C6 du script n8n ; cycle 1 d'APP-3 : fiche D-1, D-2, « Dépendances », `CAMP-QR-01R` et `CAMP-QR-02R` dans `campagne_enveloppe`) ; puis qualification par QUALYS et contre-contrôle de SECURITY.
+  - **Fusion dans `main`, prérequis de E19 et E15** : `7b96f59` (APP-2, K5, étape 1, EX-3, acceptés) dès que la copie de travail est libre ; APP-3 et les scripts d'accès après leur qualification.
+- **ENG-09 v1.3** (`preparation/ENG-09/CONTRAT_V042R_v1_3.md`, ATHÉNA) :
+  - RV-1 (a) : une prescription EOS servie compte comme appui EOS ; trace `provenance@2` ; tests TP-06 à TP-14 pour l'étape 2 ;
+  - bases du §10 rectifiées : v0.4.1 Q-1 = 1/5, Q-7 = 2/5 ;
+  - E-8 tranché : un résultat EOS `ok` sans contenu utile vaut `non_couvert` ; `provenance_v04.js` est à aligner ;
+  - O-3 rappelé ;
+  - lot P : +0,25 jour.
+  - **K13-1 tranché par ZEUS (autonomie D-112 : libellé de version de trace, réversible, compatible avec les contrats)** : la ligne L-3 de l'avenant AV-1 v1.3 vise `provenance@2`.
+- **SEC-NE-27b, accès PostgreSQL** (`preparation/AGENTS/pg_acces/SEC-NE-27b_revue_code_sql.md`) :
+  - **code et SQL des rôles BLOQUÉS en l'état** ; `pg_acces_preparer`, les retours arrière et l'arrêt d'urgence sont AUTORISÉS ;
+  - **corrections du code** : C1 (liste autorisée lue par `git --no-replace-objects … show refs/heads/main:…`, variables `GIT_*` retirées) ; C2 (`SET` refusé en tête d'instruction) ; C3 (garde G4 étendue : aucune écriture sur les quatre objets de configuration, aucun `CREATE` hors des schémas de la politique) ; C4 (tests) ;
+  - **corrections du SQL** : S1 (pas de `CREATE` sur `public` : `nils_m` pour EOS, un schéma dédié pour FanZone) ; S2 (pas d'`EXECUTE` par défaut à `PUBLIC` sur les fonctions de POSÉIDON) ; S3 (écriture seulement sur des tables de base).
+  - **Arbitrages** :
+    - `verifier_ecriture` accordé (terminé par `ROLLBACK`) ;
+    - **`BEGIN`/`END` levés dans `executer` d'un fichier listé, sous C5** (règle lexicale) **et C6** (sentinelle `SET LOCAL` qui détecte une transaction fermée par le contenu) ;
+    - objets d'identité et listes accordés, avec S3 ;
+    - `VALID UNTIL` `2027-02-28`, et la clé n8n expire au plus tard à cette date.
+  - **QUAL-PG : REFUSÉ** (`preparation/AGENTS/pg_acces/QUAL-PG_qualification.md`) : 259/259 rejoués, 158 cas propres à QUALYS.
+    - **B-1** : un commentaire entre deux mots-clés (`PREPARE/**/TRANSACTION`, `SET/**/ROLE`) passe le filtre ; les commentaires sont à neutraliser avant le contrôle.
+    - **B-2** : la sortie est tronquée avant l'expurgation ; il faut expurger d'abord.
+    - E-1 à E-6 : recoupent SEC-NE-27b ; E-3 (expurgation sensible à la casse) ; E-5 (fiche : hacher les retours arrière et l'arrêt d'urgence, contrôler la branche `main`).
+    - `verifier_ecriture` entériné par ZEUS (avec `ROLLBACK`).
+  - **Décision de ZEUS** : toutes ces corrections (C1 à C6, S1 à S3, B-1, B-2, E-1 à E-5) sont faites dans **un seul cycle** de DEVOS, après le cycle n8n en cours. Puis requalification et contrôle court.
+  - **Conséquence pour l'option A** : S1 et les droits bornés empêchent POSÉIDON de créer des objets dans `public`, `resultats` ou `analytics`, où doivent vivre les objets de cartes. **L'installation des objets de cartes sera regroupée pour Kris**, sauf décision contraire de sa part, à présenter le moment venu.
+  - Points éventuels pour Kris : garder `public` (S1, non recommandé) ; `CREATE` de `PUBLIC` sur `public` si C3 le révèle ; retour arrière si `REASSIGN OWNED` est refusé.
 - **Incident récurrent** : septième mission de DEVOS avec des commandes interdites tentées (heredoc, `git config --get`). Sans effet, l'outil les refuse ; rappel renforcé dans chaque mandat.
