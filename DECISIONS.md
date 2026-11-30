@@ -894,4 +894,25 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - **Séance 1 réduite aux étapes 1 à 3** de la fiche 04, avec un point d'arrêt sur EC-11 ;
   - puis, dans la même séance si EC-11 est levé et si OUT-1 et l'avis SECURITY sont acquis, **séance 2a** (fiche 05, étapes 6 à 11) ;
   - CAMP-INT-01 est ensuite jouée par DEVOS en autonomie.
-  - Missions lancées à la reprise : **SEC-NE-20** (confirmation ciblée du jeton) ; **OUT-1** (DEVOS : (a), (b), (c) ci-dessus, E7, L4, attendus E3/E7, fiche 05 alignée sur `main`) ; **ENG-05**, contrat par ATHÉNA ; **ENG-08**, DEVOS dans `V04_2` après OUT-1, car ils partagent la copie de travail (D-083).
+  - Missions lancées à la reprise (voir D-086) : **SEC-NE-20** (confirmation ciblée du jeton) ; **OUT-1** (DEVOS : (a), (b), (c) ci-dessus, E7, L4, attendus E3/E7, fiche 05 alignée sur `main`) ; **ENG-05**, contrat par ATHÉNA ; **ENG-08**, DEVOS dans `V04_2` après OUT-1, car ils partagent la copie de travail (D-083).
+
+## D-086. SEC-NE-20 : jeton de campagne CONFIRMÉ SOUS CONDITIONS ; OUT-1 lancé
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3, D-085).
+- **Avis de SECURITY** : `preparation/K2/SEC-NE-20_jeton.md`. Pas de veto. Points confirmés sur pièces :
+  - portée limitée au nœud « Webhook campagne » et à la garde ;
+  - révocation par désactivation, `campagnes_ouvertes: []` ou rotation, effective dès la requête suivante ;
+  - protection : jeton hors dépôt, présent seulement dans l'en-tête, masqué dans les erreurs ;
+  - usage autonome sous conditions.
+- **Limite connue** : le fichier du jeton reste lisible par le compte Windows des agents. L'interdiction de l'ouvrir relève du mandat, pas d'une barrière du système. Elle est tenue par la conception, des règles de refus (K5, décision de Kris, procédure de configuration) et la revue des transcriptions.
+- **Validité maîtrisée** : échéance `ouvert_jusqu_au`, d'au plus **7 jours** par ouverture, vérifiée par la garde. À l'échéance, refus `canal_expire` sans coût. Rotation à chaque fin de séance, à chaque incident et au plus tard tous les 30 jours.
+- **Exigences pour OUT-1** :
+  - E1 à E4 **bloquantes** avant l'étape 12 et avant tout usage autonome ;
+  - E5 à E8 non bloquantes.
+  - Constats de Kris en séance 2a : K1 à K6, dont les trois tests à coût nul de K4.
+- **Après une erreur pendant une fenêtre ouverte** : après `deux_erreurs_consecutives` ou `cout_non_mesure`, un seul nouvel essai est admis. Un second arrêt revient à ZEUS.
+- **OUT-1 confié à DEVOS** (branche `eng/out-1`). Le contrat est formé par :
+  - D-085, points (a) et (b) ;
+  - SEC-NE-20 §6 (E1 à E8) ;
+  - QUAL-S2b (E7, L4, attendus E3 et E7) ;
+  - l'alignement de la fiche 05.
