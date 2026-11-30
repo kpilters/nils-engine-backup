@@ -1,37 +1,25 @@
-# Paquet K2 consolidé — une page (ZEUS, 30/11/2026, après D-075 et D-078)
+# Paquet K2 — page finale (ZEUS, 30/11/2026, après D-082 à D-084)
 
-Réponse attendue : « d'accord sauf … ». Déjà tranché, non resoumis : ENG-04 (D-074), doctrine (D-075), évaluation réelle (D-078). Détails : `preparation/ENG-01/AVENANT_v0_4_E1_E2_v1_1.md`, `preparation/ENG-01/CONDITIONS_RETRAIT_DRAPEAUX.md`, `preparation/ENG-06/CONTRAT_CORRECTION_SELECTION_v1_1.md`, `preparation/ALP-C4/SEC-NE-17_prealables_C5_C6.md`, `preparation/K2/appelant_demo/`.
+Réponse attendue : « d'accord sauf … ». Déjà tranché, non resoumis : K2-1 (D-082), ENG-04 (D-074), doctrine (D-075), évaluation réelle (D-078), budgets par agent dans leur principe (D-082).
 
 ## 1. Décisions de Kris (recommandation par défaut)
 
 | # | Décision | Par défaut | Conséquence | Risque résiduel |
 |---|---|---|---|---|
-| K2-1 | **Avenant AV-1 v1.1 et drapeaux** : E-1 par `v04` ; E-2 par `controle_contexte` ; `aiguillage_seul` et `selection_v04` dans la liste fermée ; `controle_contexte` et `selection_v04` allumés dans l'Alpha après rejeu QUALYS conforme ; QUALYS au lieu de la contresignature JEV ; condition de retrait par drapeau ; K-3 (une correction devenue défaut n'est plus tenue à l'équivalence V-0) ; repli sans `memoire` si E-2 échoue | **oui** | Gel de l'avenant ; fusion de v0.4.1 | Le repli ferait perdre `memoire` à l'Alpha |
-| K2-2 | **Pas de passes de comparaison au conducteur historique** (P2-a, V-0 v0.4.0) ; équivalence drapeaux éteints prouvée hors ligne | **oui** | Effort concentré sur v0.4.1 | Pas de référence en ligne du conducteur historique |
-| K2-3 | **v0.4.1 en recette** : import dans un nouveau workflow inactif ; appelant de campagne (registre, plafond par campagne) ; `callerIds` du candidat et d'Appels ouverts pendant les campagnes ; instance : _à nommer_ ; identifiants « Recette » confirmés ; aucun agent sur le MCP de l'instance | **oui** | NILS ENGINE tourne en recette | Un workflow de plus ; `availableInMCP: true` hérité |
-| K2-4 | **`debrief` dans l'Alpha**, accès développé (ENG-05) | **oui** | +1 mission | — |
-| K2-5 | **Canal d'exécution autonome des campagnes** : un webhook n8n de recette dédié aux campagnes NILS ENGINE, protégé par un jeton de campagne (hors dépôt, révocable), appelé par un script local des agents ; le plafond est appliqué **côté recette** par le registre de l'appelant. Les agents n'ont accès à aucun autre identifiant | **oui** | DEVOS et QUALYS lancent seuls les campagnes niveaux 2 et 3 dans leur enveloppe | Appels réseau du W3 vers la recette par les agents ; un jeton sur le W3 (limité à la recette et au plafond) |
-| K2-6 | **Profils de test représentatifs en recette** : golfeurs synthétiques `SYNTH-*` (fiche, index, carnet, cartes, préférences), définis par ATHÉNA et QUALYS, préparés par DEVOS, **appliqués par Kris** en recette après levée d'EC-11 ; **textes des conversations de campagne** (profils synthétiques) conservés en recette et lisibles par QUALYS après comptage F, V, G+ | **oui** | Évaluation de la mémoire, de la personnalisation, des données de jeu | Écriture de données de test en recette |
+| K2-2 | Pas de passes de comparaison au conducteur historique (P2-a, V-0 v0.4.0) ; équivalence drapeaux éteints prouvée hors ligne (D-081) | **oui** | Effort sur v0.4.1 | Pas de référence en ligne du conducteur historique |
+| K2-3 | **v0.4.1 en recette** (`715e4388…`, reproduit sur `main`) : import dans un nouveau workflow inactif ; instance : _à nommer_ ; identifiants « Recette » confirmés ; `availableInMCP: false` constaté ; aucun agent sur le MCP de l'instance | **oui** | NILS ENGINE tourne en recette | Un workflow de plus en recette |
+| K2-4 | `debrief` dans l'Alpha, accès développé (ENG-05) | **oui** | +1 mission | — |
+| K2-5 | **Canal autonome des campagnes** : appelant de campagne (webhook, jeton hors dépôt, aucune exécution conservée par n8n, interrupteur `campagnes_ouvertes`, plafond par enveloppe côté recette) ; agents autonomes dans leur enveloppe aux conditions de SEC-NE-19b §4 ; `dialoguer.ps1` réservé à Kris | **oui** | Dialogue de Kris et campagnes sans intervention par passe | Jeton lisible par le compte Windows ; dépassement d'au plus un tour |
+| K2-6 | **Profils de test** `SYNTH-G01` à `G08` (`preparation/K2/PROFILS_TEST_RECETTE_v1.md`) appliqués par Kris en recette **après EC-11** ; admission par `kg_reglage.conducteur_comptes` (voie « pilote ») sous avis de SECURITY ; textes des campagnes synthétiques lisibles par QUALYS | **oui** | Évaluation de la mémoire, de la personnalisation, des données de jeu (séance 2b) | Écriture de données de test en recette |
+| K2-7 | **Budgets LLM, autorisation d'exécution** : `ENV-DEVOS` 10, `ENV-QUALYS` 15, `ENV-BENCH` 15, `ENV-KRIS` 10 = **50 USD** ; redimensionnés sur la consommation réelle (hausse soumise à Kris) | **oui** | CAMP-INT-01 (DEVOS, 2,3 à 5,7 USD), CAMP-EVAL-01 (QUALYS, 6,1 à 15,1 USD), dialogues | — |
+| K2-8 | **Borne d'entrée** de 40 000 jetons par étape pour l'estimation conservatrice (la sortie est bornée à 4 000 par le conducteur) | **oui** | Estimations prudentes quand une mesure manque | Surestimation possible |
+| K2-9 | **ENG-08, chiffres citables** (`preparation/ENG-08/CONTRAT_CHIFFRES_CITABLES_v1.md`) : drapeau `chiffres_v04` ajouté à la liste fermée (banc seulement) ; la trace porte des valeurs de données de jeu en chaîne banc et sur profils synthétiques (après avis de SECURITY) | **oui** | Mesure automatique de la fiabilité (M8) ; candidat v0.4.2 | — |
 
-**Enveloppes proposées (USD, API du LLM, estimation ≈ 0,011 à 0,027 par tour d'après la répétition à blanc)** :
+## 2. Séance 2a (fiche `preparation/K2/INTERVENTION_KRIS_05.md`, partie 2a)
+Jeton créé et déposé hors dépôt ; table de registre ; import du candidat v0.4.1 (empreinte vérifiée, `availableInMCP` faux) ; import de l'appelant (réglages d'exécution constatés, `callerIds` explicites) ; **tarif d'embedding** renseigné (recommandé) ; puis **ton premier dialogue avec NILS ENGINE** (`dialoguer.ps1`) et ouverture de CAMP-INT-01 (`GO_CAMP_…`), jouée par DEVOS seul. Rotation du jeton en fin de séance.
 
-| Campagne | Niveau | Contenu | Estimation | Enveloppe |
-|---|---|---|---|---|
-| CAMP-INT-01 | 2 | v0.4.1 en recette : 10 conversations de démonstration × 3 profils de drapeaux, deux passes | 2,5 à 6 | **10** |
-| CAMP-EVAL-01 | 3 | 50 cas CONT et ≈ 40 scénarios de golfeurs représentatifs, 3 passes (variabilité) ; grille de qualité de QUALYS (10 mesures de D-078) | 17 à 42 | **60** |
-| CAMP-QUAL-A1 | 3 | Passes de qualification de l'Alpha (CONT ≈ 660 tours, R4/AIG ≈ 1 350) | 22 à 55 | **80**, présentée à K3 |
+## 3. Séance 1 (si pas encore faite) et 2b
+Séance 1 (`INTERVENTION_KRIS_04.md` étapes 1 à 3) : requêtes de structure, EC-11. Elle conditionne la 2b (profils, CAMP-EVAL-01 avec les scénarios SC-01 à SC-40 de QUALYS et v0.4.2).
 
-Suivi : registre par campagne en recette, rapprochement avec le tableau de bord du fournisseur, rapport de consommation à chaque fin de campagne ; un dépassement prévisible de plus de 20 % me revient avant d'être engagé.
-
-## 2. Décisions techniques de ZEUS (pour information)
-v0.4.1 (ENG-02, ENG-06 v1.1) développé sur `eng/02-v041` ; appelant de démonstration et répétition à blanc (D-077, corrigées par D-078) ; principes D-075 intégrés ; banc CONT et grille de qualité de QUALYS étendus dans la mission de qualification existante.
-
-## 3. Interventions manuelles
-**Séance 1, quand tu veux** : tarif `gpt-6.2-sol` ; requêtes de structure ×4 ; noms des rôles ; EC-11. Fiche : `preparation/K2/INTERVENTION_KRIS_04.md` (étapes 1 à 3).
-**Séance 2, après qualification de v0.4.1** : import ; appelant de campagne ; webhook et jeton (K2-5) ; profils de test (K2-6). Fiche mise à jour à ce moment. Ensuite, plus d'intervention par passe.
-
-## 4. Prérequis bloquants
-Fusion de v0.4.1 : K2-1, qualification. Séance 2 : K2-3, K2-5, K2-6, v0.4.1 qualifié. Profils avec identité : EC-11 levé. `propositions_memoire` en ligne : O-6, R-17.N1, N3.
-
-## 5. En parallèle (sans toi)
-ENG-06 v1.1 (DEVOS) ; banc CONT par principe et grille de qualité (QUALYS) ; script de campagne et appelant de campagne (DEVOS) ; ENG-05 ensuite.
+## 4. En parallèle, sans toi
+ENG-08 (v0.4.2) ; correction E7, L4 de l'outillage ; ENG-05 (`debrief`) ; mission suivante O-1, O-11, R-4 (autocorrection) ; scénarios SC-01 à SC-40 après K2-6.
