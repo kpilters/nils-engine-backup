@@ -10,7 +10,7 @@ POSÉIDON travaille sur **EOS Recette** et **FanZone Recette** par deux rôles P
 
 | Nature | Quoi |
 |---|---|
-| **Technique, côté base** (résiste à un script modifié) | droits des deux rôles, `VALID UNTIL` (28/02/2027), délais et lecture seule par défaut du rôle de lecture, absence de ces rôles en production |
+| **Technique, côté base** (résiste à un script modifié) | droits des deux rôles, `VALID UNTIL` (28/02/2027), lecture seule par défaut du rôle de lecture, absence de ces rôles en production. **Les délais (`statement_timeout` et autres) ne sont une garantie de la base que pour le rôle de lecture** (lecture seule : il ne peut pas les modifier). **Un rôle ordinaire peut modifier ses propres délais** (`ALTER ROLE <lui-même> SET statement_timeout = 0`, règle PostgreSQL [NV]) : pour le rôle d'écriture, les délais sont remis en `SET LOCAL` à chaque appel par le script (contrôle du script) et `ALTER` est refusé en `synthetique` (P13) ; pour `executer`, la grille de qualification des fichiers refuse `ALTER ROLE` (N13). Le rôle ne peut pas modifier son `VALID UNTIL` |
 | **Contrôle du script** (valable tant que le script n'est pas modifié) | garde G1 à G4, liste fermée d'opérations, empreintes lues sur `main`, refus des `\`, environnement `psql` reconstruit, expurgation, journal |
 | **Règle de mandat** | qui lance le script ; le choix du rôle d'après `-Agent` (déclaratif) ; **QUALYS en lecture seulement** ; ne jamais lire ni recopier une donnée réelle (compte historique, compte réservé des bancs) |
 

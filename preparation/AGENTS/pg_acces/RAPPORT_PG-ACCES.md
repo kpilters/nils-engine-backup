@@ -17,7 +17,7 @@
 | `preparation/AGENTS/pg_acces/ROLES_EOS_RECETTE.sql`, `ROLES_FANZONE_RECETTE.sql` | création des rôles (R1 à R6) |
 | `…_RETOUR.sql` (×2), `ROLES_URGENCE_RECETTE.sql` | retour arrière et arrêt d'urgence (R7) |
 | `politique_pg_modele.json` | politique modèle (copiée par Kris) |
-| `tests_hors_ligne_pg_acces.ps1` | 362 tests (259 à la livraison initiale, +103 au cycle 1), `psql` simulé |
+| `tests_hors_ligne_pg_acces.ps1` | 375 tests (259 à la livraison initiale, +103 au cycle 1, +13 au cycle ACCES-C3), `psql` simulé |
 | `FICHE_KRIS_SEANCE_PG.md`, ce rapport | |
 
 ## 2. Preuves d'exécution [V]
@@ -187,3 +187,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File preparation\AGENTS\pg_acces\
 ```
 
 Résultat : `Total : 362 tests, 0 échec(s).`, code 0 (environ 15 s, y compris quatre dépôts `git` synthétiques créés sous le dossier temporaire et supprimés en fin de série).
+
+## 10. Cycle ACCES-C3 (SEC-NE-27c : R-C5a, N13)
+
+- **R-C5a** : `Test-PgResidu` (donc `executer` d'un fichier listé seulement) refuse le texte brut qui contient un `$` précédé d'un chiffre ou d'un caractère `U+0080` à `U+FFFF` (motif `[0-9\u0080-\uFFFF]\$`, refus `P10`, faux positifs acceptés, y compris dans un commentaire ou un littéral). `$1`, `$12` et les corps `$$..$$` / `$tag$..$tag$` ordinaires restent admis. Vérifié à la main : sans la règle, le résidu de `SELECT 1 AS é$a$; END; SELECT 1 AS é$a$;` masque `END;` (le défaut est réel) ; avec la règle, refus P10. Aucun autre fichier de code touché (`pg_acces.ps1`, scripts de préparation, SQL, `autorises.json` inchangés).
+- **N13** : notice `PG_ACCES_LISEZMOI.md` corrigée : les délais ne résistent à un script modifié que pour le rôle de lecture ; un rôle ordinaire peut modifier ses propres délais ; garde-fous réels (`SET LOCAL` à chaque appel, `ALTER` refusé en `synthetique`, grille de qualification qui refuse `ALTER ROLE`, `VALID UNTIL` non modifiable par le rôle).
+- **Tests ajoutés (13)** : 6 refus (lettre non ASCII avant `$a$` avec `END;` entre deux occurrences, avant `$$`, `U+FFFF`, chiffre avant `$a$`, chiffre avant `$a$` avec `END;` entre deux occurrences, combinaison), 6 admissions (`$1`, `$12`, `$$` et `$f$` ordinaires, lettre non ASCII sans `$`, chiffre sans `$`), 1 test de position du motif (dans `Test-PgResidu` seulement, une occurrence). Aucun attendu existant modifié. Les caractères non ASCII sont construits par code (`[char]0x00E9`) : les fichiers restent en ASCII.
+- **Résultat** : `Total : 375 tests, 0 échec(s).` (362 + 13), code 0.
+- **Non fait** (N11, partiel) : recherche `NILS_GARDE_G[1-4]` sur la sortie standard, doublons de `autorises.json`, journalisation du commit de `main`. Non demandés dans cette mission. À ajouter à la grille de qualification des migrations (règle de mandat, sans code) : aucun `EXECUTE` dynamique qui compose `SET` ou `set_config` ; aucun `ALTER ROLE`.
+- Statut : livré par DEVOS ; non recetté. Empreintes : voir le message de livraison à ZEUS.

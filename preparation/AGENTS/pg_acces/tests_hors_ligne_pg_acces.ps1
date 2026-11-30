@@ -1249,6 +1249,38 @@ T 'P10' 'C5 : le residu retire commentaires, litteraux, identifiants et corps' {
     ($r -replace '\s+', ' ').Trim() -ceq 'a b e h k m'
 }
 
+# ---- R-C5a (SEC-NE-27c) : un chiffre ou un caractere >= U+0080 avant $ est refuse dans un fichier liste (lecture ambigue des corps $tag$)
+$eac = [string][char]0x00E9
+$rc5aKo = [ordered]@{
+    'lettre non ASCII avant $a$, END; entre deux occurrences' = ("SELECT 1 AS " + $eac + '$a$; END; SELECT 1 AS ' + $eac + '$a$;')
+    'lettre non ASCII avant $$' = ('SELECT 1 AS ' + $eac + '$$ x $$;')
+    'caractere U+FFFF avant $' = ('SELECT 1 AS a' + [string][char]0xFFFF + '$a$;')
+    'chiffre avant $a$' = 'SELECT 1$a$x$a$;'
+    'chiffre avant $a$, END; entre deux occurrences' = "SELECT 1`$a`$; END; SELECT 2`$a`$;"
+    'lettre non ASCII et chiffre, sans END' = ('SELECT 2$a$ AS ' + $eac + '$b$;')
+}
+foreach ($k in $rc5aKo.Keys) {
+    T 'P10' ('R-C5a : fichier liste, refuse : ' + $k) { $r = Test-Fichier 'rc5a.sql' $rc5aKo[$k]; (Test-Refus $r 'P10') -and ((Get-SqlCalls).Count -eq 0) }
+}
+$rc5aOk = [ordered]@{
+    'parametre $1' = 'SELECT $1;'
+    'corps $$ ordinaire (espace avant)' = 'DO $$ BEGIN PERFORM 1; END $$;'
+    'corps $f$ ordinaire' = "CREATE FUNCTION nils_m.f() RETURNS int LANGUAGE plpgsql AS `$f`$ BEGIN RETURN 1; END `$f`$;"
+    'lettre non ASCII sans $ (litteral)' = ("SELECT '" + $eac + "' AS x;")
+    'chiffre sans $' = 'SELECT 12 AS x;'
+    'chiffre apres le $ (parametre $12)' = 'SELECT $12 FROM t;'
+}
+foreach ($k in $rc5aOk.Keys) {
+    T 'P10' ('R-C5a : fichier liste, admis : ' + $k) { $r = Test-Fichier 'rc5aok.sql' $rc5aOk[$k]; ($r.Code -eq 0) -and ((Get-SqlCalls).Count -eq 1) }
+}
+T 'P10' 'R-C5a : le test vaut pour executer seulement (Test-PgResidu) ; lire et synthetique n y sont pas soumis (inchange)' {
+    $t = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\pg_acces_commun.ps1'), $Utf8)
+    $motif = '[0-9\u0080-\uFFFF]\$'
+    $o = [System.StringComparison]::Ordinal
+    $i = $t.IndexOf('function Test-PgResidu {', $o); $j = $t.IndexOf('function Test-PgTexteSql {', $o); $m1 = $t.IndexOf($motif, $o)
+    ($i -gt 0) -and ($j -gt $i) -and ($m1 -gt $i) -and ($m1 -lt $j) -and ($t.IndexOf($motif, $m1 + 1, $o) -lt 0)
+}
+
 # ---- C6 : sentinelle d'enveloppe
 T 'P7' 'C6 : SET LOCAL du nonce apres la garde, avant le contenu ; bloc DO apres le contenu, avant la fin (5 operations)' {
     $f = New-SqlFile 'c6.sql' 'SELECT 1;'

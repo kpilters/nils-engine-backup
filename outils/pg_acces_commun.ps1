@@ -605,6 +605,9 @@ function Get-PgResidu {
 function Test-PgResidu {
     # C5 : sur le residu decoupe en ';', refus de toute instruction qui contient BEGIN, ou dont le nombre de END depasse celui de CASE.
     param([string]$Texte)
+    # R-C5a (SEC-NE-27c) : pour PostgreSQL, un chiffre ou un caractere >= U+0080 (octets \200-\377) suivi de $ ne peut pas ouvrir un corps $tag$ ;
+    # le balayage du residu ne reproduit pas exactement le lexeur dans ces deux cas. Le texte brut est donc refuse (faux positifs acceptes : $1 et $$..$$ ordinaires restent admis).
+    if (Test-PgMotif -Texte $Texte -Motif '[0-9\u0080-\uFFFF]\$') { Stop-PgRefus 'P10' 'fichier : un $ precede d un chiffre ou d un caractere non ASCII est refuse (lecture ambigue des corps $..$).' }
     $res = Get-PgResidu -Texte $Texte
     if ($null -eq $res) { Stop-PgRefus 'P10' 'fichier : commentaire, litteral, identifiant ou corps $..$ non referme.' }
     foreach ($st in $res.Split(';')) {
