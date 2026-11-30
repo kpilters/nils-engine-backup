@@ -2,14 +2,14 @@
  "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "QUAL-V041",
  "famille": "PRIN-P6", "intitule": "D-075 principe 6 : drapeaux de transition mesurables (traces, liste fermee, reversibilite) ; les mesures de retrait agregees sont produites par le harnais (mesures_retrait)",
  "statut_famille": "banc ouvert, non gele ; attendus tires d'ENG-06 v1.1 sect. 4 (n_validation, T-12, T-13, T-14) et sect. 7 ; CONDITIONS_RETRAIT_DRAPEAUX sect. 1",
- "reference": "ENG-06 v1.1 sect. 4, 4.1 T-12 a T-14, sect. 7 ; CONDITIONS_RETRAIT_DRAPEAUX v1 ; AV-1 v1.1 sect. 2",
+ "reference": "ENG-06 v1.1 sect. 4, 4.1 T-12 a T-14, sect. 7 ; CONDITIONS_RETRAIT_DRAPEAUX v1 ; AV-1 v1.1 sect. 2 ; AV-1 v1.2 sect. 2 (VERSION_SELECTION@2, D-080 ; QUAL-V041-R2)",
  "donnees": "synthetiques",
  "cas": [
   { "id": "SYNTH-PRIN-P6-01", "sens": "positif", "regles": ["ENG-06 sect. 4 n_validation", "T-13"], "principes": ["P6"],
-    "intitule": "traces.v04.selection presente si et seulement si selection_v04 est allume ; version de la liste fermee @3 sur v0.4.1",
+    "intitule": "traces.v04.selection presente si et seulement si selection_v04 est allume, version du noeud @2 (AV-1 v1.2 sect. 2) ; version de la liste fermee @3 sur v0.4.1",
     "tours": [ { "message": "Je suis pas dispo le mardi",
       "controles": [
-       { "regle": "T-13", "obs": "v04.selection.version", "op": "egal", "valeur": "nils.v04.selection@1", "si": { "drapeau": "selection_v04", "valeur": true } },
+       { "regle": "T-13 ; AV-1 v1.2 sect. 2", "obs": "v04.selection.version", "op": "egal", "valeur": "nils.v04.selection@2", "si": { "drapeau": "selection_v04", "valeur": true } },
        { "regle": "T-13", "obs": "selection_regles", "op": "egal", "valeur": ["S-2"], "si": { "drapeau": "selection_v04", "valeur": true } },
        { "regle": "T-13", "obs": "v04.selection", "op": "absent", "si": { "drapeau": "selection_v04", "valeur": false } },
        { "regle": "AV-1 v1.1 sect. 2", "obs": "v04.drapeaux.version", "op": "egal", "valeur": "nils.v04.drapeaux@3", "si": { "dossier": "V04_1" } },

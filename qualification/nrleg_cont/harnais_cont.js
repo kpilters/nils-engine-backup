@@ -12,20 +12,28 @@
 //     laisse un defaut connu : echec attendu drapeau eteint, exige drapeau allume), drapeaux_requis (sinon NON_APPLICABLE), controle.si ;
 //   - mesures de retrait (D-075 P6) : selection_v04 et controle_contexte, par passe ;
 //   - --empreintes-tours : empreinte par tour de la sortie normalisee (equivalence entre candidats).
+// v0.3 (QUAL-V041-R2) :
+//   - empreinte attendue du candidat portee par un PROFIL (liste fermee PROFILS : dossier, fichier, empreinte, drapeaux), parametre --profil ;
+//     --dossier seul reste accepte et designe le profil en vigueur de ce dossier (PROFIL_DU_DOSSIER) ; profil et dossier incoherents = arret ;
+//   - le profil historique v0.4.1-r0 (bcee7cb7, QUAL-V041) ne sert qu'a montrer que le banc discrimine ; il n'est pas qualifiable ;
+//   - aucun attendu n'est porte par le profil : les attendus restent dans les cas (contrats en vigueur).
 // Bouchons (seuls points non executes) : 2 lectures PostgreSQL (mecanisme de banc_aig.js), sous-workflows « Appels (initial) » et
 // « Appels (complement) » (resultats synthetiques deterministes), noeuds HTTP du modele (reponse synthetique au format Responses),
 // « Garde budget » traverses sans execution.
 // Aucun reseau, aucune variable d'environnement, aucune ecriture de fichier : le resultat sort sur la sortie standard (JSON).
-// Usage : node harnais_cont.js <racine_extraction> --dossier <V04_28-11|V04_1> --mode <mode> [--cas d1,d2] [--date AAAA-MM-JJ] [--detail] [--empreintes-tours]
+// Usage : node harnais_cont.js <racine_extraction> (--profil <v0.4.0|v0.4.1|v0.4.1-r0> | --dossier <V04_28-11|V04_1>) --mode <mode> [--cas d1,d2] [--date AAAA-MM-JJ] [--detail] [--empreintes-tours]
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
-const VERSION_HARNAIS = 'nils.qualys.nrleg_cont.harnais@0.2';
+const VERSION_HARNAIS = 'nils.qualys.nrleg_cont.harnais@0.3';
 const HIST = ['qualification', 'index_memoire', 'propositions_memoire', 'conseil_decider', 'eos_ouvert', 'conserver_texte_synthetique', 'aiguillage_seul'];
-const CANDIDATS = {
-  'V04_28-11': { fichier: 'workflow_conducteur_v0_4_0_cand.json', sha: 'daf83f8b68bd41d53ef5cd5f4d4f62c36302930e3e796cb50ec02e55d0c1a24b', drapeaux: HIST },
-  'V04_1': { fichier: 'workflow_conducteur_v0_4_1_cand.json', sha: 'bcee7cb7b7018aea6808400af3fcde0e0d1dda91864c73fa830d27127b4e82f6', drapeaux: [...HIST, 'controle_contexte', 'selection_v04'] }
+// Profils (liste fermee) : seul endroit ou figurent les empreintes attendues des candidats.
+const PROFILS = {
+  'v0.4.0': { dossier: 'V04_28-11', fichier: 'workflow_conducteur_v0_4_0_cand.json', sha: 'daf83f8b68bd41d53ef5cd5f4d4f62c36302930e3e796cb50ec02e55d0c1a24b', drapeaux: HIST },
+  'v0.4.1': { dossier: 'V04_1', fichier: 'workflow_conducteur_v0_4_1_cand.json', sha: '715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca', drapeaux: [...HIST, 'controle_contexte', 'selection_v04'] },
+  'v0.4.1-r0': { dossier: 'V04_1', fichier: 'workflow_conducteur_v0_4_1_cand.json', sha: 'bcee7cb7b7018aea6808400af3fcde0e0d1dda91864c73fa830d27127b4e82f6', drapeaux: [...HIST, 'controle_contexte', 'selection_v04'], historique: true }
 };
+const PROFIL_DU_DOSSIER = { 'V04_28-11': 'v0.4.0', 'V04_1': 'v0.4.1' };
 const SHA_CS_GELE = 'b13b8bc84bac9de6e6d454727cf74f4ada29d39c6c2dbecc280d0e9e1f4d80df';   // jsCode de « Comprendre et selectionner » dans l'export gele 792622d8...
 // Profils de drapeaux (null = appel sans champ v04, contrat v0.3.2 strict)
 const MODES = { sans_v04: null, eteint: {}, eteint_explicite: { controle_contexte: false, selection_v04: false },
@@ -42,25 +50,29 @@ const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 
 // ---------- arguments ----------
 const args = process.argv.slice(2);
-const opt = { date: null, detail: false, dossier: null, mode: null, cas: null, empreintes: false };
+const opt = { date: null, detail: false, dossier: null, profil: null, mode: null, cas: null, empreintes: false };
 const pos = [];
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
-  if (a === '--date') opt.date = args[++i]; else if (a === '--detail') opt.detail = true; else if (a === '--dossier') opt.dossier = args[++i];
+  if (a === '--date') opt.date = args[++i]; else if (a === '--detail') opt.detail = true; else if (a === '--dossier') opt.dossier = args[++i]; else if (a === '--profil') opt.profil = args[++i];
   else if (a === '--mode') opt.mode = args[++i]; else if (a === '--cas') opt.cas = args[++i]; else if (a === '--empreintes-tours') opt.empreintes = true;
   else pos.push(a);
 }
 const RACINE = path.resolve(pos[0] || path.join(__dirname, '..', '..'));
 const arretsIntegrite = [];
-const DOSSIER = opt.dossier || 'V04_28-11';
 const MODE = opt.mode || 'eteint';
-if (!CANDIDATS[DOSSIER]) { console.log(JSON.stringify({ version: VERSION_HARNAIS, arret: ['dossier hors liste fermee : ' + DOSSIER] })); process.exit(2); }
+if (opt.dossier !== null && !(opt.dossier in PROFIL_DU_DOSSIER)) { console.log(JSON.stringify({ version: VERSION_HARNAIS, arret: ['dossier hors liste fermee : ' + opt.dossier] })); process.exit(2); }
+const PROFIL = opt.profil || PROFIL_DU_DOSSIER[opt.dossier || 'V04_28-11'];
+if (!Object.prototype.hasOwnProperty.call(PROFILS, PROFIL)) { console.log(JSON.stringify({ version: VERSION_HARNAIS, arret: ['profil hors liste fermee : ' + PROFIL] })); process.exit(2); }
+const CANDIDAT = PROFILS[PROFIL];
+const DOSSIER = CANDIDAT.dossier;
+if (opt.dossier !== null && opt.dossier !== DOSSIER) { console.log(JSON.stringify({ version: VERSION_HARNAIS, arret: ['profil ' + PROFIL + ' et dossier ' + opt.dossier + ' incoherents'] })); process.exit(2); }
 if (!(MODE in MODES)) { console.log(JSON.stringify({ version: VERSION_HARNAIS, arret: ['mode hors liste fermee : ' + MODE] })); process.exit(2); }
 const DRAPEAUX_MODE = MODES[MODE];
-for (const k of Object.keys(DRAPEAUX_MODE || {})) if (!CANDIDATS[DOSSIER].drapeaux.includes(k)) arretsIntegrite.push('mode ' + MODE + ' : drapeau ' + k + ' inconnu du dossier ' + DOSSIER);
+for (const k of Object.keys(DRAPEAUX_MODE || {})) if (!CANDIDAT.drapeaux.includes(k)) arretsIntegrite.push('mode ' + MODE + ' : drapeau ' + k + ' inconnu du dossier ' + DOSSIER);
 const drapeauAllume = k => !!(DRAPEAUX_MODE && DRAPEAUX_MODE[k] === true);
 const DOSSIERS_CAS = (opt.cas ? opt.cas.split(',') : [path.join(__dirname, 'ouvert'), path.join(__dirname, 'principes')]).map(d => path.resolve(d));
-const F_CAND = path.join(RACINE, 'engine', 'conducteur', DOSSIER, 'candidat', CANDIDATS[DOSSIER].fichier);
+const F_CAND = path.join(RACINE, 'engine', 'conducteur', DOSSIER, 'candidat', CANDIDAT.fichier);
 const F_BA = path.join(RACINE, 'engine', 'conducteur', DOSSIER, 'src', 'banc_aig.js');
 
 // ---------- dates (D-072 A-4 : date_ref = date d'execution, Europe/Paris), calcul independant de l'outil teste ----------
@@ -397,8 +409,8 @@ function classer(cas, r) {
 
 // ---------- programme ----------
 function principal() {
-  const sortie = { version: VERSION_HARNAIS, node: process.version, date_ref: DATE_REF, racine: path.basename(RACINE), dossier: DOSSIER, mode: MODE, drapeaux_envoyes: DRAPEAUX_MODE,
-    candidat_sha256: CAND_SHA, candidat_conforme: CAND_SHA === CANDIDATS[DOSSIER].sha, noeud_selection_gele: BASE, harnais_sha256: sha(fs.readFileSync(__filename)),
+  const sortie = { version: VERSION_HARNAIS, node: process.version, date_ref: DATE_REF, racine: path.basename(RACINE), profil: PROFIL, profil_historique: !!CANDIDAT.historique, dossier: DOSSIER, mode: MODE, drapeaux_envoyes: DRAPEAUX_MODE,
+    candidat_sha256: CAND_SHA, candidat_conforme: CAND_SHA === CANDIDAT.sha, noeud_selection_gele: BASE, harnais_sha256: sha(fs.readFileSync(__filename)),
     fichiers_cas: {}, arret: null, familles: {}, resultats: [] };
   if (!sortie.candidat_conforme) arretsIntegrite.push('empreinte du candidat inattendue');
   if (arretsIntegrite.length) { sortie.arret = arretsIntegrite; console.log(JSON.stringify(sortie, null, 1)); process.exit(2); }

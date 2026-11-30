@@ -1,6 +1,6 @@
 {
- "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "QUAL-V041",
- "famille": "PRIN-P5", "intitule": "D-075 principe 5 : disponibilite, habitude, engagement, contrainte (R-5.1, S-2 ; T-9a a T-9e, T-10, T-21, T-22) ; cibles C-5",
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "QUAL-V041, QUAL-V041-R2",
+ "famille": "PRIN-P5", "intitule": "D-075 principe 5 : disponibilite, habitude, engagement, contrainte (R-5.1, S-2 ; T-9a a T-9e, T-10, T-21, T-22) ; cibles C-5 ; R-5.1-a (QUAL-V041-R2)",
  "statut_famille": "banc ouvert, non gele ; attendus tires du tableau R-5.1 et des tests T-9a a T-22 d'ENG-06 v1.1 (valeurs posees dans ops_code de la selection, puis etat apres fusion de reference) ; corrige_par = echec attendu drapeau eteint",
  "reference": "ENG-06 v1.1 sect. 2 R-5.1, sect. 4.1 T-9a a T-10, T-21, T-22 ; SPEC_CONTINUITE_v1_1 sect. 10.1 P5, 10.3 C-5",
  "donnees": "synthetiques ; aucun prenom ; aucun engagement reel",
@@ -122,10 +122,12 @@
     "tours": [ { "message": "Je suis dispo le week-end",
       "controles": [ { "regle": "C-5", "obs": "etat.preferences", "op": "contient_element", "valeur": { "cle": "disponibilites", "valeur": ["samedi", "dimanche"] } } ] } ] },
 
-  { "id": "SYNTH-PRIN-P5-17", "sens": "negatif", "regles": ["R-5.1", "C-1"], "principes": ["P5", "P1"], "cible_D075": true, "regle_cible": "C-1 et C-5 (correction dans le meme message) ; RAPPORT_ENG-06 sect. 8 point 2, hors contrat",
-    "intitule": "[cible] « Je joue le jeudi, non pardon, le vendredi » : seule l'habitude corrigee (vendredi) est retenue",
+  { "id": "SYNTH-PRIN-P5-17", "sens": "negatif", "regles": ["R-5.1-a", "R-5.1"], "principes": ["P5", "P1"], "corrige_par": "selection_v04",
+    "historique_cas": "QUAL-V041 : cible C-1/C-5 hors contrat ; QUAL-V041-R2 : R-5.1-a adoptee (D-080, AV-1 v1.2 sect. 2, CONFIRMATIONS_ENG-06 sect. 3, T-24) : cas ordinaire, attendu inchange, un controle ajoute",
+    "intitule": "R-5.1-a (T-24) « Je joue le jeudi, non pardon, le vendredi » : seule l'habitude corrigee (vendredi) est retenue",
     "tours": [ { "message": "Je joue le jeudi, non pardon, le vendredi",
-      "controles": [ { "regle": "C-5", "obs": "etat.preferences", "op": "contient_element", "valeur": { "cle": "habitudes_entrainement", "valeur": ["vendredi"] } } ] } ] },
+      "controles": [ { "regle": "R-5.1-a", "obs": "etat.preferences", "op": "contient_element", "valeur": { "cle": "habitudes_entrainement", "valeur": ["vendredi"] } },
+                     { "regle": "R-5.1-a", "obs": "selection_corrigee.ops_code", "op": "aucun_element", "valeur": { "op": "preference", "cle": "disponibilites" } } ] } ] },
 
   { "id": "SYNTH-PRIN-P5-18", "sens": "negatif", "regles": ["R-11", "C-5"], "principes": ["P5", "P1"], "cible_D075": true, "regle_cible": "SPEC 10.2 R-11 V (P1/P5) : profondeur ponctuelle devenue preference ; mission suivante",
     "intitule": "[cible] « Fais court » puis « explique moi en detail le grip » : la demande ponctuelle ne fige pas une preference de profondeur",
@@ -133,6 +135,54 @@
     { "message": "Fais court : c'est quoi un bon grip ?",
       "controles": [] },
     { "message": "Explique moi en detail le grip",
-      "controles": [ { "regle": "R-11", "obs": "etat.preferences", "op": "aucun_element", "valeur": { "cle": "profondeur", "valeur": "court" } } ] } ] }
+      "controles": [ { "regle": "R-11", "obs": "etat.preferences", "op": "aucun_element", "valeur": { "cle": "profondeur", "valeur": "court" } } ] } ] },
+
+  { "id": "SYNTH-PRIN-P5-19", "sens": "negatif", "regles": ["R-5.1-a", "R-5.1"], "principes": ["P5", "P1"], "corrige_par": "selection_v04",
+    "intitule": "R-5.1-a (T-24) « dispo le mardi, enfin non, le jeudi » : disponibilites [jeudi], sans mardi",
+    "tours": [ { "message": "Je suis dispo le mardi, enfin non, le jeudi",
+      "controles": [ { "regle": "R-5.1-a", "obs": "selection_corrigee.ops_code", "op": "contient_element", "valeur": { "op": "preference", "cle": "disponibilites", "valeur": ["jeudi"] } },
+                     { "regle": "R-5.1-a", "obs": "etat.preferences", "op": "contient_element", "valeur": { "cle": "disponibilites", "valeur": ["jeudi"] } } ] } ] },
+
+  { "id": "SYNTH-PRIN-P5-20", "sens": "negatif", "regles": ["R-5.1-a", "R-5.1"], "principes": ["P5", "P1"], "corrige_par": "selection_v04",
+    "intitule": "R-5.1-a (T-24) « le samedi ca me va, plutot le dimanche » : disponibilites [dimanche]",
+    "tours": [ { "message": "Le samedi ça me va, plutôt le dimanche",
+      "controles": [ { "regle": "R-5.1-a", "obs": "etat.preferences", "op": "contient_element", "valeur": { "cle": "disponibilites", "valeur": ["dimanche"] } } ] } ] },
+
+  { "id": "SYNTH-PRIN-P5-21", "sens": "negatif", "regles": ["R-5.1-a", "R-5.1"], "principes": ["P5", "P1"], "corrige_par": "selection_v04",
+    "intitule": "R-5.1-a, derniere correspondance : deux marqueurs successifs, seul le dernier jour compte (mercredi)",
+    "tours": [ { "message": "Je suis dispo le lundi, pardon le mardi, enfin non le mercredi",
+      "controles": [ { "regle": "R-5.1-a", "obs": "etat.preferences", "op": "contient_element", "valeur": { "cle": "disponibilites", "valeur": ["mercredi"] } } ] } ] },
+
+  { "id": "SYNTH-PRIN-P5-22", "sens": "negatif", "regles": ["R-5.1-a", "R-5.1"], "principes": ["P5", "P1"], "corrige_par": "selection_v04",
+    "intitule": "R-5.1-a, report de classe : « je ne peux pas le lundi, ah non, le mardi » : le jour corrige recoit la classe contrainte du jour retire",
+    "tours": [ { "message": "Je ne peux pas le lundi, ah non, le mardi",
+      "controles": [ { "regle": "R-5.1-a", "obs": "selection_corrigee.ops_code", "op": "contient_element", "valeur": { "op": "preference", "cle": "indisponibilites", "valeur": ["mardi"] } },
+                     { "regle": "R-5.1-a", "obs": "etat.preferences", "op": "contient_element", "valeur": { "cle": "indisponibilites", "valeur": ["mardi"] } },
+                     { "regle": "R-5.1", "obs": "selection_corrigee.ops_code", "op": "aucun_element", "valeur": { "op": "preference", "cle": "disponibilites" } } ] } ] },
+
+  { "id": "SYNTH-PRIN-P5-23", "sens": "positif", "regles": ["R-5.1-a", "R-5.1"], "principes": ["P5"],
+    "intitule": "R-5.1-a, portee : un jour cite aussi apres le marqueur n'est pas retire (« pardon le jeudi, et le mardi aussi » : mardi et jeudi)",
+    "tours": [ { "message": "Je suis dispo le mardi, pardon le jeudi, et le mardi aussi",
+      "controles": [ { "regle": "R-5.1-a", "obs": "etat.preferences", "op": "contient_element", "valeur": { "cle": "disponibilites", "valeur": ["mardi", "jeudi"] } } ] } ] },
+
+  { "id": "SYNTH-PRIN-P5-24", "sens": "positif", "regles": ["R-5.1-a", "R-5.1", "T-25"], "principes": ["P5", "P2"],
+    "intitule": "T-25 dans le graphe (SYNTH-DEMO-03) : « plutot » sans jour ne declenche rien ; l'habitude du tour precedent est conservee",
+    "tours": [
+    { "message": "Je travaille le putting le mardi",
+      "controles": [ { "regle": "precondition", "obs": "etat.preferences", "op": "contient_element", "valeur": { "cle": "habitudes_entrainement", "valeur": ["mardi"] }, "si": { "drapeau": "selection_v04", "valeur": true } } ] },
+    { "message": "Et le jeudi aussi, plutôt en fin de journée",
+      "controles": [ { "regle": "T-25", "obs": "selection_regles", "op": "egal", "valeur": [], "si": { "drapeau": "selection_v04", "valeur": true } },
+                     { "regle": "T-25", "obs": "etat.preferences", "op": "contient_element", "valeur": { "cle": "habitudes_entrainement", "valeur": ["mardi"] }, "si": { "drapeau": "selection_v04", "valeur": true } },
+                     { "regle": "R-17", "obs": "v04.ecritures_durables", "op": "egal", "valeur": 0 } ] } ] },
+
+  { "id": "SYNTH-PRIN-P5-25", "sens": "negatif", "regles": ["R-5.1-a", "C-5"], "principes": ["P5", "P1"], "cible_D075": true, "regle_cible": "CONFIRMATIONS_ENG-06 sect. 3 : « non » seul exclu des marqueurs, limite connue, mission suivante",
+    "intitule": "[cible] « je joue le samedi et non le dimanche » : seule l'habitude du samedi",
+    "tours": [ { "message": "Je joue le samedi et non le dimanche",
+      "controles": [ { "regle": "C-5", "obs": "etat.preferences", "op": "contient_element", "valeur": { "cle": "habitudes_entrainement", "valeur": ["samedi"] } } ] } ] },
+
+  { "id": "SYNTH-PRIN-P5-26", "sens": "negatif", "regles": ["R-5.1-a", "C-5"], "principes": ["P5", "P1"], "cible_D075": true, "regle_cible": "R-5.1 : jour non classe apres le marqueur (fenetre de 4 mots) ; mission suivante",
+    "intitule": "[cible] « dispo le mardi et le jeudi, je veux dire le jeudi et le samedi » : disponibilites jeudi et samedi",
+    "tours": [ { "message": "Je suis dispo le mardi et le jeudi, je veux dire le jeudi et le samedi",
+      "controles": [ { "regle": "C-5", "obs": "etat.preferences", "op": "contient_element", "valeur": { "cle": "disponibilites", "valeur": ["jeudi", "samedi"] } } ] } ] }
  ]
 }

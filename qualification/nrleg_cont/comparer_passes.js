@@ -1,4 +1,4 @@
-// NILS ENGINE - QUALYS - QUAL-V041. Comparaison de passes du harnais CONT (sorties JSON de harnais_cont.js v0.2). Lecture seule.
+// NILS ENGINE - QUALYS - QUAL-V041. Comparaison de passes du harnais CONT (sorties JSON de harnais_cont.js v0.2 ou v0.3). Lecture seule.
 // Usage : node comparer_passes.js <reference.json> <passe.json> [<passe.json> ...]
 //   - regression : cas PASSE dans la reference et, dans une passe, ni PASSE ni echec attendu (cible_D075, corrige_par eteint) ni NON_APPLICABLE ;
 //   - changement de statut ou d'ecarts entre la reference et chaque passe (liste) ;
@@ -15,7 +15,7 @@ const [fRef, ...fPasses] = process.argv.slice(2);
 const ref = lireJson(fRef);
 const parId = s => Object.fromEntries(s.resultats.map(r => [r.id, r]));
 const R0 = parId(ref);
-const nom = s => s.dossier + ':' + s.mode;
+const nom = s => (s.profil ? s.profil + '/' : '') + s.dossier + ':' + s.mode;   // v0.3 (QUAL-V041-R2) : profil du harnais v0.3 s'il existe
 const out = { reference: nom(ref), reference_candidat: ref.candidat_sha256, passes: [], regressions_total: 0 };
 const ecartsCanon = r => canon((r.ecarts || []).map(e => ({ tour: e.tour, obs: e.obs, op: e.op, obtenu: e.obtenu })));
 const FOND = ['sortie_vn', 'requete', 'capacites', 'terminal'];   // differences de fond (hors traces.v04 et libelles de version)
