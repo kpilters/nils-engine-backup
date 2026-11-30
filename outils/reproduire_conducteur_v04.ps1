@@ -233,9 +233,9 @@ if ($PSCmdlet.ParameterSetName -eq 'Recompter') {
     if (($Recompter -match '(?i)hermes') -or ($recFull -match '(?i)hermes')) { Write-Host 'REFUS : le chemin de -Recompter contient "hermes".'; exit 2 }
     if ((Est-SurG $Recompter) -or (Est-SurG $recFull)) { Write-Host 'REFUS : -Recompter ne s applique pas au lecteur G:.'; exit 2 }
     $rr = Recompter-Ex3 $recFull
-    Write-Host ('EX-3 : ' + $rr.Fichiers + ' fichiers .js, ' + $rr.Blocs + ' blocs de code JSON, ' + $rr.Exemptes + ' occurrence(s) sous exception nommee, ' + $rr.Hits.Count + ' occurrence(s) NON exemptee(s)')
+    Write-Host ('EX-3 : ' + $rr.Fichiers + ' fichiers .js, ' + $rr.Blocs + ' blocs de code JSON, ' + $rr.Exemptes + ' occurrence(s) sous exception nommee, ' + @($rr.Hits).Count + ' occurrence(s) NON exemptee(s)')
     foreach ($h in ($rr.Hits | Select-Object -First 40)) { Write-Host ('  ' + $h) }
-    if ($rr.Hits.Count -eq 0) { Write-Host 'EX-3 : CONFORME'; exit 0 }
+    if (@($rr.Hits).Count -eq 0) { Write-Host 'EX-3 : CONFORME'; exit 0 }
     Write-Host 'EX-3 : ARRET'; exit 1
 }
 
@@ -257,8 +257,8 @@ if ($PSCmdlet.ParameterSetName -eq 'Relever') {
 # ---------------- etat du recapitulatif ----------------
 $R = [ordered]@{
     Decision = '(sans objet)'; Commit = '(non releve)'; NodeChemin = '(non lu)'; Node = '(non lu)'; NodeSha = '(non lue)'; Permission = '(non evalue)'
-    Ex3 = '(non evalue)'; Entrees = '(non verifiees)'; Assemblage = '(non fait)'; Tests = '(non faits)'
-    ExitTests = '(n/a)'; Ex7 = '(non evalue)'; Journal = '(non cree)'; Statut = 'ARRET'
+    Ex3 = 'non atteint'; Entrees = 'non atteint'; Assemblage = 'non atteint'; Tests = 'non atteint'
+    ExitTests = 'non atteint'; Ex7 = 'non atteint'; Journal = '(non cree)'; Statut = 'ARRET'
 }
 
 function Afficher-Recap([string]$motif) {
@@ -462,9 +462,9 @@ try {
     # ---------------- 6. EX-3 puis assemblage ----------------
     function Controle-Ex3([string]$moment) {
         $rr = Recompter-Ex3 $Extraction
-        $txt = $rr.Fichiers.ToString() + ' fichiers .js, ' + $rr.Blocs + ' blocs de code, ' + $rr.Exemptes + ' occurrence(s) sous exception nommee, ' + $rr.Hits.Count + ' hors exception'
+        $txt = $rr.Fichiers.ToString() + ' fichiers .js, ' + $rr.Blocs + ' blocs de code, ' + $rr.Exemptes + ' occurrence(s) sous exception nommee, ' + @($rr.Hits).Count + ' hors exception'
         Write-Host ('EX-3 (' + $moment + ') : ' + $txt)
-        if ($rr.Hits.Count -gt 0) {
+        if (@($rr.Hits).Count -gt 0) {
             $R.Ex3 = 'ARRET ' + $moment + ' : ' + $txt
             foreach ($h in ($rr.Hits | Select-Object -First 30)) { Write-Host ('  ' + $h) }
             [IO.File]::WriteAllLines((Join-Path $journal ('ex3_' + $moment + '.txt')), [string[]]$rr.Hits)
@@ -473,6 +473,7 @@ try {
         return $txt
     }
     $t1 = Controle-Ex3 'avant assemblage'
+    $R.Ex3 = 'avant assemblage CONFORME (' + $t1 + ') ; avant tests non atteint'
 
     $permLec = '--allow-fs-read=' + $Extraction
     $prefAss = @(); $prefTests = @()
@@ -486,8 +487,9 @@ try {
     $argExport = '../CONDUCTEUR_28-11/GEL_C5_v0_1_1/export_conducteur_crSYXfMwpLb9zhEN_ea0847e1.json'
     $oA = Join-Path $journal 'assemblage_stdout.txt'; $eA = Join-Path $journal 'assemblage_stderr.txt'
     $codeAss = Lancer-Node ($prefAss + @('build/assembler_candidat.js', $argExport)) $dirV04 $oA $eA
+    $R.Assemblage = 'code de sortie ' + $codeAss + ' ; empreinte du candidat non atteinte'
     Write-Host ('Assemblage : code de sortie ' + $codeAss)
-    $ex8 = Chercher-Ex8 @($oA, $eA)
+    $ex8 = @(Chercher-Ex8 @($oA, $eA))
     if ($codeAss -ne 0) { $R.Assemblage = 'code de sortie ' + $codeAss + $(if ($ex8.Count) { ' ; ' + ($ex8 -join ',') } else { '' }); Arreter 'l assemblage a echoue' 1 }
     if ($ex8.Count -gt 0) { $R.Assemblage = 'code 0 mais motif EX-8 dans les sorties : ' + ($ex8 -join ','); Arreter 'motif EX-8 dans les sorties de l assemblage' 1 }
     $fCand = Join-Path $dirV04 'candidat\workflow_conducteur_v0_4_0_cand.json'
@@ -514,8 +516,9 @@ try {
     $oT = Join-Path $journal 'tests_stdout.txt'; $eT = Join-Path $journal 'tests_stderr.txt'
     $codeTests = Lancer-Node ($prefTests + @('tests/run_tests_hors_ligne.js')) $dirV04 $oT $eT
     $R.ExitTests = [string]$codeTests
+    $R.Tests = 'code de sortie obtenu, fichier de preuves non lu'
     Write-Host ('Tests : code de sortie ' + $codeTests)
-    $ex8t = Chercher-Ex8 @($oT, $eT)
+    $ex8t = @(Chercher-Ex8 @($oT, $eT))
     $fPreuves = Join-Path $dirV04 'tests\PREUVES_TESTS_HORS_LIGNE_v0_4.json'
     if (-not (Test-Path -LiteralPath $fPreuves -PathType Leaf)) { $R.Tests = 'fichier de preuves absent'; Arreter 'fichier de preuves absent' 1 }
     try { $j = Get-Content -LiteralPath $fPreuves -Raw -Encoding UTF8 | ConvertFrom-Json }
