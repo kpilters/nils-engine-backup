@@ -659,3 +659,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Preuve d'autonomie** : rejeu par QUALYS en mode Auto (IQ 6, EX-9), lancé par ZEUS. **Résultat : IQ (6) CONFORME** (`preparation/LOT-I/QUAL-IQ-6_rejeu.md`, journal `C:\NILS\repro_journaux\20261130_084628`) : une seule exécution, sans repli ni refus d'outil ; 97/97 ; candidat `daf83f8b…` recalculé hors script ; EX-3 et EX-7 conformes ; seuls changent les 2 fichiers de preuves (date, version de Node) ; dépôt inchangé (570 fichiers). **Autonomie démontrée.**
 - **Quarantaine** : son vidage par Kris est recommandé maintenant (copies déjà importées ; copies refusées VR à supprimer, SEC-NE-13). Les lots I5 et I2 (a), s'ils sont faits, repasseront par une copie neuve.
 - **Bascule** : NILS FACTORY passe de sa propre construction à la construction effective de NILS ENGINE. Demande de GO 3 présentée à Kris.
+
+## D-070. GO 3 prononcé : construction effective de NILS ENGINE
+
+- **Date** : 30/11/2026. **Décideur** : Kris. Journal `C:\NILS\repro_journaux\20261130_084332` = sa deuxième exécution, intégralement conforme [D Kris].
+- **GO 3** : développement local de NILS ENGINE (périmètre présenté par ZEUS) : DEVOS développe dans `engine/` sur branches, contrat d'ATHÉNA avant le code ; tests locaux avec le Node de référence ; QUALYS qualifie, SECURITY contrôle la sortie, ZEUS fusionne. **Hors GO 3** : n8n, Supabase, connecteurs (R6), actions distantes, recette distante, production ; import du conducteur en recette (autorisation explicite distincte, hors agents) ; gel d'un contrat ou d'un avenant (Kris).
+- **Missions autorisées** : ENG-01 (avenant v0.4), ENG-03 (spécification de continuité), ENG-04 (écarts recette/production).
+- **ENG-04, autorisation ciblée** : lecture seule de la **structure** de la recette et de la production (tables, colonnes, fonctions, droits), **sans aucune donnée de joueur**, via les accès autorisés. Toute autre action sur ces bases reste soumise au GO de Kris. Lecture de ZEUS : dans NILS FACTORY, R6 bloque toujours les connecteurs des agents ; les requêtes de structure sont préparées par les agents et exécutées par Kris avec ses accès, sauf décision contraire de sa part.
+- **Délégation** : ZEUS organise, coordonne, parallélise et enchaîne les missions compatibles avec les décisions ratifiées, sans validation de Kris mission par mission.
+- **Principes** : résultats fonctionnels et développements concrets d'abord ; réutilisation systématique ; documentation proportionnée ; qualification intégrée au développement ; pas de nouveau cycle de validation sur une décision ratifiée, sauf problème matériel ; Kris sollicité seulement pour les arbitrages structurants.
+- **Indicateur de réussite** : la capacité de NILS ENGINE à délivrer une intelligence golfique fonctionnelle, cohérente, fiable et qualifiée, pas le nombre de documents.
+- **Autorisations recette et production** : inchangées, hors ENG-04.
