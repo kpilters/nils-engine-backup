@@ -895,7 +895,7 @@
   },
   {
    "groupe": "ENG-06 sélection (selection_v04)",
-   "nom": "T-15 « selection_v04.js » et « Comprendre et sélectionner » (code assemblé) : ni $env, ni $now, ni données statiques, ni réseau, ni horloge",
+   "nom": "T-15 « selection_v04.js » et « Comprendre et sélectionner » (code assemblé) : ni $env, ni $now, ni données statiques, ni horloge, ni hasard ; le nœud est couvert par le test réseau V-0 (tous les codes v0.4)",
    "ok": true,
    "detail": null
   },
