@@ -28,8 +28,8 @@ function fusionT3(session, delta) {
 // Assainissement : un code court (symptôme, date, intention) passe ; tout le reste est omis. Aucun texte de conversation ne sort.
 const sc = v => (typeof v === 'string' ? (/^[A-Za-z0-9_.:-]{1,32}$/.test(v) ? v : '<texte_omis>') : (typeof v === 'number' || typeof v === 'boolean' || v === null ? v : '<structure_omise>'));
 const cl = v => (typeof v === 'string' ? v.slice(0, 40) : null);
-let cout = 0, inconnu = false, appels = 0, J = { entree: 0, sortie: 0, cache_lu: 0, cache_ecrit: 0 }; const comp = [], echoues = [];
-// K2-DEMO-2 : l'échec d'un appel de compétence (statut hors ok, partiel, vide ; par exemple eos sans identité, EC-11) est consigné, sans arrêt ni texte, et la démonstration continue. Un appel de compétence qui déclare un appel modèle ou un modèle reste un arrêt (coût inconnu), échoué ou non.
+let cout = 0, inconnu = false, appels = 0, J = { entree: 0, sortie: 0, cache_lu: 0, cache_ecrit: 0 }; const comp = [], echoues = []; let llmComp = 0;
+// K2-DEMO-2 : l'échec d'un appel de compétence (statut hors ok, partiel, vide ; par exemple eos sans identité, EC-11) est consigné, sans arrêt ni texte, et la démonstration continue. D-078 (corrections de ZEUS sur D-077) : un appel modèle déclaré par une compétence (appels_llm non nul, ou modèle nommé) n'est plus un arrêt ; il est décompté (appels_llm_competences) et signalé (cout_competences_non_compte : le coût de ces appels n'est pas dans le coût calculé ici). Seul le plafond de l'enveloppe de la campagne arrête la passe.
 const STATUTS_OK = ['ok', 'partiel', 'vide'];
 for (const e of (jr.appels || [])) {
   if (e.type === 'etape') {
@@ -42,8 +42,8 @@ for (const e of (jr.appels || [])) {
     comp.push({ capacite: e.capacite || null, competence: e.competence || null, statut: e.statut || null, duree_ms: e.duree_ms ?? null, appels_llm: e.appels_llm ?? null });
     const echec = !STATUTS_OK.includes(e.statut);
     if (echec) echoues.push({ capacite: cl(e.capacite), competence: cl(e.competence), statut: e.statut == null ? null : sc(e.statut), motif: e.motif == null ? null : sc(e.motif) });
-    const llm = echec ? ((e.appels_llm != null && e.appels_llm !== 0) || e.modele) : (e.appels_llm !== 0 || e.modele);
-    if (llm) { inconnu = true; arret.push('appel_indirect_non_nul_ou_inconnu'); }
+    const nllm = typeof e.appels_llm === 'number' && e.appels_llm > 0 ? e.appels_llm : (e.modele ? 1 : 0);
+    if (nllm) llmComp += nllm;
   }
 }
 if (o.error) { anomalies.push('erreur_conducteur'); if (/GARDE_BUDGET/.test(erreurTxt)) arret.push('garde_budget_refus'); else inconnu = true; }
@@ -93,7 +93,7 @@ const v04 = t4 ? { version: cl(t4.version), drapeaux: d4 ? { actifs: Array.isArr
   ecritures_durables: typeof t4.ecritures_durables === 'number' ? t4.ecritures_durables : null } : null;
 const delta_ops = (Array.isArray(o.delta) ? o.delta : []).map(z => ({ op: cl(z && z.op), cle: cl(z && z.cle), theme: z && z.theme ? sc(z.theme) : undefined, id: z && z.id != null ? sc(z.id) : undefined, sujet_id: z && z.sujet_id != null ? sc(z.sujet_id) : undefined }));
 ex.lignes.push({ k: cur.k, id: cur.id, conv: cur.conv, rang: cur.rang, resultat: o.error ? 'erreur' : 'joue', statut: o.statut || null, methode: jr.methode || null, appels_modele: appels, jetons: J, cout_calcule_usd: +cout.toFixed(6),
-  duree_totale_ms: jr.duree_ms ?? null, redaction_ms: (jr.lecture || {}).redaction_ms ?? null, competences: comp, appels_echoues: echoues,
+  duree_totale_ms: jr.duree_ms ?? null, redaction_ms: (jr.lecture || {}).redaction_ms ?? null, competences: comp, appels_echoues: echoues, appels_llm_competences: llmComp, cout_competences_non_compte: llmComp > 0,
   c5: c5 ? { natures: c5.natures, plafonds: c5.plafonds, plafond_max: c5.plafond_max, n_propositions: c5.n_propositions, duree_ms: c5.duree_ms } : null,
   v04, delta_ops, etat_apres: etat, registre: cl(tr.registre),
   taille_delta: o.delta ? JSON.stringify(o.delta).length : 0, duree_appelant_ms: Date.now() - (cur.t0 || Date.now()), longueur_reponse: rep.length,
