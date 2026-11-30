@@ -496,6 +496,16 @@ t('T-10 S-2 : engagements (« ma compète est le samedi », « j\'ai cours le ma
 });
 t('T-21 S-2 : état disponibilites [mardi, samedi], « je ne peux plus le mardi » : indisponibilites [mardi] et disponibilites [samedi]', () => { const z = s2('je ne peux plus le mardi', { preferences: [{ cle: 'disponibilites', valeur: ['mardi', 'samedi'] }] }); exige(prefs(z.r.json) === 'disponibilites=samedi indisponibilites=mardi', prefs(z.r.json)); return true; });
 t('T-22 S-2 : état indisponibilites [jeudi], « finalement je suis libre le jeudi » : disponibilites [jeudi] et indisponibilites []', () => { const z = s2('finalement je suis libre le jeudi', { preferences: [{ cle: 'indisponibilites', valeur: ['jeudi'] }] }); exige(prefs(z.r.json) === 'disponibilites=jeudi indisponibilites=', prefs(z.r.json)); return true; });
+t('T-24 S-2 / R-5.1-a autocorrection : seul le dernier jour compte (habitude, disponibilité, « plutôt »)', () => {
+  const cas = [['je joue le jeudi… non pardon, le vendredi', 'habitudes_entrainement=vendredi'], ['je suis dispo le mardi, enfin non, le jeudi', 'disponibilites=jeudi'], ['le samedi ça me va, plutôt le dimanche', 'disponibilites=dimanche']];
+  for (const [m, att] of cas) { const z = s2(m); exige(prefs(z.r.json) === att, m + ' : ' + prefs(z.r.json)); }
+  return cas.length + ' cas';
+});
+t('T-25 R-5.1-a non-régression : « Et le jeudi aussi, plutôt en fin de journée » inchangé (aucun jour après « plutôt ») ; VERSION_SELECTION = @2', () => {
+  const z = s2('Et le jeudi aussi, plutôt en fin de journée'); exige(!z.r.corrections.length && z.r.json === z.x, 'inchangé : ' + prefs(z.r.json));
+  const y = s2('je suis dispo le mardi'); exige(!y.r.corrections.length, 'sans marqueur : inchangé');
+  return exige(SEL.VERSION_SELECTION === 'nils.v04.selection@2');
+});
 
 // ---- non-régression, drapeaux, traces ----
 t('T-11 non-régression, drapeau allumé, ' + corpusMsg.length + ' tours : toute différence est expliquée par une correction rapportée et ne porte que sur appels ou ops_code (publié par règle)', () => {

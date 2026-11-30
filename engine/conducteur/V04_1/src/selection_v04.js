@@ -7,7 +7,7 @@
 // R-SEL-1 : le contexte complète le message, il ne le remplace pas. La compétence des appels, le thème, le sujet, le registre,
 // lecture_code et refuses ne changent jamais (aucune question n'est ajoutée : principe 4).
 'use strict';
-const VERSION_SELECTION = 'nils.v04.selection@1';
+const VERSION_SELECTION = 'nils.v04.selection@2';
 
 // ---- recopies à l'identique de CS (ligne source indiquée) ----
 // CS l. 9 : normalisation du message (la plage [̀-ͯ] est celle des diacritiques combinants du source).
@@ -152,10 +152,32 @@ function corrigerSelection(x) {
   }
 
   // ---- S-2 (R-5.1) : disponibilité, contrainte, habitude ; l'engagement n'est jamais posé ----
-  const D = [], C = [], H = [];
+  const classes = {};
   for (const j of JOURS) {
     if (!n.includes(' ' + j)) continue;   // CS l. 54
     const c = classerJour(n, j);
+    if (c) classes[j] = c;
+  }
+  // R-5.1-a (autocorrection) : après un marqueur de correction suivi d'un jour jc, seul le dernier jour compte.
+  // Tout jour j ≠ jc présent seulement avant le marqueur est retiré ; jc sans classe reçoit la classe du dernier jour retiré.
+  const MARQ = '(?:non pardon|pardon|enfin non|ah non|non attends|je veux dire|je voulais dire|plutot)';
+  const reCorr = new RegExp(' ' + MARQ + ' ' + ART + '(' + JOURS.join('|') + ')', 'g');
+  let mc = null, mm;
+  while ((mm = reCorr.exec(n)) !== null) { mc = { p: mm.index, jc: mm[1] }; reCorr.lastIndex = mm.index + 1; }
+  if (mc) {
+    let dernier = null, posDernier = -1;
+    for (const j of JOURS) {
+      if (j === mc.jc) continue;
+      const pos = n.lastIndexOf(' ' + j);
+      if (pos < 0 || pos >= mc.p) continue;   // absent, ou présent aussi après le marqueur
+      if (classes[j] && pos > posDernier) { dernier = classes[j]; posDernier = pos; }
+      delete classes[j];
+    }
+    if (!classes[mc.jc] && dernier) classes[mc.jc] = dernier;
+  }
+  const D = [], C = [], H = [];
+  for (const j of JOURS) {
+    const c = classes[j];
     if (c === 'dispo') D.push(j); else if (c === 'contrainte') C.push(j); else if (c === 'habitude') H.push(j);
   }
   const pref = k => { const p = Array.isArray(S.preferences) ? S.preferences.find(z => z && z.cle === k) : null; return p ? listeJours(p.valeur) : []; };
