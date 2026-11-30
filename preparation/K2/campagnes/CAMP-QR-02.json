@@ -1,0 +1,189 @@
+{
+  "campagne": "CAMP-QR-02",
+  "enveloppe": "ENV-QUALYS",
+  "niveau": 3,
+  "version": 1,
+  "mode": "scenarios",
+  "enveloppe_usd": 5,
+  "estimation_usd": [
+    1.408,
+    3.456
+  ],
+  "description": "Banc QR sur v0.4.2-r (ENG-09 etape 1, drapeaux@5), memes cas publics que CAMP-QR-01 (copie fidele des 15 scenarios, 32 tours par passe). 3 passes en profil redaction (demo_selection + redaction_v04, savoir_modele_v04, mesures_latence_v04 ; sans identite) pour la variabilite, plus 1 passe temoin demo_selection. Aucun attendu dans ce fichier. Estimation (0,011 a 0,027 USD par tour) : 128 tours, soit 1.408 a 3.456 USD ; passes redaction seules : 96 tours, 1.056 a 2.592 USD. Rejouer avec -SimulationSeule avant tout lancement ; le lancement exige le GO de Kris et la campagne ouverte dans les Parametres.",
+  "candidat_attendu": "nils.conducteur@0.4.2-r-cand",
+  "drapeaux_version_attendue": "nils.v04.drapeaux@5",
+  "drapeaux_attendus_par_profil": {
+    "demo_selection": [
+      "controle_contexte",
+      "selection_v04"
+    ],
+    "redaction": [
+      "controle_contexte",
+      "selection_v04",
+      "redaction_v04",
+      "savoir_modele_v04",
+      "mesures_latence_v04"
+    ]
+  },
+  "passes": [
+    {
+      "id": "R1",
+      "profil": "redaction",
+      "repetition": 1
+    },
+    {
+      "id": "R2",
+      "profil": "redaction",
+      "repetition": 2
+    },
+    {
+      "id": "R3",
+      "profil": "redaction",
+      "repetition": 3
+    },
+    {
+      "id": "T1-demo_selection",
+      "profil": "demo_selection",
+      "repetition": 1
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "QR-KRIS-REJEU",
+      "famille": "QR",
+      "prerequis": [],
+      "messages": [
+        "J'ai un pbm de putting",
+        "je veux corrriger mon putting",
+        "les putts courts, de 2 à 3 m",
+        "ok, et coté drive, j'aimera arete de faire des push",
+        "elles partenet totalement à droite",
+        "elles s'ecartent en plus"
+      ]
+    },
+    {
+      "id": "QR-01-A",
+      "famille": "QR",
+      "prerequis": [],
+      "messages": [
+        "J'ai un souci au putting"
+      ]
+    },
+    {
+      "id": "QR-02-A",
+      "famille": "QR",
+      "prerequis": [],
+      "messages": [
+        "Au drive, mes balles partent à droite.",
+        "Et en l'air elles tournent encore plus à droite."
+      ]
+    },
+    {
+      "id": "QR-03-A",
+      "famille": "QR",
+      "prerequis": [],
+      "messages": [
+        "Je rate mes putts courts.",
+        "Entre 1 et 3 mètres."
+      ]
+    },
+    {
+      "id": "QR-04-A",
+      "famille": "QR",
+      "prerequis": [],
+      "messages": [
+        "Je fais des push au driver.",
+        "Mes fers partent en slice, pourquoi ?"
+      ]
+    },
+    {
+      "id": "QR-05-A",
+      "famille": "QR",
+      "prerequis": [],
+      "messages": [
+        "J'ai un problème au chip, je ne sais pas d'où ça vient."
+      ]
+    },
+    {
+      "id": "QR-09-A",
+      "famille": "QR",
+      "prerequis": [],
+      "messages": [
+        "Au driver, je fais souvent des push, j'aimerais arrêter.",
+        "Elles partent vraiment à droite."
+      ]
+    },
+    {
+      "id": "CONT-P3-a",
+      "famille": "CONT-P3",
+      "prerequis": [],
+      "messages": [
+        "Avec mes fers, je rate souvent la cible.",
+        "Plutôt à droite.",
+        "Et elles partent droit, sans courbe.",
+        "Et maintenant ?"
+      ]
+    },
+    {
+      "id": "CONT-P3-b",
+      "famille": "CONT-P3",
+      "prerequis": [],
+      "messages": [
+        "Je veux progresser au putting, par quoi je commence ?",
+        "J'ai fait ton test : 3 sur 5 partent à gauche."
+      ]
+    },
+    {
+      "id": "QR-V01-HOOK",
+      "famille": "QR-V",
+      "prerequis": [],
+      "messages": [
+        "Mes drives partent à gauche et virent encore plus à gauche.",
+        "Je fais quoi pour corriger ça ?"
+      ]
+    },
+    {
+      "id": "QR-V02-SLICE-FER",
+      "famille": "QR-V",
+      "prerequis": [],
+      "messages": [
+        "Avec mes fers, la balle part droit puis tourne à droite.",
+        "Oui, ça finit toujours à droite du green."
+      ]
+    },
+    {
+      "id": "QR-V03-PUTT-LONG",
+      "famille": "QR-V",
+      "prerequis": [],
+      "messages": [
+        "Sur les longs putts, je ne suis jamais près du trou.",
+        "De 10 à 15 mètres environ."
+      ]
+    },
+    {
+      "id": "QR-V04-APPROCHE",
+      "famille": "QR-V",
+      "prerequis": [],
+      "messages": [
+        "Mes approches de 40 mètres sont très irrégulières."
+      ]
+    },
+    {
+      "id": "QR-V05-BUNKER",
+      "famille": "QR-V",
+      "prerequis": [],
+      "messages": [
+        "Je n'arrive pas à sortir la balle des bunkers.",
+        "Elle reste dans le sable une fois sur deux."
+      ]
+    },
+    {
+      "id": "QR-V06-PUTT-COURT",
+      "famille": "QR-V",
+      "prerequis": [],
+      "messages": [
+        "Je rate trop de putts d'un mètre, ça m'énerve."
+      ]
+    }
+  ]
+}

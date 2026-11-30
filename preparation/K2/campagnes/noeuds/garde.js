@@ -5,7 +5,8 @@ const P = $('Paramètres (à renseigner par Kris)').first().json;
 const refus = (code, detail) => [{ json: { ok: false, reponse: { ok: false, refus: code, detail: detail ? String(detail).slice(0, 120) : undefined } } }];
 // Profils de drapeaux (liste fermée côté recette : le script n'envoie jamais de drapeau, seulement un nom de profil).
 // APP-2 : profil « eval » (chaîne banc) = demo_selection + chiffres_v04 (drapeau réservé au banc, trace traces.v04.chiffres, ENG-08 §4.3). RB-22.4 (SEC-NE-22) : tout profil qui allume chiffres_v04 est joué SANS identité (voir plus bas et « Préparer l'appel »).
-const PROFILS = { eteint: {}, demo: { controle_contexte: true }, demo_selection: { controle_contexte: true, selection_v04: true }, eval: { controle_contexte: true, selection_v04: true, chiffres_v04: true } };
+// APP-3 (K3-8, D-103) : profil « redaction » (v0.4.2-r, drapeaux@5) = demo_selection + redaction_v04, savoir_modele_v04 (exige redaction_v04), mesures_latence_v04 ; aucun n'est réservé au banc (drapeaux.js : BANC_SEUL) ; SANS identité (la liste fermée des champs la refuse) ; chiffres_v04 reste exclusif du profil eval.
+const PROFILS = { eteint: {}, demo: { controle_contexte: true }, demo_selection: { controle_contexte: true, selection_v04: true }, eval: { controle_contexte: true, selection_v04: true, chiffres_v04: true }, redaction: { controle_contexte: true, selection_v04: true, redaction_v04: true, savoir_modele_v04: true, mesures_latence_v04: true } };
 // RB-22.4 : champs qui porteraient une identité (ou une mémoire de joueur) vers le conducteur. Aucun n'est admis pour un profil qui allume chiffres_v04 ; la liste fermée des champs (OK, plus bas) les refuse déjà pour tous les profils.
 const IDENTITE = ['identite', 'compte', 'compte_test', 'data_autorisee', 'sceau', 'joueur_id', 'memoire_e1'];
 const ID = /^[A-Za-z0-9]{10,40}$/;

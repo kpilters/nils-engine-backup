@@ -23,7 +23,7 @@ const CAMP_ENV = { 'CAMP-TEST-01': 'ENV-TEST', 'CAMP-TEST-PLAF': 'ENV-PLAF', 'CA
   'CAMP-TEST-PREV': 'ENV-PREV', 'CAMP-TEST-ALERT': 'ENV-ALERT', 'CAMP-TEST-ALERTD': 'ENV-ALERTD', 'CAMP-TEST-ALERT2': 'ENV-ALERT2', 'CAMP-TEST-ECH': 'ENV-TEST', 'CAMP-TEST-ECHD': 'ENV-KRIS', 'CAMP-TEST-ENV2': 'ENV-TEST', 'CAMP-TEST-LLMZ': 'ENV-TEST', 'CAMP-TEST-LENT': 'ENV-TEST', 'CAMP-TEST-DLGK': 'ENV-KRIS',
   // APP-2 : v0.4.2 / profil eval, réponses vides ou non-objet, interruption, latence par palier (enveloppe propre : le cumul du registre partagé des autres tests ne les touche pas)
   'CAMP-TEST-A2E': 'ENV-APP2', 'CAMP-TEST-A2V': 'ENV-APP2', 'CAMP-TEST-A2R': 'ENV-APP2', 'CAMP-TEST-A2D': 'ENV-APP2', 'CAMP-TEST-A2K': 'ENV-APP2', 'CAMP-TEST-A2X': 'ENV-APP2', 'CAMP-TEST-A2Q': 'ENV-APP2', 'CAMP-TEST-A2N': 'ENV-APP2',
-  'CAMP-EVAL-01': 'ENV-QUALYS' }; // CAMP-EVAL-01 livrée : jouée (un scénario, une passe) sur le faux conducteur v0.4.2 avec le profil eval
+  'CAMP-EVAL-01': 'ENV-QUALYS', 'CAMP-QR-02': 'ENV-QUALYS' }; // CAMP-EVAL-01 livrée : jouée (un scénario, une passe) sur le faux conducteur v0.4.2 avec le profil eval
 // Échéance du canal (E1 à E4) : valeur modifiable par les tests ; 24 h par défaut (dans la fenêtre de 7 jours).
 const JOUR = 24 * 3600 * 1000;
 const PARAMS_TEST = { conducteur_id: 'cAnDiDaTfAkE0001', table_registre_id: 'tAbReGiStReTest01', enveloppes_usd: { 'ENV-TEST': 5, 'ENV-PLAF': 0.035, 'ENV-KRIS': 10, 'ENV-PREV': 0.525, 'ENV-ALERT': 0.1, 'ENV-ALERT2': 0.1, 'ENV-ALERTD': 0.05, 'ENV-APP2': 50, 'ENV-QUALYS': 15 }, campagne_enveloppe: CAMP_ENV,
@@ -255,7 +255,7 @@ const PROFILS_SRC = new Function('return ' + /const PROFILS = (\{.*\});/.exec(co
 const profChiffres = Object.keys(PROFILS_SRC).filter(k => PROFILS_SRC[k].chiffres_v04 === true);
 const geEval = garde(corps({ profil: 'eval' }));
 attendu('APP-2 : profil eval = controle_contexte + selection_v04 + chiffres_v04, et il est le seul profil qui allume chiffres_v04 ; les trois profils existants sont inchangés', geEval.ok === true && JSON.stringify(Object.keys(geEval.appel.drapeaux).sort()) === '["chiffres_v04","controle_contexte","selection_v04"]' && Object.values(geEval.appel.drapeaux).every(v => v === true)
-  && profChiffres.join() === 'eval' && Object.keys(PROFILS_SRC).sort().join() === 'demo,demo_selection,eteint,eval' && JSON.stringify(PROFILS_SRC.demo) === '{"controle_contexte":true}' && Object.keys(PROFILS_SRC.eteint).length === 0 && !('chiffres_v04' in PROFILS_SRC.demo_selection));
+  && profChiffres.join() === 'eval' && Object.keys(PROFILS_SRC).sort().join() === 'demo,demo_selection,eteint,eval,redaction' && JSON.stringify(PROFILS_SRC.demo) === '{"controle_contexte":true}' && Object.keys(PROFILS_SRC.eteint).length === 0 && !('chiffres_v04' in PROFILS_SRC.demo_selection));
 const IDENT_CLES = ['identite', 'compte', 'compte_test', 'data_autorisee', 'sceau', 'joueur_id', 'memoire_e1'];
 const IDENT_VALEURS = [{ compte: 'a5a5a5a5-0000-4000-8000-00000000000a' }, {}, null, 'x', true, { compte: 'a5a5a5a5-0000-4000-8000-00000000000a', data_autorisee: false }];
 attendu('RB-22.4 : pour TOUT profil qui allume chiffres_v04 (déduit du code de la garde), toute clé d\'identité ou de mémoire de joueur, quelle que soit la valeur (dont le compte synthétique : « absente » est plus strict que « absente ou synthétique »), est refusée avec le code identite_interdite_profil_chiffres, sans appel',
@@ -789,6 +789,52 @@ const lireJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
   let nD = ENTREES.length;
   r = await ps('dialoguer.ps1', ['-Campagne', fDp, '-GoRef', 'GO_CAMP_app25', '-Messages', msgs('m_eval', ['/profil eval', 'Bonjour', '/fin']), ...base]);
   attendu('RB-22.4 : « /profil eval » est refusé dans le dialogue (« Profil inconnu. ») ; le tour suivant part avec le profil précédent, sans chiffres_v04', r.code === 0 && /Profil inconnu\./.test(r.out) && ENTREES.length === nD + 1 && !('chiffres_v04' in ENTREES[nD].v04.drapeaux), r.out + r.err);
+
+  // -- 2 bis. APP-3 (K3-8, D-103) : profil redaction pour v0.4.2-r (drapeaux@5) ; CAMP-QR-02
+  const DRAP = require(path.join(D, '..', '..', '..', 'engine', 'conducteur', 'V04_2R', 'src', 'drapeaux.js'));
+  const REDACTION = ['controle_contexte', 'mesures_latence_v04', 'redaction_v04', 'savoir_modele_v04', 'selection_v04'];
+  const gRd = garde(corps({ profil: 'redaction' }));
+  attendu('APP-3 : profil redaction = demo_selection + redaction_v04 + savoir_modele_v04 + mesures_latence_v04 (5 drapeaux, tous vrais), sans chiffres_v04 ; les profils existants sont inchangés', gRd.ok === true && JSON.stringify(Object.keys(gRd.appel.drapeaux).sort()) === JSON.stringify(REDACTION) && Object.values(gRd.appel.drapeaux).every(x => x === true)
+    && JSON.stringify(PROFILS_SRC.demo_selection) === '{"controle_contexte":true,"selection_v04":true}' && JSON.stringify(PROFILS_SRC.eval) === '{"controle_contexte":true,"selection_v04":true,"chiffres_v04":true}' && JSON.stringify(PROFILS_SRC.demo) === '{"controle_contexte":true}' && Object.keys(PROFILS_SRC.eteint).length === 0
+    && Object.keys(PROFILS_SRC).sort().join() === 'demo,demo_selection,eteint,eval,redaction' && profChiffres.join() === 'eval');
+  const lr = DRAP.lireDrapeaux({ v04: { v: 2, drapeaux: PROFILS_SRC.redaction } });
+  attendu('APP-3 : le moteur v0.4.2-r (drapeaux.js, drapeaux@5) accepte le profil redaction hors banc, sans erreur : aucun drapeau réservé au banc ni non livré, prérequis de savoir_modele_v04 satisfait, actifs = liste attendue', DRAP.VERSION_DRAPEAUX === 'nils.v04.drapeaux@5' && lr.version === 'nils.v04.drapeaux@5' && lr.erreurs.length === 0 && JSON.stringify(lr.actifs.slice().sort()) === JSON.stringify(REDACTION)
+    && Object.keys(PROFILS_SRC.redaction).every(k => !DRAP.BANC_SEUL.includes(k) && !DRAP.NON_LIVRES.includes(k)) && DRAP.PREREQUIS.savoir_modele_v04 === 'redaction_v04' && PROFILS_SRC.redaction.redaction_v04 === true);
+  attendu('APP-3 / RB-22.4 : le profil redaction est joué SANS identité : toute clé d\'identité, tout drapeau ou champ v04 demandé par la requête est refusé (champ_non_admis) ; l\'appel du conducteur est en chaîne banc, porte les 5 drapeaux et aucune clé d\'identité ni de mémoire',
+    IDENT_CLES.every(k => garde(corps({ profil: 'redaction', [k]: {} })).reponse.refus === 'champ_non_admis') && garde(corps({ profil: 'redaction', drapeaux: { chiffres_v04: true } })).reponse.refus === 'champ_non_admis' && garde(corps({ profil: 'redaction', v04: { v: 2 } })).reponse.refus === 'champ_non_admis');
+  const prRd = prep(corps({ profil: 'redaction' }));
+  attendu('APP-3 : « Préparer l\'appel » construit l\'appel du profil redaction : chaîne banc, v04.v 2, les 5 drapeaux seulement, aucune identité ni mémoire', prRd.ok === true && prRd.entree.chaine.length === 1 && prRd.entree.chaine[0] === 'banc' && prRd.entree.v04.v === 2 && JSON.stringify(Object.keys(prRd.entree.v04.drapeaux).sort()) === JSON.stringify(REDACTION) && IDENT_CLES.every(k => !(k in prRd.entree)));
+  const fQR2 = path.join(D, 'CAMP-QR-02.json'), cQR2 = lireJson(fQR2), cQR1 = lireJson(path.join(D, 'CAMP-QR-01.json'));
+  attendu('APP-3 : Paramètres livrés : CAMP-QR-02 -> ENV-QUALYS (CAMP-QR-01 et les autres rattachements inchangés)', livre.campagne_enveloppe['CAMP-QR-02'] === 'ENV-QUALYS' && livre.campagne_enveloppe['CAMP-QR-01'] === 'ENV-QUALYS' && livre.campagne_enveloppe['CAMP-INT-01'] === 'ENV-DEVOS' && livre.campagne_enveloppe['CAMP-EVAL-01'] === 'ENV-QUALYS' && livre.campagne_enveloppe['CAMP-DIALOGUE-KRIS'] === 'ENV-KRIS' && Object.keys(livre.campagne_enveloppe).length === 5);
+  attendu('APP-3 : CAMP-QR-02.json = mêmes cas publics que CAMP-QR-01 (scénarios identiques, 15 scénarios, 32 tours par passe) ; 3 passes redaction + 1 passe témoin demo_selection ; candidat 0.4.2-r-cand, drapeaux@5 ; liste attendue de chaque profil = celle de la garde ; ENV-QUALYS ; sans identité ni attendu',
+    JSON.stringify(cQR2.scenarios) === JSON.stringify(cQR1.scenarios) && cQR2.scenarios.length === 15 && cQR2.scenarios.reduce((s, x) => s + x.messages.length, 0) === 32
+    && cQR2.passes.length === 4 && cQR2.passes.filter(p => p.profil === 'redaction').length === 3 && cQR2.passes.filter(p => p.profil === 'demo_selection').length === 1 && cQR2.passes.every(p => /^[A-Za-z0-9_-]{1,40}$/.test(p.id))
+    && cQR2.candidat_attendu === 'nils.conducteur@0.4.2-r-cand' && cQR2.drapeaux_version_attendue === 'nils.v04.drapeaux@5' && coherent(cQR2) && cQR2.enveloppe === livre.campagne_enveloppe['CAMP-QR-02'] && cQR2.mode === 'scenarios' && cQR2.campagne === 'CAMP-QR-02'
+    && !/"(identite|compte|compte_test|data_autorisee|memoire_e1|attendu|attendus)":/.test(JSON.stringify(cQR2)) && cQR2.scenarios.every(s => s.prerequis.length === 0));
+  const nSim = REQUETES.length, nEntSim = ENTREES.length;
+  r = await ps('campagne.ps1', ['-Campagne', fQR2, '-Webhook', URL, '-GoRef', 'GO_CAMP_app3s', '-SimulationSeule', '-ModeTest', '-RacineSorties', SORT]);
+  attendu('APP-3 : -SimulationSeule de CAMP-QR-02 : 4 passes (3 redaction, 1 demo_selection), 128 tours, estimation 1.408 a 3.456 USD (enveloppe du fichier 5 USD), aucun réseau, aucun appel du conducteur', r.code === 0 && (r.out.match(/passe R\d profil redaction/g) || []).length === 3 && /passe T1-demo_selection profil demo_selection/.test(r.out) && /128 tour\(s\)/.test(r.out) && /1[.,]408 a 3[.,]456 USD/.test(r.out) && /Simulation seule/.test(r.out) && REQUETES.length === nSim && ENTREES.length === nEntSim, r.out + r.err);
+  const FAUX_AVANT = { version: FAUX.version, drapeauxVersion: FAUX.drapeauxVersion, chiffres: FAUX.chiffres };
+  FAUX.version = 'nils.conducteur@0.4.2-r-cand'; FAUX.drapeauxVersion = 'nils.v04.drapeaux@5'; FAUX.chiffres = false;
+  nA = ENTREES.length;
+  r = await ps('campagne.ps1', ['-Campagne', fQR2, '-GoRef', 'GO_CAMP_app3a', '-Scenarios', 'QR-01-A', ...base]);
+  sA = synD('CAMP-QR-02'); eA = ENTREES.slice(nA);
+  attendu('APP-3 : CAMP-QR-02 livrée jouée sur le faux conducteur v0.4.2-r (drapeaux@5), scénario QR-01-A, 4 passes : 4 tours aboutis, aucun arrêt (ni version_v04_inattendue ni drapeaux_inattendus), aucune anomalie, code 0 ; les 3 premiers appels allument les 5 drapeaux redaction, le témoin les 2 de demo_selection ; chaîne banc ; aucune identité',
+    r.code === 0 && sA.arret === null && sA.tours_joues === 4 && sA.tours_ok === 4 && sA.anomalies.length === 0 && eA.length === 4
+    && eA.slice(0, 3).every(e => JSON.stringify(Object.keys(e.v04.drapeaux).sort()) === JSON.stringify(REDACTION) && e.chaine[0] === 'banc') && JSON.stringify(Object.keys(eA[3].v04.drapeaux).sort()) === '["controle_contexte","selection_v04"]' && eA.every(e => IDENT_CLES.every(k => !(k in e)) && !('chiffres_v04' in e.v04.drapeaux)), r.out + r.err + JSON.stringify(sA.anomalies));
+  FAUX.version = 'nils.conducteur@0.4.2-cand'; FAUX.drapeauxVersion = 'nils.v04.drapeaux@4';
+  r = await ps('campagne.ps1', ['-Campagne', fQR2, '-GoRef', 'GO_CAMP_app3b', '-Scenarios', 'QR-01-A', '-Passes', 'R1', ...base]);
+  attendu('APP-3 : CAMP-QR-02 face à un conducteur v0.4.2 (drapeaux@4) : arrêt immédiat version_v04_inattendue, code 2', r.code === 2 && synD('CAMP-QR-02').arret === 'version_v04_inattendue', r.out + r.err);
+  FAUX.version = 'nils.conducteur@0.4.2-r-cand';
+  r = await ps('campagne.ps1', ['-Campagne', fQR2, '-GoRef', 'GO_CAMP_app3c', '-Scenarios', 'QR-01-A', '-Passes', 'R1', ...base]);
+  attendu('APP-3 : CAMP-QR-02 face à v0.4.2-r mais liste de drapeaux @4 au lieu de @5 : arrêt drapeaux_inattendus, code 2', r.code === 2 && synD('CAMP-QR-02').arret === 'drapeaux_inattendus', r.out + r.err);
+  FAUX.version = FAUX_AVANT.version; FAUX.drapeauxVersion = FAUX_AVANT.drapeauxVersion; FAUX.chiffres = FAUX_AVANT.chiffres;
+  const fDr = dlg('CAMP-TEST-A2D');
+  nD = ENTREES.length;
+  r = await ps('dialoguer.ps1', ['-Campagne', fDr, '-GoRef', 'GO_CAMP_app3d', '-Profil', 'redaction', '-Messages', msgs('m_redac', ['Bonjour', '/profil demo_selection', 'Merci', '/profil redaction', 'Encore', '/fin']), ...base]);
+  attendu('APP-3 : dialoguer.ps1 accepte -Profil redaction et « /profil redaction » (3 tours : redaction, demo_selection, redaction), jamais chiffres_v04 ni identité ; « /profil eval » reste refusé (testé plus haut)', r.code === 0 && /Fin : 3 tour/.test(r.out) && /Profil : demo_selection/.test(r.out) && /Profil : redaction/.test(r.out) && ENTREES.length === nD + 3
+    && JSON.stringify(Object.keys(ENTREES[nD].v04.drapeaux).sort()) === JSON.stringify(REDACTION) && JSON.stringify(Object.keys(ENTREES[nD + 1].v04.drapeaux).sort()) === '["controle_contexte","selection_v04"]' && JSON.stringify(Object.keys(ENTREES[nD + 2].v04.drapeaux).sort()) === JSON.stringify(REDACTION)
+    && ENTREES.slice(nD).every(e => !('chiffres_v04' in e.v04.drapeaux) && IDENT_CLES.every(k => !(k in e))), r.out + r.err);
 
   // -- 3. OUT-3 : reponse vide ou non-objet, classee et tracee
   const CLASSES = [['REPVIDE', 'reponse_vide', 0, /REPONSE VIDE du webhook \(http 200\)/], ['REPBLANC', 'reponse_vide', 0, /REPONSE VIDE/], ['REPNULL', 'reponse_non_objet', 4, /REPONSE INATTENDUE du webhook \(http 200, 4 caracteres\)/], ['REPTAB', 'reponse_non_objet', 2, /REPONSE INATTENDUE/],

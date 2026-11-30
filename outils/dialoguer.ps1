@@ -4,7 +4,7 @@
   Mission S2-CAMPAGNES (corrigee S2-CAMPAGNES-CORR). PowerShell 5.1. Fichier ASCII.
 
 .DESCRIPTION
-  - Saisir un message par ligne. Commandes : /fin (quitter), /profil <eteint|demo|demo_selection> (change le profil de
+  - Saisir un message par ligne. Commandes : /fin (quitter), /profil <eteint|demo|demo_selection|redaction> (change le profil de
     drapeaux ; le profil par defaut vient du fichier de campagne), /nouvelle (nouvelle session), /cout (cumul).
   - Jeton lu dans -FichierJeton (hors depot), jamais affiche ni journalise. Seule URL appelee : celle du fichier d'URL de recette
     (-Webhook, facultatif, doit lui etre egal). Ni l'URL ni l'hote ne sont journalises (url_empreinte, N-A).
@@ -47,7 +47,7 @@ if ($GoRef -notmatch '^GO_CAMP_[A-Za-z0-9_-]{3,40}$') { throw 'REFUS : -GoRef de
 $camp = Lire-Campagne -Fichier $Campagne
 if ($camp.mode -ne 'dialogue') { throw 'REFUS : ce fichier n est pas une campagne de dialogue.' }
 if (-not $Profil) { $Profil = [string]$camp.profil_par_defaut }
-if (@('eteint', 'demo', 'demo_selection') -notcontains $Profil) { throw 'REFUS : profil inconnu.' }
+if (@('eteint', 'demo', 'demo_selection', 'redaction') -notcontains $Profil) { throw 'REFUS : profil inconnu.' }
 if ($Webhook) { [void](Test-UrlWebhook -Url $Webhook -ModeTest:$ModeTest) }
 $FichierJeton = Resolve-FichierJeton -Fichier $FichierJeton -ModeTest:$ModeTest   # E5 : defaut officiel hors -ModeTest ; chemin officiel refuse en -ModeTest, avant toute lecture ; R1 : hors -ModeTest, sous C:\NILS\restreint\K2\ seulement ; N2 : absolu
 $Webhook = Resolve-UrlWebhook -Webhook $Webhook -FichierUrl $script:FichierUrlOfficiel -ModeTest:$ModeTest   # OUT-2 : URL complete (schema, hote, port, chemin) = URL de recette enregistree par Kris ; -Webhook omis = l'URL du fichier ; avant toute lecture du jeton
@@ -82,7 +82,7 @@ while ($true) {
     if ($msg -eq '/cout') { Write-Host ('Cout de cette session : ' + [Math]::Round($coutTotal, 4) + ' USD ; cumul du registre : ' + $(if ($null -ne $cumul) { [string]$cumul } else { 'inconnu' }) + ' USD'); continue }
     if ($msg -eq '/nouvelle') { $etat = Nouvel-Etat -SessionId (('dlg-' + (Get-Date).ToString('yyyyMMdd-HHmmss')) -replace '[^A-Za-z0-9_-]', '-'); Write-Host 'Nouvelle session.'; continue }
     if ($msg -match '^/profil\s+(\S+)$') {
-        if (@('eteint', 'demo', 'demo_selection') -contains $Matches[1]) { $Profil = $Matches[1]; Write-Host ('Profil : ' + $Profil) } else { Write-Host 'Profil inconnu.' }
+        if (@('eteint', 'demo', 'demo_selection', 'redaction') -contains $Matches[1]) { $Profil = $Matches[1]; Write-Host ('Profil : ' + $Profil) } else { Write-Host 'Profil inconnu.' }
         continue
     }
     if ($msg.StartsWith('/')) { Write-Host 'Commande inconnue.'; continue }

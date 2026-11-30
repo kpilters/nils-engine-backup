@@ -128,4 +128,18 @@ ecrire('CAMP-DIALOGUE-KRIS.json', {
   candidat_attendu: CANDIDAT, profil_par_defaut: 'demo_selection', drapeaux_attendus_par_profil: { eteint: [], demo: ['controle_contexte'], demo_selection: ['controle_contexte', 'selection_v04'] },
   passes: [], scenarios: []
 });
+// ---- CAMP-QR-02 (APP-3, K3-8, D-103) : memes cas publics que CAMP-QR-01 (copie fidele des scenarios, lue dans CAMP-QR-01.json du dossier ; le dossier reserve du banc QR n'est pas lu), vise v0.4.2-r (drapeaux@5).
+// 3 passes en profil redaction (demo_selection + redaction_v04, savoir_modele_v04, mesures_latence_v04 ; sans identite) + 1 passe temoin demo_selection. Meme enveloppe ENV-QUALYS que QR-01.
+const qr1 = JSON.parse(fs.readFileSync(path.join(OUT, 'CAMP-QR-01.json'), 'utf8'));
+const passesQr2 = [1, 2, 3].map(n => ({ id: 'R' + n, profil: 'redaction', repetition: n })).concat([{ id: 'T1-demo_selection', profil: 'demo_selection', repetition: 1 }]);
+const toursQr2 = nTours(qr1.scenarios, passesQr2.length), toursQr2Red = nTours(qr1.scenarios, 3);
+ecrire('CAMP-QR-02.json', {
+  campagne: 'CAMP-QR-02', enveloppe: qr1.enveloppe, niveau: qr1.niveau, version: 1, mode: 'scenarios', enveloppe_usd: qr1.enveloppe_usd, estimation_usd: estim(toursQr2),
+  description: 'Banc QR sur v0.4.2-r (ENG-09 etape 1, drapeaux@5), memes cas publics que CAMP-QR-01 (copie fidele des ' + qr1.scenarios.length + ' scenarios, ' + nTours(qr1.scenarios, 1) + ' tours par passe). 3 passes en profil redaction (demo_selection + redaction_v04, savoir_modele_v04, mesures_latence_v04 ; sans identite) pour la variabilite, plus 1 passe temoin demo_selection. Aucun attendu dans ce fichier. Estimation (0,011 a 0,027 USD par tour) : ' + toursQr2 + ' tours, soit ' + estim(toursQr2).join(' a ') + ' USD ; passes redaction seules : ' + toursQr2Red + ' tours, ' + estim(toursQr2Red).join(' a ') + ' USD. Rejouer avec -SimulationSeule avant tout lancement ; le lancement exige le GO de Kris et la campagne ouverte dans les Parametres.',
+  candidat_attendu: 'nils.conducteur@0.4.2-r-cand', drapeaux_version_attendue: 'nils.v04.drapeaux@5',
+  drapeaux_attendus_par_profil: { demo_selection: ['controle_contexte', 'selection_v04'], redaction: ['controle_contexte', 'selection_v04', 'redaction_v04', 'savoir_modele_v04', 'mesures_latence_v04'] },
+  passes: passesQr2,
+  scenarios: qr1.scenarios
+});
+console.log('QR-02 :', passesQr2.length, 'passes,', qr1.scenarios.length, 'scenarios,', toursQr2, 'tours, ENV-QUALYS');
 console.log('INT-01 :', passesInt.length, 'passes,', CONV.length, 'conversations, ENV-DEVOS | EVAL-01 : CONT', cont.length, '(dont avec prerequis :', nonJouables.length + ') + GOLF', golf.length, '| passes', passesEval.length, '| tours', toursEvalTous, '(jouables', toursEvalJouables + ') | ENV-QUALYS | DIALOGUE-KRIS : ENV-KRIS');
