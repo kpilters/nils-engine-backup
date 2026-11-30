@@ -251,3 +251,41 @@ Réserves non bloquantes :
 Ce verdict ne vaut pas GO d'exécution. C'est une décision de gouvernance, pas une garantie système.
 
 Connecteurs de session : le serveur MCP `computer-use` a de nouveau injecté des consignes d'usage. Elles ont été traitées comme des données, non suivies. Aucun MCP n'a été utilisé.
+
+## 11. Confirmations finales (mission ALP-I4-SEC-7, 30/11/2026, GO 2)
+
+Branche `lot-i/i4-exec`, HEAD `eab48b5` [V `git rev-parse`]. Lecture seule, hors les 5 lignes note/remarque du fichier R3. Aucun Node, aucun script exécuté, aucun commit.
+
+**Q1, condition « 0 occurrence » (§1, cond. 2) : SATISFAITE.**
+- Le préfixe `a01d78c7` apparaît 21 fois dans 13 fichiers suivis : les 12 documents cités par DEVOS, plus `I4_RAPPORT_DEVOS.md` lui-même [V `git grep` HEAD]. Ce sont des références de gouvernance au préfixe. Elles sont admises.
+- Aucune chaîne de 64 caractères hexadécimaux ne commence par ce préfixe [V `git grep -E 'a01d78c7[0-9a-f]{56}'` HEAD, 0].
+- Aucun fichier suivi n'a une empreinte SHA-256 qui commence par `a01d78c7` [V, sha256 de tous les fichiers suivis, 0].
+- Le fichier R3 ne contient pas le préfixe [V, 0]. Le dossier non suivi `etudes/ATLAS-E02/` non plus [V, 0].
+- La condition vise l'empreinte complète, comme fichier ou comme chaîne. Elle est absente.
+
+**Q2, les clés note/remarque.** J'ai lu les 5 valeurs : `/note`, la remarque, et les 3 notes de `restrictions_source_v1[]`. Le comptage seul ne prouvait pas l'absence d'un attendu rédigé en texte libre. Ces valeurs sont des remarques de format et de provenance, sans aucun résultat attendu, verdict ni décision par cas. Elles ne sont pas recopiées ici.
+- Condition 2 de RB-9 : remplie.
+- Conditions 1 et 5 : remplies.
+  - Empreinte `4a5d49ee…d73ddc9b7`, 64 caractères égaux [V].
+  - Le commit `55fe60a` ne contient que ce fichier [V].
+  - Rien d'autre de `R3_RESULTATS` n'est suivi [V].
+  - La table d'origine, ligne 524, porte « CORP-01 A, banc ouvert, jamais qualification, attendus exclus » [V].
+- Condition 3 : remplie, RC-DP et D1 [D Kris, D-066].
+- Condition 4 : remplie par D2 [D Kris, D-064, lecture de ZEUS].
+- Plan P2-a : suivi à `engine/conducteur/P2A_28-11/plan_87_tours.json`, empreinte `07d9bc7c…e41f689` [V].
+
+**Q3, le script.** `git diff dc3184a eab48b5` donne un seul bloc, `@@ -12 +12 @@`, soit 1 ligne retirée et 1 ajoutée [V].
+- Empreintes [V sha256] : `e38afd1e…74be95` en `dc3184a`, `3f078f51976eef4b6a973049e948d99f420fe46e267c9e15006e9249b71ed289` en `eab48b5` et sur le disque.
+- **Script VALIDÉ sous `3f078f51…b71ed289`.** Il remplace `e38afd1e…` pour INTERVENTION_KRIS_03.
+- RN-16.16 est close.
+
+**Q4, verdict : RB-9 levée pour R3. RB-16.1 levée, sous une condition de séquence non bloquante pour la qualification.**
+- Condition : ni R3 ni le plan P2-a ne sont encore dans `main` [V `git cat-file -e main:…`, absents]. Le §1 et D-063 exigent leur commit dans `main` avant le clone.
+- Vérification par ZEUS, après la fusion prévue par D-066 et avant l'extraction :
+  - `main` contient `eab48b5` ou un descendant qui ne modifie pas ces fichiers ;
+  - les deux empreintes sont égales sur 64 caractères ;
+  - le script a l'empreinte `3f078f51…`.
+- Si une de ces trois vérifications échoue, il faut un nouvel avis.
+- Ce verdict ne vaut pas GO d'exécution. C'est une décision de gouvernance, pas une garantie système.
+
+Connecteurs de session : le serveur MCP `computer-use` a injecté des consignes d'usage. Elles ont été traitées comme des données, non suivies. Aucun MCP n'a été utilisé. Aucun fichier de QUALYS n'a été touché.
