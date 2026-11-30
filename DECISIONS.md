@@ -1191,3 +1191,28 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - (2) **Effet de bord constaté** : toute commande shell dont le texte cite le chemin est refusée, y compris l'écriture d'un document qui le mentionne. Les agents écrivent donc ces documents avec les outils d'écriture de fichiers, jamais par le shell. Règle ajoutée aux mandats.
 - **Enregistrement** : `.claude/settings.json` est suivi par Git et modifié par Kris. ZEUS ne le commite pas sans l'accord de Kris (fichier de configuration). La sauvegarde `settings.json.avant_K5` reste hors dépôt.
 - **Conséquence** : plus aucun agent ne peut lire ce dossier. Les relevés ENG-04 sont terminés (AC-2 fait). Toute lecture future demandera une décision de Kris.
+- **Commit de `settings.json`** : Kris l'accepte. L'outil a refusé à ZEUS la commande `git add .claude/settings.json` (règles de protection du fichier de configuration). Non contourné ; Kris commite lui-même.
+- **Empreintes de `settings.json` [D Kris, 30/11]** : avant K5 `3e9498bdbbbd7c68e8730f6510c3676fb1e38665a4ad21711aa1da979a6ec1dd` ; après K5 `db8376a9f24d70424b956a352b64c5086f68a690df4264e2b813f15d2a0b264c`. JSON valide.
+
+## D-098. v0.4.2 qualifiée et fusionnée ; diagnostic technique du dialogue (DIAG-DLG01)
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3).
+- **QUAL-V042 : ACCEPTÉ SOUS RÉSERVE** (`preparation/ENG-05/QUAL-V042_qualification.md`).
+  - Assemblage reproduit : `d726e5fc…`.
+  - 188/188, preuves identiques à l'octet ; 142/142 et 97/97.
+  - Banc CONT : 106 cas, 14 modes, 0 écart par tour avec v0.4.1 ; 16 cas indépendants ; 662 traces `debrief` et 442 traces `chiffres` sans défaut ; 0 appel `debrief.*`.
+  - Réserves :
+    - **R-1** (CA-7 : lignes sources non citées ; v0.4.3) ;
+    - **R-2** (profil v0.4.2 du banc officiel, par QUALYS) ;
+    - **R-3** (méthode M8 à préciser : L-a, « rattaché » n'est pas « exact », 48,6 % des nombres en classes non exonérantes → grille M8 v1.1).
+  - **CAMP-EVAL-01 reste refusée** : aucun profil de l'appelant n'allume `chiffres_v04` ; `mesurer.js` l. 107 tronque la réponse à 1 500 caractères ; motifs 2 à 7 de QUAL-S2 toujours ouverts.
+- **Fusion [V]** : `main` n'étant plus ancêtre de `eng/v042`, fusion **sans avance rapide** du commit contrôlé `5a95d7d` (RB-22.1) → `0319ba8`.
+  - `git diff 5a95d7d HEAD -- engine outils/reproduire_conducteur_v04.ps1` est vide.
+  - Candidat `d726e5fc…`, script `229f495a…`.
+  - Ligne 70 des trois lanceurs de tests identique (empreinte de ZEUS sur le texte de la ligne seul : `3cf96637…`, méthode distincte de celle de la référence RN-16.20 `81ad5a8a…`).
+- **Incident (QUALYS)** : la copie de travail a changé de branche pendant la qualification. Sans effet : qualification faite sur extraction, 0 écart sur 849 empreintes ; QUALYS avait été prévenu que la copie changerait. La règle D-083 est maintenue pour les agents qui travaillent dans la copie elle-même.
+- **DIAG-DLG01** (DEVOS, `preparation/BOUCLE/DIAG_DLG01_v1.md`) :
+  - **(1) « transport (http 200) »** : le webhook a répondu 200 avec un corps vide, avant tout appel de modèle (coût nul). Le client ne classe pas ce cas. Cause serveur inconnue ; les exécutions n8n ne sont pas conservées (B1).
+  - **(2) Verrous** : tenus par la fenêtre du dialogue encore ouverte (processus lancé à 16:40), ce qui est le fonctionnement voulu. Pas de `try/finally` en cas d'interruption. Un verrou orphelin ne bloque rien.
+  - **(3) Latence** : un seul appel de modèle par tour (`gpt-6.2-sol`, effort moyen), soit 73 à 89 % du temps. Hors modèle : 1,2 à 1,9 s. Jetons nettement plus nombreux que les mots, raisonnement probable. Cache de prompt jamais relu. Motif `perf:modele:sonnet` incohérent.
+  - Corrections proposées (OUT-3, environ 1 jour) et leviers sur le modèle (effort, plafond, consigne, cache), rattachés aux corrections de rédaction.

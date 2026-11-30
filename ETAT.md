@@ -2,7 +2,62 @@
 
 Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vérifié avec preuve, [D] déclaré avec source, [I] inconnu.
 
-## ▶▶▶ POINT DE REPRISE — 30/11/2026, après K2 (D-085) — À LIRE EN PREMIER
+## ▶▶▶▶ POINT DE REPRISE — 30/11/2026, soir, après D-098 — À LIRE EN PREMIER (fait foi sur les sections plus anciennes)
+
+**Phase** : recette et évaluation réelle. Boucle d'amélioration : premier cycle en cours (DLG01).
+
+**Autorisations** :
+- GO 3 et K2-2 à K2-9 (D-085) ; budget de 50 USD.
+- Instance n8n partagée avec la production, risque accepté par Kris (D-091).
+- Kris seul agit sur n8n et Supabase. Aucune action en production.
+- **K5 appliquée (D-097)** : aucun agent ne lit `C:\NILS\restreint\`. Une commande shell qui cite ce chemin est refusée : les documents qui le mentionnent s'écrivent avec les outils de fichiers.
+
+**Git [V]** :
+- `main` = `0319ba8` (fusion de v0.4.2), puis le pilotage.
+- `.claude/settings.json` est modifié par K5 et **non commité** : l'outil refuse à ZEUS toute commande sur ce fichier. Kris le commite lui-même (commande donnée).
+- Non suivis : `etudes/ATLAS-E02/` (ne pas commiter) et `.claude/settings.json.avant_K5`.
+
+**Versions de référence [V]** :
+- v0.4.0 `daf83f8b…` (`V04_28-11`, 97 tests) ;
+- v0.4.1 `715e4388…` (`V04_1`, 142 tests), **importée en recette** (n8n `9RK9O2DbtINKm12l`) ;
+- **v0.4.2 `d726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278`** (`V04_2`, 188 tests ; ENG-08 chiffres citables, drapeau `chiffres_v04` en banc seulement ; ENG-05 A lecture du débrief, `DEBRIEF_APPEL = desactive`), **fusionnée, non importée en recette** ;
+- script de reproduction `229f495a8da4ac228f279b7ebe6ec6a248ddd04c347faad2faa3cb24e2be95aa` ; Node `780f44f2…`.
+- RB-22.2 : avant chaque exécution d'un profil, vérifier l'empreinte du script et l'identité de la ligne 70 dans les **trois** lanceurs de tests.
+
+**Recette (séance 2a, D-094)** :
+- appelant `4U4zWJNCNq1GNvk3` ; table de registre `l5r56rChrVT8xgo8` ;
+- fichiers jeton et URL créés par Kris ; K1 et K4 conformes.
+- `callerIds` : réglage absent de l'interface n8n 2.x (C12-1 à C12-5 avant l'étape 12).
+- Premier dialogue réussi (D-096) : 6 tours, 0,05 USD.
+
+**Budget** : `ENV-KRIS` 0,05 USD sur 10 ; les autres enveloppes à 0. Total 0,05 USD sur 50 [D Kris].
+
+**Délégations en cours** :
+- QUAL-DLG01 (QUALYS) → `qualification/evaluation/QUAL-DLG01_dialogue_kris_v041.md` ;
+- CAUSES-DLG01 (ATHÉNA) → `preparation/BOUCLE/CAUSES_DLG01_v1.md`.
+- Fait : DIAG-DLG01 (DEVOS) → `preparation/BOUCLE/DIAG_DLG01_v1.md`.
+
+**Prochaines actions (ZEUS)** :
+1. Au retour de QUALYS et d'ATHÉNA : synthèse pour Kris (ordre de l'effort) et mission de correction (consigne de rédaction « une idée », levier principal, effort de raisonnement et plafond de sortie, cache) dans un candidat v0.4.3, puis rejeu des messages de DLG01.
+2. Mission OUT-3 (DEVOS, environ 1 jour) :
+   - réponse vide classée et tracée ;
+   - `try/finally` sur verrous et synthèse ;
+   - découpage de la latence dans `synthese.json` ;
+   - N-A, N-E, T1 ;
+   - fiche 05 pour n8n 2.x (6.5, 9.6, 12.3).
+3. Appelant de campagne : profil `eval` avec `chiffres_v04`, garde « identité absente ou synthétique » (RB-22.4), réponse non tronquée à 1 500 caractères. Revue SECURITY. Prérequis de CAMP-EVAL-01.
+4. QUALYS : profil v0.4.2 du banc officiel (R-2) ; grille M8 v1.1 (R-3). ATHÉNA : L-a ; ENG-05 v1.2 après P-1.
+5. Mission de sélection O-1, O-11, R-4, plus L-7.
+
+**En attente de Kris** :
+- `/fin` dans la fenêtre du dialogue, si elle est encore ouverte ;
+- commit de `settings.json`, avec les deux empreintes ;
+- **O-5** (installer en recette les tables et fonctions de cartes ; recommandation A) et **O-6** (mandat SKILLS) ;
+- O-7, après l'instruction de SECURITY ;
+- relevé P-1 (bloc D), AC-1 compris ;
+- étape 12 (fenêtre autonome de DEVOS) : C12-1 et C12-3.
+
+## ▶▶▶ (précédent) POINT DE REPRISE — 30/11/2026, après K2 (D-085)
 
 **Phase : mise en recette et évaluation réelle de NILS ENGINE.**
 
