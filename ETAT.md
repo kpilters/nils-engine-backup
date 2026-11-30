@@ -21,14 +21,11 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 - SEC-NE-20 fait (D-086).
 - **OUT-1 qualifié et fusionné** : `main` = `ad2df19`, puis pilotage (D-087).
 - Contrats ENG-05 v1 et ENG-08 v1.1 commités.
-- **Kris fait la séance 1** (étapes 1 à 3) ; son récapitulatif est attendu pour statuer sur EC-11.
-- **Prochaine délégation** : ENG-08 (DEVOS), branche `eng/v042`, dossier `engine/conducteur/V04_2/`, contrat v1.1 ; puis ENG-05 sur la même branche (Z-1).
-- **Questions en attente de Kris** :
-  - K-1 (`debrief_v04`) ;
-  - K-3 (`entonnoir`, non recommandé) ;
-  - K5 (règles de refus sur `C:\NILS\restreint`, procédure de configuration) ;
-  - C3 (hôte propre à son instance, constaté à l'étape 6.5).
-- **Séance 2a** : prête dès qu'EC-11 est levé.
+- **Séance 1 faite, EC-11 LEVÉ (D-088)** : `data` et `debrief` ne lisent que FanZone Recette. Les CSV d'ENG-04 sont déposés ; leur analyse viendra après ENG-08.
+- **Délégation en cours** : ENG-08 (DEVOS), branche `eng/v042`, dossier `engine/conducteur/V04_2/`, contrat v1.1. **La copie de travail est sur `eng/v042`** ; D-088 et ce point de reprise ne sont **pas encore commités** (à commiter sur `main` au retour de DEVOS). Ensuite : ENG-05 sur la même branche (Z-1).
+- **D-089** : K-1 oui ; **l'entonnoir entre dans l'Alpha** (ENG-05 v1.1 en cours, ATHÉNA) ; K5 accordée, appliquée par Kris **après ENG-04b**, que DEVOS lance dès la livraison d'ENG-08. C3 sera confirmé par Kris à l'étape 6.5.
+- **Non commités** (copie de travail sur `eng/v042`) : D-088, D-089, ETAT, BACKLOG.
+- **Séance 2a : OUVERTE** (fiche 05 v3, étapes 6 à 11), au moment que choisit Kris.
 
 **Budget LLM**
 

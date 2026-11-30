@@ -954,3 +954,113 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
     - K-1 : `debrief_v04` dans la liste fermée ; recommandé oui ;
     - K-3 : `debrief.entonnoir` hors de l'Alpha ; recommandé non ;
     - K-2 plus tard.
+## D-088. Séance 1 faite ; EC-11 levé ; séance 2a ouverte
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3, D-085), sur le récapitulatif de Kris [D Kris].
+- **Étape 1** : tarif `gpt-6.2-sol` présent et lisible (1 ligne, `true`).
+- **Étape 2** : 4 CSV `ENG04-SQL-v1` déposés dans `C:\NILS\restreint\ENG-04\`. Nombres de lignes conformes, marqueurs conformes.
+
+  | Projet | Lignes | Marqueur de recette |
+  |---|---:|---|
+  | EOS Recette | 1 656 | vrai |
+  | FanZone Recette | 1 087 | vrai |
+  | EOS Production | 5 557 | faux |
+  | FanZone Production | 15 634 | faux |
+
+  - Exports faits sur un autre poste, puis rapatriés. Kris a vérifié l'attribution des fichiers par les horodatages et par la présence du schéma `resultats`. Kris supprime les copies sur l'autre poste.
+  - Rôles de connexion : `n8n_recette_eos` (EOS Recette) et `n8n_recette_fz` (FanZone Recette).
+- **Étape 3, EC-11** : `data` (`1SHVmSS8…`) et `debrief` (`BaAmCopT…`) ont chacun deux nœuds en lecture seule, tous sur le credential « NILS FanZone Recette - n8n », qui vise FanZone Recette. Aucun sous-workflow, aucune base de production. **EC-11 est levé** [D Kris ; cohérent avec le rôle `n8n_recette_fz`].
+  - Effets :
+    - isolation de `data` et de `debrief` démontrée pour la recette ;
+    - **séance 2a ouverte** ;
+    - condition EC-11 de K2-6 (profils) levée ;
+    - pour ENG-05, la condition EC-11 de K-2 est acquise. Restent l'avis de SECURITY (NB-3, absence d'écriture) et la fiche d'interface de `debrief` (P-1, non relevée).
+- **Écarts** : aucun.
+- **Suite** :
+  - **analyse des CSV d'ENG-04**, par un script de comparaison de DEVOS (`ECARTS_RECETTE_PRODUCTION_v1.md` §4.2 à 4.4), puis QUALYS (critères C-1 à C-6) ; après ENG-08, la copie de travail étant partagée. Ces fichiers ne contiennent que de la structure ;
+  - **K5** : les règles de refus recommandées sur `C:\NILS\restreint\**` empêcheraient aussi cette analyse. ZEUS propose à Kris de les limiter à `C:\NILS\restreint\K2\**`, où sont le jeton et l'hôte. Avis de SECURITY à prendre au moment de l'application.
+## D-089. K-1 accordé ; l'entonnoir du débrief entre dans l'Alpha ; K5 appliquée après la comparaison d'ENG-04
+
+- **Date** : 30/11/2026. **Décideur** : Kris (K-1, K-3, K5) ; ZEUS (choix de l'option K5).
+- **K-1 : oui.** `debrief_v04` entre dans la liste fermée, `drapeaux@4` à 11 drapeaux, avec `chiffres_v04`.
+- **K-3 : l'entonnoir du débrief (`debrief.entonnoir`) entre dans l'Alpha.** ATHÉNA et ZEUS recommandaient le contraire, à cause des nœuds gelés et du legacy. Kris a tranché.
+  - ATHÉNA produit ENG-05 v1.1 (`preparation/ENG-05/CONTRAT_DEBRIEF_v1_1.md`) : conception dans NILS ENGINE (D-075), découpage v0.4.2 ou v0.4.3, fiche d'interface P-1 à relever par Kris.
+- **K5 : oui, sous réserve qu'ENG-04 reste possible.** Choix de ZEUS : **DEVOS termine la comparaison des CSV d'ENG-04 avant l'application de la règle**, qui reste celle de SEC-NE-20b sur tout `C:\NILS\restreint\**`.
+  - Motif : une exception « sauf `restreint\ENG-04` en lecture » ne se pose pas de façon fiable avec des règles de refus. Une règle de refus prime sur une autorisation, et il faudrait énumérer les sous-dossiers à protéger, ce qui laisserait les nouveaux sans protection.
+  - **Ordre retenu** : ENG-04b (DEVOS) dès la livraison d'ENG-08, pendant la qualification de v0.4.2, qui se fait sur une extraction. Puis Kris applique K5 selon sa procédure : sauvegarde, empreinte, instruction par SECURITY, application, vérification effective.
+  - Si la première fenêtre autonome (étape 12) précède cette application : K5 est une recommandation de SECURITY (N3), non une condition. ZEUS le signale à Kris au moment de l'ouverture.
+- **C3** : Kris le confirmera à l'étape 6.5.- **Précisions de Kris sur K-3 (maintenu, vision produit)** :
+  - **Pourquoi :** comprendre le joueur avant de conseiller est un élément de différenciation.
+  - **Calendrier :** l'entonnoir **ne retarde pas v0.4.2** ni les chiffres citables. S'il ne s'intègre pas dans de bonnes conditions, il passe en **v0.4.3**.
+  - **Forme :** jamais un questionnaire systématique ou rigide. NILS exploite le contexte et les connaissances disponibles pour éviter les questions inutiles, et sait quand approfondir et quand répondre directement.
+  - **Évaluation :** par de vraies conversations multitours avec appels LLM.
+  - **Ambition :** une première capacité fonctionnelle, pertinente, démontrable et extensible, sans couverture exhaustive.
+  - **Rôles :** ATHÉNA fixe le périmètre initial ; ZEUS organise la réalisation sans ralentir les autres travaux.
+- **K5** : Kris valide la comparaison préalable (ENG-04b avant l'application).
+## D-090. ENG-05 v1.1 reçu ; entonnoir en v0.4.3 ; v1.2 après le relevé P-1, selon les critères de Kris
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3 ; D-089).
+- **ENG-05 v1.1** (`preparation/ENG-05/CONTRAT_DEBRIEF_v1_1.md`, ATHÉNA, proposé) :
+  - partie A, lecture : celle de la v1 ;
+  - partie B, entonnoir : état dans `session.questions[]` (`cle: 'debrief_entonnoir'`), sur le patron du diagnostic EOS ; règles E-0 à E-11 (ouverture, poursuite, autocorrection, abandon, décision du joueur, digression et retour sans reposer, une reformulation) ; 4 questions au plus ; mode `ENTONNOIR_APPEL` = `desactive` ; tests TD-20 à TD-43.
+  - Aucun élément gelé n'est touché. L'interface de `debrief.entonnoir` est une hypothèse.
+- **Z-3 (ZEUS), découpage** :
+  - **v0.4.2** = ENG-08 puis la partie A ;
+  - **v0.4.3** = la partie B, plus le passage de la lecture en `reel` si K-2 est acquis.
+  - Conforme à la consigne de Kris : l'entonnoir ne retarde pas v0.4.2.
+- **Écart relevé par ZEUS, à corriger en v1.2 avant tout développement de la partie B** : la v1.1 a été écrite avant les précisions de Kris (D-089). Ses règles déclenchent l'entonnoir dès qu'un débrief est demandé (E-0), et les questions viennent de la compétence. Il manque :
+  - (1) l'exploitation du contexte et des connaissances déjà disponibles (carte analysée, mémoire, conversation) pour **ne pas poser** une question dont la réponse est connue ;
+  - (2) la décision explicite d'**approfondir ou de répondre directement** ;
+  - (3) l'assurance que l'entonnoir n'est jamais un questionnaire systématique ;
+  - (4) des critères d'évaluation en conversations multitours avec appels LLM (Q-3).
+- **P-1** : relevé de l'interface de `debrief` et d'Appels (P1-1 à P1-11, noms seulement, sans exécution), ajouté à la séance 2a comme **bloc D facultatif**.
+- **Points pour Kris, regroupés après la v1.2** :
+  - K-4 : la ligne d'avenant `debrief_v04` couvre aussi l'entonnoir, avec le même drapeau ; recommandé oui ;
+  - K-5 : bloc de consigne de tour pour l'entonnoir ; recommandé oui ;
+  - K-6 : selon P-1 (entonnoir absent, à état ou écrivant) ;
+  - O-5 : réactiver les contrôles de dialogue de « Valider » ; recommandé non.
+- **Points pour SECURITY** : S-1 (question de session dans le `delta`, aucune écriture durable, NB-3), avec la sortie de v0.4.3.
+## D-091. C3 : l'instance n8n de recette est celle de la production ; risque accepté par Kris
+
+- **Date** : 30/11/2026. **Décideur** : Kris. **Consigné par** : ZEUS.
+- **Fait [D Kris]** : l'instance n8n utilisée pour la recette est **la même que celle de la production**. Le constat C3 de SEC-NE-20c, « hôte propre à l'instance de recette », est donc **négatif**.
+- **Décision de Kris** : il accepte le risque. Le chat en production n'a quasiment pas de trafic, et le VPS a de la marge.
+  - Kris poursuit la séance 2a.
+  - Il ne modifie que **les workflows créés pour la séance** (candidat v0.4.1, appelant de campagne, table de registre) et **la liste des appelants d'Appels** (`QsgMYbHgIoSNeYG2`).
+  - C'est une **autorisation explicite de Kris** pour ces seules modifications sur l'instance partagée, au sens des protections essentielles de D-052. Aucune autre intervention sur l'instance n'est couverte.
+- **Faits déjà établis** (D-088) : les données restent isolées. `data` et `debrief` ne lisent que FanZone Recette, et les credentials « Recette » visent les projets Supabase de recette.
+- **Conséquences à instruire par SECURITY (SEC-NE-21)** :
+  - suite donnée à C3 : épinglage de l'URL complète du webhook avant l'étape 12 ;
+  - effet d'une modification d'Appels sur la production ;
+  - conservation des exécutions des workflows touchés sur une instance de production ;
+  - charge des campagnes.
+- **Un point bloquant de SECURITY est présenté à Kris avant le feu du bloc C.**
+## D-092. SEC-NE-21 : deux points bloquants (Appels avant l'étape 11, URL avant l'étape 12) ; ENG-08 livré
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3 ; D-091).
+- **SEC-NE-21** (`preparation/K2/SEC-NE-21_instance_partagee.md`) : vetos de gouvernance.
+  - **Avant l'étape 11 : liste des appelants d'Appels.** Le parent direct d'Appels est le **candidat**, pas l'appelant de campagne.
+    - La liste d'Appels doit être **la liste d'avant la séance + l'identifiant du candidat**. On ajoute, on ne remplace pas, jamais « tous ».
+    - En 12.3, la valeur d'avant est restaurée exactement.
+    - Le conducteur gelé `crSYXfMwpLb9zhEN` appelle aussi Appels ; s'il sert la production, Appels la sert aussi [I].
+    - Kris constate, sans rien exécuter : la valeur d'avant et la valeur actuelle de la liste ; les workflows parents d'Appels dans les exécutions récentes ; que la table `WF` ne vise que la recette ; la conservation d'Appels (P1-9, P1-11).
+    - L'étape 9.6 de la fiche, telle qu'écrite, aurait coupé la production et fait échouer l'étape 11. Elle est corrigée par OUT-2 ; consigne transmise à Kris en séance.
+  - **Avant l'étape 12 : URL complète du webhook.** Seul l'hôte est épinglé, alors que l'instance est partagée. Mission DEVOS **OUT-2** : l'URL complète (schéma, hôte, port effectif, chemin) est écrite par Kris dans un fichier sous `C:\NILS\restreint\K2\`, puis comparée de façon ordinale avant toute lecture du jeton ; contrôle court de SECURITY. Alternative : acceptation expresse du risque par Kris.
+  - **Non bloquants** :
+    - conservation des exécutions : le jeton n'atteint ni le candidat, ni Appels, ni `data`, ni `debrief` ; contenu synthétique ;
+    - charge : Kris peut fermer le canal à tout moment.
+  - **Rappels pour Kris (Q5)** : chaque nœud importé porte un credential « Recette » ou `NILS Campagne - jeton`, et aucun credential de production retenu automatiquement ; `availableInMCP: false` ; K1 ; K5 avant l'étape 12.
+- **ENG-08 livré** (DEVOS, `eng/v042` : `e38f262`, `43737e1`, `1cbb100` ; rapport `engine/conducteur/V04_2/RAPPORT_ENG-08.md`) [D DEVOS, non qualifié] :
+  - candidat v0.4.2-cand **`78a2e2ae61bbc6335e17ec27159b6b9263b38695ce6a775c39923ae8118cb2d2`** ;
+  - 166/166 tests ; 142/142 sur V04_1 et 97/97 sur V04_28-11 ; banc CONT identique drapeau éteint ;
+  - T-15 : 2 992 nombres cités, dont 1 539 rattachés.
+  - **Script de reproduction** : profil v0.4.2 ajouté, et `V04_2` ajouté à l'exception EX-3 (ii) des profils existants ; nouvelle empreinte `02a2029b…6826`, à contrôler par SECURITY.
+  - **Écarts** : E-1 (T-2 : le module `drapeaux.js` embarqué fait différer 3 nœuds v0.4 de plus, à l'octet près, et uniquement par lui) ; E-3 (libellé de version du mode `aiguillage_seul`) ; profil v0.4.2 du banc CONT à créer par QUALYS.
+  - **Incidents** : 4 commandes refusées (heredoc ×2, `python3 --version`, `node -e`), toutes interdites par le mandat, non reformulées, non nécessaires.
+    - C'est la troisième mission où DEVOS tente des constructions interdites. Le rappel est renforcé dans les mandats : vérifier chaque commande contre la liste des interdits avant de la lancer.
+    - Commits signés « Co-Authored-By: Claude Sonnet 5.5 » (modèle réel de l'agent) : accepté, non réécrit.
+- **Ordre retenu** :
+  1. OUT-2 (DEVOS) ;
+  2. ENG-05 partie A sur `eng/v042` ;
+  3. qualification QUALYS et sortie SECURITY de v0.4.2 complète, sur extraction (Z-1), en parallèle d'ENG-04b (DEVOS) ;
+  4. application de K5 par Kris.

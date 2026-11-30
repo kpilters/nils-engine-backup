@@ -268,11 +268,15 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 | Reproduction v0.4.0 / v0.4.1 sur `main` | **FAIT** (rejeu autonome QUALYS) | D-083 ; script `3ab48de3…` |
 | Outillage des campagnes (2a) | **FAIT, qualifié, autorisé, fusionné** | D-084 ; `ebeb9f9` |
 | **Paquet K2 (K2-2 à K2-9)** | **ACCORDÉ** ; budget de 50 USD autorisé ; consommé 0 | D-085 |
-| Séance 1 réduite (étapes 1 à 3 : tarif, structure, **EC-11**) | **EN ATTENTE DE KRIS**, faisable dès maintenant | `INTERVENTION_KRIS_04.md` ; étapes 4 et 5 abandonnées (K2-2) |
+| Séance 1 réduite (étapes 1 à 3 : tarif, structure, **EC-11**) | **FAITE, EC-11 levé** | D-088 |
+| ENG-04b Comparaison des CSV de structure (script DEVOS §4.2-4.4, QUALYS C-1 à C-6) | À LANCER dès la livraison d'ENG-08 ; **avant l'application de K5** | D-088, D-089 |
+| K5 Règles de refus `C:\NILS\restreint\**` (procédure de configuration de Kris) | Accordée ; à appliquer après ENG-04b | D-089 |
+| ENG-05 partie A (lecture du débrief) | Dans v0.4.2, après ENG-08 (DEVOS, `eng/v042`) | D-087, D-090 |
+| ENG-05 partie B (entonnoir, K-3) | v1.1 FAITE ; **v1.2 après le relevé P-1 de Kris**, selon les critères de Kris (contexte d'abord, approfondir ou répondre directement) ; développement en **v0.4.3** | D-089, D-090 |
 | SEC-NE-20 Confirmation ciblée du jeton | **FAIT** (confirmé sous conditions) | D-086 |
 | **OUT-1** Outillage (alerte à 80 %, prévisionnel, verrou par enveloppe, échéance, R1, E7, L4, fiche 05 v3) | **FAIT, qualifié, fusionné** `ad2df19`, 233 tests | D-087 |
 | OUT-2 Outillage (N1, N2, O1) | À LANCER avec la prochaine évolution de l'outillage | D-087 |
-| Séance 2a (import v0.4.1, appelant, dialogue de Kris, ouverture de CAMP-INT-01) | **PRÊTE** dès qu'EC-11 est levé ; C2, C3 et K5 constatés en séance | `INTERVENTION_KRIS_05.md` v3 |
+| Séance 2a (import v0.4.1, appelant, dialogue de Kris, ouverture de CAMP-INT-01) | **OUVERTE** (EC-11 levé, D-088) ; C2, C3 et K5 constatés en séance | `INTERVENTION_KRIS_05.md` v3 |
 | CAMP-INT-01 (niveau 2, `ENV-DEVOS`) | À jouer par DEVOS en autonomie après ouverture par Kris | 2,3 à 5,7 USD estimés |
 | CAMP-EVAL-01 (niveau 3, `ENV-QUALYS`) | **BLOQUÉE** : ENG-08, E2 (profils), SC-01 à SC-40, séance 2b | QUAL-S2b |
 | ENG-08 Chiffres citables (v0.4.2, `V04_2`) | **EN COURS** (DEVOS, `eng/v042`) ; priorité de Kris | `preparation/ENG-08/CONTRAT_CHIFFRES_CITABLES_v1_1.md` ; K2-9 ; D-087 |

@@ -1,6 +1,6 @@
 # Intervention n° 5 de Kris : séance 2 en deux parties (2a, 2b)
 
-- **Mission** : S2-CAMPAGNES, corrigée par S2-CAMPAGNES-CORR (SEC-NE-19 B1, B2, N4, N5 ; QUAL-S2 ; D-082, D-083), alignée par OUT-1 (D-085, D-086 ; SEC-NE-20 ; QUAL-S2b). **Auteur** : DEVOS. **Date** : 30/11/2026. **Version** : 3. **Statut** : brouillon pour relecture d'ATHÉNA et de ZEUS ; **non qualifié, non exécuté**. Remplace la séance 2 de `INTERVENTION_KRIS_04.md` (étapes 6 et suivantes) pour l'import de v0.4.1 et les campagnes. Version 3 : candidat lu sur `main` (plus d'extraction de branche) ; séance 1 réduite aux étapes 1 à 3 ; échéance `ouvert_jusqu_au` ; constats K1 à K6 de SEC-NE-20 ; plafonds par enveloppe et alerte à 80 %.
+- **Mission** : S2-CAMPAGNES, corrigée par S2-CAMPAGNES-CORR (SEC-NE-19 B1, B2, N4, N5 ; QUAL-S2 ; D-082, D-083), alignée par OUT-1 (D-085, D-086 ; SEC-NE-20 ; QUAL-S2b). **Auteur** : DEVOS. **Date** : 30/11/2026. **Version** : 3. **Statut (mis à jour par ZEUS, 30/11)** : **version en vigueur pour la séance 2a, non exécutée.** Qualifiée par QUALYS (QUAL-OUT1-R1 : étapes 6.4, 6.5 et 10 bis exécutables ; 9, 11 et 12 compatibles) et jugée sûre par SECURITY (SEC-NE-20b, SEC-NE-20c) ; fusionnée sur `main` (`ad2df19`, D-087). EC-11 levé (D-088). Remplace la séance 2 de `INTERVENTION_KRIS_04.md` (étapes 6 et suivantes) pour l'import de v0.4.1 et les campagnes. Version 3 : candidat lu sur `main` (plus d'extraction de branche) ; séance 1 réduite aux étapes 1 à 3 ; échéance `ouvert_jusqu_au` ; constats K1 à K6 de SEC-NE-20 ; plafonds par enveloppe et alerte à 80 %.
 - **Sources** : `PAQUET_K2.md` (K2-3, K2-5, K2-6), `campagnes/NOTE_APPELANT_CAMPAGNE.md`, `SEC-NE-20_jeton.md`, `engine/conducteur/V04_1/` sur `main` (candidat v0.4.1 `C:\NILS\nils-engine\engine\conducteur\V04_1\candidat\workflow_conducteur_v0_4_1_cand.json`, empreinte `715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca`).
 - **Exécutant** : Kris seul pour n8n, Supabase et le fournisseur du modèle. Les agents ne s'y connectent pas. Les campagnes se lancent ensuite avec `outils\campagne.ps1`.
 - **Règles de la fiche 04 (§0) valables ici** : en cas d'écart, ne rien corriger, arrêter et transmettre à ZEUS le numéro d'étape, l'attendu et l'obtenu, sans secret ; ne jamais noter ni transmettre mot de passe, clé, jeton ni contenu de conversation ; libellés n8n variables (la fiche décrit le geste).
@@ -9,6 +9,13 @@
 ---
 
 ## PARTIE 2a : installation, import de v0.4.1, dialogue de Kris, CAMP-INT-01 (sans identité)
+
+> **Ordre de la séance (ZEUS, 30/11)**
+> - **Bloc A, installation** : étapes 6 à 9. Étape 9.4 facultative pour Kris : le fichier importé est le fichier qualifié, et le bloc B vérifie le comportement. **C3** : à l'étape 6.5, confirmer à ZEUS (oui ou non) que l'hôte est propre à l'instance de recette.
+> - **Bloc B, contrôles** : étapes 10 et 10 bis. **Point d'arrêt** : envoyer à ZEUS les résultats des blocs A et B, puis attendre son feu.
+> - **Bloc C, premier dialogue** : étape 11.
+> - **Étape 12** : ouverture de CAMP-INT-01 avec la référence donnée par ZEUS ; DEVOS joue la campagne. Rotation du jeton en fin de séance (12.4).
+> - **Bloc D, facultatif** : relevé d'interface P-1 de `debrief` et d'Appels (`preparation/ENG-05/CONTRAT_DEBRIEF_v1_1.md`, liste P1-1 à P1-11), noms seulement, sans rien exécuter. Il peut être fait plus tard.
 
 **Prérequis** : v0.4.1 qualifiée et fusionnée (accord de ZEUS) ; K2-3 et K2-5 accordés ; OUT-1 qualifié et fusionné, avis de SECURITY acquis (D-085, D-086) ; **séance 1 réduite aux étapes 1 à 3 de `INTERVENTION_KRIS_04.md`, terminée sans écart, et EC-11 levé** (D-085 : EC-11 est résolu avant la séance 2a ; les étapes 4 et 5 de la fiche 04 sont abandonnées, K2-2).
 
