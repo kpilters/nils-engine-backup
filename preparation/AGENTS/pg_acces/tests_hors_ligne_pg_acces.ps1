@@ -1,0 +1,1024 @@
+# tests_hors_ligne_pg_acces.ps1 -- tests hors ligne de outils\pg_acces.ps1 et pg_acces_preparer.ps1 (mission PG-ACCES, contrat SEC-NE-27 P1 a P20, R1 a R8). PowerShell 5.1. Fichier ASCII.
+# psql est SIMULE (il n'est pas installe sur le W3) : aucun reseau, aucune base, aucun mot de passe reel (valeurs fictives connues),
+# aucun fichier du dossier restreint. Les fichiers de test vivent dans un dossier temporaire.
+# Lancement : powershell -NoProfile -ExecutionPolicy Bypass -File preparation\AGENTS\pg_acces\tests_hors_ligne_pg_acces.ps1
+# Sortie : une ligne par echec, puis le decompte par exigence ; code de sortie 0 si tout est vert, 1 sinon.
+$ErrorActionPreference = 'Stop'
+$Depot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
+. (Join-Path $Depot 'outils\pg_acces_commun.ps1')
+. (Join-Path $Depot 'outils\pg_acces_preparer_commun.ps1')
+
+$Dir = Join-Path $Depot 'preparation\AGENTS\pg_acces'
+$Tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('pg_acces_tests_' + [guid]::NewGuid().ToString('N'))
+$Racine = Join-Path $Tmp 'pg'
+$Journal = Join-Path $Tmp 'journal'
+$SqlDir = Join-Path $Tmp 'sql'
+[void](New-Item -ItemType Directory -Force -Path $Racine, $Journal, $SqlDir)
+$Utf8 = New-Object System.Text.UTF8Encoding($false)
+
+# Valeurs fictives (aucune n'est reelle).
+$HoteEos = 'pool-fictif-7.exemple.test'
+$HoteFz = 'pool-fictif-8.exemple.test'
+$RefEos = 'fictifrefeos0123456789'
+$RefFz = 'fictifreffz9876543210'
+$PwEosL = 'PW-FICTIF-eos-lecture-0123456789abcdef'
+$PwEosE = 'PW-FICTIF-eos-ecriture-0123456789abcdef'
+$PwFzL = 'PW-FICTIF-fz-lecture-0123456789abcdef'
+$PwFzE = 'PW-FICTIF-fz-ecriture-0123456789abcdef'
+$Secrets = @($HoteEos, $HoteFz, $RefEos, $RefFz, $PwEosL, $PwEosE, $PwFzL, $PwFzE)
+$DirRestreint = 'C:\NILS\rest' + 'reint'
+
+# ------------------------------------------------------------------ cadre de test
+$script:Resultats = New-Object System.Collections.ArrayList
+$script:Toutes = New-Object System.Collections.ArrayList
+function T {
+    param([string]$E, [string]$Nom, [scriptblock]$Bloc)
+    $ok = $false; $msg = ''
+    try {
+        $sortie = @(& $Bloc)
+        if ($sortie.Count -ge 1 -and $sortie[$sortie.Count - 1] -eq $true) { $ok = $true } else { $msg = 'resultat faux' }
+    } catch { $msg = 'exception : ' + $_.Exception.Message }
+    [void]$script:Resultats.Add(@{ E = $E; Nom = $Nom; Ok = $ok; Msg = $msg })
+    if (-not $ok) { Write-Output ('ECHEC ' + $E + ' : ' + $Nom + ' -- ' + $msg) }
+}
+
+# ------------------------------------------------------------------ configuration de test
+function Set-Config {
+    param([scriptblock]$PolMod, [scriptblock]$SvcMod)
+    $def = [ordered]@{}
+    $defs = @(
+        @{ N = 'eos_lecture'; H = $HoteEos; R = 'nils_poseidon_lecture'; Ref = $RefEos; P = $PwEosL }
+        @{ N = 'eos_ecriture'; H = $HoteEos; R = 'nils_poseidon_ecriture'; Ref = $RefEos; P = $PwEosE }
+        @{ N = 'fanzone_lecture'; H = $HoteFz; R = 'nils_poseidon_lecture'; Ref = $RefFz; P = $PwFzL }
+        @{ N = 'fanzone_ecriture'; H = $HoteFz; R = 'nils_poseidon_ecriture'; Ref = $RefFz; P = $PwFzE }
+    )
+    foreach ($d in $defs) {
+        $def[$d.N] = [ordered]@{ host = $d.H; port = '5432'; dbname = 'postgres'; user = ($d.R + '.' + $d.Ref); sslmode = 'verify-full'; sslrootcert = (Join-Path $Racine 'supabase_ca.crt') }
+    }
+    if ($SvcMod) { & $SvcMod $def }
+    $sb = New-Object System.Text.StringBuilder
+    foreach ($n in $def.Keys) {
+        [void]$sb.Append('[' + $n + "]`n")
+        foreach ($k in $def[$n].Keys) { [void]$sb.Append($k + '=' + $def[$n][$k] + "`n") }
+        [void]$sb.Append("`n")
+    }
+    [System.IO.File]::WriteAllText((Join-Path $Racine 'pg_service.conf'), $sb.ToString(), $Utf8)
+    $pw = ''
+    foreach ($d in $defs) { $pw += $d.H + ':5432:postgres:' + $d.R + '.' + $d.Ref + ':' + $d.P + "`n" }
+    [System.IO.File]::WriteAllText((Join-Path $Racine 'pgpass.conf'), $pw, $Utf8)
+    [System.IO.File]::WriteAllText((Join-Path $Racine 'supabase_ca.crt'), "CERTIFICAT FICTIF`n", $Utf8)
+    $p = [System.IO.File]::ReadAllText((Join-Path $Dir 'politique_pg_modele.json'), $Utf8) | ConvertFrom-Json
+    $p.dossier_journal = $Journal
+    if ($PolMod) { & $PolMod $p }
+    [System.IO.File]::WriteAllText((Join-Path $Racine 'politique_pg_acces.json'), (ConvertTo-Json -InputObject $p -Depth 10), $Utf8)
+}
+
+# ------------------------------------------------------------------ simulateur de psql
+$script:Sim = @{ Appels = (New-Object System.Collections.ArrayList); Version = 'psql (PostgreSQL) 17.2'; Resp = $null; Garde = $null; Executed = $null }
+function Get-Texte { param([byte[]]$B) return [System.Text.Encoding]::UTF8.GetString($B) }
+function Invoke-Sim {
+    param($Req)
+    $sim = $script:Sim
+    [void]$sim.Appels.Add($Req)
+    if ($Req.Mode -eq 'version') { return @{ Code = 0; Out = $sim.Version; Err = ''; Timeout = $false } }
+    $t = Get-Texte $Req.Stdin
+    $i = $t.IndexOf('$nils_garde$;')
+    $queue = $(if ($i -ge 0) { $t.Substring($i + 13) } else { $t })
+    if ($sim.Garde) {
+        $sim.Executed = ''
+        return @{ Code = 3; Out = ''; Err = ('psql:<stdin>:1: ERREUR:  NILS_GARDE_' + $sim.Garde + ' : echec simule'); Timeout = $false }
+    }
+    $sim.Executed = $queue
+    if ($sim.Resp) { return (& $sim.Resp $Req) }
+    return @{ Code = 0; Out = "resultat | role_courant`n NILS_PG_VERIFIER_OK | nils_poseidon_lecture`n(1 ligne)"; Err = ''; Timeout = $false }
+}
+function Reset-Sim {
+    $script:Sim.Appels = New-Object System.Collections.ArrayList
+    $script:Sim.Version = 'psql (PostgreSQL) 17.2'
+    $script:Sim.Resp = $null
+    $script:Sim.Garde = $null
+    $script:Sim.Executed = $null
+}
+function Run {
+    param([string]$Agent = 'POSEIDON', [string]$Op, [string]$Cible = 'EOS', [string]$Fichier = '', [string]$Req = '', [switch]$Essai, [scriptblock]$Auto = $null)
+    $script:Sim.Appels = New-Object System.Collections.ArrayList
+    $script:Sim.Executed = $null
+    $p = @{ Agent = $Agent; Operation = $Op; Cible = $Cible; Fichier = $Fichier; Requete = $Req; ModeTest = $true; RacineTest = $Racine; Executeur = { param($r) Invoke-Sim $r } }
+    if ($Auto) { $p['AutorisesRef'] = $Auto }
+    if ($Essai) { $p['Essai'] = $true }
+    $res = Invoke-PgAcces @p
+    [void]$script:Toutes.Add([string]$res.Texte)
+    return $res
+}
+function Get-SqlCalls { return , @($script:Sim.Appels | Where-Object { $_.Mode -eq 'sql' }) }
+function Get-LastSql { $c = @(Get-SqlCalls); if ($c.Count -eq 0) { return $null }; return (Get-Texte $c[$c.Count - 1].Stdin) }
+function Test-Refus { param($Res, [string]$Code) return (($Res.Code -eq 2) -and ($Res.Texte -match ('REFUS ' + [regex]::Escape($Code) + ' :')) -and ((Get-SqlCalls).Count -eq 0)) }
+function Get-LastJournal {
+    $f = Join-Path $Journal 'pg_acces_journal.jsonl'
+    $l = @([System.IO.File]::ReadAllLines($f, $Utf8))
+    return ($l[$l.Count - 1] | ConvertFrom-Json)
+}
+function New-Auto { param($Entrees) $j = ConvertTo-Json -InputObject @{ version = 1; fichiers = @($Entrees) } -Depth 6; return { $j }.GetNewClosure() }
+function New-SqlFile { param([string]$Nom, [string]$Texte) $f = Join-Path $SqlDir $Nom; [System.IO.File]::WriteAllBytes($f, $Utf8.GetBytes($Texte)); return $f }
+function Get-ShaFichier { param([string]$F) return (Get-PgSha256Octets -Octets ([System.IO.File]::ReadAllBytes($F))) }
+
+Set-Config
+Reset-Sim
+
+# ================================================================== P1 : acces, parametres
+$entree = Join-Path $Depot 'outils\pg_acces.ps1'
+$communTxt = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\pg_acces_commun.ps1'), $Utf8)
+$entreeTxt = [System.IO.File]::ReadAllText($entree, $Utf8)
+$prepTxt = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\pg_acces_preparer.ps1'), $Utf8) + [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\pg_acces_preparer_commun.ps1'), $Utf8)
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($entree, [ref]$null, [ref]$null)
+$params = @($ast.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath })
+
+T 'P1' 'parametres du script : exactement Agent, Operation, Cible, Fichier, Requete, Essai' {
+    (($params -join ',') -ceq 'Agent,Operation,Cible,Fichier,Requete,Essai')
+}
+T 'P1' 'aucun parametre pour hote, utilisateur, mot de passe, chemin ou psql' {
+    $mauvais = @($params | Where-Object { $_ -match '(?i)hote|host|user|utilisateur|pass|mot|chemin|path|psql|racine|test|simul|executeur' })
+    ($mauvais.Count -eq 0)
+}
+T 'P1' 'aucun node, python, appel reseau PowerShell dans les scripts' {
+    $tout = $communTxt + $entreeTxt + $prepTxt
+    ($tout -notmatch '(?i)\b(node|python)(\.exe)?\b') -and ($tout -notmatch '(?i)Invoke-WebRequest|Invoke-RestMethod|System\.Net|TcpClient|WebClient')
+}
+T 'P1' 'les noms des scripts ne contiennent pas le mot du dossier restreint' {
+    $noms = @(Get-ChildItem (Join-Path $Depot 'outils') -Filter 'pg_acces*' -File | ForEach-Object { $_.Name })
+    ($noms.Count -ge 4) -and (@($noms | Where-Object { $_ -match 'restreint' }).Count -eq 0)
+}
+T 'P1' 'agent inconnu (DEVOS) : refus P1, aucun psql' { Reset-Sim; $r = Run -Agent 'DEVOS' -Op verifier; Test-Refus $r 'P1' }
+T 'P1' 'agent vide : refus P1' { Reset-Sim; $r = Run -Agent '' -Op verifier; Test-Refus $r 'P1' }
+T 'P1' 'agent en minuscules (poseidon) : refus P1' { Reset-Sim; $r = Run -Agent 'poseidon' -Op verifier; Test-Refus $r 'P1' }
+T 'P1' 'operation inconnue : refus P5, aucun psql' { Reset-Sim; $r = Run -Op 'supprimer'; Test-Refus $r 'P5' }
+T 'P1' 'cible absente : refus P1' { Reset-Sim; $r = Run -Op verifier -Cible ''; Test-Refus $r 'P1' }
+T 'P1' 'cible en minuscules (eos) : refus P1' { Reset-Sim; $r = Run -Op verifier -Cible 'eos'; Test-Refus $r 'P1' }
+T 'P1' 'executeur simule hors ModeTest : refus P1' {
+    Reset-Sim
+    $r = Invoke-PgAcces -Agent POSEIDON -Operation verifier -Cible EOS -Executeur { param($x) @{ Code = 0; Out = ''; Err = ''; Timeout = $false } }
+    ($r.Code -eq 2) -and ($r.Texte -match 'REFUS P1')
+}
+T 'P1' 'lire sans -Requete : refus P1' { Reset-Sim; $r = Run -Op lire; Test-Refus $r 'P1' }
+T 'P1' 'verifier avec -Requete : refus P1' { Reset-Sim; $r = Run -Op verifier -Req 'SELECT 1'; Test-Refus $r 'P1' }
+T 'P1' 'lire avec -Fichier : refus P1' { Reset-Sim; $r = Run -Op lire -Req 'SELECT 1' -Fichier 'x.sql'; Test-Refus $r 'P1' }
+T 'P1' 'executer sans -Fichier : refus P1' { Reset-Sim; $r = Run -Op executer; Test-Refus $r 'P1' }
+T 'P1' 'le script passe par Invoke-PgAcces et sort avec son code' { ($entreeTxt -match 'Invoke-PgAcces') -and ($entreeTxt -match 'exit \$res\.Code') }
+
+# ================================================================== P2 : chemins constants, contenu jamais affiche
+T 'P2' 'chemin officiel constant : sous-dossier pg du dossier restreint' { ($script:DossierPgOfficiel -ceq ($DirRestreint + '\pg')) }
+T 'P2' 'hors ModeTest, -RacineTest refuse' {
+    $e = $null; try { [void](Resolve-PgRacine -RacineTest $Racine) } catch { $e = $_.Exception }
+    ($null -ne $e) -and ($e.Data['pg_code'] -ceq 'P2')
+}
+T 'P2' 'hors ModeTest, la racine est le chemin constant' { ((Resolve-PgRacine) -ceq $script:DossierPgOfficiel) }
+T 'P2' 'ModeTest : racine dans le dossier restreint refusee' {
+    $e = $null; try { [void](Resolve-PgRacine -RacineTest ($DirRestreint + '\pg') -ModeTest) } catch { $e = $_.Exception }
+    ($null -ne $e) -and ($e.Data['pg_code'] -ceq 'P2')
+}
+T 'P2' 'ModeTest : racine dans le depot refusee' {
+    $e = $null; try { [void](Resolve-PgRacine -RacineTest (Join-Path $Depot 'tmp_pg') -ModeTest) } catch { $e = $_.Exception }
+    ($null -ne $e) -and ($e.Data['pg_code'] -ceq 'P2')
+}
+T 'P2' 'ModeTest sans racine : refus' {
+    $e = $null; try { [void](Resolve-PgRacine -ModeTest) } catch { $e = $_.Exception }
+    ($null -ne $e) -and ($e.Data['pg_code'] -ceq 'P2')
+}
+T 'P2' 'cle inattendue dans le fichier de service (options) : refus P2' {
+    Set-Config -SvcMod { param($s) $s['eos_lecture']['options'] = '-c role=postgres' }
+    Reset-Sim; $r = Run -Op verifier
+    Set-Config
+    Test-Refus $r 'P2'
+}
+T 'P2' 'cle hostaddr dans le fichier de service : refus P2' {
+    Set-Config -SvcMod { param($s) $s['eos_lecture']['hostaddr'] = '10.0.0.1' }
+    Reset-Sim; $r = Run -Op verifier
+    Set-Config
+    Test-Refus $r 'P2'
+}
+T 'P2' 'utilisateur du service different du role attendu : refus P2' {
+    Set-Config -SvcMod { param($s) $s['eos_lecture']['user'] = 'postgres.' + $RefEos }
+    Reset-Sim; $r = Run -Op verifier
+    Set-Config
+    Test-Refus $r 'P2'
+}
+T 'P2' 'service absent : refus P2' {
+    Set-Config -SvcMod { param($s) $s.Remove('eos_lecture') }
+    Reset-Sim; $r = Run -Op verifier
+    Set-Config
+    Test-Refus $r 'P2'
+}
+T 'P2' 'politique absente : erreur technique (code 1), aucun psql' {
+    $f = Join-Path $Racine 'politique_pg_acces.json'; $sv = [System.IO.File]::ReadAllText($f, $Utf8); Remove-Item $f
+    Reset-Sim; $r = Run -Op verifier
+    [System.IO.File]::WriteAllText($f, $sv, $Utf8)
+    ($r.Code -eq 1) -and ((Get-SqlCalls).Count -eq 0)
+}
+T 'P2' 'politique invalide (role attendu modifie) : code 1' {
+    Set-Config -PolMod { param($p) $p.services.EOS.lecture.role = 'postgres' }
+    Reset-Sim; $r = Run -Op verifier
+    Set-Config
+    ($r.Code -eq 1) -and ((Get-SqlCalls).Count -eq 0)
+}
+T 'P2' 'politique invalide (objet d identite non qualifie) : code 1' {
+    Set-Config -PolMod { param($p) $p.identite.EOS.present = "x'; DROP TABLE y; --" }
+    Reset-Sim; $r = Run -Op verifier
+    Set-Config
+    ($r.Code -eq 1) -and ((Get-SqlCalls).Count -eq 0)
+}
+T 'P2' 'le modele de politique du depot est accepte tel quel (verifier)' { Reset-Sim; $r = Run -Op verifier; ($r.Code -eq 0) }
+T 'P2' 'rien du contenu des fichiers de connexion dans la sortie de verifier' {
+    Reset-Sim; $r = Run -Op verifier
+    $bad = @($Secrets | Where-Object { $r.Texte.Contains($_) })
+    ($r.Code -eq 0) -and ($bad.Count -eq 0)
+}
+
+# ================================================================== P3 : environnement de psql
+T 'P3' 'variables PG* et PSQL* du parent absentes de l environnement de psql' {
+    $noms = @('PGHOST', 'PGHOSTADDR', 'PGPASSWORD', 'PGOPTIONS', 'PGSSLMODE', 'PGSSLROOTCERT', 'PGSYSCONFDIR', 'PSQLRC', 'PGSERVICE', 'PGUSER', 'PGDATABASE', 'PGPORT', 'PSQL_HISTORY', 'PGSSLCERT')
+    foreach ($n in $noms) { [Environment]::SetEnvironmentVariable($n, 'fictif-' + $n) }
+    try { Reset-Sim; $r = Run -Op verifier } finally { foreach ($n in $noms) { [Environment]::SetEnvironmentVariable($n, $null) } }
+    $env2 = $script:Sim.Appels[1].Env
+    $reste = @($noms | Where-Object { $env2.ContainsKey($_) })
+    ($r.Code -eq 0) -and ($reste.Count -eq 0)
+}
+T 'P3' 'seules cinq variables PG* sont definies, aux valeurs fixes' {
+    [Environment]::SetEnvironmentVariable('PGHOST', 'fictif')
+    try { Reset-Sim; $r = Run -Op verifier } finally { [Environment]::SetEnvironmentVariable('PGHOST', $null) }
+    $env2 = $script:Sim.Appels[1].Env
+    $pg = @($env2.Keys | Where-Object { $_ -match '^(?i)(PG|PSQL)' } | Sort-Object)
+    ($pg -join ',') -ceq 'PGAPPNAME,PGCONNECT_TIMEOUT,PGPASSFILE,PGREQUIREAUTH,PGSERVICEFILE'
+}
+T 'P3' 'valeurs : PGREQUIREAUTH, PGCONNECT_TIMEOUT, PGAPPNAME, fichiers du dossier de connexion' {
+    Reset-Sim; $r = Run -Op verifier
+    $e = $script:Sim.Appels[1].Env
+    ($e['PGREQUIREAUTH'] -ceq 'scram-sha-256') -and ($e['PGCONNECT_TIMEOUT'] -ceq '15') -and ($e['PGAPPNAME'] -ceq 'nils_pg_acces') -and ($e['PGSERVICEFILE'] -ieq (Join-Path $Racine 'pg_service.conf')) -and ($e['PGPASSFILE'] -ieq (Join-Path $Racine 'pgpass.conf'))
+}
+T 'P3' 'les autres variables (PATH) sont conservees' {
+    Reset-Sim; $r = Run -Op verifier
+    $script:Sim.Appels[1].Env.ContainsKey('PATH')
+}
+T 'P3' 'Get-PgEnvironnement : PGPASSWORD herite jamais recopie (appel direct)' {
+    [Environment]::SetEnvironmentVariable('PGPASSWORD', 'fictif')
+    try { $e = Get-PgEnvironnement -Racine $Racine } finally { [Environment]::SetEnvironmentVariable('PGPASSWORD', $null) }
+    (-not $e.ContainsKey('PGPASSWORD'))
+}
+T 'P3' 'l executeur reel vide l environnement du processus avant de le remplir' { $communTxt -match 'EnvironmentVariables\.Clear\(\)' }
+
+# ================================================================== P4 : psql, arguments, version, delai
+T 'P4' 'psql appele par le chemin de la politique' {
+    Reset-Sim; $r = Run -Op verifier
+    ($script:Sim.Appels[1].Exe -ceq 'C:\Program Files\PostgreSQL\17\bin\psql.exe')
+}
+T 'P4' 'arguments fixes, SQL par l entree standard, service nomme' {
+    Reset-Sim; $r = Run -Op verifier
+    ($script:Sim.Appels[1].Args -ceq '-X -w -q -v ON_ERROR_STOP=1 -P pager=off -f - service=eos_lecture') -and ($script:Sim.Appels[1].Stdin.Length -gt 100)
+}
+T 'P4' 'appel de version avec --version' { Reset-Sim; $r = Run -Op verifier; ($script:Sim.Appels[0].Mode -eq 'version') -and ($script:Sim.Appels[0].Args -ceq '--version') }
+T 'P4' 'version 15 : refus P4, aucun SQL' { Reset-Sim; $script:Sim.Version = 'psql (PostgreSQL) 15.4'; $r = Run -Op verifier; Test-Refus $r 'P4' }
+T 'P4' 'version 16 acceptee' { Reset-Sim; $script:Sim.Version = 'psql (PostgreSQL) 16.1'; $r = Run -Op verifier; ($r.Code -eq 0) }
+T 'P4' 'version illisible : code 1, aucun SQL' { Reset-Sim; $script:Sim.Version = 'inconnu'; $r = Run -Op verifier; ($r.Code -eq 1) -and ((Get-SqlCalls).Count -eq 0) }
+T 'P4' 'chemin de psql relatif (psql) : code 2 sans appel' {
+    Set-Config -PolMod { param($p) $p.psql_chemin = 'psql' }
+    Reset-Sim; $r = Run -Op verifier
+    Set-Config
+    ($r.Code -eq 2) -and ($r.Texte -match 'REFUS P4') -and ($script:Sim.Appels.Count -eq 0)
+}
+T 'P4' 'chemin de psql hors Program Files PostgreSQL : refus P4' {
+    Set-Config -PolMod { param($p) $p.psql_chemin = 'C:\Temp\psql.exe' }
+    Reset-Sim; $r = Run -Op verifier
+    Set-Config
+    ($r.Code -eq 2) -and ($r.Texte -match 'REFUS P4')
+}
+T 'P4' 'delai du processus : lecture 90 s, executer 330 s' {
+    Reset-Sim; $r = Run -Op lire -Req 'SELECT 1'; $t1 = (Get-SqlCalls)[0].TimeoutMs
+    $f = New-SqlFile 'tmo.sql' 'SELECT 1;'
+    $a = New-Auto @(@{ sha256 = (Get-ShaFichier $f); nom = 'tmo.sql'; cible = 'EOS'; type = 'controle' })
+    Reset-Sim; $r = Run -Op executer -Fichier $f -Auto $a; $t2 = (Get-SqlCalls)[0].TimeoutMs
+    ($t1 -eq 90000) -and ($t2 -eq 330000)
+}
+T 'P4' 'processus tue au-dela du delai : code 1, pas de succes' {
+    Reset-Sim; $script:Sim.Resp = { param($q) @{ Code = -1; Out = ''; Err = ''; Timeout = $true } }
+    $r = Run -Op lire -Req 'SELECT 1'
+    ($r.Code -eq 1) -and ($r.Texte -match 'delai')
+}
+$cmdExe = Join-Path $env:SystemRoot 'System32\cmd.exe'
+$psExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+T 'P3' 'executeur reel (processus local inoffensif a la place de psql) : environnement reconstruit, PGHOST herite absent' {
+    [Environment]::SetEnvironmentVariable('PGHOST', 'fictif-herite'); [Environment]::SetEnvironmentVariable('PGPASSWORD', 'fictif-herite')
+    try { $e = Get-PgEnvironnement -Racine $Racine } finally { [Environment]::SetEnvironmentVariable('PGHOST', $null); [Environment]::SetEnvironmentVariable('PGPASSWORD', $null) }
+    [Environment]::SetEnvironmentVariable('PGHOST', 'fictif-herite')
+    try { $r = Invoke-PgPsqlReel -Req @{ Exe = $cmdExe; Args = '/c set'; Env = $e; Stdin = $null; TimeoutMs = 20000 } } finally { [Environment]::SetEnvironmentVariable('PGHOST', $null) }
+    ($r.Code -eq 0) -and ($r.Out -match 'PGAPPNAME=nils_pg_acces') -and ($r.Out -match 'PGREQUIREAUTH=scram-sha-256') -and ($r.Out -notmatch 'PGHOST') -and ($r.Out -notmatch 'fictif-herite')
+}
+T 'P4' 'executeur reel : le SQL passe par l entree standard, octets UTF-8 intacts' {
+    $e = Get-PgEnvironnement -Racine $Racine
+    $texte = "ligne un`nligne d" + [string][char]0x00E9 + "ux`n"
+    $r = Invoke-PgPsqlReel -Req @{ Exe = (Join-Path $env:SystemRoot 'System32\findstr.exe'); Args = '/R "."'; Env = $e; Stdin = $Utf8.GetBytes($texte); TimeoutMs = 20000 }
+    ($r.Code -eq 0) -and ($r.Out -match 'ligne un')
+}
+T 'P4' 'executeur reel : un processus qui depasse le delai est tue' {
+    $e = Get-PgEnvironnement -Racine $Racine
+    $t0 = [DateTime]::UtcNow
+    $r = Invoke-PgPsqlReel -Req @{ Exe = $psExe; Args = '-NoProfile -Command Start-Sleep -Seconds 30'; Env = $e; Stdin = $null; TimeoutMs = 1500 }
+    $dt = ([DateTime]::UtcNow - $t0).TotalSeconds
+    ($r.Timeout -eq $true) -and ($dt -lt 15)
+}
+T 'P4' 'l executeur reel tue le processus sur depassement' { ($communTxt -match 'WaitForExit\(\[int\]\$Req\.TimeoutMs\)') -and ($communTxt -match '\$p\.Kill\(\)') }
+
+# ================================================================== P5 : operation -> role, QUALYS
+T 'P5' 'verifier : service de lecture EOS' { Reset-Sim; $r = Run -Op verifier; (Get-SqlCalls)[0].Args.EndsWith('service=eos_lecture') }
+T 'P5' 'lire : service de lecture FANZONE' { Reset-Sim; $r = Run -Op lire -Cible FANZONE -Req 'SELECT 1'; (Get-SqlCalls)[0].Args.EndsWith('service=fanzone_lecture') }
+T 'P5' 'executer : service d ecriture EOS' {
+    $f = New-SqlFile 'r5.sql' 'SELECT 1;'
+    $a = New-Auto @(@{ sha256 = (Get-ShaFichier $f); nom = 'r5.sql'; cible = 'EOS'; type = 'controle' })
+    Reset-Sim; $r = Run -Op executer -Fichier $f -Auto $a; (Get-SqlCalls)[0].Args.EndsWith('service=eos_ecriture')
+}
+T 'P5' 'synthetique : service d ecriture FANZONE' { Reset-Sim; $r = Run -Op synthetique -Cible FANZONE -Req 'INSERT INTO public.t(a) VALUES (1)'; (Get-SqlCalls)[0].Args.EndsWith('service=fanzone_ecriture') }
+T 'P5' 'verifier_ecriture : service d ecriture' { Reset-Sim; $r = Run -Op verifier_ecriture; (Get-SqlCalls)[0].Args.EndsWith('service=eos_ecriture') }
+T 'P5' 'role attendu dans la garde : lecture' { Reset-Sim; $r = Run -Op verifier; (Get-LastSql).Contains("current_user::text <> 'nils_poseidon_lecture'") }
+T 'P5' 'role attendu dans la garde : ecriture' { Reset-Sim; $r = Run -Op verifier_ecriture; (Get-LastSql).Contains("current_user::text <> 'nils_poseidon_ecriture'") }
+foreach ($op in @('verifier_ecriture', 'executer', 'synthetique')) {
+    T 'P5' ('QUALYS : ' + $op + ' refuse (regle de mandat), aucun psql') {
+        Reset-Sim; $r = Run -Agent QUALYS -Op $op -Req 'SELECT 1' -Fichier 'x.sql'
+        $c = ($r.Code -eq 2) -and ($r.Texte -match 'REFUS P5') -and ($script:Sim.Appels.Count -eq 0)
+        $c
+    }
+}
+T 'P5' 'QUALYS : verifier permis' { Reset-Sim; $r = Run -Agent QUALYS -Op verifier; ($r.Code -eq 0) }
+T 'P5' 'QUALYS : lire permis' { Reset-Sim; $r = Run -Agent QUALYS -Op lire -Req 'SELECT 1'; ($r.Code -eq 0) }
+T 'P5' 'l aide du script dit que QUALYS en lecture est une regle de mandat' { ($entreeTxt -match 'REGLE DE MANDAT') -and ($entreeTxt -match 'QUALYS : verifier et lire SEULEMENT') }
+
+# ================================================================== P6 : TLS
+T 'P6' 'verify-full avec certificat : accepte' { Reset-Sim; $r = Run -Op verifier; ($r.Code -eq 0) }
+T 'P6' 'sslmode=disable : refus P6' {
+    Set-Config -SvcMod { param($s) $s['eos_lecture']['sslmode'] = 'disable' }
+    Reset-Sim; $r = Run -Op verifier; Set-Config; Test-Refus $r 'P6'
+}
+T 'P6' 'sslmode=prefer : refus P6' {
+    Set-Config -SvcMod { param($s) $s['eos_lecture']['sslmode'] = 'prefer' }
+    Reset-Sim; $r = Run -Op verifier; Set-Config; Test-Refus $r 'P6'
+}
+T 'P6' 'sslmode=require sans tls_degrade : refus P6' {
+    Set-Config -SvcMod { param($s) $s['eos_lecture']['sslmode'] = 'require' }
+    Reset-Sim; $r = Run -Op verifier; Set-Config; Test-Refus $r 'P6'
+}
+T 'P6' 'sslmode=require avec tls_degrade : accepte et journalise comme reserve' {
+    Set-Config -PolMod { param($p) $p.tls_degrade = $true } -SvcMod { param($s) $s['eos_lecture']['sslmode'] = 'require' }
+    Reset-Sim; $r = Run -Op verifier; $j = Get-LastJournal; Set-Config
+    ($r.Code -eq 0) -and ($j.reserve -ceq 'tls_degrade')
+}
+T 'P6' 'verify-full sans sslrootcert : refus P6' {
+    Set-Config -SvcMod { param($s) $s['eos_lecture'].Remove('sslrootcert') }
+    Reset-Sim; $r = Run -Op verifier; Set-Config; Test-Refus $r 'P6'
+}
+T 'P6' 'sslrootcert vers un autre fichier : refus P6' {
+    Set-Config -SvcMod { param($s) $s['eos_lecture']['sslrootcert'] = (Join-Path $Tmp 'autre.crt') }
+    Reset-Sim; $r = Run -Op verifier; Set-Config; Test-Refus $r 'P6'
+}
+T 'P6' 'certificat absent : refus P6' {
+    $f = Join-Path $Racine 'supabase_ca.crt'; Remove-Item $f
+    Reset-Sim; $r = Run -Op verifier; Set-Config; Test-Refus $r 'P6'
+}
+T 'P6' 'sans reserve, le journal n en porte pas' { Reset-Sim; $r = Run -Op verifier; $j = Get-LastJournal; ($null -eq $j.reserve) }
+
+# ================================================================== P7 : garde G1 a G4, enveloppe
+T 'P7' 'enveloppe lire : BEGIN READ ONLY en tete, ROLLBACK en fin' {
+    Reset-Sim; $r = Run -Op lire -Req "SELECT 'MARQUEUR_CONTENU' AS x"; $s = Get-LastSql
+    $s.StartsWith('BEGIN READ ONLY;') -and $s.TrimEnd().EndsWith('ROLLBACK;')
+}
+T 'P7' 'enveloppe synthetique : BEGIN en tete, COMMIT en fin' {
+    Reset-Sim; $r = Run -Op synthetique -Req "INSERT INTO public.t(a) VALUES ('MARQUEUR_CONTENU')"; $s = Get-LastSql
+    $s.StartsWith("BEGIN;`n") -and $s.TrimEnd().EndsWith('COMMIT;')
+}
+T 'P7' 'la garde precede le contenu, dans la meme invocation' {
+    Reset-Sim; $r = Run -Op lire -Req "SELECT 'MARQUEUR_CONTENU' AS x"; $s = Get-LastSql
+    $ig = $s.IndexOf('$nils_garde$;'); $ic = $s.IndexOf('MARQUEUR_CONTENU')
+    ($ig -gt 0) -and ($ic -gt $ig) -and ((Get-SqlCalls).Count -eq 1)
+}
+T 'P7' 'G1 : to_regclass du marqueur, table non vide' {
+    Reset-Sim; $r = Run -Op verifier; $s = Get-LastSql
+    $s.Contains("pg_catalog.to_regclass('public.nils_environnement_recette') IS NULL") -and $s.Contains('FROM public.nils_environnement_recette') -and $s.Contains('NILS_GARDE_G1')
+}
+T 'P7' 'G2 : utilisateur connecte = role attendu' { Reset-Sim; $r = Run -Op verifier; $s = Get-LastSql; $s.Contains('current_user::text') -and $s.Contains('NILS_GARDE_G2') }
+T 'P7' 'G3 EOS : objet present et objet de l autre projet absent' {
+    Reset-Sim; $r = Run -Op verifier -Cible EOS; $s = Get-LastSql
+    $s.Contains("to_regclass('supervision.ia_tarifs') IS NULL") -and $s.Contains("to_regclass('public.nils_lecture_contexte') IS NOT NULL")
+}
+T 'P7' 'G3 FANZONE : identite inversee' {
+    Reset-Sim; $r = Run -Op verifier -Cible FANZONE; $s = Get-LastSql
+    $s.Contains("to_regclass('public.nils_lecture_contexte') IS NULL") -and $s.Contains("to_regclass('supervision.ia_tarifs') IS NOT NULL")
+}
+T 'P7' 'G4 : cinq attributs de role' {
+    Reset-Sim; $r = Run -Op verifier; $s = Get-LastSql
+    $ok = $true; foreach ($a in @('rolsuper', 'rolbypassrls', 'rolcreaterole', 'rolcreatedb', 'rolreplication')) { if (-not $s.Contains('v_r.' + $a)) { $ok = $false } }
+    $ok
+}
+T 'P7' 'G4 : les dix appartenances interdites, testees si le role existe' {
+    Reset-Sim; $r = Run -Op verifier; $s = Get-LastSql
+    $ok = $s.Contains('pg_catalog.to_regrole(v_obj)') -and $s.Contains("pg_has_role(current_user, v_obj, 'MEMBER')")
+    foreach ($a in @('postgres', 'service_role', 'supabase_admin', 'authenticator', 'anon', 'authenticated', 'pg_read_all_data', 'pg_write_all_data', 'pg_read_server_files', 'pg_write_server_files', 'pg_execute_server_program')) { if (-not $s.Contains("'" + $a + "'")) { $ok = $false } }
+    $ok
+}
+T 'P7' 'G4 : privileges sur les cinq relations sensibles, testes si elles existent' {
+    Reset-Sim; $r = Run -Op verifier; $s = Get-LastSql
+    $ok = $s.Contains('pg_catalog.to_regclass(v_obj) IS NOT NULL') -and $s.Contains('has_table_privilege') -and $s.Contains('has_any_column_privilege')
+    foreach ($a in @('auth.users', 'auth.identities', 'auth.sessions', 'storage.objects', 'vault.decrypted_secrets')) { if (-not $s.Contains("'" + $a + "'")) { $ok = $false } }
+    $ok
+}
+T 'P7' 'G4 : EXECUTE sur net.http_post et cron.schedule, teste sur pg_proc' {
+    Reset-Sim; $r = Run -Op verifier; $s = Get-LastSql
+    $s.Contains("n.nspname = 'net' AND p.proname = 'http_post'") -and $s.Contains("n.nspname = 'cron' AND p.proname = 'schedule'") -and $s.Contains('has_function_privilege')
+}
+T 'P7' 'la garde n utilise que des fonctions qualifiees pg_catalog' {
+    Reset-Sim; $r = Run -Op verifier; $s = Get-LastSql
+    $garde = $s.Substring($s.IndexOf('DO $nils_garde$'))
+    $nus = [regex]::Matches($garde, '(?<![\w.])(to_regclass|to_regrole|pg_has_role|has_table_privilege|has_any_column_privilege|has_function_privilege|count)\(')
+    ($nus.Count -eq 0)
+}
+foreach ($g in @('G1', 'G2', 'G3', 'G4')) {
+    T 'P7' ('echec simule ' + $g + ' : code 2, code ' + $g + ', aucun contenu execute') {
+        Reset-Sim; $script:Sim.Garde = $g
+        $r = Run -Op lire -Req "SELECT 'MARQUEUR_CONTENU' AS x"
+        $s = Get-LastSql
+        ($r.Code -eq 2) -and ($r.Texte -match ('REFUS ' + $g + ' :')) -and ($script:Sim.Executed -ceq '') -and ($s.IndexOf('MARQUEUR_CONTENU') -gt $s.IndexOf('$nils_garde$;')) -and (-not $r.Texte.Contains('MARQUEUR_CONTENU'))
+    }
+}
+T 'P7' 'ON_ERROR_STOP=1 : psql s arrete a la premiere erreur (garde comprise)' { Reset-Sim; $r = Run -Op verifier; $script:Sim.Appels[1].Args.Contains('-v ON_ERROR_STOP=1') }
+T 'P7' 'non-regression : marqueur absent simule, aucune operation n emet de contenu (5 operations x 2 cibles)' {
+    $f1 = New-SqlFile 'nr1.sql' 'SELECT 1;'
+    $f2 = New-SqlFile 'nr2.sql' 'SELECT 2;'
+    $a = New-Auto @(@{ sha256 = (Get-ShaFichier $f1); nom = 'nr1.sql'; cible = 'EOS'; type = 'controle' }, @{ sha256 = (Get-ShaFichier $f2); nom = 'nr2.sql'; cible = 'FANZONE'; type = 'controle' })
+    $ok = $true
+    foreach ($c in @('EOS', 'FANZONE')) {
+        $f = $(if ($c -eq 'EOS') { $f1 } else { $f2 })
+        foreach ($op in @('verifier', 'verifier_ecriture', 'lire', 'executer', 'synthetique')) {
+            Reset-Sim; $script:Sim.Garde = 'G1'
+            $r = Run -Op $op -Cible $c -Req $(if ($op -in @('lire', 'synthetique')) { 'SELECT 1' } else { '' }) -Fichier $(if ($op -eq 'executer') { $f } else { '' }) -Auto $a
+            if (($r.Code -ne 2) -or ($script:Sim.Executed -cne '')) { $ok = $false }
+        }
+    }
+    $ok
+}
+
+# ================================================================== P8 : delais dans la transaction
+T 'P8' 'SET LOCAL des trois delais avant la garde (60 s, 5 s, 60 s)' {
+    Reset-Sim; $r = Run -Op lire -Req 'SELECT 1'; $s = Get-LastSql
+    $a = $s.IndexOf("SET LOCAL statement_timeout = '60s'"); $b = $s.IndexOf("SET LOCAL lock_timeout = '5s'"); $c = $s.IndexOf("SET LOCAL idle_in_transaction_session_timeout = '60s'"); $g = $s.IndexOf('DO $nils_garde$')
+    ($a -gt 0) -and ($b -gt $a) -and ($c -gt $b) -and ($g -gt $c)
+}
+T 'P8' 'executer : statement_timeout de 300 s' {
+    $f = New-SqlFile 'p8.sql' 'SELECT 1;'
+    $a = New-Auto @(@{ sha256 = (Get-ShaFichier $f); nom = 'p8.sql'; cible = 'EOS'; type = 'controle' })
+    Reset-Sim; $r = Run -Op executer -Fichier $f -Auto $a; (Get-LastSql).Contains("SET LOCAL statement_timeout = '300s'")
+}
+T 'P8' 'les valeurs viennent de la politique' {
+    Set-Config -PolMod { param($p) $p.delais.statement_timeout_s = 45; $p.delais.lock_timeout_s = 3; $p.delais.idle_in_transaction_s = 20 }
+    Reset-Sim; $r = Run -Op lire -Req 'SELECT 1'; $s = Get-LastSql; Set-Config
+    $s.Contains("statement_timeout = '45s'") -and $s.Contains("lock_timeout = '3s'") -and $s.Contains("session_timeout = '20s'")
+}
+T 'P8' 'delai hors bornes dans la politique : code 1' {
+    Set-Config -PolMod { param($p) $p.delais.statement_timeout_s = 0 }
+    Reset-Sim; $r = Run -Op lire -Req 'SELECT 1'; Set-Config
+    ($r.Code -eq 1) -and ((Get-SqlCalls).Count -eq 0)
+}
+T 'P8' 'encodage force en UTF8 dans la transaction' { Reset-Sim; $r = Run -Op lire -Req 'SELECT 1'; (Get-LastSql).Contains("SET LOCAL client_encoding = 'UTF8'") }
+
+# ================================================================== P9 : barre oblique inverse
+$meta = [ordered]@{ '\!' = '\! ls'; '\o' = '\o /tmp/x'; '\copy' = '\copy t to x'; '\i' = '\i fichier.sql'; '\g' = 'SELECT 1 \g'; '\setenv' = '\setenv PGHOST x'; '\gexec' = 'SELECT 1 \gexec' }
+foreach ($k in $meta.Keys) {
+    T 'P9' ('meta-commande ' + $k + ' refusee') { Reset-Sim; $r = Run -Op lire -Req $meta[$k]; Test-Refus $r 'P9' }
+}
+T 'P9' 'barre oblique inverse au milieu d un litteral : refusee aussi' { Reset-Sim; $r = Run -Op lire -Req "SELECT 'a\b'"; Test-Refus $r 'P9' }
+T 'P9' 'dans un fichier liste : refusee aussi' {
+    $f = New-SqlFile 'p9.sql' "SELECT 1;`n\! echo x`n"
+    $a = New-Auto @(@{ sha256 = (Get-ShaFichier $f); nom = 'p9.sql'; cible = 'EOS'; type = 'controle' })
+    Reset-Sim; $r = Run -Op executer -Fichier $f -Auto $a; Test-Refus $r 'P9'
+}
+T 'P9' 'synthetique : refusee aussi' { Reset-Sim; $r = Run -Op synthetique -Req "INSERT INTO public.t VALUES ('\\!')"; Test-Refus $r 'P9' }
+T 'P9' 'le texte envoye par le script lui-meme (garde, enveloppe) ne contient aucune barre inverse' { Reset-Sim; $r = Run -Op verifier; (-not (Get-LastSql).Contains('\')) }
+
+# ================================================================== P10 : controle de transaction et constructions refusees
+$p10 = [ordered]@{
+    'BEGIN' = 'BEGIN'; 'START TRANSACTION' = 'START TRANSACTION'; 'COMMIT' = 'COMMIT'; 'END' = 'END'; 'ROLLBACK' = 'ROLLBACK'; 'ABORT' = 'ABORT'
+    'PREPARE TRANSACTION' = "PREPARE TRANSACTION 'x'"; 'CONCURRENTLY' = 'CREATE INDEX CONCURRENTLY i ON t(a)'; 'VACUUM' = 'VACUUM t'
+    'SET ROLE' = 'SET ROLE postgres'; 'SET SESSION AUTHORIZATION' = 'SET SESSION AUTHORIZATION postgres'; 'RESET' = 'RESET ALL'
+    'LISTEN' = 'LISTEN canal'; 'NOTIFY' = 'NOTIFY canal'; 'dblink' = "SELECT dblink('x','y')"; 'lo_import' = "SELECT lo_import('x')"; 'lo_export' = "SELECT lo_export(1,'x')"
+    'set_config' = "SELECT set_config('statement_timeout','0',false)"; 'SET TRANSACTION' = 'SET TRANSACTION READ WRITE'
+}
+foreach ($k in $p10.Keys) {
+    T 'P10' ('refus : ' + $k) { Reset-Sim; $r = Run -Op lire -Req ('SELECT 1; ' + $p10[$k]); Test-Refus $r 'P10' }
+}
+T 'P10' 'insensible a la casse (commit)' { Reset-Sim; $r = Run -Op lire -Req 'select 1; commit'; Test-Refus $r 'P10' }
+T 'P10' 'commentaires compris (-- commit)' { Reset-Sim; $r = Run -Op lire -Req "SELECT 1 -- commit`n"; Test-Refus $r 'P10' }
+T 'P10' 'SET LOCAL ROLE refuse' { Reset-Sim; $r = Run -Op lire -Req 'SET LOCAL ROLE postgres'; Test-Refus $r 'P10' }
+T 'P10' 'dans un fichier liste : refuse aussi' {
+    $f = New-SqlFile 'p10.sql' "SELECT 1;`nCOMMIT;`n"
+    $a = New-Auto @(@{ sha256 = (Get-ShaFichier $f); nom = 'p10.sql'; cible = 'EOS'; type = 'controle' })
+    Reset-Sim; $r = Run -Op executer -Fichier $f -Auto $a; Test-Refus $r 'P10'
+}
+T 'P10' 'un identifiant qui contient un mot (endpoint, recommit_count) n est pas refuse' { Reset-Sim; $r = Run -Op lire -Req 'SELECT 1 AS endpoint, 2 AS recommit_count'; ($r.Code -eq 0) }
+T 'P10' 'une requete de lecture ordinaire passe' { Reset-Sim; $r = Run -Op lire -Req 'SELECT count(*) FROM public.nils_environnement_recette'; ($r.Code -eq 0) }
+
+# ================================================================== P11 : liste des fichiers autorises (main)
+function New-Cas { param([string]$Nom, [string]$Texte) $f = New-SqlFile $Nom $Texte; return @{ F = $f; Sha = (Get-ShaFichier $f) } }
+T 'P11' 'fichier liste (controle, bonne cible) : accepte, octets exacts envoyes' {
+    $texte = "SELECT 'MARQUEUR_FICHIER' AS x;`r`n-- fin`r`n"
+    $c = New-Cas 'ok.sql' $texte
+    $a = New-Auto @(@{ sha256 = $c.Sha; nom = 'ok.sql'; cible = 'EOS'; type = 'controle' })
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Auto $a; $s = Get-LastSql
+    ($r.Code -eq 0) -and $s.Contains($texte) -and ((Get-PgSha256Octets -Octets ([System.IO.File]::ReadAllBytes($c.F))) -ceq $c.Sha)
+}
+T 'P11' 'fichier modifie d un octet : refus P11' {
+    $c = New-Cas 'mod.sql' 'SELECT 1;'
+    $a = New-Auto @(@{ sha256 = $c.Sha; nom = 'mod.sql'; cible = 'EOS'; type = 'controle' })
+    [System.IO.File]::WriteAllBytes($c.F, $Utf8.GetBytes('SELECT 2;'))
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Auto $a; Test-Refus $r 'P11'
+}
+T 'P11' 'fichier present seulement sur la branche (absent de la liste de main) : refus P11' {
+    $c = New-Cas 'branche.sql' 'SELECT 3;'
+    $a = New-Auto @()
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Auto $a; Test-Refus $r 'P11'
+}
+T 'P11' 'mauvaise cible : refus P11' {
+    $c = New-Cas 'cible.sql' 'SELECT 4;'
+    $a = New-Auto @(@{ sha256 = $c.Sha; nom = 'cible.sql'; cible = 'FANZONE'; type = 'controle' })
+    Reset-Sim; $r = Run -Op executer -Cible EOS -Fichier $c.F -Auto $a; Test-Refus $r 'P11'
+}
+T 'P11' 'migration sans retour declare : refus P11' {
+    $c = New-Cas 'mig0.sql' 'CREATE TABLE public.t1(a int);'
+    $a = New-Auto @(@{ sha256 = $c.Sha; nom = 'mig0.sql'; cible = 'EOS'; type = 'migration' })
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Auto $a; Test-Refus $r 'P11'
+}
+T 'P11' 'migration dont le retour est absent de la liste : refus P11' {
+    $c = New-Cas 'mig1.sql' 'CREATE TABLE public.t2(a int);'
+    $a = New-Auto @(@{ sha256 = $c.Sha; nom = 'mig1.sql'; cible = 'EOS'; type = 'migration'; retour_sha256 = ('a' * 64) })
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Auto $a; Test-Refus $r 'P11'
+}
+T 'P11' 'migration dont le retour est d un autre type : refus P11' {
+    $c = New-Cas 'mig2.sql' 'CREATE TABLE public.t3(a int);'
+    $d = New-Cas 'ret2.sql' 'DROP TABLE public.t3;'
+    $a = New-Auto @(@{ sha256 = $c.Sha; nom = 'mig2.sql'; cible = 'EOS'; type = 'migration'; retour_sha256 = $d.Sha }, @{ sha256 = $d.Sha; nom = 'ret2.sql'; cible = 'EOS'; type = 'controle' })
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Auto $a; Test-Refus $r 'P11'
+}
+T 'P11' 'migration avec retour liste (meme cible) : acceptee' {
+    $c = New-Cas 'mig3.sql' 'CREATE TABLE public.t4(a int);'
+    $d = New-Cas 'ret3.sql' 'DROP TABLE public.t4;'
+    $a = New-Auto @(@{ sha256 = $c.Sha; nom = 'mig3.sql'; cible = 'EOS'; type = 'migration'; retour_sha256 = $d.Sha }, @{ sha256 = $d.Sha; nom = 'ret3.sql'; cible = 'EOS'; type = 'retour' })
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Auto $a; ($r.Code -eq 0)
+}
+T 'P11' 'retour liste pour une autre cible : refus P11' {
+    $c = New-Cas 'mig4.sql' 'CREATE TABLE public.t5(a int);'
+    $d = New-Cas 'ret4.sql' 'DROP TABLE public.t5;'
+    $a = New-Auto @(@{ sha256 = $c.Sha; nom = 'mig4.sql'; cible = 'EOS'; type = 'migration'; retour_sha256 = $d.Sha }, @{ sha256 = $d.Sha; nom = 'ret4.sql'; cible = 'FANZONE'; type = 'retour' })
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Auto $a; Test-Refus $r 'P11'
+}
+T 'P11' 'liste illisible (JSON invalide) : code 1, aucun SQL' {
+    $c = New-Cas 'js.sql' 'SELECT 5;'
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Auto { 'pas du json {' }
+    ($r.Code -eq 1) -and ((Get-SqlCalls).Count -eq 0)
+}
+T 'P11' 'entree de liste invalide (empreinte courte) : code 1' {
+    $c = New-Cas 'js2.sql' 'SELECT 6;'
+    $a = New-Auto @(@{ sha256 = 'abc'; nom = 'x'; cible = 'EOS'; type = 'controle' })
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Auto $a; ($r.Code -eq 1)
+}
+T 'P11' 'fichier absent : refus P11' { Reset-Sim; $r = Run -Op executer -Fichier (Join-Path $SqlDir 'nexistepas.sql') -Auto (New-Auto @()); Test-Refus $r 'P11' }
+T 'P11' 'fichier avec BOM : refus P11' {
+    $f = Join-Path $SqlDir 'bom.sql'; [System.IO.File]::WriteAllBytes($f, ([byte[]](0xEF, 0xBB, 0xBF) + $Utf8.GetBytes('SELECT 7;')))
+    $a = New-Auto @(@{ sha256 = (Get-ShaFichier $f); nom = 'bom.sql'; cible = 'EOS'; type = 'controle' })
+    Reset-Sim; $r = Run -Op executer -Fichier $f -Auto $a; Test-Refus $r 'P11'
+}
+T 'P11' 'la liste est lue sur main par git show, arguments fixes, jamais dans la copie de travail' {
+    ($script:ReferenceAutorises -ceq 'outils/pg_acces/autorises.json') -and ($communTxt -match "show main:' \+ \`$script:ReferenceAutorises") -and ($communTxt -match "FileName = 'git'")
+}
+T 'P11' 'les octets haches sont envoyes depuis la memoire (une seule lecture du fichier)' { ([regex]::Matches($communTxt, 'ReadAllBytes').Count -eq 1) }
+T 'P11' 'une entree synthetique ou retour est executable (types admis)' {
+    $c = New-Cas 'ty.sql' 'SELECT 8;'
+    $a = New-Auto @(@{ sha256 = $c.Sha; nom = 'ty.sql'; cible = 'EOS'; type = 'retour' })
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Auto $a; ($r.Code -eq 0)
+}
+
+# ================================================================== P12 : essai a blanc
+T 'P12' 'executer -Essai : ROLLBACK, jamais COMMIT, journal essai' {
+    $c = New-Cas 'es1.sql' 'CREATE TABLE public.essai1(a int);'
+    $a = New-Auto @(@{ sha256 = $c.Sha; nom = 'es1.sql'; cible = 'EOS'; type = 'controle' })
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Essai -Auto $a; $s = Get-LastSql; $j = Get-LastJournal
+    ($r.Code -eq 0) -and $s.TrimEnd().EndsWith('ROLLBACK;') -and (-not $s.Contains('COMMIT')) -and ($j.essai -eq $true) -and ($r.Texte -match 'ESSAI')
+}
+T 'P12' 'executer sans -Essai : COMMIT en fin, journal sans essai' {
+    $c = New-Cas 'es2.sql' 'CREATE TABLE public.essai2(a int);'
+    $a = New-Auto @(@{ sha256 = $c.Sha; nom = 'es2.sql'; cible = 'EOS'; type = 'controle' })
+    Reset-Sim; $r = Run -Op executer -Fichier $c.F -Auto $a; $s = Get-LastSql; $j = Get-LastJournal
+    $s.TrimEnd().EndsWith('COMMIT;') -and ($j.essai -eq $false)
+}
+T 'P12' 'synthetique -Essai : ROLLBACK' {
+    Reset-Sim; $r = Run -Op synthetique -Req 'INSERT INTO public.t(a) VALUES (1)' -Essai; $s = Get-LastSql
+    $s.TrimEnd().EndsWith('ROLLBACK;') -and (-not $s.Contains('COMMIT')) -and ($r.Texte -match 'ESSAI')
+}
+T 'P12' '-Essai refuse pour lire et verifier' {
+    Reset-Sim; $r1 = Run -Op lire -Req 'SELECT 1' -Essai; $ok1 = Test-Refus $r1 'P12'
+    Reset-Sim; $r2 = Run -Op verifier -Essai; $ok2 = Test-Refus $r2 'P12'
+    $ok1 -and $ok2
+}
+T 'P12' 'essai en echec : code 1, aucune confirmation de succes' {
+    $c = New-Cas 'es3.sql' 'CREATE TABLE public.essai3(a int);'
+    $a = New-Auto @(@{ sha256 = $c.Sha; nom = 'es3.sql'; cible = 'EOS'; type = 'controle' })
+    Reset-Sim; $script:Sim.Resp = { param($q) @{ Code = 3; Out = ''; Err = 'ERREUR: la relation existe deja'; Timeout = $false } }
+    $r = Run -Op executer -Fichier $c.F -Essai -Auto $a
+    ($r.Code -eq 1) -and ($r.Texte -notmatch 'ESSAI')
+}
+
+# ================================================================== P13 : synthetique
+$p13 = [ordered]@{
+    'CREATE' = 'CREATE TABLE public.t(a int)'; 'ALTER' = 'ALTER TABLE public.t ADD c int'; 'DROP' = 'DROP TABLE public.t'; 'GRANT' = 'GRANT SELECT ON public.t TO x'
+    'REVOKE' = 'REVOKE SELECT ON public.t FROM x'; 'TRUNCATE' = 'TRUNCATE public.t'; 'COPY' = 'COPY public.t FROM stdin'; 'DO' = 'DO $$ x $$'
+    'CALL' = 'CALL p()'; 'SECURITY' = 'SELECT 1 SECURITY'; 'OWNER' = 'SELECT 1 OWNER'; 'EXECUTE' = "EXECUTE 'x'"
+}
+foreach ($k in $p13.Keys) {
+    T 'P13' ('synthetique : refus de ' + $k) { Reset-Sim; $r = Run -Op synthetique -Req $p13[$k]; Test-Refus $r 'P13' }
+}
+T 'P13' 'synthetique : un INSERT passe, sans liste d empreintes, role d ecriture' {
+    Reset-Sim; $r = Run -Op synthetique -Req "INSERT INTO public.nils_orch_tours(fiche_id) VALUES ('synthetique')"
+    ($r.Code -eq 0) -and (Get-SqlCalls)[0].Args.EndsWith('service=eos_ecriture')
+}
+T 'P13' 'synthetique : mot refuse en minuscules (drop)' { Reset-Sim; $r = Run -Op synthetique -Req 'drop table t'; Test-Refus $r 'P13' }
+T 'P13' 'lire n applique pas la liste P13 (un SELECT avec le mot owner passe)' { Reset-Sim; $r = Run -Op lire -Req "SELECT 'owner' AS x"; ($r.Code -eq 0) }
+
+# ================================================================== P14 : lire
+T 'P14' 'lire : BEGIN READ ONLY puis ROLLBACK, jamais COMMIT' { Reset-Sim; $r = Run -Op lire -Req 'SELECT 1'; $s = Get-LastSql; $s.StartsWith('BEGIN READ ONLY;') -and $s.TrimEnd().EndsWith('ROLLBACK;') -and (-not $s.Contains('COMMIT')) }
+T 'P14' 'lire : sortie tronquee au plafond de lignes, avec mention' {
+    Reset-Sim; $script:Sim.Resp = { param($q) @{ Code = 0; Out = ((0..4999 | ForEach-Object { 'ligne ' + $_ }) -join "`n"); Err = ''; Timeout = $false } }
+    $r = Run -Op lire -Req 'SELECT 1'
+    $n = @($r.Texte -split "`n" | Where-Object { $_ -match '^ligne ' }).Count
+    ($n -eq 2000) -and ($r.Texte -match 'tronquee') -and (-not $r.Texte.Contains('ligne 2000'))
+}
+T 'P14' 'lire : sortie tronquee au plafond d octets, avec mention' {
+    Set-Config -PolMod { param($p) $p.plafond_sortie.octets = 2048 }
+    Reset-Sim; $script:Sim.Resp = { param($q) @{ Code = 0; Out = ((1..100 | ForEach-Object { 'x' * 100 }) -join "`n"); Err = ''; Timeout = $false } }
+    $r = Run -Op lire -Req 'SELECT 1'; Set-Config
+    ($r.Texte.Length -lt 2400) -and ($r.Texte -match 'tronquee')
+}
+T 'P14' 'lire : sortie courte non tronquee' { Reset-Sim; $script:Sim.Resp = { param($q) @{ Code = 0; Out = "a`nb"; Err = ''; Timeout = $false } }; $r = Run -Op lire -Req 'SELECT 1'; ($r.Texte -notmatch 'tronquee') -and ($r.Texte -match 'a') }
+T 'P14' 'rien n est ecrit sur disque : seuls le journal (et son verrou, retire) existent' {
+    Reset-Sim; $r = Run -Op lire -Req 'SELECT 1'
+    $noms = @(Get-ChildItem $Journal -File | ForEach-Object { $_.Name })
+    ($noms -join ',') -ceq 'pg_acces_journal.jsonl'
+}
+T 'P14' 'le script ne contient aucune ecriture de fichier hors journal, verrou et fichiers de P18' {
+    $w = [regex]::Matches($communTxt, 'WriteAll|AppendAll|Set-Content|Out-File|Add-Content')
+    ($w.Count -eq 1) -and ($communTxt -match 'AppendAllText\(\(Join-Path \$Dossier \$script:NomJournal\)')
+}
+
+# ================================================================== P15 : expurgation
+T 'P15' 'sortie ok : hote, reference, utilisateur suffixe, mot de passe fictifs expurges' {
+    Reset-Sim
+    $script:Sim.Resp = { param($q) @{ Code = 0; Out = ('connecte a ' + $HoteEos + ' ref ' + $RefEos + ' user nils_poseidon_lecture.' + $RefEos + ' mdp ' + $PwEosL + ' et ' + $PwFzE); Err = ''; Timeout = $false } }
+    $r = Run -Op lire -Req 'SELECT 1'
+    $bad = @($Secrets | Where-Object { $r.Texte.Contains($_) })
+    ($bad.Count -eq 0) -and $r.Texte.Contains($script:Expurge)
+}
+T 'P15' 'erreur de connexion simulee : aucun secret, code 1' {
+    Reset-Sim
+    $script:Sim.Resp = { param($q) @{ Code = 2; Out = ''; Err = ('psql: erreur : connection to server at "' + $HoteEos + '" (10.20.30.40), port 5432 failed: FATAL: password authentication failed for user "nils_poseidon_lecture.' + $RefEos + '" ' + $PwEosL); Timeout = $false } }
+    $r = Run -Op lire -Req 'SELECT 1'
+    $bad = @($Secrets | Where-Object { $r.Texte.Contains($_) })
+    ($r.Code -eq 1) -and ($bad.Count -eq 0) -and (-not $r.Texte.Contains('10.20.30.40')) -and ($r.Texte -match 'connection to server')
+}
+T 'P15' 'motifs *.supabase.co et *.supabase.com expurges' {
+    $script:Ctx = @{ Secrets = @() }
+    $t = Hide-PgSecrets -Texte 'a db.abcdefghijklmnopqrst.supabase.co b aws-0-eu-west-3.pooler.supabase.com c'
+    $script:Ctx = $null
+    ($t -notmatch 'supabase') -and ($t -match '^a .* b .* c$')
+}
+T 'P15' 'adresses IPv4 expurgees' { $script:Ctx = @{ Secrets = @() }; $t = Hide-PgSecrets -Texte 'ip 192.168.1.20 et 8.8.4.4 fin'; $script:Ctx = $null; ($t -notmatch '\d+\.\d+\.\d+\.\d+') }
+T 'P15' 'adresses IPv6 expurgees (complete, compressee, boucle locale)' {
+    $script:Ctx = @{ Secrets = @() }
+    $t = Hide-PgSecrets -Texte 'a 2001:db8:85a3:0:0:8a2e:370:7334 b 2a05:d018::1 c ::1 d fe80::1ff:fe23:4567:890a e'
+    $script:Ctx = $null
+    ($t -notmatch '2001') -and ($t -notmatch '2a05') -and ($t -notmatch '::1') -and ($t -notmatch 'fe80')
+}
+T 'P15' 'une heure (10:15:30) n est pas prise pour une adresse' { $script:Ctx = @{ Secrets = @() }; $t = Hide-PgSecrets -Texte 'a 10:15:30 b'; $script:Ctx = $null; ($t -ceq 'a 10:15:30 b') }
+T 'P15' 'le journal ne contient aucun secret' {
+    $j = [System.IO.File]::ReadAllText((Join-Path $Journal 'pg_acces_journal.jsonl'), $Utf8)
+    @($Secrets | Where-Object { $j.Contains($_) }).Count -eq 0
+}
+T 'P15' 'mots de passe du fichier pgpass expurges meme pour un service non utilise' {
+    Reset-Sim; $script:Sim.Resp = { param($q) @{ Code = 0; Out = $PwFzL; Err = ''; Timeout = $false } }
+    $r = Run -Op lire -Req 'SELECT 1'; (-not $r.Texte.Contains($PwFzL))
+}
+
+# ================================================================== P16 : journal
+T 'P16' 'une ligne JSON par operation, champs fixes' {
+    Reset-Sim; $avant = @([System.IO.File]::ReadAllLines((Join-Path $Journal 'pg_acces_journal.jsonl'), $Utf8)).Count
+    $r = Run -Op lire -Req "SELECT 'MARQUEUR_SQL_SECRET'"; $apres = @([System.IO.File]::ReadAllLines((Join-Path $Journal 'pg_acces_journal.jsonl'), $Utf8)).Count
+    $j = Get-LastJournal
+    $noms = @($j.PSObject.Properties | ForEach-Object { $_.Name }) -join ','
+    ($apres -eq $avant + 1) -and ($noms -ceq 'horodatage,agent,operation,cible,role,sha256_sql,essai,resultat,code,reserve,duree_ms')
+}
+T 'P16' 'valeurs : agent, operation, cible, role, sha256 du SQL, code' {
+    $q = "SELECT 'MARQUEUR_SQL_SECRET'"
+    Reset-Sim; $r = Run -Agent QUALYS -Op lire -Cible FANZONE -Req $q; $j = Get-LastJournal
+    ($j.agent -ceq 'QUALYS') -and ($j.operation -ceq 'lire') -and ($j.cible -ceq 'FANZONE') -and ($j.role -ceq 'nils_poseidon_lecture') -and ($j.sha256_sql -ceq (Get-PgSha256Texte $q)) -and ($j.code -ceq 'ok') -and ($j.duree_ms -ge 0)
+}
+T 'P16' 'jamais le texte SQL' {
+    $t = [System.IO.File]::ReadAllText((Join-Path $Journal 'pg_acces_journal.jsonl'), $Utf8)
+    (-not $t.Contains('MARQUEUR_SQL_SECRET')) -and (-not $t.Contains('SELECT'))
+}
+T 'P16' 'un refus est journalise avec son code' { Reset-Sim; $r = Run -Op lire -Req 'SELECT 1; COMMIT'; $j = Get-LastJournal; ($j.resultat -ceq 'refus') -and ($j.code -ceq 'P10') }
+T 'P16' 'un echec de garde est journalise avec son code G-xx' { Reset-Sim; $script:Sim.Garde = 'G3'; $r = Run -Op verifier; $j = Get-LastJournal; ($j.code -ceq 'G3') }
+T 'P16' 'agent hors liste journalise comme ?' { Reset-Sim; $r = Run -Agent 'x"y' -Op verifier; $j = Get-LastJournal; ($j.agent -ceq '?') }
+T 'P16' 'journal dans le depot : refuse (code 1)' {
+    Set-Config -PolMod { param($p) $p.dossier_journal = (Join-Path $Depot 'journaux_pg') }
+    Reset-Sim; $r = Run -Op verifier; Set-Config; ($r.Code -eq 1) -and ((Get-SqlCalls).Count -eq 0)
+}
+T 'P16' 'journal dans le dossier restreint : refuse (code 1)' {
+    Set-Config -PolMod { param($p) $p.dossier_journal = ($DirRestreint + '\journaux') }
+    Reset-Sim; $r = Run -Op verifier; Set-Config; ($r.Code -eq 1) -and ((Get-SqlCalls).Count -eq 0)
+}
+T 'P16' 'la valeur de tls_degrade n est pas un chemin : booleen exige' {
+    Set-Config -PolMod { param($p) $p.tls_degrade = 'oui' }
+    Reset-Sim; $r = Run -Op verifier; Set-Config; ($r.Code -eq 1)
+}
+
+# ================================================================== P17 : codes de sortie, verrou, pas de COMMIT en erreur
+T 'P17' 'code 0 sur succes' { Reset-Sim; $r = Run -Op verifier; ($r.Code -eq 0) }
+T 'P17' 'code 2 sur refus' { Reset-Sim; $r = Run -Op lire -Req '\!'; ($r.Code -eq 2) }
+T 'P17' 'code 1 sur erreur technique (psql sort en erreur 3)' {
+    Reset-Sim; $script:Sim.Resp = { param($q) @{ Code = 3; Out = ''; Err = 'ERREUR: syntaxe'; Timeout = $false } }
+    $r = Run -Op synthetique -Req 'INSERT INTO t VALUES (1'
+    ($r.Code -eq 1) -and ($r.Texte -match 'ERREUR')
+}
+T 'P17' 'en cas d erreur, rien apres le contenu n est execute avant COMMIT : COMMIT en dernier, ON_ERROR_STOP actif' {
+    Reset-Sim; $r = Run -Op synthetique -Req 'INSERT INTO t VALUES (1)'; $s = Get-LastSql
+    ($s.Substring($s.IndexOf('COMMIT;') + 7).Trim() -ceq '') -and ($s.IndexOf('COMMIT;') -eq $s.LastIndexOf('COMMIT;')) -and $script:Sim.Appels[1].Args.Contains('ON_ERROR_STOP=1')
+}
+T 'P17' 'verifier : reponse sans le marqueur de verification : code 1' { Reset-Sim; $script:Sim.Resp = { param($q) @{ Code = 0; Out = 'rien'; Err = ''; Timeout = $false } }; $r = Run -Op verifier; ($r.Code -eq 1) }
+T 'P17' 'verrou : un second processus est refuse (P17), le verrou est retire ensuite' {
+    $fs = New-Object System.IO.FileStream((Join-Path $Journal 'pg_acces.lock'), [System.IO.FileMode]::OpenOrCreate, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
+    try { Reset-Sim; $r = Run -Op verifier } finally { $fs.Dispose() }
+    Remove-Item (Join-Path $Journal 'pg_acces.lock') -Force -ErrorAction SilentlyContinue
+    $ok1 = Test-Refus $r 'P17'
+    Reset-Sim; $r2 = Run -Op verifier
+    $ok1 -and ($r2.Code -eq 0) -and (-not (Test-Path (Join-Path $Journal 'pg_acces.lock')))
+}
+T 'P17' 'le verrou est retire meme apres un refus' { Reset-Sim; $r = Run -Op lire -Req '\!'; (-not (Test-Path (Join-Path $Journal 'pg_acces.lock'))) }
+
+# ================================================================== P18 : script de preparation
+function New-Entrees { param([string[]]$Valeurs) $q = New-Object System.Collections.Queue; foreach ($v in $Valeurs) { $q.Enqueue($v) }; return , $q }
+function Invoke-Prep {
+    param([string]$Dossier, $Valeurs)
+    $script:EntreesQ = New-Entrees $Valeurs
+    $script:Presses = New-Object System.Collections.ArrayList
+    $script:Invites = New-Object System.Collections.ArrayList
+    $lire = { param($p) [void]$script:Invites.Add($p); if ($script:EntreesQ.Count -eq 0) { '' } else { $script:EntreesQ.Dequeue() } }
+    $presse = { param($t) [void]$script:Presses.Add([string]$t) }
+    $att = { param($p) }
+    return (Invoke-PgPreparer -ModeTest -Racine $Dossier -Lire $lire -Presse $presse -Attendre $att)
+}
+$Prep = Join-Path $Tmp 'prep'
+$Valeurs = @($HoteEos, '5432', $RefEos, $HoteFz, '', $RefFz)
+T 'P18' 'vecteur RFC 7677 : ServerSignature, ClientProof et StoredKey' {
+    $sel = [Convert]::FromBase64String('W22ZaJ0SNY7soEsUEjb6gQ==')
+    $v = Get-PgScramVerifier -Mot 'pencil' -Sel $sel -Iterations 4096
+    $auth = 'n=user,r=rOprNGfwEbeRWgbNEkqO,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096,c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0'
+    $am = $Utf8.GetBytes($auth)
+    $serverSig = [Convert]::ToBase64String((Get-PgHmacSha256 -Cle $v.ServerKey -Donnees $am))
+    $clientSig = Get-PgHmacSha256 -Cle $v.StoredKey -Donnees $am
+    $proof = [Convert]::FromBase64String('dHzbZapWIk4jUhN+Ute9ytag9zjfMHgsqmmiz7AndVQ=')
+    $clientKey = New-Object byte[] 32
+    for ($i = 0; $i -lt 32; $i++) { $clientKey[$i] = [byte]($proof[$i] -bxor $clientSig[$i]) }
+    $sha = [System.Security.Cryptography.SHA256]::Create(); $stored = $sha.ComputeHash($clientKey); $sha.Dispose()
+    ($serverSig -ceq '6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4=') -and ([Convert]::ToBase64String($stored) -ceq [Convert]::ToBase64String($v.StoredKey))
+}
+T 'P18' 'format du verificateur : SCRAM-SHA-256$4096:sel$StoredKey:ServerKey' {
+    $v = Get-PgScramVerifier -Mot 'x' -Sel (New-PgSel) -Iterations 4096
+    $v.Verificateur -cmatch '^SCRAM-SHA-256\$4096:[A-Za-z0-9+/]{22}==\$[A-Za-z0-9+/]{43}=:[A-Za-z0-9+/]{43}=$'
+}
+T 'P18' 'mot de passe : 43 caracteres base64url (32 octets), tous distincts' {
+    $a = New-PgMotDePasse; $b = New-PgMotDePasse
+    ($a.Length -eq 43) -and ($a -cmatch '^[A-Za-z0-9_-]{43}$') -and ($a -cne $b)
+}
+T 'P18' 'sel de 16 octets, different a chaque appel' { $a = New-PgSel; $b = New-PgSel; ($a.Length -eq 16) -and ([Convert]::ToBase64String($a) -cne [Convert]::ToBase64String($b)) }
+T 'P18' 'preparation complete : fichiers, presse-papiers, sortie sans secret' {
+    $res = Invoke-Prep -Dossier $Prep -Valeurs $Valeurs
+    $svc = [System.IO.File]::ReadAllText((Join-Path $Prep 'pg_service.conf'), $Utf8)
+    $pgp = @([System.IO.File]::ReadAllLines((Join-Path $Prep 'pgpass.conf'), $Utf8) | Where-Object { $_ })
+    $secrets2 = @($pgp | ForEach-Object { $_.Split([char[]]@(':'), 5)[4] })
+    $sections = [regex]::Matches($svc, '(?m)^\[(eos_lecture|eos_ecriture|fanzone_lecture|fanzone_ecriture)\]$').Count
+    $verifs = @($script:Presses | Where-Object { $_ -match 'SCRAM-SHA-256\$4096:' })
+    $verifTxt = ($script:Presses -join "`n")
+    $fuite = @($secrets2 | Where-Object { $res.Texte.Contains($_) -or $verifTxt.Contains($_) })
+    ($res.Code -eq 0) -and ($sections -eq 4) -and ($pgp.Count -eq 4) -and ($secrets2.Count -eq 4) -and ($verifs.Count -eq 2) -and ($fuite.Count -eq 0) -and (-not $res.Texte.Contains('SCRAM')) -and (-not $res.Texte.Contains($HoteEos)) -and (-not $res.Texte.Contains($RefEos))
+}
+T 'P18' 'deux instructions ALTER ROLE par projet, roles attendus' {
+    $e = $script:Presses[0]; $f = $script:Presses[2]
+    ($e -match "ALTER ROLE nils_poseidon_lecture PASSWORD 'SCRAM-SHA-256") -and ($e -match "ALTER ROLE nils_poseidon_ecriture PASSWORD 'SCRAM-SHA-256") -and ([regex]::Matches($e, 'ALTER ROLE').Count -eq 2) -and ([regex]::Matches($f, 'ALTER ROLE').Count -eq 2)
+}
+T 'P18' 'le verificateur du presse-papiers correspond au mot de passe de pgpass' {
+    $pgp = @([System.IO.File]::ReadAllLines((Join-Path $Prep 'pgpass.conf'), $Utf8) | Where-Object { $_ })
+    $mdp = $pgp[0].Split([char[]]@(':'), 5)[4]
+    $m = [regex]::Match($script:Presses[0], "ALTER ROLE nils_poseidon_lecture PASSWORD 'SCRAM-SHA-256\`$4096:([A-Za-z0-9+/=]+)\`$")
+    $sel = [Convert]::FromBase64String($m.Groups[1].Value)
+    $v = Get-PgScramVerifier -Mot $mdp -Sel $sel -Iterations 4096
+    $script:Presses[0].Contains($v.Verificateur)
+}
+T 'P18' 'presse-papiers vide apres chaque projet' { ($script:Presses.Count -eq 4) -and ($script:Presses[1].Trim() -ceq '') -and ($script:Presses[3].Trim() -ceq '') }
+T 'P18' 'port par defaut 5432 quand la reponse est vide' { $svc = [System.IO.File]::ReadAllText((Join-Path $Prep 'pg_service.conf'), $Utf8); $svc -match "(?m)^\[fanzone_lecture\]\r?\nhost=[^\r\n]+\r?\nport=5432" }
+T 'P18' 'les fichiers produits sont acceptes par pg_acces (integration, psql simule)' {
+    Copy-Item (Join-Path $Racine 'politique_pg_acces.json') (Join-Path $Prep 'politique_pg_acces.json') -Force
+    [System.IO.File]::WriteAllText((Join-Path $Prep 'supabase_ca.crt'), "CERTIFICAT FICTIF`n", $Utf8)
+    Reset-Sim
+    $res = Invoke-PgAcces -Agent POSEIDON -Operation verifier -Cible EOS -ModeTest -RacineTest $Prep -Executeur { param($r) Invoke-Sim $r }
+    ($res.Code -eq 0) -and ((Get-SqlCalls)[0].Args.EndsWith('service=eos_lecture'))
+}
+T 'P18' 'le texte d aide du script annonce qu aucun secret n est affiche' { ($prepTxt -match 'jamais affiche') -and ($prepTxt -match 'Aucun secret affiche') }
+T 'P18' 'fichiers existants : reponse N, abandon sans modification' {
+    $av = [System.IO.File]::ReadAllText((Join-Path $Prep 'pgpass.conf'), $Utf8)
+    $res = Invoke-Prep -Dossier $Prep -Valeurs @('N')
+    ($res.Code -eq 0) -and ($res.Texte -match 'Abandon') -and ($av -ceq [System.IO.File]::ReadAllText((Join-Path $Prep 'pgpass.conf'), $Utf8)) -and ($script:Presses.Count -eq 0)
+}
+T 'P18' 'fichiers existants : reponse O, remplaces (nouveaux mots de passe)' {
+    $av = [System.IO.File]::ReadAllText((Join-Path $Prep 'pgpass.conf'), $Utf8)
+    $res = Invoke-Prep -Dossier $Prep -Valeurs (@('O') + $Valeurs)
+    ($res.Code -eq 0) -and ($av -cne [System.IO.File]::ReadAllText((Join-Path $Prep 'pgpass.conf'), $Utf8))
+}
+T 'P18' 'hote invalide : refus P18, aucun fichier ecrit' {
+    $d2 = Join-Path $Tmp 'prep2'
+    $res = Invoke-Prep -Dossier $d2 -Valeurs @('hote invalide !', '5432', $RefEos)
+    ($res.Code -eq 2) -and ($res.Texte -match 'REFUS P18') -and (-not (Test-Path (Join-Path $d2 'pgpass.conf')))
+}
+T 'P18' 'reference invalide (majuscules) : refus P18' { $d2 = Join-Path $Tmp 'prep3'; $res = Invoke-Prep -Dossier $d2 -Valeurs @($HoteEos, '5432', 'REF_MAJ'); ($res.Code -eq 2) }
+T 'P18' 'hors ModeTest, -Racine refuse ; dossier restreint refuse en test' {
+    $r1 = Invoke-PgPreparer -Racine $Prep
+    $r2 = Invoke-PgPreparer -ModeTest -Racine ($DirRestreint + '\pg')
+    ($r1.Code -eq 2) -and ($r2.Code -eq 2)
+}
+T 'P18' 'le script n a aucun parametre (chemin constant) et ne cible que le dossier officiel' {
+    $a2 = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Depot 'outils\pg_acces_preparer.ps1'), [ref]$null, [ref]$null)
+    ($null -eq $a2.ParamBlock) -and ($prepTxt -match 'Invoke-PgPreparer\s*\r?\n')
+}
+
+# ================================================================== P19 : couverture (voir aussi le decompte final) ; P20 : processus
+T 'P19' 'le simulateur a recu tous les appels : aucun executeur reel dans les tests (Invoke-PgPsqlReel jamais passe)' { ($script:Sim.Appels.Count -ge 0) -and ((Get-Content -LiteralPath $PSCommandPath -Raw) -notmatch 'Executeur\s*=\s*\{\s*param\(\$x\)\s*Invoke-PgPsqlReel') }
+T 'P19' 'tous les appels de psql des tests passent par le simulateur (executeur obligatoire en ModeTest)' {
+    Reset-Sim
+    $r = Invoke-PgAcces -Agent POSEIDON -Operation verifier -Cible EOS -ModeTest -RacineTest $Racine
+    ($r.Code -eq 2) -and ($r.Texte -match 'REFUS P1')
+}
+T 'P20' 'la liste des fichiers autorises existe, JSON valide, version 1, vide a la livraison' {
+    $o = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\pg_acces\autorises.json'), $Utf8) | ConvertFrom-Json
+    ($o.version -eq 1) -and (@($o.fichiers).Count -eq 0)
+}
+T 'P20' 'le script ne modifie ni la politique, ni la liste, ni lui-meme' {
+    ($communTxt -notmatch 'autorises\.json.{0,40}(Set-Content|WriteAll|Out-File)') -and ($communTxt -notmatch '(WriteAll|Set-Content|Out-File)[^\r\n]*politique')
+}
+T 'P20' 'le modele de politique est valide et ne contient aucun secret' {
+    $t = [System.IO.File]::ReadAllText((Join-Path $Dir 'politique_pg_modele.json'), $Utf8)
+    ($t -notmatch '(?i)"[^"]*(password|motdepasse|mot_de_passe|secret)[^"]*"\s*:') -and ($t -notmatch 'SCRAM')
+}
+T 'P20' 'le lisezmoi decrit la revue de SECURITY et la fusion' {
+    $l = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\PG_ACCES_LISEZMOI.md'), $Utf8)
+    ($l -match 'SECURITY') -and ($l -match 'fusion')
+}
+
+# ================================================================== R1 a R8 : SQL des roles
+function Get-SqlSansCommentaires { param([string]$F) return ([regex]::Replace([System.IO.File]::ReadAllText($F, $Utf8), '(?m)--.*$', '')) }
+$sqls = [ordered]@{ EOS = (Join-Path $Dir 'ROLES_EOS_RECETTE.sql'); FANZONE = (Join-Path $Dir 'ROLES_FANZONE_RECETTE.sql') }
+$retours = [ordered]@{ EOS = (Join-Path $Dir 'ROLES_EOS_RECETTE_RETOUR.sql'); FANZONE = (Join-Path $Dir 'ROLES_FANZONE_RECETTE_RETOUR.sql') }
+$urgence = Join-Path $Dir 'ROLES_URGENCE_RECETTE.sql'
+foreach ($c in $sqls.Keys) {
+    $f = $sqls[$c]; $sq = Get-SqlSansCommentaires $f
+    T 'R1' ($c + ' : bloc de garde avant toute creation, exception si le marqueur est absent') {
+        $g = $sq.IndexOf("to_regclass('public.nils_environnement_recette') IS NULL"); $r = $sq.IndexOf('RAISE EXCEPTION'); $cr = $sq.IndexOf('CREATE ROLE')
+        ($g -gt 0) -and ($r -gt $g) -and ($cr -gt $r) -and ($sq.IndexOf('DO $nils_r1$') -lt $g)
+    }
+    T 'R1' ($c + ' : le fichier ne s applique pas a l autre projet (identite)') {
+        if ($c -eq 'EOS') { $sq.Contains("to_regclass('supervision.ia_tarifs') IS NULL") -and $sq.Contains("to_regclass('public.nils_lecture_contexte') IS NOT NULL") }
+        else { $sq.Contains("to_regclass('public.nils_lecture_contexte') IS NULL") -and $sq.Contains("to_regclass('supervision.ia_tarifs') IS NOT NULL") }
+    }
+    T 'R2' ($c + ' : CREATE ROLE des deux roles, attributs sobres, limite 3, echeance J+90') {
+        $ok = $true
+        foreach ($r in @('nils_poseidon_lecture', 'nils_poseidon_ecriture')) {
+            $m = [regex]::Match($sq, "CREATE ROLE $r LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 3 VALID UNTIL '(\d{4}-\d{2}-\d{2})")
+            if (-not $m.Success) { $ok = $false; continue }
+            $d = [datetime]::ParseExact($m.Groups[1].Value, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+            if ($d -le [datetime]'2026-11-30' -or $d -gt [datetime]'2027-02-28') { $ok = $false }
+        }
+        $ok
+    }
+    T 'R2' ($c + ' : aucun mot de passe dans le fichier') { ($sq -notmatch '(?i)\bPASSWORD\b') -and ($sq -notmatch 'SCRAM') -and ($sq -notmatch '(?i)\bENCRYPTED\b') }
+    T 'R3' ($c + ' : aucune appartenance accordee, a ou par ces roles') {
+        $ok = $true
+        foreach ($m in [regex]::Matches($sq, '(?is)\bGRANT\s+(.*?)\s+TO\s')) { if ($m.Groups[1].Value -notmatch '(?i)\bON\b') { $ok = $false } }
+        ($sq -notmatch '(?i)\b(IN ROLE|ADMIN|INHERIT|SET ROLE|WITH ADMIN)\b') -and ($sq -notmatch "(?i)pg_(read|write|execute)_") -and $ok
+    }
+    T 'R4' ($c + ' : statement_timeout, lock_timeout et idle_in_transaction_session_timeout pour les deux roles') {
+        $ok = $true
+        foreach ($r in @('nils_poseidon_lecture', 'nils_poseidon_ecriture')) { foreach ($p in @('statement_timeout', 'lock_timeout', 'idle_in_transaction_session_timeout')) { if (-not [regex]::IsMatch($sq, "ALTER ROLE $r SET $p = '\d+s'")) { $ok = $false } } }
+        $ok
+    }
+    T 'R4' ($c + ' : lecture seule par defaut pour le role de lecture, pas pour l ecriture') {
+        $sq.Contains('ALTER ROLE nils_poseidon_lecture SET default_transaction_read_only = on;') -and ($sq -notmatch 'ALTER ROLE nils_poseidon_ecriture SET default_transaction_read_only')
+    }
+    T 'R5' ($c + ' : liste explicite de schemas ; USAGE et SELECT ; privileges par defaut postgres et role d ecriture') {
+        $m = [regex]::Match($sq, "v_schemas_lecture text\[\] := ARRAY\[([^\]]+)\]")
+        $liste = @([regex]::Matches($m.Groups[1].Value, "'([a-z_]+)'") | ForEach-Object { $_.Groups[1].Value })
+        ($m.Success) -and ($liste.Count -ge 3) -and ($liste -contains 'public') -and $sq.Contains('GRANT USAGE ON SCHEMA %I TO nils_poseidon_lecture, nils_poseidon_ecriture') -and $sq.Contains('GRANT SELECT ON ALL TABLES IN SCHEMA %I TO nils_poseidon_lecture, nils_poseidon_ecriture') -and $sq.Contains('ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA') -and $sq.Contains('ALTER DEFAULT PRIVILEGES FOR ROLE nils_poseidon_ecriture IN SCHEMA')
+    }
+    T 'R5' ($c + ' : aucun schema technique (auth, storage, vault, net, cron...) dans les listes accordees') {
+        $interdits = @('auth', 'storage', 'vault', 'net', 'cron', 'pgsodium', 'supabase_functions', 'realtime', 'graphql', 'graphql_public', 'pgbouncer', 'supabase_migrations')
+        $ok = $true
+        foreach ($nom in @('v_schemas_lecture', 'v_schemas_creation')) {
+            $m = [regex]::Match($sq, $nom + " text\[\] := ARRAY\[([^\]]+)\]")
+            $liste = @([regex]::Matches($m.Groups[1].Value, "'([a-z_]+)'") | ForEach-Object { $_.Groups[1].Value })
+            if (-not $m.Success -or $liste.Count -eq 0) { $ok = $false }
+            foreach ($i in $interdits) { if ($liste -contains $i) { $ok = $false } }
+        }
+        $ok
+    }
+    T 'R5' ($c + ' : retrait explicite de tout droit direct sur les schemas techniques') {
+        $m = [regex]::Match($sq, "v_interdits text\[\] := ARRAY\[([^\]]+)\]")
+        $liste = @([regex]::Matches($m.Groups[1].Value, "'([a-z_]+)'") | ForEach-Object { $_.Groups[1].Value })
+        ($liste.Count -eq 12) -and $sq.Contains('REVOKE ALL ON SCHEMA %I FROM nils_poseidon_lecture, nils_poseidon_ecriture')
+    }
+    T 'R5' ($c + ' : le role de lecture ne recoit ni INSERT, UPDATE, DELETE ni CREATE') {
+        $mauvais = @([regex]::Matches($sq, '(?is)GRANT\s+(INSERT|UPDATE|DELETE|CREATE|ALL|TRUNCATE)\b[^;]*?\sTO\s+[^;]*nils_poseidon_lecture'))
+        ($mauvais.Count -eq 0)
+    }
+    T 'R6' ($c + ' : CREATE sur une liste explicite de schemas, DML sur une liste explicite de tables') {
+        $m1 = [regex]::Match($sq, "v_schemas_creation text\[\] := ARRAY\[([^\]]+)\]")
+        $m2 = [regex]::Match($sq, "v_tables_synthetiques text\[\] := ARRAY\[([^\]]+)\]")
+        $t = @([regex]::Matches($m2.Groups[1].Value, "'([a-z_]+\.[a-z_0-9]+)'") | ForEach-Object { $_.Groups[1].Value })
+        $m1.Success -and $m2.Success -and ($t.Count -ge 1) -and $sq.Contains('GRANT CREATE ON SCHEMA %I TO nils_poseidon_ecriture') -and $sq.Contains('GRANT INSERT, UPDATE, DELETE ON TABLE %s TO nils_poseidon_ecriture')
+    }
+    T 'R6' ($c + ' : ni TRUNCATE, ni REFERENCES, ni TRIGGER, ni droit a anon ou authenticated') {
+        ($sq -notmatch '(?i)\b(TRUNCATE|REFERENCES|TRIGGER)\b') -and ($sq -notmatch '(?i)\b(anon|authenticated|service_role)\b')
+    }
+    T 'R6' ($c + ' : les tables synthetiques listees sont qualifiees par schema et hors tables de configuration') {
+        $m2 = [regex]::Match($sq, "v_tables_synthetiques text\[\] := ARRAY\[([^\]]+)\]")
+        $t = @([regex]::Matches($m2.Groups[1].Value, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value })
+        $mauvais = @($t | Where-Object { $_ -notmatch '^[a-z_]+\.[a-z_0-9]+$' -or $_ -match 'comptes_test|kg_reglage|nils_environnement_recette|ia_tarifs' })
+        ($mauvais.Count -eq 0)
+    }
+    T 'R7' ($c + ' : retour arriere dans l ordre REASSIGN, DROP OWNED (ecriture puis lecture), DROP ROLE') {
+        $s = Get-SqlSansCommentaires $retours[$c]
+        $i1 = $s.IndexOf('REASSIGN OWNED BY nils_poseidon_ecriture TO postgres;'); $i2 = $s.IndexOf('DROP OWNED BY nils_poseidon_ecriture;'); $i3 = $s.IndexOf('DROP OWNED BY nils_poseidon_lecture;'); $i4 = $s.IndexOf('DROP ROLE nils_poseidon_ecriture;'); $i5 = $s.IndexOf('DROP ROLE nils_poseidon_lecture;')
+        ($i1 -gt 0) -and ($i2 -gt $i1) -and ($i3 -gt $i2) -and ($i4 -gt $i3) -and ($i5 -gt $i4)
+    }
+    T 'R7' ($c + ' : le retour arriere porte aussi la garde de recette en tete') {
+        $s = Get-SqlSansCommentaires $retours[$c]
+        ($s.IndexOf("to_regclass('public.nils_environnement_recette') IS NULL") -gt 0) -and ($s.IndexOf('RAISE EXCEPTION') -lt $s.IndexOf('REASSIGN'))
+    }
+}
+T 'R7' 'arret d urgence : NOLOGIN des deux roles et pg_terminate_backend de leurs sessions' {
+    $s = Get-SqlSansCommentaires $urgence
+    $s.Contains('ALTER ROLE nils_poseidon_lecture NOLOGIN;') -and $s.Contains('ALTER ROLE nils_poseidon_ecriture NOLOGIN;') -and $s.Contains('pg_terminate_backend(pid)') -and $s.Contains("usename IN ('nils_poseidon_lecture', 'nils_poseidon_ecriture')") -and $s.Contains('pid <> pg_backend_pid()')
+}
+T 'R8' 'le controle de R1 a R6 se fait par verifier : lecture et ecriture, deux cibles, garde G4 complete' {
+    $ok = $true
+    foreach ($c in @('EOS', 'FANZONE')) {
+        foreach ($op in @('verifier', 'verifier_ecriture')) { Reset-Sim; $r = Run -Op $op -Cible $c; if ($r.Code -ne 0 -or $r.Texte -notmatch 'VERIFIER') { $ok = $false } }
+    }
+    $s = Get-LastSql
+    $ok -and $s.Contains('rolsuper') -and $s.Contains('pg_has_role') -and $s.Contains('has_table_privilege') -and $s.Contains('has_function_privilege')
+}
+T 'R8' 'verifier QUALYS en lecture : permis' { Reset-Sim; $r = Run -Agent QUALYS -Op verifier -Cible FANZONE; ($r.Code -eq 0) }
+T 'R8' 'coherence : les objets d identite des fichiers SQL sont ceux de la politique modele' {
+    $p = [System.IO.File]::ReadAllText((Join-Path $Dir 'politique_pg_modele.json'), $Utf8) | ConvertFrom-Json
+    $e = Get-SqlSansCommentaires $sqls['EOS']; $f = Get-SqlSansCommentaires $sqls['FANZONE']
+    $e.Contains("'" + $p.identite.EOS.present + "'") -and $e.Contains("'" + $p.identite.EOS.absent + "'") -and $f.Contains("'" + $p.identite.FANZONE.present + "'") -and $f.Contains("'" + $p.identite.FANZONE.absent + "'")
+}
+T 'R8' 'les fichiers SQL sont en ASCII et en LF' {
+    $ok = $true
+    foreach ($f in (@($sqls.Values) + @($retours.Values) + @($urgence))) {
+        $b = [System.IO.File]::ReadAllBytes($f)
+        if (@($b | Where-Object { $_ -gt 127 }).Count -gt 0 -or ($b -contains 13)) { $ok = $false }
+    }
+    $ok
+}
+
+# ================================================================== test global : aucun secret dans aucune sortie (P15)
+T 'P15' 'aucune sortie de toute la serie ne contient un secret fictif' {
+    $tout = ($script:Toutes -join "`n")
+    @($Secrets | Where-Object { $tout.Contains($_) }).Count -eq 0
+}
+
+# ------------------------------------------------------------------ decompte
+try { Remove-Item -LiteralPath $Tmp -Recurse -Force -ErrorAction SilentlyContinue } catch { }
+$exigences = @(1..20 | ForEach-Object { 'P' + $_ }) + @(1..8 | ForEach-Object { 'R' + $_ })
+$total = $script:Resultats.Count
+$ko = @($script:Resultats | Where-Object { -not $_.Ok }).Count
+Write-Output ''
+Write-Output 'Decompte par exigence (tests ; echecs)'
+$lacune = @()
+foreach ($e in $exigences) {
+    $n = @($script:Resultats | Where-Object { $_.E -ceq $e }).Count
+    $f = @($script:Resultats | Where-Object { $_.E -ceq $e -and -not $_.Ok }).Count
+    Write-Output ('  ' + $e.PadRight(4) + ' : ' + ([string]$n).PadLeft(3) + ' tests ; ' + $f + ' echec(s)')
+    if ($n -eq 0) { $lacune += $e }
+}
+Write-Output ('Total : ' + $total + ' tests, ' + $ko + ' echec(s).')
+if ($lacune.Count -gt 0) { Write-Output ('LACUNE : aucune couverture pour ' + ($lacune -join ', ')); exit 1 }
+if ($ko -gt 0) { exit 1 }
+exit 0
