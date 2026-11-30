@@ -15,6 +15,8 @@ const v04 = { version: 'nils.conducteur@0.4.1-cand', drapeaux: { actifs: D.actif
   drapeaux_sans_effet: ['conseil_decider', 'eos_ouvert'].filter(k => D.d[k]), ecritures_durables: 0 };
 // AV-1 : trace de la garde (clé présente seulement si controle_contexte est allumé). « .last() » : passage courant (le nœud peut s'exécuter deux fois, complément).
 if (D.d.controle_contexte) v04.controle = essai(() => $('Préparer la rédaction').last().json.v04_controle) ?? null;
+// ENG-06 : trace des corrections de sélection (clé présente seulement si selection_v04 est allumé). Recalculée, de façon déterministe, sur la sortie de « (base) » : aucun texte de message, aucun nom de jour, aucune valeur, aucun identifiant de question.
+if (D.d.selection_v04) v04.selection = essai(() => { const SV = __req('./selection_v04.js'); return { version: SV.VERSION_SELECTION, corrections: SV.corrigerSelection($('Comprendre et sélectionner (base)').first().json).corrections }; }) ?? null;
 let delta = s.delta;
 if (D.d.propositions_memoire) {
   const v = essai(() => $('Contrôle du conducteur').first(0, 1).json) || essai(() => $('Contrôle du conducteur').first(0, 0).json) || {};

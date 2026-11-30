@@ -3,9 +3,9 @@
  "date": "2026-11-30",
  "node": "v22.22.3",
  "export_gele_sha256": "792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394",
- "candidat_sha256": "2585022664575aff63b484fe84344254254c72eb079ac6462cf90ff63b0f41ce",
- "total": 106,
- "ok": 106,
+ "candidat_sha256": "bcee7cb7b7018aea6808400af3fcde0e0d1dda91864c73fa830d27127b4e82f6",
+ "total": 140,
+ "ok": 140,
  "ko": 0,
  "par_groupe": {
   "V-0 structure": {
@@ -55,6 +55,10 @@
   "ENG-02 contrôle du contexte (AV-1 §3.2)": {
    "ok": 9,
    "ko": 0
+  },
+  "ENG-06 sélection (selection_v04)": {
+   "ok": 34,
+   "ko": 0
   }
  },
  "resultats": [
@@ -78,7 +82,7 @@
   },
   {
    "groupe": "V-0 structure",
-   "nom": "45 nœuds gelés présents, paramètres/type/version/identifiants identiques (renommage seul pour 1)",
+   "nom": "45 nœuds gelés présents, paramètres/type/version/identifiants identiques (renommage seul pour 2)",
    "ok": true,
    "detail": "45 nœuds"
   },
@@ -90,13 +94,13 @@
   },
   {
    "groupe": "V-0 structure",
-   "nom": "nœuds ajoutés = exactement les 5 nœuds v0.4",
+   "nom": "nœuds ajoutés = exactement les 6 nœuds v0.4",
    "ok": true,
-   "detail": 5
+   "detail": 6
   },
   {
    "groupe": "V-0 structure",
-   "nom": "connexions : en court-circuitant les 5 nœuds v0.4 et en annulant le renommage, on retrouve exactement les connexions gelées",
+   "nom": "connexions : en court-circuitant les 6 nœuds v0.4 et en annulant les 2 renommages, on retrouve exactement les connexions gelées",
    "ok": true,
    "detail": null
   },
@@ -206,7 +210,7 @@
    "groupe": "V-1 drapeaux",
    "nom": "chaque drapeau s'allume seul (indépendance)",
    "ok": true,
-   "detail": 8
+   "detail": 9
   },
   {
    "groupe": "V-1 aiguillage",
@@ -693,6 +697,225 @@
    "nom": "ENG-02 9/9 réversibilité : allumer puis éteindre controle_contexte rend la sortie précédente (conforme et retrait)",
    "ok": true,
    "detail": "ok"
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-2 structure : 51 nœuds ; « (base) » → « Comprendre et sélectionner » → « v0.4 Aiguillage » ; code gelé identique sous le nom « (base) »",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-1 V-0 : « Comprendre et sélectionner » v0.4 : sortie = entrée sur 187 tours gelés [sans_extension]",
+   "ok": true,
+   "detail": 187
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-1 V-0 : « Comprendre et sélectionner » v0.4 : sortie = entrée sur 187 tours gelés [v04_v1]",
+   "ok": true,
+   "detail": 187
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-1 V-0 : « Comprendre et sélectionner » v0.4 : sortie = entrée sur 187 tours gelés [v04_v2_tous_faux]",
+   "ok": true,
+   "detail": 187
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-1 V-0 : « Comprendre et sélectionner » v0.4 : sortie = entrée sur 187 tours gelés [v04_v2_explicites_faux]",
+   "ok": true,
+   "detail": 187
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-1 V-0 : « Comprendre et sélectionner » v0.4 : sortie = entrée sur 187 tours gelés [v04_selection_faux]",
+   "ok": true,
+   "detail": 187
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-1 bis : drapeaux en erreur (selection_v04 allumé avec un drapeau inconnu) : sortie = entrée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-3 SYNTH-CONT-08-04 : éteint = défaut reproduit (PUT-00) ; allumé : un seul eos.consulter PJ-11, aucun PUT-00, reste identique",
+   "ok": true,
+   "detail": "eos.consulter:PJ-11"
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-4 (b) putting → putting : = « (base) »",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-5 (a) sans secteur nommé : = « (base) » (reprise du dernier exercice)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-6 (d) PJ-17 servi, « exercice de bunker » (PJ-11) : nouvel exercice PJ-11 ; (b) PJ-11 servi : reprise ; (b) PJ-17 servi, « exercice de chipping » (PJ-00) : reprise ; (c) aucun exercice du secteur : nouvel exercice",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-16 diagnostic putting ouvert + « exercice de bunker » : éteint = F-2 (poursuite et repondre) ; allumé : un seul eos.consulter PJ-11, aucun repondre, reste identique",
+   "ok": true,
+   "detail": "eos.consulter:PJ-11"
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-16 bis : S-4 sans demande d'exercice : eos.rechercher { question, theme } (question technique)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-17 S-4 : message nommant putting = « (base) » ; message sans demande = « (base) » ; secteur hors EOS (driver) = « (base) »",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-18 composition S-4 + S-1 : exercice PJ-11 servi et diagnostic putting ouvert, « l'exercice de bunker » : reprise de PJ-11 (forme CS l. 139), question laissée ouverte",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-8 refus : « pas d'exercice de bunker » (refus actif ou message de refus) = « (base) », y compris pour S-4",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-19 S-3 : « Revenons à mes stats… » : analyse_carte remplacé par ou_je_perds ; « Revenons sur ma carte », « reviens sur cette partie », « Revenons au putting » = « (base) »",
+   "ok": true,
+   "detail": "data.ou_je_perds:"
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-20 S-3 plafond : « (base) » à 3 appels dont le retour carte ; la cible data en produit 2 : un seul inséré, aucun autre appel retiré, thème, sujet et registre identiques",
+   "ok": true,
+   "detail": "calendrier.prochaines_epreuves,data.dossier,eos.consulter"
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-9a S-2 : « je suis dispo le mardi » = « (base) », aucune correction",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-9b S-2 : « je suis pas dispo le mardi », « je peux pas le mardi », « pas le mardi » : indisponibilites = [mardi], plus de disponibilites",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-9c S-2 : « je suis dispo le mardi mais pas le jeudi » : disponibilites = [mardi], indisponibilites = [jeudi] (base : les deux jours)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-9d S-2 : « je travaille le samedi », « le samedi je bosse » : indisponibilites = [samedi]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-9e S-2 : habitudes (« je travaille le putting le mardi », « les samedis je m'entraîne au practice », « je joue le dimanche ») : habitudes_entrainement, aucune disponibilite",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-10 S-2 : engagements (« ma compète est le samedi », « j'ai cours le mardi », « le samedi 12 ») : aucune préférence ; la préférence de « (base) » est retirée ; message sans jour : inchangé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-21 S-2 : état disponibilites [mardi, samedi], « je ne peux plus le mardi » : indisponibilites [mardi] et disponibilites [samedi]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-22 S-2 : état indisponibilites [jeudi], « finalement je suis libre le jeudi » : disponibilites [jeudi] et indisponibilites []",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-11 non-régression, drapeau allumé, 187 tours : toute différence est expliquée par une correction rapportée et ne porte que sur appels ou ops_code (publié par règle)",
+   "ok": true,
+   "detail": {
+    "tours": 187,
+    "modifies_par_regle": {
+     "S-1": 0,
+     "S-2": 5,
+     "S-3": 0,
+     "S-4": 0
+    },
+    "tours_modifies": [
+     "U-27:S-2",
+     "M2-03:S-2",
+     "M2-28:S-2",
+     "R3-020:S-2",
+     "R3-073:S-2"
+    ]
+   }
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-12 selection_v04 non booléen → appel_invalide ; drapeau inconnu avec selection_v04 true : aucune correction, refus terminal inchangé",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-13 traces.v04.selection : présente si et seulement si le drapeau est allumé ; ni extrait du message, ni nom de jour, ni valeur de préférence, ni identifiant de question",
+   "ok": true,
+   "detail": "{\"version\":\"nils.v04.selection@1\",\"corrections\":[{\"regle\":\"S-4\",\"avant\":{\"capacite\":\"eos.consulter\",\"symptome\":\"PUT-00\"},\"apres\":{\"capacite\":\"eos.consulter\",\"symptome\":\"PJ-11\"},\"question_ouverte\":true},{\"regle\":\"S-2\",\"cles\":[\"indisponibilites\"],\"retire_base\":true}]}"
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-14 réversibilité : allumé puis éteint, sortie de « (base) »",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-15 « selection_v04.js » et « Comprendre et sélectionner » (code assemblé) : ni $env, ni $now, ni données statiques, ni réseau, ni horloge",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-23 principe 4 : aucune correction n'ajoute d'opération question, ni ne change registre, lecture_code, refuses, sujet, thème ni la compétence des appels",
+   "ok": true,
+   "detail": "7 fixtures"
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "CA-8 recopies de CS : la normalisation n de selection_v04.js égale celle de « (base) » sur les 187 messages gelés (égalité stricte) ; chaque expression régulière recopiée a la source du code gelé",
+   "ok": true,
+   "detail": "191 messages, 7 expressions"
+  },
+  {
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "ENG-06 éteint : 128 combinaisons des 7 autres drapeaux × { selection_v04 absent, explicite faux } : « Préparer la rédaction » et validation identiques à la v0.4.0 ; traces.v04 identique à la normalisation de version près, sans clé selection",
+   "ok": true,
+   "detail": "256 comparaisons"
   }
  ]
 }
