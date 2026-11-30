@@ -59,7 +59,7 @@
   fichiers de preuves, si Node n'accepte pas un fichier dans --allow-fs-write.
 .PARAMETER Profil
   Liste fermee : v0.4.0 (defaut : V04_28-11, candidat daf83f8b..., 97 tests), v0.4.1 (V04_1,
-  candidat 715e4388..., 142 tests) ou v0.4.2 (V04_2, ENG-08, voir AfficherProfil). Chaque profil fixe en un seul endroit (table $Profils) dossier,
+  candidat 715e4388..., 142 tests) ou v0.4.2 (V04_2, ENG-08 puis ENG-05 partie A, candidat d726e5fc..., 188 tests ; voir AfficherProfil). Chaque profil fixe en un seul endroit (table $Profils) dossier,
   noms de fichiers, empreinte du candidat, nombre de tests et dossiers de l'exception (ii). Les
   entrees externes (export gele, R3 v1.1, plan P2-a) sont communes. Toute autre valeur est refusee.
 .PARAMETER AfficherProfil
@@ -106,8 +106,8 @@ $Profils = @{
     }
     'v0.4.2' = @{
         Dossier = 'V04_2'; Candidat = 'workflow_conducteur_v0_4_2_cand.json'
-        CandidatSha = '78a2e2ae61bbc6335e17ec27159b6b9263b38695ce6a775c39923ae8118cb2d2'
-        Preuves = 'PREUVES_TESTS_HORS_LIGNE_v0_4_2'; Tests = 166
+        CandidatSha = 'd726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278'
+        Preuves = 'PREUVES_TESTS_HORS_LIGNE_v0_4_2'; Tests = 188
         ExceptionII = @('V04_2', 'V04_1', 'V04_28-11')  # le comptage porte sur tout engine/conducteur : V04_1 et V04_28-11 restent presents
     }
 }
