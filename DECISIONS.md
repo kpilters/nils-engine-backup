@@ -670,3 +670,16 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Principes** : résultats fonctionnels et développements concrets d'abord ; réutilisation systématique ; documentation proportionnée ; qualification intégrée au développement ; pas de nouveau cycle de validation sur une décision ratifiée, sauf problème matériel ; Kris sollicité seulement pour les arbitrages structurants.
 - **Indicateur de réussite** : la capacité de NILS ENGINE à délivrer une intelligence golfique fonctionnelle, cohérente, fiable et qualifiée, pas le nombre de documents.
 - **Autorisations recette et production** : inchangées, hors ENG-04.
+
+## D-071. Avis ALP-C4 de SECURITY (SEC-NE-17) : C5 et C6 autorisés sous conditions
+
+- **Date** : 30/11/2026. **Source** : `preparation/ALP-C4/SEC-NE-17_prealables_C5_C6.md`.
+- **I-6 : AUTORISÉ** : 4 blocs `credentials` limités à `{id, name}`, tous « Recette » ; aucune valeur. RN-17.1 : Kris confirme qu'ils désignent des ressources de recette.
+- **Simulateur CORE : RESTREINT** (qualification §7.3 non faite ; deux divergences probables). Pas un préalable de C5 ni C6 ; conditionne le harnais R4.
+- **5 nœuds : AUTORISÉS** pour C5 et C6 drapeaux éteints ; R-17.N1 à N3 bloquants avant `propositions_memoire` en ligne.
+- **P2-a : RESTREINT, deux GO distincts de Kris, exécution par Kris.** **Fait établi** : P2-a appelle le **conducteur gelé** `crSYXfMwpLb9zhEN` (v0.3.2), pas le candidat v0.4 ; aucune identité ni compte ; écrit seulement dans 2 tables n8n de l'appelant ; ≈ 0,93 USD estimés, plafond 3 USD. Avant : RB-17.1 (seul `callerIds` du gel modifié, ré-export, comparaison), RB-17.2 (export de l'appelant, empreintes de 6 nœuds sur 7, plan de 87 tours), RB-17.3 (tarif confirmé, GO consigné). Après : RB-17.4 (registre, coût rapproché), RB-17.5 (retour arrière de `callerIds`), RB-17.6 (comptage F, V, G+ du rapport avant lecture par un agent).
+- **O-2, O-6** : avis rendus, sans effet sur C5 et C6 (O-2 avant V-4 ; O-6 avant `propositions_memoire`).
+- **C5, conditions bloquantes RB-17.7 à 17.11** : instance désignée par Kris ; import dans un **nouveau** workflow, jamais dans le gel (`versionId` du gel `ea0847e1…` vérifiée inchangée) ; inactif, `callerIds` vide, aucune exécution ; ré-export (`pinData`, `staticData` vides, comptage F, V, G+) ; `verifier_import.js` = `identique: true` (exécutable hors ligne par DEVOS ou QUALYS avec le Node de référence) complété par une comparaison complète des `settings`, du nom, des 50 nœuds et des credentials.
+- **RN-17.5** : `settings.availableInMCP: true` hérité du gel ; Kris s'assure qu'aucun agent n'a accès au MCP de l'instance n8n.
+- **Restent bloquants pour la suite** : simulateur avant le harnais R4 ; O-6, R-17.N1, N3 avant `propositions_memoire` ; O-2 avant V-4 ; GO `callerIds` du candidat avant **V-0 en ligne**.
+- **Correction de ZEUS** : P2-a mesure le conducteur gelé v0.3.2, pas v0.4. Le premier comportement **du conducteur v0.4** visible en recette est **V-0 en ligne** (après C5 et le GO `callerIds` du candidat).
