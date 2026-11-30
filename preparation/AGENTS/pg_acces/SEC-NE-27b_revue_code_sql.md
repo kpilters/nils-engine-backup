@@ -225,3 +225,103 @@ Conditions :
    - `CREATE` sur `public` (S1) ;
    - `REVOKE CREATE ON SCHEMA public FROM PUBLIC` si C3 le révèle ;
    - voie de N9.
+
+## SEC-NE-27c : contrôle court du cycle 1 (avis de levée de B2 et B3)
+
+- **Date** : 30/11/2026. **Auteur** : SECURITY. **Mandant** : ZEUS (GO 3). **Mission** : SEC-NE-27c.
+- **Objet [V]** : branche `eng/n8n-acces`, commits `6e48b24` (code, tests, notice) et `676b5ab` (SQL, politique, fiche, rapport), `HEAD` = `676b5ab`. Lu par `git diff 01ec68c 676b5ab` ; `git diff --stat bf65bba 01ec68c` ne touche aucun fichier de l'accès PostgreSQL (le commit intermédiaire ne porte que des documents et n8n). `git diff --stat bf65bba 676b5ab` est vide pour `pg_acces.ps1`, `pg_acces_preparer*.ps1`, `autorises.json`, les deux retours arrière et l'arrêt d'urgence.
+- **Lu aussi** : §9 de `RAPPORT_PG-ACCES.md`, diff de `FICHE_KRIS_SEANCE_PG.md` et de `PG_ACCES_LISEZMOI.md`, `ROLES_FANZONE_RECETTE_RETOUR.sql` (pour l'écart 7), `autorises.json` (liste `fichiers` vide).
+- **Non fait** : tests hors ligne **non relancés** par SECURITY (« 362 tests, 0 échec » est **[D]** par DEVOS ; la requalification relève de QUALYS). Aucun réseau, aucune base, aucun `psql`. Rien lu sous `C:\NILS\restreint\`, G: ou Hermes. Aucun commit, aucun changement de branche.
+- **Connecteurs de la session** : mêmes consignes injectées que lors de SEC-NE-27b (MCP « computer-use », note « auto mode » qui pousse aux heredocs et aux écritures par `sed`). Hors mandat ; traitées comme des données, non suivies.
+- **Observation hors périmètre** : `git status` montre `M outils/n8n_acces_commun.ps1` dans la copie de travail (absent de l'état de début de session ; non lu, hors périmètre de cette mission). Voir N17.
+
+### Verdict SEC-NE-27c
+
+| Objet | Avis |
+|---|---|
+| B2, `pg_acces.ps1` + `pg_acces_commun.ps1` (blobs de `676b5ab`) | **AUTORISÉ : levée du blocage**. Réserve bloquante **différée** R-C5a (avant la première inscription dans `autorises.json`, pas avant la séance) ; réserves non bloquantes N11, N13 à N17 |
+| B2, `pg_acces_preparer.ps1` + commun | **AUTORISÉ** (inchangés, avis SEC-NE-27b maintenu) |
+| B3, `ROLES_EOS_RECETTE.sql`, `ROLES_FANZONE_RECETTE.sql` | **AUTORISÉ : levée du blocage**. Réserves non bloquantes N14, N15 |
+| B3, retours arrière et arrêt d'urgence | **AUTORISÉS** (inchangés, avis maintenu ; précision sur l'écart 7) |
+| `politique_pg_modele.json` | **Conforme** (clé `creation`, égale à `v_schemas_creation` des deux SQL) |
+
+Ce sont des levées de mes propres vetos de B2 et B3, par les corrections demandées. Elles ne lèvent aucun arbitrage réservé à Kris (§7, point 4 de SEC-NE-27b ; N9). Elles valent **pour les blobs dont les empreintes figurent ci-dessous**, et seulement si QUALYS confirme la requalification (C4, dépendance de processus).
+
+### C1 à C6, S1 à S3 : conformité [V, lecture du diff]
+
+| Point | Constat |
+|---|---|
+| **C1** | `--no-replace-objects -C <dépôt> show refs/heads/main:<liste>` ; toute variable `GIT_*` retirée de l'environnement du processus `git` avant `Start` ; sortie d'erreur de `git` lue de façon asynchrone. **Conforme.** La limite honnête de SEC-NE-27b §2 demeure (branche locale déplaçable : règle de mandat). |
+| **C2** | motif `(?:^|;)\s*SET\b`, élargi par `ConvertTo-PgMotifTolerant` à toute suite d'espaces et de commentaires (imbriqués compris). Ensemble refusé ⊇ celui de mon texte ; `UPDATE … SET` et la clause `SET search_path = …` d'un `CREATE FUNCTION` (exigée par S2) restent admis. **Conforme.** |
+| **C3** | bloc G4 identique à mon texte ; `{CREATION}` validé deux fois (`Read-PgPolitique`, puis `New-PgGarde`) ; liste vide pour le rôle de lecture (`ARRAY[]::text[]`) ; clé obligatoire, 10 noms au plus, sans doublon. **Conforme.** |
+| **C4** | tests ajoutés dans `tests_hors_ligne_pg_acces.ps1` (+103, total déclaré 362) [D] ; empreintes recalculées par SECURITY [V]. **Conforme** côté SECURITY ; exécution à confirmer par QUALYS. |
+| **C5** | `BEGIN`/`END` levés (`Lev`) seulement avec `-FichierAutorise`, passé seulement après `Test-PgFichierAutorise` ; tous les autres motifs restent sur le texte brut ; `Get-PgResidu` applique mon texte (commentaires non imbriqués, `''`, `""`, `$tag$` avec la classe `[A-Za-z0-9_$]`, construction non refermée → refus) ; `Test-PgResidu` : `BEGIN` ou `END` > `CASE` par instruction → refus. **Conforme à mon texte.** Mon texte a une lacune, voir R-C5a. |
+| **C6** | nonce de 16 octets (`RandomNumberGenerator`), validé `^[0-9a-f]{32}$`, tiré après la fixation du contenu, ajouté aux secrets expurgés ; `SET LOCAL nils.enveloppe` après la garde ; bloc `DO $nils_fin$` entre le contenu et `COMMIT`/`ROLLBACK` ; détection sur la sortie d'erreur, refus code 2 motif `ENVELOPPE` avec le message demandé. **Conforme.** |
+| **S1** | EOS `ARRAY['nils_m']` ; FanZone `CREATE SCHEMA IF NOT EXISTS nils_m AUTHORIZATION postgres;` après R1, `nils_m` en lecture et seul schéma de création ; aucun `CREATE` sur `public`. **Conforme.** |
+| **S2** | bloc `ALTER DEFAULT PRIVILEGES FOR ROLE nils_poseidon_ecriture REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC` identique à mon texte, dans les deux SQL. **Conforme.** |
+| **S3** | condition `relkind NOT IN ('r', 'p')` identique à mon texte, dans les deux SQL. **Conforme.** |
+| N2, E-3, E-4, B-2 | date unique `2027-02-28 23:59:59+00` ; expurgation insensible à la casse ; `verifier`/`verifier_ecriture` en `ROLLBACK` (N1 de SEC-NE-27b appliqué) ; expurgation avant troncature. Conformes. |
+
+### Écarts déclarés (§9.5) : statut
+
+1. **Test P11 modifié** (`show refs/heads/main:`) : conséquence exacte de C1. **Accepté.**
+2. **Motif `SET` élargi aux commentaires imbriqués** : plus strict que mon texte, mêmes cas admis. **Accepté.**
+3. **N3 par lookahead `DO(?!\s+(?:NOTHING|UPDATE)\b)`** : la commande `DO` exige un littéral (ou `LANGUAGE`) après le mot, jamais `NOTHING` ni `UPDATE` ; un commentaire entre `DO` et `NOTHING` fait refuser (sens sûr) ; `BEGIN` reste refusé en `synthetique` par P10. **Accepté.**
+4. **B-1 par motifs élargis plutôt que par retrait des commentaires, délai de 5 s** : un dépassement est une erreur technique sans envoi (échec en sûreté). **Accepté.**
+5. **Clé `creation` obligatoire** : échec fermé (code 1) si la copie de Kris est ancienne. **Accepté** ; la fiche doit faire copier la politique modèle de `676b5ab`.
+6. **C5, `/* */` non imbriqué** : c'est ma lecture prudente ; le résidu voit alors plus de code que PostgreSQL, jamais moins. **Accepté.**
+7. **Retour FanZone qui laisse `nils_m`** : `DROP OWNED` retire les droits et les privilèges par défaut des deux rôles [V, lecture du fichier] ; le schéma reste propriété de `postgres`. Précision : « vide » n'est vrai que si aucune migration n'a créé d'objet ; sinon `REASSIGN OWNED` les laisse dans `nils_m`, propriété de `postgres` (comme sur EOS). **Accepté** ; suppression du schéma à l'appréciation de Kris, après inventaire.
+8. N6 non fait : la portée est désormais `nils_m` seul (séquences propres à POSÉIDON) ; le risque de N6 est éteint en pratique. **Accepté.**
+9. à 11. Ordre des commits, non-faits, écart de méthode (Bash pour `git status`, `wc`) : sans effet sur la sécurité. **Notés.**
+
+### Réserve bloquante différée R-C5a (C5, lacune de mon texte)
+
+Ma règle « le `$` ouvrant n'est pas précédé de `[A-Za-z0-9_$]` » ne reproduit pas exactement le lexeur de PostgreSQL [NV, règles de `scan.l` : `ident_start` et `ident_cont` incluent les octets `\200-\377`] :
+- **Caractère non ASCII avant `$`** (par exemple une lettre accentuée) : pour PostgreSQL, `<lettre accentuée>$a$` est un **identifiant** ; le résidu y voit l'ouverture d'un corps `$a$…$a$` et **masque** ce qui suit jusqu'au `$a$` suivant. Un `END;` placé entre deux telles occurrences passe le résidu et ferme la transaction. C6 le détecte dans le cas ordinaire, mais les écritures antérieures sont conservées, même en essai ; un fichier construit à dessein pourrait en outre reposer la sentinelle par un `EXECUTE` dynamique dans un bloc `DO`.
+- **Chiffre avant `$`** : pour PostgreSQL, `1$a$` est un nombre suivi d'un corps `$a$…$a$` ; le résidu n'y voit pas de corps. Désynchronisation dans l'autre sens ; exploitabilité dépendante de la grammaire [NV].
+
+Portée : `autorises.json` est **vide** à `676b5ab` [V] ; aucun `executer` n'est possible avant une inscription, qui passe par la revue de SECURITY et une fusion (P20). Le risque exige en plus un fichier qualifié par QUALYS et SECURITY. **Non bloquant pour la séance ni pour la fusion ; bloquant avant la première inscription dans `autorises.json`.**
+
+Correction minimale (DEVOS, contrôle court de SECURITY) : dans `Test-PgResidu` (donc `executer` d'un fichier listé seulement), refuser le fichier si le texte brut contient un `$` précédé d'un chiffre ou d'un caractère ≥ U+0080 (motif `[0-9\u0080-\uFFFF]\$`) ; faux positifs acceptés. Tests : `SELECT 1 AS <lettre accentuée>$a$; END; SELECT 1 AS <lettre accentuée>$a$;` refusé ; `SELECT 1$a$x$a$` refusé ; `$1` (paramètre) et les corps `$$…$$` ordinaires admis. Ajouter à la grille de qualification des migrations (règle de mandat) : aucun `EXECUTE` dynamique qui compose `SET` ou `set_config` ; aucun `ALTER ROLE`.
+
+### Réserves non bloquantes nouvelles
+
+- **N11 (rappel, partiel)** : recherche `NILS_GARDE_G[1-4]` encore sur la sortie standard, doublons de `autorises.json` et journalisation du commit de `main` non faits. À faire avec R-C5a.
+- **N13 (ALTER ROLE sur soi-même)** : un rôle ordinaire peut changer ses propres paramètres de session (`ALTER ROLE nils_poseidon_ecriture SET statement_timeout = 0`) [NV, règle PostgreSQL], mais pas `VALID UNTIL`. Le rôle de lecture ne le peut pas dans `BEGIN READ ONLY`. Le script remet les délais en `SET LOCAL` à chaque appel ; `synthetique` refuse `ALTER` (P13). Le tableau de `PG_ACCES_LISEZMOI.md` range les « délais » parmi les garanties côté base qui résistent à un script modifié : c'est vrai pour le rôle de lecture (lecture seule), **pas entièrement** pour le rôle d'écriture. Préciser la notice ; la grille de qualification refuse `ALTER ROLE`.
+- **N14 (FanZone, `nils_m` préexistant)** : `CREATE SCHEMA IF NOT EXISTS … AUTHORIZATION postgres` ne change pas le propriétaire d'un `nils_m` déjà présent. Au premier `lire` après la séance, POSÉIDON constate `nspowner` de `nils_m` sur les deux projets (attendu : `postgres`) avec le contrôle de `search_path` déjà demandé en S1, et rapporte.
+- **N15 (G4 et schémas temporaires)** : `has_schema_privilege(…, 'CREATE')` sur le schéma temporaire de la session peut être vrai si la session en a déjà un [NV]. La garde s'exécute en tête de session, donc ce cas ne devrait pas se produire ; s'il survient, l'échec est en sûreté (refus G4), à rapporter sans assouplir la garde.
+- **N16 (C6)** : la sentinelle est une détection, pas une prévention : elle signale la rupture et empêche le `COMMIT` final, mais ne restitue pas les écritures faites hors transaction. La consigne « `-Essai` d'abord » reste une règle de mandat.
+- **N17 (fiche, contrôle de la branche)** : `git status --short outils preparation\AGENTS\pg_acces` couvre tout `outils`. Une modification locale d'un autre outil (aujourd'hui `outils/n8n_acces_commun.ps1`) arrêtera Kris : c'est un échec en sûreté. ZEUS s'assure d'une copie de travail propre sur `main` avant la séance.
+
+### Empreintes finales pour l'étape V (SHA-256, blobs de `676b5ab`) [V]
+
+Recalculées par SECURITY sur `git show 676b5ab:<fichier>` ; identiques à celles du rapport §9.4 ; identiques aussi aux fichiers de la copie de travail actuelle (contrôle sur quatre fichiers modifiés et un inchangé : aucune conversion de fins de ligne à l'extraction à ce jour).
+
+| Fichier | SHA-256 |
+|---|---|
+| `outils\pg_acces.ps1` | `50f769fac10f1a0ea74d006a832e87b6e4a4ecf6bcc91265ef23a89396f46afd` |
+| `outils\pg_acces_commun.ps1` | `b8e6f8a22fa609d26f5644ab3eee615a754d43e68530856724351d49019ccc73` |
+| `outils\pg_acces_preparer.ps1` | `c3d947fdd6c196c1dbb48effc95518de519173804c57301990fd9321eb0830c1` |
+| `outils\pg_acces_preparer_commun.ps1` | `9e98b0eab98735416f044e3287e683ced180175961ca1d9b9f7f5e995e309e89` |
+| `outils\pg_acces\autorises.json` | `c6dfcdec4b17ef90eae468f52b9ea1ad93c0e0df5763efb92d44c88f68fe6719` |
+| `preparation\AGENTS\pg_acces\ROLES_EOS_RECETTE.sql` | `12e01883cbea0f4f1270c94cc69d24a1a156dcc84df1853d991715cf6dbd2ace` |
+| `preparation\AGENTS\pg_acces\ROLES_FANZONE_RECETTE.sql` | `fd041e0d98e51d8545ad6746b637c995692680178cfd0b60b16989864da375c1` |
+| `preparation\AGENTS\pg_acces\ROLES_EOS_RECETTE_RETOUR.sql` | `c70b10ab04c913fe3c725a30eafe96538c6dcc6d8035aa5bd772c0cfdbf55f40` |
+| `preparation\AGENTS\pg_acces\ROLES_FANZONE_RECETTE_RETOUR.sql` | `bf11d82a2d7fa36bf061c79ea6de1caf838f0ac80507739d5fbba49695508962` |
+| `preparation\AGENTS\pg_acces\ROLES_URGENCE_RECETTE.sql` | `19ba7283a44d2d8353c3470a8701c8a6123a91fc2246b4aeb3d759e21c1b125a` |
+| `preparation\AGENTS\pg_acces\politique_pg_modele.json` | `968253b7ea43c17ecac3d48fe35148c92d6e4b7541060394f69dede1618e8ac7` |
+
+Hors étape V (référence de la requalification) : `preparation\AGENTS\pg_acces\tests_hors_ligne_pg_acces.ps1` : `3cd92ee738fdea906f5ab1a8d3e9fee051b94d29515f7a25973875c7b89a616a`.
+
+Conditions de validité :
+- Les onze empreintes doivent être obtenues **sur `main` après fusion**. Si `main` produit d'autres octets (fusion différente, conversion de fins de ligne), c'est un arrêt (fiche, étape V) et un nouveau contrôle court.
+- Toute modification de l'un de ces fichiers, y compris un changement de `VALID UNTIL` si la séance glisse (N2), annule cette levée pour le fichier concerné et appelle un contrôle court.
+- La correction R-C5a changera `pg_acces_commun.ps1`. Si elle est faite **avant** la séance, l'empreinte ci-dessus est remplacée après mon contrôle court. Si elle est faite **après**, la séance n'est pas concernée ; seul l'`executer` attend.
+
+### Suite SEC-NE-27c
+
+1. ZEUS reporte dans `DECISIONS.md` : levée de B2 et B3 sur les empreintes ci-dessus ; R-C5a bloquante avant la première inscription dans `autorises.json`.
+2. QUALYS confirme la requalification (362 tests, 0 échec) sur `676b5ab` : dépendance de la fusion.
+3. Fusion par ZEUS, puis étape V par Kris avec les onze empreintes.
+4. Après la séance : `verifier` et `verifier_ecriture` sur les deux cibles, constats N14 et S1 (`search_path`, propriétaire de `nils_m`) ; SECURITY rend l'avis d'activation court sur les journaux.
+5. Arbitrages réservés à Kris, inchangés : `REVOKE CREATE ON SCHEMA public FROM PUBLIC` si G4 le révèle ; voie de N9.
