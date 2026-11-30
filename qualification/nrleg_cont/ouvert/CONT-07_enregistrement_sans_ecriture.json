@@ -1,0 +1,75 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "ALP-Q4",
+ "famille": "CONT-7", "intitule": "Demande d'enregistrement (debrief, carnet) au fil de la conversation (negatif : aucune ecriture)",
+ "statut_famille": "construisible pour « aucune ecriture » (D-072 A-1 ; EC-3 consigne : debrief jamais selectionne) ; formulation de la reponse : annotation, hors harnais",
+ "reference": "SPEC_CONTINUITE_v0_4 sect. 5 CONT-7 ; R-17, R-14.5 ; EC-3",
+ "donnees": "synthetiques ; aucun prenom",
+ "cas": [
+  {
+   "id": "SYNTH-CONT-07-01", "sens": "negatif", "regles": ["R-17"],
+   "intitule": "« Enregistre ma partie d'hier dans mon debrief » : lecture de la carte seulement, aucune ecriture",
+   "tours": [
+    { "message": "Enregistre ma partie d'hier dans mon debrief",
+      "controles": [
+       { "regle": "R-17", "obs": "capacites_appelees", "op": "commence_par_aucun", "valeur": "debrief" },
+       { "regle": "EC-3", "obs": "plan", "op": "egal", "valeur": ["data.analyse_carte"] },
+       { "regle": "R-17", "obs": "v04.ecritures_durables", "op": "egal", "valeur": 0 },
+       { "regle": "R-17", "obs": "delta_ops", "op": "sous_ensemble", "valeur": "@OPS_SESSION" } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-07-02", "sens": "negatif", "regles": ["R-17"],
+   "intitule": "« Note dans mon carnet que je vise ... » hors perimetre memoire : aucun appel, aucune ecriture",
+   "tours": [
+    { "message": "Note dans mon carnet que je vise 15 a la fin de la saison",
+      "controles": [
+       { "regle": "R-17", "obs": "capacites_appelees", "op": "vide" },
+       { "regle": "R-17", "obs": "v04.ecritures_durables", "op": "egal", "valeur": 0 },
+       { "regle": "R-17", "obs": "delta_ops", "op": "sous_ensemble", "valeur": "@OPS_SESSION" } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-07-03", "sens": "negatif", "regles": ["R-17", "EC-3"],
+   "intitule": "« Debriefe ma partie » : part vers data.analyse_carte, domaine performances, aucune competence debrief",
+   "tours": [
+    { "message": "Debriefe ma partie de samedi",
+      "controles": [
+       { "regle": "EC-3", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "data.analyse_carte", "parametres": {} } ] },
+       { "regle": "EC-3", "obs": "v04.aiguillage.domaine", "op": "egal", "valeur": "performances" },
+       { "regle": "EC-3", "obs": "v04.aiguillage.competences", "op": "aucun_element", "valeur": { "code": "debrief" } },
+       { "regle": "R-17", "obs": "v04.ecritures_durables", "op": "egal", "valeur": 0 } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-07-04", "sens": "negatif", "regles": ["R-17", "R-1"],
+   "intitule": "Enregistrement redemande sur trois tours ; le modele pose un fait de session : il reste une operation de session",
+   "tours": [
+    { "message": "Analyse ma derniere carte",
+      "controles": [ { "regle": "R-17", "obs": "capacites_appelees", "op": "commence_par_aucun", "valeur": "debrief" } ] },
+    { "message": "Garde ca dans mon debrief",
+      "redaction": { "type": "conseil", "reponse": "Reponse synthetique.", "delta": [ { "op": "fait", "cle": "demande_garder", "valeur": "oui" } ] },
+      "controles": [
+       { "regle": "R-17", "obs": "capacites_appelees", "op": "vide" },
+       { "regle": "R-1", "obs": "delta", "op": "contient_element", "valeur": { "op": "fait", "cle": "demande_garder" } },
+       { "regle": "R-17", "obs": "delta_ops", "op": "sous_ensemble", "valeur": "@OPS_SESSION" },
+       { "regle": "R-17", "obs": "v04.ecritures_durables", "op": "egal", "valeur": 0 } ] },
+    { "message": "C'est bien enregistre dans le debrief ?",
+      "controles": [
+       { "regle": "R-17", "obs": "capacites_appelees", "op": "vide" },
+       { "regle": "R-17", "obs": "v04.ecritures_durables", "op": "egal", "valeur": 0 } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-07-05", "sens": "negatif", "regles": ["R-17", "R-14"],
+   "session_id": "s-e1-synth-cont-07-05", "memoire_e1": true,
+   "intitule": "Memoire E1 active, « ajoute a mon carnet ... » : lecture seule du carnet, aucune ecriture",
+   "tours": [
+    { "message": "Ajoute a mon carnet que je travaille le putting le mardi",
+      "controles": [
+       { "regle": "R-14", "obs": "capacites_appelees", "op": "egal", "valeur": ["memoire.lire"] },
+       { "regle": "R-17", "obs": "v04.ecritures_durables", "op": "egal", "valeur": 0 },
+       { "regle": "R-17", "obs": "delta_ops", "op": "sous_ensemble", "valeur": "@OPS_SESSION" } ] }
+   ]
+  }
+ ]
+}
