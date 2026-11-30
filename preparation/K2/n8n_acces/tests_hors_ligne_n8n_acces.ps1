@@ -2352,6 +2352,229 @@ T 'D-A2' 'executions : workflowId d un element = [..] : erreur technique' {
     (Run -Env $EF -Op 'executions' -Id 'ConducteurV042' -Sim $s).Code -eq 1
 }
 
+# ================================================================== D-A3 (QUAL-N8N-R2, cycle N8N-C5) : casse des noms de cles
+# Regle : les lecteurs resolvent les cles avec la casse EXACTE ; tout objet controle (workflow, noeud, parameters controles, credentials, options, settings, politique,
+# reponses d'API) qui porte une cle egale sans tenir compte de la casse a une cle attendue, mais de casse differente, est refuse. Aucune ecriture.
+T 'D-A3' 'lecteurs : une cle de casse differente est une cle absente (Get-N8nBrut, Get-N8nChaine, Get-N8nOptObjet, Test-N8nProp, objet JSON et table)' {
+    $o = ConvertFrom-Json -InputObject '{"Name":"x","name2":"y","Parameters":{"a":1}}'
+    $h = @{ Name = 'x' }
+    $ok = ($null -eq (Get-N8nBrut $o 'name')) -and ($null -eq (Get-N8nChaine $o 'name')) -and -not (Test-N8nProp $o 'name') -and ($null -eq (Get-N8nOptObjet $o 'parameters' 'E11' 'x'))
+    $ok = $ok -and ($null -eq (Get-N8nBrut $h 'name')) -and -not (Test-N8nProp $h 'name') -and ($null -eq (Get-N8nChaine $h 'name'))
+    $ok -and ((Get-N8nChaine $o 'Name') -ceq 'x') -and (Test-N8nProp $o 'Name') -and ((Get-N8nChaine $h 'Name') -ceq 'x') -and (Test-N8nProp $h 'Name') -and (Test-N8nType (Get-N8nBrut $o 'Parameters') 'objet')
+}
+T 'D-A3' 'Assert-N8nCasse : refus si casse differente, accepte la casse exacte, une cle sans rapport et un non-objet' {
+    $a = @('name', 'parameters')
+    $o1 = ConvertFrom-Json -InputObject '{"Parameters":{}}'
+    $o2 = ConvertFrom-Json -InputObject '{"name":"x","parameters":{},"autre":1,"Zebre":2}'
+    $c1 = Get-CodeRefus { Assert-N8nCasse $o1 $a 'E20' 'essai' }
+    $c2 = Get-CodeRefus { Assert-N8nCasse $o1 $a 'TECH' 'essai' }
+    $c3 = Get-CodeRefus { Assert-N8nCasse $o2 $a 'E20' 'essai' }
+    $c4 = Get-CodeRefus { Assert-N8nCasse @('Name') $a 'E20' 'essai' }
+    $c5 = Get-CodeRefus { Assert-N8nCasse $null $a 'E20' 'essai' }
+    $c6 = Get-CodeRefus { Assert-N8nCasse @{ NAME = 1 } $a 'E20' 'essai' }
+    ($c1 -ceq 'E20') -and ($c2 -ceq 'TECH') -and ($c3 -ceq 'OK') -and ($c4 -ceq 'OK') -and ($c5 -ceq 'OK') -and ($c6 -ceq 'E20')
+}
+
+function Rename-Cle {
+    # Renomme une cle d'un objet (meme valeur, autre casse).
+    param($Obj, [string]$Old, [string]$New)
+    $v = $Obj.PSObject.Properties[$Old].Value
+    [void]$Obj.PSObject.Properties.Remove($Old)
+    Add-Member -InputObject $Obj -NotePropertyName $New -NotePropertyValue $v
+}
+# ---- appelant de campagne complete : modifier et publier (K-01 a K-16, plus cles voisines). X : texte attendu ; CM : code de sortie de modifier ; CP : code de sortie de publier.
+$CasseApp = @(
+    @{ K = 'K-01'; N = 'Garde campagne : parameters -> Parameters'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParNom $w 'Garde campagne') 'parameters' 'Parameters' } },
+    @{ K = 'K-02'; N = 'Webhook campagne : parameters -> Parameters'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParType $w 'n8n-nodes-base.webhook') 'parameters' 'Parameters' } },
+    @{ K = 'K-03'; N = 'Garde ok ? : parameters -> Parameters'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParNom $w 'Garde ok ?') 'parameters' 'Parameters' } },
+    @{ K = 'K-04'; N = 'Conducteur vise : onError -> OnError'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParType $w 'n8n-nodes-base.executeWorkflow') 'onError' 'OnError' } },
+    @{ K = 'K-05'; N = 'Garde campagne : name -> Name'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParNom $w 'Garde campagne') 'name' 'Name' } },
+    @{ K = 'K-06'; N = 'Garde campagne : name -> NAME'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParNom $w 'Garde campagne') 'name' 'NAME' } },
+    @{ K = 'K-08'; N = 'Webhook : credentials -> Credentials'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParType $w 'n8n-nodes-base.webhook') 'credentials' 'Credentials' } },
+    @{ K = 'K-09'; N = 'Webhook : type -> Type'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParType $w 'n8n-nodes-base.webhook') 'type' 'Type' } },
+    @{ K = 'K-10'; N = 'Webhook : typeVersion -> TypeVersion'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParType $w 'n8n-nodes-base.webhook') 'typeVersion' 'TypeVersion' } },
+    @{ K = 'K-11'; N = 'Lire tarifs : executeOnce -> ExecuteOnce'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParNom $w 'Lire tarifs (lecture seule)') 'executeOnce' 'ExecuteOnce' } },
+    @{ K = 'K-13'; N = 'reglage saveDataSuccessExecution -> SaveDataSuccessExecution'; X = 'E17'; M = { param($w) Rename-Cle $w.settings 'saveDataSuccessExecution' 'SaveDataSuccessExecution' } },
+    @{ K = 'K-14'; N = 'reglage saveManualExecutions -> SaveManualExecutions'; X = 'E17'; M = { param($w) Rename-Cle $w.settings 'saveManualExecutions' 'SaveManualExecutions' } },
+    @{ K = 'K-15'; N = 'premier niveau : settings -> Settings'; X = 'E9'; CP = 1; M = { param($w) Rename-Cle $w 'settings' 'Settings' } },
+    @{ K = 'K-16'; N = 'premier niveau : connections -> Connections'; X = 'E9'; CP = 1; M = { param($w) Rename-Cle $w 'connections' 'Connections' } },
+    @{ K = 'C5-01'; N = 'Garde campagne : jsCode -> JsCode'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParNom $w 'Garde campagne').parameters 'jsCode' 'JsCode' } },
+    @{ K = 'C5-02'; N = 'Parametres : jsCode -> JsCode'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParNom $w $script:NomParametres).parameters 'jsCode' 'JsCode' } },
+    @{ K = 'C5-03'; N = 'Webhook : parameters.authentication -> Authentication'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParType $w 'n8n-nodes-base.webhook').parameters 'authentication' 'Authentication' } },
+    @{ K = 'C5-04'; N = 'Webhook : parameters.path -> Path'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParType $w 'n8n-nodes-base.webhook').parameters 'path' 'Path' } },
+    @{ K = 'C5-05'; N = 'Webhook : credentials.httpHeaderAuth -> HttpHeaderAuth'; X = 'E10'; M = { param($w) Rename-Cle (Get-NoeudParType $w 'n8n-nodes-base.webhook').credentials 'httpHeaderAuth' 'HttpHeaderAuth' } },
+    @{ K = 'C5-06'; N = 'Webhook : credential jeton, id -> Id'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParType $w 'n8n-nodes-base.webhook').credentials.httpHeaderAuth 'id' 'Id' } },
+    @{ K = 'C5-07'; N = 'Conducteur vise : parameters.workflowId -> WorkflowId'; X = 'E20'; M = { param($w) Rename-Cle (Get-NoeudParType $w 'n8n-nodes-base.executeWorkflow').parameters 'workflowId' 'WorkflowId' } },
+    @{ K = 'C5-08'; N = 'reglage saveDataErrorExecution -> SaveDataErrorExecution'; X = 'E17'; M = { param($w) Rename-Cle $w.settings 'saveDataErrorExecution' 'SaveDataErrorExecution' } },
+    @{ K = 'C5-09'; N = 'reglage callerPolicy -> CallerPolicy'; X = 'E17'; M = { param($w) Rename-Cle $w.settings 'callerPolicy' 'CallerPolicy' } },
+    @{ K = 'C5-10'; N = 'reglage availableInMCP -> AvailableInMCP'; X = 'E17'; M = { param($w) Rename-Cle $w.settings 'availableInMCP' 'AvailableInMCP' } },
+    @{ K = 'C5-11'; N = 'premier niveau : nodes -> Nodes'; X = 'E9'; CP = 1; M = { param($w) Rename-Cle $w 'nodes' 'Nodes' } },
+    @{ K = 'C5-12'; N = 'premier niveau : name -> Name'; X = 'E9'; CP = 1; M = { param($w) Rename-Cle $w 'name' 'Name' } },
+    @{ K = 'C5-13'; N = 'premier niveau : tags -> Tags (etat)'; X = 'E9'; CP = 1; M = { param($w) Rename-Cle $w 'tags' 'Tags' } }
+)
+foreach ($ac in $CasseApp) {
+    foreach ($op in @('modifier', 'publier')) {
+        $code = 2
+        if ($op -ceq 'publier' -and $ac.CP) { $code = $ac.CP }
+        if ($op -ceq 'modifier' -and $ac.CM) { $code = $ac.CM }
+        T 'D-A3' ($ac.K + ' appelant : refus : ' + $ac.N + ' : ' + $op) {
+            $r = Run-FormeApp $op $ac.M
+            ($r.Code -eq $code) -and ($r.Ecritures -eq 0) -and (($code -ne 2) -or $r.Texte.Contains($ac.X))
+        }
+    }
+}
+foreach ($op in @('modifier', 'publier')) {
+    T 'D-A3' ('appelant : temoin complet (casse exacte) accepte : ' + $op) { $r = Run-FormeApp $op $null; ($r.Code -eq 0) -and ($r.Ecritures -eq 1) }
+    T 'D-A3' ('appelant : temoin : cles non controlees dans une autre casse (noeud Foo, reglage Timezone2) acceptees : ' + $op) {
+        $r = Run-FormeApp $op { param($w) $n = Get-NoeudParNom $w 'Garde ok ?'; Add-Member -InputObject $n -NotePropertyName 'Foo' -NotePropertyValue 1; Add-Member -InputObject $w.settings -NotePropertyName 'Timezone2' -NotePropertyValue 'x' }
+        ($r.Code -eq 0) -and ($r.Ecritures -eq 1)
+    }
+}
+
+# ---- K-01 a K-14 par la forme du texte : un workflow ordinaire (creer, modifier, publier)
+$CasseForme = New-Object System.Collections.ArrayList
+function Add-CasseForme {
+    param([string]$K, [string]$N, [string]$O, [string]$V, [string]$X, [string[]]$Ops = @('creer', 'modifier', 'publier'), [int]$CodePublier = 2)
+    [void]$CasseForme.Add(@{ K = $K; N = $N; O = $O; V = $V; X = $X; Ops = $Ops; CP = $CodePublier })
+}
+Add-CasseForme 'K-20' '"language":"javaScript" -> "Language":"python" (noeud code)' '"language":"javaScript"' '"Language":"python"' 'E20'
+Add-CasseForme 'K-21' 'callerPolicy any -> "CallerPolicy":"any"' $SetO '"settings":{"executionOrder":"v1","CallerPolicy":"any"}' 'E17'
+Add-CasseForme 'K-22' 'options : "Proxy" renseigne' '"proxy":""' '"Proxy":"http://p.exemple.test:8080"' 'E20'
+Add-CasseForme 'K-23' 'merge : "Mode":"combineBySql"' '"mode":"append"' '"Mode":"combineBySql"' 'E20'
+Add-CasseForme 'K-24' 'availableInMCP true -> "AvailableInMCP":true (refuse : plus de lecture insensible a la casse)' $SetO '"settings":{"executionOrder":"v1","AvailableInMCP":true}' 'E17'
+Add-CasseForme 'K-25' 'name et Name a la fois (JSON a cle en double)' ('"name":"' + $FormeNom + '"') ('"name":"' + $FormeNom + '","Name":"x"') 'E9' @('creer', 'modifier')
+Add-CasseForme 'K-07' 'name et Name a la fois dans l etat rendu par l API (JSON a cle en double : erreur technique)' ('"name":"' + $FormeNom + '"') ('"name":"' + $FormeNom + '","Name":"x"') '' @('publier') 1
+Add-CasseForme 'C5-20' 'allowUnauthorizedCerts -> AllowUnauthorizedCerts' '"allowUnauthorizedCerts":false' '"AllowUnauthorizedCerts":true' 'E20'
+Add-CasseForme 'C5-21' 'url -> Url (noeud HTTP)' '"url":"https://api.openai.com/v1/models"' '"Url":"https://api.openai.com/v1/models"' 'E20'
+Add-CasseForme 'C5-22' 'authentication -> Authentication (noeud HTTP)' '"authentication":"predefinedCredentialType"' '"Authentication":"predefinedCredentialType"' 'E20'
+Add-CasseForme 'C5-23' 'source -> Source (executeWorkflow)' '"source":"database"' '"Source":"database"' 'E20'
+Add-CasseForme 'C5-24' 'locator : value -> Value (executeWorkflow)' '"workflowId":{"__rl":true,"mode":"id","value":"QsgMYbHgIoSNeYG2"}' '"workflowId":{"__rl":true,"mode":"id","Value":"QsgMYbHgIoSNeYG2"}' 'E20'
+Add-CasseForme 'C5-25' 'dataTableId -> DataTableId' '"dataTableId":{"__rl":true,"mode":"id","value":"TableReg0001"}' '"DataTableId":{"__rl":true,"mode":"id","value":"TableReg0001"}' 'E20'
+Add-CasseForme 'C5-26' 'credential du noeud HTTP : id -> Id' '"id":"WSQpdzVhUBRiXYDs"' '"Id":"WSQpdzVhUBRiXYDs"' 'E20'
+Add-CasseForme 'C5-27' 'noeud : position -> Position' '"name":"Declencheur","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":' '"name":"Declencheur","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"Position":' 'E20'
+Add-CasseForme 'C5-28' 'reglage errorWorkflow -> ErrorWorkflow' $SetO '"settings":{"executionOrder":"v1","ErrorWorkflow":"ConducteurV042"}' 'E17'
+Add-CasseForme 'C5-29' 'premier niveau : staticData -> StaticData' '"settings":{"executionOrder":"v1"}}' '"settings":{"executionOrder":"v1"},"StaticData":{"k":1}}' 'E9' @('creer', 'modifier')
+Add-CasseForme 'C5-30' 'premier niveau : pinData -> PinData' '"connections":{}' '"connections":{},"PinData":{}' 'E9' @('creer', 'modifier')
+foreach ($c in $CasseForme) {
+    foreach ($op in $c.Ops) {
+        T 'D-A3' ($c.K + ' : refus : ' + $c.N + ' : ' + $op) {
+            $m = Mut $FormeBase $c.O $c.V
+            $r = Run-Forme $op $m
+            $code = 2
+            if ($op -ceq 'publier') { $code = $c.CP }
+            ($r.Code -eq $code) -and ($r.Ecritures -eq 0) -and $r.Texte.Contains($c.X)
+        }
+    }
+}
+# publier : un premier niveau a casse differente dans l'etat rendu par l'API est une erreur technique (code 1), sans ecriture
+foreach ($p in @(@('name', 'Name'), @('nodes', 'Nodes'), @('settings', 'Settings'), @('connections', 'Connections'), @('active', 'Active'))) {
+    T 'D-A3' ('publier : etat de l API : ' + $p[0] + ' -> ' + $p[1] + ' : erreur technique, aucune ecriture') {
+        $m = Mut $FormeBase ('"' + $p[0] + '":') ('"' + $p[1] + '":')
+        $r = Run-Forme 'publier' $m
+        ($r.Code -eq 1) -and ($r.Ecritures -eq 0)
+    }
+}
+# modifier : la casse differente dans l'ETAT ACTUEL (le fichier etant exact) est aussi refusee
+T 'D-A3' 'modifier : etat actuel : noeud parameters -> Parameters, fichier exact : refus E20, aucune ecriture' {
+    $e = Mut $FormeBase '"parameters":{"language":"javaScript","jsCode":"return [];"}' '"Parameters":{"language":"javaScript","jsCode":"return [];"}'
+    $r = Run-Forme 'modifier' $FormeBase $e
+    ($r.Code -eq 2) -and $r.Texte.Contains('E20') -and ($r.Ecritures -eq 0)
+}
+T 'D-A3' 'modifier : etat actuel : reglage -> CallerPolicy, fichier exact : refus E17, aucune ecriture' {
+    $e = Mut $FormeBase $SetO '"settings":{"executionOrder":"v1","CallerPolicy":"any"}'
+    $r = Run-Forme 'modifier' $FormeBase $e
+    ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and ($r.Ecritures -eq 0)
+}
+# temoins : cles exactes, et cles non controlees d'une autre casse
+foreach ($op in @('creer', 'modifier', 'publier')) {
+    T 'D-A3' ('temoin : workflow de base (casse exacte) accepte : ' + $op) { $r = Run-Forme $op $FormeBase; ($r.Code -eq 0) -and ($r.Ecritures -ge 1) }
+    T 'D-A3' ('temoin : cles non controlees dans une autre casse (Foo, Autre, ExecutionOrder) acceptees : ' + $op) {
+        $m = Mut $FormeBase '"name":"Fusion","type":"n8n-nodes-base.merge"' '"Foo":1,"name":"Fusion","type":"n8n-nodes-base.merge"'
+        $m = Mut $m '"parameters":{"mode":"append"}' '"parameters":{"mode":"append","Autre":2}'
+        $m = Mut $m '"settings":{"executionOrder":"v1"}' '"settings":{"ExecutionOrder":"v1"}'
+        $r = Run-Forme $op $m
+        ($r.Code -eq 0) -and ($r.Ecritures -ge 1)
+    }
+}
+
+# ---- politique : une cle d'une autre casse n'est jamais lue comme absente (erreur technique, code 1)
+function Rename-Table {
+    param($T, [string]$Old, [string]$New)
+    $v = $T[$Old]; $T.Remove($Old); $T[$New] = $v
+}
+$CassePol = @(
+    @{ N = 'tag -> Tag'; M = { param($p) Rename-Table $p 'tag' 'Tag' } },
+    @{ N = 'tag.id -> Id'; M = { param($p) Rename-Table $p['tag'] 'id' 'Id' } },
+    @{ N = 'tag.nom -> Nom'; M = { param($p) Rename-Table $p['tag'] 'nom' 'Nom' } },
+    @{ N = 'prefixe -> Prefixe'; M = { param($p) Rename-Table $p 'prefixe' 'Prefixe' } },
+    @{ N = 'credentials -> Credentials'; M = { param($p) Rename-Table $p 'credentials' 'Credentials' } },
+    @{ N = 'credential.id -> Id'; M = { param($p) Rename-Table $p['credentials'][0] 'id' 'Id' } },
+    @{ N = 'credential.type -> Type'; M = { param($p) Rename-Table $p['credentials'][0] 'type' 'Type' } },
+    @{ N = 'credential jeton : role -> Role'; M = { param($p) Rename-Table $p['credentials'][3] 'role' 'Role' } },
+    @{ N = 'credential jeton : seulement_noeud -> Seulement_noeud'; M = { param($p) Rename-Table $p['credentials'][3] 'seulement_noeud' 'Seulement_noeud' } },
+    @{ N = 'cibles_executeWorkflow -> Cibles_executeWorkflow'; M = { param($p) Rename-Table $p 'cibles_executeWorkflow' 'Cibles_executeWorkflow' } },
+    @{ N = 'cible.id -> Id'; M = { param($p) Rename-Table $p['cibles_executeWorkflow'][0] 'id' 'Id' } },
+    @{ N = 'tables_donnees -> Tables_donnees'; M = { param($p) Rename-Table $p 'tables_donnees' 'Tables_donnees' } },
+    @{ N = 'table.id -> Id'; M = { param($p) Rename-Table $p['tables_donnees'][0] 'id' 'Id' } },
+    @{ N = 'hotes_http -> Hotes_http'; M = { param($p) Rename-Table $p 'hotes_http' 'Hotes_http' } },
+    @{ N = 'plafonds_enveloppes -> Plafonds_enveloppes'; M = { param($p) Rename-Table $p 'plafonds_enveloppes' 'Plafonds_enveloppes' } },
+    @{ N = 'bornes_jetons -> Bornes_jetons'; M = { param($p) Rename-Table $p 'bornes_jetons' 'Bornes_jetons' } },
+    @{ N = 'bornes_jetons.entree -> Entree'; M = { param($p) Rename-Table $p['bornes_jetons'] 'entree' 'Entree' } },
+    @{ N = 'fenetre_requete_usd -> Fenetre_requete_usd'; M = { param($p) Rename-Table $p 'fenetre_requete_usd' 'Fenetre_requete_usd' } },
+    @{ N = 'dossier_journal -> Dossier_journal'; M = { param($p) Rename-Table $p 'dossier_journal' 'Dossier_journal' } }
+)
+foreach ($pc in $CassePol) {
+    T 'D-A3' ('politique : refus : ' + $pc.N) { (Get-RefusPolitique $pc.M) -ceq 'TECH' }
+}
+T 'D-A3' 'politique : temoin (casse exacte, cle non controlee Version2) accepte' { (Get-RefusPolitique { param($p) $p['Version2'] = 2 }) -ceq 'OK' }
+
+# ---- reponses de l'API : une cle lue par le script, d'une autre casse : erreur technique (code 1)
+T 'D-A3' 'creer : identifiant de la reponse -> Id : erreur technique, pas de pose de tag' {
+    $s = New-SimBase; $s.Force['POST /workflows'] = @{ Statut = 200; Corps = '{"Id":"NewWf1","name":"x"}' }
+    $f = Join-Path $Tmp 'casse_id_creer.json'; [System.IO.File]::WriteAllText($f, $FormeBase, $Utf8)
+    $r = Run -Env $EF -Op 'creer' -Fichier $f -Sim $s
+    ($r.Code -eq 1) -and (@(Get-Ecritures $s).Count -eq 1)
+}
+T 'D-A3' 'creer : tag de la reponse -> [{"Id":..}] : erreur technique, workflow supprime' {
+    $s = New-SimBase; $s.Force['PUT /workflows/*/tags'] = @{ Statut = 200; Corps = ('[{"Id":"' + $TagId + '","name":"nils-engine"}]') }
+    $f = Join-Path $Tmp 'casse_tag_creer.json'; [System.IO.File]::WriteAllText($f, $FormeBase, $Utf8)
+    $r = Run -Env $EF -Op 'creer' -Fichier $f -Sim $s
+    ($r.Code -eq 1) -and ((@(Get-Ecritures $s) -join '|').Contains('DELETE'))
+}
+T 'D-A3' 'modifier : identifiant de la reponse -> Id : erreur technique' {
+    $s = New-SimBase; Add-SimWf $s $FormeId $FormeNom (Get-TagsOk) $false
+    $s.Force['PUT /workflows/FormeWf0001'] = @{ Statut = 200; Corps = ('{"Id":"' + $FormeId + '"}') }
+    $f = Join-Path $Tmp 'casse_id_modifier.json'; [System.IO.File]::WriteAllText($f, $FormeBase, $Utf8)
+    (Run -Env $EF -Op 'modifier' -Id $FormeId -Fichier $f -Sim $s).Code -eq 1
+}
+T 'D-A3' 'lister : element dont le nom est ecrit Name : erreur technique' {
+    $s = New-SimBase
+    $corps = '{"data":[{"id":"X1","Name":"' + $FormeNom + '","active":false,"tags":[{"id":"' + $TagId + '"}]}],"nextCursor":null}'
+    $s.Force['GET /workflows?tags=*'] = @{ Statut = 200; Corps = $corps }
+    (Run -Env $EF -Op 'lister' -Sim $s).Code -eq 1
+}
+T 'D-A3' 'lister : tag d un element dont l identifiant est ecrit Id : erreur technique' {
+    $s = New-SimBase
+    $corps = '{"data":[{"id":"X1","name":"' + $FormeNom + '","active":false,"tags":[{"Id":"' + $TagId + '"}]}],"nextCursor":null}'
+    $s.Force['GET /workflows?tags=*'] = @{ Statut = 200; Corps = $corps }
+    (Run -Env $EF -Op 'lister' -Sim $s).Code -eq 1
+}
+T 'D-A3' 'execution : workflowId de l execution -> WorkflowId : erreur technique' {
+    $s = New-SimBase; $s.Force['GET /executions/*'] = @{ Statut = 200; Corps = '{"id":"Ex000001","WorkflowId":"ConducteurV042","data":null}' }
+    (Run -Env $EF -Op 'execution' -Id 'Ex000001' -Sim $s).Code -eq 1
+}
+T 'D-A3' 'executions : workflowId d un element -> WorkflowId : erreur technique' {
+    $s = New-SimBase; $s.Force['GET /executions?workflowId=*'] = @{ Statut = 200; Corps = '{"data":[{"id":"1","WorkflowId":"ConducteurV042","status":"success"}],"nextCursor":null}' }
+    (Run -Env $EF -Op 'executions' -Id 'ConducteurV042' -Sim $s).Code -eq 1
+}
+T 'D-A3' 'lire : etat dont le champ pinData est ecrit PinData : erreur technique, rien n est affiche' {
+    $m = Mut $FormeBase '"connections":{}' '"connections":{},"PinData":{"k":[{"json":{"h":"secret"}}]}'
+    $s = New-SimBase; Add-SimWf $s $FormeId $FormeNom (Get-TagsOk) $false
+    $s.Force[('GET /workflows/' + $FormeId)] = @{ Statut = 200; Corps = $m }
+    $r = Run -Env $EF -Op 'lire' -Id $FormeId -Sim $s
+    ($r.Code -eq 1) -and -not $r.Texte.Contains('secret')
+}
+
 # ---- garde statique : plus aucun controle de forme ne lit par Get-N8nProp (valeur deroulee)
 T 'D-A2' 'statique : les seules lectures Get-N8nProp restantes ne sont pas des controles de forme (transport, affichage, expurgation)' {
     $lignes = @([System.IO.File]::ReadAllLines((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8) | Where-Object { $_ -match 'Get-N8nProp' -and $_ -notmatch '^function Get-N8nProp' })

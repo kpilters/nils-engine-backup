@@ -14,7 +14,7 @@
 | `outils/N8N_ACCES_LISEZMOI.md` | opérations autorisées, refus, journal, arrêt d'urgence |
 | `preparation/K2/n8n_acces/CODES_ADMIS_E15.txt` | **nouveau** : codes de nœuds admis pour `require(` (arbitrage A1), lu sur `main` |
 | `preparation/K2/n8n_acces/politique_modele.json` | listes blanches à compléter par Kris (inchangé) |
-| `preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` | 1082 tests hors ligne, transport simulé (533 au cycle 1, 22 au cycle 2, 29 au cycle ACCES-C3, 498 au cycle N8N-C4) |
+| `preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` | 1232 tests hors ligne, transport simulé (533 au cycle 1, 22 au cycle 2, 29 au cycle ACCES-C3, 498 au cycle N8N-C4, 150 au cycle N8N-C5) |
 | `preparation/K2/n8n_acces/RAPPORT_N8N-ACCES.md` | ce rapport |
 | `preparation/K2/n8n_acces/FICHE_KRIS_SEANCE_N8N.md` | séance unique de Kris |
 | `preparation/K2/n8n_acces/PROCEDURE_AGENTS.md` | étapes 12 bis, 12 ter, fenêtre de campagne, `campagne.ps1` |
@@ -208,6 +208,39 @@ Test : « T-x » renvoie au groupe de cas de la section D-A2 du fichier de tests
 - **Limites** : (1) le comportement réel de n8n avec ces formes reste [NV] (aucune instance). (2) Les noms de clés sont lus sans respect de la casse par `PSObject.Properties` (`Name` est lu comme `name`) : cause distincte de D-A2, non traitée ici et non testée en dehors de l'appelant (où la forme canonique la voit, constat de QUALYS) ; à arbitrer par ZEUS. (3) `staticData` en chaîne est refusé : si n8n en émet réellement, [NV], l'attendu serait à revoir. (4) Je n'ai pas rejoué les scripts de QUALYS (`qn8n`, `qn8n_r1`), hors dépôt et non lus.
 - **Méthode** : un appel `ls` a été lancé par erreur avec l'outil Bash au début de la mission (lecture seule d'un dossier du dépôt, sans effet) ; tout le reste par Write/Edit/PowerShell. Aucune fusion.
 - Statut : livré par DEVOS ; non recetté. Qualification à refaire par QUALYS sur le nouveau commit.
+
+## Cycle N8N-C5 (QUAL-N8N-R2, défaut D-A3 : casse des noms de clés)
+
+- **Mission** : N8N-C5, mandant ZEUS, GO 3, 30/11/2026, branche `eng/n8n-acces` (départ `aa6de1d`). **Décision de ZEUS** : D-A3 est corrigé, pas accepté ; le doute vaut refus.
+- **Cause** : `Get-N8nProp`, `Get-N8nBrut` et `Test-N8nProp` cherchaient la clé par `PSObject.Properties[nom]`, qui ignore la casse. Une clé `Parameters`, `Name`, `OnError`, `SaveDataSuccessExecution`... était lue comme la clé attendue, alors qu'elle est émise telle quelle vers n8n, qui pourrait l'ignorer (garde ou authentification du webhook désarmées sans refus du script).
+- **Règle** :
+  1. **Lecture à casse exacte** : `Get-N8nProp`, `Get-N8nBrut` et `Test-N8nProp` comparent les noms par `-ceq` (objets JSON et tables). `Get-N8nChaine`, `Get-N8nOptObjet`, `Get-N8nListeNoeuds`, `Get-N8nListePolitique`, `Get-N8nChainePolitique` et tous les contrôles de forme en héritent. Une clé d'une autre casse est une clé absente.
+  2. **Refus de l'objet** : `Assert-N8nCasse` refuse tout objet contrôlé qui porte une clé égale sans tenir compte de la casse (comparaison ordinale) à une clé attendue, mais de casse différente. Message : « casse des cles : <contexte> : la cle <nom attendu> doit etre ecrite avec cette casse exacte. » Le nom lu n'est pas répété. Code de refus selon l'objet (voir l'inventaire) ; `TECH` (code 1) pour la politique, les réponses d'API et la référence lue sur `main`.
+  3. Une clé non contrôlée (hors des listes ci-dessous) n'est pas concernée : `Foo`, `Autre`, `ExecutionOrder` restent acceptés (témoins).
+- **Inventaire des objets contrôlés** (listes `$script:Casse*` en tête de `outils/n8n_acces_commun.ps1`) :
+
+| Objet | Clés dont la casse est imposée | Où | Code |
+|---|---|---|---|
+| workflow, fichier (`creer`, `modifier`) | `id name active tags nodes connections settings staticData pinData` | `New-N8nCorps` | E9 |
+| workflow soumis, corps émis et état actuel | idem | `Test-N8nContenu` (`Assert-N8nCasseContenu`, sur le contenu et sur l'état) | E20 |
+| nœud | `name type typeVersion parameters credentials disabled onError continueOnFail alwaysOutputData executeOnce retryOnFail maxTries waitBetweenTries id webhookId position notes notesInFlow` | `Assert-N8nCasseNoeud` | E20 |
+| `parameters` du nœud | `language jsCode mode source workflowId url options authentication nodeCredentialType dataTableId path` | idem | E20 |
+| locators `workflowId`, `dataTableId` | `__rl mode value` | idem | E20 |
+| `options` du nœud HTTP | `proxy allowUnauthorizedCerts` | idem | E20 |
+| entrée de `credentials` du nœud | `id name` (le type de credential est comparé à la politique en casse exacte, E10) | idem | E20 |
+| `settings` | `errorWorkflow callerPolicy availableInMCP saveDataSuccessExecution saveDataErrorExecution saveManualExecutions` | `Assert-N8nCasseContenu` | E17 |
+| référence de l'appelant (main) | workflow, nœuds, réglages comme ci-dessus | `Test-N8nStructureAppelant` | erreur technique |
+| politique | `tag prefixe credentials cibles_executeWorkflow tables_donnees hotes_http plafonds_enveloppes bornes_jetons fenetre_requete_usd dossier_journal` ; `tag` : `id nom` ; credential : `id type nom role seulement_noeud` ; cible et table : `id` ; bornes : `entree sortie` | `Read-N8nPolitique` | erreur technique |
+| réponses d'API (objet, éléments de `data`, de `tags`, tableau de tags) | `id name active tags nodes connections settings staticData pinData data nextCursor updatedAt workflowId status startedAt stoppedAt mode` | `Send-N8n` (`Assert-N8nCasseReponse`), donc `lire`, `lister`, `creer`, `modifier`, `publier`, `depublier`, `supprimer`, `execution`, `executions` | erreur technique |
+
+  Non contrôlés par cette règle (le contenu comparé garde déjà la casse exacte) : le contenu de `connections` (comparé à la référence en forme canonique, E19), `pinData` et `staticData` (contenu), les noms d'enveloppes de `plafonds_enveloppes`, les clés du texte de `Parametres` (expression `[a-z_]+` seulement).
+- **Tests** : groupe `D-A3`, 150 tests (1082 + 150 = **1232**, 1232 verts, 0 rouge). Contenu : 2 tests des lecteurs et de `Assert-N8nCasse` ; K-01 à K-06, K-08 à K-11, K-13 à K-16 et 13 cas voisins (`jsCode`, `authentication`, `path`, type de credential, `id` de credential, `workflowId`, réglages d'erreur, `callerPolicy`, `availableInMCP`, premier niveau) sur l'appelant complété, en `modifier` et `publier` (refus, code, aucune écriture) ; K-20 à K-25 et K-07 et 11 cas de forme (`url`, `source`, locator, `position`...) sur `creer`, `modifier`, `publier` ; état de l'API (cinq clés de premier niveau en `publier`, deux états en `modifier`) ; 19 clés de politique ; 8 réponses d'API ; témoins (appelant complet, workflow de base, clés non contrôlées d'une autre casse, politique). Aucun attendu existant n'est modifié ni retiré (aucune ligne supprimée dans le fichier de tests).
+- **Les nouveaux tests échouent sur l'ancien code** : rejoués contre `outils/n8n_acces_commun.ps1` de `aa6de1d` (copie hors dépôt), 129 des 150 échouent ; les 21 autres sont les témoins et les cas déjà refusés (K-25).
+- **Écart signalé (K-24)** : `creer` avec `"AvailableInMCP":true` était accepté en R2 (clé lue comme `availableInMCP`, forcée à false, corps émis `"AvailableInMCP":false`). Avec la règle de ZEUS, la clé d'une autre casse dans `settings` est refusée (E17) : K-24 devient un **refus**. C'est le seul des cas K-20 à K-25 dont le résultat change ; K-20 à K-23 et K-25 restent refusés (E20, E17, E20, E20, E9). K-15 et K-16 (`Settings`, `Connections` au premier niveau, acceptés en R2) sont désormais refusés (E9 ; code 1 à `publier`, état de l'API). K-07 : `publier` code 1 (JSON à clé en double dans la réponse), `modifier` E9.
+- **Reproduction** : `powershell -NoProfile -ExecutionPolicy Bypass -File preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` (environ 1 minute à 1 min 30).
+- **Empreintes SHA-256** : `outils/n8n_acces_commun.ps1` `3168825f1f788d81089124c3a28e42f8e8e6c9a56ce55852eb58463b76c11599` ; `outils/n8n_acces.ps1` `ea5a8b9bd2169cc7c2e39b62c8d760a51e1c47ec357e5d8cb10f16097f5f1714` (inchangée) ; `preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` `346c82e410caff877553bf787c5b03907c9e2096d2bee69cbee7361de6291dc5`.
+- **Limites** : (1) ce que n8n fait d'une clé d'une autre casse reste [NV] ; la règle ferme le doute côté script. (2) La liste des clés contrôlées est fermée : une clé que n8n lirait et que le script ne lit pas n'est pas couverte. (3) Un workflow réel ne doit contenir aucune de ces clés dans une autre casse ; si une instance en émettait, le script refuserait (à signaler à ZEUS). (4) Je n'ai pas rejoué `qn8n`, `qn8n_r1`, `qn8n_r2` (hors dépôt). (5) Le point 2 des limites du cycle N8N-C4 (casse des clés) est levé par ce cycle.
+- Statut : livré par DEVOS ; non recetté. Requalification à faire par QUALYS sur le nouveau commit.
 
 ## Limites et tests non exécutés
 

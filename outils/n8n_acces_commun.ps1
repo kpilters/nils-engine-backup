@@ -54,6 +54,17 @@ $script:MotifsInterdits = @($script:MotifRequire, '\bimport\s*\(', '\bfetch\s*\(
 
 $script:ClesParametres = @('conducteur_id', 'table_registre_id', 'enveloppes_usd', 'campagne_enveloppe', 'campagnes_ouvertes', 'ouvert_jusqu_au', 'fenetre_requete_usd', 'bornes_jetons', 'tarif_embedding_usd_par_million')
 
+# D-A3 (N8N-C5) : cles controlees, ecrites avec leur casse exacte. Une cle d'un objet controle egale a l'une d'elles sans tenir compte de la casse, mais de casse differente, fait refuser l'objet (Assert-N8nCasse).
+$script:CasseWorkflow = @('id', 'name', 'active', 'tags', 'nodes', 'connections', 'settings', 'staticData', 'pinData')
+$script:CasseNoeud = @('name', 'type', 'typeVersion', 'parameters', 'credentials', 'disabled', 'onError', 'continueOnFail', 'alwaysOutputData', 'executeOnce', 'retryOnFail', 'maxTries', 'waitBetweenTries', 'id', 'webhookId', 'position', 'notes', 'notesInFlow')
+$script:CasseParametres = @('language', 'jsCode', 'mode', 'source', 'workflowId', 'url', 'options', 'authentication', 'nodeCredentialType', 'dataTableId', 'path')
+$script:CasseLocator = @('__rl', 'mode', 'value')
+$script:CasseOptions = @('proxy', 'allowUnauthorizedCerts')
+$script:CasseCredential = @('id', 'name')
+$script:CasseReglages = @('errorWorkflow', 'callerPolicy', 'availableInMCP', 'saveDataSuccessExecution', 'saveDataErrorExecution', 'saveManualExecutions')
+$script:CasseReponse = @('id', 'name', 'active', 'tags', 'nodes', 'connections', 'settings', 'staticData', 'pinData', 'data', 'nextCursor', 'updatedAt', 'workflowId', 'status', 'startedAt', 'stoppedAt', 'mode')
+$script:CassePolitique = @('tag', 'prefixe', 'credentials', 'cibles_executeWorkflow', 'tables_donnees', 'hotes_http', 'plafonds_enveloppes', 'bornes_jetons', 'fenetre_requete_usd', 'dossier_journal')
+
 # E4 : table fixe des appels (methode, chemin). Rien d'autre n'est emis. Corps : 'o' obligatoire, 'n' interdit.
 $script:TableApi = @{
     'lister'       = @{ M = 'GET';    P = '/workflows?tags=nils-engine&limit=250'; Id = $false; Corps = 'n' }
@@ -73,23 +84,23 @@ $script:Ctx = $null
 # ---------------------------------------------------------------- utilitaires
 
 function Get-N8nProp {
+    # D-A3 : resolution des cles avec la casse EXACTE (-ceq) ; une cle d'une autre casse est une cle absente (voir Assert-N8nCasse, qui refuse l'objet).
     param($Objet, [string]$Nom)
     if ($null -eq $Objet) { return $null }
     # Attention : le pipeline deroule les tableaux ; pour une liste, entourer l'appel de @( ) ou utiliser Get-N8nBrut.
-    if ($Objet -is [System.Collections.IDictionary]) { if ($Objet.Contains($Nom)) { return $Objet[$Nom] } else { return $null } }
-    $p = $Objet.PSObject.Properties[$Nom]
-    if ($null -eq $p) { return $null }
-    return $p.Value
+    if ($Objet -is [System.Collections.IDictionary]) { foreach ($k in $Objet.Keys) { if (([string]$k) -ceq $Nom) { return $Objet[$k] } }; return $null }
+    foreach ($p in $Objet.PSObject.Properties) { if ($p.Name -ceq $Nom) { return $p.Value } }
+    return $null
 }
 
 function Get-N8nBrut {
     # Valeur telle quelle (un tableau reste un tableau, meme vide ou a un element). A affecter directement, sans @( ).
+    # D-A3 : cle recherchee avec la casse EXACTE (-ceq) ; une cle d'une autre casse est une cle absente.
     param($Objet, [string]$Nom)
     if ($null -eq $Objet) { return $null }
-    if ($Objet -is [System.Collections.IDictionary]) { if ($Objet.Contains($Nom)) { return , $Objet[$Nom] } else { return $null } }
-    $p = $Objet.PSObject.Properties[$Nom]
-    if ($null -eq $p) { return $null }
-    return , $p.Value
+    if ($Objet -is [System.Collections.IDictionary]) { foreach ($k in $Objet.Keys) { if (([string]$k) -ceq $Nom) { return , $Objet[$k] } }; return $null }
+    foreach ($p in $Objet.PSObject.Properties) { if ($p.Name -ceq $Nom) { return , $p.Value } }
+    return $null
 }
 
 function Get-N8nChaine {
@@ -115,9 +126,11 @@ function Test-N8nType {
 
 function Test-N8nProp {
     param($Objet, [string]$Nom)
+    # D-A3 : casse exacte.
     if ($null -eq $Objet) { return $false }
-    if ($Objet -is [System.Collections.IDictionary]) { return $Objet.Contains($Nom) }
-    return ($null -ne $Objet.PSObject.Properties[$Nom])
+    if ($Objet -is [System.Collections.IDictionary]) { foreach ($k in $Objet.Keys) { if (([string]$k) -ceq $Nom) { return $true } }; return $false }
+    foreach ($p in $Objet.PSObject.Properties) { if ($p.Name -ceq $Nom) { return $true } }
+    return $false
 }
 
 function Get-N8nNoms {
@@ -147,6 +160,64 @@ function Get-N8nOptObjet {
     $v = Get-N8nBrut $Objet $Nom
     if (-not (Test-N8nType $v 'objet')) { Stop-N8nRefus $Code $Message }
     return $v
+}
+
+function Assert-N8nCasse {
+    # D-A3 : refuse un objet (objet JSON ou dictionnaire) qui porte une cle egale, sans tenir compte de la casse, a l'une des cles attendues mais de casse differente
+    # (par exemple Parameters, Name, OnError). Les lecteurs resolvent les cles avec la casse exacte ; n8n pourrait lire une telle cle autrement : le doute vaut refus.
+    # $Code : code de refus (code de sortie 2) ou 'TECH' (erreur technique, code 1). Ne fait rien pour une valeur qui n'est pas un objet.
+    param($Objet, [string[]]$Attendues, [string]$Code, [string]$Contexte)
+    if (-not (Test-N8nObjet $Objet)) { return }
+    foreach ($k in (Get-N8nNoms $Objet)) {
+        if ($Attendues -ccontains $k) { continue }
+        foreach ($a in $Attendues) {
+            if ([string]::Equals($k, $a, [System.StringComparison]::OrdinalIgnoreCase)) {
+                $msg = 'casse des cles : ' + $Contexte + ' : la cle ' + $a + ' doit etre ecrite avec cette casse exacte.'
+                if ($Code -ceq 'TECH') { Stop-N8nTech $msg }
+                Stop-N8nRefus $Code $msg
+            }
+        }
+    }
+}
+
+function Assert-N8nCasseNoeud {
+    # D-A3 : un noeud, ses parameters controles (et leurs sous-objets locator et options) et ses credentials.
+    param($N, [string]$Code)
+    Assert-N8nCasse $N $script:CasseNoeud $Code 'noeud'
+    $pn = Get-N8nBrut $N 'parameters'
+    if (Test-N8nType $pn 'objet') {
+        Assert-N8nCasse $pn $script:CasseParametres $Code 'parameters du noeud'
+        foreach ($f in @('workflowId', 'dataTableId')) { Assert-N8nCasse (Get-N8nBrut $pn $f) $script:CasseLocator $Code ('parameters du noeud : ' + $f) }
+        Assert-N8nCasse (Get-N8nBrut $pn 'options') $script:CasseOptions $Code 'parameters du noeud : options'
+    }
+    $cr = Get-N8nBrut $N 'credentials'
+    if (Test-N8nType $cr 'objet') {
+        foreach ($cn in (Get-N8nNoms $cr)) { Assert-N8nCasse (Get-N8nBrut $cr $cn) $script:CasseCredential $Code 'credential du noeud' }
+    }
+}
+
+function Assert-N8nCasseContenu {
+    # D-A3 : un workflow (fichier, corps emis, etat de l'API, reference main) : premier niveau, noeuds, reglages. $Forcer = 'TECH' pour une erreur technique (reference, API).
+    param($Wf, [string]$Forcer = '')
+    $cw = 'E20'; $cs = 'E17'
+    if ($Forcer) { $cw = $Forcer; $cs = $Forcer }
+    Assert-N8nCasse $Wf $script:CasseWorkflow $cw 'workflow'
+    $nodes = Get-N8nBrut $Wf 'nodes'
+    if (Test-N8nType $nodes 'tableau') { foreach ($n in $nodes) { Assert-N8nCasseNoeud -N $n -Code $cw } }
+    Assert-N8nCasse (Get-N8nBrut $Wf 'settings') $script:CasseReglages $cs 'settings'
+}
+
+function Assert-N8nCasseReponse {
+    # D-A3 : reponse de l'API (objet, ou tableau d'objets ; elements de data et de tags) : erreur technique si une cle lue par le script est ecrite dans une autre casse.
+    param($J, [int]$Niveau = 0)
+    if ($Niveau -gt 6) { return }
+    if ($J -is [System.Array]) { foreach ($x in $J) { Assert-N8nCasseReponse $x ($Niveau + 1) }; return }
+    if (-not (Test-N8nObjet $J)) { return }
+    Assert-N8nCasse $J $script:CasseReponse 'TECH' 'reponse de l API'
+    foreach ($f in @('data', 'tags')) {
+        $v = Get-N8nBrut $J $f
+        if ($v -is [System.Array]) { Assert-N8nCasseReponse $v ($Niveau + 1) }
+    }
 }
 
 function Test-N8nSousDossier {
@@ -281,8 +352,11 @@ function Read-N8nPolitique {
     if ((Get-Item -LiteralPath $Fichier).Length -gt 262144) { Stop-N8nTech 'politique trop longue.' }
     try { $o = [System.IO.File]::ReadAllText($Fichier, $script:Utf8) | ConvertFrom-Json } catch { Stop-N8nTech 'politique illisible (JSON invalide).' }
     if (-not (Test-N8nObjet $o)) { Stop-N8nTech 'politique invalide.' }
+    # D-A3 : une cle de la politique ecrite dans une autre casse (Role, Tag, Id...) est refusee (erreur technique), jamais lue comme absente.
+    Assert-N8nCasse $o $script:CassePolitique 'TECH' 'politique'
     # D-A2 : tous les champs de la politique sont lus sans deroulement (Get-N8nBrut, Get-N8nChaine) ; un tableau a un element n'est jamais pris pour sa valeur.
     $tag = Get-N8nBrut $o 'tag'
+    Assert-N8nCasse $tag @('id', 'nom') 'TECH' 'politique : tag'
     $tagId = $null
     if (Test-N8nType $tag 'objet') { $tagId = Get-N8nChaine $tag 'id' }
     if ($null -eq $tagId -or (Test-N8nPlaceholder $tagId) -or $tagId -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nRefus 'E8' 'politique incomplete : identifiant du tag nils-engine a renseigner par Kris.' }
@@ -292,6 +366,7 @@ function Read-N8nPolitique {
     foreach ($c in (Get-N8nListePolitique $o 'credentials')) {
         if ($null -eq $c) { continue }
         if (-not (Test-N8nType $c 'objet')) { Stop-N8nTech 'politique invalide : credential.' }
+        Assert-N8nCasse $c @('id', 'type', 'nom', 'role', 'seulement_noeud') 'TECH' 'politique : credential'
         $id = Get-N8nChaine $c 'id'; $ty = Get-N8nChaine $c 'type'
         if (Test-N8nPlaceholder $id) { continue }
         if ($null -eq $id -or $id -cnotmatch '^[A-Za-z0-9]{1,64}$' -or $null -eq $ty -or -not $ty) { Stop-N8nTech 'politique invalide : credential.' }
@@ -314,6 +389,7 @@ function Read-N8nPolitique {
     foreach ($c in (Get-N8nListePolitique $o 'cibles_executeWorkflow')) {
         if ($null -eq $c) { continue }
         if (-not (Test-N8nType $c 'objet')) { Stop-N8nTech 'politique invalide : cible executeWorkflow.' }
+        Assert-N8nCasse $c @('id') 'TECH' 'politique : cible executeWorkflow'
         $id = Get-N8nChaine $c 'id'
         if (Test-N8nPlaceholder $id) { continue }
         if ($null -eq $id -or $id -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nTech 'politique invalide : cible executeWorkflow.' }
@@ -323,6 +399,7 @@ function Read-N8nPolitique {
     foreach ($c in (Get-N8nListePolitique $o 'tables_donnees')) {
         if ($null -eq $c) { continue }
         if (-not (Test-N8nType $c 'objet')) { Stop-N8nTech 'politique invalide : table de donnees.' }
+        Assert-N8nCasse $c @('id') 'TECH' 'politique : table de donnees'
         $id = Get-N8nChaine $c 'id'
         if (Test-N8nPlaceholder $id) { continue }
         if ($null -eq $id -or $id -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nTech 'politique invalide : table de donnees.' }
@@ -343,6 +420,7 @@ function Read-N8nPolitique {
         $plaf[$n] = [double]$v
     }
     $b = Get-N8nBrut $o 'bornes_jetons'
+    Assert-N8nCasse $b @('entree', 'sortie') 'TECH' 'politique : bornes_jetons'
     $bE = Get-N8nBrut $b 'entree'; $bS = Get-N8nBrut $b 'sortie'
     if (-not (Test-N8nType $b 'objet') -or -not (Test-N8nType $bE 'nombre') -or -not (Test-N8nType $bS 'nombre')) { Stop-N8nTech 'politique invalide : bornes de jetons.' }
     $fen = Get-N8nBrut $o 'fenetre_requete_usd'
@@ -406,6 +484,8 @@ function Send-N8n {
     $txt = [string](Get-N8nProp $rep 'Corps')
     if ($txt.Trim().Length -gt 0) {
         try { $json = ConvertFrom-Json -InputObject $txt } catch { Stop-N8nTech 'reponse inattendue : JSON invalide.' }
+        # D-A3 : une cle lue par le script, ecrite dans une autre casse, rend la reponse inutilisable (erreur technique).
+        Assert-N8nCasseReponse $json
     }
     return @{ Statut = $statut; Json = $json }
 }
@@ -794,6 +874,7 @@ function Test-N8nStructureAppelant {
     $texte = & $script:Ctx.AppelantRef
     try { $ref = ConvertFrom-Json -InputObject ([string]$texte) } catch { Stop-N8nTech 'appelant de reference illisible (JSON).' }
     if (-not (Test-N8nObjet $ref)) { Stop-N8nTech 'appelant de reference invalide.' }
+    Assert-N8nCasseContenu $ref 'TECH'
     $refNodes = Get-N8nBrut $ref 'nodes'
     if ($null -eq $refNodes -or $refNodes -isnot [System.Array] -or $refNodes.Count -eq 0) { Stop-N8nTech 'appelant de reference sans noeuds.' }
     $sigRef = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
@@ -1030,6 +1111,9 @@ function Test-N8nPinData {
 function Test-N8nContenu {
     # E9 a E20 (et E27) sur un contenu : nouveau corps (creer, modifier) ou etat actuel (publier). $Etat = etat actuel pour modifier ; $null pour creer.
     param($Wf, $Etat, [string]$Operation)
+    # D-A3 : avant toute lecture, aucune cle controlee (workflow, noeuds, parameters, credentials, reglages) n'est ecrite dans une autre casse, ni dans le contenu soumis ni dans l'etat actuel.
+    Assert-N8nCasseContenu $Wf
+    if ($null -ne $Etat) { Assert-N8nCasseContenu $Etat }
     $nodes = Get-N8nListeNoeuds $Wf
     $vus = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
     foreach ($n in $nodes) {
@@ -1090,6 +1174,8 @@ function New-N8nCorps {
     # E9 : seuls name, nodes, connections, settings (et staticData) sont emis ; tags, active, id, shared, projectId et le reste sont retires.
     param($Brut, [string]$Suffixe)
     if (-not (Test-N8nObjet $Brut)) { Stop-N8nRefus 'E9' 'le fichier doit contenir un objet de workflow.' }
+    # D-A3 : une cle du premier niveau ecrite dans une autre casse (Name, Nodes, Settings...) est refusee, jamais lue comme absente ni retiree en silence.
+    Assert-N8nCasse $Brut $script:CasseWorkflow 'E9' 'fichier de workflow'
     # D-A2 : chaque champ emis est lu sans deroulement (Get-N8nBrut) et soumis a son type exact : name chaine, nodes tableau, connections et settings objets (absents : objet vide), staticData objet ou null.
     Test-N8nPinData -Pin (Get-N8nBrut $Brut 'pinData')
     $nom = Get-N8nBrut $Brut 'name'
