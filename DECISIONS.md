@@ -1122,3 +1122,36 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - C12-4 : parents d'Appels et conservation de ses exécutions constatés au plus tard au relevé P-1 ;
   - C12-5 : conditions antérieures maintenues.
 - **Fiche à corriger (OUT-3)** : 6.5, 9.6 et 12.3 pour n8n 2.x (constat par export, aucune modification, rien à restaurer).- **C11-1 et C11-2 confirmés conformes par Kris** [D Kris, 30/11]. **Feu de l'étape 11 donné par ZEUS.**
+
+## D-095. ENG-04b qualifié et fusionné ; ENG-04 v2 : la recette ne permet pas encore l'analyse de carte (B-1, B-2) ; SEC-NE-22 sur v0.4.2
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3).
+- **ENG-04b** (DEVOS, `eng/eng04b` `893b860`) : script `outils/eng04/comparer.mjs`, 40 tests ; synthèse `preparation/ENG-04/SYNTHESE_ECARTS_v1.md` ; rapport `RAPPORT_ENG-04b.md`. Sorties détaillées hors dépôt, sous `C:\NILS\restreint\ENG-04\sorties\`.
+- **QUAL-ENG04b : ACCEPTÉ SOUS RÉSERVE**. 40/40 ; sorties identiques à l'octet ; calcul indépendant sur 22 280 clés sans écart ; 30 cas propres à QUALYS ; C-1 à C-4 : oui. Résultat : **363 écarts `pertinente_alpha`, dont 229 `nouveau`**.
+  - **R1** : la pertinence est plus large que l'inventaire I-01 à I-10 (préfixe `proto_`, `mnemo_v_tours`, `nils_lecture_contexte`) ; 122 écarts `nouveau` au sens strict. Rien n'est masqué. À traiter par ATHÉNA dans la v2.
+  - **R2, décision de ZEUS** : la synthèse liste des noms d'objets, de rôles et de privilèges de production, **sans aucune valeur**. Elle reste dans le dépôt, conformément à la proposition O-1 ; D-074 n'exclut que les CSV. Le dépôt est local et sans distant. **À réexaminer avant tout ajout d'un dépôt distant.**
+- **Fusion [V]** : `main` `806f451` est ancêtre de `893b860` ; `.claude`, `contrats/`, `engine/` et les scripts de campagne sont inchangés ; `git merge --ff-only`.
+- **Incidents** :
+  - DEVOS : un heredoc vide, interdit et sans effet. C'est la quatrième mission où DEVOS tente une construction interdite.
+  - QUALYS : un dossier mal nommé, `sorties_qualys$n`, créé sous `restreint\ENG-04\` puis supprimé aussitôt.
+- **ENG-04 v2** (`preparation/ENG-04/ECARTS_RECETTE_PRODUCTION_v2.md`, ATHÉNA, proposé) :
+  - **B-1** : `nils_analyse_carte` et `analytics.analyse_carte_niveau1` n'existent qu'en production. `data.analyse_carte` avec identité, les profils K2-6 avec cartes et le débrief `reel` sont donc impossibles en recette.
+  - **B-2** : cinq fonctions `proto_*` n'existent qu'en production. Elles bloquent probablement la lecture et l'entonnoir `reel` du débrief (hypothèse fondée sur les noms, à confirmer par P-1).
+  - L'isolation tient : EC-11 reste levé.
+  - `memoire` E1 n'existe qu'en recette (R : migration nécessaire avant toute production).
+  - O-4 répondu.
+  - **V-1** : aucun droit visible de `n8n_recette_eos` sur `supervision.ia_tarifs`, que lit l'appelant de campagne.
+  - **Exposition en recette EOS** : `anon` et `authenticated` ont tous les privilèges sur `nils_orch_etat`, `proto_tours`, `proto_conseil_journal`.
+- **Présentés à Kris** :
+  - **O-5** : voie A, installer en recette les fonctions de lecture manquantes, ou voie B, simuler ou désactiver. **Recommandation de ZEUS : A, avec B en attendant.** Les définitions ne sont pas dans le dépôt et la lecture de la production est exclue : il faut les sources de SKILLS (O-6, mandat de Kris). DEVOS prépare le bloc d'installation, car Kris a demandé de ne plus solliciter CORE.
+  - **O-7** : SECURITY instruit l'exposition `anon`/`authenticated`, puis Kris décide.
+- **Actions de ZEUS** : AC-2 (DEVOS : noms des tables de cartes, à partir des CSV, avant K5) ; AC-1 (objets SQL de `data` et `debrief`, ajoutés au relevé P-1).
+- **SEC-NE-22, sortie de v0.4.2 : AUTORISÉ SOUS CONDITIONS** (`preparation/ENG-05/SEC-NE-22_sortie_v0_4_2.md`).
+  - **RB-22.1** : fusion exactement sur `5a95d7d` ; script `229f495a…` ; candidat `d726e5fc…`.
+  - **RB-22.2** : empreinte du script et ligne 70 des **trois** lanceurs de tests vérifiées avant chaque exécution.
+  - **RB-22.3** : `chiffres_v04` en banc seulement, sans identité ou avec le seul compte synthétique. Le conducteur accepte aussi en banc le compte historique, qui porte des données réelles : la règle relève donc du mandat.
+  - **RB-22.4** : toute évolution de l'appelant qui allume `chiffres_v04` impose par le code « identité absente ou synthétique », avec revue SECURITY.
+  - **RB-22.5** : le passage du débrief en `reel` exige une nouvelle empreinte, un avis SECURITY et K-2.
+  - Non bloquant : RNB-22.1, garde d'identité dans le conducteur en v0.4.3.
+- **ENG-05A-CONF** (`preparation/ENG-05/CONFIRMATIONS_ENG-05A.md`, ATHÉNA) : E-1, E-2, E-5 et E-6 : le code est conforme et le contrat sera précisé en v1.2. **L-7** : « (base) » analyse la dernière carte et non la carte gardée ; à traiter dans la mission de sélection O-1, O-11, R-4. Z-2 reporté.
+- **En attente** : QUAL-V042, puis fusion de v0.4.2 sous RB-22.1.
