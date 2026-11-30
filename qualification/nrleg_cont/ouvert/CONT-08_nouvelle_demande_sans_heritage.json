@@ -42,7 +42,7 @@
    ]
   },
   {
-   "id": "SYNTH-CONT-08-04", "sens": "negatif", "regles": ["R-8"],
+   "id": "SYNTH-CONT-08-04", "sens": "negatif", "regles": ["R-8", "R-8.1 (S-1)"], "principes": ["P1"], "corrige_par": "selection_v04",
    "intitule": "Exercice de putting servi, puis « montre moi l'exercice de bunker » : le secteur nomme dans le message prime (attendu CONT-8 ; R-8 muet sur un autre secteur)",
    "note_attendu": "Attendu fonde sur CONT-8 (« les parametres d'appel viennent du message du tour ») ; R-8 decrit la reprise sur « l'exercice » sans traiter le cas d'un autre secteur nomme. Un ecart sur ce cas est un point a arbitrer (spec ou code), pas une regression constatee.",
    "tours": [

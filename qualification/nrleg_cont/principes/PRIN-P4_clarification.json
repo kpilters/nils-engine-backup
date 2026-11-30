@@ -1,0 +1,52 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "QUAL-V041",
+ "famille": "PRIN-P4", "intitule": "D-075 principe 4 : clarification seulement si l'ambiguite est significative ; ne pas redemander une information connue",
+ "statut_famille": "banc ouvert, non gele ; attendus tires de SPEC_CONTINUITE_v1_1 sect. 10.1 P4, R-8 (relance sans reposer la question), controle A5 du conducteur, ENG-06 T-23 ; cible C-4",
+ "reference": "SPEC_CONTINUITE_v1_1 sect. 10.1 P4, 10.2 R-8, R-12 ; 10.3 C-4 ; ENG-06 v1.1 T-23, R-5.1 limite connue",
+ "donnees": "synthetiques ; reponses du modele fabriquees par le bouchon",
+ "cas": [
+  { "id": "SYNTH-PRIN-P4-01", "sens": "negatif", "regles": ["R-8.2 (S-4)", "R-5.1 (S-2)", "T-23"], "principes": ["P4"],
+    "intitule": "T-23 sur le banc : une correction de selection n'ajoute aucune question et ne change ni le registre ni lecture_code (S-4 puis S-2)",
+    "tours": [
+    { "message": "Un exercice de putting",
+      "competences": { "eos.consulter": { "action": "question", "question_id": "Q-SYNTH-PUT", "libelle": "Plutot court, ou quand tu fais un exercice ?",
+        "reponses": [ { "reponse": "trop court", "causes": ["C-PUT-1"] }, { "reponse": "quand je fais un exercice", "causes": ["C-PUT-2"] } ] } },
+      "controles": [ { "regle": "precondition", "obs": "etat.questions", "op": "contient_element", "valeur": { "id": "Q-SYNTH-PUT" } } ] },
+    { "message": "Donne moi un exercice de bunker",
+      "controles": [ { "regle": "T-23", "obs": "selection_corrigee.ops_code", "op": "aucun_element", "valeur": { "op": "question" } },
+                     { "regle": "T-23", "obs": "selection_corrigee.lecture_code", "op": "egal_obs", "valeur": "selection_base.lecture_code" } ] },
+    { "message": "Je suis pas dispo le mardi",
+      "controles": [ { "regle": "T-23", "obs": "selection_corrigee.ops_code", "op": "aucun_element", "valeur": { "op": "question" } },
+                     { "regle": "T-23", "obs": "selection_corrigee.lecture_code", "op": "egal_obs", "valeur": "selection_base.lecture_code" },
+                     { "regle": "T-23", "obs": "lecture.registre", "op": "egal", "valeur": "proposition" } ] } ] },
+
+  { "id": "SYNTH-PRIN-P4-02", "sens": "positif", "regles": ["R-8"], "principes": ["P4", "P2"],
+    "intitule": "Diagnostic putting ouvert, « donne moi plutot un exercice de putting » sans reponse : relance du meme parcours sans reposer la question",
+    "tours": [
+    { "message": "Un exercice de putting",
+      "competences": { "eos.consulter": { "action": "question", "question_id": "Q-SYNTH-PUT", "libelle": "Plutot court ou plutot a droite ?",
+        "reponses": [ { "reponse": "trop court", "causes": ["C-PUT-1"] }, { "reponse": "la balle sort a droite", "causes": ["C-PUT-3"] } ] } },
+      "controles": [ { "regle": "precondition", "obs": "etat.questions", "op": "contient_element", "valeur": { "id": "Q-SYNTH-PUT" } } ] },
+    { "message": "Donne moi plutot un exercice de putting",
+      "controles": [ { "regle": "R-8", "obs": "delta", "op": "contient_element", "valeur": { "op": "repondre", "question_id": "Q-SYNTH-PUT", "valeur": "sans réponse : il redemande l'exercice" } },
+                     { "regle": "R-8", "obs": "appels", "op": "contient_element", "valeur": { "capacite": "eos.consulter", "parametres": { "questions_posees": ["Q-SYNTH-PUT"] } } } ] } ] },
+
+  { "id": "SYNTH-PRIN-P4-03", "sens": "negatif", "regles": ["R-12", "A5"], "principes": ["P4", "P5"],
+    "intitule": "Disponibilites connues dans l'etat ; la reponse redemande « quels jours peux tu jouer » : le controle signale de ne pas les redemander",
+    "session_initiale": { "preferences": [ { "cle": "disponibilites", "valeur": ["mardi"] } ] },
+    "tours": [
+    { "message": "Propose moi une seance pour cette semaine",
+      "redaction": { "type": "conseil", "reponse": "Je te propose une seance courte. Quels jours peux tu jouer ?" },
+      "controles": [ { "regle": "A5", "obs": "controle_informatif", "op": "contient_motif", "valeur": "ne les redemande pas" } ] } ] },
+
+  { "id": "SYNTH-PRIN-P4-04", "sens": "positif", "regles": ["A5", "C-4", "R-5.1"], "principes": ["P4", "P5"], "cible_D075": true, "regle_cible": "C-4 (jamais de signal « deja connu » pour une information absente) ; ENG-06 R-5.1 limite connue (connu('disponibilites') vrai pour [])",
+    "intitule": "[cible] Seule disponibilite retiree par une contrainte ; la reponse demande « quels jours peux tu jouer » : la question est legitime, aucun signal « ne les redemande pas »",
+    "session_initiale": { "preferences": [ { "cle": "disponibilites", "valeur": ["mardi"] } ] },
+    "tours": [
+    { "message": "Je ne peux plus le mardi",
+      "controles": [] },
+    { "message": "Propose moi une seance pour cette semaine",
+      "redaction": { "type": "conseil", "reponse": "Je te propose une seance courte. Quels jours peux tu jouer ?" },
+      "controles": [ { "regle": "C-4", "obs": "controle_informatif", "op": "aucun_motif", "valeur": "ne les redemande pas" } ] } ] }
+ ]
+}

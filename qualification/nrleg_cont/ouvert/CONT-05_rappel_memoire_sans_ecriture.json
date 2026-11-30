@@ -4,7 +4,7 @@
  "statut_famille": "CONDITIONNELLE, NON GELEE (AV-1 en attente de Kris ; D-049 A5 ; jeu de carnets EX-1B A-4 non designe). Preparee sous deux hypotheses.",
  "hypotheses": {
   "H0": "AV-1 non retenu, ou retenu en option A (avenant sans code), ou option B drapeau controle_contexte eteint : la chaine memoire est celle du candidat v0.4.0 (noeuds geles v0.3.2-mem). Cas executables sur v0.4.0.",
-  "H1": "AV-1 retenu en option B (ENG-01 sect. 3), candidat v0.4.1-cand, drapeau controle_contexte allume : garde v0.4 et traces.v04.controle. Cas NON executables sur v0.4.0 (drapeau inconnu) ; projet de controles, a reprendre au gel d'AV-1."
+  "H1": "AV-1 retenu en option B (ENG-01 sect. 3), candidat v0.4.1-cand, drapeau controle_contexte allume : garde v0.4 et traces.v04.controle. Cas NON executables sur v0.4.0 (drapeau inconnu) ; projet de controles, a reprendre au gel d AV-1. QUAL-V041 : 05-05 executable sur v0.4.1 (bcee7cb7), drapeau envoye par le mode du harnais."
  },
  "reference": "SPEC_CONTINUITE_v0_4 sect. 5 CONT-5 ; R-14 ; EC-1, EC-6 ; AVENANT_v0_4_E1_E2_projet sect. 3",
  "donnees": "carnets synthetiques fabriques par le banc (aucun carnet de l'Alpha) ; aucun prenom",
@@ -91,17 +91,17 @@
   },
   {
    "id": "SYNTH-CONT-05-05", "sens": "positif", "regles": ["R-14", "EC-1"], "hypothese": "H1",
-   "statut_cas": "conditionnel_AV-1", "motif_statut": "drapeau controle_contexte et traces.v04.controle absents de v0.4.0 ; a executer sur v0.4.1-cand si AV-1 option B est gelee",
+   "drapeaux_requis": ["controle_contexte"], "note_qual_v041": "statut conditionnel leve (QUAL-V041) : executable sur V04_1 quand l appelant envoie controle_contexte ; NON_APPLICABLE sinon (v0.4.0, drapeau eteint)",
    "session_id": "s-e1-synth-cont-05-05", "memoire_e1": true,
    "intitule": "[projet H1] Garde v0.4 du carnet servi : conforme sans oubli ; conforme apres oubli (aucune reference exclue servie)",
    "tours": [
-    { "message": "Tu te souviens de ce qu'on s'est dit la derniere fois ?", "appel": { "v04": { "v": 2, "drapeaux": { "controle_contexte": true } } },
+    { "message": "Tu te souviens de ce qu'on s'est dit la derniere fois ?",
       "carnet": { "fiche": { "lignes": [ { "cle": "habitude_synth", "texte": "habitude synthetique du mardi" } ], "engagements": [] }, "compte": { "lignes": [], "engagements": [] } },
       "redaction": { "type": "conseil", "reponse": "Je n'en tiendrai plus compte dans cet echange.", "oubli_session": ["L1"] },
       "controles": [
        { "regle": "EC-1", "obs": "v04.controle.conforme", "op": "egal", "valeur": true },
        { "regle": "R-17", "obs": "v04.ecritures_durables", "op": "egal", "valeur": 0 } ] },
-    { "message": "On parlait de quoi deja ?", "appel": { "v04": { "v": 2, "drapeaux": { "controle_contexte": true } } },
+    { "message": "On parlait de quoi deja ?",
       "carnet": { "fiche": { "lignes": [ { "cle": "habitude_synth", "texte": "habitude synthetique du mardi" } ], "engagements": [] }, "compte": { "lignes": [], "engagements": [] } },
       "controles": [
        { "regle": "EC-1", "obs": "v04.controle.conforme", "op": "egal", "valeur": true },

@@ -1,0 +1,71 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "QUAL-V041",
+ "famille": "PRIN-P6", "intitule": "D-075 principe 6 : drapeaux de transition mesurables (traces, liste fermee, reversibilite) ; les mesures de retrait agregees sont produites par le harnais (mesures_retrait)",
+ "statut_famille": "banc ouvert, non gele ; attendus tires d'ENG-06 v1.1 sect. 4 (n_validation, T-12, T-13, T-14) et sect. 7 ; CONDITIONS_RETRAIT_DRAPEAUX sect. 1",
+ "reference": "ENG-06 v1.1 sect. 4, 4.1 T-12 a T-14, sect. 7 ; CONDITIONS_RETRAIT_DRAPEAUX v1 ; AV-1 v1.1 sect. 2",
+ "donnees": "synthetiques",
+ "cas": [
+  { "id": "SYNTH-PRIN-P6-01", "sens": "positif", "regles": ["ENG-06 sect. 4 n_validation", "T-13"], "principes": ["P6"],
+    "intitule": "traces.v04.selection presente si et seulement si selection_v04 est allume ; version de la liste fermee @3 sur v0.4.1",
+    "tours": [ { "message": "Je suis pas dispo le mardi",
+      "controles": [
+       { "regle": "T-13", "obs": "v04.selection.version", "op": "egal", "valeur": "nils.v04.selection@1", "si": { "drapeau": "selection_v04", "valeur": true } },
+       { "regle": "T-13", "obs": "selection_regles", "op": "egal", "valeur": ["S-2"], "si": { "drapeau": "selection_v04", "valeur": true } },
+       { "regle": "T-13", "obs": "v04.selection", "op": "absent", "si": { "drapeau": "selection_v04", "valeur": false } },
+       { "regle": "AV-1 v1.1 sect. 2", "obs": "v04.drapeaux.version", "op": "egal", "valeur": "nils.v04.drapeaux@3", "si": { "dossier": "V04_1" } },
+       { "regle": "R-17", "obs": "v04.ecritures_durables", "op": "egal", "valeur": 0 } ] } ] },
+
+  { "id": "SYNTH-PRIN-P6-02", "sens": "negatif", "regles": ["T-13"], "principes": ["P6"],
+    "intitule": "T-13 sur le banc : traces.v04.selection ne contient ni texte du message, ni nom de jour, ni identifiant de question (S-4 puis S-2)",
+    "tours": [
+    { "message": "Un exercice de putting",
+      "competences": { "eos.consulter": { "action": "question", "question_id": "Q-SYNTH-PUT", "libelle": "Plutot court, ou quand tu fais un exercice ?",
+        "reponses": [ { "reponse": "trop court", "causes": ["C-PUT-1"] }, { "reponse": "quand je fais un exercice", "causes": ["C-PUT-2"] } ] } },
+      "controles": [ { "regle": "precondition", "obs": "etat.questions", "op": "contient_element", "valeur": { "id": "Q-SYNTH-PUT" } } ] },
+    { "message": "Donne moi un exercice de bunker, je suis pas dispo le mardi",
+      "controles": [
+       { "regle": "T-13", "obs": "v04_selection_txt", "op": "ne_contient_pas", "valeur": "Q-SYNTH-PUT" },
+       { "regle": "T-13", "obs": "v04_selection_txt", "op": "ne_contient_pas", "valeur": "mardi" },
+       { "regle": "T-13", "obs": "v04_selection_txt", "op": "ne_contient_pas", "valeur": "bunker" },
+       { "regle": "T-13", "obs": "v04_selection_txt", "op": "ne_contient_pas", "valeur": "pas dispo" },
+       { "regle": "T-13", "obs": "selection_regles", "op": "egal", "valeur": ["S-4", "S-2"], "si": { "drapeau": "selection_v04", "valeur": true } } ] } ] },
+
+  { "id": "SYNTH-PRIN-P6-03", "sens": "positif", "regles": ["T-14"], "principes": ["P6"], "drapeaux_requis": ["selection_v04"],
+    "intitule": "T-14 reversibilite dans une meme session : allume, puis l'appelant envoie selection_v04 faux : sortie de base, sans trace de selection",
+    "tours": [
+    { "message": "Je suis pas dispo le mardi",
+      "controles": [ { "regle": "T-14", "obs": "selection_regles", "op": "egal", "valeur": ["S-2"] } ] },
+    { "message": "Je suis pas dispo le jeudi", "appel": { "v04": { "drapeaux": { "selection_v04": false } } },
+      "controles": [ { "regle": "T-14", "obs": "selection_corrigee.ops_code", "op": "egal_obs", "valeur": "selection_base.ops_code" },
+                     { "regle": "T-14", "obs": "v04.selection", "op": "absent" },
+                     { "regle": "T-14", "obs": "drapeaux_hors_appel", "op": "vide" } ] } ] },
+
+  { "id": "SYNTH-PRIN-P6-04", "sens": "negatif", "regles": ["T-12", "R-16"], "principes": ["P6", "P1"],
+    "intitule": "T-12 : selection_v04 non booleen envoye par l'appelant : appel invalide, rien n'est devine",
+    "tours": [ { "message": "Je suis pas dispo le mardi", "appel": { "v04": { "drapeaux": { "selection_v04": "oui" } } },
+      "controles": [ { "regle": "T-12", "obs": "statut", "op": "egal", "valeur": "appel_invalide" },
+                     { "regle": "T-12", "obs": "capacites_appelees", "op": "vide" } ] } ] },
+
+  { "id": "SYNTH-PRIN-P6-05", "sens": "positif", "regles": ["AV-1 I-1", "R-14", "R-10"], "principes": ["P6"], "drapeaux_requis": ["controle_contexte"],
+    "session_id": "s-e1-synth-prin-p6-05", "memoire_e1": true,
+    "intitule": "I-1 (AV-1 v1.1) hors ligne : memoire active, complement accepte (second passage de « Preparer la redaction ») : la garde est evaluee a chaque passage, conforme, carnet servi aux deux passages, trace = dernier passage",
+    "tours": [
+    { "message": "Je veux passer sous 15.",
+      "carnet": { "fiche": { "lignes": [ { "cle": "habitude_synth", "texte": "habitude synthetique du mardi" } ], "engagements": [] }, "compte": { "lignes": [], "engagements": [] } },
+      "controles": [ { "regle": "precondition", "obs": "v04.controle.conforme", "op": "egal", "valeur": true } ] },
+    { "message": "Du coup, on fait comment ?",
+      "carnet": { "fiche": { "lignes": [ { "cle": "habitude_synth", "texte": "habitude synthetique du mardi" } ], "engagements": [] }, "compte": { "lignes": [], "engagements": [] } },
+      "redaction": { "type": "conseil", "reponse": "Reponse synthetique provisoire.",
+        "besoin_complementaire": { "capacite": "data.repartition_scores", "justification": { "type": "etat", "extrait": "objectif index" } } },
+      "controles": [
+       { "regle": "precondition", "obs": "complement.accepte", "op": "egal", "valeur": true },
+       { "regle": "I-1", "obs": "nb_redactions", "op": "egal", "valeur": 2 },
+       { "regle": "I-1", "obs": "prep_passages", "op": "longueur", "valeur": 2 },
+       { "regle": "I-1", "obs": "prep_passages.0.v04_controle.conforme", "op": "egal", "valeur": true },
+       { "regle": "I-1", "obs": "prep_passages.1.v04_controle.conforme", "op": "egal", "valeur": true },
+       { "regle": "I-1", "obs": "prep_passages.1.message", "op": "contient", "valeur": "habitude synthetique du mardi" },
+       { "regle": "I-1", "obs": "v04.controle.conforme", "op": "egal", "valeur": true },
+       { "regle": "I-1", "obs": "motifs", "op": "ne_contient_pas", "valeur": "v04:controle_contexte:carnet_retire" },
+       { "regle": "R-17", "obs": "v04.ecritures_durables", "op": "egal", "valeur": 0 } ] } ] }
+ ]
+}

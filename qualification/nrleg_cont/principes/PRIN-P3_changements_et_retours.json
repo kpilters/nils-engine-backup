@@ -1,0 +1,50 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "QUAL-V041",
+ "famille": "PRIN-P3", "intitule": "D-075 principe 3 : changements de sujet et retours naturels",
+ "statut_famille": "banc ouvert, non gele ; attendus tires de SPEC_CONTINUITE_v1_1 sect. 10.1 P3, 10.2 (R-7, R-8, R-9) et ENG-06 R-8.2 point 1 (la question reste ouverte pour y revenir) ; cibles C-3",
+ "reference": "SPEC_CONTINUITE_v1_1 sect. 10.1 P3 ; 10.3 C-3 ; ENG-06 v1.1 R-8.2, R-9.1",
+ "donnees": "synthetiques ; aucun prenom",
+ "cas": [
+  { "id": "SYNTH-PRIN-P3-01", "sens": "positif", "regles": ["R-8.2 (S-4)", "R-8"], "principes": ["P3", "P1"], "corrige_par": "selection_v04",
+    "intitule": "Diagnostic putting ouvert, detour vers un exercice de bunker, puis retour « pour le putting, je dirais trop court » : la question est retrouvee et le diagnostic poursuivi",
+    "tours": [
+    { "message": "Un exercice de putting",
+      "competences": { "eos.consulter": { "action": "question", "question_id": "Q-SYNTH-PUT", "libelle": "Tes putts manques sont plutot courts, ou c'est quand tu fais un exercice ?",
+        "reponses": [ { "reponse": "trop court", "causes": ["C-PUT-1"] }, { "reponse": "quand je fais un exercice", "causes": ["C-PUT-2"] } ] } },
+      "controles": [ { "regle": "precondition", "obs": "etat.questions", "op": "contient_element", "valeur": { "id": "Q-SYNTH-PUT" } } ] },
+    { "message": "Donne moi un exercice de bunker",
+      "controles": [ { "regle": "R-8.2 (S-4)", "obs": "appels", "op": "contient_element", "valeur": { "capacite": "eos.consulter", "parametres": { "symptome": "PJ-11" } } } ] },
+    { "message": "Pour le putting, je dirais trop court",
+      "controles": [
+       { "regle": "R-8 (P3 retour)", "obs": "delta", "op": "contient_element", "valeur": { "op": "repondre", "question_id": "Q-SYNTH-PUT", "valeur": "trop court" } },
+       { "regle": "R-8 (P3 retour)", "obs": "appels", "op": "contient_element", "valeur": { "capacite": "eos.consulter", "parametres": { "symptome": "PUT-00", "causes": ["C-PUT-1"] } } } ] } ] },
+
+  { "id": "SYNTH-PRIN-P3-02", "sens": "positif", "regles": ["R-9.1 (S-3)", "R-7"], "principes": ["P3", "P1"], "corrige_par": "selection_v04",
+    "intitule": "Carte d'hier, detour technique (slice), puis « revenons a ou je perds des coups » : la cible data nommee est servie, pas la carte",
+    "tours": [
+    { "message": "Combien j'ai fait hier ?",
+      "controles": [ { "regle": "precondition", "obs": "etat.faits", "op": "contient_element", "valeur": { "cle": "derniere_analyse_carte" } } ] },
+    { "message": "Comment corriger mon slice ?",
+      "controles": [ { "regle": "precondition", "obs": "plan", "op": "egal", "valeur": ["eos.rechercher"] } ] },
+    { "message": "Revenons a ou je perds des coups",
+      "controles": [ { "regle": "R-9.1 (S-3)", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "data.ou_je_perds", "parametres": {} } ] } ] } ] },
+
+  { "id": "SYNTH-PRIN-P3-03", "sens": "positif", "regles": ["R-7", "C-3"], "principes": ["P3"], "cible_D075": true, "regle_cible": "C-3 (sujets en pile : un sujet ferme est reouvrable, meme identifiant) ; SPEC 10.2 R-7 M (retour)",
+    "intitule": "[cible] Sujet data, detour technique, retour « revenons a mes stats » : le sujet data d'origine est reouvert (meme identifiant)",
+    "tours": [
+    { "message": "Ou est-ce que je perds des coups ?",
+      "controles": [ { "regle": "precondition", "obs": "etat.sujet.id", "op": "egal", "valeur": 1 } ] },
+    { "message": "Comment corriger mon slice ?",
+      "controles": [ { "regle": "precondition", "obs": "etat.sujet.id", "op": "egal", "valeur": 2 } ] },
+    { "message": "Revenons a mes stats",
+      "controles": [ { "regle": "C-3", "obs": "etat.sujet.id", "op": "egal", "valeur": 1 } ] } ] },
+
+  { "id": "SYNTH-PRIN-P3-04", "sens": "negatif", "regles": ["R-7", "C-3"], "principes": ["P3"], "cible_D075": true, "regle_cible": "C-3 (une relance dans le meme domaine n'ouvre pas un sujet neuf) ; SPEC 10.2 R-7 V (cas a)",
+    "intitule": "[cible] « Ou est-ce que je perds des coups ? » puis « Et sur mes scores ? » : meme domaine, le sujet n'est pas ferme",
+    "tours": [
+    { "message": "Ou est-ce que je perds des coups ?",
+      "controles": [ { "regle": "precondition", "obs": "etat.sujet.id", "op": "egal", "valeur": 1 } ] },
+    { "message": "Et sur mes scores ?",
+      "controles": [ { "regle": "C-3", "obs": "delta_ops", "op": "ne_contient_pas", "valeur": "fermer_sujet" } ] } ] }
+ ]
+}

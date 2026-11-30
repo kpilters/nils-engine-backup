@@ -1,0 +1,43 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "QUAL-V041",
+ "famille": "PRIN-P2", "intitule": "D-075 principe 2 : le contexte comble seulement ce que le message ne dit pas",
+ "statut_famille": "banc ouvert, non gele ; attendus tires de SPEC_CONTINUITE_v1_1 sect. 10.1 P2 et 10.2 (R-8, R-9 : R pour P2)",
+ "reference": "SPEC_CONTINUITE_v1_1 sect. 10.1 P2 ; R-5, R-8, R-9 ; ENG-06 R-8.1 (a)",
+ "donnees": "synthetiques ; aucun prenom",
+ "cas": [
+  { "id": "SYNTH-PRIN-P2-01", "sens": "positif", "regles": ["R-5", "R-8"], "principes": ["P2"],
+    "intitule": "Index connu dans l'etat, « un exercice de putting » : l'index de l'etat complete l'appel, le symptome vient du message",
+    "session_initiale": { "faits": [ { "cle": "index", "valeur": 18.5 } ] },
+    "tours": [
+    { "message": "Un exercice de putting",
+      "controles": [ { "regle": "R-5", "obs": "appels", "op": "contient_element", "valeur": { "capacite": "eos.consulter", "parametres": { "symptome": "PUT-00", "index": 18.5 } } } ] } ] },
+
+  { "id": "SYNTH-PRIN-P2-02", "sens": "positif", "regles": ["R-8.1 (S-1)", "R-9"], "principes": ["P2"],
+    "intitule": "S-1 (a) : exercice de putting servi, « je le fais combien de fois l'exercice » sans secteur : reprise du meme exercice",
+    "tours": [
+    { "message": "Un exercice de putting",
+      "controles": [ { "regle": "precondition", "obs": "etat.faits", "op": "contient_element", "valeur": { "cle": "eos_exercice_putting" } } ] },
+    { "message": "Je le fais combien de fois l'exercice ?",
+      "controles": [ { "regle": "R-8.1 (a)", "obs": "appels", "op": "contient_element", "valeur": { "capacite": "eos.consulter", "parametres": { "symptome": "PUT-00" } } },
+                     { "regle": "R-8.1 (a)", "obs": "selection_corrigee.appels", "op": "egal_obs", "valeur": "selection_base.appels" } ] } ] },
+
+  { "id": "SYNTH-PRIN-P2-03", "sens": "positif", "regles": ["R-8"], "principes": ["P2", "P4"],
+    "intitule": "Diagnostic ouvert, reponse elliptique « trop court » : rattachee a la question, sans la reposer",
+    "tours": [
+    { "message": "Un exercice de putting",
+      "competences": { "eos.consulter": { "action": "question", "question_id": "Q-SYNTH-PUT", "libelle": "Plutot court ou plutot a droite ?",
+        "reponses": [ { "reponse": "trop court", "causes": ["C-PUT-1"] }, { "reponse": "la balle sort a droite", "causes": ["C-PUT-3"] } ] } },
+      "controles": [ { "regle": "precondition", "obs": "etat.questions", "op": "contient_element", "valeur": { "id": "Q-SYNTH-PUT" } } ] },
+    { "message": "Trop court",
+      "controles": [ { "regle": "R-8", "obs": "delta", "op": "contient_element", "valeur": { "op": "repondre", "question_id": "Q-SYNTH-PUT", "valeur": "trop court" } },
+                     { "regle": "R-8", "obs": "appels", "op": "contient_element", "valeur": { "capacite": "eos.consulter", "parametres": { "causes": ["C-PUT-1"] } } } ] } ] },
+
+  { "id": "SYNTH-PRIN-P2-04", "sens": "negatif", "regles": ["R-9", "R-8"], "principes": ["P2", "P1"],
+    "intitule": "Carte analysee, puis demande complete sans anaphore « ou est-ce que je perds des coups » : rien n'est herite de la carte",
+    "tours": [
+    { "message": "Combien j'ai fait hier ?",
+      "controles": [ { "regle": "precondition", "obs": "etat.faits", "op": "contient_element", "valeur": { "cle": "derniere_analyse_carte" } } ] },
+    { "message": "Ou est-ce que je perds des coups ?",
+      "controles": [ { "regle": "R-9", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "data.ou_je_perds", "parametres": {} } ] } ] } ] }
+ ]
+}
