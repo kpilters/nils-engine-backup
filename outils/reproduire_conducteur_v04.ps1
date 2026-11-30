@@ -16,10 +16,12 @@
       journaux et manifestes ecrits HORS de l'extraction ;
    6. recomptage EX-3 (SEC-NE-16 par. 3) avant CHAQUE lancement de Node ; toute occurrence hors des
       exceptions nommees arrete ;
-   7. assemblage puis tests, chacun sous "node --permission" (lecture = extraction ; ecriture =
-      V04_28-11/candidat et V04_28-11/tests), sauf -SansPermission ;
-   8. manifeste APRES : differences admises seulement pour les 2 fichiers de candidat/ et les
-      2 fichiers de preuves de tests/ ; git status --porcelain limite a ces 4 chemins ;
+   7. assemblage puis tests, chacun sous "node --permission" (lecture = extraction ; ecriture :
+      assemblage = V04_28-11/candidat seulement ; tests = les 2 fichiers de preuves de
+      V04_28-11/tests seulement), sauf -SansPermission ; entre les deux, les 2 fichiers de candidat/
+      doivent etre identiques (taille, SHA-256) au manifeste AVANT (sinon arret EX-8) ;
+   8. manifeste APRES : differences admises seulement pour les 2 fichiers de preuves de tests/ ;
+      git status --porcelain limite a ces 2 chemins ;
    9. recapitulatif court a recopier a ZEUS.
   Le script n'ecrit rien dans le depot source. Il ne lance que 2 commandes Node (assemblage, tests).
   Les sorties completes de Node et les manifestes sont dans le dossier journal (hors extraction) :
@@ -40,7 +42,13 @@
   Dossier parent des journaux (hors extraction). Un sous-dossier horodate y est cree.
 .PARAMETER SansPermission
   Desactive "--permission" si Node le refuse. Affiche alors "MODELE DE PERMISSIONS NON APPLIQUE".
-  EX-4 est alors "TECH partiel" au sens de SEC-NE-16 : la decision revient a Kris.
+  EX-4 est alors "TECH partiel" au sens de SEC-NE-16 : la decision revient a Kris. Exige -DecisionKris.
+.PARAMETER DecisionKris
+  Reference de la decision ecrite de Kris autorisant -SansPermission (tracabilite, recopiee dans le
+  recapitulatif). Obligatoire avec -SansPermission ; caracteres A-Z a-z 0-9 . _ - espace, 80 max.
+.PARAMETER EcritureDossierTests
+  Repli : donne a la commande des tests le droit d'ecriture sur tests/ (dossier) au lieu des 2
+  fichiers de preuves, si Node n'accepte pas un fichier dans --allow-fs-write.
 .PARAMETER Recompter
   Mode de verification seule (aucun Node, aucun clone) : recompte EX-3 sur le dossier donne, qui
   doit contenir engine\conducteur\. Sert aux essais sur un dossier synthetique.
@@ -54,6 +62,8 @@ param(
     [Parameter(ParameterSetName = 'Execution')][string]$Extraction = 'C:\NILS\repro_v04',
     [Parameter(ParameterSetName = 'Execution')][string]$Journaux = 'C:\NILS\repro_journaux',
     [Parameter(ParameterSetName = 'Execution')][switch]$SansPermission,
+    [Parameter(ParameterSetName = 'Execution')][string]$DecisionKris = '',
+    [Parameter(ParameterSetName = 'Execution')][switch]$EcritureDossierTests,
     [Parameter(ParameterSetName = 'Recompter', Mandatory = $true)][string]$Recompter
 )
 
@@ -74,15 +84,18 @@ $Entrees = [ordered]@{
 $ShaCandidatAttendu = $Entrees['candidat suivi'][1]
 
 # Seules differences admises apres execution (chemins exacts)
-$Admis = @(
+$RelCandidats = @(
     ($RelV04 + '/candidat/workflow_conducteur_v0_4_0_cand.json'),
-    ($RelV04 + '/candidat/codes_noeuds_v04.json'),
+    ($RelV04 + '/candidat/codes_noeuds_v04.json')
+)
+$Admis = @(
     ($RelV04 + '/tests/PREUVES_TESTS_HORS_LIGNE_v0_4.json'),
     ($RelV04 + '/tests/PREUVES_TESTS_HORS_LIGNE_v0_4.txt')
 )
 
 # ---------------- EX-3 : motifs (liste fermee, SEC-NE-16 par. 3) ----------------
-$ModulesReseau = 'http|https|http2|net|tls|dns|dgram|child_process|worker_threads|cluster'
+$RelBanc = 'engine/conducteur/CONDUCTEUR_28-11/GEL_C5_v0_1_1/banc_c5_hors_ligne.js'
+$ModulesReseau ='http|https|http2|net|tls|dns|dgram|child_process|worker_threads|cluster'
 $Motifs = [ordered]@{
     'require-module-reseau' = ('\brequire\s*\(\s*[''"\x60](?:node:)?(?:' + $ModulesReseau + ')(?:/[^''"\x60]*)?[''"\x60]\s*\)')
     'import-module-reseau'  = ('\bimport\s+(?:[^;''"\x60]*?\sfrom\s+)?[''"\x60](?:node:)?(?:' + $ModulesReseau + ')(?:/[^''"\x60]*)?[''"\x60]')
@@ -95,17 +108,19 @@ $Motifs = [ordered]@{
     '$http'                 = '\$http\b'
     'globalThis'            = '\bglobalThis\b'
     'import('               = '\bimport\s*\('
-    'process.'              = '\bprocess\s*\.\s*[A-Za-z_]+'
+    'process'               = '\bprocess\b(?:\s*\.\s*([A-Za-z_$][A-Za-z0-9_$]*)(?:\s*\.\s*([A-Za-z_$][A-Za-z0-9_$]*))?)?'
 }
 
 # Exceptions nommees (SEC-NE-16 par. 3) ; (i) et (iii) tiennent au perimetre (seuls les .js et les
 # champs de code sont comptes : URL et champs type des noeuds HTTP, fichiers de preuves, hors perimetre).
-function Get-Exception([string]$rel, [int]$ligne, [string]$motif, [string]$texte, [bool]$estJs) {
+function Get-Exception([string]$rel, [int]$ligne, [string]$motif, $mm, [bool]$estJs) {
     if ($estJs -and $rel -ceq ($RelV04 + '/tests/run_tests_hors_ligne.js') -and $ligne -eq 70) { return '(ii) run_tests_hors_ligne.js l.70' }
-    if ($motif -ceq 'process.') {
-        $m = ($texte -replace '\s', '')
-        if ($estJs -and $m -ceq 'process.argv' -and $rel.StartsWith($RelV04 + '/build/', [StringComparison]::Ordinal)) { return 'process.argv dans build/' }
-        if ($estJs -and $m -ceq 'process.env' -and $rel.EndsWith('/banc_c5_hors_ligne.js', [StringComparison]::Ordinal)) { return 'process.env de banc_c5_hors_ligne.js' }
+    if ($motif -ceq 'process') {
+        # EX-3 v2 regle (3) : mot entier process compte, sauf dans un .js suivi de .argv/.exit/.hrtime/.version
+        # (membre en mot entier, comparaison exacte), ou process.env.C5_MODULE dans le seul fichier du banc.
+        $m1 = $mm.Groups[1].Value; $m2 = $mm.Groups[2].Value
+        if ($estJs -and (@('argv', 'exit', 'hrtime', 'version') -ccontains $m1)) { return ('process.' + $m1) }
+        if ($estJs -and $rel -ceq $RelBanc -and $m1 -ceq 'env' -and $m2 -ceq 'C5_MODULE') { return 'process.env.C5_MODULE du banc' }
     }
     return $null
 }
@@ -131,7 +146,7 @@ function Recompter-Ex3([string]$racine) {
             $l = $lignes[$i]
             foreach ($nom in $Motifs.Keys) {
                 foreach ($mm in [regex]::Matches($l, $Motifs[$nom])) {
-                    $ex = Get-Exception $rel ($i + 1) $nom $mm.Value $estJs
+                    $ex = Get-Exception $rel ($i + 1) $nom $mm $estJs
                     if ($ex) { $script:ex3Exemptes++ }
                     else { [void]$script:ex3Hits.Add($nom + ' | ' + $etiquette + ' | ligne ' + ($i + 1)) }
                 }
@@ -168,7 +183,7 @@ function Recompter-Ex3([string]$racine) {
             $toutCode = ($f.Name -ceq 'codes_noeuds_v04.json')
             if ($toutCode -or $txt.Contains('jsCode')) {
                 try { $obj = $txt | ConvertFrom-Json }
-                catch { [void]$hits.Add('json illisible | ' + $rel + ' | ' + $_.Exception.Message); continue }
+                catch { [void]$hits.Add('json illisible | ' + $rel + ' | ' + $_.Exception.GetType().Name); continue }
                 & $walk $obj '' $rel $toutCode
             }
         }
@@ -178,10 +193,19 @@ function Recompter-Ex3([string]$racine) {
     return [pscustomobject]@{ Hits = @($hits); Exemptes = $script:ex3Exemptes; Fichiers = $nFichiers; Blocs = $script:ex3Blocs }
 }
 
+# Chemins : lecteur G: et imbrication (C4)
+function Est-SurG([string]$c) { return ($c -match '^(?i)G:') }
+function Est-DansOuEgal([string]$a, [string]$b) {
+    return (($a.TrimEnd('\') + '\').StartsWith(($b.TrimEnd('\') + '\'), [StringComparison]::OrdinalIgnoreCase))
+}
+
 # ---------------- mode de verification seule ----------------
 if ($PSCmdlet.ParameterSetName -eq 'Recompter') {
     if (-not [IO.Path]::IsPathRooted($Recompter)) { Write-Host 'REFUS : -Recompter doit etre un chemin absolu.'; exit 2 }
-    $rr = Recompter-Ex3 ([IO.Path]::GetFullPath($Recompter))
+    $recFull = [IO.Path]::GetFullPath($Recompter)
+    if (($Recompter -match '(?i)hermes') -or ($recFull -match '(?i)hermes')) { Write-Host 'REFUS : le chemin de -Recompter contient "hermes".'; exit 2 }
+    if ((Est-SurG $Recompter) -or (Est-SurG $recFull)) { Write-Host 'REFUS : -Recompter ne s applique pas au lecteur G:.'; exit 2 }
+    $rr = Recompter-Ex3 $recFull
     Write-Host ('EX-3 : ' + $rr.Fichiers + ' fichiers .js, ' + $rr.Blocs + ' blocs de code JSON, ' + $rr.Exemptes + ' occurrence(s) sous exception nommee, ' + $rr.Hits.Count + ' occurrence(s) NON exemptee(s)')
     foreach ($h in ($rr.Hits | Select-Object -First 40)) { Write-Host ('  ' + $h) }
     if ($rr.Hits.Count -eq 0) { Write-Host 'EX-3 : CONFORME'; exit 0 }
@@ -190,7 +214,7 @@ if ($PSCmdlet.ParameterSetName -eq 'Recompter') {
 
 # ---------------- etat du recapitulatif ----------------
 $R = [ordered]@{
-    Commit = '(non releve)'; Node = '(non lu)'; NodeSha = '(non lue)'; Permission = '(non evalue)'
+    Decision = '(sans objet)'; Commit = '(non releve)'; Node = '(non lu)'; NodeSha = '(non lue)'; Permission = '(non evalue)'
     Ex3 = '(non evalue)'; Entrees = '(non verifiees)'; Assemblage = '(non fait)'; Tests = '(non faits)'
     ExitTests = '(n/a)'; Ex7 = '(non evalue)'; Journal = '(non cree)'; Statut = 'ARRET'
 }
@@ -200,7 +224,7 @@ function Afficher-Recap([string]$motif) {
     Write-Host '################ RECAPITULATIF A RECOPIER A ZEUS ################'
     Write-Host ('Commit extrait : ' + $R.Commit)
     Write-Host ('Node : ' + $R.Node + ' (attendu ' + $VersionAttendue + ') | SHA-256 node.exe : ' + $R.NodeSha)
-    Write-Host ('Permissions : ' + $R.Permission)
+    Write-Host ('Permissions : ' + $R.Permission + ' | decision Kris : ' + $R.Decision)
     Write-Host ('Entrees : ' + $R.Entrees)
     Write-Host ('EX-3 : ' + $R.Ex3)
     Write-Host ('Assemblage : ' + $R.Assemblage)
@@ -274,7 +298,7 @@ function Chercher-Ex8([string[]]$fichiers) {
 }
 
 function Git-Ext([string[]]$arguments) {
-    return (& git -c core.autocrlf=false -C $Extraction @arguments)
+    return (& git -c core.autocrlf=false -c core.hooksPath=NUL -C $Extraction @arguments)
 }
 
 # ---------------- 1. parametres ----------------
@@ -293,6 +317,15 @@ if ($Extraction -match '(?i)hermes' -or $Journaux -match '(?i)hermes') { Refuser
 if ($Extraction.Contains(',')) { Refuser 'le chemin de l extraction ne doit pas contenir de virgule (syntaxe --allow-fs-*).' }
 if (Test-Path -LiteralPath $Extraction) { Refuser 'l extraction existe deja (elle doit etre neuve).' }
 if (($Journaux + '\').StartsWith($Extraction + '\', [StringComparison]::OrdinalIgnoreCase)) { Refuser 'le dossier des journaux doit etre hors de l extraction.' }
+if (($Extraction -match '^\\\\') -or ($Journaux -match '^\\\\')) { Refuser 'les chemins UNC sont refuses pour -Extraction et -Journaux.' }
+if ((Est-SurG $Extraction) -or (Est-SurG $Journaux)) { Refuser '-Extraction et -Journaux ne doivent pas etre sur le lecteur G:.' }
+if ((Est-DansOuEgal $Extraction $Depot) -or (Est-DansOuEgal $Depot $Extraction)) { Refuser '-Extraction ne doit ni etre dans le depot source ni le contenir.' }
+if ((Est-DansOuEgal $Journaux $Depot) -or (Est-DansOuEgal $Depot $Journaux)) { Refuser '-Journaux ne doit ni etre dans le depot source ni le contenir.' }
+if ((Est-DansOuEgal $Journaux $Extraction) -or (Est-DansOuEgal $Extraction $Journaux)) { Refuser '-Extraction et -Journaux ne doivent pas etre imbriques l un dans l autre.' }
+if ($SansPermission) {
+    if ($DecisionKris -notmatch '^[A-Za-z0-9._ -]{1,80}$') { Refuser '-SansPermission exige -DecisionKris <reference de la decision ecrite de Kris>.' }
+    $R.Decision = $DecisionKris
+}
 if (-not (Test-Path -LiteralPath (Join-Path $Depot '.git'))) { Refuser 'depot source introuvable (pas de .git).' }
 
 try {
@@ -315,11 +348,12 @@ try {
     $shaNode = Get-Sha $Node
     $R.NodeSha = $shaNode
     if ($shaNode -ne $NodeSha256) { Refuser ('l empreinte de node.exe (' + $shaNode + ') differe de -NodeSha256. Rien n a ete execute.') }
-    foreach ($nom in @('NODE_OPTIONS', 'NODE_PATH', 'C5_MODULE')) {
+    $nomsEnv = @(Get-ChildItem Env: | Where-Object { $_.Name -like 'NODE_*' } | ForEach-Object { $_.Name }) + @('C5_MODULE')
+    foreach ($nom in $nomsEnv) {
         Remove-Item -LiteralPath ('Env:' + $nom) -ErrorAction SilentlyContinue
         if (Test-Path -LiteralPath ('Env:' + $nom)) { Refuser ('la variable ' + $nom + ' n a pas pu etre videe.') }
     }
-    Write-Host 'Variables NODE_OPTIONS, NODE_PATH, C5_MODULE videes dans ce processus.'
+    Write-Host ('Variables videes dans ce processus : toutes les NODE_* et C5_MODULE (' + $nomsEnv.Count + ' nom(s) traites).')
     $vOut = & $Node --version
     $v = ($vOut | Select-Object -First 1).ToString().Trim()
     $R.Node = $v
@@ -329,7 +363,7 @@ try {
         $R.Permission = 'MODELE DE PERMISSIONS NON APPLIQUE (-SansPermission) : EX-4 TECH partiel, decision de Kris'
         Write-Host '*** MODELE DE PERMISSIONS NON APPLIQUE (-SansPermission) ***'
     } else {
-        $R.Permission = '--permission, lecture = extraction, ecriture = candidat/ et tests/ de V04_28-11'
+        $R.Permission = '--permission, lecture = extraction ; ecriture : assemblage = candidat/ ; tests = ' + $(if ($EcritureDossierTests) { 'tests/ (repli dossier)' } else { '2 fichiers de preuves' })
     }
 
     # journal hors extraction
@@ -343,9 +377,9 @@ try {
     # ---------------- 3. extraction neuve ----------------
     Write-Host ('Commit demande : ' + $commitVoulu)
     Write-Host 'Clonage (git clone --no-hardlinks)...'
-    & git -c core.autocrlf=false clone --quiet --no-hardlinks --no-checkout -- $Depot $Extraction
+    & git -c core.autocrlf=false -c core.hooksPath=NUL clone --quiet --no-hardlinks --no-checkout -- $Depot $Extraction
     if ($LASTEXITCODE -ne 0) { Arreter 'git clone a echoue' 1 }
-    & git -c core.autocrlf=false -C $Extraction checkout --quiet --detach $commitVoulu
+    & git -c core.autocrlf=false -c core.hooksPath=NUL -C $Extraction checkout --quiet --detach $commitVoulu
     if ($LASTEXITCODE -ne 0) { Arreter 'git checkout du commit a echoue' 1 }
     $commitExtrait = ([string](Git-Ext @('rev-parse', 'HEAD') | Select-Object -First 1)).Trim()
     Write-Host ('Commit extrait : ' + $commitExtrait)
@@ -395,13 +429,17 @@ try {
     $t1 = Controle-Ex3 'avant assemblage'
 
     $permLec = '--allow-fs-read=' + $Extraction
-    $permEcr = @(('--allow-fs-write=' + (Join-Path $dirV04 'candidat')), ('--allow-fs-write=' + (Join-Path $dirV04 'tests')))
-    $prefNode = @()
-    if (-not $SansPermission) { $prefNode = @('--permission', $permLec) + $permEcr }
+    $prefAss = @(); $prefTests = @()
+    if (-not $SansPermission) {
+        $prefAss = @('--permission', $permLec, ('--allow-fs-write=' + (Join-Path $dirV04 'candidat')))
+        if ($EcritureDossierTests) { $ecrTests = @(('--allow-fs-write=' + (Join-Path $dirV04 'tests'))) }
+        else { $ecrTests = @(('--allow-fs-write=' + (Join-Path $dirV04 'tests\PREUVES_TESTS_HORS_LIGNE_v0_4.json')), ('--allow-fs-write=' + (Join-Path $dirV04 'tests\PREUVES_TESTS_HORS_LIGNE_v0_4.txt'))) }
+        $prefTests = @('--permission', $permLec) + $ecrTests
+    }
 
     $argExport = '../CONDUCTEUR_28-11/GEL_C5_v0_1_1/export_conducteur_crSYXfMwpLb9zhEN_ea0847e1.json'
     $oA = Join-Path $journal 'assemblage_stdout.txt'; $eA = Join-Path $journal 'assemblage_stderr.txt'
-    $codeAss = Lancer-Node ($prefNode + @('build/assembler_candidat.js', $argExport)) $dirV04 $oA $eA
+    $codeAss = Lancer-Node ($prefAss + @('build/assembler_candidat.js', $argExport)) $dirV04 $oA $eA
     Write-Host ('Assemblage : code de sortie ' + $codeAss)
     $ex8 = Chercher-Ex8 @($oA, $eA)
     if ($codeAss -ne 0) { $R.Assemblage = 'code de sortie ' + $codeAss + $(if ($ex8.Count) { ' ; ' + ($ex8 -join ',') } else { '' }); Arreter 'l assemblage a echoue' 1 }
@@ -413,18 +451,29 @@ try {
     else { $R.Assemblage = 'code 0 ; empreinte du candidat DIFFERENTE (obtenue ' + $shaCand + ')'; Arreter 'empreinte du candidat differente de l attendue' 1 }
     Write-Host ('Assemblage : ' + $R.Assemblage)
 
+    # C3 : les 2 fichiers de candidat/ identiques au manifeste AVANT (taille, SHA-256)
+    foreach ($rc in $RelCandidats) {
+        $fc = Join-Path $Extraction ($rc.Replace('/', '\'))
+        if (-not $avant.ContainsKey($rc)) { $R.Assemblage = $R.Assemblage + ' ; ' + $rc + ' absent du manifeste avant'; Arreter ('fichier de candidat/ absent du manifeste avant : ' + $rc) 1 }
+        if (-not (Test-Path -LiteralPath $fc -PathType Leaf)) { $R.Assemblage = $R.Assemblage + ' ; ' + $rc + ' absent apres assemblage'; Arreter ('fichier de candidat/ absent apres assemblage : ' + $rc) 1 }
+        $obs = ([string](Get-Item -LiteralPath $fc).Length + ' ' + (Get-Sha $fc))
+        if ($obs -ne $avant[$rc]) { $R.Assemblage = $R.Assemblage + ' ; ' + $rc + ' DIFFERENT du manifeste avant'; Arreter ('fichier de candidat/ different de la version suivie : ' + $rc + ' (a remonter a ZEUS, sans ajustement)') 1 }
+    }
+    Write-Host 'Candidat/ : 2 fichiers identiques au manifeste avant (taille et SHA-256).'
+
     # ---------------- 7. EX-3 puis tests ----------------
     $t2 = Controle-Ex3 'avant tests'
     $R.Ex3 = 'CONFORME aux 2 recomptages (' + $t2 + ')'
 
     $oT = Join-Path $journal 'tests_stdout.txt'; $eT = Join-Path $journal 'tests_stderr.txt'
-    $codeTests = Lancer-Node ($prefNode + @('tests/run_tests_hors_ligne.js')) $dirV04 $oT $eT
+    $codeTests = Lancer-Node ($prefTests + @('tests/run_tests_hors_ligne.js')) $dirV04 $oT $eT
     $R.ExitTests = [string]$codeTests
     Write-Host ('Tests : code de sortie ' + $codeTests)
     $ex8t = Chercher-Ex8 @($oT, $eT)
     $fPreuves = Join-Path $dirV04 'tests\PREUVES_TESTS_HORS_LIGNE_v0_4.json'
     if (-not (Test-Path -LiteralPath $fPreuves -PathType Leaf)) { $R.Tests = 'fichier de preuves absent'; Arreter 'fichier de preuves absent' 1 }
-    $j = Get-Content -LiteralPath $fPreuves -Raw -Encoding UTF8 | ConvertFrom-Json
+    try { $j = Get-Content -LiteralPath $fPreuves -Raw -Encoding UTF8 | ConvertFrom-Json }
+    catch { $R.Tests = 'fichier de preuves illisible (' + $_.Exception.GetType().Name + ')'; Arreter 'fichier de preuves illisible' 1 }
     $total = [int]$j.total
     $res = @($j.resultats)
     $reussis = @($res | Where-Object { $_.ok -eq $true }).Count
@@ -434,6 +483,7 @@ try {
     $R.Tests = 'reussis=' + $reussis + ' echoues=' + $echoues + ' ignores=' + $ignores + ' (total=' + $total + ', attendu 97)'
     if ($noms.Count -gt 0) { $R.Tests = $R.Tests + ' | non reussis : ' + ($noms -join ' ; ') }
     if ($ex8t.Count -gt 0) { $R.Tests = $R.Tests + ' | motif EX-8 dans les sorties : ' + ($ex8t -join ',') }
+    $ex8Tests = ($codeTests -ne 0) -or ($ex8t.Count -gt 0)
     $testsOk = ($codeTests -eq 0) -and ($echoues -eq 0) -and ($ignores -eq 0) -and ($reussis -eq $total) -and ($total -eq 97) -and ($ex8t.Count -eq 0)
 
     # ---------------- 8. manifeste apres, EX-7 ----------------
@@ -455,9 +505,9 @@ try {
         if (-not (Est-Admis $chemin)) { $horsGit += $s }
     }
     $ex7 = ($hors.Count -eq 0) -and ($horsGit.Count -eq 0)
-    if ($ex7) { $R.Ex7 = 'CONFORME (differences seulement dans les 4 fichiers admis : ' + $changesAdmis + ' modifie(s) ; git status limite a ces chemins)' }
+    if ($ex7) { $R.Ex7 = 'CONFORME (differences seulement dans les 2 fichiers de preuves admis : ' + $changesAdmis + ' modifie(s) ; git status limite a ces 2 chemins)' }
     else {
-        $R.Ex7 = 'NON CONFORME : ' + $hors.Count + ' difference(s) de manifeste, ' + $horsGit.Count + ' ligne(s) de git status hors des 4 chemins admis'
+        $R.Ex7 = 'NON CONFORME : ' + $hors.Count + ' difference(s) de manifeste, ' + $horsGit.Count + ' ligne(s) de git status hors des 2 chemins admis'
         foreach ($h in $hors) { Write-Host ('  ' + $h) }
         foreach ($h in $horsGit) { Write-Host ('  git: ' + $h) }
     }
@@ -468,11 +518,11 @@ try {
         Afficher-Recap ''
         exit 0
     }
+    if ($ex8Tests) { $R.Statut = 'ARRET (EX-8)'; Afficher-Recap 'code de sortie non nul ou motif EX-8 dans les sorties des tests'; exit 1 }
     $R.Statut = 'NON CONFORME'
     Afficher-Recap ''
     exit 1
 }
 catch {
-    $m = $_.Exception.Message
-    Arreter ('erreur : ' + $m) 1
+    Arreter ('erreur de type ' + $_.Exception.GetType().Name + ' (ligne ' + $_.InvocationInfo.ScriptLineNumber + ')') 1
 }
