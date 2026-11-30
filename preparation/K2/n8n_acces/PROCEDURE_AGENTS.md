@@ -20,24 +20,28 @@ Tous les appels ci-dessous : `& C:\NILS\nils-engine\outils\n8n_acces.ps1 -Agent 
 
 ## Étape 12 bis : passage à v0.4.2 et à l'appelant modifié
 
-Ce que l'agent fait **sans Kris** (SEC-NE-26 §6), les parties 1 et 2 de la fiche 05 (import, credentials, constats) restant à Kris :
+Étape faite par **HÉPHAÏSTOS** (D-111, D-112), **sans Kris** : fiche 05, étape 12 bis (même contenu que ci-dessous). Prérequis supplémentaire : APP-3 requalifié et fusionné sur `main`, avec l'appelant dont le sha256 est **`15c8bf6d7195d3e100dca5b234189e74de3a1ab7b8a4d81f53b4d970c893acd9`** (fichier `preparation\K2\campagnes\workflow_appelant_campagne.json`, vérifié par `(Get-FileHash -Algorithm SHA256 <fichier>).Hash.ToLower()` ; autre valeur : arrêt).
 
-1. **Inventaire** : `-Operation lister` ; relever les identifiants de l'appelant et du candidat v0.4.2 (noms `NILS ENGINE — ...`). Absent de la liste : le workflow n'est pas renommé ou pas tagué, le signaler à ZEUS (Kris), ne rien contourner.
+1. **Inventaire et candidat v0.4.2** : `-Operation lister` ; relever les identifiants de l'appelant en service (renommé et tagué par Kris) et du candidat v0.4.2 (noms `NILS ENGINE — ...`). L'appelant absent de la liste : il n'est pas renommé ou pas tagué, le signaler à ZEUS (Kris), ne rien contourner. Le candidat v0.4.2 absent : vérifier l'empreinte du fichier lu sur `main` (`engine\conducteur\V04_2\candidat\workflow_conducteur_v0_4_2_cand.json` = `d726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278` ; autre valeur : arrêt), puis `-Operation creer -Fichier <ce fichier> -Suffixe 'Conducteur v0.4.2'` ; noter l'identifiant reçu (futur `conducteur_id`).
 2. **Constats de credentials, B1, B2, `callerPolicy`** : `-Operation lire -Id <id>` sur l'appelant et sur le candidat, sortie conservée dans un fichier **hors dépôt** (`| Out-File -Encoding utf8 C:\NILS\campagnes\n8n_travail\<nom>.json`). Relever les types de nœuds, credentials (identifiants), `settings.saveDataSuccessExecution` / `saveDataErrorExecution` / `saveManualExecutions`, `availableInMCP`, `callerPolicy`. Ces constats remplacent les exports faits à la main (fiche 05, 8.2, 8.3, 9.5, 9.6). Rien à écrire dans le dépôt : transmettre les valeurs à ZEUS.
 3. **Empreintes du code et structure de l'appelant** (fiche 05, 9.4) : effectuées par le script à chaque `modifier` et `publier` (E19, C3) ; un refus E19 signifie que le code d'un nœud de garde, ou la structure de l'appelant (nœuds, paramètres, indicateurs `disabled` / `onError`, conditions, connexions), diffère de `main` : arrêter et rapporter.
-4. **Régler « Paramètres »** de l'appelant tagué (`conducteur_id` = identifiant du candidat v0.4.2, `campagnes_ouvertes`, `ouvert_jusqu_au`) :
-   1. `lire` l'appelant vers un fichier de travail ;
-   2. dans le fichier, modifier **seulement** les lignes voulues du code du nœud « Paramètres (à renseigner par Kris) » : une clé par ligne, littéraux simples, ne rien ajouter ; `ouvert_jusqu_au` au plus 7 jours après l'appel, avec décalage horaire (`'2026-12-04T18:00:00+01:00'`) ;
-   3. `-Operation modifier -Id <appelant> -Fichier <fichier de travail>` ;
-   4. `-Operation lire` pour vérifier, puis `-Operation publier -Id <appelant>`.
+4. **Installer l'appelant APP-3 sur place** (l'appelant en service, tagué par Kris, est mis à jour : le script ne crée jamais un appelant, E16). Le fichier de travail est le JSON de référence, **hors dépôt** (`C:\NILS\campagnes\n8n_travail\`), complété ainsi :
+   1. `lire` l'appelant en service vers un fichier d'état (hors dépôt) ; en reporter dans le fichier de travail le **chemin du webhook** (inchangé, E16 ; le fichier d'URL de recette reste valable) et les **identifiants de credentials** (jeton de « Webhook campagne », credential PostgreSQL de « Lire tarifs ») ;
+   2. dans le code de « Paramètres (à renseigner par Kris) » du fichier de travail, **reprendre explicitement de l'état en service** : `conducteur_id` (= identifiant du candidat v0.4.2), `table_registre_id`, `tarif_embedding_usd_par_million`, `enveloppes_usd`, `bornes_jetons` (et `fenetre_requete_usd`, inchangée) ;
+   3. **garder du nouveau JSON `campagne_enveloppe`** (7 entrées, dont `CAMP-QR-02`, `CAMP-QR-01R` et `CAMP-QR-02R` vers `ENV-QUALYS`) : **ne jamais la reprendre de l'état en service ni d'APP-2**, sinon la garde répond `campagne_sans_enveloppe` ;
+   4. `campagnes_ouvertes: []` ; `ouvert_jusqu_au` : `null`, ou au plus 7 jours après l'appel avec décalage horaire (`'2026-12-04T18:00:00+01:00'`) pour le contrôle à coût nul. Une clé par ligne, littéraux simples, ne rien ajouter ;
+   5. `-Operation modifier -Id <appelant> -Fichier <fichier de travail>` ;
+   6. `-Operation lire` pour vérifier (Paramètres, réglages B1 et B2), puis `-Operation publier -Id <appelant>` seulement pour le contrôle de l'étape 5 ci-dessous.
    Le script refuse (code 2) : un plafond au-dessus de la politique (E18), une enveloppe nouvelle, un changement de `bornes_jetons`, `fenetre_requete_usd` ou `tarif_embedding_usd_par_million` (décisions de Kris, étape 9.2), un chemin de webhook modifié (E16), un `conducteur_id` hors du périmètre (E12).
 5. **Contrôle à coût nul** (fiche 05, 12 bis.3) : avec `campagnes_ouvertes: []`, lancer le test (b) de l'étape 10 bis puis la simulation : `powershell -File outils\campagne.ps1 -Campagne preparation\K2\campagnes\CAMP-EVAL-01.json -GoRef GO_CAMP_SIM12B -SimulationSeule`. Attendu : arrêt `refus:campagne_non_ouverte`, code 2, aucune nouvelle ligne `tour` dans la table de registre (le constater par les exécutions : `executions -Id <appelant>`).
 
 ## Étape 12 ter : v0.4.2-r (APP-3)
 
-1. Kris a importé v0.4.2-r, l'a renommé et tagué (fiche de séance, étape 2). `lister` doit le montrer.
+Étape faite par **HÉPHAÏSTOS** (D-111), sans Kris. Prérequis : 12 bis faite ; v0.4.2-r **qualifiée par QUALYS et fusionnée sur `main`**, avec ses lignes de `CODES_ADMIS_E15.txt` (sans elles, `creer` est refusé par E15).
+
+1. **Création** : vérifier l'empreinte du fichier `engine\conducteur\V04_2R\candidat\workflow_conducteur_v0_4_2r_cand.json` lu sur `main` (`0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0` ; autre valeur : arrêt), puis `-Operation creer -Fichier <ce fichier> -Suffixe 'Conducteur v0.4.2-r'` (workflow inactif, tag posé, `availableInMCP` forcé à `false`). `lister` doit le montrer ; noter l'identifiant.
 2. `lire` du candidat : mêmes constats qu'en 12 bis.2.
-3. Régler « Paramètres » comme en 12 bis.4 : `conducteur_id` = identifiant de v0.4.2-r ; les autres valeurs inchangées.
+3. Régler « Paramètres » : l'appelant est **déjà celui d'APP-3** (`15c8bf6d…`, installé en 12 bis.4 : aucun réimport). `lire` l'appelant, ne modifier que `conducteur_id` (= identifiant de v0.4.2-r) ; `table_registre_id`, `tarif_embedding_usd_par_million`, `enveloppes_usd` et `bornes_jetons` restent ceux de 12 bis ; **`campagne_enveloppe` reste celle du JSON d'APP-3 (7 entrées) : ne jamais la reprendre de 12 bis ni d'APP-2** (`CAMP-QR-02` serait refusée, `campagne_sans_enveloppe`). Puis `modifier`, `lire`, `publier`.
 4. Retour arrière : remettre le `conducteur_id` précédent par le même geste (`lire`, `modifier`, `publier`).
 5. Simulation : `campagne.ps1 -Campagne ...\CAMP-QR-02.json -GoRef GO_CAMP_SIM12C -SimulationSeule` (128 tours attendus).
 
