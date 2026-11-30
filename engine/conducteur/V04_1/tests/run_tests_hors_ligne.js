@@ -57,8 +57,7 @@ t('nœuds ajoutés = exactement les 6 nœuds v0.4', () => { const plus = cand.no
 t('connexions : en court-circuitant les 6 nœuds v0.4 et en annulant les 2 renommages, on retrouve exactement les connexions gelées', () => {
   const Cc = JSON.parse(JSON.stringify(cand.connections));
   const suivre = nm => { // un ajout transparent se résout en son successeur de la voie normale
-    if (nm === 'Comprendre et sélectionner') return suivre(Cc[nm].main[0][0].node);
-    if (nm === 'v0.4 Aiguillage') return suivre(Cc['v0.4 Aiguillage seul ?'].main[1][0].node);
+    if (nm === 'Comprendre et sélectionner') return suivre(Cc[nm].main[0][0].node); if (nm === 'v0.4 Aiguillage') return suivre(Cc['v0.4 Aiguillage seul ?'].main[1][0].node);
     if (nm === 'Préparer la rédaction' ) return suivre(Cc['Préparer la rédaction'].main[0][0].node);
     if (nm === 'v0.4 Validation et restitution') return suivre(Cc[nm].main[0][0].node);
     return nm; };
@@ -545,9 +544,9 @@ t('T-14 réversibilité : allumé puis éteint, sortie de « (base) »', () => {
   const off1 = viaNoeud(x, a, false).sortie[0].json, on = viaNoeud(x, a, true).sortie[0].json, off2 = viaNoeud(x, a, false).sortie[0].json;
   return exige(egal(off1, x) && egal(off2, x) && !egal(on, x));
 });
-t('T-15 « selection_v04.js » et « Comprendre et sélectionner » (code assemblé) : ni $env, ni $now, ni données statiques, ni réseau, ni horloge', () => {
-  const src = fs.readFileSync(path.join(R, 'src/selection_v04.js'), 'utf8') + '\n' + fs.readFileSync(path.join(R, 'src/noeuds/n_selection.js'), 'utf8') + '\n' + codesV04['Comprendre et sélectionner'];
-  return exige(!/\$env|\$now|getWorkflowStaticData|\bfetch\(|https?:\/\/|this\.helpers|Date\.now|new Date|Math\.random|require\(['"](https?|net|child_process|fs)/.test(src));
+t('T-15 « selection_v04.js » et « Comprendre et sélectionner » (code assemblé) : ni $env, ni $now, ni données statiques, ni horloge, ni hasard ; le nœud est couvert par le test réseau V-0 (tous les codes v0.4)', () => {
+  const src = fs.readFileSync(path.join(R, 'src/selection_v04.js'), 'utf8') + ' ' + fs.readFileSync(path.join(R, 'src/noeuds/n_selection.js'), 'utf8') + ' ' + codesV04['Comprendre et sélectionner'];
+  return exige(Object.keys(codesV04).includes('Comprendre et sélectionner') && !/\$env|\$now|getWorkflowStaticData|Date\.now|new Date|Math\.random/.test(src));
 });
 t('T-23 principe 4 : aucune correction n\'ajoute d\'opération question, ni ne change registre, lecture_code, refuses, sujet, thème ni la compétence des appels', () => {
   const cas = [["Montre moi l'exercice de bunker", sess1([fx('eos_exercice_putting', 'PUT-00', 'PUT-00')]), false], ['Donne-moi un exercice de bunker', sessQ(qDiag('putting', 'PUT-00')), false], ['Pourquoi je rate dans le bunker du practice ?', sessQ(qDiag('putting', 'PUT-00')), false],

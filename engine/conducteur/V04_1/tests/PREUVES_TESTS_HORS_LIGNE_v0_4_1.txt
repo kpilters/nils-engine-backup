@@ -151,7 +151,7 @@ candidat    bcee7cb7b7018aea6808400af3fcde0e0d1dda91864c73fa830d27127b4e82f6
 [OK] T-12 selection_v04 non booléen → appel_invalide ; drapeau inconnu avec selection_v04 true : aucune correction, refus terminal inchangé  — ok
 [OK] T-13 traces.v04.selection : présente si et seulement si le drapeau est allumé ; ni extrait du message, ni nom de jour, ni valeur de préférence, ni identifiant de question  — {"version":"nils.v04.selection@1","corrections":[{"regle":"S-4","avant":{"capacite":"eos.consulter","symptome":"PUT-00"},"apres":{"capacite":"eos.consulter","symptome":"PJ-11"},"question_ouverte":true},{"regle":"S-2","cles":["indisponibilites"],"retire_base":true}]}
 [OK] T-14 réversibilité : allumé puis éteint, sortie de « (base) »
-[OK] T-15 « selection_v04.js » et « Comprendre et sélectionner » (code assemblé) : ni $env, ni $now, ni données statiques, ni réseau, ni horloge
+[OK] T-15 « selection_v04.js » et « Comprendre et sélectionner » (code assemblé) : ni $env, ni $now, ni données statiques, ni horloge, ni hasard ; le nœud est couvert par le test réseau V-0 (tous les codes v0.4)
 [OK] T-23 principe 4 : aucune correction n'ajoute d'opération question, ni ne change registre, lecture_code, refuses, sujet, thème ni la compétence des appels  — 7 fixtures
 [OK] CA-8 recopies de CS : la normalisation n de selection_v04.js égale celle de « (base) » sur les 187 messages gelés (égalité stricte) ; chaque expression régulière recopiée a la source du code gelé  — 191 messages, 7 expressions
 [OK] ENG-06 éteint : 128 combinaisons des 7 autres drapeaux × { selection_v04 absent, explicite faux } : « Préparer la rédaction » et validation identiques à la v0.4.0 ; traces.v04 identique à la normalisation de version près, sans clé selection  — 256 comparaisons
