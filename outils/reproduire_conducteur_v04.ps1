@@ -9,7 +9,7 @@
   Etapes (arret a la premiere erreur, EX-8) :
    1. parametres : Node absolu, existant, hors dossier "hermes" sauf le binaire de D-064 ; extraction neuve ; commit de main ;
    2. empreinte de node.exe egale a -NodeSha256 (avant toute execution) ; variables NODE_OPTIONS,
-      NODE_PATH, C5_MODULE videes dans ce processus ; "--version" = v22.23.5 ;
+      NODE_PATH, C5_MODULE videes dans ce processus ; "--version" = v22.22.3 ;
    3. git clone --no-hardlinks puis checkout du commit (releve et affiche) ;
    4. empreintes COMPLETES des 4 entrees (export gele, candidat suivi, R3 v1.1, plan P2-a) ;
    5. manifeste AVANT (chemin, taille, SHA-256 ; hors .git) et git status --porcelain vide ;
