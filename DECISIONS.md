@@ -696,3 +696,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - **A-4** : dans le banc, `date_ref` est fixé à la date d'exécution (consigne du banc) ; la sélection n'est pas corrigée, pour ne pas rompre V-0.
 - **Restent à Kris** : A-3 (consigne de référence du comportement textuel, O-7) ; A-5 (liste fermée EOS de référence : 15, 26 ou 10) ; CONT-6 bloquée d'ici là ; CONT-5 dépend d'AV-1.
 - **Lancé** : ALP-Q4 (QUALYS, couche ouverte CONT, cas synthétiques).
+
+## D-073. ENG-04 rendu ; banc de continuité, couche ouverte, intégré à `main`
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (dans le mandat GO 3).
+- **ENG-04** (`preparation/ENG-04/ECARTS_RECETTE_PRODUCTION_v1.md`, `requetes_structure_lecture_seule.sql`) : 15 écarts connus, **aucun ne bloque C6** ; 7 limitent la représentativité de l'Alpha (EC-03, 06, 07, 08, 10, 11, 12). **EC-11** (bases lues par les enveloppes `data` et `debrief` inconnues) est à lever avant tout test avec identité (D-049 A6). Requêtes : un seul `SELECT` sur `pg_catalog`, sans donnée de ligne, corps et politiques en md5 ; à exécuter par Kris sur 4 projets. Points O-1 à O-4 et confirmation du tarif `gpt-6.2-sol` **présentés à Kris (paquet K2)**.
+- **ALP-Q4, couche ouverte CONT** (QUALYS, `qualification/nrleg_cont/`, fusionnée en avance rapide, `ebdae80`) : **jalon de développement, pas une qualification**. 50 cas synthétiques, 218 contrôles, 68 % de négatifs ; sur v0.4.0 : **48 passés, 1 échec, 1 non exécutable** (CONT-5 sous AV-1 B) ; CONT-6 non rédigée (A-5). Harnais hors ligne (`harnais_cont.js`, `b9d97869…`), Node de référence avec `--permission`, résultats reproductibles (`e0eebc6d…` sur deux exécutions), EX-3 v2 = 0.
+- **Constat fonctionnel F-1** (SYNTH-CONT-08-04) : après un exercice de putting, « Montre moi l'exercice de bunker » ressert l'exercice de putting (`exServis.find(...) || exServis[exServis.length - 1]` dans « Comprendre et sélectionner », nœud gelé). **Défaut visible par un joueur** ; règle à fixer par ATHÉNA, correction à classer (nœud gelé : effet sur V-0).
+- **Observation** : dans `L.dispos`, les alternatives `le ` et `les ` ne peuvent jamais correspondre (le texte normalisé n'a pas de double espace) : « je travaille le putting le mardi » ne pose pas `disponibilites`.
+- **Indépendance** : fonctionnelle seulement ; le banc vérifie la cohérence entre spécification et code. La couche scellée (ALP-Q5) reste à faire dans une session dédiée (D-050).

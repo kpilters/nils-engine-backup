@@ -286,6 +286,10 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 | ENG-03 Spécification de continuité v0.4 (E6) | **EN COURS** (ATHÉNA → `preparation/ENG-03/`) ; puis ALP-Q4 (QUALYS, couche ouverte CONT) |
 | ENG-04 / ALP-R0 Écarts recette/production | **EN COURS** (ATHÉNA → `preparation/ENG-04/`, requêtes de structure à exécuter par Kris) |
 | ALP-C4 Préalables SECURITY à C5 et C6 | **EN COURS** (SECURITY → `preparation/ALP-C4/SEC-NE-17`) |
+| ENG-01, ENG-03, ENG-04, ALP-C4 | **RENDUS** (D-071 à D-073) ; paquet K2 présenté à Kris |
+| ALP-Q4 couche ouverte CONT | **FAIT** (jalon, `ebdae80`) : 48/50 ; F-1 à arbitrer |
+| ENG-05 `debrief` atteignable par le conducteur (EC-3) | PROPOSÉ, après ENG-02 ; contrat ATHÉNA |
+| ENG-06 Défauts de sélection F-1 (exercice d'un autre secteur) et `L.dispos` | PROPOSÉ : règle par ATHÉNA, puis correction DEVOS sous drapeau si nœud gelé (V-0) |
 | ALP-C5 Import en recette ; ALP-C6 P2-a | À LANCER après C4 et K2 (autorisation d'import, budget ≤ 3 USD) : **première démonstration du conducteur à un joueur de test** |
 | Quarantaine | Vidage recommandé à Kris (D-069) |
 | Séance n° 2 de Kris | **FAITE** (D-060) : empreintes identiques ; QR-C1 oui ; FP : S1-S5, G1-G5, G10-G14, G16-G17 ; DP : P1 ; VR : P5, G6-G9, G15 → `SIGNALEMENT_NILS_SECURITY_01.md` (à transmettre par Kris) |
