@@ -59,7 +59,7 @@
   fichiers de preuves, si Node n'accepte pas un fichier dans --allow-fs-write.
 .PARAMETER Profil
   Liste fermee : v0.4.0 (defaut : V04_28-11, candidat daf83f8b..., 97 tests), v0.4.1 (V04_1,
-  candidat 715e4388..., 142 tests) ou v0.4.2 (V04_2, ENG-08 puis ENG-05 partie A, candidat d726e5fc..., 188 tests ; voir AfficherProfil). Chaque profil fixe en un seul endroit (table $Profils) dossier,
+  candidat 715e4388..., 142 tests) ou v0.4.2 (V04_2, ENG-08 puis ENG-05 partie A, candidat d726e5fc..., 188 tests ; voir AfficherProfil) ou v0.4.2-r (V04_2R, ENG-09 etape 1, candidat 0da0d185..., 238 tests ; voir AfficherProfil). Chaque profil fixe en un seul endroit (table $Profils) dossier,
   noms de fichiers, empreinte du candidat, nombre de tests et dossiers de l'exception (ii). Les
   entrees externes (export gele, R3 v1.1, plan P2-a) sont communes. Toute autre valeur est refusee.
 .PARAMETER AfficherProfil
@@ -82,7 +82,7 @@ param(
     [Parameter(ParameterSetName = 'Execution')][string]$DecisionKris = '',
     [Parameter(ParameterSetName = 'Execution')][switch]$EcritureDossierTests,
     [Parameter(ParameterSetName = 'Recompter', Mandatory = $true)][string]$Recompter,
-    [Parameter(ParameterSetName = 'Execution')][Parameter(ParameterSetName = 'Recompter')][Parameter(ParameterSetName = 'AfficherProfil', Mandatory = $true)][ValidateSet('v0.4.0', 'v0.4.1', 'v0.4.2')][string]$Profil = 'v0.4.0',
+    [Parameter(ParameterSetName = 'Execution')][Parameter(ParameterSetName = 'Recompter')][Parameter(ParameterSetName = 'AfficherProfil', Mandatory = $true)][ValidateSet('v0.4.0', 'v0.4.1', 'v0.4.2', 'v0.4.2-r')][string]$Profil = 'v0.4.0',
     [Parameter(ParameterSetName = 'AfficherProfil', Mandatory = $true)][switch]$AfficherProfil
 )
 
@@ -109,6 +109,12 @@ $Profils = @{
         CandidatSha = 'd726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278'
         Preuves = 'PREUVES_TESTS_HORS_LIGNE_v0_4_2'; Tests = 188
         ExceptionII = @('V04_2', 'V04_1', 'V04_28-11')  # le comptage porte sur tout engine/conducteur : V04_1 et V04_28-11 restent presents
+    }
+    'v0.4.2-r' = @{
+        Dossier = 'V04_2R'; Candidat = 'workflow_conducteur_v0_4_2r_cand.json'
+        CandidatSha = '0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0'
+        Preuves = 'PREUVES_TESTS_HORS_LIGNE_v0_4_2r'; Tests = 238
+        ExceptionII = @('V04_2R', 'V04_2', 'V04_1', 'V04_28-11')  # ENG-09 etape 1 : le comptage porte sur tout engine/conducteur ; ligne 70 de run_tests_hors_ligne.js identique dans les QUATRE lanceurs (RB-22.2)
     }
 }
 $P = $Profils[$Profil]
