@@ -1176,3 +1176,18 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - DEVOS diagnostique le transport, le verrou resté en place et la latence (`preparation/BOUCLE/DIAG_DLG01_v1.md`).
   - Analyses indépendantes : ATHÉNA ne lit pas l'évaluation de QUALYS.
 - **Constat de ZEUS** [V] : `verrou.lock` est resté à la racine de `CAMP-DIALOGUE-KRIS`. Deux sessions n'ont pas de `synthese.json`. Le diagnostic est confié à DEVOS ; rien n'est supprimé.
+
+## D-097. K5 appliquée par Kris ; effet vérifié par ZEUS
+
+- **Date** : 30/11/2026. **Décideur** : Kris (application) ; ZEUS (vérification).
+- **Application** [D Kris] : 12 règles de refus ajoutées à `.claude/settings.json`, selon la liste de SEC-NE-20b : chemin du dossier restreint en lecture, en écriture et dans les commandes, nom court 8.3, variantes en minuscules. Kris déclare le JSON valide. Sauvegarde `settings.json.avant_K5`, dont Kris a relevé l'empreinte.
+- **Vérification effective [V ZEUS, 30/11]**, sur des chemins inexistants, pour ne rien lire si une règle manquait :
+  - `Read` sous `restreint\ENG-04\` : **refusé**. La nouvelle interdiction est effective sans redémarrage ;
+  - `Read` sous le dossier Hermes : **refusé**. L'ancienne interdiction tient ;
+  - commande PowerShell citant le chemin : **refusée** ;
+  - commande sans rapport (`git log`) : **passe**.
+- **Écarts** :
+  - (1) Le calcul par ZEUS de l'empreinte d'après et la comparaison avec la sauvegarde ont été refusés : la commande lisait `settings.json` par le shell. Non contourné (D-079). Les deux empreintes sont à relever par Kris.
+  - (2) **Effet de bord constaté** : toute commande shell dont le texte cite le chemin est refusée, y compris l'écriture d'un document qui le mentionne. Les agents écrivent donc ces documents avec les outils d'écriture de fichiers, jamais par le shell. Règle ajoutée aux mandats.
+- **Enregistrement** : `.claude/settings.json` est suivi par Git et modifié par Kris. ZEUS ne le commite pas sans l'accord de Kris (fichier de configuration). La sauvegarde `settings.json.avant_K5` reste hors dépôt.
+- **Conséquence** : plus aucun agent ne peut lire ce dossier. Les relevés ENG-04 sont terminés (AC-2 fait). Toute lecture future demandera une décision de Kris.
