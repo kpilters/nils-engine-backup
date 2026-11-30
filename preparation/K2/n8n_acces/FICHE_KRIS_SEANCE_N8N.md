@@ -6,9 +6,14 @@
 
 ## Avant de commencer (conditions posées par SEC-NE-26)
 
-1. **Bloquant 2** : SECURITY a fait son contrôle court de `outils\n8n_acces.ps1` et `outils\n8n_acces_commun.ps1`. Ne pas créer la clé avant.
+1. **Bloquant 2** : SECURITY a fait son contrôle du code (SEC-NE-26b) puis son **contre-contrôle des corrections C1 à C6**, et a rendu un **avis de levée** avec les empreintes finales des deux scripts. **Ne pas créer la clé avant cet avis de levée.**
 2. **Bloquant 3** : la politique est déposée par toi, hors de portée d'écriture des agents (étape 5). Les agents proposent une modification, tu l'appliques.
-3. Le script est fusionné (ou au moins relu au commit livré). Noter le commit relu : `____________`.
+3. **Vérification des empreintes (remplace la relecture du commit)** : dans ta session PowerShell, calculer l'empreinte des deux scripts et la comparer, caractère par caractère, à celles de l'**avis de levée de SECURITY** :
+   - `(Get-FileHash -Algorithm SHA256 C:\NILS\nils-engine\outils\n8n_acces.ps1).Hash.ToLower()`
+   - `(Get-FileHash -Algorithm SHA256 C:\NILS\nils-engine\outils\n8n_acces_commun.ps1).Hash.ToLower()`
+
+   Empreintes de l'avis : `n8n_acces.ps1` = `____________` ; `n8n_acces_commun.ps1` = `____________` ; obtenues = `____________` / `____________`. **En cas de différence, ne crée pas la clé** : arrête et transmets à ZEUS les deux valeurs (pas de secret en jeu).
+4. **Rôles (règle de mandat, D-112)** : HÉPHAÏSTOS est l'opérateur du script ; QUALYS n'utilise que la lecture. Le paramètre `-Agent` du script est **déclaratif** : le script ne peut pas identifier l'agent qui l'appelle, et la même clé sert à tous. Ce n'est pas une isolation technique ; le risque R1 (même compte Windows) reste accepté par toi.
 
 ## Étape 1 : créer le tag
 
@@ -27,8 +32,8 @@ Précautions :
 - **Préfixe exact** : `NILS ENGINE` + espace + tiret cadratin `—` (U+2014, pas `-` ni `–`) + espace ordinaire (pas d'espace insécable). Copier le préfixe depuis cette ligne : `NILS ENGINE — `. Le script compare caractère par caractère.
 - Renommer ne change pas le chemin du webhook de l'appelant : le fichier d'URL de recette (9.3 bis) reste valable. Ne pas toucher au chemin.
 - Vérifier au passage, dans les réglages de chaque workflow concerné : `availableInMCP` à `false` (B2) ; pour l'appelant, exécutions réussies et en erreur à « ne pas enregistrer » et manuelles désactivées (B1) ; `callerPolicy` jamais « any ». Le script refusera de publier ou de modifier un workflow qui ne respecte pas ces réglages (E17).
-- Le candidat tel qu'il sort du dépôt a `availableInMCP: true` : le repasser à `false` avant ou après l'import (fiche 05, étape 8.3).
-- Les candidats sont **importés par toi** (fiche 05, étapes 8, 12 bis.1, 12 ter) : le contrôle E15 du script refuse `require(` et le code des candidats en contient (voir la note de ZEUS, RAPPORT_N8N-ACCES, écart 1). Tant que ce point n'est pas tranché, l'agent ne peut ni créer ni publier un candidat.
+- Le candidat tel qu'il sort du dépôt a `availableInMCP: true` : pour un workflow que **tu** as déjà importé, le repasser à `false` (fiche 05, étape 8.3). Pour un candidat **créé par HÉPHAÏSTOS**, `creer` le force à `false` (ligne affichée et journalisée) : rien à faire.
+- E15 et les candidats (arbitrage de SECURITY, SEC-NE-26b A1) : le contrôle E15 refuse `require(` sauf pour les nœuds listés dans `preparation\K2\n8n_acces\CODES_ADMIS_E15.txt`, lu **sur `main`**. Les candidats v0.4.2 et v0.4.2-r sont créés ensuite par HÉPHAÏSTOS (étapes 12 bis et 12 ter, D-111), une fois le fichier fusionné ; tu n'as plus à les importer à la main.
 
 ## Étape 3 : créer la clé d'API (échéance 90 jours)
 
@@ -81,7 +86,7 @@ Le tarif d'embedding (`tarif_embedding_usd_par_million`) reste à toi seul : le 
 
 Dans ta session PowerShell :
 
-1. `& C:\NILS\nils-engine\outils\n8n_acces.ps1 -Agent DEVOS -Operation lister` : doit afficher exactement les workflows renommés et tagués à l'étape 2 (l'appelant, le candidat v0.4.2, éventuellement v0.4.2-r) et `N workflow(s) dans le perimetre.` Code de sortie 0 (`$LASTEXITCODE`).
+1. `& C:\NILS\nils-engine\outils\n8n_acces.ps1 -Agent HEPHAISTOS -Operation lister` : doit afficher exactement les workflows renommés et tagués à l'étape 2 (l'appelant, le candidat v0.4.2, éventuellement v0.4.2-r) et `N workflow(s) dans le perimetre.` Code de sortie 0 (`$LASTEXITCODE`).
 2. `... -Operation lire -Id <identifiant d'un workflow de production>` : doit répondre `REFUS E8`, code 2, sans nom ni contenu.
 3. Vérifier qu'une ligne est apparue dans `n8n_acces_journal.jsonl` pour chaque commande, sans la clé.
 4. Écart (code 1 ou liste différente) : arrêter, transmettre à ZEUS l'étape, l'attendu et l'obtenu.
@@ -94,4 +99,4 @@ Dans ta session PowerShell :
 
 ## Récapitulatif à envoyer à ZEUS (sans secret)
 
-Étapes faites, commit du script relu, date d'échéance de la clé, identifiants **non secrets** renseignés dans la politique (tag, table, credentials, compétences : oui/non, pas la clé), résultat des trois contrôles de l'étape 6, écarts.
+Étapes faites, empreintes des deux scripts comparées à l'avis de levée (identiques : oui ou non), date d'échéance de la clé, identifiants **non secrets** renseignés dans la politique (tag, table, credentials, compétences : oui/non, pas la clé), résultat des trois contrôles de l'étape 6, écarts.

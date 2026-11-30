@@ -28,7 +28,7 @@ function T {
 
 # ------------------------------------------------------------------ simulateur de transport
 function New-Sim {
-    return @{ Wf = (New-Object System.Collections.Specialized.OrderedDictionary); Ex = (New-Object System.Collections.Specialized.OrderedDictionary); Req = (New-Object System.Collections.ArrayList); Force = (New-Object System.Collections.Specialized.OrderedDictionary); Seq = 0; ListeTout = $false; LastBody = $null }
+    return @{ Wf = (New-Object System.Collections.Specialized.OrderedDictionary); Ex = (New-Object System.Collections.Specialized.OrderedDictionary); Req = (New-Object System.Collections.ArrayList); Force = (New-Object System.Collections.Specialized.OrderedDictionary); Seq = 0; ListeTout = $false; LastBody = $null; StatutCreer = 200 }
 }
 function Get-TagsOk { return @(, @{ id = $TagId; name = 'nils-engine' }) }
 function Add-SimWf {
@@ -82,7 +82,7 @@ function Invoke-Sim {
         $id = 'NewWf' + $sim.Seq
         $w = [ordered]@{ id = $id; name = $b.name; active = $false; updatedAt = '2026-11-30T10:00:00.000Z'; tags = @(); nodes = $b.nodes; connections = $b.connections; settings = $b.settings }
         $sim.Wf[$id] = $w
-        return @{ Statut = 200; Corps = (ConvertTo-Js $w) }
+        return @{ Statut = $sim.StatutCreer; Corps = (ConvertTo-Js $w) }
     }
     $mm = [regex]::Match($c, '^/workflows/([A-Za-z0-9]+)/tags$')
     if ($mm.Success -and $m -eq 'PUT') {
@@ -116,6 +116,9 @@ function Invoke-Sim {
 }
 $TransportSim = { param($Req) Invoke-Sim -Req $Req }
 $RefTravail = { [System.IO.File]::ReadAllText((Join-Path $Depot 'preparation\K2\campagnes\EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt'), $Utf8) }
+# C3 et C5 : en test, les references lues sur main sont remplacees par les fichiers de la copie de travail (ou par des textes de test).
+$RefAppelantTravail = { [System.IO.File]::ReadAllText((Join-Path $Depot 'preparation\K2\campagnes\workflow_appelant_campagne.json'), $Utf8) }
+$RefCodesTravail = { [System.IO.File]::ReadAllText((Join-Path $Depot 'preparation\K2\n8n_acces\CODES_ADMIS_E15.txt'), $Utf8) }
 
 # ------------------------------------------------------------------ politique et dossiers de test
 function New-PolHash {
@@ -147,10 +150,12 @@ function New-EnvTest {
     return @{ Racine = $r; Journal = $j }
 }
 function Run {
-    param($Env, [string]$Op, [string]$Id, [string]$Fichier, [string]$Suffixe, $Sim, [string]$Agent = 'DEVOS', [scriptblock]$Ref = $null)
+    param($Env, [string]$Op, [string]$Id, [string]$Fichier, [string]$Suffixe, $Sim, [string]$Agent = 'HEPHAISTOS', [scriptblock]$Ref = $null, [scriptblock]$RefApp = $null, [scriptblock]$RefCodes = $null)
     $script:Sim = $Sim
     if ($null -eq $Ref) { $Ref = $RefTravail }
-    return (Invoke-N8nAcces -Agent $Agent -Operation $Op -Id $Id -Fichier $Fichier -Suffixe $Suffixe -ModeTest -RacineTest $Env.Racine -Transport $TransportSim -EmpreintesRef $Ref)
+    if ($null -eq $RefApp) { $RefApp = $RefAppelantTravail }
+    if ($null -eq $RefCodes) { $RefCodes = $RefCodesTravail }
+    return (Invoke-N8nAcces -Agent $Agent -Operation $Op -Id $Id -Fichier $Fichier -Suffixe $Suffixe -ModeTest -RacineTest $Env.Racine -Transport $TransportSim -EmpreintesRef $Ref -AppelantRef $RefApp -CodesAdmisRef $RefCodes)
 }
 function Get-Journal {
     param($Env)
@@ -189,10 +194,12 @@ function New-SimBase {
     return $s
 }
 function Set-Ctx {
-    param($Sim, [scriptblock]$Ref = $null)
+    param($Sim, [scriptblock]$Ref = $null, [scriptblock]$RefApp = $null, [scriptblock]$RefCodes = $null)
     $script:Sim = $Sim
     if ($null -eq $Ref) { $Ref = $RefTravail }
-    $script:Ctx = @{ Cle = $Cle; Base = ($UrlBase + '/api/v1'); BaseRacine = $UrlBase; Pol = $script:PolObj; Transport = $TransportSim; EmpreintesRef = $Ref; Sortie = (New-Object System.Collections.ArrayList); CacheE8 = @{}; IdCree = $null; IdWf = $null; NomWf = $null; ShaCorps = $null; Incident = $null; NbRequetes = 0 }
+    if ($null -eq $RefApp) { $RefApp = $RefAppelantTravail }
+    if ($null -eq $RefCodes) { $RefCodes = $RefCodesTravail }
+    $script:Ctx = @{ Cle = $Cle; Base = ($UrlBase + '/api/v1'); BaseRacine = $UrlBase; Pol = $script:PolObj; Transport = $TransportSim; EmpreintesRef = $Ref; AppelantRef = $RefApp; CodesAdmisRef = $RefCodes; CodesAdmis = $null; E15Admis = (New-Object System.Collections.ArrayList); ReglageForce = $null; Sortie = (New-Object System.Collections.ArrayList); CacheE8 = @{}; IdCree = $null; IdWf = $null; NomWf = $null; ShaCorps = $null; Incident = $null; NbRequetes = 0 }
 }
 function Get-CodeRefus {
     param([scriptblock]$B)
@@ -205,9 +212,9 @@ function Get-CodeRefus {
 }
 function Chk {
     # Code de refus (ou OK) d'un contenu soumis a Test-N8nContenu.
-    param($Nodes, $Settings = @{ executionOrder = 'v1' }, [string]$Op = 'creer', $Etat = $null, $Sim = $null, [scriptblock]$Ref = $null)
+    param($Nodes, $Settings = @{ executionOrder = 'v1' }, [string]$Op = 'creer', $Etat = $null, $Sim = $null, [scriptblock]$Ref = $null, [scriptblock]$RefCodes = $null)
     if ($null -eq $Sim) { $Sim = New-SimBase }
-    Set-Ctx -Sim $Sim -Ref $Ref
+    Set-Ctx -Sim $Sim -Ref $Ref -RefCodes $RefCodes
     $wf = J (Wf ($script:Prefixe + 'T') $Nodes $Settings)
     return (Get-CodeRefus { Test-N8nContenu -Wf $wf -Etat $Etat -Operation $Op })
 }
@@ -263,7 +270,7 @@ T 'E1' '-ModeTest : le dossier officiel est refuse' { (Get-CodeRefus { Resolve-N
 T 'E1' '-ModeTest : une racine dans le depot est refusee' { (Get-CodeRefus { Resolve-N8nRacine -ModeTest -RacineTest (Join-Path $Depot 'outils') }) -ceq 'E1' }
 T 'E1' 'Invoke hors -ModeTest avec -RacineTest : refus, aucune requete' {
     $s = New-Sim; $script:Sim = $s
-    $r = Invoke-N8nAcces -Agent 'DEVOS' -Operation 'lister' -RacineTest $E0.Racine
+    $r = Invoke-N8nAcces -Agent 'HEPHAISTOS' -Operation 'lister' -RacineTest $E0.Racine
     ($r.Code -eq 2) -and ($r.Requetes -eq 0)
 }
 foreach ($u in @('http://n8n.exemple.test', 'https://user:pw@n8n.exemple.test', 'https://n8n.exemple.test/?a=1', 'https://n8n.exemple.test/../x', 'ftp://n8n.exemple.test', 'n8n.exemple.test', 'https://n8n.exemple.test/a b')) {
@@ -354,11 +361,11 @@ T 'E3' 'seul en-tete d authentification : X-N8N-API-KEY' {
     $ok -and ($s.Req.Count -eq 1)
 }
 T 'E3' 'transport simule refuse hors -ModeTest' {
-    $r = Invoke-N8nAcces -Agent 'DEVOS' -Operation 'lister' -Transport $TransportSim
+    $r = Invoke-N8nAcces -Agent 'HEPHAISTOS' -Operation 'lister' -Transport $TransportSim
     $r.Code -eq 2
 }
 T 'E3' 'en -ModeTest, un transport simule est obligatoire (jamais de reseau de repli)' {
-    $r = Invoke-N8nAcces -Agent 'DEVOS' -Operation 'lister' -ModeTest -RacineTest $E0.Racine
+    $r = Invoke-N8nAcces -Agent 'HEPHAISTOS' -Operation 'lister' -ModeTest -RacineTest $E0.Racine
     $r.Code -eq 2
 }
 T 'E3' 'un seul appel reseau dans le code, dans la fonction de transport' {
@@ -367,7 +374,7 @@ T 'E3' 'un seul appel reseau dans le code, dans la fonction de transport' {
 }
 T 'E3' 'le CLI refuse -SimulateurTest sans -ModeTest' {
     $sim = Join-Path $Tmp 'sim1.ps1'; [System.IO.File]::WriteAllText($sim, '{ param($Req) @{ Statut = 200; Corps = "{}" } }', $Utf8)
-    $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Depot 'outils\n8n_acces.ps1') -Agent DEVOS -Operation lister -SimulateurTest $sim
+    $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Depot 'outils\n8n_acces.ps1') -Agent HEPHAISTOS -Operation lister -SimulateurTest $sim
     $LASTEXITCODE -eq 2
 }
 
@@ -448,13 +455,13 @@ T 'E5' 'aucun appel de webhook ni d execution dans la table des appels' {
 
 # ================================================================== E6
 T 'E6' '-Agent absent : refus' { $s = New-SimBase; $r = Run -Env $E0 -Op 'lister' -Sim $s -Agent ''; ($r.Code -eq 2) -and ($s.Req.Count -eq 0) }
-T 'E6' '-Agent autre que DEVOS ou QUALYS : refus' { $s = New-SimBase; $r = Run -Env $E0 -Op 'lister' -Sim $s -Agent 'ZEUS'; ($r.Code -eq 2) -and ($s.Req.Count -eq 0) }
-T 'E6' '-Agent en minuscules : refus (comparaison exacte)' { $s = New-SimBase; $r = Run -Env $E0 -Op 'lister' -Sim $s -Agent 'devos'; $r.Code -eq 2 }
-T 'E6' 'DEVOS et QUALYS acceptes et journalises' {
+T 'E6' '-Agent autre que HEPHAISTOS ou QUALYS : refus' { $s = New-SimBase; $r = Run -Env $E0 -Op 'lister' -Sim $s -Agent 'ZEUS'; ($r.Code -eq 2) -and ($s.Req.Count -eq 0) }
+T 'E6' '-Agent en minuscules : refus (comparaison exacte)' { $s = New-SimBase; $r = Run -Env $E0 -Op 'lister' -Sim $s -Agent 'hephaistos'; $r.Code -eq 2 }
+T 'E6' 'HEPHAISTOS et QUALYS acceptes et journalises' {
     $env5 = New-EnvTest 'e6a'; $s = New-SimBase
-    $a = Run -Env $env5 -Op 'lister' -Sim $s -Agent 'DEVOS'; $b = Run -Env $env5 -Op 'lister' -Sim $s -Agent 'QUALYS'
+    $a = Run -Env $env5 -Op 'lister' -Sim $s -Agent 'HEPHAISTOS'; $b = Run -Env $env5 -Op 'lister' -Sim $s -Agent 'QUALYS'
     $j = Get-Journal $env5
-    ($a.Code -eq 0) -and ($b.Code -eq 0) -and ($j.Count -eq 2) -and ($j[0].agent -ceq 'DEVOS') -and ($j[1].agent -ceq 'QUALYS')
+    ($a.Code -eq 0) -and ($b.Code -eq 0) -and ($j.Count -eq 2) -and ($j[0].agent -ceq 'HEPHAISTOS') -and ($j[1].agent -ceq 'QUALYS')
 }
 T 'E6' 'le parametre -Agent du CLI est obligatoire' {
     $e = $null; $t = $null
@@ -1076,7 +1083,7 @@ T 'E21' 'une ligne JSON par operation, avec les champs demandes' {
     [void](Run -Env $env10 -Op 'lister' -Sim $s); [void](Run -Env $env10 -Op 'lire' -Id 'ConducteurV042' -Sim $s)
     $j = @(Get-Journal $env10)
     $champs = @($j[1].PSObject.Properties | ForEach-Object { $_.Name })
-    ($j.Count -eq 2) -and ($j[1].agent -ceq 'DEVOS') -and ($j[1].operation -ceq 'lire') -and ($j[1].workflow_id -ceq 'ConducteurV042') -and ($j[1].workflow_nom -ceq ($script:Prefixe + 'Conducteur v0.4.2')) -and ($j[1].resultat -ceq 'ok') -and ($j[1].horodatage -match '^\d{4}-\d{2}-\d{2}T') -and ($champs -contains 'sha256_corps') -and ($champs -contains 'code')
+    ($j.Count -eq 2) -and ($j[1].agent -ceq 'HEPHAISTOS') -and ($j[1].operation -ceq 'lire') -and ($j[1].workflow_id -ceq 'ConducteurV042') -and ($j[1].workflow_nom -ceq ($script:Prefixe + 'Conducteur v0.4.2')) -and ($j[1].resultat -ceq 'ok') -and ($j[1].horodatage -match '^\d{4}-\d{2}-\d{2}T') -and ($champs -contains 'sha256_corps') -and ($champs -contains 'code')
 }
 T 'E21' 'refus journalise avec son code, sans nom du workflow refuse' {
     $env10 = New-EnvTest 'e21b'; $s = New-SimBase
@@ -1179,11 +1186,11 @@ T 'E23' 'CLI : codes de sortie 0, 2 et 1 (processus separe, simulateur de transp
     $simOk = Join-Path $Tmp 'simcli_ok.ps1'; [System.IO.File]::WriteAllText($simOk, '{ param($Req) @{ Statut = 200; Corps = ''{"data":[]}'' } }', $Utf8)
     $simKo = Join-Path $Tmp 'simcli_ko.ps1'; [System.IO.File]::WriteAllText($simKo, '{ param($Req) @{ Statut = 500; Corps = ''{}'' } }', $Utf8)
     $cli = Join-Path $Depot 'outils\n8n_acces.ps1'
-    $o0 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $cli -Agent DEVOS -Operation lister -ModeTest -RacineTest $env11.Racine -SimulateurTest $simOk
+    $o0 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $cli -Agent HEPHAISTOS -Operation lister -ModeTest -RacineTest $env11.Racine -SimulateurTest $simOk
     $c0 = $LASTEXITCODE
-    $o2 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $cli -Agent DEVOS -Operation credentials -ModeTest -RacineTest $env11.Racine -SimulateurTest $simOk
+    $o2 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $cli -Agent HEPHAISTOS -Operation credentials -ModeTest -RacineTest $env11.Racine -SimulateurTest $simOk
     $c2 = $LASTEXITCODE
-    $o1 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $cli -Agent DEVOS -Operation lister -ModeTest -RacineTest $env11.Racine -SimulateurTest $simKo
+    $o1 = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $cli -Agent HEPHAISTOS -Operation lister -ModeTest -RacineTest $env11.Racine -SimulateurTest $simKo
     $c1 = $LASTEXITCODE
     ($c0 -eq 0) -and ($c2 -eq 2) -and ($c1 -eq 1) -and (($o0 -join "`n") -match '0 workflow') -and (($o2 -join "`n") -match 'REFUS E4')
 }
@@ -1212,7 +1219,7 @@ T 'E24' 'non-regression E8 : meme avec le tag mais sans prefixe' {
 T 'E24' 'cycle complet lire -> modifier de l appelant : Parametres regle (campagne ouverte + echeance), PUT emis' {
     $env12 = New-EnvTest 'e24c'; $s = New-SimBase
     $app = New-Appelant
-    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
     $r1 = Run -Env $env12 -Op 'lire' -Id 'AppelantId01' -Sim $s
     $obj = $r1.Texte | ConvertFrom-Json
     $n = Get-NoeudParNom $obj $script:NomParametres
@@ -1227,13 +1234,14 @@ T 'E24' 'cycle complet lire -> modifier de l appelant : Parametres regle (campag
 T 'E24' 'cycle publier / depublier de l appelant conforme' {
     $env12 = New-EnvTest 'e24d'; $s = New-SimBase
     $app = New-Appelant
-    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
     $a = Run -Env $env12 -Op 'publier' -Id 'AppelantId01' -Sim $s
     $b = Run -Env $env12 -Op 'depublier' -Id 'AppelantId01' -Sim $s
     if ($a.Code -ne 0) { Write-Output ('   detail : ' + $a.Texte) }
     ($a.Code -eq 0) -and ($b.Code -eq 0)
 }
 $FichierCandidat = Join-Path $Depot 'engine\conducteur\V04_2R\candidat\workflow_conducteur_v0_4_2r_cand.json'
+$FichierCandidatV042 = Join-Path $Depot 'engine\conducteur\V04_2\candidat\workflow_conducteur_v0_4_2_cand.json'
 function New-CandidatNeutralise {
     # Copie du candidat reel dont les appels require( sont neutralises et availableInMCP repasse a false (geste de Kris, etape 8.3) : sert a verifier que TOUT le reste du candidat passe E10 a E20.
     param([switch]$GarderMcp)
@@ -1243,20 +1251,34 @@ function New-CandidatNeutralise {
     [System.IO.File]::WriteAllText($f, $t, $Utf8)
     return $f
 }
-T 'E24' 'CONFLIT DE CONTRAT : le candidat v0.4.2-r reel contient require(...) (crypto, modules embarques) : E15 le refuse (a arbitrer par ZEUS)' {
+T 'E24' 'arbitrage A1 (SEC-NE-26b) : le candidat v0.4.2-r reel contient require(...) ; liste des codes admis absente de main : E15 le refuse, aucune requete' {
     $env12 = New-EnvTest 'e24e'; $s = New-SimBase
-    $r = Run -Env $env12 -Op 'creer' -Fichier $FichierCandidat -Suffixe 'Conducteur v0.4.2-r-cand' -Sim $s
+    $r = Run -Env $env12 -Op 'creer' -Fichier $FichierCandidat -Suffixe 'Conducteur v0.4.2-r-cand' -Sim $s -RefCodes { '' }
     ($r.Code -eq 2) -and $r.Texte.Contains('E15') -and ($s.Req.Count -eq 0)
+}
+T 'E24' 'arbitrage A1 : le candidat v0.4.2-r reel (liste du depot) passe E10 a E20, availableInMCP force a false, tag pose, 6 noeuds admis journalises' {
+    $env12 = New-EnvTest 'e24e2'; $s = New-SimBase
+    $r = Run -Env $env12 -Op 'creer' -Fichier $FichierCandidat -Suffixe 'Conducteur v0.4.2-r-cand' -Sim $s
+    $j = @(Get-Journal $env12)
+    if ($r.Code -ne 0) { Write-Output ('   detail : ' + $r.Texte) }
+    ($r.Code -eq 0) -and ($s.Wf['NewWf1'].tags[0].id -ceq $TagId) -and ((ConvertFrom-Json $s.LastBody).settings.availableInMCP -eq $false) -and (@($j[0].e15_admis).Count -eq 6) -and ($j[0].reglage_force -ceq 'availableInMCP')
+}
+T 'E24' 'arbitrage A1 : le candidat v0.4.2 reel (liste du depot) passe E10 a E20 et 4 noeuds sont admis' {
+    $env12 = New-EnvTest 'e24e3'; $s = New-SimBase
+    $r = Run -Env $env12 -Op 'creer' -Fichier $FichierCandidatV042 -Suffixe 'Conducteur v0.4.2-cand' -Sim $s
+    $j = @(Get-Journal $env12)
+    if ($r.Code -ne 0) { Write-Output ('   detail : ' + $r.Texte) }
+    ($r.Code -eq 0) -and (@($j[0].e15_admis).Count -eq 4)
 }
 T 'E24' 'candidat v0.4.2-r reel, require( neutralise : creer passe E10 a E20 (credentials, types, hotes, cibles) et le tag est pose' {
     $env12 = New-EnvTest 'e24g'; $s = New-SimBase
     $r = Run -Env $env12 -Op 'creer' -Fichier (New-CandidatNeutralise) -Suffixe 'Conducteur v0.4.2-r-cand' -Sim $s
     ($r.Code -eq 0) -and ($s.Wf['NewWf1'].name -ceq ($script:Prefixe + 'Conducteur v0.4.2-r-cand')) -and ($s.Wf['NewWf1'].tags[0].id -ceq $TagId)
 }
-T 'E24' 'candidat v0.4.2-r reel tel que livre : availableInMCP true herite a l import -> E17 (Kris le repasse a false, etape 8.3)' {
+T 'E24' 'candidat v0.4.2-r reel tel que livre (availableInMCP true) : force a false par creer (A2), plus de refus E17' {
     $env12 = New-EnvTest 'e24j'; $s = New-SimBase
     $r = Run -Env $env12 -Op 'creer' -Fichier (New-CandidatNeutralise -GarderMcp) -Suffixe 'Conducteur v0.4.2-r-cand' -Sim $s
-    ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and ($s.Req.Count -eq 0)
+    ($r.Code -eq 0) -and ((ConvertFrom-Json $s.LastBody).settings.availableInMCP -eq $false)
 }
 T 'E24' 'candidat v0.4.2-r reel (neutralise) : refuse si le credential OpenAI n est pas dans la politique' {
     $p = New-PolHash -Journal (Join-Path $Tmp 'jq'); $p.credentials = @($p.credentials | Where-Object { $_.type -ne 'openAiApi' })
@@ -1348,28 +1370,28 @@ T 'E26' 'prefixe de la politique different : politique rejetee' {
 T 'E27' 'publier : webhook portant le jeton, reglages B1 absents sur l etat : refus, aucun POST activate' {
     $env13 = New-EnvTest 'e27a'; $s = New-SimBase
     $app = New-Appelant; $app.settings.saveDataSuccessExecution = 'all'
-    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
     $r = Run -Env $env13 -Op 'publier' -Id 'AppelantId01' -Sim $s
     ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and (@(Get-Ecritures $s).Count -eq 0)
 }
 T 'E27' 'publier : chemin de webhook invalide sur l etat : refus (E16)' {
     $env13 = New-EnvTest 'e27b'; $s = New-SimBase
     $app = New-Appelant; (Get-NoeudParNom $app 'Webhook campagne').parameters.path = 'chemin_invalide'
-    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
     $r = Run -Env $env13 -Op 'publier' -Id 'AppelantId01' -Sim $s
     ($r.Code -eq 2) -and $r.Texte.Contains('E16') -and (@(Get-Ecritures $s).Count -eq 0)
 }
 T 'E27' 'publier : authentification du webhook retiree sur l etat : refus (E16)' {
     $env13 = New-EnvTest 'e27c'; $s = New-SimBase
     $app = New-Appelant; (Get-NoeudParNom $app 'Webhook campagne').parameters.authentication = 'none'
-    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
     $r = Run -Env $env13 -Op 'publier' -Id 'AppelantId01' -Sim $s
     ($r.Code -eq 2) -and $r.Texte.Contains('E16')
 }
 T 'E27' 'publier : callerPolicy any sur l etat : refus (E17)' {
     $env13 = New-EnvTest 'e27d'; $s = New-SimBase
     $app = New-Appelant; Add-Member -InputObject $app.settings -NotePropertyName callerPolicy -NotePropertyValue 'any' -Force
-    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
     $r = Run -Env $env13 -Op 'publier' -Id 'AppelantId01' -Sim $s
     ($r.Code -eq 2) -and $r.Texte.Contains('E17')
 }
@@ -1388,14 +1410,14 @@ T 'E27' 'publier : un credential hors liste ajoute a l etat : refus' {
 T 'E27' 'publier : etat conforme : POST activate emis une seule fois' {
     $env13 = New-EnvTest 'e27g'; $s = New-SimBase
     $app = New-Appelant
-    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
     $r = Run -Env $env13 -Op 'publier' -Id 'AppelantId01' -Sim $s
     (@((Get-Reqs $s) | Where-Object { $_ -eq 'POST /workflows/AppelantId01/activate' }).Count -eq 1) -and ($r.Code -eq 0)
 }
 T 'E27' 'modifier puis publier : le geste complet (etat relu avant publier)' {
     $env13 = New-EnvTest 'e27h'; $s = New-SimBase
     $app = New-Appelant
-    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
     $obj = (Run -Env $env13 -Op 'lire' -Id 'AppelantId01' -Sim $s).Texte | ConvertFrom-Json
     $f = Save-Json $obj 'e27h.json'
     $a = Run -Env $env13 -Op 'modifier' -Id 'AppelantId01' -Fichier $f -Sim $s
@@ -1403,10 +1425,405 @@ T 'E27' 'modifier puis publier : le geste complet (etat relu avant publier)' {
     ($a.Code -eq 0) -and ($b.Code -eq 0)
 }
 
+# ================================================================== C1 (SEC-NE-26b) : -Agent HEPHAISTOS|QUALYS, profil QUALYS en lecture (regle de mandat)
+T 'C1' 'les valeurs admises de -Agent sont HEPHAISTOS et QUALYS (DEVOS est refuse)' {
+    $s = New-SimBase; $r = Run -Env $E0 -Op 'lister' -Sim $s -Agent 'DEVOS'
+    ($r.Code -eq 2) -and $r.Texte.Contains('E6') -and ($s.Req.Count -eq 0) -and (($script:Agents -join ',') -ceq 'HEPHAISTOS,QUALYS')
+}
+foreach ($op in @('creer', 'modifier', 'publier', 'depublier', 'supprimer')) {
+    $oo = $op
+    T 'C1' ('-Agent QUALYS : ecriture refusee sans requete (code 2, E6, journalisee) : ' + $oo) {
+        $e = New-EnvTest ('c1_' + $oo); $s = New-SimBase
+        $f = Save-Json (Wf ($script:Prefixe + 'Q') @((Nd (B 'manualTrigger') 'D'))) ('c1_' + $oo + '.json')
+        $id = ''; $fi = ''
+        if ($oo -ne 'creer') { $id = 'ConducteurV042' }
+        if ($oo -eq 'creer' -or $oo -eq 'modifier') { $fi = $f }
+        $r = Run -Env $e -Op $oo -Id $id -Fichier $fi -Sim $s -Agent 'QUALYS'
+        $j = @(Get-Journal $e)
+        ($r.Code -eq 2) -and $r.Texte.Contains('E6') -and ($r.Requetes -eq 0) -and ($s.Req.Count -eq 0) -and ($j.Count -eq 1) -and ($j[0].code -ceq 'E6') -and ($j[0].agent -ceq 'QUALYS') -and ($j[0].resultat -ceq 'refus')
+    }
+}
+foreach ($op in @('lister', 'lire', 'executions', 'execution')) {
+    $oo = $op
+    T 'C1' ('-Agent QUALYS : lecture admise : ' + $oo) {
+        $e = New-EnvTest ('c1l_' + $oo); $s = New-SimBase
+        $s.Ex['31'] = '{"id":"31","workflowId":"ConducteurV042","status":"success"}'
+        $id = ''
+        if ($oo -eq 'lire' -or $oo -eq 'executions') { $id = 'ConducteurV042' }
+        if ($oo -eq 'execution') { $id = '31' }
+        $r = Run -Env $e -Op $oo -Id $id -Sim $s -Agent 'QUALYS'
+        ($r.Code -eq 0) -and ((Get-Ecritures $s).Count -eq 0)
+    }
+}
+T 'C1' '-Agent QUALYS : une operation inconnue reste un refus E4' { $s = New-SimBase; $r = Run -Env $E0 -Op 'credentials' -Sim $s -Agent 'QUALYS'; ($r.Code -eq 2) -and $r.Texte.Contains('E4') -and ($s.Req.Count -eq 0) }
+T 'C1' '-Agent HEPHAISTOS : les neuf operations restent admises (creer, modifier, publier, depublier, supprimer)' {
+    $e = New-EnvTest 'c1h'; $s = New-SimBase
+    $f = Save-Json (Wf ($script:Prefixe + 'H') @((Nd (B 'manualTrigger') 'D'))) 'c1h.json'
+    $a = Run -Env $e -Op 'creer' -Fichier $f -Sim $s
+    $b = Run -Env $e -Op 'modifier' -Id 'ConducteurV042' -Fichier $f -Sim $s
+    $c = Run -Env $e -Op 'publier' -Id 'ConducteurV042' -Sim $s
+    $d = Run -Env $e -Op 'depublier' -Id 'ConducteurV042' -Sim $s
+    $g = Run -Env $e -Op 'supprimer' -Id 'ConducteurV042' -Sim $s
+    ($a.Code -eq 0) -and ($b.Code -eq 0) -and ($c.Code -eq 0) -and ($d.Code -eq 0) -and ($g.Code -eq 0)
+}
+T 'C1' 'le profil QUALYS est documente comme regle de mandat (-Agent declaratif) dans l aide du script et dans le code' {
+    $a = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces.ps1'), $Utf8)
+    $b = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8)
+    $a.Contains('DECLARATIF') -and $a.Contains('REGLE DE MANDAT') -and $a.Contains('ne peut pas identifier') -and $b.Contains('DECLARATIF') -and $b.Contains('REGLE DE MANDAT')
+}
+
+# ================================================================== C2 : en -ModeTest, une cle qui ne commence pas par CLE-FICTIVE- est refusee avant tout appel au transport
+T 'C2' 'racine de test contenant une cle non fictive : refus E1, zero appel au transport, cle absente de la sortie et du journal' {
+    $e = New-EnvTest 'c2a'; $s = New-SimBase
+    $vraie = 'REELLE-0123456789abcdef-NE-DOIT-PAS-SORTIR'
+    [System.IO.File]::WriteAllText((Join-Path $e.Racine 'cle_api.txt'), ($vraie + "`r`n"), $Utf8)
+    $r = Run -Env $e -Op 'lister' -Sim $s
+    $j = @(Get-Journal $e); $brut = ''
+    if (Test-Path -LiteralPath (Join-Path $e.Journal 'n8n_acces_journal.jsonl')) { $brut = [System.IO.File]::ReadAllText((Join-Path $e.Journal 'n8n_acces_journal.jsonl'), $Utf8) }
+    ($r.Code -eq 2) -and $r.Texte.Contains('E1') -and ($r.Requetes -eq 0) -and ($s.Req.Count -eq 0) -and -not $r.Texte.Contains($vraie) -and -not $brut.Contains($vraie) -and ($j.Count -eq 1) -and ($j[0].code -ceq 'E1')
+}
+foreach ($cc in @('clE-fictive-0123456789abcdef', 'CLE-FICTIVE0123456789abcdef', ' 0123456789abcdef0123', 'XCLE-FICTIVE-0123456789abcdef')) {
+    $c3 = $cc
+    T 'C2' ('cle refusee en -ModeTest : ' + $c3) {
+        $e = New-EnvTest ('c2b_' + [guid]::NewGuid().ToString('N')); $s = New-SimBase
+        [System.IO.File]::WriteAllText((Join-Path $e.Racine 'cle_api.txt'), ($c3 + "`n"), $Utf8)
+        $r = Run -Env $e -Op 'lister' -Sim $s
+        ($r.Code -eq 2) -and ($s.Req.Count -eq 0)
+    }
+}
+T 'C2' 'la cle fictive CLE-FICTIVE-... est admise en -ModeTest (le transport simule est appele)' { $s = New-SimBase; $r = Run -Env $E0 -Op 'lister' -Sim $s; ($r.Code -eq 0) -and ($s.Req.Count -eq 1) }
+T 'C2' 'le refus a lieu avant toute operation, y compris une lecture' {
+    $e = New-EnvTest 'c2c'; $s = New-SimBase
+    [System.IO.File]::WriteAllText((Join-Path $e.Racine 'cle_api.txt'), "pas-fictive-0123456789abcdef`n", $Utf8)
+    $r = Run -Env $e -Op 'lire' -Id 'ConducteurV042' -Sim $s
+    ($r.Code -eq 2) -and ($s.Req.Count -eq 0)
+}
+
+# ================================================================== C3 : structure de l'appelant figee sur la reference lue sur main
+function Chk-App {
+    param([scriptblock]$Mod, [string]$Op = 'publier', [scriptblock]$RefApp = $null)
+    $w = New-Appelant
+    if ($null -ne $Mod) { & $Mod $w }
+    Set-Ctx -Sim (New-SimBase) -RefApp $RefApp
+    $wf = J $w
+    return (Get-CodeRefus { Test-N8nContenu -Wf $wf -Etat $wf -Operation $Op })
+}
+function Get-NoeudParType { param($W, [string]$Type) foreach ($n in $W.nodes) { if ($n.type -ceq $Type) { return $n } } return $null }
+T 'C3' 'appelant de reference complete (identifiants, chemin, Parametres, credentials, position, notes, webhookId differents) : accepte' {
+    (Chk-App { param($w)
+            foreach ($n in $w.nodes) { $n.position = @(7, 7); Add-Member -InputObject $n -NotePropertyName notes -NotePropertyValue 'note libre' -Force; Add-Member -InputObject $n -NotePropertyName webhookId -NotePropertyValue 'W-123' -Force }
+        }) -ceq 'OK'
+}
+T 'C3' 'appelant complete : modifier accepte aussi' { (Chk-App $null 'modifier') -ceq 'OK' }
+T 'C3' 'disabled true sur Garde campagne : refus E19' { (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName disabled -NotePropertyValue $true -Force }) -ceq 'E19' }
+T 'C3' 'disabled false ajoute (absent et valeur par defaut non confondus) : refus E19' { (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName disabled -NotePropertyValue $false -Force }) -ceq 'E19' }
+T 'C3' 'onError ajoute sur Garde campagne : refus E19' { (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName onError -NotePropertyValue 'continueRegularOutput' -Force }) -ceq 'E19' }
+T 'C3' 'onError retire du noeud executeWorkflow : refus E19' { (Chk-App { param($w) [void](Get-NoeudParType $w 'n8n-nodes-base.executeWorkflow').PSObject.Properties.Remove('onError') }) -ceq 'E19' }
+T 'C3' 'continueOnFail ajoute : refus E19' { (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Mesurer') -NotePropertyName continueOnFail -NotePropertyValue $true -Force }) -ceq 'E19' }
+T 'C3' 'alwaysOutputData retire de Lire registre : refus E19' { (Chk-App { param($w) [void](Get-NoeudParNom $w 'Lire registre').PSObject.Properties.Remove('alwaysOutputData') }) -ceq 'E19' }
+T 'C3' 'executeOnce, retryOnFail, maxTries, waitBetweenTries ajoutes : refus E19' {
+    $ok = $true
+    foreach ($f in @('executeOnce', 'retryOnFail', 'maxTries', 'waitBetweenTries')) {
+        $ff = $f
+        if ((Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Mesurer') -NotePropertyName $ff -NotePropertyValue 3 -Force }) -cne 'E19') { $ok = $false }
+    }
+    $ok
+}
+T 'C3' 'condition du if Garde ok ? modifiee : refus E19' { (Chk-App { param($w) (Get-NoeudParNom $w 'Garde ok ?').parameters.conditions.conditions[0].leftValue = '={{ true }}' }) -ceq 'E19' }
+T 'C3' 'condition du if Appel autorise ? modifiee : refus E19' { (Chk-App { param($w) $n = Get-NoeudParType $w 'n8n-nodes-base.if'; foreach ($x in $w.nodes) { if ($x.type -ceq 'n8n-nodes-base.if' -and $x.name -cne 'Garde ok ?') { $x.parameters.conditions.conditions[0].leftValue = '={{ 1 === 1 }}' } } }) -ceq 'E19' }
+T 'C3' 'webhook recable directement vers executeWorkflow : refus E19' {
+    (Chk-App { param($w) $ew = Get-NoeudParType $w 'n8n-nodes-base.executeWorkflow'; $w.connections.'Webhook campagne'.main[0][0].node = $ew.name }) -ceq 'E19'
+}
+T 'C3' 'connexion supprimee : refus E19' { (Chk-App { param($w) $w.connections.'Garde campagne'.main[0] = @() }) -ceq 'E19' }
+T 'C3' 'noeud ajoute : refus E19' { (Chk-App { param($w) $w.nodes = @($w.nodes) + @(J (Nd (B 'noOp') 'Noeud ajoute')) }) -ceq 'E19' }
+T 'C3' 'noeud retire (Lire registre) : refus E19' { (Chk-App { param($w) $w.nodes = @($w.nodes | Where-Object { $_.name -cne 'Lire registre' }) }) -ceq 'E19' }
+T 'C3' 'parametre d un noeud autre que le code modifie (operation du dataTable) : refus E19' { (Chk-App { param($w) (Get-NoeudParNom $w 'Inscrire registre').parameters.operation = 'upsert' }) -ceq 'E19' }
+T 'C3' 'typeVersion modifiee : refus E19' { (Chk-App { param($w) (Get-NoeudParNom $w 'Garde ok ?').typeVersion = 2 }) -ceq 'E19' }
+T 'C3' 'type d un noeud modifie : refus' { (Chk-App { param($w) (Get-NoeudParNom $w 'Garde ok ?').type = 'n8n-nodes-base.noOp' }) -in @('E19') }
+T 'C3' 'autres parametres du webhook modifies (httpMethod) : refus E19' { (Chk-App { param($w) (Get-NoeudParType $w 'n8n-nodes-base.webhook').parameters.httpMethod = 'GET' }) -in @('E19', 'E16') }
+T 'C3' 'publier de bout en bout : un Garde campagne desactive sur l etat n est jamais publie (aucun POST activate)' {
+    $env14 = New-EnvTest 'c3a'; $s = New-SimBase
+    $app = New-Appelant; Add-Member -InputObject (Get-NoeudParNom $app 'Garde campagne') -NotePropertyName disabled -NotePropertyValue $true -Force
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
+    $r = Run -Env $env14 -Op 'publier' -Id 'AppelantId01' -Sim $s
+    ($r.Code -eq 2) -and $r.Texte.Contains('E19') -and (@(Get-Ecritures $s).Count -eq 0)
+}
+T 'C3' 'modifier de bout en bout : un appelant recable est refuse, aucune ecriture' {
+    $env14 = New-EnvTest 'c3b'; $s = New-SimBase
+    $app = New-Appelant
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
+    $obj = (Run -Env $env14 -Op 'lire' -Id 'AppelantId01' -Sim $s).Texte | ConvertFrom-Json
+    $ew = Get-NoeudParType $obj 'n8n-nodes-base.executeWorkflow'
+    $obj.connections.'Webhook campagne'.main[0][0].node = $ew.name
+    $f = Save-Json $obj 'c3b.json'
+    $r = Run -Env $env14 -Op 'modifier' -Id 'AppelantId01' -Fichier $f -Sim $s
+    ($r.Code -eq 2) -and $r.Texte.Contains('E19') -and (@(Get-Ecritures $s).Count -eq 0)
+}
+T 'C3' 'workflow sans jeton : la structure de l appelant n est pas comparee (aucune lecture de reference)' {
+    $script:RefAppels = 0
+    $ref = { $script:RefAppels++; 'x' }
+    $c = Chk @((Nd (B 'code') 'Code libre' @{ jsCode = 'return [];' }))
+    $ok = ($c -ceq 'OK')
+    Set-Ctx -Sim (New-SimBase) -RefApp $ref
+    $wf = J (Wf ($script:Prefixe + 'T') @((Nd (B 'code') 'Code libre' @{ jsCode = 'return [];' })))
+    $c2 = Get-CodeRefus { Test-N8nContenu -Wf $wf -Etat $null -Operation 'creer' }
+    $ok -and ($c2 -ceq 'OK') -and ($script:RefAppels -eq 0)
+}
+T 'C3' 'reference de structure illisible : erreur technique (pas de contournement)' {
+    (Chk-App $null 'publier' { 'pas du json {' }) -ceq 'TECH'
+}
+T 'C3' 'la reference est lue sur main par git show (pas dans la copie de travail)' {
+    $t = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8)
+    ($t -match 'function Read-N8nAppelantMain') -and ($t -match 'Read-N8nFichierMain -Chemin \$script:ReferenceAppelant') -and ($t -notmatch 'ReadAllText\([^)]*workflow_appelant') -and ($script:ReferenceAppelant -ceq 'preparation/K2/campagnes/workflow_appelant_campagne.json')
+}
+T 'C3' 'lecture reelle sur main (git show) : l appelant de reference est lisible et complete (14 noeuds)' {
+    $o = (Read-N8nAppelantMain) | ConvertFrom-Json
+    @($o.nodes).Count -eq 14
+}
+T 'C3' 'la structure de l appelant de la copie de travail est identique a celle de main (hors code des noeuds de code, couvert par les empreintes E19)' {
+    $m = (Read-N8nAppelantMain) | ConvertFrom-Json
+    $wc = (& $RefAppelantTravail) | ConvertFrom-Json
+    foreach ($n in $m.nodes) { if ($n.type -ceq 'n8n-nodes-base.code') { $n.parameters.jsCode = (Get-NoeudParNom $wc $n.name).parameters.jsCode } }
+    $txt = ConvertTo-Json -InputObject $m -Depth 100 -Compress
+    (Chk-App $null 'publier' ({ $txt }.GetNewClosure())) -ceq 'OK'
+}
+T 'C3' 'signature d un noeud : insensible a l ordre des cles, sensible aux valeurs' {
+    $a = J ([ordered]@{ name = 'N'; type = 'n8n-nodes-base.if'; typeVersion = 2; parameters = [ordered]@{ a = 1; b = [ordered]@{ x = 'y'; z = 2 } } })
+    $b = J ([ordered]@{ name = 'N'; type = 'n8n-nodes-base.if'; typeVersion = 2; parameters = [ordered]@{ b = [ordered]@{ z = 2; x = 'y' }; a = 1 } })
+    $c = J ([ordered]@{ name = 'N'; type = 'n8n-nodes-base.if'; typeVersion = 2; parameters = [ordered]@{ b = [ordered]@{ z = 3; x = 'y' }; a = 1 } })
+    ((Get-N8nSignatureNoeud -N $a) -ceq (Get-N8nSignatureNoeud -N $b)) -and ((Get-N8nSignatureNoeud -N $a) -cne (Get-N8nSignatureNoeud -N $c))
+}
+
+# ================================================================== C4 : noeud code en JavaScript seulement, merge sans combineBySql
+foreach ($l in @('python', 'pythonNative', 'Python', 'javascript', 'js')) {
+    $ll = $l
+    T 'C4' ('noeud code : language ' + $ll + ' refuse') { (Chk @((Nd (B 'code') 'C' @{ language = $ll; jsCode = 'return [];' }))) -ceq 'E11' }
+}
+T 'C4' 'noeud code : language javaScript accepte' { (Chk @((Nd (B 'code') 'C' @{ language = 'javaScript'; jsCode = 'return [];' }))) -ceq 'OK' }
+T 'C4' 'noeud code : language absent accepte' { (Chk @((Nd (B 'code') 'C' @{ jsCode = 'return [];' }))) -ceq 'OK' }
+T 'C4' 'noeud code : language non textuel refuse' { (Chk @((Nd (B 'code') 'C' @{ language = 1; jsCode = 'return [];' }))) -ceq 'E11' }
+T 'C4' 'noeud merge : mode combineBySql refuse' { (Chk @((Nd (B 'merge') 'M' @{ mode = 'combineBySql'; query = 'SELECT 1' }))) -ceq 'E11' }
+T 'C4' 'noeud merge : mode combineBySql en autre casse refuse' { (Chk @((Nd (B 'merge') 'M' @{ mode = 'COMBINEBYSQL' }))) -ceq 'E11' }
+T 'C4' 'noeud merge : mode en expression refuse' { (Chk @((Nd (B 'merge') 'M' @{ mode = '={{ $json.m }}' }))) -ceq 'E11' }
+T 'C4' 'noeud merge : modes append, combine et choose accepte' {
+    $ok = $true
+    foreach ($m in @('append', 'combine', 'chooseBranch')) { if ((Chk @((Nd (B 'merge') 'M' @{ mode = $m }))) -cne 'OK') { $ok = $false } }
+    $ok -and ((Chk @((Nd (B 'merge') 'M' @{}))) -ceq 'OK')
+}
+T 'C4' 'les candidats reels v0.4.2 et v0.4.2-r et l appelant ne portent que du JavaScript (aucun merge combineBySql)' {
+    $ok = $true
+    foreach ($f in @($FichierCandidat, $FichierCandidatV042, (Join-Path $Depot 'preparation\K2\campagnes\workflow_appelant_campagne.json'))) {
+        $o = [System.IO.File]::ReadAllText($f, $Utf8) | ConvertFrom-Json
+        foreach ($n in $o.nodes) {
+            if ($n.type -eq 'n8n-nodes-base.code' -and (Test-N8nProp $n.parameters 'language') -and ($n.parameters.language -cne 'javaScript')) { $ok = $false }
+            if ($n.type -eq 'n8n-nodes-base.merge' -and ([string]$n.parameters.mode) -match 'combineBySql') { $ok = $false }
+        }
+    }
+    $ok
+}
+
+# ================================================================== C5 : E15 avec liste de codes admis (A1) et availableInMCP force a creer (A2)
+$CodeReq = "const crypto = require('crypto');`nreturn [{ json: { ok: true } }];"
+function New-LigneAdmis { param([string]$Code, [string]$Nom) return ((Get-N8nSha256 -Texte $Code) + '  ' + $Nom + '  v0.4.2-r:test') }
+function Chk-Admis {
+    param([string]$Code, [string]$Nom = 'Noeud admis', [string]$Liste, [string]$Op = 'creer', $Etat = $null)
+    $ref = { $Liste }.GetNewClosure()
+    return (Chk @((Nd (B 'code') $Nom @{ jsCode = $Code })) @{ executionOrder = 'v1' } $Op $Etat $null $null $ref)
+}
+T 'C5' 'A1 : un code admis (empreinte et nom) passe, et le noeud est journalise' {
+    $liste = New-LigneAdmis $CodeReq 'Noeud admis'
+    $c = Chk-Admis -Code $CodeReq -Liste $liste
+    $c -ceq 'OK'
+}
+T 'C5' 'A1 : sans liste, le meme code est refuse par E15' { (Chk-Admis -Code $CodeReq -Liste '') -ceq 'E15' }
+T 'C5' 'A1 : un octet modifie : refus E15' { (Chk-Admis -Code ($CodeReq + ' ') -Liste (New-LigneAdmis $CodeReq 'Noeud admis')) -ceq 'E15' }
+T 'C5' 'A1 : empreinte admise mais sous un autre nom de noeud : refus E15' { (Chk-Admis -Code $CodeReq -Nom 'Autre noeud' -Liste (New-LigneAdmis $CodeReq 'Noeud admis')) -ceq 'E15' }
+T 'C5' 'A1 : un code admis contenant process. : refus E15' {
+    $c2 = $CodeReq + "`nconst p = process.env.X;"
+    (Chk-Admis -Code $c2 -Liste (New-LigneAdmis $c2 'Noeud admis')) -ceq 'E15'
+}
+foreach ($f in @('$env.X', 'import(''x'')', 'child_process', 'this.helpers.httpRequest({})', 'fetch(''http://x'')', '$vars.a', 'eval(''1'')')) {
+    $ff = $f
+    T 'C5' ('A1 : un code admis ne leve que require( : ' + $ff + ' reste refuse') {
+        $c2 = $CodeReq + "`n" + $ff
+        (Chk-Admis -Code $c2 -Liste (New-LigneAdmis $c2 'Noeud admis')) -ceq 'E15'
+    }
+}
+T 'C5' 'A1 : le fichier de liste absent ou illisible sur main : refus (liste vide)' {
+    $ref = { throw 'absent' }
+    $c = Chk @((Nd (B 'code') 'Noeud admis' @{ jsCode = $CodeReq })) @{ executionOrder = 'v1' } 'creer' $null $null $null $ref
+    $c -ceq 'E15'
+}
+T 'C5' 'A1 : une ligne mal formee rend toute la liste illisible : refus' {
+    $liste = (New-LigneAdmis $CodeReq 'Noeud admis') + "`nceci n est pas une ligne valide"
+    (Chk-Admis -Code $CodeReq -Liste $liste) -ceq 'E15'
+}
+T 'C5' 'A1 : commentaires et lignes vides ignores' {
+    $liste = "# commentaire`n`n" + (New-LigneAdmis $CodeReq 'Noeud admis') + "`n"
+    (Chk-Admis -Code $CodeReq -Liste $liste) -ceq 'OK'
+}
+T 'C5' 'A1 : l admission ne vaut que pour un noeud code : meme texte dans un noeud set : refus E15' {
+    $liste = New-LigneAdmis $CodeReq 'Noeud admis'
+    $ref = { $liste }.GetNewClosure()
+    (Chk @((Nd (B 'set') 'Noeud admis' @{ value = $CodeReq })) @{ executionOrder = 'v1' } 'creer' $null $null $null $ref) -ceq 'E15'
+}
+T 'C5' 'A1 : l admission ne vaut que pour le code du noeud : require( dans un autre parametre du meme noeud : refus E15' {
+    $liste = New-LigneAdmis $CodeReq 'Noeud admis'
+    $ref = { $liste }.GetNewClosure()
+    (Chk @((Nd (B 'code') 'Noeud admis' @{ jsCode = $CodeReq; notes = 'require(''x'')' })) @{ executionOrder = 'v1' } 'creer' $null $null $null $ref) -ceq 'E15'
+}
+T 'C5' 'A1 : un code admis mais en Python : refus E11 (C4)' {
+    $liste = New-LigneAdmis $CodeReq 'Noeud admis'
+    $ref = { $liste }.GetNewClosure()
+    (Chk @((Nd (B 'code') 'Noeud admis' @{ jsCode = $CodeReq; language = 'python' })) @{ executionOrder = 'v1' } 'creer' $null $null $null $ref) -ceq 'E11'
+}
+T 'C5' 'A1 : la meme regle vaut pour modifier (code 0, journal e15_admis)' {
+    $e = New-EnvTest 'c5m'; $s = New-SimBase
+    $liste = New-LigneAdmis $CodeReq 'Noeud admis'
+    $f = Save-Json (Wf ($script:Prefixe + 'Mod') @((Nd (B 'code') 'Noeud admis' @{ jsCode = $CodeReq }))) 'c5m.json'
+    $r = Run -Env $e -Op 'modifier' -Id 'ConducteurV042' -Fichier $f -Sim $s -RefCodes ({ $liste }.GetNewClosure())
+    $j = @(Get-Journal $e)
+    ($r.Code -eq 0) -and (@($j[0].e15_admis).Count -eq 1) -and ($j[0].e15_admis[0] -ceq 'Noeud admis')
+}
+T 'C5' 'A1 : la meme regle vaut pour publier (etat relu), et sans liste publier est refuse' {
+    $e = New-EnvTest 'c5p'; $s = New-SimBase
+    Add-SimWf $s 'WfAdmis00001' ($script:Prefixe + 'admis') (Get-TagsOk) $false @((Nd (B 'code') 'Noeud admis' @{ jsCode = $CodeReq }))
+    $liste = New-LigneAdmis $CodeReq 'Noeud admis'
+    $r1 = Run -Env $e -Op 'publier' -Id 'WfAdmis00001' -Sim $s -RefCodes { '' }
+    $r2 = Run -Env $e -Op 'publier' -Id 'WfAdmis00001' -Sim $s -RefCodes ({ $liste }.GetNewClosure())
+    ($r1.Code -eq 2) -and $r1.Texte.Contains('E15') -and ($r2.Code -eq 0)
+}
+T 'C5' 'A1 : journal : e15_admis vide si aucun noeud admis' {
+    $e = New-EnvTest 'c5j'; $s = New-SimBase
+    [void](Run -Env $e -Op 'lister' -Sim $s)
+    $j = @(Get-Journal $e)
+    ($j.Count -eq 1) -and ($j[0].PSObject.Properties.Name -contains 'e15_admis') -and (@($j[0].e15_admis).Count -eq 0)
+}
+T 'C5' 'A1 : la liste est lue sur main par git show (chemin constant du depot, pas la copie de travail) ; un fichier absent de main rend $null' {
+    $t = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8)
+    ($script:ReferenceCodesAdmis -ceq 'preparation/K2/n8n_acces/CODES_ADMIS_E15.txt') -and ($t -match 'Read-N8nFichierMain -Chemin \$script:ReferenceCodesAdmis') -and ($t -notmatch 'ReadAllText\([^)]*CODES_ADMIS') -and ($null -eq (Read-N8nFichierMain -Chemin 'preparation/K2/n8n_acces/inexistant_zzz.txt'))
+}
+T 'C5' 'A1 : le fichier CODES_ADMIS_E15.txt du depot est bien forme et chaque ligne correspond a un noeud reel des candidats v0.4.2 et v0.4.2-r' {
+    $d = ConvertFrom-N8nCodesAdmis -Texte (& $RefCodesTravail)
+    if ($d.Count -eq 0) { return $false }
+    $trouves = New-Object 'System.Collections.Generic.HashSet[string]'
+    foreach ($f in @($FichierCandidat, $FichierCandidatV042)) {
+        $o = [System.IO.File]::ReadAllText($f, $Utf8) | ConvertFrom-Json
+        foreach ($n in $o.nodes) {
+            if ($n.type -ceq 'n8n-nodes-base.code') {
+                $k = (Get-N8nSha256 -Texte ([string]$n.parameters.jsCode)) + '|' + $n.name
+                if ($d.ContainsKey($k)) { [void]$trouves.Add($k) }
+                $aReq = [regex]::IsMatch([string]$n.parameters.jsCode, '\brequire\s*\(', 'IgnoreCase')
+                if ($aReq -and -not $d.ContainsKey($k)) { return $false }
+            }
+        }
+    }
+    ($trouves.Count -eq $d.Count) -and ($d.Count -eq 8)
+}
+T 'C5' 'A1 : les en-tetes de la liste citent les empreintes de fichier des candidats v0.4.2 (d726e5fc) et v0.4.2-r (0da0d185)' {
+    $t = & $RefCodesTravail
+    $t.Contains('d726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278') -and $t.Contains('0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0')
+}
+T 'C5' 'A2 : creer force availableInMCP true a false (corps envoye, ligne de sortie, journal), avant l empreinte du corps' {
+    $e = New-EnvTest 'c5a'; $s = New-SimBase
+    $w = Wf ($script:Prefixe + 'Mcp') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; availableInMCP = $true }
+    $r = Run -Env $e -Op 'creer' -Fichier (Save-Json $w 'c5a.json') -Sim $s
+    $j = @(Get-Journal $e)
+    $corps = ConvertFrom-Json $s.LastBody
+    ($r.Code -eq 0) -and ($corps.settings.availableInMCP -eq $false) -and $r.Texte.Contains('availableInMCP true -> false') -and ($j[0].reglage_force -ceq 'availableInMCP') -and ($j[0].sha256_corps -ceq (Get-N8nSha256 -Texte $s.LastBody))
+}
+T 'C5' 'A2 : availableInMCP chaine "true" : refus E17, aucune requete' {
+    $e = New-EnvTest 'c5b'; $s = New-SimBase
+    $w = Wf ($script:Prefixe + 'Mcp') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; availableInMCP = 'true' }
+    $r = Run -Env $e -Op 'creer' -Fichier (Save-Json $w 'c5b.json') -Sim $s
+    ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and ($s.Req.Count -eq 0)
+}
+T 'C5' 'A2 : creer sans availableInMCP ou a false : rien n est force (champ de journal vide)' {
+    $e = New-EnvTest 'c5c'; $s = New-SimBase
+    $w1 = Wf ($script:Prefixe + 'Mcp1') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1' }
+    $w2 = Wf ($script:Prefixe + 'Mcp2') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; availableInMCP = $false }
+    $r1 = Run -Env $e -Op 'creer' -Fichier (Save-Json $w1 'c5c1.json') -Sim $s
+    $r2 = Run -Env $e -Op 'creer' -Fichier (Save-Json $w2 'c5c2.json') -Sim $s
+    $j = @(Get-Journal $e)
+    ($r1.Code -eq 0) -and ($r2.Code -eq 0) -and ($null -eq $j[0].reglage_force) -and ($null -eq $j[1].reglage_force) -and -not $r1.Texte.Contains('reglage force')
+}
+T 'C5' 'A2 : modifier ne force rien : availableInMCP true reste refuse (E17)' {
+    $e = New-EnvTest 'c5d'; $s = New-SimBase
+    $w = Wf ($script:Prefixe + 'Mcp') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; availableInMCP = $true }
+    $r = Run -Env $e -Op 'modifier' -Id 'ConducteurV042' -Fichier (Save-Json $w 'c5d.json') -Sim $s
+    ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and (@(Get-Ecritures $s).Count -eq 0)
+}
+T 'C5' 'A2 : publier ne force rien : un etat a availableInMCP true reste refuse (E17), aucun POST activate' {
+    $e = New-EnvTest 'c5e'; $s = New-SimBase
+    Add-SimWf $s 'WfMcp0000001' ($script:Prefixe + 'etat mcp') (Get-TagsOk) $false @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; availableInMCP = $true }
+    $r = Run -Env $e -Op 'publier' -Id 'WfMcp0000001' -Sim $s
+    ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and (@(Get-Ecritures $s).Count -eq 0)
+}
+
+# ================================================================== N2, N5, N1, N3 : reserves de l'avis SEC-NE-26b traitees dans ce cycle
+foreach ($sx in @('a/b', '../x', ' debut', ('x' * 81), "a`nb", ('caf' + [char]0x00E9), 'a;b', '-debut', 'a"b', 'a`b')) {
+    $ssx = $sx
+    T 'N2' ('-Suffixe invalide refuse (E9, aucune requete) : ' + ($ssx -replace "`n", '\n')) {
+        $e = New-EnvTest ('n2_' + [guid]::NewGuid().ToString('N')); $s = New-SimBase
+        $f = Save-Json (Wf ($script:Prefixe + 'X') @((Nd (B 'manualTrigger') 'D'))) 'n2.json'
+        $r = Run -Env $e -Op 'creer' -Fichier $f -Suffixe $ssx -Sim $s
+        ($r.Code -eq 2) -and $r.Texte.Contains('E9') -and ($s.Req.Count -eq 0)
+    }
+}
+T 'N2' '-Suffixe valide : 80 caracteres, parentheses, plus, point, tiret accepte' {
+    $e = New-EnvTest 'n2ok'; $s = New-SimBase
+    $f = Save-Json (Wf ($script:Prefixe + 'X') @((Nd (B 'manualTrigger') 'D'))) 'n2ok.json'
+    $r1 = Run -Env $e -Op 'creer' -Fichier $f -Suffixe ('C' + ('x' * 79)) -Sim $s
+    $r2 = Run -Env $e -Op 'creer' -Fichier $f -Suffixe 'Conducteur v0.4.2-r (cand) +2_a' -Sim $s
+    ($r1.Code -eq 0) -and ($r2.Code -eq 0)
+}
+T 'N5' 'creer : un statut 201 est accepte (workflow cree, tag pose)' {
+    $e = New-EnvTest 'n5a'; $s = New-SimBase; $s.StatutCreer = 201
+    $f = Save-Json (Wf ($script:Prefixe + 'S201') @((Nd (B 'manualTrigger') 'D'))) 'n5a.json'
+    $r = Run -Env $e -Op 'creer' -Fichier $f -Sim $s
+    ($r.Code -eq 0) -and ($s.Wf['NewWf1'].tags[0].id -ceq $TagId) -and ((Get-Reqs $s) -contains 'PUT /workflows/NewWf1/tags')
+}
+T 'N5' 'creer : un statut 202 reste une erreur technique (code 1), sans tag' {
+    $e = New-EnvTest 'n5b'; $s = New-SimBase; $s.StatutCreer = 202
+    $f = Save-Json (Wf ($script:Prefixe + 'S202') @((Nd (B 'manualTrigger') 'D'))) 'n5b.json'
+    $r = Run -Env $e -Op 'creer' -Fichier $f -Sim $s
+    ($r.Code -eq 1) -and (@(Get-Reqs $s | Where-Object { $_ -match '/tags' }).Count -eq 0)
+}
+T 'N1' 'le script vide $PSDefaultParameterValues avant de charger les fonctions ; le transport appelle Invoke-WebRequest qualifie, sans -Verbose' {
+    $a = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces.ps1'), $Utf8)
+    $b = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8)
+    ($a.IndexOf('$PSDefaultParameterValues = @{}') -ge 0) -and ($a.IndexOf('$PSDefaultParameterValues = @{}') -lt $a.IndexOf('n8n_acces_commun.ps1')) -and $b.Contains('Microsoft.PowerShell.Utility\Invoke-WebRequest @p -Verbose:$false')
+}
+function New-HttpOpt { param($Opt) $p = @{ url = 'https://api.openai.com/v1/responses'; authentication = 'predefinedCredentialType'; nodeCredentialType = 'openAiApi'; options = $Opt }; return (Nd (B 'httpRequest') 'H' $p @{ openAiApi = @{ id = 'WSQpdzVhUBRiXYDs'; name = 'OpenAI NILS recette' } }) }
+T 'N3' 'httpRequest : options.proxy non vide refuse' { (Chk @((New-HttpOpt @{ proxy = 'http://proxy.exemple.test:3128' }))) -ceq 'E13' }
+T 'N3' 'httpRequest : allowUnauthorizedCerts true refuse' { (Chk @((New-HttpOpt @{ allowUnauthorizedCerts = $true }))) -ceq 'E13' }
+T 'N3' 'httpRequest : allowUnauthorizedCerts en expression ou chaine refuse' { ((Chk @((New-HttpOpt @{ allowUnauthorizedCerts = '={{ true }}' }))) -ceq 'E13') -and ((Chk @((New-HttpOpt @{ allowUnauthorizedCerts = 'true' }))) -ceq 'E13') }
+T 'N3' 'httpRequest : options vides, proxy vide, allowUnauthorizedCerts false : accepte' {
+    ((Chk @((New-HttpOpt @{}))) -ceq 'OK') -and ((Chk @((New-HttpOpt @{ proxy = '' }))) -ceq 'OK') -and ((Chk @((New-HttpOpt @{ allowUnauthorizedCerts = $false }))) -ceq 'OK')
+}
+
+# ================================================================== C6 : documentation (HEPHAISTOS operateur, QUALYS en lecture, empreintes comparees par Kris, C1 regle de mandat)
+$DocsC6 = @('outils\N8N_ACCES_LISEZMOI.md', 'preparation\K2\n8n_acces\PROCEDURE_AGENTS.md', 'preparation\K2\n8n_acces\FICHE_KRIS_SEANCE_N8N.md', 'preparation\K2\n8n_acces\RAPPORT_N8N-ACCES.md')
+foreach ($d in $DocsC6) {
+    $dd = $d
+    T 'C6' ('document ' + $dd + ' : HEPHAISTOS operateur, regle de mandat, QUALYS en lecture') {
+        $t = [System.IO.File]::ReadAllText((Join-Path $Depot $dd), $Utf8)
+        ($t -match 'H.PHA.STOS') -and ($t -match '(?i)r.gle de mandat') -and ($t -match 'QUALYS') -and ($t -match '(?i)d.claratif') -and ($t -notmatch '-Agent DEVOS')
+    }
+}
+T 'C6' 'fiche de Kris : verification des empreintes des deux scripts (Get-FileHash) a l avis de levee de SECURITY, pas de creation de la cle en cas de difference' {
+    $t = [System.IO.File]::ReadAllText((Join-Path $Depot 'preparation\K2\n8n_acces\FICHE_KRIS_SEANCE_N8N.md'), $Utf8)
+    ($t -match 'Get-FileHash') -and ($t -match 'n8n_acces\.ps1') -and ($t -match 'n8n_acces_commun\.ps1') -and ($t -match '(?i)avis de lev.e') -and ($t -match '(?i)ne cr.e pas la cl.')
+}
+T 'C6' 'procedure : prerequis de fusion sur main (C3, C5) et profil QUALYS en lecture' {
+    $t = [System.IO.File]::ReadAllText((Join-Path $Depot 'preparation\K2\n8n_acces\PROCEDURE_AGENTS.md'), $Utf8)
+    ($t -match 'fusion') -and ($t -match 'CODES_ADMIS_E15') -and ($t.Replace('`', '') -match 'lister, lire, executions, execution')
+}
+
 # ------------------------------------------------------------------ bilan
 Remove-Item -LiteralPath $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 $groupes = $script:Resultats | Group-Object { $_.E }
-$ordre = @($groupes | Sort-Object { $n = $_.Name; if ($n -match '^E(\d+)(b?)$') { [int]$Matches[1] * 10 + $(if ($Matches[2]) { 1 } else { 0 }) } else { 9999 } })
+$ordre = @($groupes | Sort-Object { $n = $_.Name; if ($n -match '^E(\d+)(b?)$') { [int]$Matches[1] * 10 + $(if ($Matches[2]) { 1 } else { 0 }) } elseif ($n -match '^C(\d)$') { 10000 + [int]$Matches[1] } elseif ($n -match '^N(\d)$') { 10100 + [int]$Matches[1] } else { 19999 } })
 Write-Output ''
 Write-Output 'Exigence  Tests  Verts  Rouges'
 foreach ($g in $ordre) {

@@ -1,7 +1,8 @@
-# RAPPORT N8N-ACCES : script d'accès encadré à l'API n8n (contrat SEC-NE-26, E1 à E27)
+# RAPPORT N8N-ACCES : script d'accès encadré à l'API n8n (contrat SEC-NE-26, E1 à E27) et cycle de corrections N8N-C1 (SEC-NE-26b, C1 à C6)
 
-- **Mission** : N8N-ACCES (relance après arrêt conforme à D-079). **Mandant** : ZEUS, GO 3. **Date** : 30/11/2026. **Responsable** : DEVOS. **Branche** : `eng/n8n-acces` (créée depuis `260d1a9`). Aucune fusion.
-- **Statut** : livré par DEVOS ; **non recetté** (DEVOS ne se prononce pas). Bloquant 2 de SEC-NE-26 : contrôle du code par SECURITY avant la création de la clé.
+- **Mission** : N8N-ACCES (livrée à `ddbce70`), puis N8N-C1 (cycle de corrections après SEC-NE-26b). **Mandant** : ZEUS, GO 3. **Date** : 30/11/2026. **Responsable** : DEVOS. **Branche** : `eng/n8n-acces`. Aucune fusion.
+- **Opérateur du script** : HÉPHAÏSTOS (D-112) ; QUALYS en lecture seulement. Le paramètre `-Agent` est **déclaratif** : le script ne peut pas identifier l'agent qui l'appelle ; le profil QUALYS est une **règle de mandat**, pas une protection technique (C1, précision de Kris, D-112). Le risque R1 (même compte Windows) reste entier.
+- **Statut** : livré par DEVOS ; **non recetté** (DEVOS ne se prononce pas). Bloquant 2 de SEC-NE-26 : **non levé**. Kris ne crée pas la clé avant le contre-contrôle de SECURITY (conditions C1 à C6) et son avis de levée, qui donnera les empreintes finales des deux scripts.
 - **Légende** : [V] vérifié par un test hors ligne ; [D] déclaré dans le contrat ; [NV] non vérifié (aucune instance n8n atteinte, aucun réseau).
 
 ## Livrables
@@ -11,81 +12,73 @@
 | `outils/n8n_acces.ps1` | script unique (ligne de commande, codes de sortie) |
 | `outils/n8n_acces_commun.ps1` | fonctions (politique, transport, périmètre, contrôles E8 à E20, journal) |
 | `outils/N8N_ACCES_LISEZMOI.md` | opérations autorisées, refus, journal, arrêt d'urgence |
-| `preparation/K2/n8n_acces/politique_modele.json` | listes blanches à compléter par Kris |
-| `preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` | 418 tests hors ligne, transport simulé |
+| `preparation/K2/n8n_acces/CODES_ADMIS_E15.txt` | **nouveau** : codes de nœuds admis pour `require(` (arbitrage A1), lu sur `main` |
+| `preparation/K2/n8n_acces/politique_modele.json` | listes blanches à compléter par Kris (inchangé) |
+| `preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1` | 533 tests hors ligne, transport simulé |
 | `preparation/K2/n8n_acces/RAPPORT_N8N-ACCES.md` | ce rapport |
 | `preparation/K2/n8n_acces/FICHE_KRIS_SEANCE_N8N.md` | séance unique de Kris |
 | `preparation/K2/n8n_acces/PROCEDURE_AGENTS.md` | étapes 12 bis, 12 ter, fenêtre de campagne, `campagne.ps1` |
 
-Aucun fichier de `engine/`, `contrats/`, `.claude/`, `qualification/`, `etudes/ATLAS-E02/`, ni de l'outillage de campagne existant n'est modifié. Les fichiers non suivis ou modifiés sans rapport avec cette mission, présents dans la copie de travail à mon arrivée, n'ont pas été touchés et ne sont pas dans les commits.
+Aucun fichier de `engine/`, `contrats/`, `.claude/`, `qualification/`, `etudes/ATLAS-E02/`, des scripts `pg_acces*` ni de l'outillage de campagne n'est modifié par le lot A. Les fichiers non suivis ou modifiés sans rapport avec cette mission, présents dans la copie de travail à mon arrivée, ne sont pas dans les commits.
 
 ## Reproduction
 
 `powershell -NoProfile -ExecutionPolicy Bypass -File C:\NILS\nils-engine\preparation\K2\n8n_acces\tests_hors_ligne_n8n_acces.ps1`
-Sortie : une ligne par échec, puis le décompte par exigence ; code 0 si tout est vert. Aucune requête réseau (le seul appel réseau du code est `Invoke-WebRequest` dans `Invoke-N8nTransportReel`, jamais appelé en test), aucune clé réelle (clé fictive `CLE-FICTIVE-...`), aucun fichier du dossier restreint (dossier temporaire, supprimé en fin d'essai).
+Sortie : une ligne par échec, puis le décompte par exigence ; code 0 si tout est vert. Aucune requête réseau (le seul appel réseau du code est l'appel qualifié `Microsoft.PowerShell.Utility\Invoke-WebRequest` de `Invoke-N8nTransportReel`, jamais appelé en test), aucune clé réelle (clé fictive `CLE-FICTIVE-...`, et c'est désormais exigé par le script en `-ModeTest`), aucun fichier du dossier restreint (dossier temporaire, supprimé en fin d'essai). Seule commande externe : `git show main:<chemin>` (lecture locale) pour les références E19, C3 et C5.
 
-**Résultat obtenu (dernier passage)** : 418 tests, 418 verts, 0 rouge.
+**Résultat obtenu (dernier passage)** : 533 tests, 533 verts, 0 rouge (418 d'origine, soit 420 après le remplacement de 2 attendus d'E24 par les arbitrages, plus 113 nouveaux ; voir « Attendus modifiés »).
 
-## Décompte et localisation par exigence
+## Corrections du cycle N8N-C1 (SEC-NE-26b)
 
-Fichiers : `C` = `outils/n8n_acces_commun.ps1`, `S` = `outils/n8n_acces.ps1`, `T` = `preparation/K2/n8n_acces/tests_hors_ligne_n8n_acces.ps1`. Les lignes sont celles du commit livré.
-
-| Exigence | Réalisation (fichier, ligne) | Tests (section de T) | Tests | Verts |
+| Exigence | Réalisation (fonction ou section de `outils/n8n_acces_commun.ps1`) | Tests (groupe de T) | Tests | Verts |
 |---|---|---|---|---|
-| E1 chemin constant, pas de paramètre de chemin, https | C 21-24, `Resolve-N8nRacine` 165, `Read-N8nCle` 179, `Read-N8nUrlBase` 190 ; S (bloc `param`) | l. 249-301 | 22 | 22 |
-| E2 la clé n'apparaît jamais | C `Hide-N8nSecrets` 134, `Hide-N8nMessageTech` 149, `Write-N8nLigne` 158, `Write-N8nJournal` 980 | l. 302-340 | 7 | 7 |
-| E3 transport remplaçable, seul en-tête `X-N8N-API-KEY` | C `Invoke-N8nTransportReel` 271, `Send-N8n` 289 | l. 341-373 | 6 | 6 |
-| E4 liste fermée, table fixe, identifiants contrôlés | C `TableApi` 44, `Operations` 30, `Send-N8n` 289, `Invoke-N8nAcces` 1020 | l. 374-448 | 41 | 41 |
-| E4b tag posé seulement par `creer` | C `Send-N8n` 300, `Invoke-N8nOperation` (creer) | l. 374-448 | 4 | 4 |
-| E5 aucune exécution directe | C `TableApi` 44 (aucun appel d'exécution ni de webhook) | l. 374-448 | 7 | 7 |
-| E6 `-Agent` obligatoire, verrou | C `Invoke-N8nAcces` 1037, `Lock-N8nAcces` 1002 ; S `param` | l. 449-481 | 7 | 7 |
-| E7 réponse inattendue, nettoyage du tag | C `Send-N8n`, `Get-N8nEtat` 349, `Invoke-N8nOperation` (creer) | l. 482-555 | 11 | 11 |
-| E8 périmètre sur l'état actuel | C `Test-N8nPerimetre` 332, `Assert-N8nPerimetre` 342, `Get-N8nEtat` 349 | l. 556-643 | 25 | 25 |
-| E9 corps restreint, préfixe | C `New-N8nCorps` 800, `Read-N8nFichierWorkflow` 822 | l. 644-693 | 9 | 9 |
-| E10 credentials | C `Test-N8nNoeud` 647 (l. 660-670) | l. 694-716 | 9 | 9 |
-| E11 types de nœuds | C `TypesAdmis` 35, `Test-N8nNoeud` 647 (l. 650-657) | l. 717-737 | 42 | 42 |
-| E12 `executeWorkflow` | C `Test-N8nNoeud` (l. 672-685), `Test-N8nIdConforme` 364 | l. 738-774 | 20 | 20 |
-| E13 `httpRequest` | C `Test-N8nNoeud` (l. 687-699) | l. 775-789 | 20 | 20 |
-| E14 `dataTable` | C `Test-N8nNoeud` (l. 700-709) | l. 790-801 | 8 | 8 |
-| E15 code et expressions | C `FragmentsInterdits` 38, `MotifsInterdits` 39, `Test-N8nTexteInterdit` 620 | l. 802-815 | 24 | 24 |
-| E16 webhook | C `Test-N8nNoeud` (l. 710-715), `Test-N8nContenu` 747 (l. 765-771) | l. 816-834 | 16 | 16 |
-| E17 réglages | C `Test-N8nContenu` (l. 772-788) | l. 835-862 | 18 | 18 |
-| E18 « Paramètres » | C `Read-N8nJs` 387, `Read-N8nParametres` 466, `Test-N8nParametresE18` 532 | l. 863-947 | 43 | 43 |
-| E19 garde de l'appelant | C `Read-N8nEmpreintesMain` 565, `ConvertFrom-N8nEmpreintes` 583, `Test-N8nGardeAppelant` 596 | l. 948-1017 | 13 | 13 |
-| E20 taille, noms uniques, `pinData` | C `Test-N8nPinData` 739, `Test-N8nContenu` (l. 751-756), `ConvertTo-N8nJsonCorps` 832 | l. 1018-1072 | 10 | 10 |
-| E21 journal | C `Write-N8nJournal` 980 | l. 1073-1124 | 8 | 8 |
-| E22 expurgation | C `Hide-N8nEntetes` 841, `Hide-N8nEntetesTexte` 860 ; `Invoke-N8nOperation` (execution) | l. 1125-1157 | 6 | 6 |
-| E23 codes de sortie, messages courts | C `Stop-N8nRefus` 114, `Stop-N8nTech` 124, `Invoke-N8nAcces` 1020 ; S (`exit`) | l. 1158-1190 | 8 | 8 |
-| E24 non-régression E8, cycles complets, candidat réel | C (ensemble) | l. 1191-1279 | 14 | 14 |
-| E25 ni `node` ni `python`, ASCII, LF | C, S | l. 1280-1307 | 6 | 6 |
-| E26 politique et revue | C `Read-N8nPolitique` 207 (placeholders ignorés, tag obligatoire) | l. 1308-1346 | 6 | 6 |
-| E27 `publier` revérifie E16 et E17 | C `Invoke-N8nOperation` (publier : `Test-N8nContenu` sur l'état) | l. 1347-fin | 8 | 8 |
-| **Total** | | | **418** | **418** |
+| **C1** `-Agent HEPHAISTOS|QUALYS`, profil QUALYS en lecture | `$script:Agents`, `$script:OperationsQualys`, contrôle dans `Invoke-N8nAcces` (refus code 2, `E6`, journalisé) ; aide de `n8n_acces.ps1`, LISEZMOI, procédure, fiche : **règle de mandat** | C1 : DEVOS refusé ; les 5 écritures sous QUALYS refusées sans requête ; les 4 lectures admises ; documentation | 13 | 13 |
+| **C2** clé fictive en `-ModeTest` | `Invoke-N8nAcces` : après `Read-N8nCle`, avant tout transport, refus `E1` si la clé ne commence pas par `CLE-FICTIVE-` | C2 : clé réelle simulée (zéro appel, clé absente de la sortie et du journal), variantes de casse et de préfixe | 7 | 7 |
+| **C3** structure de l'appelant figée sur `main` | `Read-N8nAppelantMain`, `ConvertTo-N8nCanon`, `Get-N8nSignatureNoeud`, `Test-N8nStructureAppelant` (appelée par `Test-N8nGardeAppelant`, donc sur `modifier` et `publier`) | C3 : `disabled`, `onError`, `continueOnFail`, `alwaysOutputData`, `executeOnce`, `retryOnFail`, `maxTries`, `waitBetweenTries`, conditions des deux `if`, webhook recâblé, connexion supprimée, nœud ajouté, nœud retiré, paramètre, `typeVersion`, type ; appelant complété accepté ; de bout en bout (`publier`, `modifier`) ; lecture réelle sur `main` | 27 | 27 |
+| **C4** JavaScript seulement, pas de `combineBySql` | `Test-N8nNoeud` (code : `language` absent ou `javaScript` ; merge : `combineBySql` et mode en expression refusés) | C4 | 13 | 13 |
+| **C5 / A1** E15 et codes admis | `Read-N8nCodesAdmisMain`, `ConvertFrom-N8nCodesAdmis`, `Get-N8nCodesAdmis`, `Get-N8nCodeAdmisDuNoeud`, `Test-N8nTexteInterdit -CodeAdmis` ; journal `e15_admis` ; `CODES_ADMIS_E15.txt` | C5 (A1) : code admis passe ; un octet modifié, autre nom, `process.` et les six autres motifs, fichier absent, ligne mal formée, nœud `set`, autre paramètre, Python : refus ; `creer`, `modifier`, `publier` ; fichier du dépôt cohérent avec les candidats réels | 24 | 24 |
+| **C5 / A2** `availableInMCP` | `Invoke-N8nOperation` (creer), avant les contrôles et le sha256 du corps ; journal `reglage_force` | C5 (A2) : `true` forcé, `"true"` refusé, rien forcé sinon, `modifier` et `publier` ne forcent pas | 5 | 5 |
+| **C6** documentation | LISEZMOI, procédure, fiche de Kris, ce rapport | C6 : HÉPHAÏSTOS opérateur, QUALYS en lecture, règle de mandat, `Get-FileHash`, prérequis de fusion | 6 | 6 |
+| **N1** (partielle) | `$PSDefaultParameterValues = @{}` en tête de `n8n_acces.ps1` ; appel qualifié `Microsoft.PowerShell.Utility\Invoke-WebRequest ... -Verbose:$false` | N1 | 1 | 1 |
+| **N2** `-Suffixe` | `$script:MotifSuffixe`, refus `E9` | N2 | 11 | 11 |
+| **N3** `httpRequest` | `Test-N8nNoeud` : `options.proxy` non vide et `allowUnauthorizedCerts` autre que `false` refusés (`E13`) | N3 | 4 | 4 |
+| **N5** statut 201 | `creer` accepte 200 et 201 | N5 | 2 | 2 |
 
-Cas nommés par le contrat, tous présents : E2 (401 et 500 simulés, exception de transport) ; E4 (chaque endpoint interdit ; identifiants avec `/`, `..`, `?`, `%`) ; E4b ; E8 (nom conforme sans tag, tag sans nom, tiret ordinaire, espace insécable) ; E9 (corps avec `tags` ou `active`) ; E10 (inconnu, type différent, jeton sur `httpRequest`) ; E11 (un cas par type interdit nommé) ; E13 (`localhost`, IP, hôte du VPS, URL en expression) ; E24 (`modifier`, `publier`, `supprimer` sur un workflow « production » sans tag : aucune requête d'écriture).
+Le groupe `C5` compte 29 tests : 24 pour A1 et 5 pour A2.
 
-Contrôles d'intégration sur les fichiers réels du dépôt : l'appelant `workflow_appelant_campagne.json` (complété comme Kris le ferait) passe E10 à E20 avec les empreintes de la branche ; le cycle `lire` puis `modifier` puis `publier` de l'appelant fonctionne sur le simulateur ; le candidat v0.4.2-r réel passe tout sauf deux points (écarts 1 et 2). La lecture réelle des empreintes sur `main` par `git show` est exercée (une seule commande `git` locale, sans réseau).
+**Candidats réels** : avec la liste du dépôt, `creer` accepte v0.4.2-r (6 nœuds admis, `availableInMCP` forcé à `false`, tag posé) et v0.4.2 (4 nœuds admis) sur le simulateur [V]. `CODES_ADMIS_E15.txt` : 8 entrées (v0.4.2 : 4 ; v0.4.2-r : 6 ; 2 nœuds communs aux deux). Tous les nœuds de code à `require(` des deux candidats y figurent (test de complétude). Les empreintes de fichier citées sont `d726e5fc…` (v0.4.2) et `0da0d185…` (v0.4.2-r).
+
+## Attendus modifiés (à signaler)
+
+- E6 : les trois tests qui nommaient `DEVOS` nomment désormais `HEPHAISTOS` (C1 : la valeur `DEVOS` du paramètre d'agent est refusée). Idem pour l'agent par défaut de l'aide (`Run`), les appels du CLI et le test de journal (E21). Conséquence directe de C1, aucune autre conjonction n'est changée.
+- E24 « CONFLIT DE CONTRAT » (demandé par l'avis, C5) : remplacé par le cas « liste absente de `main` : E15 refuse, aucune requête » et deux cas de succès (candidats réels admis). Le test « availableInMCP true hérité → E17 » (E24) est remplacé par « forcé à `false` par `creer` » (A2).
+- Aucun autre attendu n'a été touché. Le test E2 « aucun mode verbeux, débogage ni transcription » est resté tel quel : c'est pourquoi `Set-PSDebug -Off` (N1) n'a pas été ajouté.
+
+## Réserves non bloquantes de l'avis
+
+- **Faites** : N1 (en partie), N2, N3, N5.
+- **N1, partie `Set-PSDebug -Off`** : **non faite**. Le test E2 interdit toute occurrence de `Set-PSDebug` dans le code ; je ne modifie pas un attendu de test. À arbitrer par ZEUS et SECURITY (changer l'attendu d'E2, ou renoncer à cette mesure). Les deux autres mesures de N1 sont en place.
+- **N4** (politique : type `httpHeaderAuth`, rôle `jeton`, nœud `webhook`, refus de tout autre credential `httpHeaderAuth`) : **non faite**, elle modifie le format validé de la politique de Kris et le modèle ; à décider avec SECURITY.
+- **N6** (expurgation de la sortie de `lire`) : **non faite**. `lire` sert de source au fichier de travail de `modifier` : expurger la sortie risque d'altérer du code ou des paramètres qui contiennent ces noms d'en-têtes, et de faire refuser ensuite `modifier` (E19). À arbitrer.
 
 ## Écarts et points à trancher (pour ZEUS)
 
-1. **E15 refuse le code des candidats eux-mêmes (conflit de contrat).** Le candidat v0.4.2-r (`workflow_conducteur_v0_4_2r_cand.json`) contient `require('crypto')` et `require('./....js')` dans le code de ses nœuds ; le script, fidèle à E15, refuse donc `creer` (et `publier`, qui revérifie le contenu) pour ce candidat et pour v0.4.2 (`workflow_conducteur_v0_4_2_cand.json` : 4 occurrences de `require(`, comptées dans le fichier). SEC-NE-26 §6 dit pourtant que le script permet de créer ces candidats. Test : `E24`, « CONFLIT DE CONTRAT ». Le script **n'a pas été assoupli** (hors périmètre). Option à soumettre à ATHÉNA et SECURITY : une liste `codes_admis_sha256` dans la politique (empreintes des codes de nœuds de candidats déjà qualifiés, exemptés du seul contrôle E15), ce qui laisse à Kris la décision. En attendant, les candidats sont importés et tagués par Kris (c'est ce que prévoit sa séance) et l'agent ne les crée ni ne les publie.
-2. **Le candidat tel que livré a `availableInMCP: true`** (fiche 05, étape 8.3 : Kris le repasse à `false`). E17 le refuse tant que ce n'est pas fait. Test E24, ligne « tel que livré ». Aucune action sur le script.
-3. **E19 lit les empreintes sur `main`, qui diffère de la branche de travail** : les empreintes de « Garde campagne », « Préparer l'appel » et « Mesurer » ne sont pas les mêmes sur `main` (APP-2 et APP-3 non fusionnés à ce jour, constaté par `git show main:...`). Tant que la fusion n'est pas faite, `modifier` et `publier` de l'appelant récent sont refusés (E19). Comportement voulu par le contrat ; à planifier côté ZEUS avant la séance de Kris.
-4. **Clé et URL : deux fichiers.** Le contrat dit « le fichier de Kris » ; le script lit `cle_api.txt` (clé) et `url_base.txt` (URL de base, sans `/api/v1`) dans `C:\NILS\restreint\n8n\`, plus `politique_n8n_acces.json`. Choix de DEVOS, signalé à Kris dans sa fiche.
-5. **Choix de réalisation (ajouts mineurs, sans élargir les droits)** : paramètre `-Suffixe` pour `creer` / `modifier` (nom `NILS ENGINE — <suffixe>`, évite un tiret cadratin sur la ligne de commande) ; paramètres `-RacineTest` et `-SimulateurTest`, refusés hors `-ModeTest` ; un credential de nœud doit porter son identifiant (pas de correspondance par le seul nom) ; `supprimer` exige un workflow inactif (E8) ; `execution` n'affiche pas un champ `data` fourni en texte (format non expurgeable) ; `lister` signale « liste tronquée » au-delà de 250 workflows ; entrées de politique `A_COMPLETER...` ignorées, tag non renseigné = tout refusé.
-6. **Dossier du journal** : `C:\NILS\journaux\n8n_acces` dans le modèle (hors dépôt, hors dossier restreint). À confirmer par Kris ; le script refuse un dossier dans le dépôt ou le dossier restreint.
+1. **E15 et candidats : résolu par l'arbitrage A1** (liste lue sur `main`). **Dépendance** : `CODES_ADMIS_E15.txt` n'est lu que s'il est sur `main` ; les lignes de v0.4.2-r n'ont d'effet qu'après sa qualification par QUALYS et sa fusion (le fichier est livré avec elles à la demande de ZEUS ; ne le fusionner qu'avec cette condition, A1-b).
+2. **`availableInMCP`** : résolu par A2 (forcé à `false` à `creer`). Hypothèse [NV] : si l'API refuse la propriété, la retirer du corps (A2-d) ; non implémenté, à décider au premier essai.
+3. **E19 et C3 lisent `main`** : les empreintes de « Garde campagne », « Préparer l'appel » et « Mesurer » et la structure de l'appelant diffèrent de la branche tant qu'APP-2 et APP-3 ne sont pas fusionnés : `modifier` et `publier` de l'appelant sont refusés jusque-là (voulu). **Risque [NV] de faux refus de C3** : si n8n normalise des champs de nœuds ou de paramètres (valeurs par défaut ajoutées) au stockage, la comparaison d'un état relu peut différer de la référence ; la correction attendue est d'aligner la référence sur `main`, jamais d'assouplir la règle (avis, C3). Le cycle `creer`/`modifier`/`publier` n'a jamais été exercé sur une instance réelle.
+4. **C3 compare exactement la liste de l'avis** : `type`, `typeVersion`, `parameters`, huit indicateurs, `connections`. Les autres propriétés d'un nœud (par exemple `notesInFlow`, `color`) ne sont pas comparées.
+5. **Clé et URL : deux fichiers** (choix de DEVOS accepté par l'avis, §4). **Dossier du journal** : `C:\NILS\journaux\n8n_acces` (accepté, §4).
 
 ## Limites et tests non exécutés
 
-- **Aucun essai contre une instance n8n réelle** (interdit par la mission) : les formes de réponse de l'API publique v1 (`data`, `nextCursor`, `tags` dans la lecture d'un workflow, `workflowId` dans une exécution, `PUT /workflows/{id}/tags`, filtre `tags=nils-engine`, comportement de `PUT` sur un workflow actif) sont [NV], tirées du contrat. Une adaptation peut être nécessaire au premier essai de Kris (étape 6 de sa fiche).
-- Le transport réel (`Invoke-N8nTransportReel`) n'est exercé par aucun test (il ouvrirait une connexion) ; il est court et relu à la main.
-- E15 est statique et contournable par obfuscation (R2) ; la limite R1 (même compte Windows) reste entière : le script ne protège pas contre un agent qui le modifierait.
+- **Aucun essai contre une instance n8n réelle** : les formes de réponse de l'API publique v1 (`data`, `nextCursor`, `tags`, `workflowId`, `PUT /workflows/{id}/tags`, statut de création 200 ou 201, comportement de `PUT` sur un workflow actif) sont [NV].
+- Le transport réel n'est exercé par aucun test (il ouvrirait une connexion) ; il est court. La lecture réelle sur `main` par `git show` est exercée (appelant, empreintes, fichier absent).
+- E15 est statique et contournable par obfuscation (R2) ; R1 (même compte Windows) reste entier : `-Agent` est déclaratif, le script ne protège pas contre un agent qui le modifierait ou qui en écrirait un autre.
 - Le CLI est exercé en processus séparé (codes 0, 2, 1) sur simulateur ; la sortie avec accents n'est vérifiée qu'en appel direct (`&`).
-- Aucun outil refusé pendant cette relance : toutes les commandes et fichiers ont passé par Write, Edit et l'outil PowerShell ; deux appels de lecture de l'état Git ont été faits, l'un par l'outil Bash (`git status`, sans effet), signalé par transparence.
 
 ## Prochaine action proposée
 
-1. SECURITY : contrôle du code (`outils/n8n_acces*.ps1`) et du modèle de politique (bloquant 2).
-2. ZEUS : trancher l'écart 1 (E15 et candidats), planifier la fusion APP-2 / APP-3 sur `main` (écart 3).
-3. QUALYS : qualification (le décompte ci-dessus est un résultat de développement, pas une recette).
-4. Kris : séance unique (`FICHE_KRIS_SEANCE_N8N.md`) après les points 1 et 2.
+1. QUALYS : qualification des corrections C1 à C6 (le décompte ci-dessus est un résultat de développement, pas une recette).
+2. SECURITY : contre-contrôle court des conditions C1 à C6, avis de levée avec les empreintes finales des deux scripts ; arbitrage de N1 (`Set-PSDebug`), N4, N6.
+3. ZEUS : fusion `main` (APP-2, puis APP-3 après requalification, puis scripts d'accès et `CODES_ADMIS_E15.txt` après qualification de v0.4.2-r), report de l'avis dans `DECISIONS.md`.
+4. Kris : séance unique (`FICHE_KRIS_SEANCE_N8N.md`) seulement après l'avis de levée, avec la comparaison des empreintes.

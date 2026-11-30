@@ -7,6 +7,9 @@
 #  - le transport est une fonction remplacable ($script:Ctx.Transport) : les tests n'ouvrent aucune connexion ;
 #  - les chemins de l'API sont construits a partir d'une table fixe (TableApi) ; liste fermee de 9 operations ;
 #  - perimetre : nom commencant par le prefixe (tiret cadratin) ET tag nils-engine, relu sur l'etat ACTUEL avant toute operation sur un workflow.
+#  - -Agent (HEPHAISTOS ou QUALYS) est DECLARATIF : le script ne peut pas identifier l'agent qui l'appelle. Le profil QUALYS (lecture seule) est une REGLE DE MANDAT (SEC-NE-26b C1, D-112),
+#    pas une protection technique ; seule la coherence interne est verifiee (valeur inconnue refusee, ecriture refusee sous -Agent QUALYS).
+#  - SEC-NE-26b : C2 (cle fictive en -ModeTest), C3 (structure de l'appelant figee sur main), C4 (JavaScript seulement, pas de combineBySql), C5 (codes admis E15 lus sur main ; availableInMCP force a false a creer).
 
 $script:DepotRacine = [System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $script:Utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -25,10 +28,20 @@ $script:NomFichierPolitique = 'politique_n8n_acces.json'
 $script:NomJournal = 'n8n_acces_journal.jsonl'
 $script:NomVerrou = 'n8n_acces.lock'
 $script:ReferenceEmpreintes = 'preparation/K2/campagnes/EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt'
+# C3 : appelant de reference (structure figee) et C5 : codes admis pour E15. Les deux sont lus sur la branche main (git show), jamais dans la copie de travail.
+$script:ReferenceAppelant = 'preparation/K2/campagnes/workflow_appelant_campagne.json'
+$script:ReferenceCodesAdmis = 'preparation/K2/n8n_acces/CODES_ADMIS_E15.txt'
+# C2 : en -ModeTest, seule une cle fictive est admise.
+$script:PrefixeCleFictive = 'CLE-FICTIVE-'
+# N2 : forme admise de -Suffixe.
+$script:MotifSuffixe = '^[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,79}\z'
 
 # Liste fermee des operations (code 2 pour toute autre).
 $script:Operations = @('lister', 'lire', 'creer', 'modifier', 'publier', 'depublier', 'supprimer', 'executions', 'execution')
-$script:Agents = @('DEVOS', 'QUALYS')
+# C1 (SEC-NE-26b, D-112) : -Agent est DECLARATIF. Le script ne peut pas identifier l'agent qui l'appelle ; n'importe quel agent qui dispose de PowerShell peut declarer HEPHAISTOS.
+# Le profil QUALYS (lecture seule) est donc une REGLE DE MANDAT, pas une protection technique : seule la coherence interne est verifiee ici (valeur inconnue refusee, ecriture refusee sous -Agent QUALYS).
+$script:Agents = @('HEPHAISTOS', 'QUALYS')
+$script:OperationsQualys = @('lister', 'lire', 'executions', 'execution')
 
 # E11 : types de noeuds admis (prefixe n8n-nodes-base.).
 $script:PrefixeType = 'n8n-nodes-base.'
@@ -36,7 +49,8 @@ $script:TypesAdmis = @('executeWorkflowTrigger', 'webhook', 'respondToWebhook', 
 
 # E15 : fragments interdits dans les parametres de noeuds (controle statique, prevention des erreurs, pas un agent hostile).
 $script:FragmentsInterdits = @('$env', 'process.', 'child_process', 'helpers.httpRequest', '$vars')
-$script:MotifsInterdits = @('\brequire\s*\(', '\bimport\s*\(', '\bfetch\s*\(', '\beval\s*\(')
+$script:MotifRequire = '\brequire\s*\('
+$script:MotifsInterdits = @($script:MotifRequire, '\bimport\s*\(', '\bfetch\s*\(', '\beval\s*\(')
 
 $script:ClesParametres = @('conducteur_id', 'table_registre_id', 'enveloppes_usd', 'campagne_enveloppe', 'campagnes_ouvertes', 'ouvert_jusqu_au', 'fenetre_requete_usd', 'bornes_jetons', 'tarif_embedding_usd_par_million')
 
@@ -275,7 +289,8 @@ function Invoke-N8nTransportReel {
     $p = @{ Uri = $Req.Url; Method = $Req.Methode; Headers = $Req.Entetes; UseBasicParsing = $true; TimeoutSec = 60; MaximumRedirection = 0 }
     if ($null -ne $Req.Corps) { $p['Body'] = $script:Utf8.GetBytes([string]$Req.Corps); $p['ContentType'] = 'application/json; charset=utf-8' }
     try {
-        $r = Invoke-WebRequest @p
+        # N1 : commande qualifiee (une fonction homonyme dans la session appelante ne la remplace pas) et sans -Verbose.
+        $r = Microsoft.PowerShell.Utility\Invoke-WebRequest @p -Verbose:$false
         return @{ Statut = [int]$r.StatusCode; Corps = $script:Utf8.GetString($r.RawContentStream.ToArray()) }
     } catch {
         $resp = $_.Exception.Response
@@ -562,11 +577,13 @@ function Test-N8nParametresE18 {
 
 # ---------------------------------------------------------------- empreintes de reference (E19)
 
-function Read-N8nEmpreintesMain {
-    # E19 : le fichier d'empreintes est lu sur la branche main (git show), jamais dans la copie de travail.
+function Read-N8nFichierMain {
+    # E19, C3, C5 : un fichier de reference est lu sur la branche main (git show), jamais dans la copie de travail. Chemin constant (jamais fourni par l'appelant).
+    # Rend $null si git echoue (fichier absent de main, par exemple) ; l'appelant decide s'il s'agit d'une erreur technique ou d'une liste vide.
+    param([string]$Chemin)
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = 'git'
-    $psi.Arguments = '-C "' + $script:DepotRacine + '" show main:' + $script:ReferenceEmpreintes
+    $psi.Arguments = '-C "' + $script:DepotRacine + '" show main:' + $Chemin
     $psi.RedirectStandardOutput = $true
     $psi.RedirectStandardError = $true
     $psi.UseShellExecute = $false
@@ -576,8 +593,29 @@ function Read-N8nEmpreintesMain {
     $out = $p.StandardOutput.ReadToEnd()
     [void]$p.StandardError.ReadToEnd()
     $p.WaitForExit()
-    if ($p.ExitCode -ne 0) { Stop-N8nTech 'empreintes de reference illisibles sur main.' }
+    if ($p.ExitCode -ne 0) { return $null }
     return $out
+}
+
+function Read-N8nEmpreintesMain {
+    # E19 : le fichier d'empreintes est lu sur la branche main.
+    $t = Read-N8nFichierMain -Chemin $script:ReferenceEmpreintes
+    if ($null -eq $t) { Stop-N8nTech 'empreintes de reference illisibles sur main.' }
+    return $t
+}
+
+function Read-N8nAppelantMain {
+    # C3 : l'appelant de reference est lu sur la branche main.
+    $t = Read-N8nFichierMain -Chemin $script:ReferenceAppelant
+    if ($null -eq $t) { Stop-N8nTech 'appelant de reference illisible sur main.' }
+    return $t
+}
+
+function Read-N8nCodesAdmisMain {
+    # C5 : la liste des codes admis (E15) est lue sur la branche main ; absente ou illisible, elle est vide (aucune admission).
+    $t = Read-N8nFichierMain -Chemin $script:ReferenceCodesAdmis
+    if ($null -eq $t) { return '' }
+    return $t
 }
 
 function ConvertFrom-N8nEmpreintes {
@@ -613,26 +651,137 @@ function Test-N8nGardeAppelant {
         if ($k -ceq $script:NomParametres) { continue }
         if (-not $vus.Contains($k)) { Stop-N8nRefus 'E19' ('noeud de garde absent : ' + $k + '.') }
     }
+    # C3 : les empreintes ne figent que le code ; la structure (noeuds, parametres, indicateurs, connexions) est figee sur l'appelant de reference lu sur main.
+    Test-N8nStructureAppelant -Wf $Wf
+}
+
+function ConvertTo-N8nCanon {
+    # JSON canonique (cles triees, ordre ordinal) d'une valeur, pour comparer deux structures. $ExclureCles : cles du premier niveau ignorees.
+    param($V, [int]$Profondeur = 0, [string[]]$ExclureCles = @())
+    if ($Profondeur -gt 80) { Stop-N8nRefus 'E19' 'structure trop profonde.' }
+    if ($null -eq $V) { return 'null' }
+    if ($V -is [string]) { return (ConvertTo-Json -InputObject $V -Compress) }
+    if ($V -is [bool]) { if ($V) { return 'true' } else { return 'false' } }
+    if ($V -is [ValueType]) { return [System.Convert]::ToString($V, [System.Globalization.CultureInfo]::InvariantCulture) }
+    if ($V -is [System.Array]) {
+        $parts = New-Object System.Collections.ArrayList
+        foreach ($x in $V) { [void]$parts.Add((ConvertTo-N8nCanon -V $x -Profondeur ($Profondeur + 1))) }
+        return ('[' + ($parts.ToArray() -join ',') + ']')
+    }
+    $noms = @(Get-N8nNoms $V | Where-Object { $ExclureCles -cnotcontains $_ })
+    $tri = [string[]]$noms
+    [System.Array]::Sort($tri, [System.StringComparer]::Ordinal)
+    $parts = New-Object System.Collections.ArrayList
+    foreach ($n in $tri) { [void]$parts.Add((ConvertTo-Json -InputObject $n -Compress) + ':' + (ConvertTo-N8nCanon -V (Get-N8nProp $V $n) -Profondeur ($Profondeur + 1))) }
+    return ('{' + ($parts.ToArray() -join ',') + '}')
+}
+
+function Get-N8nSignatureNoeud {
+    # C3 : type, typeVersion, parametres (hors chemin du webhook et code de Parametres, couverts par E16 et E18) et indicateurs. Exclus : id, position, webhookId, notes, credentials (E10).
+    param($N)
+    $type = Get-N8nProp $N 'type'
+    $nom = Get-N8nProp $N 'name'
+    $excl = @()
+    if ($type -ceq ($script:PrefixeType + 'webhook')) { $excl = @('path') }
+    if ($type -ceq ($script:PrefixeType + 'code') -and $nom -ceq $script:NomParametres) { $excl = @('jsCode') }
+    $s = 'type=' + (ConvertTo-N8nCanon -V $type) + ';typeVersion=' + (ConvertTo-N8nCanon -V (Get-N8nProp $N 'typeVersion')) + ';parameters=' + (ConvertTo-N8nCanon -V (Get-N8nProp $N 'parameters') -ExclureCles $excl)
+    foreach ($f in @('disabled', 'onError', 'continueOnFail', 'alwaysOutputData', 'executeOnce', 'retryOnFail', 'maxTries', 'waitBetweenTries')) {
+        if (Test-N8nProp $N $f) { $s += ';' + $f + '=' + (ConvertTo-N8nCanon -V (Get-N8nProp $N $f)) } else { $s += ';' + $f + '=<absent>' }
+    }
+    return $s
+}
+
+function Test-N8nStructureAppelant {
+    # C3 : meme ensemble de noms de noeuds, meme signature par noeud, memes connexions que l'appelant de reference (main). Sinon refus E19.
+    param($Wf)
+    $texte = & $script:Ctx.AppelantRef
+    try { $ref = ConvertFrom-Json -InputObject ([string]$texte) } catch { Stop-N8nTech 'appelant de reference illisible (JSON).' }
+    if (-not (Test-N8nObjet $ref)) { Stop-N8nTech 'appelant de reference invalide.' }
+    $refNodes = Get-N8nBrut $ref 'nodes'
+    if ($null -eq $refNodes -or $refNodes -isnot [System.Array] -or $refNodes.Count -eq 0) { Stop-N8nTech 'appelant de reference sans noeuds.' }
+    $sigRef = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
+    foreach ($n in $refNodes) {
+        $nm = Get-N8nProp $n 'name'
+        if ($nm -isnot [string] -or $sigRef.ContainsKey($nm)) { Stop-N8nTech 'appelant de reference invalide (noms de noeuds).' }
+        $sigRef[$nm] = Get-N8nSignatureNoeud -N $n
+    }
+    $vus = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+    $nodes = Get-N8nBrut $Wf 'nodes'
+    foreach ($n in $nodes) {
+        $nm = [string](Get-N8nProp $n 'name')
+        if (-not $sigRef.ContainsKey($nm)) { Stop-N8nRefus 'E19' ('structure de l appelant : noeud absent de la reference (main) : ' + $nm + '.') }
+        if ((Get-N8nSignatureNoeud -N $n) -cne $sigRef[$nm]) { Stop-N8nRefus 'E19' ('structure de l appelant : noeud different de la reference (main) : ' + $nm + '.') }
+        [void]$vus.Add($nm)
+    }
+    foreach ($k in $sigRef.Keys) { if (-not $vus.Contains($k)) { Stop-N8nRefus 'E19' ('structure de l appelant : noeud de la reference absent : ' + $k + '.') } }
+    if ((ConvertTo-N8nCanon -V (Get-N8nProp $Wf 'connections')) -cne (ConvertTo-N8nCanon -V (Get-N8nProp $ref 'connections'))) { Stop-N8nRefus 'E19' 'structure de l appelant : connexions differentes de la reference (main).' }
 }
 
 # ---------------------------------------------------------------- contenu du workflow (E9 a E20, E27)
 
 function Test-N8nTexteInterdit {
     # E15 : parcourt toutes les valeurs de texte d'un parametre (code et expressions).
-    param($V, [int]$Profondeur = 0)
+    # C5 : $CodeAdmis (code exact d'un noeud admis par la liste lue sur main) ne leve QUE le motif require( pour cette seule chaine ; tous les autres motifs restent refuses.
+    param($V, [int]$Profondeur = 0, $CodeAdmis = $null)
     if ($Profondeur -gt 60) { Stop-N8nRefus 'E15' 'parametre trop profond.' }
     if ($null -eq $V) { return }
     if ($V -is [string]) {
+        $admis = (($CodeAdmis -is [string]) -and ($V -ceq $CodeAdmis))
         foreach ($f in $script:FragmentsInterdits) {
             if ($V.IndexOf($f, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { Stop-N8nRefus 'E15' ('fragment interdit dans un parametre : ' + $f) }
         }
         foreach ($m in $script:MotifsInterdits) {
+            if ($admis -and ($m -ceq $script:MotifRequire)) { continue }
             if ([regex]::IsMatch($V, $m, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) { Stop-N8nRefus 'E15' ('motif interdit dans un parametre : ' + $m) }
         }
         return
     }
-    if ($V -is [System.Array]) { foreach ($x in $V) { Test-N8nTexteInterdit -V $x -Profondeur ($Profondeur + 1) }; return }
-    if (Test-N8nObjet $V) { foreach ($n in (Get-N8nNoms $V)) { Test-N8nTexteInterdit -V (Get-N8nProp $V $n) -Profondeur ($Profondeur + 1) } }
+    if ($V -is [System.Array]) { foreach ($x in $V) { Test-N8nTexteInterdit -V $x -Profondeur ($Profondeur + 1) -CodeAdmis $CodeAdmis }; return }
+    if (Test-N8nObjet $V) { foreach ($n in (Get-N8nNoms $V)) { Test-N8nTexteInterdit -V (Get-N8nProp $V $n) -Profondeur ($Profondeur + 1) -CodeAdmis $CodeAdmis } }
+}
+
+function ConvertFrom-N8nCodesAdmis {
+    # C5 (A1-b) : une ligne par code admis : <sha256 du jsCode, UTF-8>  <nom du noeud>  <candidat>. Lignes vides et commentaires (#) ignores.
+    # Une ligne mal formee rend tout le fichier illisible : aucune admission (E15 s'applique sans exception).
+    param([string]$Texte)
+    $d = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
+    foreach ($l in ($Texte -split "\r?\n")) {
+        $t = $l.TrimEnd()
+        if (-not $t.Trim()) { continue }
+        if ($t.TrimStart().StartsWith('#', [System.StringComparison]::Ordinal)) { continue }
+        $m = [regex]::Match($t, '^([0-9a-f]{64})  (.+)  (\S+)$')
+        if (-not $m.Success) { return (New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)) }
+        $d[$m.Groups[1].Value + '|' + $m.Groups[2].Value] = $m.Groups[3].Value
+    }
+    return $d
+}
+
+function Get-N8nCodesAdmis {
+    # C5 : liste lue sur main (une seule fois par execution). Absente ou illisible : liste vide, donc aucune admission.
+    if ($null -ne $script:Ctx.CodesAdmis) { return $script:Ctx.CodesAdmis }
+    $liste = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
+    try {
+        $texte = & $script:Ctx.CodesAdmisRef
+        $liste = ConvertFrom-N8nCodesAdmis -Texte ([string]$texte)
+    } catch { $liste = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal) }
+    $script:Ctx.CodesAdmis = $liste
+    return $liste
+}
+
+function Get-N8nCodeAdmisDuNoeud {
+    # C5 : rend le code exact du noeud s'il est admis (noeud code JavaScript, empreinte ET nom presents dans la liste lue sur main), sinon $null. Journalise le nom.
+    param($N, $Params, [string]$Court)
+    if ($Court -cne 'code') { return $null }
+    $code = Get-N8nProp $Params 'jsCode'
+    if ($code -isnot [string]) { return $null }
+    if (-not [regex]::IsMatch($code, $script:MotifRequire, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) { return $null }
+    $lang = Get-N8nProp $Params 'language'
+    if ((Test-N8nProp $Params 'language') -and ($lang -isnot [string] -or $lang -cne 'javaScript')) { return $null }
+    $liste = Get-N8nCodesAdmis
+    $nom = [string](Get-N8nProp $N 'name')
+    if (-not $liste.ContainsKey((Get-N8nSha256 -Texte $code) + '|' + $nom)) { return $null }
+    if ($script:Ctx.E15Admis -cnotcontains $nom) { [void]$script:Ctx.E15Admis.Add($nom) }
+    return $code
 }
 
 function Get-N8nValeurLocator {
@@ -670,7 +819,17 @@ function Test-N8nNoeud {
             if ($ent.SeulementNoeud -and ($ent.SeulementNoeud -cne $court)) { Stop-N8nRefus 'E10' ('credential ' + $cid + ' admis seulement sur un noeud ' + $ent.SeulementNoeud + '.') }
         }
     }
-    Test-N8nTexteInterdit -V $params
+    # C4 (E11) : un noeud code ne porte que du JavaScript (language absent ou javaScript) ; le noeud merge refuse le mode combineBySql (SQL execute dans le processus n8n).
+    if ($court -ceq 'code') {
+        if ((Test-N8nProp $params 'language') -and ((Get-N8nProp $params 'language') -isnot [string] -or (Get-N8nProp $params 'language') -cne 'javaScript')) { Stop-N8nRefus 'E11' 'noeud code : JavaScript seulement (language absent ou javaScript).' }
+    }
+    if ($court -ceq 'merge') {
+        $mmode = Get-N8nProp $params 'mode'
+        if ($null -ne $mmode -and ($mmode -isnot [string] -or $mmode.StartsWith('=', [System.StringComparison]::Ordinal) -or $mmode.IndexOf('combineBySql', [System.StringComparison]::OrdinalIgnoreCase) -ge 0)) { Stop-N8nRefus 'E11' 'noeud merge : mode combineBySql ou expression de mode refuses.' }
+    }
+    # C5 (E15) : un code admis par la liste lue sur main ne leve que le motif require( (voir Get-N8nCodeAdmisDuNoeud).
+    $codeAdmis = Get-N8nCodeAdmisDuNoeud -N $N -Params $params -Court $court
+    Test-N8nTexteInterdit -V $params -CodeAdmis $codeAdmis
     if ($court -ceq 'executeWorkflow') {
         $src = Get-N8nProp $params 'source'
         if ($null -ne $src -and $src -cne 'database') { Stop-N8nRefus 'E12' 'executeWorkflow : source database seulement.' }
@@ -691,6 +850,14 @@ function Test-N8nNoeud {
         if (-not [System.Uri]::TryCreate($url, [System.UriKind]::Absolute, [ref]$u)) { Stop-N8nRefus 'E13' 'httpRequest : url invalide.' }
         if ($u.Scheme -ne 'https' -or $u.UserInfo -or -not $u.IsDefaultPort) { Stop-N8nRefus 'E13' 'httpRequest : https (port par defaut), sans identifiant.' }
         if ($pol.Hotes -cnotcontains $u.Host.ToLowerInvariant()) { Stop-N8nRefus 'E13' ('httpRequest : hote hors liste blanche : ' + $u.Host) }
+        # N3 (SEC-NE-26b) : ni proxy, ni certificats non verifies.
+        $opts = Get-N8nProp $params 'options'
+        if ($null -ne $opts) {
+            $px = Get-N8nProp $opts 'proxy'
+            if ($null -ne $px -and -not (($px -is [string]) -and [string]::IsNullOrEmpty($px))) { Stop-N8nRefus 'E13' 'httpRequest : options.proxy refuse.' }
+            $uc = Get-N8nProp $opts 'allowUnauthorizedCerts'
+            if ($null -ne $uc -and -not (($uc -is [bool]) -and -not $uc)) { Stop-N8nRefus 'E13' 'httpRequest : allowUnauthorizedCerts refuse.' }
+        }
         $auth = Get-N8nProp $params 'authentication'
         if ($null -ne $auth -and $auth -cne 'none') {
             if ($auth -cne 'predefinedCredentialType') { Stop-N8nRefus 'E13' 'httpRequest : authentification none ou predefinedCredentialType seulement.' }
@@ -892,10 +1059,17 @@ function Invoke-N8nOperation {
         if ($Id) { Stop-N8nRefus 'E4' 'creer : aucun identifiant a fournir.' }
         $brut = Read-N8nFichierWorkflow -Fichier $Fichier
         $corps = New-N8nCorps -Brut $brut -Suffixe $Suffixe
+        # C5 (A2) : availableInMCP a la valeur booleenne true est force a false, a creer seulement, AVANT les controles et le calcul de l'empreinte du corps ; affiche et journalise.
+        $stc = $corps['settings']
+        if ((Test-N8nProp $stc 'availableInMCP') -and ((Get-N8nProp $stc 'availableInMCP') -is [bool]) -and (Get-N8nProp $stc 'availableInMCP')) {
+            if ($stc -is [System.Collections.IDictionary]) { $stc['availableInMCP'] = $false } else { $stc.availableInMCP = $false }
+            $script:Ctx.ReglageForce = 'availableInMCP'
+            Write-N8nLigne 'reglage force a la creation : availableInMCP true -> false.'
+        }
         Test-N8nContenu -Wf $corps -Etat $null -Operation 'creer'
         $json = ConvertTo-N8nJsonCorps -Corps $corps
         $script:Ctx.NomWf = [string]$corps['name']
-        $r = Send-N8n -Action 'creer' -Corps $json
+        $r = Send-N8n -Action 'creer' -Corps $json -Statuts @(200, 201)
         $nid = Get-N8nProp $r.Json 'id'
         if ($nid -isnot [string] -or $nid -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nTech 'reponse inattendue : identifiant du workflow cree manquant ou invalide.' }
         $script:Ctx.IdWf = $nid
@@ -993,6 +1167,8 @@ function Write-N8nJournal {
         code         = $Code
         incident     = $script:Ctx.Incident
         sha256_corps = $script:Ctx.ShaCorps
+        e15_admis    = @($script:Ctx.E15Admis | ForEach-Object { [string]$_ })
+        reglage_force = $script:Ctx.ReglageForce
     }
     $txt = Hide-N8nSecrets -Texte (ConvertTo-Json -InputObject $ligne -Compress)
     if (-not (Test-Path -LiteralPath $Dossier)) { [void](New-Item -ItemType Directory -Force -Path $Dossier) }
@@ -1022,9 +1198,9 @@ function Invoke-N8nAcces {
     # -Transport, -EmpreintesRef et -RacineTest ne sont admis qu'en -ModeTest (tests hors ligne sur transport simule).
     param(
         [string]$Agent, [string]$Operation, [string]$Id, [string]$Fichier, [string]$Suffixe,
-        [switch]$ModeTest, [string]$RacineTest, [scriptblock]$Transport, [scriptblock]$EmpreintesRef
+        [switch]$ModeTest, [string]$RacineTest, [scriptblock]$Transport, [scriptblock]$EmpreintesRef, [scriptblock]$AppelantRef, [scriptblock]$CodesAdmisRef
     )
-    $script:Ctx = @{ Cle = $null; Base = $null; BaseRacine = $null; Pol = $null; Transport = $null; EmpreintesRef = $null; Sortie = (New-Object System.Collections.ArrayList); CacheE8 = @{}; IdCree = $null; IdWf = $null; NomWf = $null; ShaCorps = $null; Incident = $null; NbRequetes = 0 }
+    $script:Ctx = @{ Cle = $null; Base = $null; BaseRacine = $null; Pol = $null; Transport = $null; EmpreintesRef = $null; AppelantRef = $null; CodesAdmisRef = $null; CodesAdmis = $null; E15Admis = (New-Object System.Collections.ArrayList); ReglageForce = $null; Sortie = (New-Object System.Collections.ArrayList); CacheE8 = @{}; IdCree = $null; IdWf = $null; NomWf = $null; ShaCorps = $null; Incident = $null; NbRequetes = 0 }
     $code = 0
     $resultat = 'ok'
     $codeRefus = $null
@@ -1032,18 +1208,24 @@ function Invoke-N8nAcces {
     $dossierJournal = $null
     try {
         try {
-            if (-not $ModeTest -and ($Transport -or $EmpreintesRef)) { Stop-N8nRefus 'E3' 'transport et reference simules : -ModeTest seulement.' }
+            if (-not $ModeTest -and ($Transport -or $EmpreintesRef -or $AppelantRef -or $CodesAdmisRef)) { Stop-N8nRefus 'E3' 'transport et references simules : -ModeTest seulement.' }
             $racine = Resolve-N8nRacine -RacineTest $RacineTest -ModeTest:$ModeTest
-            if ($script:Agents -cnotcontains $Agent) { Stop-N8nRefus 'E6' '-Agent DEVOS ou QUALYS est obligatoire.' }
+            if ($script:Agents -cnotcontains $Agent) { Stop-N8nRefus 'E6' '-Agent HEPHAISTOS ou QUALYS est obligatoire (declaratif : regle de mandat).' }
             $script:Ctx.Pol = Read-N8nPolitique -Fichier (Join-Path $racine $script:NomFichierPolitique)
             $dossierJournal = $script:Ctx.Pol.DossierJournal
             if ($script:Operations -cnotcontains $Operation) { Stop-N8nRefus 'E4' 'operation non autorisee (liste fermee de 9 operations).' }
+            # C1 : profil QUALYS = lecture seule (regle de mandat ; -Agent est declaratif, le script ne peut pas identifier l'appelant).
+            if ($Agent -ceq 'QUALYS' -and $script:OperationsQualys -cnotcontains $Operation) { Stop-N8nRefus 'E6' ('profil QUALYS : lecture seulement (lister, lire, executions, execution) ; operation refusee : ' + $Operation + '.') }
+            # N2 : -Suffixe en ASCII simple, 80 caracteres au plus.
+            if ($Suffixe -and $Suffixe -cnotmatch $script:MotifSuffixe) { Stop-N8nRefus 'E9' '-Suffixe invalide (lettres, chiffres, espace, . _ ( ) + - ; 80 caracteres au plus ; commence par une lettre ou un chiffre).' }
             $besoinId = @('lire', 'modifier', 'publier', 'depublier', 'supprimer', 'executions', 'execution') -ccontains $Operation
             if ($besoinId -and $Id -cnotmatch '^[A-Za-z0-9]{1,64}$') { Stop-N8nRefus 'E4' 'identifiant invalide (lettres et chiffres, 64 au plus) ; aucune requete.' }
             if (-not $besoinId -and $Id) { Stop-N8nRefus 'E4' 'cette operation n accepte aucun identifiant.' }
             if (@('creer', 'modifier') -cnotcontains $Operation -and ($Fichier -or $Suffixe)) { Stop-N8nRefus 'E9' '-Fichier et -Suffixe ne servent qu a creer et modifier.' }
             $verrou = Lock-N8nAcces -Dossier $dossierJournal
             $cle = Read-N8nCle -Fichier (Join-Path $racine $script:NomFichierCle)
+            # C2 : en -ModeTest, toute cle qui ne commence pas par CLE-FICTIVE- est refusee, avant tout appel au transport (un lien vers la cle reelle ne doit jamais atteindre un transport fourni).
+            if ($ModeTest -and -not $cle.StartsWith($script:PrefixeCleFictive, [System.StringComparison]::Ordinal)) { Stop-N8nRefus 'E1' 'en -ModeTest, seule une cle fictive (CLE-FICTIVE-...) est admise.' }
             $url = Read-N8nUrlBase -Fichier (Join-Path $racine $script:NomFichierUrl)
             $script:Ctx.Cle = $cle
             $script:Ctx.Base = $url.Api
@@ -1052,10 +1234,16 @@ function Invoke-N8nAcces {
                 if ($null -eq $Transport) { Stop-N8nRefus 'E3' 'en -ModeTest, un transport simule est obligatoire (aucun reseau).' }
                 $script:Ctx.Transport = $Transport
                 if ($null -eq $EmpreintesRef) { $EmpreintesRef = { Read-N8nEmpreintesMain } }
+                if ($null -eq $AppelantRef) { $AppelantRef = { Read-N8nAppelantMain } }
+                if ($null -eq $CodesAdmisRef) { $CodesAdmisRef = { Read-N8nCodesAdmisMain } }
                 $script:Ctx.EmpreintesRef = $EmpreintesRef
+                $script:Ctx.AppelantRef = $AppelantRef
+                $script:Ctx.CodesAdmisRef = $CodesAdmisRef
             } else {
                 $script:Ctx.Transport = { param($Req) Invoke-N8nTransportReel -Req $Req }
                 $script:Ctx.EmpreintesRef = { Read-N8nEmpreintesMain }
+                $script:Ctx.AppelantRef = { Read-N8nAppelantMain }
+                $script:Ctx.CodesAdmisRef = { Read-N8nCodesAdmisMain }
             }
             Invoke-N8nOperation -Operation $Operation -Id $Id -Fichier $Fichier -Suffixe $Suffixe
         } catch {
