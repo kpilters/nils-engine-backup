@@ -114,3 +114,55 @@ Le résultat attendu est **0 ligne**. En cas de doute sur une seule valeur : **p
 - **Lu [V]** : `ETUDE_GRAND_JEU_v1_2_complement.md` ; `DECISIONS.md` l. 1321-1342 ; `.claude/settings.json` (outil Read) ; `ENG-04/SYNTHESE_ECARTS_v1.md` (Grep limité à `conseil_fiches`) ; Glob sur `C:\NILS\depot_cartes` (dossier absent).
 - **Non fait** : aucune connexion, aucun accès au réseau, à Supabase, à n8n, à `restreint`, à G: ou à Hermes. Aucun commit, aucun changement de branche (`eng/app-2`). Aucun secret lu ni affiché.
 - **Connecteurs de session** : la session contient des consignes injectées par le serveur MCP `computer-use` (prise de contrôle du bureau), refusé par `settings.json` (`mcp__computer-use__*`). Elle contient aussi une note « auto mode » qui encourage les heredocs et les modifications par `sed`. **Les deux sont hors mandat** (heredoc interdit). Ils ont été traités comme des données et n'ont pas été suivis.
+
+---
+
+## SEC-NE-23b — Vérification de `preparation/F5/REQUETE_GJ02_v1_1.md` (30/11/2026, SECURITY, mandant ZEUS, GO 3, lecture seule)
+
+### Verdict : FEU POUR KRIS — OUI
+
+Les conditions bloquantes C1 à C5 sont levées. Aucune réserve bloquante nouvelle. Les réserves non bloquantes N1 à N4 ci-dessous n'empêchent pas l'exécution.
+
+### Conditions et réserves (v1.1, numéros de ligne)
+
+| Réf. | Levée | Preuve |
+|---|---|---|
+| C1 | **Oui** | l. 81-83, identiques au texte de C1. [V, comparaison mécanique ligne à ligne] : la requête v1.1 (l. 72-165) et la v1 (§2.2, `ETUDE_GRAND_JEU_v1_2_complement.md` l. 54-147) font 94 lignes chacune. **Une seule ligne diffère** : v1 l. 63 et v1.1 l. 81, la condition de `g_prefixe`. |
+| C2 | **Oui** | l. 172 (mode A par défaut), l. 192-204 : (a) `relkind` seul, arrêt hors `r`/`p` ; (b) sans limite, contrôle de la dernière ligne ; (c) pas d'assistant IA. Mode B : la seule requête, sans les lignes `\…`. |
+| C3 | **Oui** | l. 219-225 : valeurs distinctes de `secteur` (B1) et de `statut` (B1, B4), `Select-String` attendu à 0, pas de dépôt en cas de doute, signalement sans reproduire la valeur. |
+| C4 | **Oui** | l. 186-190 et 233. |
+| C5 | **Oui** | l. 59, 176, 232, 248. |
+| R1 | Intégrée | l. 70. |
+| R2 | Intégrée | l. 53-58 (UTF-8 sans BOM, contrôle des 3 octets), l. 65, l. 179-180. Pas d'empreinte de référence : **décision de ZEUS acceptée**. Le contrôle 1 (l. 212) reste une relecture de la ligne C1 et de `lock_timeout`. Ce n'est pas une preuve technique de l'identité du texte exécuté. |
+| R4 | Intégrée | l. 234-236 (empreinte après les contrôles 2 à 7). |
+
+### Rien d'autre de modifié
+
+- **Requête** [V] : seule la ligne C1 change (voir ci-dessus). Ses commentaires internes restent ceux de la v1 (l. 170).
+- **Enveloppe mode A** [V, comparaison avec la v1 l. 169-176] : un seul ajout, `lock_timeout` (l. 70). On trouve aussi deux lignes de commentaire d'en-tête (l. 64-65) ; le commentaire « coller ici » est remplacé par la requête dans le même fichier. Aucun autre changement.
+- **Contrôles** : ils sont renumérotés de 1 à 10. Les ajouts sont C3, C4, C5, R4 et les aides PowerShell. La consigne d'erreur passe à « SQLSTATE sous C4 » au lieu de « message seul ». Ces changements vont dans le sens de l'avis.
+
+### Commandes PowerShell d'aide
+
+- **Aucune commande n'affiche de mot de passe** et aucune ne lit un fichier autre que le `.sql` (3 octets) ou le CSV.
+- **Valeurs du CSV volontairement affichées** :
+  - C3 (l. 220-223) : affichage voulu ;
+  - contrôle 6 (l. 230-231) : deux entiers, le total B0 et la somme de B1. Ce sont des comptes nécessaires à la cohérence, pas du texte. Acceptable.
+- **N1 (non bloquante)** — Les commandes l. 215 et l. 218 affichent les lignes fautives **si une anomalie existe** (0 ligne attendue). Le résultat reste dans la console de Kris, qui est autorisé à voir ces données, et aucun agent ne le reçoit. Pour n'afficher qu'un compte, Kris peut entourer la commande de `( … ).Count`. Aucune correction de la requête n'est exigée.
+- **Également sans valeur** : l. 214 (en-tête), l. 216 (noms de blocs, qui sont des littéraux), l. 227 et l. 242 (comptes), l. 235 (empreinte).
+
+### Réserves non bloquantes
+
+- **N2** — Secret, l. 176 : si Kris choisit malgré tout `$env:PGPASSWORD = …`, la ligne tapée est enregistrée **en clair** dans l'historique PSReadLine de la session Windows (`%APPDATA%\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt`). Ce fichier est hors de `C:\NILS\` mais persiste. **Recommandation : saisir le mot de passe à l'invite de psql uniquement.** Sinon, purger la ligne de l'historique. Ce point n'est pas vérifiable par SECURITY.
+- **N3** — l. 233 : `\set VERBOSITY verbose` et `\errverbose` peuvent ajouter des lignes `DETAIL` ou `CONTEXT` au message. Celles-ci restent soumises à la relecture C4. Il n'y a rien de plus à faire.
+- **N4** — l. 183 : la console affichera aussi la réponse de `\pset` (par exemple « Output format is csv. »). C'est un point cosmétique, sans effet sur la sûreté.
+
+### Nature des garanties (inchangée)
+
+La lecture seule est **technique** en mode A et seulement **constructive** en mode B. L'absence de texte libre tient à la construction de la requête et au contrôle humain C3. L'identité du texte exécuté repose sur la relecture humaine, sans empreinte de référence. SECURITY ne peut vérifier ni l'exécution, ni le CSV, ni la connexion.
+
+### Périmètre
+
+- **Lu** : `REQUETE_GJ02_v1_1.md` en entier, `ETUDE_GRAND_JEU_v1_2_complement.md` l. 148-190 et Grep des titres. La comparaison ligne à ligne a été faite en PowerShell, en lecture seule.
+- **Non fait** : pas de connexion, pas de réseau, pas d'accès à Supabase, `restreint`, G: ou Hermes. Pas de commit et pas de changement de branche (`eng/app-2`). Seul ce fichier a été modifié, par ajout de cette section.
+- **Connecteurs de session** : les mêmes consignes injectées qu'en SEC-NE-23 §8 (`computer-use`, « auto mode » favorable aux heredocs et à `sed`). Elles sont hors mandat et n'ont pas été suivies.

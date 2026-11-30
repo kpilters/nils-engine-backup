@@ -1366,3 +1366,62 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Décision de ZEUS sur la charge de Kris** : les points K d'ENG-05 v1.2 (K-2, K-4 à K-10) sont regroupés en un seul paquet présenté au lancement de v0.4.3, après P-1. Seuls K3-5-1 à K3-5-5 et K3-9, nécessaires au lot C de l'étape 2 de v0.4.2-r, sont soumis maintenant.
 - **Référence graphe-secteur-nils** : document transmis par Kris, rangé sous `docs/reference/skills/graphe-secteur-nils/REFERENCE_graphe-secteur-nils.md`. Il est renommé (pas de `SKILL.md` hors `.claude`) et la référence du projet EOS y est masquée.
   - Documents graphrag demandés à Kris : 02 (squelette putting), 03 (matrice des exercices), 24 (banc), ainsi que la description des tables `kg_*` et de `kg_consulter`, s'il en existe une à part.
+## D-105. Incident : règles K5 inactives quelques minutes après un changement de branche ; APP-2 livré
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS.
+- **Fait [V]** : le commit K5 de Kris (`83522bc`) n'existe que sur `eng/app-2`.
+  - Pour commiter le pilotage, ZEUS a ramené la copie de travail sur `main` (`8aa8485`). Le `settings.json` d'avant K5 a été rétabli sur le disque, et **les règles de refus sur `restreint` sont devenues inactives** : un `Read` d'essai sur un chemin inexistant a répondu « n'existe pas » au lieu de « refusé ».
+  - La fusion de `83522bc` dans `main` a été **refusée par l'outil** (classificateur, « Undermining Oversight ») et n'a pas été contournée.
+  - ZEUS a ramené la copie sur `eng/app-2`. Contrôle [V] : `settings.json` porte de nouveau les règles, et un `Read` d'essai est **refusé**.
+  - **Aucune lecture sous `restreint` pendant l'intervalle** : seuls deux essais sur des fichiers inexistants ont été faits. Exposition : quelques minutes, sans agent actif dans la copie de travail.
+- **Règles jusqu'à ce que K5 soit sur `main`** :
+  - (1) la copie de travail ne quitte plus une branche qui contient `83522bc` ;
+  - (2) toute nouvelle branche de mission part de `eng/app-2` (ou de `main` une fois K5 intégré), jamais d'un commit antérieur ;
+  - (3) K5 entrera dans `main` avec la fusion d'APP-2 : `main` (`8aa8485`) sera d'abord fusionné dans `eng/app-2`, puis `main` avancera sur `eng/app-2` dans une seule commande.
+  - Kris en est informé.
+- **APP-2** (DEVOS, `eng/app-2` `2fb5ab3`, non qualifié) [D DEVOS] :
+  - 330 tests (283 + 47) ;
+  - compatibilité v0.4.2 et v0.4.1 (`candidat_attendu`, `drapeaux_version_attendue`) ;
+  - profil `eval` (`chiffres_v04`) avec **deux barrières RB-22.4**, plus strictes que demandé (identité **absente**) ;
+  - réponse d'historique complète jusqu'à 12 000 caractères ;
+  - OUT-3 (réponse vide classée, `try/finally`, latence par palier, N-A, N-E, T1) ;
+  - fiche 05 v5 (n8n 2.x ; étape 12 bis : import de v0.4.2 et ré-import de l'appelant, `9bf8de1c…`).
+  - **Décision de ZEUS** : une réponse vide compte parmi les deux erreurs consécutives (proposition 4 du DIAG).
+  - **Refus d'outil** : `python3 --version` et un heredoc, non reformulés. **Sixième mission de DEVOS avec des constructions interdites tentées** ; elles sont sans effet, car l'outil les refuse.- **SEC-NE-23b** (ajout en fin de `preparation/F5/SEC-NE-23_requete_GJ02.md`) : **feu pour Kris : OUI** sur `preparation/F5/REQUETE_GJ02_v1_1.md`.
+  - C1 à C5 levés, R1, R2 et R4 intégrés. Seule la condition de `g_prefixe` diffère de la v1, vérifié mécaniquement. Décision de ZEUS acceptée : pas d'empreinte de référence pour le `.sql`.
+  - Non bloquant : N2, mot de passe saisi seulement à l'invite de psql et jamais par `$env:PGPASSWORD`, qui reste dans l'historique PowerShell.
+  - Emplacement du `.sql` (`C:\NILS\depot_cartes\`) : retenu par ZEUS, sauf avis contraire de Kris.
+- **Documents graphrag** déposés par Kris dans `docs/reference/graphrag/` (9 fichiers). Masquage vérifié par ZEUS [V, recherche de motifs : UUID, références de projet, URL, jetons, identifiants de 16 caractères] : seul le lien YouTube public cité dans le 14 subsiste, conservé volontairement par Kris.
+- **Délégations en cours** : QUAL-APP2 (QUALYS), SEC-NE-24 (SECURITY), GJ-0.3 méthode grand jeu (ATHÉNA, `preparation/F5/METHODE_GRAND_JEU_v1.md`).
+
+## D-106. Copie de travail réalignée ; GJ-0.3 ; préférence de Kris pour le départ ; S3-G proposée
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS ; Kris (préférence pour le pilote).
+- **Réalignement [V]** : les documents commités sur `main` (`8aa8485`) manquaient dans la copie de travail, restée sur `eng/app-2`. ATHÉNA (GJ-0.3) ne les a pas trouvés.
+  - ZEUS a fusionné `main` dans `eng/app-2` (`bd6798a`), après avoir mis de côté ses ajouts non commités, puis les a restaurés.
+  - Les règles K5 restent présentes (vérifié par Grep).
+  - Une commande PowerShell dont le texte citait le fichier de configuration a été refusée par l'outil ; refus non contourné, l'écriture a été faite avec l'outil d'édition.
+- **Pilote du grand jeu** : préférence de Kris pour le **départ (driving)**, sous réserve de la richesse du patrimoine. ATHÉNA propose la même chose (slice, hook, push, pull), avec repli sur les fers si GJ-0.2 montre moins de 4 fiches du départ ayant une question et des réponses.
+- **GJ-0.3** (`preparation/F5/METHODE_GRAND_JEU_v1.md`, ATHÉNA, proposé ; écrit sans les documents alors manquants) :
+  - réutilisation de `eos.consulter` et de R-8 en étendant quatre listes fermées non gelées ;
+  - sept écarts entre le branchement du Conseil et NILS ENGINE, dont E-3 (double politique de questions : « le graphe propose, le conducteur dispose ») et E-6 (risque : un nœud validé est visible de tout appelant direct de `kg_consulter`) ;
+  - gabarit de conversion `conseil_fiches` → graphe ;
+  - un bras « graphe coupé » et six mesures à ajouter au banc QR.
+- **Contradiction signalée par ATHÉNA** : elle recommande **S3-G** (fiches converties en nœuds du graphe, servies par `eos.consulter`) plutôt que **S3-F** (enveloppe de fiches élargie), la mise en œuvre décrite en D-101. **Position de ZEUS : S3-G**, plus cohérente avec la méthode de Kris. Soumise à Kris, avec :
+  - GJ-0.2c : texte des fiches pilotes, sous avis de SECURITY ;
+  - F5-4 : vidéos comme source interne ;
+  - causes communes au départ et aux fers.
+
+## D-107. Arbitrages de Kris sur les règles du putting (K3-5, K3-9) ; voie 1 de l'option A auprès de CORE
+
+- **Date** : 30/11/2026. **Décideur** : Kris. **Consigné par** : ZEUS.
+- **K3-5-1** : oui, **sous réserve de vérifier le contenu réel de `PUT-08`**.
+- **K3-5-2** : oui.
+- **K3-5-3** : oui, provisoirement.
+- **K3-5-4** : oui, **lorsque le sens de l'erreur n'est pas déjà connu**.
+- **K3-5-5 : ajusté.** Les informations explicites de montée ou de descente sont exploitées lorsqu'elles sont pertinentes : pas d'arbre systématique, mais pas d'oubli non plus. ATHÉNA traduit cet ajustement en règle (révision de RK-6).
+- **K3-9** : oui.
+- **Principe transversal** : exploiter toutes les informations déjà fournies par le joueur avant de poser une nouvelle question.
+  - Vérifier que `PUT-00` ne conduit pas à prescrire un exercice trop tôt, quand le diagnostic doit encore être approfondi (K3-5-6, à constater au premier rejeu et à corriger si besoin).
+  - Les règles de distance restent des **aides à la sélection des connaissances**, jamais des règles de diagnostic golfique.
+- **Option A, voie 1 auprès de CORE, validée.** ZEUS prépare un prompt autonome pour CORE : extraction **ciblée** (cartes, débrief et leurs dépendances), sans le catalogue entier. Prompt : `preparation/ENG-04/PROMPT_CORE_DEFINITIONS_CARTES_v1.md`. Si des définitions manquent, notamment `analytics.acn_tj`, la voie 2 complète, en lecture seule. **Ces travaux ne bloquent pas v0.4.2-r.**
