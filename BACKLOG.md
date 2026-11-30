@@ -279,6 +279,15 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 | ALP-I1-LISTES | **FAIT** (ATHÉNA) : 4 listes, 435 fichiers ; relecture C-1 conforme (D-056) |
 | ALP-COPIE-01 | **FAIT** (DEVOS, `lot-i/i0` `3fe2400`) : `copie_quarantaine.ps1`, `copie_lot_I.ps1`, liste I0 (14), fiche `INTERVENTION_KRIS_01.md` ; essais synthétiques conformes ; relecture ZEUS : seules écritures = copies et manifestes en quarantaine. Copie de travail laissée sur `lot-i/i0` pour l'intervention |
 | ALP-I0, ALP-I1, ALP-I3 | **FAITS, QUALIFIÉS, FUSIONNÉS** (D-059 ; `main` `e22c2a5`) : 419 fichiers ; restent 22 `DIFFERE` et 5 `REFUSE_SECRET` → séance n° 2 de Kris (`INTERVENTION_KRIS_02.md`, 24 cas) ; RN-14.1 (colonne `RC-DP_naissance` de P2-P4) à harmoniser au prochain passage de DEVOS |
+| **GO 3** | **PRONONCÉ** (D-070) : construction de NILS ENGINE |
+| ALP-I4 (exécution) | **FAIT** (D-069) : conducteur v0.4 reproduit, 97/97 ; IQ (6) rejeu QUALYS conforme ; autonomie DEVOS/QUALYS |
+| ENG-01 Avenant v0.4 E-1/E-2 | **EN COURS** (ATHÉNA → `preparation/ENG-01/`) ; puis gel par Kris ; ENG-02 si code à changer |
+| ENG-02 Candidat v0.4.1 | À LANCER après ENG-01 si nécessaire (DEVOS, QUALYS, SECURITY) |
+| ENG-03 Spécification de continuité v0.4 (E6) | **EN COURS** (ATHÉNA → `preparation/ENG-03/`) ; puis ALP-Q4 (QUALYS, couche ouverte CONT) |
+| ENG-04 / ALP-R0 Écarts recette/production | **EN COURS** (ATHÉNA → `preparation/ENG-04/`, requêtes de structure à exécuter par Kris) |
+| ALP-C4 Préalables SECURITY à C5 et C6 | **EN COURS** (SECURITY → `preparation/ALP-C4/SEC-NE-17`) |
+| ALP-C5 Import en recette ; ALP-C6 P2-a | À LANCER après C4 et K2 (autorisation d'import, budget ≤ 3 USD) : **première démonstration du conducteur à un joueur de test** |
+| Quarantaine | Vidage recommandé à Kris (D-069) |
 | Séance n° 2 de Kris | **FAITE** (D-060) : empreintes identiques ; QR-C1 oui ; FP : S1-S5, G1-G5, G10-G14, G16-G17 ; DP : P1 ; VR : P5, G6-G9, G15 → `SIGNALEMENT_NILS_SECURITY_01.md` (à transmettre par Kris) |
 | ALP-I-COMPL | **À LANCER** (DEVOS) : import des FP et de l'AL-C1, avec I4 |
 | ALP-I4 (import des fichiers) | **À LANCER** : contrat §5.5.1 ; exécution BLOQUÉE (QR-C2, QR-C3, QR-J1, EX-1 à EX-6) |
