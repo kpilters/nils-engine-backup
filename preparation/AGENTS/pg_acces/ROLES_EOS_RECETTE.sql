@@ -2,8 +2,10 @@
 -- A executer par Kris, dans l'editeur SQL du projet EOS de RECETTE, en tant que postgres. Il s'arrete de lui-meme hors recette (R1).
 -- Aucun mot de passe dans ce fichier : il est pose ensuite par les instructions ALTER ROLE du script pg_acces_preparer.ps1 (P18).
 -- Relancer ce fichier sur un projet qui a deja les roles echoue (CREATE ROLE) : lancer d'abord ROLES_EOS_RECETTE_RETOUR.sql.
--- Echeance VALID UNTIL : J+90 depuis le 30/11/2026 ; a aligner sur l'echeance de la cle n8n (N1 de SEC-NE-27).
+-- Echeance VALID UNTIL : une seule date, 2027-02-28 23:59:59+00 (N2 de SEC-NE-27b) ; la cle n8n expire a cette date au plus tard.
 -- Les listes de schemas et de tables ci-dessous sont EXPLICITES (R5, R6) ; un schema ou une table absent est ignore avec un NOTICE.
+-- S1 (SEC-NE-27b) : aucun CREATE sur public ; le seul schema de creation est nils_m. S2 : les fonctions creees par le role d'ecriture
+-- n'ont pas d'EXECUTE par defaut pour PUBLIC. S3 : l'ecriture ne porte que sur des tables de base (relkind r ou p), jamais sur une vue.
 -- Limite : une table avec RLS activee et sans politique pour ces roles s'affiche vide pour eux (ils ne contournent pas la RLS).
 
 BEGIN;
@@ -40,7 +42,7 @@ DECLARE
   v_schema text;
   v_tables text;
   v_schemas_lecture text[] := ARRAY['public', 'supervision', 'analytics', 'resultats', 'nils_m'];
-  v_schemas_creation text[] := ARRAY['public', 'nils_m'];
+  v_schemas_creation text[] := ARRAY['nils_m'];
   v_tables_synthetiques text[] := ARRAY['public.nils_orch_tours', 'public.nils_orch_etat', 'public.carnet_joueur', 'public.mnemo_v_tours'];
 BEGIN
   FOREACH v_schema IN ARRAY v_schemas_lecture LOOP
@@ -57,6 +59,12 @@ BEGIN
       RAISE WARNING 'R5 : privileges par defaut du role d ecriture non poses pour le schema % (droit insuffisant). A traiter avant la premiere migration.', v_schema;
     END;
   END LOOP;
+  -- S2 : pas d'EXECUTE par defaut pour PUBLIC sur les fonctions creees par le role d'ecriture.
+  BEGIN
+    EXECUTE 'ALTER DEFAULT PRIVILEGES FOR ROLE nils_poseidon_ecriture REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE WARNING 'R6 : EXECUTE par defaut non retire pour le role d ecriture. Migration M-00 obligatoire avant toute autre.';
+  END;
   FOREACH v_schema IN ARRAY v_schemas_creation LOOP
     IF pg_catalog.to_regnamespace(v_schema) IS NULL THEN
       RAISE NOTICE 'R6 : schema % absent, ignore', v_schema;
@@ -66,8 +74,10 @@ BEGIN
     EXECUTE format('GRANT USAGE ON ALL SEQUENCES IN SCHEMA %I TO nils_poseidon_ecriture', v_schema);
   END LOOP;
   FOREACH v_tables IN ARRAY v_tables_synthetiques LOOP
-    IF pg_catalog.to_regclass(v_tables) IS NULL THEN
-      RAISE NOTICE 'R6 : table % absente, ignoree', v_tables;
+    -- S3 : table de base seulement (une vue modifiable ecrirait dans sa table sous-jacente avec les droits de son proprietaire).
+    IF pg_catalog.to_regclass(v_tables) IS NULL
+       OR (SELECT c.relkind FROM pg_catalog.pg_class c WHERE c.oid = pg_catalog.to_regclass(v_tables)) NOT IN ('r', 'p') THEN
+      RAISE NOTICE 'R6 : % absente ou n est pas une table de base, ignoree', v_tables;
       CONTINUE;
     END IF;
     EXECUTE format('GRANT INSERT, UPDATE, DELETE ON TABLE %s TO nils_poseidon_ecriture', v_tables);

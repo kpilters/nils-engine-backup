@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_note": "Modele de politique de outils\\pg_acces.ps1 (SEC-NE-27 section 2). Non secret. Copie par Kris, sous le nom politique_pg_acces.json, dans le sous-dossier pg du dossier restreint. Le script ne lit que cette copie. Les objets d'identite (present dans la cible, absent de l'autre projet) sont une constante de la politique (N3) : choisis d'apres l'inventaire ENG-04 (supervision.ia_tarifs : EOS, I-06 ; public.nils_lecture_contexte : FanZone), leur absence croisee reste a confirmer par la premiere operation verifier.",
+  "_note": "Modele de politique de outils\\pg_acces.ps1 (SEC-NE-27 section 2). Non secret. Copie par Kris, sous le nom politique_pg_acces.json, dans le sous-dossier pg du dossier restreint. Le script ne lit que cette copie. Les objets d'identite (present dans la cible, absent de l'autre projet) sont une constante de la politique (N3) : choisis d'apres l'inventaire ENG-04 (supervision.ia_tarifs : EOS, I-06 ; public.nils_lecture_contexte : FanZone), leur absence croisee reste a confirmer par la premiere operation verifier. creation (C3 de SEC-NE-27b) : schemas ou le role d'ecriture peut creer ; la garde G4 refuse tout autre schema ou le role a CREATE (a garder egal a v_schemas_creation des SQL des roles).",
   "psql_chemin": "C:\\Program Files\\PostgreSQL\\17\\bin\\psql.exe",
   "services": {
     "EOS": {
@@ -15,6 +15,10 @@
   "identite": {
     "EOS": { "present": "supervision.ia_tarifs", "absent": "public.nils_lecture_contexte" },
     "FANZONE": { "present": "public.nils_lecture_contexte", "absent": "supervision.ia_tarifs" }
+  },
+  "creation": {
+    "EOS": ["nils_m"],
+    "FANZONE": ["nils_m"]
   },
   "delais": {
     "statement_timeout_s": 60,

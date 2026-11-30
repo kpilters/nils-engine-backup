@@ -3,16 +3,25 @@
 - **Pour** : Kris. **Établie par** DEVOS, 30/11/2026, pour ZEUS (qui la reprend dans INTERVENTION_KRIS_06). **Durée** : une séance, une fois.
 - **Prérequis (sans vous)** : `pg_acces.ps1`, `pg_acces_preparer.ps1`, la politique et les SQL ci-dessous sont qualifiés par QUALYS, relus par SECURITY et **fusionnés sur `main`**. ZEUS vous donne les empreintes à comparer (étape V).
 - **Toutes les commandes sont tapées par vous, dans votre fenêtre PowerShell**, pas par Claude Code. Vous n'ouvrez jamais `pgpass.conf` et ne collez jamais un mot de passe : il n'y en a pas à saisir.
-- **Seulement la recette.** Chaque SQL s'arrête de lui-même s'il ne trouve pas `public.nils_environnement_recette` (R1) ou s'il est lancé sur l'autre projet.
-- Dossier de travail : `C:\NILS\nils-engine`, branche `main` à jour.
+- **Seulement la recette.** Les deux SQL de création des rôles s'arrêtent d'eux-mêmes s'ils ne trouvent pas `public.nils_environnement_recette` (R1) ou s'ils sont lancés sur l'autre projet (contrôle d'identité). Les **retours arrière** et l'**arrêt d'urgence** ne contrôlent que ce marqueur (ils ne vérifient pas l'identité du projet) : vous vérifiez vous-même le nom du projet avant de les exécuter.
+- Dossier de travail : `C:\NILS\nils-engine`, branche `main` à jour (contrôle ci-dessous, avant l'étape V).
+
+## Contrôle de la branche (avant l'étape V)
+
+```powershell
+git -C C:\NILS\nils-engine branch --show-current
+git -C C:\NILS\nils-engine status --short outils preparation\AGENTS\pg_acces
+```
+
+La première commande doit afficher exactement `main`. La seconde ne doit rien afficher (aucune modification locale). Sinon : **arrêt**, prévenir ZEUS. La copie de travail est partagée : ne changez pas de branche vous-même.
 
 ## Étape V : empreintes (avant tout)
 
 ```powershell
-Get-FileHash -Algorithm SHA256 outils\pg_acces.ps1, outils\pg_acces_commun.ps1, outils\pg_acces_preparer.ps1, outils\pg_acces_preparer_commun.ps1, outils\pg_acces\autorises.json, preparation\AGENTS\pg_acces\ROLES_EOS_RECETTE.sql, preparation\AGENTS\pg_acces\ROLES_FANZONE_RECETTE.sql, preparation\AGENTS\pg_acces\politique_pg_modele.json
+Get-FileHash -Algorithm SHA256 outils\pg_acces.ps1, outils\pg_acces_commun.ps1, outils\pg_acces_preparer.ps1, outils\pg_acces_preparer_commun.ps1, outils\pg_acces\autorises.json, preparation\AGENTS\pg_acces\ROLES_EOS_RECETTE.sql, preparation\AGENTS\pg_acces\ROLES_FANZONE_RECETTE.sql, preparation\AGENTS\pg_acces\ROLES_EOS_RECETTE_RETOUR.sql, preparation\AGENTS\pg_acces\ROLES_FANZONE_RECETTE_RETOUR.sql, preparation\AGENTS\pg_acces\ROLES_URGENCE_RECETTE.sql, preparation\AGENTS\pg_acces\politique_pg_modele.json
 ```
 
-Comparer aux empreintes données par ZEUS. Si une seule diffère : **arrêt**, prévenir ZEUS.
+Onze fichiers : les quatre scripts, la liste, les deux SQL de création, les deux retours arrière, l'arrêt d'urgence et la politique modèle. Comparer aux empreintes données par ZEUS. Si une seule diffère : **arrêt**, prévenir ZEUS.
 
 ## E0 : installer les seuls outils clients PostgreSQL 17
 
@@ -47,7 +56,7 @@ Pour **chaque** projet de **recette**, dans l'éditeur SQL du projet :
    - EOS Recette : `Get-Content -Raw preparation\AGENTS\pg_acces\ROLES_EOS_RECETTE.sql | Set-Clipboard`
    - FanZone Recette : `Get-Content -Raw preparation\AGENTS\pg_acces\ROLES_FANZONE_RECETTE.sql | Set-Clipboard`
 2. Coller dans l'éditeur SQL du projet correspondant et exécuter.
-3. Résultat attendu : succès, éventuellement des `NOTICE` (schéma ou table absent, ignoré) et un `WARNING` « privilèges par défaut du rôle d'écriture non posés » (à me signaler, ne bloque pas). Une erreur « R1 : … ce n'est pas un projet de recette » ou « … n'a pas l'identité d'EOS / de FanZone » signifie **mauvais projet : rien n'a été modifié, ne pas insister**.
+3. Résultat attendu : succès, éventuellement des `NOTICE` (schéma ou table absent ou qui n'est pas une table de base, ignoré) et des `WARNING` « privilèges par défaut du rôle d'écriture non posés » ou « EXECUTE par défaut non retiré pour le rôle d'écriture » (à signaler à ZEUS, ne bloque pas). Pour FanZone, le fichier crée aussi le schéma `nils_m` s'il n'existe pas. Une erreur « R1 : … ce n'est pas un projet de recette » ou « … n'a pas l'identité d'EOS / de FanZone » signifie **mauvais projet : rien n'a été modifié, ne pas insister**.
 
 Vérifier que vous êtes bien dans le projet de recette (nom du projet en haut de l'éditeur) avant d'exécuter.
 
@@ -101,4 +110,4 @@ Si `REASSIGN OWNED` est refusé dans le retour arrière (droit insuffisant sur l
 
 ## Échéance
 
-Les rôles expirent le **28/02/2027** (`VALID UNTIL`, J+90). À aligner sur l'échéance de la clé n8n pour une seule séance de rotation (N1 de SEC-NE-27) : dites-le à ZEUS avant la séance si la date de la clé diffère.
+Les rôles expirent le **28/02/2027 à 23:59:59 UTC** (`VALID UNTIL`, une seule date dans les deux SQL). L'échéance de la clé n8n est réglée sur **la même date, ou plus tôt, jamais plus tard** (N2 de SEC-NE-27b) : dites-le à ZEUS avant la séance si l'interface n'offre pas cette échéance.
