@@ -10,7 +10,7 @@ POSÉIDON travaille sur **EOS Recette** et **FanZone Recette** par deux rôles P
 
 | Nature | Quoi |
 |---|---|
-| **Technique, côté base** (résiste à un script modifié) | droits des deux rôles, `VALID UNTIL` (J+90), délais et lecture seule par défaut du rôle de lecture, absence de ces rôles en production |
+| **Technique, côté base** (résiste à un script modifié) | droits des deux rôles, `VALID UNTIL` (28/02/2027), délais et lecture seule par défaut du rôle de lecture, absence de ces rôles en production |
 | **Contrôle du script** (valable tant que le script n'est pas modifié) | garde G1 à G4, liste fermée d'opérations, empreintes lues sur `main`, refus des `\`, environnement `psql` reconstruit, expurgation, journal |
 | **Règle de mandat** | qui lance le script ; le choix du rôle d'après `-Agent` (déclaratif) ; **QUALYS en lecture seulement** ; ne jamais lire ni recopier une donnée réelle (compte historique, compte réservé des bancs) |
 
@@ -39,10 +39,10 @@ Paramètres : `-Agent POSEIDON|QUALYS`, `-Operation`, `-Cible EOS|FANZONE`, `-Fi
 | Opération | Rôle | Contenu | Particularités |
 |---|---|---|---|
 | `verifier` | lecture | aucun (garde seule) | QUALYS permis |
-| `verifier_ecriture` | écriture | aucun (garde seule) | POSÉIDON seulement. Ajout de DEVOS à P5 : c'est la seule façon de contrôler le second rôle (SEC-NE-27 §3.3 : « verifier, sur les deux cibles et avec les deux rôles ») |
+| `verifier_ecriture` | écriture | aucun (garde seule) | POSÉIDON seulement. Ajout de DEVOS à P5, entériné par ZEUS : c'est la seule façon de contrôler le second rôle (SEC-NE-27 §3.3). Se termine, comme `verifier`, par `ROLLBACK` |
 | `lire` | lecture | `-Requete` | `BEGIN READ ONLY`, toujours `ROLLBACK`, sortie tronquée au plafond de la politique ; QUALYS permis |
-| `executer` | écriture | `-Fichier` | empreinte sha256 des octets exacts présente dans `autorises.json` **sur `main`**, bonne cible ; migration : retour arrière listé |
-| `synthetique` | écriture | `-Requete` | DML seulement (refus de `CREATE`, `ALTER`, `DROP`, `GRANT`, `REVOKE`, `TRUNCATE`, `COPY`, `DO`, `CALL`, `SECURITY`, `OWNER`, `EXECUTE`) |
+| `executer` | écriture | `-Fichier` | empreinte sha256 des octets exacts présente dans `autorises.json` **sur `refs/heads/main`**, bonne cible ; migration : retour arrière listé |
+| `synthetique` | écriture | `-Requete` | DML seulement (refus de `CREATE`, `ALTER`, `DROP`, `GRANT`, `REVOKE`, `TRUNCATE`, `COPY`, `DO`, `CALL`, `SECURITY`, `OWNER`, `EXECUTE`) ; `ON CONFLICT DO NOTHING` et `DO UPDATE` sont admis |
 
 `-Essai` (`executer`, `synthetique`) : même enveloppe, terminée par `ROLLBACK`. Le journal indique `essai`.
 
@@ -52,24 +52,29 @@ Codes de sortie : 0 succès, 1 erreur technique, 2 refus (politique ou garde, av
 
 1. Lit la politique et les paramètres de connexion au chemin constant du sous-dossier `pg` du dossier restreint (rien de leur contenu n'est affiché).
 2. Contrôle le service : utilisateur = rôle attendu (suffixe de référence admis), `sslmode=verify-full` avec le certificat du dossier (`require` seulement si la politique marque `tls_degrade`, journalisé comme réserve), aucune clé inattendue.
-3. Refuse tout texte SQL qui contient `\` (méta-commandes `psql`), puis les mots de contrôle de transaction et constructions de P10.
+3. Refuse tout texte SQL qui contient `\` (méta-commandes `psql`), puis les mots de contrôle de transaction et constructions de P10. Un commentaire SQL (`--`, `/* */`, imbriqué compris) entre deux mots d'une construction compte comme un espace : `PREPARE/**/TRANSACTION` est refusé comme `PREPARE TRANSACTION`. Un `SET` en tête d'instruction est refusé (`UPDATE … SET` reste admis).
 4. Lance `psql` par le chemin de la politique (version 16 au moins), avec un environnement **sans** variable `PG*` ni `PSQL*` héritée, puis seulement `PGSERVICEFILE`, `PGPASSFILE`, `PGREQUIREAUTH=scram-sha-256`, `PGCONNECT_TIMEOUT=15`, `PGAPPNAME=nils_pg_acces`. Arguments fixes : `-X -w -q -v ON_ERROR_STOP=1 -P pager=off -f - service=<nom>` ; le SQL passe par l'entrée standard.
-5. Envoie dans **une seule transaction** : `BEGIN [READ ONLY]`, les trois délais en `SET LOCAL`, la garde, le contenu, puis `COMMIT` ou `ROLLBACK`. Avec `ON_ERROR_STOP`, un échec de garde empêche tout contenu.
-6. Expurge la sortie, la tronque, écrit une ligne de journal.
+5. Envoie dans **une seule transaction** : `BEGIN [READ ONLY]`, les trois délais en `SET LOCAL`, la garde, une sentinelle (`SET LOCAL nils.enveloppe = <nonce aléatoire>`), le contenu, un bloc `DO` qui relit la sentinelle, puis `COMMIT` ou `ROLLBACK`. Avec `ON_ERROR_STOP`, un échec de garde empêche tout contenu. Si le contenu a fermé la transaction (par exemple un `END;`), la sentinelle a disparu : refus `ENVELOPPE` (code 2), **des écritures ont pu être conservées, même avec `-Essai`** ; POSÉIDON s'arrête et rapporte.
+6. Expurge la sortie (sans tenir compte de la casse), **puis** la tronque, écrit une ligne de journal.
+
+### `executer` : `BEGIN` et `END` dans un fichier listé
+
+Pour `executer` seulement, et seulement après le contrôle de l'empreinte sur `main`, `BEGIN` et `END` ne sont plus refusés sur le texte brut (corps `plpgsql`, `DO`, `CASE … END`). Tous les autres motifs de P10 restent. À la place, un **résidu de niveau supérieur** est calculé (commentaires, littéraux, identifiants entre guillemets et corps `$tag$…$tag$` retirés) : est refusée toute instruction qui contient `BEGIN` (y compris `BEGIN ATOMIC` : écrire les corps entre `$…$`), ou qui a plus de `END` que de `CASE` (donc `END;` et `END TRANSACTION`). Une construction non refermée est refusée. `lire` et `synthetique` gardent le refus brut de `BEGIN` et `END`.
 
 ### Garde (même transaction, avant le contenu)
 
 - **G1** : `public.nils_environnement_recette` existe et n'est pas vide.
 - **G2** : `current_user` est le rôle attendu.
 - **G3** : l'objet d'identité de la cible existe et celui de l'autre projet n'existe pas (constantes de la politique).
-- **G4** : le rôle n'a aucun des attributs `rolsuper`, `rolbypassrls`, `rolcreaterole`, `rolcreatedb`, `rolreplication` ; n'est membre d'aucun des dix rôles interdits ; n'a aucun privilège sur `auth.users`, `auth.identities`, `auth.sessions`, `storage.objects`, `vault.decrypted_secrets` ; n'a pas `EXECUTE` sur `net.http_post` ni `cron.schedule` (chaque test seulement si l'objet existe).
+- **G4** : le rôle n'a aucun des attributs `rolsuper`, `rolbypassrls`, `rolcreaterole`, `rolcreatedb`, `rolreplication` ; n'est membre d'aucun des dix rôles interdits ; n'a aucun privilège sur `auth.users`, `auth.identities`, `auth.sessions`, `storage.objects`, `vault.decrypted_secrets` ; n'a pas `EXECUTE` sur `net.http_post` ni `cron.schedule` ; n'a aucun droit d'écriture (ni `TRUNCATE`, `REFERENCES`, `TRIGGER`) sur `public.nils_environnement_recette`, `supervision.comptes_test`, `public.kg_reglage`, `supervision.ia_tarifs` ; n'a `CREATE` sur aucun schéma hors de la liste `creation` de la politique (liste vide pour le rôle de lecture). Chaque test d'objet seulement si l'objet existe. Si G4 échoue parce que `PUBLIC` a `CREATE` sur `public` ou des droits sur le marqueur, la garde n'est pas assouplie : c'est un point pour Kris.
 
 Limite connue : le marqueur d'EOS Recette reste modifiable avec la clé anonyme (S-1 suspendu). La garde échoue alors en sûreté, sans escalade. G2 et G3 ne dépendent pas du contenu du marqueur.
 
 ## Limites connues du script
 
-- **Faux positifs assumés (P10, P13)** : le mot `END` interdit aussi `CASE … END` ; `BEGIN` et `END` interdisent le corps des fonctions `plpgsql`. Une migration qualifiée doit donc écrire ses fonctions en `LANGUAGE sql` (ou être exécutée par Kris). De même, `DO` interdit `ON CONFLICT DO NOTHING` dans `synthetique`.
-- **Ajout prudent à P10** : `set_config` et `SET TRANSACTION` sont aussi refusés (ils permettraient de lever un délai ou la lecture seule).
+- **Faux positifs assumés (P10, P13)** : en `lire` et `synthetique`, le mot `END` interdit aussi `CASE … END` et `BEGIN`/`END` interdisent les corps `plpgsql`. En `executer` d'un fichier listé, la règle du résidu les admet (voir plus haut). Un commentaire contenant un mot refusé est aussi refusé.
+- **Ajouts prudents à P10** : `set_config`, `SET TRANSACTION` et tout `SET` en tête d'instruction sont refusés (ils permettraient de lever un délai ou la lecture seule). Le mot `DO` n'est refusé en `synthetique` que s'il n'est pas suivi de `NOTHING` ou `UPDATE`.
+- **Lecture de `main`** : `git --no-replace-objects … show refs/heads/main:outils/pg_acces/autorises.json`, sans aucune variable `GIT_*`. C'est un contrôle du script adossé à une règle de mandat (seul ZEUS fusionne) : la branche locale `main` reste déplaçable par tout agent qui dispose de `git` ; `git log refs/heads/main` le montre.
 - **Une empreinte, une entrée** : la liste est indexée par empreinte. Un même fichier valable pour deux cibles ne peut pas être listé deux fois ; on livre deux fichiers (par exemple avec un commentaire d'en-tête différent).
 - **Fichier avec BOM** : refusé.
 - **Sortie de `lire`** : tronquée après lecture complète du flux de `psql` (le délai de 60 s et le plafond du processus bornent le volume). Aucune écriture sur disque par le script, hors journal et verrou.

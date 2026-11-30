@@ -37,12 +37,15 @@ $script:TypesFichier = @('migration', 'retour', 'controle', 'synthetique')
 $script:ClesServiceAdmises = @('host', 'port', 'dbname', 'user', 'sslmode', 'sslrootcert')
 
 # P10 : mots et constructions refuses dans tout texte SQL (commentaires compris : un faux positif est acceptable).
-# Les deux dernieres lignes (set_config, SET TRANSACTION) sont un ajout prudent de DEVOS, documente dans le rapport.
+# set_config et SET TRANSACTION sont un ajout prudent de DEVOS, documente dans le rapport. SET en tete d'instruction : C2 de SEC-NE-27b.
+# Dans ces motifs, chaque \s+ ou \s* est elargi (ConvertTo-PgMotifTolerant) a une suite d'espaces ET de commentaires SQL (B-1 de QUAL-PG) :
+# PostgreSQL lit un commentaire comme un espace, donc PREPARE/**/TRANSACTION est la meme construction que PREPARE TRANSACTION.
+# Lev = $true : motif leve pour executer d'un fichier liste (C5), remplace par la regle du residu de niveau superieur (Test-PgResidu).
 $script:MotifsP10 = @(
-    @{ L = 'BEGIN'; M = '\bBEGIN\b' }
+    @{ L = 'BEGIN'; M = '\bBEGIN\b'; Lev = $true }
     @{ L = 'START TRANSACTION'; M = '\bSTART\s+TRANSACTION\b' }
     @{ L = 'COMMIT'; M = '\bCOMMIT\b' }
-    @{ L = 'END'; M = '\bEND\b' }
+    @{ L = 'END'; M = '\bEND\b'; Lev = $true }
     @{ L = 'ROLLBACK'; M = '\bROLLBACK\b' }
     @{ L = 'ABORT'; M = '\bABORT\b' }
     @{ L = 'PREPARE TRANSACTION'; M = '\bPREPARE\s+TRANSACTION\b' }
@@ -58,9 +61,14 @@ $script:MotifsP10 = @(
     @{ L = 'lo_export'; M = 'lo_export' }
     @{ L = 'set_config'; M = '\bset_config\b' }
     @{ L = 'SET TRANSACTION'; M = '\bSET\s+(?:(?:LOCAL|SESSION)\s+)?TRANSACTION\b' }
+    @{ L = 'SET (instruction)'; M = '(?:^|;)\s*SET\b' }
 )
+$script:MotifsP10Tol = $null
 # P13 : mots refuses pour l'operation synthetique (controle statique ; la vraie borne, ce sont les droits du role, R6).
-$script:MotifP13 = '\b(CREATE|ALTER|DROP|GRANT|REVOKE|TRUNCATE|COPY|DO|CALL|SECURITY|OWNER|EXECUTE)\b'
+# DO n'est refuse que s'il n'est pas suivi de NOTHING ou UPDATE : ON CONFLICT DO NOTHING / DO UPDATE est un DML ordinaire (N3 de SEC-NE-27b) ;
+# la commande DO exige un texte entre guillemets ou $..$ apres le mot, jamais NOTHING ni UPDATE.
+$script:MotifP13 = '\b(CREATE|ALTER|DROP|GRANT|REVOKE|TRUNCATE|COPY|DO(?!\s+(?:NOTHING|UPDATE)\b)|CALL|SECURITY|OWNER|EXECUTE)\b'
+$script:DelaiRegexMs = 5000
 
 # P7 G4 : roles dont le role de travail ne doit pas etre membre, relations et fonctions sans privilege.
 $script:RolesInterdits = @('postgres', 'service_role', 'supabase_admin', 'authenticator', 'anon', 'authenticated', 'pg_read_all_data', 'pg_write_all_data', 'pg_read_server_files', 'pg_write_server_files', 'pg_execute_server_program')
@@ -117,6 +125,14 @@ function Get-PgSha256Texte {
     return (Get-PgSha256Octets -Octets $script:Utf8.GetBytes($Texte))
 }
 
+function New-PgNonce {
+    # C6 : 16 octets d'un generateur cryptographique, en hexadecimal (32 caracteres).
+    $b = New-Object byte[] 16
+    $g = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $g.GetBytes($b) } finally { $g.Dispose() }
+    return (([System.BitConverter]::ToString($b) -replace '-', '').ToLower())
+}
+
 function Stop-PgRefus {
     # Refus de politique ou de garde : code de sortie 2 (P17).
     param([string]$Code, [string]$Message)
@@ -146,7 +162,9 @@ function Hide-PgSecrets {
     $t = [string]$Texte
     if ($null -ne $script:Ctx) {
         $liste = @($script:Ctx.Secrets | Where-Object { $_ -and ([string]$_).Length -ge 4 } | Sort-Object -Property @{ Expression = { ([string]$_).Length }; Descending = $true })
-        foreach ($s in $liste) { $t = $t.Replace([string]$s, $script:Expurge) }
+        # E-3 : insensible a la casse (un hote affiche en majuscules est aussi masque).
+        $opt = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor [System.Text.RegularExpressions.RegexOptions]::CultureInvariant
+        foreach ($s in $liste) { $t = [regex]::Replace($t, [regex]::Escape([string]$s), $script:Expurge, $opt) }
     }
     $t = [regex]::Replace($t, '(?i)[a-z0-9._-]*\bsupabase\.(?:co|com)\b', $script:Expurge)
     $t = [regex]::Replace($t, '(?<![0-9.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9])', $script:Expurge)
@@ -219,6 +237,23 @@ function Read-PgPolitique {
         if (-not (Test-PgNomObjet $pre) -or -not (Test-PgNomObjet $abs) -or $pre -ceq $abs) { Stop-PgTech ('politique invalide : objets d identite de ' + $c + '.') }
         $identite[$c] = @{ Present = $pre; Absent = $abs }
     }
+    # C3 : schemas ou le role d'ecriture peut CREER (liste validee ; inseree dans la garde G4). Le role de lecture n'en a aucun.
+    $crea = @{}
+    foreach ($c in $script:Cibles) {
+        # La valeur est lue directement : un retour de fonction deroulerait un tableau d'un seul element en chaine.
+        $cObj = Get-PgProp $o 'creation'
+        $cProp = $null
+        if (Test-PgObjet $cObj) { $cProp = $cObj.PSObject.Properties[$c] }
+        $l = $null
+        if ($null -ne $cProp) { $l = $cProp.Value }
+        if ($l -isnot [System.Array] -or @($l).Count -gt 10) { Stop-PgTech ('politique invalide : schemas de creation de ' + $c + '.') }
+        $noms = @()
+        foreach ($n in @($l)) {
+            if ($n -isnot [string] -or $n -cnotmatch '^[a-z_][a-z0-9_]{0,62}$' -or $noms -ccontains $n) { Stop-PgTech ('politique invalide : nom de schema de creation de ' + $c + '.') }
+            $noms += $n
+        }
+        $crea[$c] = $noms
+    }
     $d = Get-PgProp $o 'delais'
     $delais = @{
         Statement = (Get-PgEntier (Get-PgProp $d 'statement_timeout_s') 1 600 'statement_timeout_s')
@@ -238,7 +273,7 @@ function Read-PgPolitique {
     $djp = [System.IO.Path]::GetFullPath($dj)
     if (Test-PgSousDossier -Chemin $djp -Dossier $script:DepotRacine) { Stop-PgTech 'politique invalide : le journal ne doit pas etre dans le depot.' }
     if (Test-PgSousDossier -Chemin $djp -Dossier $script:DossierRestreint) { Stop-PgTech 'politique invalide : le journal ne doit pas etre dans le dossier restreint.' }
-    return @{ Psql = $psql; Services = $services; Identite = $identite; Delais = $delais; Plafond = $plafond; TlsDegrade = $tls; DossierJournal = $djp }
+    return @{ Psql = $psql; Services = $services; Identite = $identite; Creation = $crea; Delais = $delais; Plafond = $plafond; TlsDegrade = $tls; DossierJournal = $djp }
 }
 
 function Read-PgServices {
@@ -375,8 +410,8 @@ function Get-PgVersionPsql {
 
 function New-PgGarde {
     # P7 : bloc DO execute dans la meme transaction, avant le contenu. Toutes les valeurs inserees ont ete validees (roles fixes, objets ^schema.nom$).
-    param([string]$Role, [string]$IdPresent, [string]$IdAbsent)
-    $roles = ($script:RolesInterdits | ForEach-Object { "'" + $_ + "'" }) -join ', '
+    param([string]$Role, [string]$IdPresent, [string]$IdAbsent, [string[]]$Creation = @())
+    $roles =($script:RolesInterdits | ForEach-Object { "'" + $_ + "'" }) -join ', '
     $rels = ($script:RelationsInterdites | ForEach-Object { "'" + $_ + "'" }) -join ', '
     $g = @'
 DO $nils_garde$
@@ -422,25 +457,44 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'NILS_GARDE_G4 : EXECUTE interdit (net.http_post ou cron.schedule)';
   END IF;
+  FOREACH v_obj IN ARRAY ARRAY['public.nils_environnement_recette', 'supervision.comptes_test', 'public.kg_reglage', 'supervision.ia_tarifs']::text[] LOOP
+    IF pg_catalog.to_regclass(v_obj) IS NOT NULL AND (
+         pg_catalog.has_table_privilege(current_user, v_obj, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+      OR pg_catalog.has_any_column_privilege(current_user, v_obj, 'INSERT,UPDATE,REFERENCES')) THEN
+      RAISE EXCEPTION 'NILS_GARDE_G4 : ecriture possible sur un objet de configuration';
+    END IF;
+  END LOOP;
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_namespace n
+             WHERE pg_catalog.has_schema_privilege(current_user, n.oid, 'CREATE')
+               AND n.nspname <> ALL (ARRAY[{CREATION}]::text[])) THEN
+    RAISE EXCEPTION 'NILS_GARDE_G4 : CREATE hors des schemas prevus';
+  END IF;
 END
 $nils_garde$;
 '@
-    return $g.Replace('{ROLE}', $Role).Replace('{ID_PRESENT}', $IdPresent).Replace('{ID_ABSENT}', $IdAbsent).Replace('{ROLES}', $roles).Replace('{RELATIONS}', $rels)
+    # Noms de schemas de creation : valides par Read-PgPolitique (^[a-z_][a-z0-9_]{0,62}$) ; revalides ici avant insertion.
+    foreach ($n in @($Creation)) { if ($n -cnotmatch '^[a-z_][a-z0-9_]{0,62}$') { Stop-PgTech 'garde : nom de schema de creation invalide.' } }
+    $crea = (@($Creation) | ForEach-Object { "'" + $_ + "'" }) -join ', '
+    return $g.Replace('{ROLE}', $Role).Replace('{ID_PRESENT}', $IdPresent).Replace('{ID_ABSENT}', $IdAbsent).Replace('{ROLES}', $roles).Replace('{RELATIONS}', $rels).Replace('{CREATION}', $crea)
 }
 
 function New-PgEnveloppe {
     # P7, P8, P12, P14 : BEGIN [READ ONLY] ; delais ; garde ; contenu (octets exacts) ; COMMIT ou ROLLBACK. Rend les octets envoyes a psql.
-    param([string]$Role, $Ident, $Delais, [bool]$LectureSeule, [bool]$Annuler, [byte[]]$Contenu, [bool]$Long)
+    # C6 : une sentinelle (SET LOCAL nils.enveloppe = nonce, puis un bloc DO qui la relit apres le contenu) detecte un contenu qui aurait ferme la transaction.
+    param([string]$Role, $Ident, $Delais, [bool]$LectureSeule, [bool]$Annuler, [byte[]]$Contenu, [bool]$Long, [string[]]$Creation = @(), [string]$Nonce)
+    if ($Nonce -cnotmatch '^[0-9a-f]{32}$') { Stop-PgTech 'enveloppe : nonce invalide.' }
     $st = $(if ($Long) { $Delais.Executer } else { $Delais.Statement })
     $pre = $(if ($LectureSeule) { "BEGIN READ ONLY;`n" } else { "BEGIN;`n" })
     $pre += "SET LOCAL client_encoding = 'UTF8';`n"
     $pre += "SET LOCAL statement_timeout = '" + $st + "s';`n"
     $pre += "SET LOCAL lock_timeout = '" + $Delais.Lock + "s';`n"
     $pre += "SET LOCAL idle_in_transaction_session_timeout = '" + $Delais.Idle + "s';`n"
-    $pre += (New-PgGarde -Role $Role -IdPresent $Ident.Present -IdAbsent $Ident.Absent) + "`n"
+    $pre += (New-PgGarde -Role $Role -IdPresent $Ident.Present -IdAbsent $Ident.Absent -Creation $Creation) + "`n"
+    $pre += "SET LOCAL nils.enveloppe = '" + $Nonce + "';`n"
     $fin = $(if ($Annuler) { 'ROLLBACK' } else { 'COMMIT' })
+    $sentinelle = "DO `$nils_fin`$`nBEGIN`n  IF pg_catalog.current_setting('nils.enveloppe', true) IS DISTINCT FROM '" + $Nonce + "' THEN`n    RAISE EXCEPTION 'NILS_ENVELOPPE_ROMPUE';`n  END IF;`nEND`n`$nils_fin`$;`n"
     $a = $script:Utf8.GetBytes($pre)
-    $c = $script:Utf8.GetBytes("`n;`n" + $fin + ";`n")
+    $c = $script:Utf8.GetBytes("`n;`n" + $sentinelle + $fin + ";`n")
     $tout = New-Object byte[] ($a.Length + $Contenu.Length + $c.Length)
     [System.Buffer]::BlockCopy($a, 0, $tout, 0, $a.Length)
     [System.Buffer]::BlockCopy($Contenu, 0, $tout, $a.Length, $Contenu.Length)
@@ -450,12 +504,127 @@ function New-PgEnveloppe {
 
 # ---------------------------------------------------------------- contenu SQL (P9, P10, P11, P13)
 
-function Test-PgTexteSql {
-    param([string]$Texte, [string]$Operation)
-    if ($Texte.Contains('\')) { Stop-PgRefus 'P9' 'le texte SQL contient une barre oblique inverse (meta-commandes psql refusees).' }
-    foreach ($m in $script:MotifsP10) {
-        if ([regex]::IsMatch($Texte, $m.M, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) { Stop-PgRefus 'P10' ('mot ou construction refuse : ' + $m.L + '.') }
+function Get-PgSeparateur {
+    # Un espace ou un commentaire SQL : -- jusqu'a la fin de ligne, ou /* ... */ imbrique (PostgreSQL les lit comme un espace). $N : suffixe unique du groupe d'equilibrage.
+    param([int]$N)
+    $c = '/\*(?>[^/*]+|/(?!\*)|\*(?!/)|(?<o' + $N + '>/\*)|(?<-o' + $N + '>\*/))*(?(o' + $N + ')(?!))\*/'
+    return '(?:\s|--(?>[^\r\n]*)|' + $c + ')'
+}
+
+function ConvertTo-PgMotifTolerant {
+    # B-1 : chaque \s+ ou \s* du motif devient une suite d'espaces et de commentaires.
+    param([string]$M)
+    $sb = New-Object System.Text.StringBuilder
+    $i = 0
+    $n = 0
+    foreach ($x in [regex]::Matches($M, '\\s[+*]')) {
+        [void]$sb.Append($M.Substring($i, $x.Index - $i))
+        $n++
+        [void]$sb.Append((Get-PgSeparateur -N $n))
+        [void]$sb.Append($x.Value.Substring(2))
+        $i = $x.Index + $x.Length
     }
+    [void]$sb.Append($M.Substring($i))
+    return $sb.ToString()
+}
+
+function Get-PgMotifsP10 {
+    if ($null -eq $script:MotifsP10Tol) {
+        $script:MotifsP10Tol = @($script:MotifsP10 | ForEach-Object { @{ L = $_.L; M = (ConvertTo-PgMotifTolerant -M $_.M); Lev = ($_.Lev -eq $true) } })
+    }
+    return $script:MotifsP10Tol
+}
+
+function Test-PgMotif {
+    # Correspondance insensible a la casse, avec delai : un depassement est une erreur technique (pas d'envoi).
+    param([string]$Texte, [string]$Motif)
+    $opt = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor [System.Text.RegularExpressions.RegexOptions]::CultureInvariant
+    try { return [regex]::IsMatch($Texte, $Motif, $opt, [TimeSpan]::FromMilliseconds($script:DelaiRegexMs)) }
+    catch [System.Text.RegularExpressions.RegexMatchTimeoutException] { Stop-PgTech 'controle du texte SQL : delai depasse (texte refuse par prudence).' }
+}
+
+function Get-PgResidu {
+    # C5 : residu de niveau superieur, en un seul balayage de gauche a droite. Retire les commentaires (--, /* */ non imbrique : lecture prudente),
+    # les litteraux '...', les identifiants "..." et les corps $tag$...$tag$ (le $ ouvrant ne doit pas suivre un caractere d'identifiant).
+    # Rend $null si une construction n'est pas refermee.
+    param([string]$Texte)
+    $sb = New-Object System.Text.StringBuilder
+    $n = $Texte.Length
+    $i = 0
+    $speciaux = [char[]]@('-', '/', "'", '"', '$')
+    while ($i -lt $n) {
+        $k = $Texte.IndexOfAny($speciaux, $i)
+        if ($k -lt 0) { [void]$sb.Append($Texte.Substring($i)); break }
+        if ($k -gt $i) { [void]$sb.Append($Texte.Substring($i, $k - $i)) }
+        $c = $Texte[$k]
+        $suiv = $(if ($k + 1 -lt $n) { $Texte[$k + 1] } else { [char]0 })
+        if ($c -eq '-' -and $suiv -eq '-') {
+            $j = $k + 2
+            while ($j -lt $n -and $Texte[$j] -ne [char]10 -and $Texte[$j] -ne [char]13) { $j++ }
+            [void]$sb.Append(' ')
+            $i = $j
+        } elseif ($c -eq '/' -and $suiv -eq '*') {
+            $j = $Texte.IndexOf('*/', $k + 2, [System.StringComparison]::Ordinal)
+            if ($j -lt 0) { return $null }
+            [void]$sb.Append(' ')
+            $i = $j + 2
+        } elseif ($c -eq "'" -or $c -eq '"') {
+            $j = $k + 1
+            $ferme = $false
+            while ($j -lt $n) {
+                if ($Texte[$j] -eq $c) {
+                    if ($j + 1 -lt $n -and $Texte[$j + 1] -eq $c) { $j += 2; continue }
+                    $ferme = $true; $j++; break
+                }
+                $j++
+            }
+            if (-not $ferme) { return $null }
+            [void]$sb.Append(' ')
+            $i = $j
+        } elseif ($c -eq '$') {
+            $avant = $(if ($k -gt 0) { $Texte[$k - 1] } else { ' ' })
+            $m = ([regex]'\G\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$').Match($Texte, $k)
+            if ($m.Success -and ([string]$avant -cnotmatch '^[A-Za-z0-9_$]$')) {
+                $tag = $m.Value
+                $j = $Texte.IndexOf($tag, $k + $tag.Length, [System.StringComparison]::Ordinal)
+                if ($j -lt 0) { return $null }
+                [void]$sb.Append(' ')
+                $i = $j + $tag.Length
+            } else {
+                [void]$sb.Append('$')
+                $i = $k + 1
+            }
+        } else {
+            [void]$sb.Append($c)
+            $i = $k + 1
+        }
+    }
+    return $sb.ToString()
+}
+
+function Test-PgResidu {
+    # C5 : sur le residu decoupe en ';', refus de toute instruction qui contient BEGIN, ou dont le nombre de END depasse celui de CASE.
+    param([string]$Texte)
+    $res = Get-PgResidu -Texte $Texte
+    if ($null -eq $res) { Stop-PgRefus 'P10' 'fichier : commentaire, litteral, identifiant ou corps $..$ non referme.' }
+    foreach ($st in $res.Split(';')) {
+        if (Test-PgMotif -Texte $st -Motif '\bBEGIN\b') { Stop-PgRefus 'P10' 'mot ou construction refuse : BEGIN au niveau superieur.' }
+        $nEnd = [regex]::Matches($st, '\bEND\b', 'IgnoreCase').Count
+        $nCase = [regex]::Matches($st, '\bCASE\b', 'IgnoreCase').Count
+        if ($nEnd -gt $nCase) { Stop-PgRefus 'P10' 'mot ou construction refuse : END au niveau superieur (hors CASE).' }
+    }
+}
+
+function Test-PgTexteSql {
+    # $FichierAutorise : seulement pour executer, apres Test-PgFichierAutorise (C5) : BEGIN et END ne sont plus refuses sur le texte brut,
+    # tous les autres motifs restent, et le residu de niveau superieur est controle.
+    param([string]$Texte, [string]$Operation, [switch]$FichierAutorise)
+    if ($Texte.Contains('\')) { Stop-PgRefus 'P9' 'le texte SQL contient une barre oblique inverse (meta-commandes psql refusees).' }
+    foreach ($m in (Get-PgMotifsP10)) {
+        if ($FichierAutorise -and $m.Lev) { continue }
+        if (Test-PgMotif -Texte $Texte -Motif $m.M) { Stop-PgRefus 'P10' ('mot ou construction refuse : ' + $m.L + '.') }
+    }
+    if ($FichierAutorise) { Test-PgResidu -Texte $Texte }
     if ($Operation -ceq 'synthetique') {
         $mm = [regex]::Match($Texte, $script:MotifP13, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
         if ($mm.Success) { Stop-PgRefus 'P13' ('operation synthetique : mot refuse (' + $mm.Value.ToUpper() + ').') }
@@ -464,17 +633,23 @@ function Test-PgTexteSql {
 
 function Read-PgAutorisesMain {
     # P11 : la liste est lue sur la branche main (git show, arguments fixes), jamais dans la copie de travail.
+    # C1 : refs/heads/main (une etiquette nommee main ne l'emporte pas) ; --no-replace-objects (aucun objet de remplacement) ;
+    # aucune variable GIT_* heritee (GIT_DIR, GIT_NAMESPACE, GIT_REPLACE_REF_BASE, GIT_OBJECT_DIRECTORY, GIT_ALTERNATE_OBJECT_DIRECTORIES, GIT_CONFIG*...).
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = 'git'
-    $psi.Arguments = '-C "' + $script:DepotRacine + '" show main:' + $script:ReferenceAutorises
+    $psi.Arguments = '--no-replace-objects -C "' + $script:DepotRacine + '" show refs/heads/main:' + $script:ReferenceAutorises
     $psi.RedirectStandardOutput = $true
     $psi.RedirectStandardError = $true
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true
     $psi.StandardOutputEncoding = $script:Utf8
+    foreach ($k in @($psi.EnvironmentVariables.Keys | ForEach-Object { [string]$_ })) {
+        if ($k -match '^GIT_') { $psi.EnvironmentVariables.Remove($k) }
+    }
     $p = [System.Diagnostics.Process]::Start($psi)
+    $tErr = $p.StandardError.ReadToEndAsync()
     $out = $p.StandardOutput.ReadToEnd()
-    [void]$p.StandardError.ReadToEnd()
+    [void]$tErr.Wait(10000)
     $p.WaitForExit()
     if ($p.ExitCode -ne 0) { Stop-PgTech 'liste des fichiers SQL autorises illisible sur main.' }
     return $out
@@ -621,7 +796,7 @@ function Invoke-PgAcces {
                 Test-PgFichierAutorise -Sha $sha -Cible $Cible -Liste (ConvertFrom-PgAutorises -Texte ([string]$ref))
                 if ($octets.Length -ge 3 -and $octets[0] -eq 0xEF -and $octets[1] -eq 0xBB -and $octets[2] -eq 0xBF) { Stop-PgRefus 'P11' 'fichier SQL avec BOM : non admis.' }
                 try { $texte = (New-Object System.Text.UTF8Encoding($false, $true)).GetString($octets) } catch { Stop-PgRefus 'P11' 'fichier SQL non UTF-8.' }
-                Test-PgTexteSql -Texte $texte -Operation $Operation
+                Test-PgTexteSql -Texte $texte -Operation $Operation -FichierAutorise
             } else {
                 if ($Requete.Length -gt 100000) { Stop-PgRefus 'P1' '-Requete trop longue.' }
                 Test-PgTexteSql -Texte $Requete -Operation $Operation
@@ -644,9 +819,14 @@ function Invoke-PgAcces {
             if ($ver -lt $script:VersionPsqlMin) { Stop-PgRefus 'P4' ('psql trop ancien (version 16 au moins requise).') }
 
             $lecture = ($typeRole -ceq 'lecture')
-            $annuler = ($Essai.IsPresent -or $lecture)
+            # E-4 : une operation de controle (verifier, verifier_ecriture) se termine aussi par ROLLBACK.
+            $annuler = ($Essai.IsPresent -or $lecture -or ($Operation -cin @('verifier', 'verifier_ecriture')))
             $long = ($Operation -ceq 'executer')
-            $stdin = New-PgEnveloppe -Role $role -Ident $pol.Identite[$Cible] -Delais $pol.Delais -LectureSeule $lecture -Annuler $annuler -Contenu $octets -Long $long
+            $creation = @()
+            if (-not $lecture) { $creation = @($pol.Creation[$Cible]) }
+            $nonce = New-PgNonce
+            if ($null -ne $script:Ctx) { $script:Ctx.Secrets += $nonce }
+            $stdin = New-PgEnveloppe -Role $role -Ident $pol.Identite[$Cible] -Delais $pol.Delais -LectureSeule $lecture -Annuler $annuler -Contenu $octets -Long $long -Creation $creation -Nonce $nonce
             $tmo = ($(if ($long) { $pol.Delais.Executer } else { $pol.Delais.Statement }) + 30) * 1000
             $script:Ctx.NbSql++
             $r = & $exec @{ Mode = 'sql'; Exe = $pol.Psql; Args = ('-X -w -q -v ON_ERROR_STOP=1 -P pager=off -f - service=' + $svc.Service); Env = $envP; Stdin = $stdin; TimeoutMs = $tmo }
@@ -655,6 +835,8 @@ function Invoke-PgAcces {
             $err = [string]$r.Err
             $g = [regex]::Match($err + "`n" + $out, 'NILS_GARDE_(G[1-4])')
             if ($g.Success) { Stop-PgRefus $g.Groups[1].Value $script:MessagesGarde[$g.Groups[1].Value] }
+            # C6 : sentinelle d'enveloppe (sortie d'erreur seulement) : le contenu a termine la transaction.
+            if ($err.Contains('NILS_ENVELOPPE_ROMPUE')) { Stop-PgRefus 'ENVELOPPE' 'la transaction a ete terminee par le contenu : des ecritures ont pu etre conservees, meme en essai. Arret : POSEIDON s arrete et rapporte.' }
             if ([int]$r.Code -ne 0) {
                 $e2 = Hide-PgSecrets -Texte $err
                 if ($e2.Length -gt 800) { $e2 = $e2.Substring(0, 800) }
@@ -662,8 +844,9 @@ function Invoke-PgAcces {
             }
             if ($Operation -cin @('verifier', 'verifier_ecriture') -and -not $out.Contains('NILS_PG_VERIFIER_OK')) { Stop-PgTech 'verification : reponse inattendue.' }
             if ($Essai) { Write-PgLigne 'ESSAI : transaction annulee (ROLLBACK), rien n est conserve.' }
-            if ($out.Trim()) { Write-PgLigne (Format-PgSortie -Texte $out -Plafond $pol.Plafond) }
-            if ($err.Trim()) { Write-PgLigne ('[psql] ' + (Format-PgSortie -Texte $err -Plafond @{ Lignes = 20; Octets = 4000 })) }
+            # B-2 : expurger AVANT de tronquer (un secret a cheval sur la limite ne laisse aucun fragment).
+            if ($out.Trim()) { Write-PgLigne (Format-PgSortie -Texte (Hide-PgSecrets -Texte $out) -Plafond $pol.Plafond) }
+            if ($err.Trim()) { Write-PgLigne ('[psql] ' + (Format-PgSortie -Texte (Hide-PgSecrets -Texte $err) -Plafond @{ Lignes = 20; Octets = 4000 })) }
             if ($Operation -cin @('verifier', 'verifier_ecriture')) { Write-PgLigne ('VERIFIER : garde G1 a G4 satisfaite (' + $Cible + ', ' + $role + ').') }
         } catch {
             $ex = $_.Exception
