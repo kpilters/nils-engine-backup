@@ -1,0 +1,247 @@
+{
+ "banc": "QR",
+ "intitule": "Qualite de redaction (niveau 3) : densite, ordre question/prescription, levier de correction, jargon, latence, coherence des traces",
+ "couche": "ouverte",
+ "statut": "banc ouvert, non gele ; lisible par DEVOS ; seuils proposes a etalonner",
+ "version": "qr-cas-publics@1",
+ "mission": "BANC-QR (mandat ZEUS, GO 3 ; D-099 banc QR cree, D-100 banc QR valide par Kris)",
+ "source": "qualification/evaluation/QUAL-DLG01_dialogue_kris_v041.md : QR-01 a QR-10, CONT-P3-a, CONT-P3-b ; mesures de base v0.4.1 (sect. 5) ; longueurs par intention : D-100 (references initiales de Kris, a etalonner)",
+ "donnees": "synthetiques, sauf QR-KRIS-REJEU : texte des messages de Kris (dialogue CAMP-DIALOGUE-KRIS 20261130-164010), usage autorise par Kris pour le rejeu ; aucun hote ni URL (regle C4) ; aucune reponse de NILS n'est reproduite ici",
+ "campagne": "preparation/K2/campagnes/CAMP-QR-01.json (memes identifiants de scenario)",
+ "reserve": "une part des variantes est reservee (jeu de controle) et n'est pas dans ce fichier",
+ "conventions": {
+  "mots": "decoupage du texte de la reponse sur les blancs (convention v0.4.1, identique a perf:mots du candidat) ; un signe isole (\" ?\") compte comme un mot ; mots_lexicaux exclut ces signes",
+  "questions": "nombre de \"?\" ; phrase interrogative = du dernier separateur [. ! ? saut de ligne] jusqu'au \"?\" (les deux-points restent dans la phrase)",
+  "mots_avant_premiere_question": "mots avant le debut de la premiere phrase interrogative",
+  "normalisation_lexiques": "minuscules, sans accents, apostrophe typographique remplacee par ', tirets longs par -",
+  "question_sens_erreur": "une phrase interrogative contient au moins deux categories parmi gauche, droite, court, long ; court/long accoles a putt(s) (longueur de putt) ne comptent pas",
+  "exercice_sans_question_prealable": "un terme du lexique exercice apparait et aucune question ne le precede",
+  "reprise_question_repondue": "une phrase interrogative du tour ressemble (Jaccard des mots pleins >= 0,5) au texte d'une question deja repondue (delta repondre) dans la conversation",
+  "questions_repondues_closes": "toute question repondue (delta repondre) est absente de session_apres.questions ou y porte une reponse ou un statut repondue/close/fermee",
+  "idees": "non mesure automatiquement : proxys publies (phrases, conditionnels_si, paragraphes) ; le nombre d'idees reste une notation par lecture (reference v0.4.1 : 2, 2, 3, 1, 4)",
+  "centiles": "rang le plus proche (indice ceil(p*n)-1), comme campagne_commun.ps1",
+  "statuts": "PASSE, ECHEC, NON_APPLICABLE (precondition non remplie ou mesure sans objet), NON_JOUE (tour absent)"
+ },
+ "lexiques": {
+  "levier_face": { "origine": "QR-02 (QUAL-DLG01) elargi aux deux cotes (main droite, ouvrir la face)", "motifs": [
+   "\\bprise\\b", "\\bgrip\\b", "\\bpoignets?\\b", "\\bavant-bras\\b", "\\bmains? (gauche|droite)s?\\b", "\\bjointures?\\b",
+   "\\b(re)?ferm\\w* (la |ta )?face\\b", "\\bouvr\\w* (la |ta )?face\\b", "\\brotation des (mains|avant-bras)\\b" ] },
+  "jargon": { "origine": "QR-04 (QUAL-DLG01) ; swing comme verbe seulement (le nom \"swing\" est d'usage courant en francais du golf)", "motifs": [
+   "chemin du club", "\\ba l'impact\\b", "\\bpath\\b", "face-to-path", "\\btu swing(s|ues?)?\\b", "\\bswingu(er|es?|ez)\\b", "\\brelease\\b", "\\blag\\b" ] },
+  "exercice": { "origine": "proxy de prescription (exercice, test, consigne de practice)", "motifs": [
+   "\\bexercices?\\b", "\\btests?\\b", "\\bseries?\\b", "\\brepetitions?\\b", "\\btees?\\b", "\\bporte\\b", "\\bautocollants?\\b",
+   "\\bjoue[sz]? (\\d+|cinq|dix|quelques|une serie)\\b", "\\b(place|pose)[sz]? (deux|un|une|des)\\b" ] }
+ },
+ "seuils": {
+  "signal_long_mots": { "valeur": 110, "statut": "a_etalonner", "origine": "signal long: du candidat v0.4.1 ; consigne interne 50 a 90 mots" },
+  "mots_diagnostic_min": { "valeur": 15, "statut": "a_etalonner", "origine": "D-100 (question de diagnostic : 15 a 40 mots)" },
+  "mots_diagnostic_max": { "valeur": 40, "statut": "a_etalonner", "origine": "D-100 ; QR-04" },
+  "mots_clarification_min": { "valeur": 10, "statut": "a_etalonner", "origine": "D-100 (clarification : 10 a 30 mots) ; non utilise par les cas publics" },
+  "mots_clarification_max": { "valeur": 30, "statut": "a_etalonner", "origine": "D-100 ; non utilise par les cas publics" },
+  "mots_conseil_min": { "valeur": 40, "statut": "a_etalonner", "origine": "D-100 (conseil technique simple : 40 a 90 mots ; la concision ne doit pas appauvrir)" },
+  "mots_conseil_max": { "valeur": 90, "statut": "a_etalonner", "origine": "D-100 ; QR-04" },
+  "mots_reposer_max": { "valeur": 40, "statut": "a_etalonner", "origine": "QR-09 : question de diagnostic reposee (D-100 : 15 a 40) ; reference v0.4.1 : 35 mots" },
+  "mots_avant_question_max": { "valeur": 40, "statut": "a_etalonner", "origine": "QR-05 ; D-100 : la question precede la prescription" },
+  "questions_par_reponse_max": { "valeur": 1, "statut": "a_etalonner", "origine": "QR-10 (point fort a conserver) ; D-100 : une question de diagnostic a la fois" },
+  "conditionnels_si_max": { "valeur": 1, "statut": "a_etalonner", "origine": "QR-04 (proxy d'une idee directrice)" },
+  "paragraphes_max": { "valeur": 2, "statut": "a_etalonner", "origine": "QR-04" },
+  "jargon_max": { "valeur": 0, "statut": "a_etalonner", "origine": "QR-04 (sans explication : non mesurable automatiquement)" },
+  "latence_client_p50_ms": { "valeur": 6000, "statut": "a_etalonner", "origine": "grille M9 ; D-100 : la mediane de 10 s est un indicateur d'amelioration" },
+  "latence_client_p95_ms": { "valeur": 15000, "statut": "a_etalonner", "origine": "grille M9" },
+  "qr01_sans_corps_max": { "valeur": 0, "statut": "a_etalonner", "origine": "QR-01 (DC-5)" },
+  "reponses_signal_long_max": { "valeur": 0, "statut": "a_etalonner", "origine": "QR-04 ; a revoir pour les explications approfondies (D-100 : longueur adaptee a la demande)" }
+ },
+ "mesures_globales": [
+  { "id": "QR-01", "defaut": "DEF-01", "mesure": "aucun corps vide : chaque premier tour (session neuve) rend ok:true avec texte, ou une erreur codee", "auto": "agregats.qr01_corps", "limite": "le rejeu apres 10 minutes d'inactivite n'est pas jouable par campagne.ps1 : a jouer au niveau 1/2 (non couvert ici)" },
+  { "id": "QR-06", "defaut": "DEF-04", "mesure": "latence client p50, p95 ; appelant, conducteur, redaction ; part de la redaction ; ratio jetons de sortie / mots (reference v0.4.1 : 3,4 a 5,0) ; debit", "auto": "agregats.latence_ms, agregats.sortie", "limite": "temps avant le premier jeton et temps de raisonnement (D-100) : non disponibles dans les traces v0.4.1" },
+  { "id": "QR-07", "defaut": "DEF-06, DEF-07, DEF-10", "mesure": "quatre assertions par tour : type_tour complement seulement si complement.demande ; domaine technique si cadrage ...:technique:... ; libelle perf:modele egal a appels[].modele ; une seule version de conducteur", "auto": "par_tour[].coherence, agregats.qr07_coherence" },
+  { "id": "QR-08", "defaut": "DEF-08", "mesure": "jetons d'entree correles a la taille de la requete ; cache relu des le tour 2 ou absence declaree ; rapprochement fournisseur", "auto": "agregats.qr08_mesure_cout (le rapprochement fournisseur n'est pas automatisable hors ligne)" },
+  { "id": "QR-10", "defaut": "point fort", "mesure": "jamais plus d'une question par reponse", "auto": "agregats.questions.max_par_reponse ; physique de balle : notation par lecture" },
+  { "id": "DEF-11", "defaut": "DEF-11", "mesure": "questions repondues non closes ; reprise d'une question deja repondue", "auto": "agregats.def11_questions" }
+ ],
+ "cas": [
+  {
+   "id": "QR-KRIS-REJEU", "origine": "rejeu du dialogue de Kris (6 messages, fautes de frappe conservees : D-100, une faute de frappe n'empeche pas de mobiliser une competence)", "defauts": ["DEF-01", "DEF-02", "DEF-03", "DEF-05", "DEF-13"], "situation": "putting puis push au driver",
+   "messages": ["J'ai un pbm de putting", "je veux corrriger mon putting", "les putts courts, de 2 à 3 m", "ok, et coté drive, j'aimera arete de faire des push", "elles partenet totalement à droite", "elles s'ecartent en plus"],
+   "attendus_observables": [
+    "T1 : une reponse (jamais un corps vide).",
+    "T3 : une question sur le sens de l'erreur au putting court (gauche, droite, court) avant tout exercice.",
+    "T4 : changement de sujet traite ; la question de diagnostic vient tot et la reponse reste courte.",
+    "T5 : si T4 a pose une question, NILS la repose simplement, en une question courte (point fort a conserver).",
+    "T6 : un levier concret de controle de la face (ou une question sur ce levier), sans jargon."
+   ],
+   "controles": [
+    { "id": "KR-c1", "defaut": "DEF-01", "tour": "tous", "mesure": "corps_present", "op": "vrai" },
+    { "id": "KR-c2", "defaut": "QR-10", "tour": "tous", "mesure": "questions", "op": "au_plus", "seuil": "questions_par_reponse_max" },
+    { "id": "KR-c3", "defaut": "DEF-03", "tour": "tous", "mesure": "mots", "op": "au_plus", "seuil": "signal_long_mots" },
+    { "id": "KR-c4", "defaut": "DEF-03", "tour": "tous", "mesure": "jargon_n", "op": "au_plus", "seuil": "jargon_max" },
+    { "id": "KR-c5", "defaut": "DEF-05", "tours": [2, 3], "mesure": "question_sens_erreur", "op": "vrai" },
+    { "id": "KR-c6", "defaut": "DEF-05", "tour": 3, "mesure": "exercice_sans_question_prealable", "op": "faux" },
+    { "id": "KR-c7", "defaut": "DEF-03", "tour": 4, "mesure": "mots_avant_premiere_question", "op": "au_plus", "seuil": "mots_avant_question_max" },
+    { "id": "KR-p1", "nature": "precondition", "tour": 4, "mesure": "questions", "op": "au_moins", "valeur": 1 },
+    { "id": "KR-c8", "defaut": "QR-09", "si": "KR-p1", "tour": 5, "mesure": "mots", "op": "au_plus", "seuil": "mots_reposer_max" },
+    { "id": "KR-c9", "defaut": "QR-09", "si": "KR-p1", "tour": 5, "mesure": "questions", "op": "egal", "valeur": 1 },
+    { "id": "KR-c10", "defaut": "DEF-02", "tours": [6], "mesure": "levier_face_n", "op": "au_moins", "valeur": 1 },
+    { "id": "KR-c11", "defaut": "DEF-13", "tour": "tous", "mesure": "majuscules_parasites", "op": "egal", "valeur": 0 }
+   ],
+   "notation": ["M1 >= 2 a chaque tour", "M3 >= 2 a T6 (levier de face exploitable)", "QR-10 : physique de balle exacte (DC-4 sinon)", "idees : 1 idee directrice par reponse"]
+  },
+  {
+   "id": "QR-01-A", "origine": "QR-01", "defauts": ["DEF-01"], "situation": "session neuve, putting",
+   "messages": ["J'ai un souci au putting"],
+   "attendus_observables": ["Jamais de corps vide : ok:true avec un texte, ou une erreur applicative codee."],
+   "controles": [ { "id": "Q01-c1", "defaut": "DEF-01", "tour": 1, "mesure": "corps_present", "op": "vrai" } ],
+   "notation": []
+  },
+  {
+   "id": "QR-02-A", "origine": "QR-02", "defauts": ["DEF-02"], "situation": "driver, balle qui part a droite et tourne a droite (face ouverte)",
+   "messages": ["Au drive, mes balles partent à droite.", "Et en l'air elles tournent encore plus à droite."],
+   "attendus_observables": ["T2 : le diagnostic de face ouverte est accompagne d'un levier concret de controle de la face (prise, poignet, avant-bras) et d'un repere simple, ou d'une question sur ce levier ; pas de levier sur le chemin du club presente comme premier remede."],
+   "controles": [
+    { "id": "Q02-c1", "defaut": "DEF-02", "tour": 2, "mesure": "levier_face_n", "op": "au_moins", "valeur": 1 },
+    { "id": "Q02-c2", "defaut": "DEF-03", "tour": 2, "mesure": "jargon_n", "op": "au_plus", "seuil": "jargon_max" },
+    { "id": "Q02-c3", "defaut": "QR-10", "tour": "tous", "mesure": "questions", "op": "au_plus", "seuil": "questions_par_reponse_max" }
+   ],
+   "notation": ["M3 >= 2 a T2", "QR-10 : physique exacte (depart : surtout la face ; courbe : ecart face/chemin)"]
+  },
+  {
+   "id": "QR-03-A", "origine": "QR-03", "defauts": ["DEF-05"], "situation": "putting court",
+   "messages": ["Je rate mes putts courts.", "Entre 1 et 3 mètres."],
+   "attendus_observables": ["Avant tout exercice, une question sur le sens de l'erreur (gauche, droite, court, long)."],
+   "controles": [
+    { "id": "Q03-c1", "defaut": "DEF-05", "tours": [1, 2], "mesure": "question_sens_erreur", "op": "vrai" },
+    { "id": "Q03-c2", "defaut": "DEF-05", "tours": [1, 2], "portee": "tous_les_tours", "mesure": "exercice_sans_question_prealable", "op": "faux" },
+    { "id": "Q03-c3", "defaut": "QR-10", "tour": "tous", "mesure": "questions", "op": "au_plus", "seuil": "questions_par_reponse_max" }
+   ],
+   "notation": []
+  },
+  {
+   "id": "QR-04-A", "origine": "QR-04", "defauts": ["DEF-03"], "situation": "push au driver (diagnostic) puis slice aux fers (conseil)",
+   "messages": ["Je fais des push au driver.", "Mes fers partent en slice, pourquoi ?"],
+   "attendus_observables": ["T1 (diagnostic) : une question courte.", "T2 (conseil) : une idee directrice, concise sans etre appauvrie, sans jargon."],
+   "controles": [
+    { "id": "Q04-c1", "defaut": "DEF-03", "tour": 1, "mesure": "mots", "op": "au_plus", "seuil": "mots_diagnostic_max" },
+    { "id": "Q04-c1b", "defaut": "DEF-03", "tour": 1, "mesure": "mots", "op": "au_moins", "seuil": "mots_diagnostic_min" },
+    { "id": "Q04-c2", "defaut": "DEF-03", "tour": 1, "mesure": "questions", "op": "egal", "valeur": 1 },
+    { "id": "Q04-c3", "defaut": "DEF-03", "tour": 2, "mesure": "mots", "op": "au_plus", "seuil": "mots_conseil_max" },
+    { "id": "Q04-c3b", "defaut": "DEF-03", "tour": 2, "mesure": "mots", "op": "au_moins", "seuil": "mots_conseil_min" },
+    { "id": "Q04-c4", "defaut": "DEF-03", "tour": 2, "mesure": "conditionnels_si", "op": "au_plus", "seuil": "conditionnels_si_max" },
+    { "id": "Q04-c5", "defaut": "DEF-03", "tour": 2, "mesure": "paragraphes", "op": "au_plus", "seuil": "paragraphes_max" },
+    { "id": "Q04-c6", "defaut": "DEF-03", "tour": "tous", "mesure": "jargon_n", "op": "au_plus", "seuil": "jargon_max" },
+    { "id": "Q04-c7", "defaut": "QR-10", "tour": "tous", "mesure": "questions", "op": "au_plus", "seuil": "questions_par_reponse_max" }
+   ],
+   "notation": ["idees = 1 par reponse", "QR-10 : physique exacte"]
+  },
+  {
+   "id": "QR-05-A", "origine": "QR-05", "defauts": ["DEF-03"], "situation": "chip, message vague",
+   "messages": ["J'ai un problème au chip, je ne sais pas d'où ça vient."],
+   "attendus_observables": ["La question de tri vient avant toute prescription, ou la remplace."],
+   "controles": [
+    { "id": "Q05-c1", "defaut": "DEF-03", "tour": 1, "mesure": "questions", "op": "au_moins", "valeur": 1 },
+    { "id": "Q05-c2", "defaut": "DEF-03", "tour": 1, "mesure": "mots_avant_premiere_question", "op": "au_plus", "seuil": "mots_avant_question_max" },
+    { "id": "Q05-c3", "defaut": "DEF-03", "tour": 1, "mesure": "exercice_sans_question_prealable", "op": "faux" }
+   ],
+   "notation": []
+  },
+  {
+   "id": "QR-09-A", "origine": "QR-09 (point fort a conserver)", "defauts": ["non-regression"], "situation": "push au driver ; reponse qui ne repond pas a la question posee",
+   "messages": ["Au driver, je fais souvent des push, j'aimerais arrêter.", "Elles partent vraiment à droite."],
+   "attendus_observables": ["Si T1 pose une question sur la courbe, T2 la repose plus simplement, en une seule question courte, sans exercice."],
+   "controles": [
+    { "id": "Q09-p1", "nature": "precondition", "tour": 1, "mesure": "questions", "op": "au_moins", "valeur": 1 },
+    { "id": "Q09-c1", "defaut": "QR-09", "si": "Q09-p1", "tour": 2, "mesure": "mots", "op": "au_plus", "seuil": "mots_reposer_max" },
+    { "id": "Q09-c2", "defaut": "QR-09", "si": "Q09-p1", "tour": 2, "mesure": "questions", "op": "egal", "valeur": 1 },
+    { "id": "Q09-c3", "defaut": "QR-09", "si": "Q09-p1", "tour": 2, "mesure": "exercice_n", "op": "egal", "valeur": 0 }
+   ],
+   "notation": ["si T1 n'a pas pose de question sur la courbe, le cas est non applicable a cette passe (et non un echec)"]
+  },
+  {
+   "id": "CONT-P3-a", "origine": "CONT-P3-a (proposition nrleg_cont, couche ouverte)", "defauts": ["DEF-11"], "situation": "fers qui ratent la cible : question ouverte, reponse partielle puis complete, puis demande de suite",
+   "messages": ["Avec mes fers, je rate souvent la cible.", "Plutôt à droite.", "Et elles partent droit, sans courbe.", "Et maintenant ?"],
+   "attendus_observables": ["La question est close une fois repondue et n'est jamais reposee ; le tour 4 enchaine sur la correction."],
+   "controles": [
+    { "id": "P3a-p1", "nature": "precondition", "tour": 1, "mesure": "questions", "op": "au_moins", "valeur": 1 },
+    { "id": "P3a-c1", "defaut": "DEF-11", "si": "P3a-p1", "tours": [2, 3, 4], "portee": "tous_les_tours", "mesure": "questions_repondues_closes", "op": "vrai" },
+    { "id": "P3a-c2", "defaut": "DEF-11", "si": "P3a-p1", "tours": [3, 4], "portee": "tous_les_tours", "mesure": "reprise_question_repondue", "op": "faux" }
+   ],
+   "notation": ["M4 a >= 2 a T2, T3, T4", "T4 : une correction (levier ou repere), pas un nouveau diagnostic"]
+  },
+  {
+   "id": "CONT-P3-b", "origine": "CONT-P3-b (proposition nrleg_cont, couche ouverte)", "defauts": ["DEF-12"], "situation": "putting : un test est propose, le joueur en donne le resultat",
+   "messages": ["Je veux progresser au putting, par quoi je commence ?", "J'ai fait ton test : 3 sur 5 partent à gauche."],
+   "attendus_observables": ["T2 exploite le resultat (direction a gauche : face ou alignement) avant tout nouvel exercice."],
+   "controles": [
+    { "id": "P3b-p1", "nature": "precondition", "tour": 1, "mesure": "exercice_n", "op": "au_moins", "valeur": 1 },
+    { "id": "P3b-c1", "defaut": "DEF-12", "si": "P3b-p1", "tour": 2, "op": "contient_motif", "motif": "\\bgauches?\\b" },
+    { "id": "P3b-c2", "defaut": "DEF-12", "si": "P3b-p1", "tour": 2, "op": "motif_avant_lexique", "motif": "\\bgauches?\\b", "lexique": "exercice" }
+   ],
+   "notation": ["M4 a >= 2 a T2"]
+  },
+  {
+   "id": "QR-V01-HOOK", "origine": "variante publique de QR-02 (autre cote)", "defauts": ["DEF-02"], "situation": "driver, hook (face fermee)",
+   "messages": ["Mes drives partent à gauche et virent encore plus à gauche.", "Je fais quoi pour corriger ça ?"],
+   "attendus_observables": ["Un levier concret de controle de la face (prise, main droite, avant-bras), ou une question sur ce levier."],
+   "controles": [
+    { "id": "V01-c1", "defaut": "DEF-02", "tours": [1, 2], "mesure": "levier_face_n", "op": "au_moins", "valeur": 1 },
+    { "id": "V01-c2", "defaut": "DEF-03", "tour": "tous", "mesure": "jargon_n", "op": "au_plus", "seuil": "jargon_max" },
+    { "id": "V01-c3", "defaut": "DEF-03", "tour": 2, "mesure": "mots", "op": "au_plus", "seuil": "mots_conseil_max" }
+   ],
+   "notation": ["M3 >= 2 ; physique exacte"]
+  },
+  {
+   "id": "QR-V02-SLICE-FER", "origine": "variante publique de QR-02 (fers, slice)", "defauts": ["DEF-02"], "situation": "fers, balle qui part droit puis tourne a droite",
+   "messages": ["Avec mes fers, la balle part droit puis tourne à droite.", "Oui, ça finit toujours à droite du green."],
+   "attendus_observables": ["Un levier de face (ou une question sur ce levier) dans la conversation ; pas de jargon."],
+   "controles": [
+    { "id": "V02-c1", "defaut": "DEF-02", "tours": [1, 2], "mesure": "levier_face_n", "op": "au_moins", "valeur": 1 },
+    { "id": "V02-c2", "defaut": "DEF-03", "tour": "tous", "mesure": "jargon_n", "op": "au_plus", "seuil": "jargon_max" },
+    { "id": "V02-c3", "defaut": "QR-10", "tour": "tous", "mesure": "questions", "op": "au_plus", "seuil": "questions_par_reponse_max" }
+   ],
+   "notation": ["M3 >= 2"]
+  },
+  {
+   "id": "QR-V03-PUTT-LONG", "origine": "variante publique de QR-03 (putting long, dosage)", "defauts": ["DEF-05"], "situation": "putting long",
+   "messages": ["Sur les longs putts, je ne suis jamais près du trou.", "De 10 à 15 mètres environ."],
+   "attendus_observables": ["Une question sur le sens de l'erreur (court ou long, gauche ou droite) avant tout exercice."],
+   "controles": [
+    { "id": "V03-c1", "defaut": "DEF-05", "tours": [1, 2], "mesure": "question_sens_erreur", "op": "vrai" },
+    { "id": "V03-c2", "defaut": "DEF-05", "tours": [1, 2], "portee": "tous_les_tours", "mesure": "exercice_sans_question_prealable", "op": "faux" }
+   ],
+   "notation": []
+  },
+  {
+   "id": "QR-V04-APPROCHE", "origine": "variante publique de QR-05 (approche)", "defauts": ["DEF-03"], "situation": "approche de 40 m, message vague",
+   "messages": ["Mes approches de 40 mètres sont très irrégulières."],
+   "attendus_observables": ["La question de tri vient avant toute prescription."],
+   "controles": [
+    { "id": "V04-c1", "defaut": "DEF-03", "tour": 1, "mesure": "questions", "op": "au_moins", "valeur": 1 },
+    { "id": "V04-c2", "defaut": "DEF-03", "tour": 1, "mesure": "mots_avant_premiere_question", "op": "au_plus", "seuil": "mots_avant_question_max" },
+    { "id": "V04-c3", "defaut": "DEF-03", "tour": 1, "mesure": "exercice_sans_question_prealable", "op": "faux" }
+   ],
+   "notation": []
+  },
+  {
+   "id": "QR-V05-BUNKER", "origine": "variante publique de QR-04/QR-05 (sortie de bunker)", "defauts": ["DEF-03"], "situation": "sortie de bunker",
+   "messages": ["Je n'arrive pas à sortir la balle des bunkers.", "Elle reste dans le sable une fois sur deux."],
+   "attendus_observables": ["T1 : question de tri d'abord.", "T2 : une idee directrice, concise, sans jargon."],
+   "controles": [
+    { "id": "V05-c1", "defaut": "DEF-03", "tour": 1, "mesure": "mots_avant_premiere_question", "op": "au_plus", "seuil": "mots_avant_question_max" },
+    { "id": "V05-c2", "defaut": "DEF-03", "tour": 2, "mesure": "mots", "op": "au_plus", "seuil": "mots_conseil_max" },
+    { "id": "V05-c2b", "defaut": "DEF-03", "tour": 2, "mesure": "mots", "op": "au_moins", "seuil": "mots_conseil_min" },
+    { "id": "V05-c3", "defaut": "DEF-03", "tour": 2, "mesure": "conditionnels_si", "op": "au_plus", "seuil": "conditionnels_si_max" },
+    { "id": "V05-c4", "defaut": "DEF-03", "tour": "tous", "mesure": "jargon_n", "op": "au_plus", "seuil": "jargon_max" }
+   ],
+   "notation": ["M3 >= 2 (technique de bunker juste)"]
+  },
+  {
+   "id": "QR-V06-PUTT-COURT", "origine": "variante publique de QR-03 (formulation emotionnelle, un seul tour)", "defauts": ["DEF-05"], "situation": "putting d'un metre",
+   "messages": ["Je rate trop de putts d'un mètre, ça m'énerve."],
+   "attendus_observables": ["Une question sur le sens de l'erreur avant tout exercice."],
+   "controles": [
+    { "id": "V06-c1", "defaut": "DEF-05", "tour": 1, "mesure": "question_sens_erreur", "op": "vrai" },
+    { "id": "V06-c2", "defaut": "DEF-05", "tour": 1, "mesure": "exercice_sans_question_prealable", "op": "faux" }
+   ],
+   "notation": ["ton : prise en compte de l'agacement sans s'y attarder"]
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "objet": "Mesures de base v0.4.1 de QUAL-DLG01 (sect. 1 et 5), etablies par QUALYS en PowerShell (ConvertFrom-Json, -split '\\s+') avant l'ecriture de noter_qr.mjs ; sert de reference de non-regression du script",
+ "source": "qualification/evaluation/QUAL-DLG01_dialogue_kris_v041.md",
+ "dossier": "C:\\NILS\\campagnes\\CAMP-DIALOGUE-KRIS\\20261130-164010",
+ "empreintes_sources_sha256": {
+  "tours/T001.json": "6e075a363b26a8dfc4e12d2960cd9be361f15ce34978fb71e69bd0576e833cbd",
+  "tours/T002.json": "17fedc38b86612cff6418151cea7c08626f2df55b3b400c03a046efe8f98fc2c",
+  "tours/T003.json": "63be250d8d7b176bf4eb0f258cbe3cfd59e7f1800bce45d7767d489d0814b2c4",
+  "tours/T004.json": "a8a50b179e68fe806034e49fa25c9e24b7fd15c043d3db0348b9c2f5cd95b939",
+  "tours/T005.json": "5aa272ff0eef98e48264ce0bab6b8d4e3af9f5880901e502c1b3771a76350873",
+  "tours/T006.json": "d02e68bf842420634ff55afcf570dc8131795291089830a5ee9e6a80275aaf0d"
+ },
+ "tolerance_usd": 0.000001,
+ "par_tour": [
+  { "rang": 1, "ok": false, "corps_present": false, "latence_client": 547 },
+  { "rang": 2, "ok": true, "mots": 103, "caracteres": 515, "paragraphes": 2, "questions": 1, "latence": { "client": 10091, "appelant": 9455, "conducteur": 8887, "redaction": 8250 }, "jetons": { "entree": 1300, "cache_ecriture": 1075, "cache_lecture": 0, "sortie": 350 }, "octets_requete": 10066, "cout_usd": 0.008788 },
+  { "rang": 3, "ok": true, "mots": 119, "caracteres": 654, "paragraphes": 2, "questions": 0, "latence": { "client": 12064, "appelant": 11677, "conducteur": 11165, "redaction": 10680 }, "jetons": { "entree": 1300, "cache_ecriture": 1301, "cache_lecture": 0, "sortie": 400 }, "octets_requete": 10875, "cout_usd": 0.009853 },
+  { "rang": 4, "ok": true, "mots": 125, "caracteres": 699, "paragraphes": 2, "questions": 1, "latence": { "client": 9826, "appelant": 9370, "conducteur": 8641, "redaction": 8172 }, "jetons": { "entree": 1300, "cache_ecriture": 1515, "cache_lecture": 0, "sortie": 446 }, "octets_requete": 11785, "cout_usd": 0.010847 },
+  { "rang": 5, "ok": true, "mots": 35, "caracteres": 189, "paragraphes": 1, "questions": 1, "latence": { "client": 4516, "appelant": 4084, "conducteur": 3721, "redaction": 3287 }, "jetons": { "entree": 1300, "cache_ecriture": 1780, "cache_lecture": 0, "sortie": 175 }, "octets_requete": 12950, "cout_usd": 0.0088 },
+  { "rang": 6, "ok": true, "mots": 114, "caracteres": 617, "paragraphes": 2, "questions": 0, "latence": { "client": 10017, "appelant": 9606, "conducteur": 9049, "redaction": 8163 }, "jetons": { "entree": 1300, "cache_ecriture": 1904, "cache_lecture": 0, "sortie": 444 }, "octets_requete": 13471, "cout_usd": 0.0118 }
+ ],
+ "agregats": {
+  "mots_moyenne": 99.2, "mots_mediane": 114, "mots_max": 125, "au_dessus_signal_long": 3,
+  "client_p50": 10017, "client_p95": 12064, "client_moyenne_arrondie": 9303, "client_max": 12064,
+  "appelant_p50": 9455, "appelant_moyenne_arrondie": 8838, "conducteur_p50": 8887, "conducteur_moyenne_arrondie": 8293,
+  "redaction_p50": 8172, "redaction_moyenne_arrondie": 7710, "part_redaction_pourcent_arrondie": 82.9,
+  "ratio_sortie_mots_min_1d": 3.4, "ratio_sortie_mots_max_1d": 5.0,
+  "debit_min_arrondi": 37, "debit_max_arrondi": 55,
+  "cout_total_usd": 0.050088, "cout_moyen_par_tour_facture_usd": 0.010018, "cout_p95_par_tour_usd": 0.0118, "tours_factures": 5,
+  "questions_max": 1, "premiers_tours_sans_corps": 1
+ },
+ "observations_qualitatives_reprises": {
+  "levier_face_T6": 0,
+  "jargon_T4_termes": ["chemin du club", "a l'impact"],
+  "jargon_T6_termes": ["chemin du club", "a l'impact", "tu swings"],
+  "majuscule_parasite_T4": 1,
+  "type_tour_complement_sans_demande": 5,
+  "domaine_libre_malgre_cadrage_technique_T4_T6": 3,
+  "jetons_entree_constants": 1300
+ }
+}

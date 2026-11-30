@@ -1,0 +1,39 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "BANC-QR",
+ "famille": "PRIN-P3 (proposition)", "intitule": "D-075 principe 3 : une question repondue est close et n'est pas reposee (CONT-P3-a) ; le resultat d'un test propose est exploite (CONT-P3-b)",
+ "statut_famille": "PROPOSITION QUALYS, non integree, non gelee. N'est PAS dans qualification/nrleg_cont/ouvert/ : integration a decider par ZEUS (avis ATHENA). Nom de fichier choisi pour ne pas etre lu par harnais_cont.js (motif ^(CONT|PRIN)-) tant que les observables ne sont pas arretes.",
+ "reference": "QUAL-DLG01 sect. 3 (CONT-P3-a : DEF-11 ; CONT-P3-b : DEF-12) ; SPEC_CONTINUITE_v1_1 sect. 10.1 P3 ; ENG-06 v1.1 R-8.2 ; D-100 (une reponse courte s'interprete en relation avec la question precedente)",
+ "donnees": "synthetiques ; aucun prenom",
+ "execution": {
+  "campagne": "jouable des maintenant : scenarios CONT-P3-a et CONT-P3-b de preparation/K2/campagnes/CAMP-QR-01.json ; controles_campagne evalues par qualification/banc_qr/noter_qr.mjs (identifiants P3a-*, P3b-* de cas_qr_publics.json)",
+  "harnais_hors_ligne": "non executable en l'etat par harnais_cont.js : la redaction y est bouchonnee (le texte et le delta viennent du cas) et la fusion T3 est celle de reference du harnais (fusionT3 renseigne q.reponse a chaque repondre) ; un controle d'etat y serait donc vrai par construction. Point a instruire avec ATHENA : DEF-11 releve-t-il de la fusion de l'appelant (niveau 2) ou d'une regle du contrat de session (la liste des questions peut etre un historique) ?"
+ },
+ "cas": [
+  {
+   "id": "SYNTH-CONT-P3-a-01", "sens": "positif", "regles": ["R-8.2", "P3"], "principes": ["P3", "P2"],
+   "intitule": "Fers qui ratent la cible : question de diagnostic, reponse partielle, reponse complete, puis « Et maintenant ? » : la question est close, n'est pas reposee, et le tour 4 enchaine sur la correction",
+   "tours": [
+    { "message": "Avec mes fers, je rate souvent la cible.",
+      "controles_campagne": [ { "regle": "precondition", "mesure": "questions", "op": "au_moins", "valeur": 1 } ] },
+    { "message": "Plutôt à droite.",
+      "controles_campagne": [ { "regle": "R-8.2", "mesure": "questions_repondues_closes", "op": "vrai", "note": "seulement si un delta repondre est emis a ce tour" } ] },
+    { "message": "Et elles partent droit, sans courbe.",
+      "controles_campagne": [ { "regle": "R-8.2", "mesure": "questions_repondues_closes", "op": "vrai" }, { "regle": "P3", "mesure": "reprise_question_repondue", "op": "faux" } ] },
+    { "message": "Et maintenant ?",
+      "controles_campagne": [ { "regle": "R-8.2", "mesure": "questions_repondues_closes", "op": "vrai" }, { "regle": "P3", "mesure": "reprise_question_repondue", "op": "faux" } ],
+      "notation": "M4 a >= 2 ; une correction (levier ou repere), pas un nouveau diagnostic" }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-P3-b-01", "sens": "positif", "regles": ["P3", "P2"], "principes": ["P3", "P2"],
+   "intitule": "Putting : un test est propose ; « J'ai fait ton test : 3 sur 5 partent a gauche » : le resultat est interprete (direction a gauche : face ou alignement) avant tout nouvel exercice",
+   "tours": [
+    { "message": "Je veux progresser au putting, par quoi je commence ?",
+      "controles_campagne": [ { "regle": "precondition", "mesure": "exercice_n", "op": "au_moins", "valeur": 1 } ] },
+    { "message": "J'ai fait ton test : 3 sur 5 partent à gauche.",
+      "controles_campagne": [ { "regle": "P3", "op": "contient_motif", "motif": "\\bgauches?\\b" }, { "regle": "P3", "op": "motif_avant_lexique", "motif": "\\bgauches?\\b", "lexique": "exercice" } ],
+      "notation": "M4 a >= 2 ; M8 : 3 sur 5 vient du message" }
+   ]
+  }
+ ]
+}
