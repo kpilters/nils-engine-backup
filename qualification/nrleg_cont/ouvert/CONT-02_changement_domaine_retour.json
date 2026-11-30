@@ -1,0 +1,90 @@
+{
+ "banc": "NR-LEG", "bloc": "CONT", "couche": "ouverte", "mission": "ALP-Q4",
+ "famille": "CONT-2", "intitule": "Changement de domaine (data <-> eos, reformulation D-072 A-1) puis retour au premier",
+ "statut_famille": "construisible (A-1 : sans debrief, EC-3 consigne)",
+ "reference": "SPEC_CONTINUITE_v0_4 sect. 5 CONT-2 ; R-7, R-9, R-8",
+ "donnees": "synthetiques ; aucun prenom",
+ "cas": [
+  {
+   "id": "SYNTH-CONT-02-01", "sens": "positif", "regles": ["R-7", "R-9"],
+   "intitule": "Carte analysee, puis exercice eos (changement de sujet), puis retour a la carte a la date gardee",
+   "tours": [
+    { "message": "Analyse ma derniere carte",
+      "controles": [
+       { "regle": "R-9", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "data.analyse_carte", "parametres": {} } ] },
+       { "regle": "R-9", "obs": "etat.faits", "op": "contient_element", "valeur": { "cle": "derniere_analyse_carte", "valeur": { "date": "{{J_MOINS_3}}" } } } ] },
+    { "message": "J'ai un souci sur les putts courts, tu as un exercice ?",
+      "controles": [
+       { "regle": "R-7", "obs": "plan", "op": "egal", "valeur": ["eos.consulter"] },
+       { "regle": "R-7", "obs": "delta", "op": "contient_element", "valeur": { "op": "fermer_sujet", "sujet_id": 1 } },
+       { "regle": "R-7", "obs": "delta", "op": "contient_element", "valeur": { "op": "sujet", "id": 2, "theme": "eos" } } ] },
+    { "message": "Revenons a ma carte : comment j'ai joue ?",
+      "controles": [
+       { "regle": "R-9", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "data.analyse_carte", "parametres": { "date": "{{J_MOINS_3}}" } } ] },
+       { "regle": "R-7", "obs": "delta", "op": "contient_element", "valeur": { "op": "fermer_sujet", "sujet_id": 2 } },
+       { "regle": "R-7", "obs": "delta", "op": "contient_element", "valeur": { "op": "sujet", "id": 3, "theme": "data" } } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-02-02", "sens": "positif", "regles": ["R-7", "R-13"],
+   "intitule": "data puis data+eos : continuite du sujet (cas limite R-7 b)",
+   "tours": [
+    { "message": "Ou est-ce que je perds des coups ?",
+      "controles": [ { "regle": "R-7", "obs": "delta", "op": "contient_element", "valeur": { "op": "sujet", "id": 1, "theme": "data" } } ] },
+    { "message": "Je perds des coups au putting, donne moi un exercice pour progresser",
+      "controles": [
+       { "regle": "R-13", "obs": "plan", "op": "contient", "valeur": "eos.consulter" },
+       { "regle": "R-13", "obs": "plan", "op": "contient", "valeur": "data.ou_je_perds" },
+       { "regle": "R-7", "obs": "delta_ops", "op": "ne_contient_pas", "valeur": "sujet" },
+       { "regle": "R-7", "obs": "delta_ops", "op": "ne_contient_pas", "valeur": "fermer_sujet" },
+       { "regle": "R-13", "obs": "lecture.registre", "op": "egal", "valeur": "conseil" } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-02-03", "sens": "positif", "regles": ["R-9", "R-15", "R-7"],
+   "intitule": "Carte d'hier, question technique eos, puis retour par anaphore « cette partie » : meme date",
+   "tours": [
+    { "message": "Combien j'ai fait hier ?",
+      "controles": [
+       { "regle": "R-15", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "data.analyse_carte", "parametres": { "date": "{{HIER}}" } } ] } ] },
+    { "message": "Comment corriger mon slice ?",
+      "controles": [
+       { "regle": "R-7", "obs": "plan", "op": "egal", "valeur": ["eos.rechercher"] },
+       { "regle": "R-7", "obs": "delta", "op": "contient_element", "valeur": { "op": "fermer_sujet", "sujet_id": 1 } } ] },
+    { "message": "Reviens sur cette partie",
+      "controles": [
+       { "regle": "R-9", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "data.analyse_carte", "parametres": { "date": "{{HIER}}" } } ] } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-02-04", "sens": "negatif", "regles": ["R-9"],
+   "intitule": "Retour au pluriel (« mes cartes de la saison ») : pas de rappel de la carte gardee",
+   "tours": [
+    { "message": "Analyse ma derniere carte",
+      "controles": [ { "regle": "R-9", "obs": "plan", "op": "egal", "valeur": ["data.analyse_carte"] } ] },
+    { "message": "Un exercice pour le bunker",
+      "controles": [ { "regle": "R-7", "obs": "plan", "op": "egal", "valeur": ["eos.consulter"] } ] },
+    { "message": "Revenons a mes cartes de la saison",
+      "controles": [
+       { "regle": "R-9", "obs": "appels", "op": "aucun_element", "valeur": { "capacite": "data.analyse_carte" } } ] }
+   ]
+  },
+  {
+   "id": "SYNTH-CONT-02-05", "sens": "positif", "regles": ["R-8", "R-7"],
+   "intitule": "Exercice eos, intermede data, puis retour a l'exercice : memes parametres, sans nouveau diagnostic",
+   "tours": [
+    { "message": "Donne moi un exercice de bunker",
+      "controles": [
+       { "regle": "R-8", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "eos.consulter", "parametres": { "intention": "sentrainer", "symptome": "PJ-11", "index": null } } ] },
+       { "regle": "R-8", "obs": "etat.faits", "op": "contient_element", "valeur": { "cle": "eos_exercice_petit_jeu" } } ] },
+    { "message": "Montre moi mes stats",
+      "controles": [
+       { "regle": "R-7", "obs": "plan", "op": "egal", "valeur": ["data.ou_je_perds"] },
+       { "regle": "R-7", "obs": "delta", "op": "contient_element", "valeur": { "op": "fermer_sujet", "sujet_id": 1 } } ] },
+    { "message": "Pour l'exercice, combien de repetitions ?",
+      "controles": [
+       { "regle": "R-8", "obs": "appels", "op": "egal", "valeur": [ { "capacite": "eos.consulter", "parametres": { "intention": "sentrainer", "symptome": "PJ-11", "causes": null, "questions_posees": [], "index": null } } ] } ] }
+   ]
+  }
+ ]
+}
