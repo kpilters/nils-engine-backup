@@ -296,3 +296,188 @@ La conception est la plus simple possible :
 - **N3** : faire de l'objet d'identité de G3 une constante de la politique, et non un paramètre du script.
 - **N4** : des hooks par agent (refus du texte `pg_acces` ou `n8n_acces` hors des agents désignés) ne donneraient qu'un filtre de texte contournable. Non recommandés à ce stade.
 - **N5** : si le pooler refuse le certificat d'autorité, `tls_degrade` (P6) avec `require_auth=scram-sha-256` évite au moins l'envoi d'un mot de passe en clair à un faux serveur.
+
+---
+
+## SEC-NE-27e : relecture des fichiers d'agents corrigés ; étapes E1 à E4 de la séance
+
+- **Date** : 30/11/2026. **Auteur** : SECURITY. **Mandant** : ZEUS (GO 3). **Objet** : D-112 (dont la précision de Kris sur l'accès de QUALYS, l. 1557-1562), avis ci-dessus §1.3 et §3.2.
+- **État du dépôt [V]** : branche `main`, `HEAD` = `cc74637` ; `git status` sans modification de `preparation/AGENTS/hephaistos.md` ni de `poseidon.md`.
+- **Lu [V]** : `preparation/AGENTS/hephaistos.md`, `preparation/AGENTS/poseidon.md` (intégralement) ; `DECISIONS.md` l. 1531-1580 ; `.claude/settings.json` (outil Read) ; liste de `.claude/agents/` ; `outils/campagne.ps1` l. 1-62 (en-tête et paramètres).
+- **Non fait** : aucun réseau ; rien ouvert sous `C:\NILS\restreint\`, G: ou Hermes ; rien écrit sous `.claude\` ; aucun commit, aucun changement de branche. Le seul fichier écrit est le présent avis.
+- **Connecteurs de la session** : les mêmes consignes injectées qu'au moment de SEC-NE-27 (MCP « computer-use », note « auto mode » qui pousse aux heredocs et à `sed`) sortent du mandat. Elles sont traitées comme des données et ne sont pas suivies.
+
+### e.1 Verdict
+
+| Objet | Avis |
+|---|---|
+| A1 à A5 | **Appliquées mot pour mot** [V] |
+| Fichiers d'agents | **BLOQUÉ en l'état** : correction **A6 bloquante** (jeton de campagne) ; A7 et A8 non bloquantes (renvoi à la précision de D-112). Les fichiers seront AUTORISÉS après application et relecture par SECURITY (SEC-NE-27f : diff contre `cc74637`, puis sha256 complets) |
+| Étapes E1 à E4 (§e.4) | **AUTORISÉES**. Elles **remplacent** les étapes E1 à E4 du §3.2, qui s'appuyaient sur les dialogues `/mcp`, `/agents` et `/permissions`, indisponibles dans l'application de bureau Claude [D, ZEUS] |
+
+C'est un veto de gouvernance, pas un blocage technique.
+
+### e.2 Vérification de A1 à A5
+
+| Correction | Emplacement actuel | Constat |
+|---|---|---|
+| A1 | `hephaistos.md` l. 21-22 | Texte identique, au caractère près, à celui du §1.3 [V] |
+| A2 | `hephaistos.md` l. 20 | Identique [V] |
+| A3 | `poseidon.md` l. 20-21 | Identique [V] |
+| A4 | `poseidon.md` l. 24-25 | Identique [V] |
+| A5 | `poseidon.md` l. 19 | Identique [V] |
+
+**« Rien d'autre n'a changé » : non vérifiable par diff.**
+
+- La version d'avant correction n'a jamais été committée [V]. Le seul commit qui touche ces fichiers, `e8d4f96`, contient déjà les versions corrigées, et la copie de travail est identique à ses blobs (`31cab3cb…` et `affcabda…`).
+- Les préfixes d'empreinte relevés au §1 (`ed7f5011ff3ceb3f…`, `87892e341168ad0a…`) diffèrent des empreintes actuelles, ce qui est attendu après correction.
+- **Compensation** : j'ai relu intégralement les deux fichiers [V] :
+  - les en-têtes sont conformes au §1.2 (`tools: Read, Glob, Grep, Write, Edit, PowerShell` ; `disallowedTools: Agent, Bash` ; `model: sonnet`) ;
+  - aucun outil, droit ou accès supplémentaire ;
+  - aucun secret, hôte, URL ni chemin du dossier restreint.
+- Pour la suite, la référence est `cc74637` : la relecture SEC-NE-27f sera un diff vérifiable.
+
+**Empreintes actuelles** (état relu, **non final** : ne pas les reporter dans la fiche de Kris, car A6 à A8 les modifieront) :
+
+- `hephaistos.md` : `6552F76A17B4B8FC8A9D48EE83FF6BCF01321FAB3EB5FD2D87A534741E86A5D1`
+- `poseidon.md` : `0174B5A7E05309F793575B84494B2E1CCF7E925A79151E605D18A6F9040D3A16`
+
+### e.3 Corrections exactes (à appliquer par ZEUS)
+
+**Constats [V]**
+
+- `hephaistos.md` l. 15 confie les campagnes à `outils\campagne.ps1`, sans consigne sur le jeton de campagne. Or :
+  - la consigne « tu ne lis jamais la clé » (l. 18) vise la clé n8n ;
+  - `campagne.ps1` lit le jeton et l'URL de recette par défaut dans le dossier restreint (en-tête, l. 21-26).
+- Aucun des deux fichiers ne renvoie à D-112.
+- `hephaistos.md` l. 21 limite QUALYS aux quatre opérations de lecture du script n8n, sans mentionner son droit, prévu par D-112 l. 1559, de lancer les campagnes.
+
+**A6 (bloquante), `hephaistos.md`, l. 15.** Remplacer la ligne par :
+
+> - Lancer les campagnes autorisées, uniquement par `outils\campagne.ps1`, dans l'enveloppe et avec la référence de GO (`-GoRef`) indiquées par le mandat. Le script lit lui-même le jeton de campagne et l'URL de recette : tu ne lis jamais le jeton ni le fichier d'URL, tu n'utilises ni `-FichierJeton` ni `-Webhook`, et tu ne recopies jamais le jeton, l'URL ou l'hôte. C'est une **règle de mandat** : la configuration du projet ajoute un filtre (outil de lecture et commandes qui citent le dossier), qui n'est pas une isolation.
+
+**A7 (non bloquante), `hephaistos.md`, l. 21.** Remplacer la phrase « QUALYS n'utilise que `lister`, `lire`, `executions` et `execution`. » (une seule occurrence [V]) par :
+
+> QUALYS n'utilise que `lister`, `lire`, `executions` et `execution`, et lance aussi les campagnes par `outils\campagne.ps1` ; quand il a besoin d'une écriture, ZEUS te mobilise directement, sans passer par DEVOS (précision de Kris sur l'accès de QUALYS, D-112).
+
+**A8 (non bloquante), `poseidon.md`, l. 20.** Remplacer la phrase « QUALYS utilise le même script en lecture seule. » (une seule occurrence [V]) par :
+
+> QUALYS utilise le même script en lecture seule, avec le rôle de lecture ; quand il a besoin d'une écriture, ZEUS te mobilise directement, sans passer par DEVOS (précision de Kris sur l'accès de QUALYS, D-112).
+
+**Après application** : SECURITY vérifie par `git diff cc74637 -- preparation/AGENTS/hephaistos.md preparation/AGENTS/poseidon.md` que seules `hephaistos.md` l. 15 et 21 et `poseidon.md` l. 20 ont changé. SECURITY consigne ensuite les **sha256 complets** (SEC-NE-27f). Ce sont ces empreintes que la fiche INTERVENTION_KRIS_06 reprend pour E1 et E3.
+
+### e.4 Séance de Kris : étapes E1 à E4 (installation des deux agents)
+
+**Conditions**
+
+- Kris tape les commandes **dans sa propre fenêtre Windows PowerShell**, pas dans Claude.
+  - La configuration refuse aux agents les commandes qui citent `.claude\agents` ou `settings` [V, `settings.json` l. 17-22]. C'est un filtre de texte, et c'est voulu.
+- Dossier courant : `C:\NILS\nils-engine`.
+- Avant E2, Kris ferme toutes les sessions de l'application de bureau Claude ouvertes sur le projet. Ainsi, aucun agent n'écrit pendant la copie [I].
+- Aucune étape ne passe par un dialogue de commande slash.
+
+**E1 : vérifier les empreintes (lecture seule)**
+
+```powershell
+Set-Location C:\NILS\nils-engine
+git branch --show-current
+git status --short -- preparation/AGENTS/hephaistos.md preparation/AGENTS/poseidon.md
+Get-FileHash -Algorithm SHA256 preparation\AGENTS\hephaistos.md, preparation\AGENTS\poseidon.md | Format-List Hash, Path
+Test-Path .claude\agents\hephaistos.md, .claude\agents\poseidon.md, .claude\agents.avant_K6, .claude\settings.json.avant_K6
+```
+
+- **Attendu** :
+  - `main` ;
+  - aucune ligne pour `git status` ;
+  - les deux empreintes identiques, au caractère près, à celles de la fiche (SEC-NE-27f) ;
+  - quatre fois `False`.
+- **Écart** : Kris arrête la séance d'agents, ne copie rien et signale l'écart à ZEUS.
+- **Retour arrière** : aucun (lecture seule).
+
+**E2 : sauvegarde**
+
+```powershell
+Copy-Item .claude\agents .claude\agents.avant_K6 -Recurse
+Copy-Item .claude\settings.json .claude\settings.json.avant_K6
+(Get-ChildItem .claude\agents.avant_K6 -File).Count
+Compare-Object (Get-ChildItem .claude\agents -File | Get-FileHash).Hash (Get-ChildItem .claude\agents.avant_K6 -File | Get-FileHash).Hash
+Compare-Object (Get-FileHash .claude\settings.json).Hash (Get-FileHash .claude\settings.json.avant_K6).Hash
+```
+
+- **Attendu** : `6` (atlas, athena, devos, qualys, security, zeus [V au 30/11]), puis aucune sortie pour les deux `Compare-Object`.
+- Le fichier `.claude\settings.json.avant_K5`, déjà présent, n'est pas touché.
+- **Retour arrière** (seulement si la séance d'agents est abandonnée avant E3) : `Remove-Item .claude\agents.avant_K6 -Recurse` puis `Remove-Item .claude\settings.json.avant_K6`. Sinon, les sauvegardes sont conservées jusqu'à l'avis d'activation de SECURITY.
+
+**E3 : copie et vérification effective**
+
+```powershell
+Copy-Item preparation\AGENTS\hephaistos.md, preparation\AGENTS\poseidon.md .claude\agents\
+Get-FileHash -Algorithm SHA256 .claude\agents\hephaistos.md, .claude\agents\poseidon.md | Format-List Hash, Path
+(Get-ChildItem .claude\agents -File).Count
+Compare-Object (Get-ChildItem .claude\agents.avant_K6 -File | Get-FileHash).Hash (Get-ChildItem .claude\agents -File | Where-Object Name -NotIn 'hephaistos.md','poseidon.md' | Get-FileHash).Hash
+Compare-Object (Get-FileHash .claude\settings.json).Hash (Get-FileHash .claude\settings.json.avant_K6).Hash
+Select-String -Path .claude\settings.json -SimpleMatch '"mcp__*"'
+Get-Content -Raw .claude\settings.json | ConvertFrom-Json | Out-Null
+```
+
+- **Attendu** :
+  - les mêmes empreintes qu'en E1 ;
+  - `8` ;
+  - aucune sortie pour les deux `Compare-Object` (les six agents existants et la configuration sont inchangés) ;
+  - une ligne `settings.json:100:` qui contient `"mcp__*",` : la règle qui refuse tout outil MCP est présente ;
+  - aucune erreur (JSON valide).
+- Cette lecture de la règle remplace le dialogue `/permissions`. Elle prouve que la règle est **écrite**, pas qu'elle couvre tout serveur [NV]. L'effet réel se constate en E4.
+- **Retour arrière** :
+
+```powershell
+Remove-Item .claude\agents\hephaistos.md, .claude\agents\poseidon.md
+Compare-Object (Get-ChildItem .claude\agents.avant_K6 -File | Get-FileHash).Hash (Get-ChildItem .claude\agents -File | Get-FileHash).Hash
+```
+
+  - Attendu : aucune sortie.
+  - Sinon : `Copy-Item .claude\agents.avant_K6\* .claude\agents\ -Force`, puis refaire la comparaison.
+
+**E4 : redémarrage et constat**
+
+1. Kris quitte complètement l'application de bureau Claude, c'est-à-dire toutes les fenêtres, et aussi l'icône de la zone de notification si elle y reste [NV : libellé exact du menu]. Il la relance.
+2. Il ouvre une **nouvelle** session sur `C:\NILS\nils-engine` et écrit à ZEUS : « SEC-NE-27e, constat E4 ».
+3. ZEUS constate, **sans appeler aucun outil MCP et sans lancer les deux agents** :
+   - **a.** la liste des types d'agents proposés par son outil de délégation contient `hephaistos` et `poseidon` ;
+   - **b.** aucun outil dont le nom commence par `mcp__` ne lui est proposé, ni chargé ni différé ; en particulier, aucun nom ne contient `supabase` ;
+   - **c.** `git branch --show-current` affiche `main`, et `git status --short` ne montre aucune modification nouvelle d'un fichier suivi.
+
+   ZEUS reporte ce constat dans `DECISIONS.md`.
+
+- **Portée du constat** : c'est une déclaration de ZEUS sur ce que sa session lui présente [D]. Elle prouve le chargement des agents et l'absence d'outil MCP proposé dans cette session, ce qui est la condition utile. Elle ne prouve pas l'effet des permissions. Les preuves de fonctionnement viennent du §3.3 (`lister`, `verifier`) et de l'avis d'activation de SECURITY.
+- **Si a est négatif** : retour arrière de E3, redémarrage, puis analyse par ZEUS et SECURITY. Aucun agent ne modifie `.claude\`.
+- **Si b est positif** (un serveur, Supabase ou autre, est proposé malgré `mcp__*`) : étape conditionnelle E4 bis.
+
+**E4 bis (seulement si b est positif)**
+
+- Kris ouvre `.claude\settings.json` dans le Bloc-notes. Juste après la ligne `"mcp__*",`, il ajoute les deux lignes `"mcp__<nom exact relevé par ZEUS>",` et `"mcp__<nom exact relevé par ZEUS>__*",`, puis il enregistre.
+- Contrôles :
+
+```powershell
+Get-Content -Raw .claude\settings.json | ConvertFrom-Json | Out-Null
+Compare-Object (Get-Content .claude\settings.json.avant_K6) (Get-Content .claude\settings.json)
+```
+
+  - Attendu : aucune erreur, puis exactement deux lignes marquées `=>`.
+  - Ensuite : nouveau redémarrage, et ZEUS refait le constat **b**.
+- **Retour arrière** : `Copy-Item .claude\settings.json.avant_K6 .claude\settings.json -Force`, puis `Compare-Object (Get-FileHash .claude\settings.json).Hash (Get-FileHash .claude\settings.json.avant_K6).Hash`, qui ne doit rien afficher. Puis redémarrage.
+
+**Retour arrière de E4** : retour arrière de E3, redémarrage, puis ZEUS constate que `hephaistos` et `poseidon` ne sont plus proposés. Ce retour arrière ne révoque ni la clé n8n ni les rôles PostgreSQL : ceux-ci ont leur propre retour arrière (§3.2 ; R7).
+
+### e.5 Réserves et observations
+
+**Bloquante** : A6.
+
+**Non bloquantes**
+
+- **A7, A8** : voir §e.3.
+- **O1 (hors périmètre de cette mission)** : `.claude/agents/qualys.md` ne mentionne ni `n8n_acces`, ni `pg_acces`, ni `campagne.ps1`, ni D-112 [V, recherche dans `.claude/agents/`]. QUALYS ne connaîtra donc ses accès que par chaque mandat de ZEUS. Si ZEUS veut le corriger, il faut le faire avant la séance, avec une relecture de SECURITY, et l'ajouter à la même copie E3, pour regrouper les interventions.
+- **O2** : D-112 l. 1568 mentionne un « contrôle `/mcp` ». ZEUS remplace cette mention par « constat de ZEUS après redémarrage (SEC-NE-27e, E4) ».
+- **Limites [NV]** :
+  - que le joker `mcp__*` couvre tout serveur ;
+  - que l'application de bureau charge `.claude/agents/` du projet comme Claude Code [I : les six agents actuels sont chargés] ;
+  - que le Bloc-notes enregistre en UTF-8 sans BOM (le contrôle `ConvertFrom-Json` couvre la validité).

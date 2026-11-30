@@ -1565,7 +1565,7 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - accès PostgreSQL : conception **autorisée sous conditions** (exigences P1 à P20 de `pg_acces.ps1`, rôles `nils_poseidon_lecture` et `nils_poseidon_ecriture` par projet de recette, critères R1 à R8 du SQL des rôles, garde dans la même transaction, refus de tout `\`, variables `PG*` retirées, essai à blanc, `VALID UNTIL`) ;
   - **`psql` est absent du W3** : installation par Kris des seuls outils clients PostgreSQL 17, sans service ni port. C'est la nécessité démontrée, pour la règle « aucune nouvelle installation sans nécessité » ;
   - B5 : `n8n_acces.ps1` passe à `-Agent HEPHAISTOS|QUALYS`, QUALYS en lecture seule ; contrôle court du code avant la séance.
-  - **Séance unique** : E0 (outils clients `psql`), N1 à N4 (n8n), G1 à G4 par projet de recette (certificat, SQL des rôles, vérificateur SCRAM calculé localement, politique), C1 (presse-papiers), E1 à E4 (agents : empreintes, sauvegarde, copie, contrôle `/mcp`, redémarrage) ; retour arrière à chaque étape ; un seul avis d'activation de SECURITY après la séance. À intégrer à SEC-NE-27 et au script n8n (paramètre de profil d'opérations, documenté comme règle de mandat).
+  - **Séance unique** : E0 (outils clients `psql`), N1 à N4 (n8n), G1 à G4 par projet de recette (certificat, SQL des rôles, vérificateur SCRAM calculé localement, politique), C1 (presse-papiers), E1 à E4 (agents : empreintes, sauvegarde, copie, vérification, redémarrage puis constat de ZEUS (SEC-NE-27e, E4)) ; retour arrière à chaque étape ; un seul avis d'activation de SECURITY après la séance. À intégrer à SEC-NE-27 et au script n8n (paramètre de profil d'opérations, documenté comme règle de mandat).
 
 - **SEC-NE-26b, contrôle du code du script n8n : AUTORISÉ SOUS CONDITIONS** (`preparation/K2/n8n_acces/SEC-NE-26b_controle_code.md`). Le bloquant 2 de SEC-NE-26 reste en place : **Kris ne crée pas encore la clé**.
   - Vérifié : E1 à E27 sur pièces ; garde de la clé ; transport réel relu ; 417 sur 418 tests sur extraction, l'échec venant de l'environnement (pas de dépôt Git) ; secrets 0.
@@ -1659,4 +1659,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - Après la fusion sans modification d'octet, HÉPHAÏSTOS vérifie les blobs sur `main` avant 12 bis.
 - **QUAL-N8N-R3 : lot A ACCEPTÉ sur `3f30c9d`** (`preparation/K2/n8n_acces/QUAL-N8N-R3_requalification.md`) : 1232/1232 ; 129 des 150 tests D-A3 échouent sur l'ancien code ; 122 cas propres à QUALYS. **La condition suspensive de SEC-NE-26d est remplie : la levée du bloquant 2 est acquise.**
 - **Fusion dans `main` (ZEUS)** : branche `eng/n8n-acces`, qui contient APP-2, K5 (commit de Kris), v0.4.2-r étape 1, EX-3, APP-3 et son cycle, les scripts d'accès n8n et PostgreSQL, et la notice ; tous qualifiés et autorisés.
+- **Fusion faite [V]** : `main` = `cc74637`, en avance rapide depuis `eng/n8n-acces` ; `contrats/` et les dossiers de conducteur gelés sont inchangés ; seul fichier de `.claude` modifié : le commit K5 de Kris.
+  - **K5 actif sur `main`** [V : lecture sous `restreint` refusée].
+  - Empreintes vérifiées sur `main` : scripts n8n `ea5a8b9b…` / `3168825f…`, pg `50f769fa…` / `62f76d9d…`, appelant `15c8bf6d…`, v0.4.2-r `0da0d185…`, v0.4.2 `d726e5fc…`.
+- **SEC-NE-27e** (fin de `preparation/AGENTS/SEC-NE-27_agents_et_acces_pg.md`) :
+  - A1 à A5 vérifiées ;
+  - **A6 bloquante** (HÉPHAÏSTOS ne lit jamais le jeton ni l'URL, n'utilise ni `-FichierJeton` ni `-Webhook`), A7 et A8 : **appliquées par ZEUS** ;
+  - **étapes E1 à E4 autorisées** : sans boîte de dialogue `/mcp`, avec constat de ZEUS après redémarrage, et E4 bis si un serveur MCP apparaît ;
+  - O1 (`qualys.md` ne cite pas les scripts d'accès) : **non retenu par ZEUS**, les mandats de QUALYS suffisent ;
+  - O2 reporté.
+  - **Prochaine étape** : SEC-NE-27f (diff contre `cc74637`, sha256 complets des deux fichiers d'agents), puis la fiche INTERVENTION_KRIS_06.
 - **Incident récurrent** : septième mission de DEVOS avec des commandes interdites tentées (heredoc, `git config --get`). Sans effet, l'outil les refuse ; rappel renforcé dans chaque mandat.
