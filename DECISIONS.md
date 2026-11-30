@@ -916,3 +916,41 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - SEC-NE-20 §6 (E1 à E8) ;
   - QUAL-S2b (E7, L4, attendus E3 et E7) ;
   - l'alignement de la fiche 05.
+## D-087. OUT-1 qualifié et fusionné ; contrats ENG-05 et ENG-08 v1.1 ; un seul candidat v0.4.2
+
+- **Date** : 30/11/2026. **Décideur** : ZEUS (mandat GO 3).
+- **OUT-1** (DEVOS, `eng/out-1`) : commit `96a86ba`, puis cycle de correction n° 1 `ad2df19`.
+  - Contenu :
+    - alerte à 80 % par enveloppe, non bloquante, avec le marqueur `ALERTE_ENVELOPPE_80_POURCENT` à remonter à ZEUS ;
+    - contrôle du coût prévisionnel avant chaque tour (cumul + 0,36 USD) ; refus `cout_previsionnel_depasse` ou `tarif_illisible`, sans coût ;
+    - verrou par enveloppe ;
+    - échéance du canal `ouvert_jusqu_au`, d'au plus 7 jours ;
+    - coût d'une compétence modèle sans jetons classé inconnu (E7) ; L4 ;
+    - **R1** : hors `-ModeTest`, l'hôte du webhook doit égaler `C:\NILS\restreint\K2\hote_recette.txt` (écrit par Kris), et le jeton n'est lu que sous `C:\NILS\restreint\K2\` ;
+    - fiche 05 v3 : étapes 6.4 (K5), 6.5 (fichier d'hôte), 10 bis (K4, `GO_CAMP_K4A`).
+  - **233 tests hors ligne.**
+- **Qualification et sécurité** :
+  - QUAL-OUT1 : REFUSÉ, défaut D1 dans la fiche ;
+  - **QUAL-OUT1-R1 : ACCEPTÉ** (233/233 rejoués, 118 cas indépendants) ;
+  - SEC-NE-20b puis **SEC-NE-20c : AUTORISÉ SOUS CONDITIONS**, sans veto ;
+  - rapports : `preparation/K2/QUAL-OUT1*.md`, `SEC-NE-20b*.md`, `SEC-NE-20c*.md`.
+- **Fusion [V]** : `main` `6477d31` est ancêtre de `ad2df19` ; `.claude`, `.gitignore`, `.gitattributes`, `contrats/` et `engine/` sont inchangés ; `git merge --ff-only`. Empreintes inchangées : candidat v0.4.1 `715e4388…`, script `3ab48de3…`.
+- **Conditions avant l'étape 12 et tout usage autonome** :
+  - C2 : constats K1 et K4 de Kris sans écart ;
+  - **C3** : Kris confirme que l'hôte inscrit en 6.5 est propre à son instance de recette. Le port et le chemin ne sont pas épinglés ; sinon, l'URL complète sera épinglée ;
+  - SECURITY recommande K5 avant la première fenêtre autonome (N3).
+- **Non bloquants, reportés à la prochaine évolution de l'outillage** : N1 (comparaison d'hôte ordinale et en ASCII), N2 (refus d'un `-FichierJeton` relatif), O1 de QUALYS (banc des refus d'hôte au niveau des scripts).
+- **R3 levé** : SECURITY se range à la lecture de ZEUS. DEVOS a respecté D-079 : la commande `python3 --version` a été abandonnée, non reformulée et déclarée ; c'est un écart au mandat, déjà déclaré.
+  - **Harmonisation** : les mandats écrivent désormais « arrête-toi **sur ce point** et rapporte ».
+- **Incident de méthode de QUALYS** : un cas citait la forme courte `RESTRE~1`. .NET a résolu les noms de `C:\NILS`, sans ouvrir, lire ni créer aucun fichier sous `restreint`. QUALYS a retiré le cas. Information transmise à SECURITY pour sa revue a posteriori.
+- **Contrats** :
+  - ENG-05 `preparation/ENG-05/CONTRAT_DEBRIEF_v1.md` (ATHÉNA, proposé) :
+    - drapeau `debrief_v04` ;
+    - mode `DEBRIEF_APPEL` = `desactive` à la livraison, aucun appel `debrief.*` tant qu'EC-11, l'avis de SECURITY et la fiche d'interface ne sont pas acquis (K-2) ;
+    - 19 tests TD.
+  - ENG-08 v1.1 `preparation/ENG-08/CONTRAT_CHIFFRES_CITABLES_v1_1.md` remplace la v1 pour v0.4.2 : `drapeaux@4`, ordre des traces, T-2 lu comme TD-2.
+  - **Z-1 (ZEUS)** : un seul candidat v0.4.2 et une seule branche, ENG-08 puis ENG-05 ; une sortie SECURITY et une qualification.
+  - **Pour Kris** :
+    - K-1 : `debrief_v04` dans la liste fermée ; recommandé oui ;
+    - K-3 : `debrief.entonnoir` hors de l'Alpha ; recommandé non ;
+    - K-2 plus tard.

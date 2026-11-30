@@ -17,13 +17,18 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 - Les agents n'utilisent que `campagne.ps1`, sur une campagne que Kris a ouverte.
 - Aucune action en production.
 
-**▶ Délégations en cours (30/11, après le compactage)**
-- **SEC-NE-20** (SECURITY) → `preparation/K2/SEC-NE-20_jeton.md`.
-- **ENG-05** contrat (ATHÉNA) → `preparation/ENG-05/CONTRAT_DEBRIEF_v1.md`.
-- Un fichier absent signifie que la mission n'est pas faite ; elle est à relancer, pas à reprendre.
-- **Kris fait en ce moment la séance 1** (étapes 1 à 3). Un bandeau d'obsolescence a été ajouté en tête de `INTERVENTION_KRIS_04.md`.
-- La copie de travail reste sur `main`.
-- OUT-1 (DEVOS) part dès le retour de SEC-NE-20.
+**▶ Avancement (30/11, soir) [V commits]**
+- SEC-NE-20 fait (D-086).
+- **OUT-1 qualifié et fusionné** : `main` = `ad2df19`, puis pilotage (D-087).
+- Contrats ENG-05 v1 et ENG-08 v1.1 commités.
+- **Kris fait la séance 1** (étapes 1 à 3) ; son récapitulatif est attendu pour statuer sur EC-11.
+- **Prochaine délégation** : ENG-08 (DEVOS), branche `eng/v042`, dossier `engine/conducteur/V04_2/`, contrat v1.1 ; puis ENG-05 sur la même branche (Z-1).
+- **Questions en attente de Kris** :
+  - K-1 (`debrief_v04`) ;
+  - K-3 (`entonnoir`, non recommandé) ;
+  - K5 (règles de refus sur `C:\NILS\restreint`, procédure de configuration) ;
+  - C3 (hôte propre à son instance, constaté à l'étape 6.5).
+- **Séance 2a** : prête dès qu'EC-11 est levé.
 
 **Budget LLM**
 

@@ -269,13 +269,14 @@ Chemin critique de l'Alpha : `ALP-K1 → ALP-C1 → (ALP-I0 → ALP-I0S → ALP-
 | Outillage des campagnes (2a) | **FAIT, qualifié, autorisé, fusionné** | D-084 ; `ebeb9f9` |
 | **Paquet K2 (K2-2 à K2-9)** | **ACCORDÉ** ; budget de 50 USD autorisé ; consommé 0 | D-085 |
 | Séance 1 réduite (étapes 1 à 3 : tarif, structure, **EC-11**) | **EN ATTENTE DE KRIS**, faisable dès maintenant | `INTERVENTION_KRIS_04.md` ; étapes 4 et 5 abandonnées (K2-2) |
-| SEC-NE-20 Confirmation ciblée du jeton (portée, révocation, validité, usage sans exposition) | **À LANCER** (SECURITY) | D-085 |
-| **OUT-1** Outillage : alerte à 80 %, verrou par enveloppe, coût prévisionnel avant appel, échéance du jeton, E7, L4, attendus E3/E7, fiche 05 alignée sur `main` | **À LANCER** (DEVOS → QUALYS → SECURITY) ; prérequis de la 2a | D-085 ; QUAL-S2b |
-| Séance 2a (import v0.4.1, appelant, dialogue de Kris, ouverture de CAMP-INT-01) | Après EC-11 levé, OUT-1 fusionné, SEC-NE-20 | `INTERVENTION_KRIS_05.md` étapes 6 à 11 |
+| SEC-NE-20 Confirmation ciblée du jeton | **FAIT** (confirmé sous conditions) | D-086 |
+| **OUT-1** Outillage (alerte à 80 %, prévisionnel, verrou par enveloppe, échéance, R1, E7, L4, fiche 05 v3) | **FAIT, qualifié, fusionné** `ad2df19`, 233 tests | D-087 |
+| OUT-2 Outillage (N1, N2, O1) | À LANCER avec la prochaine évolution de l'outillage | D-087 |
+| Séance 2a (import v0.4.1, appelant, dialogue de Kris, ouverture de CAMP-INT-01) | **PRÊTE** dès qu'EC-11 est levé ; C2, C3 et K5 constatés en séance | `INTERVENTION_KRIS_05.md` v3 |
 | CAMP-INT-01 (niveau 2, `ENV-DEVOS`) | À jouer par DEVOS en autonomie après ouverture par Kris | 2,3 à 5,7 USD estimés |
 | CAMP-EVAL-01 (niveau 3, `ENV-QUALYS`) | **BLOQUÉE** : ENG-08, E2 (profils), SC-01 à SC-40, séance 2b | QUAL-S2b |
-| ENG-08 Chiffres citables (v0.4.2, `V04_2`) | **À LANCER** après OUT-1 (copie de travail partagée) ; priorité de Kris | `preparation/ENG-08/CONTRAT_CHIFFRES_CITABLES_v1.md` ; K2-9 |
-| ENG-05 `debrief` atteignable | **À LANCER** : contrat ATHÉNA (en parallèle) | EC-3 ; K2-4 |
+| ENG-08 Chiffres citables (v0.4.2, `V04_2`) | **EN COURS** (DEVOS, `eng/v042`) ; priorité de Kris | `preparation/ENG-08/CONTRAT_CHIFFRES_CITABLES_v1_1.md` ; K2-9 ; D-087 |
+| ENG-05 `debrief` atteignable | Contrat **FAIT** (proposé) ; développement après ENG-08 sur `eng/v042` ; K-1 et K-3 à Kris | `preparation/ENG-05/CONTRAT_DEBRIEF_v1.md` ; D-087 |
 | BENCH-01 Comparaison des configurations LLM (qualité, coût, latence) | À CONCEVOIR (`ENV-BENCH` 15 USD) | D-085 |
 | Boucle d'amélioration continue (défauts → causes → correction → rejeu → mesure → cas de non-régression de la couche ouverte) | RÈGLE PERMANENTE | D-085 |
 | ENG-07 Garde coût indirect | **EN RÉSERVE** (aucune compétence modèle dans l'Alpha) | D-083 |
