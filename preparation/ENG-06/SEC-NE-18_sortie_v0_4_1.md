@@ -102,3 +102,45 @@ Niveaux de garantie :
 - Non vérifiable : les accès indirects pendant le travail de DEVOS, et le comportement réseau à l'exécution (analyse statique seulement ; aucune garantie réseau sur le W3).
 
 Cet avis est une décision de gouvernance, non un blocage système.
+
+## Correction n° 1 (V041-CORR-1-S, 30/11/2026)
+
+Mission V041-CORR-1-S, mandat ZEUS, GO 3. Contrôle en lecture seule (`git show`, `git diff`, `git grep -c`) de `eng/q-v041` à `99f69ab`, par contenu contre `219dd91`. Aucun Node, aucun script exécuté ; aucune lecture de G:, du laboratoire ni de Hermes ; aucun MCP ; aucun commit. Connecteur présent dans la session : `computer-use` (consignes génériques d'usage du bureau), sans consigne hors mandat ; non utilisé.
+
+### Q1. Diff de code
+- [V] `src/selection_v04.js` (+24/−2) : `VERSION_SELECTION` passe à `@2` ; S-2 classe d'abord les jours dans `classes`, puis applique R-5.1-a exactement comme le prescrit `CONFIRMATIONS_ENG-06.md` §3 : liste `MARQ` identique, dernière correspondance, retrait des jours présents seulement avant le marqueur, report de classe sur `jc`. Rien d'autre. L'expression régulière est construite à partir de constantes (`MARQ`, `ART`, `JOURS`) et non d'une entrée ; elle n'a pas de quantificateur imbriqué ; la boucle `exec` avance toujours (`lastIndex = index + 1`).
+- [V] `tests/run_tests_hors_ligne.js` : +10 lignes, T-24 (3 cas du contrat) et T-25, rien de supprimé.
+- [V] Candidat : dans les 4 copies du code intégré (2 nœuds dans le workflow et dans `codes_noeuds_v04.json`), la seule différence est le même bloc. Le manifeste est égal aux blobs (`selection_v04.js` `829dba04…`, workflow `715e4388…`, tests `514f1ea3…`, codes `6631625c…`).
+- [V] Lignes ajoutées : aucun `require`, import, `process.*`, réseau, sous-processus ni `Function`. Une seule occurrence `exec(` : `RegExp.prototype.exec`.
+- [V] Comptages `git grep -c -P` (motifs de `outils/motifs_detection.txt`) sur `V04_1/` (30 fichiers), le script et l'avenant v1.2 : **F = 0, V = 0, G+ = 0, F16 = 0** ; témoin F16 synthétique = 1.
+- [V] `traces.v04.selection` (`n_validation.js`, inchangé) reste `{ version, corrections }`. R-5.1-a n'ajoute aucune entrée de correction : il n'y a toujours ni jour, ni valeur, ni identifiant.
+
+### Q2. `$Profils`
+- [V] `8b46607` modifie 3 lignes : le texte d'aide (`715e4388...`, 142 tests), `CandidatSha` = `715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca` et `Tests = 142`. Le profil v0.4.0, `ExceptionII` et la logique sont inchangés.
+- [V] Nouvelle empreinte du script (blob à `99f69ab`, égale à la copie de travail) : `2a1abd7657a94417dd9e17fd7f0b1d2c3b89ebe73dd9aa25c5fa52362c0e552b`. Le script est **VALIDÉ sous cette empreinte**. `c4636b62…` est remplacée.
+
+### Q3. RN-16.20
+[V] La l. 70 de `V04_1/tests/run_tests_hors_ligne.js` et la l. 70 de `V04_28-11/` (tous deux à `99f69ab`) ont le même SHA-256 avec fin de ligne, `81ad5a8a728746cb1e0e43ebe39cd3e7acba73e705386d4b5b83e2a896ce2960`. Elles sont identiques. `V04_28-11/` n'est pas touché depuis `219dd91`. La vérification sur le commit extrait reste due (RB-18.2).
+
+### Q4. Rapport `RAPPORT_CORR-1.md`
+Le rapport suffit pour la traçabilité. Il distingue V, D et I, il déclare le nouveau refus (arrêt conforme à D-079 [D]) et l'annexe ENG-06 reprend les faits sans les embellir. Il reste incomplet sur un point de RNB-18.3 : le chemin du fichier `.js` écrit pendant ENG-06, ce qu'il est devenu et l'usage de `--permission` restent [I]. Point non bloquant, à soumettre à Kris tel quel. Une donnée est périmée : la notice et le rapport disent l'avenant v1.2 « non suivi », alors que `99f69ab` l'a commité.
+
+### Q5. Verdict
+**AUTORISÉ côté sécurité : fusion de `eng/q-v041` à `99f69ab`**, après la requalification par QUALYS et K2-1.
+
+Réserves bloquantes :
+- RB-18.1 (mise à jour) : la fusion porte exactement sur `99f69ab`, ou sur un commit dont le diff vis-à-vis de lui est revu par SECURITY. Le script n'est validé que sous `2a1abd76…552b`.
+- RB-18.2 (maintenue) : ZEUS vérifie RN-16.20 sur le commit extrait avant toute exécution du profil v0.4.1.
+
+Réserves non bloquantes :
+- RNB-18.5 : le diff `219dd91..99f69ab` contient aussi des commits QUALYS (`qualification/`, dont `harnais_cont.js`, `verif_*.js`, `comparer_passes.js`) et `PAQUET_K2.md`, hors de l'objet de ce mandat. J'ai fait un balayage léger seulement : F/V/G+ = 0 ; modules `fs`, `path` et `crypto` ; `new Function` sur du code du dépôt (risque connu SEC-NE-15) ; les mentions `net`, `child_process` et `globalThis` sont des motifs de détection, pas des appels. Ce n'est pas une revue complète.
+- RNB-18.6 : la limite fonctionnelle prévue par le contrat (« dispo le mardi, plutôt le jeudi » retire `mardi`) relève de QUALYS, pas de la sécurité.
+- RNB-18.3 : partiellement soldée (voir Q4).
+- RNB-18.1, 18.2 et 18.4 : inchangées.
+
+Niveaux de garantie :
+- TECH [V] : diff, empreintes, l. 70, comptages statiques.
+- MANDAT : RB-18.1, RB-18.2, D-079.
+- Non vérifiable : les accès indirects pendant le travail de DEVOS, l'exécution du banc dans la copie privée et le comportement réseau à l'exécution.
+
+Cet avis est une décision de gouvernance, non un blocage système.
