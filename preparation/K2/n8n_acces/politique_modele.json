@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "_note": "Modele de politique (listes blanches) de outils\\n8n_acces.ps1 (SEC-NE-26 section 4). Non secret. Les valeurs A_COMPLETER... sont a renseigner par Kris : tant qu'une entree porte A_COMPLETER, elle est ignoree (elle n'autorise rien). Le script ne lit que la copie deposee par Kris sous le dossier n8n du dossier restreint, sous le nom politique_n8n_acces.json. Les agents proposent, Kris applique.",
+  "tag": { "id": "A_COMPLETER_ID_DU_TAG_nils-engine", "nom": "nils-engine" },
+  "prefixe": "NILS ENGINE \u2014 ",
+  "credentials": [
+    { "id": "RnVmtAcnLn3TDf0f", "nom": "NILS EOS Recette - n8n", "type": "postgres" },
+    { "id": "eOLfM3kwqqTQl6TG", "nom": "NILS FanZone Recette - n8n", "type": "postgres" },
+    { "id": "WSQpdzVhUBRiXYDs", "nom": "OpenAI NILS recette", "type": "openAiApi" },
+    { "id": "A_COMPLETER_ID_DU_CREDENTIAL_NILS_Campagne_jeton", "nom": "NILS Campagne - jeton", "type": "httpHeaderAuth", "role": "jeton", "seulement_noeud": "webhook" },
+    { "id": "A_COMPLETER_ID_4E_CREDENTIAL_RECETTE_SI_IL_EXISTE", "nom": "A_COMPLETER (fiche 05 en annonce 4, le depot en montre 3)", "type": "A_COMPLETER" }
+  ],
+  "cibles_executeWorkflow": [
+    { "id": "QsgMYbHgIoSNeYG2", "nom": "Appels (partage, hors perimetre)" },
+    { "id": "A_COMPLETER_ID_COMPETENCE_DE_RECETTE_1", "nom": "A_COMPLETER (competences de recette, une entree chacune)" }
+  ],
+  "tables_donnees": [
+    { "id": "A_COMPLETER_ID_TABLE_REGISTRE_CAMPAGNES", "nom": "registre des campagnes" }
+  ],
+  "hotes_http": [ "api.openai.com" ],
+  "plafonds_enveloppes": { "ENV-DEVOS": 10, "ENV-QUALYS": 15, "ENV-BENCH": 15, "ENV-KRIS": 10 },
+  "bornes_jetons": { "entree": 40000, "sortie": 4000 },
+  "fenetre_requete_usd": 5,
+  "dossier_journal": "C:\\NILS\\journaux\\n8n_acces"
+}
