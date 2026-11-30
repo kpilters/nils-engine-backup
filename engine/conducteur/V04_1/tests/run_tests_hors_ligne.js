@@ -32,15 +32,15 @@ function extraire(code, nom) {
 }
 const G = Object.fromEntries(gele.nodes.map(n => [n.name, n]));
 const C = Object.fromEntries(cand.nodes.map(n => [n.name, n]));
-const AJOUTS = ['v0.4 Aiguillage', 'v0.4 Aiguillage seul ?', 'v0.4 Sortie (terminal)', 'Préparer la rédaction', 'v0.4 Validation et restitution'];
-const RENOMME = { 'Préparer la rédaction': 'Préparer la rédaction (carnet)' };
+const AJOUTS = ['Comprendre et sélectionner', 'v0.4 Aiguillage', 'v0.4 Aiguillage seul ?', 'v0.4 Sortie (terminal)', 'Préparer la rédaction', 'v0.4 Validation et restitution'];
+const RENOMME = { 'Préparer la rédaction': 'Préparer la rédaction (carnet)', 'Comprendre et sélectionner': 'Comprendre et sélectionner (base)' };
 
 // ===================== V-0 =====================
 groupe('V-0 structure');
 t('export gelé inchangé (SHA-256 792622d8…)', () => exige(sha(gelBrut) === '792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394') && sha(gelBrut));
 t('candidat distinct : nom, sans id, inactif, aucun appelant', () => exige(cand.name === 'NILS — Conducteur v0.4.1-cand (RECETTE, inactif)' && !('id' in cand) && cand.active === false && cand.settings.callerIds === '' && cand.settings.callerPolicy === 'workflowsFromAList'));
 t('réglages identiques hors callerIds', () => { const a = { ...gele.settings }, b = { ...cand.settings }; delete a.callerIds; delete b.callerIds; return exige(egal(a, b)) && Object.keys(a).join(','); });
-t('45 nœuds gelés présents, paramètres/type/version/identifiants identiques (renommage seul pour 1)', () => {
+t('45 nœuds gelés présents, paramètres/type/version/identifiants identiques (renommage seul pour 2)', () => {
   const ecarts = [];
   for (const n of gele.nodes) {
     const nm = RENOMME[n.name] || n.name, c = C[nm];
@@ -53,18 +53,19 @@ t('45 nœuds gelés présents, paramètres/type/version/identifiants identiques 
 t('empreinte de chaque code gelé identique dans le candidat', () => {
   let n = 0; for (const g of gele.nodes) if (g.parameters && typeof g.parameters.jsCode === 'string') { exige(sha(g.parameters.jsCode) === sha(C[RENOMME[g.name] || g.name].parameters.jsCode), g.name); n++; } return n + ' codes';
 });
-t('nœuds ajoutés = exactement les 5 nœuds v0.4', () => { const plus = cand.nodes.map(n => n.name).filter(nm => !gele.nodes.some(g => (RENOMME[g.name] || g.name) === nm)); return exige(egal(plus.sort(), [...AJOUTS].sort()), plus.join(',')) && plus.length; });
-t('connexions : en court-circuitant les 5 nœuds v0.4 et en annulant le renommage, on retrouve exactement les connexions gelées', () => {
+t('nœuds ajoutés = exactement les 6 nœuds v0.4', () => { const plus = cand.nodes.map(n => n.name).filter(nm => !gele.nodes.some(g => (RENOMME[g.name] || g.name) === nm)); return exige(egal(plus.sort(), [...AJOUTS].sort()), plus.join(',')) && plus.length; });
+t('connexions : en court-circuitant les 6 nœuds v0.4 et en annulant les 2 renommages, on retrouve exactement les connexions gelées', () => {
   const Cc = JSON.parse(JSON.stringify(cand.connections));
   const suivre = nm => { // un ajout transparent se résout en son successeur de la voie normale
+    if (nm === 'Comprendre et sélectionner') return suivre(Cc[nm].main[0][0].node);
     if (nm === 'v0.4 Aiguillage') return suivre(Cc['v0.4 Aiguillage seul ?'].main[1][0].node);
     if (nm === 'Préparer la rédaction' ) return suivre(Cc['Préparer la rédaction'].main[0][0].node);
     if (nm === 'v0.4 Validation et restitution') return suivre(Cc[nm].main[0][0].node);
     return nm; };
   const out = {};
   for (const [k, v] of Object.entries(Cc)) { if (AJOUTS.includes(k)) continue;
-    const kk = k === 'Préparer la rédaction (carnet)' ? 'Préparer la rédaction' : k;
-    out[kk] = { ...v, main: v.main.map(br => (br || []).map(e => { const nn = suivre(e.node); return { ...e, node: nn === 'Préparer la rédaction (carnet)' ? 'Préparer la rédaction' : nn }; })) }; }
+    const kk = k === 'Préparer la rédaction (carnet)' ? 'Préparer la rédaction' : (k === 'Comprendre et sélectionner (base)' ? 'Comprendre et sélectionner' : k);
+    out[kk] = { ...v, main: v.main.map(br => (br || []).map(e => { const nn = suivre(e.node); return { ...e, node: nn === 'Préparer la rédaction (carnet)' ? 'Préparer la rédaction' : (nn === 'Comprendre et sélectionner (base)' ? 'Comprendre et sélectionner' : nn) }; })) }; }
   return exige(egal(out, gele.connections), 'connexions différentes');
 });
 t('aucun nœud v0.4 n\'utilise $env, $now, static data, require réseau, fetch ou HTTP', () => { for (const [n, c] of Object.entries(codesV04)) exige(!/\$env|\$now|getWorkflowStaticData|\bfetch\(|https?:\/\/|this\.helpers|require\(['"](https?|net|child_process|fs)/.test(c), n); return true; });
@@ -249,9 +250,9 @@ const refusRef = gelCarnet(baseCarnet(), refsGele({ 'Appels (initial)': { memoir
 const reqOpenAI = () => { const X = 'INSTR'; return { requete_openai: { model: 'gpt-6.2-sol', reasoning: { effort: 'medium' }, max_output_tokens: 4000, store: false, instructions: X, input: [], tools: [] }, empreintes: { instructions: sha(Buffer.from(X)) }, d0_empreinte_verifiee: true, d0_sha256: 'fd850d0d0c9bf86655168040a98283422afa5e0696660a56341035b008c456b3', couche_core_sha256: '25cc3092626de485d086a4c096751c941d0062034cdbc10de16e1b772f378035' }; };
 
 t('ENG-02 1/9 controle_contexte éteint (explicite ou absent), 128 combinaisons des 7 autres drapeaux : « Préparer la rédaction » et validation identiques à la v0.4.0', () => {
-  const autres = DR.DRAPEAUX.filter(k => k !== 'controle_contexte'); let n = 0;
+  const autres = DR.DRAPEAUX.filter(k => k !== 'controle_contexte' && k !== 'selection_v04'); let n = 0;   // ENG-06 : la v0.4.0 rejette aussi « selection_v04 » (inconnu) ; sa propre équivalence est testée au groupe ENG-06 let n = 0;
   const entrees = [reqBase(), sGel, refusRef];
-  const norm = o => JSON.parse(JSON.stringify(o, (k, x) => (k === 'version' && x === 'nils.conducteur@0.4.1-cand' ? 'nils.conducteur@0.4.0-cand' : (x === 'nils.v04.drapeaux@2' ? 'nils.v04.drapeaux@1' : x))));
+  const norm = o => JSON.parse(JSON.stringify(o, (k, x) => (k === 'version' && x === 'nils.conducteur@0.4.1-cand' ? 'nils.conducteur@0.4.0-cand' : (x === 'nils.v04.drapeaux@3' ? 'nils.v04.drapeaux@1' : x))));
   for (let m = 0; m < (1 << autres.length); m++) {
     const d = {}; autres.forEach((k, i) => { d[k] = !!(m & (1 << i)); });
     for (const variante of [d, { ...d, controle_contexte: false }]) {
@@ -347,7 +348,7 @@ t('ENG-02 8/9 traces.v04.controle présente si allumé, absente si éteint ; dra
   const x = sortiesGelees[0].s['Comprendre et sélectionner'];
   const o = exec(codesV04['v0.4 Aiguillage'], x, { 'Appel du conducteur': { ...sortiesGelees[0].a, v04: { v: 2, drapeaux: { controle_contexte: 'oui' } } } }, true).sortie[0].json;
   exige(o.statut === 'appel_invalide' && o.erreurs.join() === 'v04:drapeau_non_booleen:controle_contexte', 'non booléen');
-  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.controle_contexte === false && DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@2', 'défaut faux');
+  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.controle_contexte === false && DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@3', 'défaut faux');
   return 'ok';
 });
 
@@ -357,6 +358,237 @@ t('ENG-02 9/9 réversibilité : allumer puis éteindre controle_contexte rend la
     exige(egal(off1, sGel) && egal(off2, off1) && !egal(on, off1) && 'v04_controle' in on && !('v04_controle' in off2), nom);
   }
   return 'ok';
+});
+
+// ===================== ENG-06 : correction de la sélection (selection_v04, contrat v1.1) =====================
+groupe('ENG-06 sélection (selection_v04)');
+const SEL = M('selection_v04.js');
+const COMPTE_S = 'a5a5a5a5-0000-4000-8000-00000000000a', FICHE_S = 'c0c0c0c0-0000-4000-8000-0000000000a1';
+const stubsId = { comptes: [{ comptes_test: [COMPTE_S], conducteur_comptes: [] }], sceau: [{ fiche: { joueur_id: FICHE_S, est_moi: true } }] };
+const idS = { mode: 'compte_test', compte: COMPTE_S, session_fanzone: 'fz-' + COMPTE_S, joueur_id: FICHE_S };
+const sortieBaseSel = (message, session, avecId) => { const a = { v: 1, session_id: 'eng06', tour_id: 1, chaine: ['banc', 'eng06'], message, session: session || {}, historique: [], date_ref: '2026-11-30', ...(avecId ? { identite: idS } : {}) }; return { a, x: BA.executerChaine(chaines, a, avecId ? stubsId : undefined)['Comprendre et sélectionner'][0] }; };
+const appliquer = (message, session, avecId) => { const { a, x } = sortieBaseSel(message, session, avecId); return { a, x, r: SEL.corrigerSelection(x) }; };
+const fx = (cle, id, symptome) => ({ cle, valeur: { id, nom: 'Exercice ' + id, parametres: { intention: 'sentrainer', symptome, index: null } } });
+const qDiag = (secteur, symptome) => ({ id: 'Q-1', cle: 'eos_diagnostic', texte: 'Question synthétique ?', reponses: [{ reponse: 'Je rate les putts dans le bunker du practice', causes: ['c1'] }, { reponse: 'Je ne lis pas la pente', causes: ['c2'] }], symptome, intention: 'sentrainer', posees: [], causes_precedentes: null, secteur });
+const cap = x => x.appels.map(a => a.capacite + ':' + (a.parametres && a.parametres.symptome !== undefined ? a.parametres.symptome : '')).join('|');
+const prefs = o => o.ops_code.filter(z => z.op === 'preference').map(z => z.cle + '=' + z.valeur.join('/')).join(' ');
+const viaNoeud = (x, a, on) => noeud('Comprendre et sélectionner', [x], { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: on === undefined ? {} : { selection_v04: on } } } });
+const sansRepondre = (ops, id) => ops.filter(z => !(z.op === 'repondre' && z.question_id === id));
+const memeSauf = (a, b, cles) => { const A = { ...a }, B = { ...b }; for (const k of cles) { delete A[k]; delete B[k]; } return egal(A, B); };
+
+t('T-2 structure : 51 nœuds ; « (base) » → « Comprendre et sélectionner » → « v0.4 Aiguillage » ; code gelé identique sous le nom « (base) »', () => {
+  exige(cand.nodes.length === 51, cand.nodes.length + ' nœuds');
+  exige(cand.connections['Comprendre et sélectionner (base)'].main[0][0].node === 'Comprendre et sélectionner' && cand.connections['Comprendre et sélectionner'].main[0][0].node === 'v0.4 Aiguillage', 'chaînage');
+  exige(sha(C['Comprendre et sélectionner (base)'].parameters.jsCode) === sha(G['Comprendre et sélectionner'].parameters.jsCode) && C['Comprendre et sélectionner (base)'].id === G['Comprendre et sélectionner'].id, 'nœud gelé');
+  return 'ok';
+});
+for (const [nv, fv] of Object.entries({ ...VARIANTES, v04_selection_faux: a => ({ ...a, v04: { v: 2, drapeaux: { selection_v04: false } } }) }))
+  t('T-1 V-0 : « Comprendre et sélectionner » v0.4 : sortie = entrée sur ' + corpusMsg.length + ' tours gelés [' + nv + ']', () => { let n = 0; for (const { a, s } of sortiesGelees) { const x = s['Comprendre et sélectionner']; const { sortie, it } = noeud('Comprendre et sélectionner', x, { 'Appel du conducteur': fv(a) }); exige(sortie === it || egal(sortie, it), String(a.session_id)); n++; } return n; });
+t('T-1 bis : drapeaux en erreur (selection_v04 allumé avec un drapeau inconnu) : sortie = entrée', () => { const { a, x } = sortieBaseSel("Montre moi l'exercice de bunker", { faits: [fx('eos_exercice_putting', 'PUT-00', 'PUT-00')] }); const r = noeud('Comprendre et sélectionner', [x], { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: { selection_v04: true, magie: true } } } }); return exige(r.sortie === r.it && cap(x).includes('PUT-00')); });
+
+// ---- S-1 / R-8.1 ----
+const sess1 = faits => ({ faits });
+t('T-3 SYNTH-CONT-08-04 : éteint = défaut reproduit (PUT-00) ; allumé : un seul eos.consulter PJ-11, aucun PUT-00, reste identique', () => {
+  const { a, x } = sortieBaseSel("Montre moi l'exercice de bunker", sess1([fx('eos_exercice_putting', 'PUT-00', 'PUT-00')]));
+  exige(x.appels.length === 1 && cap(x) === 'eos.consulter:PUT-00' && x.appels[0].justification.startsWith('suite : exercice '), 'défaut non reproduit : ' + cap(x));
+  exige(egal(viaNoeud(x, a, undefined).sortie[0].json, x) && egal(viaNoeud(x, a, false).sortie[0].json, x), 'éteint');
+  const on = viaNoeud(x, a, true).sortie[0].json;
+  exige(on.appels.length === 1 && on.appels[0].capacite === 'eos.consulter' && on.appels[0].parametres.symptome === 'PJ-11' && on.appels[0].justification === 'message : exercice petit_jeu' && !JSON.stringify(on.appels).includes('PUT-00'), 'allumé : ' + cap(on));
+  exige(memeSauf(on, x, ['appels']), 'autre chose que appels a changé');
+  return cap(on);
+});
+t('T-4 (b) putting → putting : = « (base) »', () => { const { x, r } = appliquer("Combien de répétitions pour l'exercice de putting ?", sess1([fx('eos_exercice_putting', 'PUT-00', 'PUT-00')])); exige(x.appels[0].justification.startsWith('suite : exercice ') && !r.corrections.length && r.json === x); return true; });
+t('T-5 (a) sans secteur nommé : = « (base) » (reprise du dernier exercice)', () => { const { x, r } = appliquer("Combien de répétitions pour l'exercice ?", sess1([fx('eos_exercice_petit_jeu', 'PJ-11', 'PJ-11')])); exige(x.appels[0].justification.startsWith('suite : exercice ') && !r.corrections.length && r.json === x); return true; });
+t('T-6 (d) PJ-17 servi, « exercice de bunker » (PJ-11) : nouvel exercice PJ-11 ; (b) PJ-11 servi : reprise ; (b) PJ-17 servi, « exercice de chipping » (PJ-00) : reprise ; (c) aucun exercice du secteur : nouvel exercice', () => {
+  const d = appliquer("Montre moi l'exercice de bunker", sess1([fx('eos_exercice_petit_jeu', 'PJ-17', 'PJ-17')]));
+  exige(cap(d.x) === 'eos.consulter:PJ-17' && cap(d.r.json) === 'eos.consulter:PJ-11' && d.r.corrections[0].regle === 'S-1', 'd');
+  const b1 = appliquer("Montre moi l'exercice de bunker", sess1([fx('eos_exercice_petit_jeu', 'PJ-11', 'PJ-11')]));
+  exige(cap(b1.x) === 'eos.consulter:PJ-11' && !b1.r.corrections.length, 'b PJ-11');
+  const b2 = appliquer("Montre moi l'exercice de chipping", sess1([fx('eos_exercice_petit_jeu', 'PJ-17', 'PJ-17')]));
+  exige(cap(b2.x) === 'eos.consulter:PJ-17' && !b2.r.corrections.length, 'b PJ-00');
+  const c = appliquer("Montre moi l'exercice de putting", sess1([fx('eos_exercice_petit_jeu', 'PJ-11', 'PJ-11')]));
+  exige(cap(c.x) === 'eos.consulter:PJ-11' && cap(c.r.json) === 'eos.consulter:PUT-00', 'c : aucun exercice du secteur');
+  return 'ok';
+});
+
+// ---- S-4 / R-8.2 ----
+const sessQ = (q, faits) => ({ questions: [q], faits: faits || [] });
+t('T-16 diagnostic putting ouvert + « exercice de bunker » : éteint = F-2 (poursuite et repondre) ; allumé : un seul eos.consulter PJ-11, aucun repondre, reste identique', () => {
+  const { a, x } = sortieBaseSel("Donne-moi un exercice de bunker", sessQ(qDiag('putting', 'PUT-00')));
+  exige(x.appels.length === 1 && x.appels[0].justification === 'réponse à la question EOS Q-1' && x.ops_code.some(o => o.op === 'repondre' && o.question_id === 'Q-1'), 'F-2 non reproduit : ' + JSON.stringify(x.appels.map(z => z.justification)));
+  exige(egal(viaNoeud(x, a, undefined).sortie[0].json, x), 'éteint');
+  const on = viaNoeud(x, a, true).sortie[0].json;
+  exige(on.appels.length === 1 && on.appels[0].capacite === 'eos.consulter' && on.appels[0].parametres.symptome === 'PJ-11' && on.appels[0].parametres.index === null && !('causes' in on.appels[0].parametres), 'appel : ' + JSON.stringify(on.appels));
+  exige(!on.ops_code.some(o => o.op === 'repondre') && egal(on.ops_code, sansRepondre(x.ops_code, 'Q-1')) && memeSauf(on, x, ['appels', 'ops_code']), 'ops_code');
+  exige(SEL.corrigerSelection(x).corrections[0].question_ouverte === true);
+  return cap(on);
+});
+t('T-16 bis : S-4 sans demande d\'exercice : eos.rechercher { question, theme } (question technique)', () => {
+  const { x, r } = appliquer('Pourquoi je rate dans le bunker du practice ?', sessQ(qDiag('putting', 'PUT-00')));
+  exige(x.appels[0].justification === 'réponse à la question EOS Q-1', 'F-2');
+  const a0 = r.json.appels[0]; exige(r.corrections[0].regle === 'S-4' && a0.capacite === 'eos.rechercher' && a0.parametres.theme === 'petit_jeu' && a0.justification === 'message : question technique petit_jeu' && !r.json.ops_code.some(o => o.op === 'repondre'));
+  return true;
+});
+t('T-17 S-4 : message nommant putting = « (base) » ; message sans demande = « (base) » ; secteur hors EOS (driver) = « (base) »', () => {
+  const p = appliquer('Donne-moi un exercice de putting', sessQ(qDiag('putting', 'PUT-00')));
+  exige(p.x.appels[0].justification === 'réponse à la question EOS Q-1' && !p.r.corrections.length && p.r.json === p.x, 'putting');
+  const s = appliquer('Plutôt le bunker du practice.', sessQ(qDiag('putting', 'PUT-00')));
+  exige(s.x.appels[0].justification === 'réponse à la question EOS Q-1' && !s.r.corrections.length, 'sans demande');
+  const d = appliquer('Donne-moi un exercice pour mon driver, je rate souvent dans le practice', sessQ(qDiag('putting', 'PUT-00')));
+  exige(d.x.appels[0].justification === 'réponse à la question EOS Q-1' && !d.x.lecture_code.secteur && !d.r.corrections.length, 'driver : ' + d.r.corrections.map(z => z.regle));
+  return true;
+});
+t('T-18 composition S-4 + S-1 : exercice PJ-11 servi et diagnostic putting ouvert, « l\'exercice de bunker » : reprise de PJ-11 (forme CS l. 139), question laissée ouverte', () => {
+  const { x, r } = appliquer("Donne-moi l'exercice de bunker", sessQ(qDiag('putting', 'PUT-00'), [fx('eos_exercice_petit_jeu', 'PJ-11', 'PJ-11')]));
+  exige(x.appels[0].justification === 'réponse à la question EOS Q-1', 'base');
+  const a0 = r.json.appels[0]; exige(r.corrections.length === 1 && r.corrections[0].regle === 'S-4' && a0.justification === 'suite : exercice Exercice PJ-11 déjà servi' && a0.parametres.symptome === 'PJ-11' && a0.parametres.index === null && !r.json.ops_code.some(o => o.op === 'repondre'), JSON.stringify(r.corrections));
+  return true;
+});
+t('T-8 refus : « pas d\'exercice de bunker » (refus actif ou message de refus) = « (base) », y compris pour S-4', () => {
+  const ref = { id: 'refus-exercice', nature: 'refus', cle: 'refus_exercice', bloque: ['eos.exercices', 'eos.consulter'], texte: 'ne veut pas d\'exercice' };
+  const a = appliquer("Montre moi l'exercice de bunker", { faits: [fx('eos_exercice_putting', 'PUT-00', 'PUT-00')], decisions: [ref] });
+  exige(!a.r.corrections.length && !a.x.appels.length, 'refus actif');
+  const b = appliquer("Pas d'exercice de bunker", { faits: [fx('eos_exercice_putting', 'PUT-00', 'PUT-00')] });
+  exige(!b.r.corrections.length && b.x.lecture_code.refus_ce_tour.length > 0, 'refus du tour');
+  const c = appliquer("Pas d'exercice de bunker", sessQ(qDiag('putting', 'PUT-00')));
+  exige(!c.r.corrections.length && c.r.json === c.x, 'S-4 avec refus');
+  return true;
+});
+
+// ---- S-3 / R-9.1 ----
+const carteFait = { cle: 'derniere_analyse_carte', valeur: { date: '2026-11-29' } };
+t('T-19 S-3 : « Revenons à mes stats… » : analyse_carte remplacé par ou_je_perds ; « Revenons sur ma carte », « reviens sur cette partie », « Revenons au putting » = « (base) »', () => {
+  const s = { faits: [carteFait] };
+  const a = appliquer('Revenons à mes stats, où je perds des coups ?', s, true);
+  exige(a.x.appels.length === 1 && a.x.appels[0].capacite === 'data.analyse_carte' && a.x.appels[0].justification === 'retour à la carte analysée', 'défaut F-3 : ' + cap(a.x));
+  exige(a.r.corrections[0].regle === 'S-3' && a.r.json.appels.length === 1 && a.r.json.appels[0].capacite === 'data.ou_je_perds' && a.r.json.appels[0].justification === 'message : où il perd des coups' && memeSauf(a.r.json, a.x, ['appels']), 'S-3 : ' + cap(a.r.json));
+  for (const m of ['Revenons sur ma carte', 'reviens sur cette partie', 'Revenons au putting']) { const z = appliquer(m, s, true); exige(z.x.appels.some(q => q.capacite === 'data.analyse_carte') && !z.r.corrections.length, m + ' : ' + cap(z.x)); }
+  return cap(a.r.json);
+});
+t('T-20 S-3 plafond : « (base) » à 3 appels dont le retour carte ; la cible data en produit 2 : un seul inséré, aucun autre appel retiré, thème, sujet et registre identiques', () => {
+  const { x, r } = appliquer('Revenons à mes stats : mon objectif, où je perds des coups ? Et la prochaine compétition ? Donne-moi aussi un exercice de putting.', { faits: [carteFait] }, true);
+  exige(x.appels.length === 3 && x.appels.some(q => q.justification === 'retour à la carte analysée'), 'fixture : ' + cap(x));
+  exige(r.corrections.length === 1 && r.corrections[0].regle === 'S-3' && r.json.appels.length === 3, 'plafond : ' + cap(r.json));
+  const avant = x.appels.map(q => q.capacite), apres = r.json.appels.map(q => q.capacite);
+  exige(apres.filter(c => c !== 'data.dossier').join() === avant.filter(c => c !== 'data.analyse_carte').join() && r.json.appels.filter(q => q.capacite === 'data.dossier').length === 1 && !apres.includes('data.ou_je_perds'), 'insertion : ' + apres.join());
+  exige(memeSauf(r.json, x, ['appels']) && egal(r.json.appels.map(q => q.competence), x.appels.map(q => q.competence)), 'thème, sujet, registre');
+  return apres.join();
+});
+
+// ---- S-2 / R-5.1 ----
+const s2 = (m, session) => appliquer(m, session || {});
+t('T-9a S-2 : « je suis dispo le mardi » = « (base) », aucune correction', () => { const z = s2('je suis dispo le mardi'); exige(prefs(z.x) === 'disponibilites=mardi' && !z.r.corrections.length && z.r.json === z.x); return true; });
+t('T-9b S-2 : « je suis pas dispo le mardi », « je peux pas le mardi », « pas le mardi » : indisponibilites = [mardi], plus de disponibilites', () => {
+  for (const m of ['je suis pas dispo le mardi', 'je peux pas le mardi', 'pas le mardi']) { const z = s2(m); const avait = prefs(z.x) === 'disponibilites=mardi'; exige(avait || (m === 'pas le mardi' && prefs(z.x) === ''), m + ' (base : ' + prefs(z.x) + ')'); exige(prefs(z.r.json) === 'indisponibilites=mardi' && z.r.corrections[0].retire_base === avait, m + ' : ' + prefs(z.r.json)); }
+  return true;
+});
+t('T-9c S-2 : « je suis dispo le mardi mais pas le jeudi » : disponibilites = [mardi], indisponibilites = [jeudi] (base : les deux jours)', () => { const z = s2('je suis dispo le mardi mais pas le jeudi'); exige(prefs(z.x) === 'disponibilites=mardi/jeudi' && prefs(z.r.json) === 'disponibilites=mardi indisponibilites=jeudi', prefs(z.r.json)); return true; });
+t('T-9d S-2 : « je travaille le samedi », « le samedi je bosse » : indisponibilites = [samedi]', () => { for (const m of ['je travaille le samedi', 'le samedi je bosse']) { const z = s2(m); exige(prefs(z.r.json) === 'indisponibilites=samedi', m + ' : ' + prefs(z.r.json)); } return true; });
+t('T-9e S-2 : habitudes (« je travaille le putting le mardi », « les samedis je m\'entraîne au practice », « je joue le dimanche ») : habitudes_entrainement, aucune disponibilite', () => {
+  const att = [['je travaille le putting le mardi', 'mardi'], ["les samedis je m'entraîne au practice", 'samedi'], ['je joue le dimanche', 'dimanche']];
+  for (const [m, j] of att) { const z = s2(m); exige(prefs(z.r.json) === 'habitudes_entrainement=' + j, m + ' : ' + prefs(z.r.json)); }
+  return true;
+});
+t('T-10 S-2 : engagements (« ma compète est le samedi », « j\'ai cours le mardi », « le samedi 12 ») : aucune préférence ; la préférence de « (base) » est retirée ; message sans jour : inchangé', () => {
+  for (const m of ['ma compète est le samedi', "j'ai cours le mardi", 'le samedi 12', 'je joue en compétition le samedi']) { const z = s2(m); const avait = prefs(z.x).startsWith('disponibilites='); exige(prefs(z.r.json) === '' && !z.r.json.ops_code.some(o => o.op === 'preference') && (avait ? z.r.corrections[0].retire_base === true : !z.r.corrections.length), m + ' : ' + prefs(z.x) + ' → ' + prefs(z.r.json)); }
+  exige(prefs(s2('je joue en compétition le samedi').x) === 'disponibilites=samedi', 'fixture : base posait une disponibilité');
+  const z = s2('Bonjour, comment ça va ?'); exige(!z.r.corrections.length && z.r.json === z.x);
+  return true;
+});
+t('T-21 S-2 : état disponibilites [mardi, samedi], « je ne peux plus le mardi » : indisponibilites [mardi] et disponibilites [samedi]', () => { const z = s2('je ne peux plus le mardi', { preferences: [{ cle: 'disponibilites', valeur: ['mardi', 'samedi'] }] }); exige(prefs(z.r.json) === 'disponibilites=samedi indisponibilites=mardi', prefs(z.r.json)); return true; });
+t('T-22 S-2 : état indisponibilites [jeudi], « finalement je suis libre le jeudi » : disponibilites [jeudi] et indisponibilites []', () => { const z = s2('finalement je suis libre le jeudi', { preferences: [{ cle: 'indisponibilites', valeur: ['jeudi'] }] }); exige(prefs(z.r.json) === 'disponibilites=jeudi indisponibilites=', prefs(z.r.json)); return true; });
+
+// ---- non-régression, drapeaux, traces ----
+t('T-11 non-régression, drapeau allumé, ' + corpusMsg.length + ' tours : toute différence est expliquée par une correction rapportée et ne porte que sur appels ou ops_code (publié par règle)', () => {
+  const comptes = { 'S-1': 0, 'S-2': 0, 'S-3': 0, 'S-4': 0 }; const liste = []; let n = 0;
+  const examiner = (x, nom) => {
+    const r = SEL.corrigerSelection(x); n++;
+    if (!r.corrections.length) { exige(r.json === x, nom + ' : json différent sans correction'); return; }
+    const regles = r.corrections.map(z => z.regle); for (const g of regles) comptes[g]++; liste.push(nom + ':' + regles.join('+'));
+    exige(memeSauf(r.json, x, ['appels', 'ops_code']), nom + ' : autre clé modifiée');
+    if (!regles.some(g => ['S-1', 'S-3', 'S-4'].includes(g))) exige(egal(r.json.appels, x.appels), nom + ' : appels changés sans S-1/S-3/S-4');
+    const horsPref = o => o.filter(z => !(z.op === 'preference' && ['disponibilites', 'indisponibilites', 'habitudes_entrainement'].includes(z.cle)));
+    const horsRep = o => o.filter(z => z.op !== 'repondre');
+    if (!regles.includes('S-2')) exige(egal(horsRep(r.json.ops_code), horsRep(x.ops_code)) && (regles.includes('S-4') || egal(r.json.ops_code, x.ops_code)), nom + ' : ops_code changé sans S-2 ni S-4');
+    else exige(egal(horsRep(horsPref(r.json.ops_code)), horsRep(horsPref(x.ops_code))), nom + ' : opérations hors préférences changées');
+    exige(egal(r.json.lecture_code, x.lecture_code) && egal(r.json.refuses, x.refuses) && r.json.sujet_id === x.sujet_id && egal(r.json.ops_code.filter(o => ['sujet', 'fermer_sujet'].includes(o.op)), x.ops_code.filter(o => ['sujet', 'fermer_sujet'].includes(o.op))), nom + ' : lecture_code, refuses ou sujet');
+  };
+  for (let i = 0; i < corpusMsg.length; i++) examiner(sortiesGelees[i].s['Comprendre et sélectionner'][0], corpusMsg[i].id);
+  exige(n === corpusMsg.length);
+  return { tours: n, modifies_par_regle: comptes, tours_modifies: liste };
+});
+t('T-12 selection_v04 non booléen → appel_invalide ; drapeau inconnu avec selection_v04 true : aucune correction, refus terminal inchangé', () => {
+  const { a, x } = sortieBaseSel("Montre moi l'exercice de bunker", sess1([fx('eos_exercice_putting', 'PUT-00', 'PUT-00')]));
+  const o = noeud('v0.4 Aiguillage', [x], { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: { selection_v04: 'oui' } } } }).sortie[0].json;
+  exige(o.statut === 'appel_invalide' && o.erreurs.join() === 'v04:drapeau_non_booleen:selection_v04', 'non booléen');
+  const o2 = noeud('v0.4 Aiguillage', [x], { 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: { selection_v04: true, magie: true } } } }).sortie[0].json;
+  exige(o2.statut === 'appel_invalide' && o2.erreurs.join() === 'v04:drapeau_inconnu:magie', 'inconnu');
+  exige(DR.lireDrapeaux({ v04: { v: 2, drapeaux: {} } }).d.selection_v04 === false && DR.DRAPEAUX.length === 9 && !DR.BANC_SEUL.includes('selection_v04'), 'défaut faux, liste fermée à 9, non réservé au banc');
+  return 'ok';
+});
+const refsVal = (a, on, base, corrige) => ({ 'Appel du conducteur': { ...a, v04: { v: 2, drapeaux: on === undefined ? {} : { selection_v04: on } } }, 'Comprendre et sélectionner': corrige, 'Comprendre et sélectionner (base)': base });
+t('T-13 traces.v04.selection : présente si et seulement si le drapeau est allumé ; ni extrait du message, ni nom de jour, ni valeur de préférence, ni identifiant de question', () => {
+  const msg = 'Donne-moi un exercice de bunker, je suis pas dispo le mardi';
+  const { a, x, r } = appliquer(msg, sessQ(qDiag('putting', 'PUT-00')));
+  exige(r.corrections.map(z => z.regle).join() === 'S-4,S-2', 'fixture : ' + r.corrections.map(z => z.regle));
+  const val = (on, base, corrige) => noeud('v0.4 Validation et restitution', [sortieBase()], refsVal(a, on, base, corrige)).sortie[0].json.traces.v04;
+  const vOn = val(true, x, r.json);
+  exige(vOn.selection && vOn.selection.version === SEL.VERSION_SELECTION && egal(vOn.selection.corrections, r.corrections), 'trace allumée');
+  const txt = JSON.stringify(vOn.selection);
+  for (const interdit of ['mardi', 'Q-1', 'bunker', 'exercice de', 'Donne']) exige(!txt.includes(interdit), 'fuite : ' + interdit);
+  for (const on of [undefined, false]) exige(!('selection' in val(on, x, x)), 'éteint ' + on);
+  const vide = appliquer('Bonjour', {}); exige(egal(val(true, vide.x, vide.x).selection, { version: SEL.VERSION_SELECTION, corrections: [] }), 'aucune correction');
+  return txt;
+});
+t('T-14 réversibilité : allumé puis éteint, sortie de « (base) »', () => {
+  const { a, x } = sortieBaseSel("Montre moi l'exercice de bunker", sess1([fx('eos_exercice_putting', 'PUT-00', 'PUT-00')]));
+  const off1 = viaNoeud(x, a, false).sortie[0].json, on = viaNoeud(x, a, true).sortie[0].json, off2 = viaNoeud(x, a, false).sortie[0].json;
+  return exige(egal(off1, x) && egal(off2, x) && !egal(on, x));
+});
+t('T-15 « selection_v04.js » et « Comprendre et sélectionner » (code assemblé) : ni $env, ni $now, ni données statiques, ni réseau, ni horloge', () => {
+  const src = fs.readFileSync(path.join(R, 'src/selection_v04.js'), 'utf8') + '\n' + fs.readFileSync(path.join(R, 'src/noeuds/n_selection.js'), 'utf8') + '\n' + codesV04['Comprendre et sélectionner'];
+  return exige(!/\$env|\$now|getWorkflowStaticData|\bfetch\(|https?:\/\/|this\.helpers|Date\.now|new Date|Math\.random|require\(['"](https?|net|child_process|fs)/.test(src));
+});
+t('T-23 principe 4 : aucune correction n\'ajoute d\'opération question, ni ne change registre, lecture_code, refuses, sujet, thème ni la compétence des appels', () => {
+  const cas = [["Montre moi l'exercice de bunker", sess1([fx('eos_exercice_putting', 'PUT-00', 'PUT-00')]), false], ['Donne-moi un exercice de bunker', sessQ(qDiag('putting', 'PUT-00')), false], ['Pourquoi je rate dans le bunker du practice ?', sessQ(qDiag('putting', 'PUT-00')), false],
+    ["Donne-moi l'exercice de bunker", sessQ(qDiag('putting', 'PUT-00'), [fx('eos_exercice_petit_jeu', 'PJ-11', 'PJ-11')]), false], ['Revenons à mes stats, où je perds des coups ?', { faits: [carteFait] }, true], ['je suis pas dispo le mardi', {}, false], ['je travaille le putting le mardi', {}, false]];
+  for (const [m, se, id] of cas) {
+    const { x, r } = appliquer(m, se, id); exige(r.corrections.length > 0, m);
+    exige(!r.json.ops_code.some(o => o.op === 'question') && egal(r.json.lecture_code, x.lecture_code) && egal(r.json.refuses, x.refuses) && r.json.sujet_id === x.sujet_id, m);
+    exige(egal([...new Set(r.json.appels.map(q => q.competence))].sort(), [...new Set(x.appels.map(q => q.competence))].sort()), 'compétence ' + m);
+    exige(egal(r.json.ops_code.filter(o => ['sujet', 'fermer_sujet'].includes(o.op)), x.ops_code.filter(o => ['sujet', 'fermer_sujet'].includes(o.op))), 'sujet ' + m);
+  }
+  return cas.length + ' fixtures';
+});
+t('CA-8 recopies de CS : la normalisation n de selection_v04.js égale celle de « (base) » sur les ' + corpusMsg.length + ' messages gelés (égalité stricte) ; chaque expression régulière recopiée a la source du code gelé', () => {
+  const codeCS = G['Comprendre et sélectionner'].parameters.jsCode;
+  const ligneN = codeCS.split('\n').find(l => l.startsWith('const n = '));
+  const nGele = new Function('msg', 'return ' + ligneN.slice('const n = '.length).replace(/;\s*$/, ''));
+  const extra = ["Ça fait 3,5 coups d'écart…", 'Édition “spéciale” (50%) ?', "l'été à 12.5 — où ?", 'ÉNORME : ça marche !'];
+  let k = 0; for (const m of [...corpusMsg.map(c => c.message), ...extra]) { exige(SEL.normaliser(m) === nGele(m), 'normalisation : ' + m.slice(0, 40)); k++; }
+  const lit = nom => { const l = codeCS.split('\n').find(z => z.startsWith('const ' + nom + ' = ')); const m = l.match(/\b(?:t|n\.match)\((\/(?:[^\/\\\n]|\\.)*\/)/); return new Function('return ' + m[1])().source; };
+  const attendu = { mObj: SEL.RECOPIES.RE_OBJ, mSecteurRefus: SEL.RECOPIES.RE_SECTEUR_REFUS, veutExercice: SEL.RECOPIES.RE_VEUT_EXERCICE, veutComprendre: SEL.RECOPIES.RE_VEUT_COMPRENDRE, besoinsData: SEL.RECOPIES.RE_BESOINS_DATA, surExercice: SEL.RECOPIES.RE_SUR_EXERCICE };
+  for (const [nom, re] of Object.entries(attendu)) exige(lit(nom) === re.source, 'regex ' + nom);
+  const lr = codeCS.split('\n').find(z => z.includes('const retourCarte = ')).match(/t\((\/(?:[^\/\\\n]|\\.)*\/)\)/)[1];
+  exige(new Function('return ' + lr)().source.replace('|revenons|reviens', '') === SEL.RECOPIES.RE_CARTE_EXPLICITE.source, 'regex carte');
+  return k + ' messages, 7 expressions';
+});
+t('ENG-06 éteint : 128 combinaisons des 7 autres drapeaux × { selection_v04 absent, explicite faux } : « Préparer la rédaction » et validation identiques à la v0.4.0 ; traces.v04 identique à la normalisation de version près, sans clé selection', () => {
+  const autres = DR.DRAPEAUX.filter(k => k !== 'controle_contexte' && k !== 'selection_v04'); let n = 0;
+  const norm = o => JSON.parse(JSON.stringify(o, (k, x) => (k === 'version' && x === 'nils.conducteur@0.4.1-cand' ? 'nils.conducteur@0.4.0-cand' : (x === 'nils.v04.drapeaux@3' ? 'nils.v04.drapeaux@1' : x))));
+  const { x } = sortieBaseSel('Bonjour', {});
+  for (let m = 0; m < (1 << autres.length); m++) {
+    const d = {}; autres.forEach((k, i) => { d[k] = !!(m & (1 << i)); });
+    for (const variante of [d, { ...d, selection_v04: false }]) {
+      const a = { chaine: ['banc'], v04: { v: 2, drapeaux: variante } }, a0 = { chaine: ['banc'], v04: { v: 2, drapeaux: d } };
+      const o0 = exec(codesV040['Préparer la rédaction'], [reqBase()], { 'Appel du conducteur': a0 }, true).sortie, o1 = exec(codesV04['Préparer la rédaction'], [reqBase()], { 'Appel du conducteur': a }, true).sortie;
+      exige(egal(o0, o1), 'préparer ' + JSON.stringify(variante));
+      const v0 = exec(codesV040['v0.4 Validation et restitution'], [sv()], { ...refsN, 'Appel du conducteur': a0 }, true).sortie[0].json, v1 = exec(codesV04['v0.4 Validation et restitution'], [sv()], { ...refsN, 'Appel du conducteur': a, 'Comprendre et sélectionner (base)': x }, true).sortie[0].json;
+      exige(egal({ ...v0, traces: sansCle(v0.traces, 'v04') }, { ...v1, traces: sansCle(v1.traces, 'v04') }) && egal(norm(v0.traces.v04), norm(v1.traces.v04)) && !('selection' in v1.traces.v04), 'validation ' + JSON.stringify(variante));
+      const s0 = exec(codesV04['Comprendre et sélectionner'], [x], { 'Appel du conducteur': a }, true); exige(s0.sortie === s0.it, 'sélection transparente'); n++;
+    }
+  }
+  return n + ' comparaisons';
 });
 
 // ===================== rapport =====================
