@@ -57,6 +57,13 @@
 .PARAMETER EcritureDossierTests
   Repli : donne a la commande des tests le droit d'ecriture sur tests/ (dossier) au lieu des 2
   fichiers de preuves, si Node n'accepte pas un fichier dans --allow-fs-write.
+.PARAMETER Profil
+  Liste fermee : v0.4.0 (defaut : V04_28-11, candidat daf83f8b..., 97 tests) ou v0.4.1 (V04_1,
+  candidat 25850226..., 106 tests). Chaque profil fixe en un seul endroit (table $Profils) dossier,
+  noms de fichiers, empreinte du candidat, nombre de tests et dossiers de l'exception (ii). Les
+  entrees externes (export gele, R3 v1.1, plan P2-a) sont communes. Toute autre valeur est refusee.
+.PARAMETER AfficherProfil
+  Affiche les valeurs resolues du profil -Profil, sans clone, sans Node, sans lecture de fichier.
 .PARAMETER Recompter
   Mode de verification seule (aucun Node, aucun clone) : recompte EX-3 sur le dossier donne, qui
   doit contenir engine\conducteur\. Sert aux essais sur un dossier synthetique.
@@ -74,20 +81,42 @@ param(
     [Parameter(ParameterSetName = 'Execution')][switch]$SansPermission,
     [Parameter(ParameterSetName = 'Execution')][string]$DecisionKris = '',
     [Parameter(ParameterSetName = 'Execution')][switch]$EcritureDossierTests,
-    [Parameter(ParameterSetName = 'Recompter', Mandatory = $true)][string]$Recompter
+    [Parameter(ParameterSetName = 'Recompter', Mandatory = $true)][string]$Recompter,
+    [Parameter(ParameterSetName = 'Execution')][Parameter(ParameterSetName = 'Recompter')][Parameter(ParameterSetName = 'AfficherProfil', Mandatory = $true)][ValidateSet('v0.4.0', 'v0.4.1')][string]$Profil = 'v0.4.0',
+    [Parameter(ParameterSetName = 'AfficherProfil', Mandatory = $true)][switch]$AfficherProfil
 )
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 
 $CheminNodeHermes = 'C:\Users\KT Server\AppData\Local\hermes\node\node.exe'  # D-064 : seul chemin admis dans un dossier hermes
-$RelV04 = 'engine/conducteur/V04_28-11'
+# Profils (liste fermee, un seul endroit) ; la validation de -Profil par ValidateSet refuse tout autre nom.
+$Profils = @{
+    'v0.4.0' = @{
+        Dossier = 'V04_28-11'; Candidat = 'workflow_conducteur_v0_4_0_cand.json'
+        CandidatSha = 'daf83f8b68bd41d53ef5cd5f4d4f62c36302930e3e796cb50ec02e55d0c1a24b'
+        Preuves = 'PREUVES_TESTS_HORS_LIGNE_v0_4'; Tests = 97
+        ExceptionII = @('V04_28-11')
+    }
+    'v0.4.1' = @{
+        Dossier = 'V04_1'; Candidat = 'workflow_conducteur_v0_4_1_cand.json'
+        CandidatSha = '2585022664575aff63b484fe84344254254c72eb079ac6462cf90ff63b0f41ce'
+        Preuves = 'PREUVES_TESTS_HORS_LIGNE_v0_4_1'; Tests = 106
+        ExceptionII = @('V04_1', 'V04_28-11')  # le comptage porte sur tout engine/conducteur : V04_28-11 reste present
+    }
+}
+$P = $Profils[$Profil]
+$RelV04 = 'engine/conducteur/' + $P.Dossier
+$NomCandidat = $P.Candidat
+$NomPreuves = $P.Preuves
+$TestsAttendus = [int]$P.Tests
+$RelExceptionII = @($P.ExceptionII | ForEach-Object { 'engine/conducteur/' + $_ + '/tests/run_tests_hors_ligne.js' })
 $RelCond = 'engine/conducteur'
 
 # Entrees (chemin relatif dans l'extraction -> empreinte complete attendue)
 $Entrees = [ordered]@{
     'export gele'    = @('engine/conducteur/CONDUCTEUR_28-11/GEL_C5_v0_1_1/export_conducteur_crSYXfMwpLb9zhEN_ea0847e1.json', '792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394')
-    'candidat suivi' = @('engine/conducteur/V04_28-11/candidat/workflow_conducteur_v0_4_0_cand.json', 'daf83f8b68bd41d53ef5cd5f4d4f62c36302930e3e796cb50ec02e55d0c1a24b')
+    'candidat suivi' = @(($RelV04 + '/candidat/' + $NomCandidat), $P.CandidatSha)
     'entrees R3 v1.1' = @('engine/conducteur/CONDUCTEUR_28-11/R3_RESULTATS/entrees_reference/R3_JEV_100_CAS_ENTREES_v1_1.json', '4a5d49ee5b0efb51e621eff5ed4dc0c7559c1e41b345d6815bc8100d73ddc9b7')
     'plan P2-a'      = @('engine/conducteur/P2A_28-11/plan_87_tours.json', '07d9bc7c3d50f98de30315ba78d6d57050f4bf1bc9c286dae895008e0e41f689')
 }
@@ -95,12 +124,12 @@ $ShaCandidatAttendu = $Entrees['candidat suivi'][1]
 
 # Seules differences admises apres execution (chemins exacts)
 $RelCandidats = @(
-    ($RelV04 + '/candidat/workflow_conducteur_v0_4_0_cand.json'),
+    ($RelV04 + '/candidat/' + $NomCandidat),
     ($RelV04 + '/candidat/codes_noeuds_v04.json')
 )
 $Admis = @(
-    ($RelV04 + '/tests/PREUVES_TESTS_HORS_LIGNE_v0_4.json'),
-    ($RelV04 + '/tests/PREUVES_TESTS_HORS_LIGNE_v0_4.txt')
+    ($RelV04 + '/tests/' + $NomPreuves + '.json'),
+    ($RelV04 + '/tests/' + $NomPreuves + '.txt')
 )
 
 # ---------------- EX-3 : motifs (liste fermee, SEC-NE-16 par. 3) ----------------
@@ -124,7 +153,7 @@ $Motifs = [ordered]@{
 # Exceptions nommees (SEC-NE-16 par. 3) ; (i) et (iii) tiennent au perimetre (seuls les .js et les
 # champs de code sont comptes : URL et champs type des noeuds HTTP, fichiers de preuves, hors perimetre).
 function Get-Exception([string]$rel, [int]$ligne, [string]$motif, $mm, [bool]$estJs) {
-    if ($estJs -and $rel -ceq ($RelV04 + '/tests/run_tests_hors_ligne.js') -and $ligne -eq 70) { return '(ii) run_tests_hors_ligne.js l.70' }
+    if ($estJs -and ($RelExceptionII -ccontains $rel) -and $ligne -eq 70) { return '(ii) run_tests_hors_ligne.js l.70' }
     if ($motif -ceq 'process') {
         # EX-3 v2 regle (3) : mot entier process compte, sauf dans un .js suivi de .argv/.exit/.hrtime/.version
         # (membre en mot entier, comparaison exacte), ou process.env.C5_MODULE dans le seul fichier du banc.
@@ -226,6 +255,17 @@ function Est-NodeHermes([string]$chemin) {
     return [string]::Equals($chemin, $CheminNodeHermes, [StringComparison]::OrdinalIgnoreCase)
 }
 
+# ---------------- affichage du profil (aucune lecture, aucun Node) ----------------
+if ($PSCmdlet.ParameterSetName -eq 'AfficherProfil') {
+    Write-Host ('Profil : ' + $Profil)
+    Write-Host ('Dossier : ' + $RelV04)
+    Write-Host ('Candidat : ' + $NomCandidat + ' | SHA-256 attendu : ' + $P.CandidatSha)
+    Write-Host ('Preuves : ' + $NomPreuves + '.json / .txt | tests attendus : ' + $TestsAttendus)
+    Write-Host ('Exception (ii) : ' + ($RelExceptionII -join ' ; ') + ' ligne 70')
+    foreach ($n in $Entrees.Keys) { Write-Host ('Entree ' + $n + ' : ' + $Entrees[$n][0] + ' | ' + $Entrees[$n][1]) }
+    exit 0
+}
+
 # ---------------- mode de verification seule ----------------
 if ($PSCmdlet.ParameterSetName -eq 'Recompter') {
     if (-not [IO.Path]::IsPathRooted($Recompter)) { Write-Host 'REFUS : -Recompter doit etre un chemin absolu.'; exit 2 }
@@ -264,6 +304,7 @@ $R = [ordered]@{
 function Afficher-Recap([string]$motif) {
     Write-Host ''
     Write-Host '################ RECAPITULATIF A RECOPIER A ZEUS ################'
+    Write-Host ('Profil : ' + $Profil)
     Write-Host ('Commit extrait : ' + $R.Commit)
     Write-Host ('Node utilise : ' + $R.NodeChemin)
     Write-Host ('Node : ' + $R.Node + ' (attendu ' + $VersionAttendue + ') | SHA-256 node.exe : ' + $R.NodeSha)
@@ -433,7 +474,7 @@ try {
     $R.Commit = $commitExtrait + ' (main = ' + $tete.Substring(0, 8) + ')'
 
     $dirV04 = Join-Path $Extraction ($RelV04.Replace('/', '\'))
-    if (-not (Test-Path -LiteralPath $dirV04 -PathType Container)) { Arreter 'dossier V04_28-11 absent de l extraction' 1 }
+    if (-not (Test-Path -LiteralPath $dirV04 -PathType Container)) { Arreter ('dossier ' + $P.Dossier + ' absent de l extraction') 1 }
 
     # ---------------- 4. entrees : empreintes completes ----------------
     $ecartsEntrees = @()
@@ -480,7 +521,7 @@ try {
     if (-not $SansPermission) {
         $prefAss = @('--permission', $permLec, ('--allow-fs-write=' + (Join-Path $dirV04 'candidat')))
         if ($EcritureDossierTests) { $ecrTests = @(('--allow-fs-write=' + (Join-Path $dirV04 'tests'))) }
-        else { $ecrTests = @(('--allow-fs-write=' + (Join-Path $dirV04 'tests\PREUVES_TESTS_HORS_LIGNE_v0_4.json')), ('--allow-fs-write=' + (Join-Path $dirV04 'tests\PREUVES_TESTS_HORS_LIGNE_v0_4.txt'))) }
+        else { $ecrTests = @(('--allow-fs-write=' + (Join-Path $dirV04 ('tests\' + $NomPreuves + '.json'))), ('--allow-fs-write=' + (Join-Path $dirV04 ('tests\' + $NomPreuves + '.txt')))) }
         $prefTests = @('--permission', $permLec) + $ecrTests
     }
 
@@ -492,7 +533,7 @@ try {
     $ex8 = @(Chercher-Ex8 @($oA, $eA))
     if ($codeAss -ne 0) { $R.Assemblage = 'code de sortie ' + $codeAss + $(if ($ex8.Count) { ' ; ' + ($ex8 -join ',') } else { '' }); Arreter 'l assemblage a echoue' 1 }
     if ($ex8.Count -gt 0) { $R.Assemblage = 'code 0 mais motif EX-8 dans les sorties : ' + ($ex8 -join ','); Arreter 'motif EX-8 dans les sorties de l assemblage' 1 }
-    $fCand = Join-Path $dirV04 'candidat\workflow_conducteur_v0_4_0_cand.json'
+    $fCand = Join-Path $dirV04 ('candidat\' + $NomCandidat)
     if (-not (Test-Path -LiteralPath $fCand -PathType Leaf)) { $R.Assemblage = 'candidat non produit'; Arreter 'candidat non produit' 1 }
     $shaCand = Get-Sha $fCand
     if ($shaCand -eq $ShaCandidatAttendu) { $R.Assemblage = 'code 0 ; empreinte du candidat EGALE a l attendue (' + $shaCand.Substring(0, 8) + '...)' }
@@ -519,7 +560,7 @@ try {
     $R.Tests = 'code de sortie obtenu, fichier de preuves non lu'
     Write-Host ('Tests : code de sortie ' + $codeTests)
     $ex8t = @(Chercher-Ex8 @($oT, $eT))
-    $fPreuves = Join-Path $dirV04 'tests\PREUVES_TESTS_HORS_LIGNE_v0_4.json'
+    $fPreuves = Join-Path $dirV04 ('tests\' + $NomPreuves + '.json')
     if (-not (Test-Path -LiteralPath $fPreuves -PathType Leaf)) { $R.Tests = 'fichier de preuves absent'; Arreter 'fichier de preuves absent' 1 }
     try { $j = Get-Content -LiteralPath $fPreuves -Raw -Encoding UTF8 | ConvertFrom-Json }
     catch { $R.Tests = 'fichier de preuves illisible (' + $_.Exception.GetType().Name + ')'; Arreter 'fichier de preuves illisible' 1 }
@@ -529,11 +570,11 @@ try {
     $echoues = @($res | Where-Object { $_.ok -eq $false }).Count
     $ignores = $total - $reussis - $echoues
     $noms = @($res | Where-Object { $_.ok -ne $true } | ForEach-Object { [string]$_.nom })
-    $R.Tests = 'reussis=' + $reussis + ' echoues=' + $echoues + ' ignores=' + $ignores + ' (total=' + $total + ', attendu 97)'
+    $R.Tests = 'reussis=' + $reussis + ' echoues=' + $echoues + ' ignores=' + $ignores + ' (total=' + $total + ', attendu ' + $TestsAttendus + ')'
     if ($noms.Count -gt 0) { $R.Tests = $R.Tests + ' | non reussis : ' + ($noms -join ' ; ') }
     if ($ex8t.Count -gt 0) { $R.Tests = $R.Tests + ' | motif EX-8 dans les sorties : ' + ($ex8t -join ',') }
     $ex8Tests = ($codeTests -ne 0) -or ($ex8t.Count -gt 0)
-    $testsOk = ($codeTests -eq 0) -and ($echoues -eq 0) -and ($ignores -eq 0) -and ($reussis -eq $total) -and ($total -eq 97) -and ($ex8t.Count -eq 0)
+    $testsOk = ($codeTests -eq 0) -and ($echoues -eq 0) -and ($ignores -eq 0) -and ($reussis -eq $total) -and ($total -eq $TestsAttendus) -and ($ex8t.Count -eq 0)
 
     # ---------------- 8. manifeste apres, EX-7 ----------------
     $apres = Get-Manifeste $Extraction
@@ -562,7 +603,7 @@ try {
     }
 
     if ($testsOk -and $ex7) {
-        $R.Statut = 'CONFORME (codes de sortie 0, 97/97, EX-7 conforme)'
+        $R.Statut = ('CONFORME (codes de sortie 0, ' + $TestsAttendus + '/' + $TestsAttendus + ', EX-7 conforme)')
         if ($SansPermission) { $R.Statut = $R.Statut + ' ; MODELE DE PERMISSIONS NON APPLIQUE' }
         Afficher-Recap ''
         exit 0
