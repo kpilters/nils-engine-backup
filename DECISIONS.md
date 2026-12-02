@@ -1999,3 +1999,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **ZEUS reprend le pilotage du chantier MNEMO.**
 - **Pas de GO** : implémentation V2, installation de Hindsight, POC payant, migration ou modification de base, données réelles, ratification de S-1 à S-6, nouveaux contrats ou protections. Aucun nouveau développement correctif ni audit général avant le rendez-vous : L1 de la v0.4.3 et l’étape 2 restent en l’état, préservés sur leurs branches.
 - **Orientations** : voir les sections 4 à 9 du mandat.
+
+## D-144. Cadre de lecture de MNEMO : autorisé sous A3 proportionnée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur `preparation/CONVERGENCE_V2/SEC-MNEMO-LECTURE.md`.
+- Écart accepté pour le seul Skill nouveau `anthropic-skills:artifact-emulator` (jamais appelé) et pour la session ancienne ; A3 par ATHÉNA (E1 attendu 8) avant toute lecture ; comptage de Kris seulement en cas d'arrêt.
+- Étape 0 : liste des Skills comparée à l'annexe de `NE-PREP-01_phase2_resultats.md` [D ZEUS] : un seul nom nouveau.
+- **Intégrité « non vérifiée »** tant que Kris n'a pas lancé la commande du §2 de l'avis. Obligatoire avant de présenter les acquis comme intègres.
