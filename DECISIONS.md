@@ -2104,3 +2104,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, sur `preparation/CONVERGENCE_V2/E0-S1_avis.md`.
 - **O-3** : lecture sur les fixtures SYNTH-E1 autorisée (via APP-4 fusionné, un tour d'abord, aucune écriture, arrêt sur contenu non reconnu). **O-4** : relevé conservé dans les exécutions de banc, synthétique seulement. Conditions B-1 à B-10 bloquantes pour la fusion d'APP-4 et du drapeau `releve_v04`.
 - Écart de SECURITY signalé : une recherche de noms depuis la racine, sans contenu.
+
+## D-155. Avenant P9 : modalités S3 à S5 signées par SECURITY ; trois corrections avant gel
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur `preparation/CONVERGENCE_V2/SEC-AVN_signature.md`.
+- S3, S4, S5, définition d'« appliquée », fiche vidée, registre (avec dates de réception et de clôture), exigibilité et repli Hindsight : **signés**. « Horizon par joueur » : tient sous H1 et H2, avec deux tests (H3) ; aucun repli plus doux aussi simple trouvé.
+- **Avant gel** : corrections C1 à C3 (ATHÉNA), vérifiées par SECURITY ; puis présentation à Kris avec la phrase de risque à jour. Ne bloquent pas le pilote synthétique.
+- **Écart** (V2-AVN, distinct de celui de D-152) : une recherche depuis la racine, trois noms de fichiers de la racine restitués ; non bloquant. **Règle** : chaque recherche d'agent porte un chemin de sous-dossier ou un fichier nommé ; troisième écart de ce type en une journée, à rappeler en tête de mandat.
