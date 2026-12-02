@@ -1989,4 +1989,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS.
 - **QUAL-RES-1** (`preparation/OPS/QUAL-RES-1.md`) [D QUALYS] : CAMP-QR-02R 63/63, 0 erreur, 0,560 USD ; cumul `ENV-QUALYS` 5,350 USD. Règle Q-3 et liste des termes admis figées avant le lancement. Réserve : Q-1 83,3 %, Q-2 70 mots, Q-7 ≥ 96,8 % après liste admise, **Q-5 69,7 % (cible 80 %)**, latence médiane 6,6 s.
 - ATHÉNA : recouvrement v1.1 avec D-141 (`RECOUVREMENT_L0_V043.md`). ATLAS-E03 : dossier livré, **antérieur à D-141 et à la réserve** : complément à faire.
+- Voir aussi D-143 (mandat de convergence V2).
 - **Suite** : CAMP-QR-01R (v0.4.2) pour savoir si le gain tient sur des situations inconnues ; lecture des tours Q-5 non conformes ; Q-3 et Q-14 sur la réserve ; traces EOS des essais de Kris (F05). **M2, M3 et seconde lecture de la réserve** : faits seulement si la lecture montre que le défaut Q-5 vient de la mesure ; sinon abandonnés, le profil de l'étape 1 étant non conforme de toute façon et destiné à être remplacé.
+
+## D-143. Mandat de Kris : convergence NILS V2 ; autorisations documentaires ; pilotage de MNEMO
+
+- **Date** : 03/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS. Texte : `preparation/CONVERGENCE_V2/MANDAT_KRIS_RENDEZ_VOUS_V2.md`.
+- **Autorisé** : lecture par ATLAS du seul `etudes/ATLAS-E02/VISION_PRODUIT.md` (lecture seule, complète D-058) ; lecture de `03_MEMORY_PROGRESSION/MNEMO_HINDSIGHT/` et de ses manifestes ; recherche et lecture de `ARBITRAGE_PO_SIMPLIFICATION_OUBLI_v1.md` (SHA-256 `ec6c873bd456f50d46e17ff1b75535ba2cbd24f03cd01b50fd37ddefef9e1c1f`) ; fin de la qualification ; préparation du rendez-vous.
+- **ZEUS reprend le pilotage du chantier MNEMO.**
+- **Pas de GO** : implémentation V2, installation de Hindsight, POC payant, migration ou modification de base, données réelles, ratification de S-1 à S-6, nouveaux contrats ou protections. Aucun nouveau développement correctif ni audit général avant le rendez-vous : L1 de la v0.4.3 et l’étape 2 restent en l’état, préservés sur leurs branches.
+- **Orientations** : voir les sections 4 à 9 du mandat.
