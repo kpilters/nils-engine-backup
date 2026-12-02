@@ -57,7 +57,9 @@ $script:ClesParametres = @('conducteur_id', 'table_registre_id', 'enveloppes_usd
 # D-A3 (N8N-C5) : cles controlees, ecrites avec leur casse exacte. Une cle d'un objet controle egale a l'une d'elles sans tenir compte de la casse, mais de casse differente, fait refuser l'objet (Assert-N8nCasse).
 $script:CasseWorkflow = @('id', 'name', 'active', 'tags', 'nodes', 'connections', 'settings', 'staticData', 'pinData')
 $script:CasseNoeud = @('name', 'type', 'typeVersion', 'parameters', 'credentials', 'disabled', 'onError', 'continueOnFail', 'alwaysOutputData', 'executeOnce', 'retryOnFail', 'maxTries', 'waitBetweenTries', 'id', 'webhookId', 'position', 'notes', 'notesInFlow')
-$script:CasseParametres = @('language', 'jsCode', 'mode', 'source', 'workflowId', 'url', 'options', 'authentication', 'nodeCredentialType', 'dataTableId', 'path')
+# N7 (SEC-NE-26d) : cles d'un noeud de l'appelant exclues de la comparaison de structure C3 (toutes les autres sont comparees, casse exacte).
+$script:CleNoeudHorsSignature = @('id', 'position', 'webhookId', 'notes', 'notesInFlow', 'credentials')
+$script:CasseParametres =@('language', 'jsCode', 'mode', 'source', 'workflowId', 'url', 'options', 'authentication', 'nodeCredentialType', 'dataTableId', 'path')
 $script:CasseLocator = @('__rl', 'mode', 'value')
 $script:CasseOptions = @('proxy', 'allowUnauthorizedCerts')
 $script:CasseCredential = @('id', 'name')
@@ -265,6 +267,16 @@ function Hide-N8nSecrets {
         if ($b.Length -ge 8) { $t = $t.Replace($b, '<url>') }
         $r = [string]$script:Ctx.BaseRacine
         if ($r.Length -ge 8) { $t = $t.Replace($r, '<url>') }
+        # D-113 : valeurs secretes rencontrees dans les executions et l'etat lu (jeton, en-tetes) : remplacees partout, sous forme brute et sous forme echappee en JSON.
+        $sec = $script:Ctx['Secrets']
+        if ($null -ne $sec) {
+            foreach ($s in @($sec)) {
+                $t = $t.Replace([string]$s, $script:Expurge)
+                $js = (ConvertTo-Json -InputObject ([string]$s) -Compress)
+                $js = $js.Substring(1, $js.Length - 2)
+                if ($js -cne [string]$s) { $t = $t.Replace($js, $script:Expurge) }
+            }
+        }
     }
     return $t
 }
@@ -858,12 +870,15 @@ function Get-N8nSignatureNoeud {
     $excl = @()
     if ($type -ceq ($script:PrefixeType + 'webhook')) { $excl = @('path') }
     if ($type -ceq ($script:PrefixeType + 'code') -and $nom -ceq $script:NomParametres) { $excl = @('jsCode') }
-    $s = 'type=' + (ConvertTo-N8nCanon -V (Get-N8nBrut $N 'type'))
-    foreach ($f in @('typeVersion', 'parameters')) {
-        if (Test-N8nProp $N $f) { $s += ';' + $f + '=' + (ConvertTo-N8nCanon -V (Get-N8nBrut $N $f) -ExclureCles $(if ($f -ceq 'parameters') { $excl } else { @() })) } else { $s += ';' + $f + '=<absent>' }
-    }
-    foreach ($f in @('disabled', 'onError', 'continueOnFail', 'alwaysOutputData', 'executeOnce', 'retryOnFail', 'maxTries', 'waitBetweenTries')) {
-        if (Test-N8nProp $N $f) { $s += ';' + $f + '=' + (ConvertTo-N8nCanon -V (Get-N8nBrut $N $f)) } else { $s += ';' + $f + '=<absent>' }
+    # N7 (SEC-NE-26d) : la comparaison porte sur TOUTES les cles du noeud, avec la casse exacte (une cle inconnue : Foo, extendsCredential, rewireOutputLogTo, Type... ne peut plus echapper).
+    # Seules sont exclues les cles deja admises : id, position, webhookId, notes (et notesInFlow, son indicateur d'affichage), credentials (E10) ; et, dans parameters, le chemin du webhook (E16) et le code de Parametres (E18).
+    if (-not (Test-N8nObjet $N)) { return ('noeud=' + (ConvertTo-N8nCanon -V $N)) }
+    $s = ''
+    $tri = [string[]]@(Get-N8nNoms $N | Where-Object { $script:CleNoeudHorsSignature -cnotcontains $_ })
+    [System.Array]::Sort($tri, [System.StringComparer]::Ordinal)
+    foreach ($f in $tri) {
+        $v = Get-N8nBrut $N $f
+        if ($f -ceq 'parameters') { $s += ';' + $f + '=' + (ConvertTo-N8nCanon -V $v -ExclureCles $excl) } else { $s += ';' + $f + '=' + (ConvertTo-N8nCanon -V $v) }
     }
     return $s
 }
@@ -1152,12 +1167,12 @@ function Test-N8nContenu {
     if ($cpol -ceq 'any') { Stop-N8nRefus 'E17' 'callerPolicy : any interdit.' }
     $mcp = Get-N8nBrut $s 'availableInMCP'
     if ($null -ne $mcp -and ($mcp -isnot [bool] -or $mcp)) { Stop-N8nRefus 'E17' 'availableInMCP doit etre absent ou false.' }
-    if ($portejeton) {
-        if ((Get-N8nChaine $s 'saveDataSuccessExecution') -cne 'none') { Stop-N8nRefus 'E17' 'saveDataSuccessExecution doit valoir none (B1).' }
-        if ((Get-N8nChaine $s 'saveDataErrorExecution') -cne 'none') { Stop-N8nRefus 'E17' 'saveDataErrorExecution doit valoir none (B1).' }
-        $sm = Get-N8nBrut $s 'saveManualExecutions'
-        if ($sm -isnot [bool] -or $sm) { Stop-N8nRefus 'E17' 'saveManualExecutions doit valoir false (B1).' }
-    }
+    # D-113 (N8N-C6) : l'enregistrement des executions reussies, echouees et manuelles est EXIGE active sur tout workflow du perimetre (remplace l'ancienne exigence B1 "ne pas enregistrer").
+    # Un reglage absent est refuse : la valeur par defaut de l'instance n'est pas une garantie (creer pose les trois reglages avant ce controle).
+    if ((Get-N8nChaine $s 'saveDataSuccessExecution') -cne 'all') { Stop-N8nRefus 'E17' 'saveDataSuccessExecution doit valoir all (D-113).' }
+    if ((Get-N8nChaine $s 'saveDataErrorExecution') -cne 'all') { Stop-N8nRefus 'E17' 'saveDataErrorExecution doit valoir all (D-113).' }
+    $sm = Get-N8nBrut $s 'saveManualExecutions'
+    if ($sm -isnot [bool] -or -not $sm) { Stop-N8nRefus 'E17' 'saveManualExecutions doit valoir true (D-113).' }
     # E18 : valeurs de Parametres (le format canonique a deja ete verifie par Read-N8nParametresDuWf).
     if ($null -ne $P) {
         $pe = $null
@@ -1217,31 +1232,93 @@ function ConvertTo-N8nJsonCorps {
 
 # ---------------------------------------------------------------- expurgation (E22)
 
-function Hide-N8nEntetes {
-    # E22 : remplace la valeur de tout en-tete x-nils-campagne, authorization, x-n8n-api-key, a toute profondeur (modifie l'objet en place).
+# D-113 (N8N-C6) : les executions sont desormais conservees par n8n ; aucun secret ne doit etre visible dans ce que les agents lisent (executions, execution, lire).
+# Noms d'en-tetes toujours expurges, a toute profondeur, quelle que soit la casse.
+$script:MotifEnteteFixe = '^(?i)(x-nils-campagne|authorization|proxy-authorization|x-n8n-api-key|cookie|set-cookie)$'
+# Dans un conteneur d'en-tetes (cle contenant "header") et pour le nom d'une paire nom/valeur : tout nom contenant auth, token, key ou secret.
+$script:MotifEnteteSensible = '(?i)(auth|token|key|secret)'
+# A toute profondeur : champs entiers de donnees epinglees, de valeurs de credentials et de secrets usuels.
+$script:MotifCleSecrete = '^(?i)(pinData|credentialsData|credentialsDecrypted|password|passwd|secret|client_?secret|api_?key|access_?token|refresh_?token|id_?token|token)$'
+
+function Add-N8nSecretConnu {
+    # Memorise une valeur secrete rencontree (au moins 8 caracteres) : Hide-N8nSecrets la remplace ensuite partout dans tout texte affiche ou journalise.
+    param([string]$Valeur)
+    if ($null -eq $script:Ctx -or $null -eq $Valeur -or $Valeur.Length -lt 8) { return }
+    $l = $script:Ctx['Secrets']
+    if ($null -eq $l) { $l = New-Object System.Collections.ArrayList; $script:Ctx['Secrets'] = $l }
+    if (-not $l.Contains($Valeur)) { [void]$l.Add($Valeur) }
+}
+
+function Add-N8nSecretsDe {
+    # Memorise toutes les valeurs de texte d'une valeur expurgee (et la partie apres Bearer / Basic / Token).
     param($V, [int]$Profondeur = 0)
-    if ($Profondeur -gt 200) { Stop-N8nTech 'reponse trop profonde.' }
-    if ($null -eq $V -or $V -is [string] -or $V -is [ValueType]) { return }
-    if ($V -is [System.Array]) { foreach ($x in $V) { Hide-N8nEntetes -V $x -Profondeur ($Profondeur + 1) }; return }
-    if ($V -is [System.Collections.IDictionary]) {
-        foreach ($k in @($V.Keys)) {
-            if (([string]$k) -match '^(?i)(x-nils-campagne|authorization|x-n8n-api-key)$') { $V[$k] = $script:Expurge }
-            else { Hide-N8nEntetes -V $V[$k] -Profondeur ($Profondeur + 1) }
-        }
+    if ($null -eq $V -or $Profondeur -gt 60) { return }
+    if ($V -is [string]) {
+        Add-N8nSecretConnu $V
+        $m = [regex]::Match($V, '^\s*(?:bearer|basic|token)\s+(\S+)\s*$', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+        if ($m.Success) { Add-N8nSecretConnu $m.Groups[1].Value }
         return
     }
-    foreach ($p in @($V.PSObject.Properties)) {
-        if ($p.Name -match '^(?i)(x-nils-campagne|authorization|x-n8n-api-key)$') { $p.Value = $script:Expurge }
-        else { Hide-N8nEntetes -V $p.Value -Profondeur ($Profondeur + 1) }
+    if ($V -is [ValueType]) { Add-N8nSecretConnu ([string]$V); return }
+    if ($V -is [System.Array]) { foreach ($x in $V) { Add-N8nSecretsDe -V $x -Profondeur ($Profondeur + 1) }; return }
+    foreach ($n in (Get-N8nNoms $V)) { Add-N8nSecretsDe -V (Get-N8nBrut $V $n) -Profondeur ($Profondeur + 1) }
+}
+
+function Hide-N8nEntetes {
+    # E22 + D-113 : remplace par [expurge] (modifie l'objet en place) :
+    #  - la valeur de tout en-tete x-nils-campagne, authorization, proxy-authorization, x-n8n-api-key, cookie, set-cookie, a toute profondeur ;
+    #  - dans un conteneur d'en-tetes (cle contenant "header"), la valeur de tout en-tete dont le nom contient auth, token, key ou secret ;
+    #  - la valeur d'une paire { name, value } dont le nom (en-tete, parametre) contient auth, token, key ou secret ;
+    #  - tout champ pinData, credentialsData, credentialsDecrypted, password, secret, apiKey, token... ;
+    #  - sous "credentials", tout ce qui n'est ni id ni name (valeurs de credentials).
+    # Les valeurs de texte expurgees sont memorisees (Add-N8nSecretsDe) : toute autre occurrence est remplacee par Hide-N8nSecrets (cle, jeton connu du script a travers ce qu'il vient de lire).
+    # $Etat.Simuler : compte sans rien modifier ni memoriser ($Etat.N = nombre de valeurs a expurger).
+    param($V, [int]$Profondeur = 0, $Etat = $null, [bool]$Entetes = $false, [bool]$Creds = $false)
+    if ($Profondeur -gt 200) { Stop-N8nTech 'reponse trop profonde.' }
+    if ($null -eq $Etat) { $Etat = @{ N = 0; Simuler = $false } }
+    if ($null -eq $V -or $V -is [string] -or $V -is [ValueType]) { return }
+    if ($V -is [System.Array]) { foreach ($x in $V) { Hide-N8nEntetes -V $x -Profondeur ($Profondeur + 1) -Etat $Etat -Entetes $Entetes -Creds $Creds }; return }
+    $estDict = ($V -is [System.Collections.IDictionary])
+    $paire = $false
+    if (-not $Creds) {
+        $nm = Get-N8nChaine $V 'name'
+        if ($null -ne $nm -and (Test-N8nProp $V 'value') -and (($nm -match $script:MotifEnteteFixe) -or ($nm -match $script:MotifEnteteSensible))) { $paire = $true }
+    }
+    foreach ($k in @(Get-N8nNoms $V)) {
+        $val = Get-N8nBrut $V $k
+        $cacher = $false
+        if ($Creds) {
+            if ($k -cne 'id' -and $k -cne 'name' -and ($null -ne $val) -and (($val -is [string]) -or ($val -is [ValueType]))) { $cacher = $true }
+        } elseif ($paire -and $k -ceq 'value') { $cacher = $true }
+        elseif (($k -match $script:MotifEnteteFixe) -or ($Entetes -and ($k -match $script:MotifEnteteSensible))) { $cacher = $true }
+        elseif ($k -match $script:MotifCleSecrete) {
+            # Champ secret usuel (pinData, password, token...) : une valeur deja expurgee, nulle ou vide n'a rien a cacher.
+            $vide = ($null -eq $val) -or (($val -is [string]) -and (($val -ceq $script:Expurge) -or ($val -ceq ''))) -or (($val -is [System.Array]) -and ($val.Count -eq 0)) -or ((Test-N8nObjet $val) -and (@(Get-N8nNoms $val).Count -eq 0))
+            if (-not $vide) { $cacher = $true }
+        }
+        if ($cacher) {
+            $Etat.N = $Etat.N + 1
+            if (-not $Etat.Simuler) {
+                if ($k -cne 'pinData') { Add-N8nSecretsDe -V $val }
+                if ($estDict) { $V[$k] = $script:Expurge } else { $V.PSObject.Properties[$k].Value = $script:Expurge }
+            }
+        } else {
+            Hide-N8nEntetes -V $val -Profondeur ($Profondeur + 1) -Etat $Etat -Entetes ($Entetes -or ($k -match '(?i)header')) -Creds ($Creds -or ($k -ceq 'credentials'))
+        }
     }
 }
 
 function Hide-N8nEntetesTexte {
     # Seconde passe sur le texte serialise : en-tetes dans une chaine JSON imbriquee (guillemets echappes ou non).
-    param([string]$Texte)
+    # -Large (executions) : dans une chaine JSON imbriquee, tout nom contenant auth, token, key ou secret ; et un en-tete ecrit en texte libre (nom: valeur).
+    param([string]$Texte, [switch]$Large)
     $r = $script:Expurge
-    $t = [regex]::Replace($Texte, '(?i)("(?:x-nils-campagne|authorization|x-n8n-api-key)"\s*:\s*")((?:[^"\\]|\\.)*)(")', ('${1}' + $r + '${3}'))
-    $t = [regex]::Replace($t, '(?i)(\\"(?:x-nils-campagne|authorization|x-n8n-api-key)\\"\s*:\s*\\")((?:(?!\\").)*)(\\")', ('${1}' + $r + '${3}'))
+    $t = [regex]::Replace($Texte, '(?i)("(?:x-nils-campagne|authorization|proxy-authorization|x-n8n-api-key|cookie|set-cookie)"\s*:\s*")((?:[^"\\]|\\.)*)(")', ('${1}' + $r + '${3}'))
+    $t = [regex]::Replace($t, '(?i)(\\"(?:x-nils-campagne|authorization|proxy-authorization|x-n8n-api-key|cookie|set-cookie)\\"\s*:\s*\\")((?:(?!\\").)*)(\\")', ('${1}' + $r + '${3}'))
+    if ($Large) {
+        $t = [regex]::Replace($t, '(?i)(\\"[^"\\]*(?:auth|token|key|secret)[^"\\]*\\"\s*:\s*\\")((?:(?!\\").)*)(\\")', ('${1}' + $r + '${3}'))
+        $t = [regex]::Replace($t, '(?i)(\b(?:x-nils-campagne|authorization|proxy-authorization|x-n8n-api-key)\b\s*[:=]\s*)(?:(?:bearer|basic)\s+)?[^\s"'',;\\}\]]+', ('${1}' + $r))
+    }
     return $t
 }
 
@@ -1264,14 +1341,48 @@ function Format-N8nAffichageLire {
         }
     } else { $aff = $Etat }
     $txt = ConvertTo-Json -InputObject $aff -Depth 100
+    # D-113 : passe sur les objets (en-tetes, paires nom/valeur sensibles, valeurs de credentials). A blanc d'abord : sans rien a expurger, la sortie reste identique a l'ancienne.
+    $essai = @{ N = 0; Simuler = $true }
+    Hide-N8nEntetes -V $aff -Etat $essai
+    $nbObjet = $essai.N
+    if ($nbObjet -gt 0) {
+        $copie = ConvertFrom-Json -InputObject $txt
+        Hide-N8nEntetes -V $copie
+        $txt = ConvertTo-Json -InputObject $copie -Depth 100
+    }
     $exp = Hide-N8nEntetesTexte -Texte $txt
-    if ($exp -cne $txt) {
+    if ($nbObjet -gt 0 -or $exp -cne $txt) {
         return ($exp + "`r`n" + 'AVERTISSEMENT : des valeurs d en-tete (x-nils-campagne, authorization, x-n8n-api-key) ont ete expurgees hors pinData ; cet affichage ne doit pas etre reutilise pour modifier.')
     }
     return $txt
 }
 
 # ---------------------------------------------------------------- operations
+
+function Set-N8nReglagesJournalisation {
+    # D-113 : creer pose saveDataSuccessExecution = all, saveDataErrorExecution = all, saveManualExecutions = true.
+    # Comme pour availableInMCP, seul le type exact est reecrit : absent, ou chaine (pour les deux premiers) / booleen (pour le troisieme). Une autre forme (tableau, objet, nombre...) n'est pas reecrite : E17 la refuse ensuite.
+    # Les reglages poses ou changes sont affiches et journalises (Ctx.ReglageForce, liste separee par des virgules).
+    param($Settings)
+    $poses = New-Object System.Collections.ArrayList
+    foreach ($def in @(@('saveDataSuccessExecution', 'all'), @('saveDataErrorExecution', 'all'), @('saveManualExecutions', $true))) {
+        $nom = [string]$def[0]; $voulu = $def[1]
+        $present = Test-N8nProp $Settings $nom
+        $cur = Get-N8nBrut $Settings $nom
+        $typeOk = $(if ($voulu -is [bool]) { $cur -is [bool] } else { $cur -is [string] })
+        if ($present -and -not $typeOk) { continue }
+        if ($present -and ($cur -ceq $voulu) -and ($cur.GetType() -eq $voulu.GetType())) { continue }
+        $avant = $(if ($present) { ([string]$cur).ToLowerInvariant() } else { 'absent' })
+        if ($Settings -is [System.Collections.IDictionary]) { $Settings[$nom] = $voulu } else { Add-Member -InputObject $Settings -NotePropertyName $nom -NotePropertyValue $voulu -Force }
+        [void]$poses.Add($nom)
+        Write-N8nLigne ('reglage pose a la creation (D-113) : ' + $nom + ' ' + $avant + ' -> ' + ([string]$voulu).ToLowerInvariant() + '.')
+    }
+    if ($poses.Count -gt 0) {
+        $deja = [string]$script:Ctx['ReglageForce']
+        $liste = @($(if ($deja) { $deja }), ($poses.ToArray() -join ',')) | Where-Object { $_ }
+        $script:Ctx['ReglageForce'] = ($liste -join ',')
+    }
+}
 
 function Invoke-N8nOperation {
     param([string]$Operation, [string]$Id, [string]$Fichier, [string]$Suffixe)
@@ -1303,9 +1414,11 @@ function Invoke-N8nOperation {
         $mcpc = Get-N8nBrut $stc 'availableInMCP'
         if ((Test-N8nProp $stc 'availableInMCP') -and ($mcpc -is [bool]) -and $mcpc) {
             if ($stc -is [System.Collections.IDictionary]) { $stc['availableInMCP'] = $false } else { $stc.availableInMCP = $false }
-            $script:Ctx.ReglageForce = 'availableInMCP'
+            $script:Ctx['ReglageForce'] = 'availableInMCP'
             Write-N8nLigne 'reglage force a la creation : availableInMCP true -> false.'
         }
+        # D-113 : les trois reglages de journalisation des executions sont poses a la creation (affiche et journalise comme le forcage d'availableInMCP).
+        Set-N8nReglagesJournalisation -Settings $stc
         Test-N8nContenu -Wf $corps -Etat $null -Operation 'creer'
         $json = ConvertTo-N8nJsonCorps -Corps $corps
         $script:Ctx.NomWf = [string]$corps['name']
@@ -1348,7 +1461,7 @@ function Invoke-N8nOperation {
         if ((Get-N8nProp $exec 'data') -is [string]) { $exec.data = 'donnees non affichees : format texte, expurgation impossible (E22)' }
         Hide-N8nEntetes -V $exec
         $txt = ConvertTo-Json -InputObject $exec -Depth 100
-        Write-N8nLigne (Hide-N8nEntetesTexte -Texte $txt)
+        Write-N8nLigne (Hide-N8nEntetesTexte -Texte $txt -Large)
         return
     }
     $etat = Get-N8nEtat -Id $Id
@@ -1383,6 +1496,8 @@ function Invoke-N8nOperation {
         if ($null -eq $data -or $data -isnot [System.Array]) { Stop-N8nTech 'reponse inattendue : liste d executions manquante.' }
         foreach ($x in $data) {
             if ((Get-N8nChaine $x 'workflowId') -cne $Id) { Stop-N8nTech 'reponse inattendue : execution d un autre workflow.' }
+            # D-113 : la liste n'affiche que id, statut, dates et mode ; le reste de l'element (donnees eventuelles) est expurge puis jamais affiche.
+            Hide-N8nEntetes -V $x
             Write-N8nLigne ([string](Get-N8nProp $x 'id') + "`t" + [string](Get-N8nProp $x 'status') + "`t" + [string](Get-N8nProp $x 'startedAt') + "`t" + [string](Get-N8nProp $x 'stoppedAt') + "`t" + [string](Get-N8nProp $x 'mode'))
         }
         Write-N8nLigne (@($data).Count.ToString() + ' execution(s).')

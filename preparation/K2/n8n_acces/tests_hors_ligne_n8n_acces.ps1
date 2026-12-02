@@ -32,7 +32,7 @@ function New-Sim {
 }
 function Get-TagsOk { return @(, @{ id = $TagId; name = 'nils-engine' }) }
 function Add-SimWf {
-    param($Sim, [string]$Id, [string]$Nom, $Tags, [bool]$Active, $Nodes = @(), $Settings = @{}, $Extra = $null)
+    param($Sim, [string]$Id, [string]$Nom, $Tags, [bool]$Active, $Nodes = @(), $Settings = @{ saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true }, $Extra = $null)
     $w = [ordered]@{ id = $Id; name = $Nom; active = $Active; updatedAt = '2026-11-30T10:00:00.000Z'; tags = @($Tags); nodes = @($Nodes); connections = @{}; settings = $Settings }
     if ($Extra) { foreach ($k in $Extra.Keys) { $w[$k] = $Extra[$k] } }
     $Sim.Wf[$Id] = $w
@@ -183,7 +183,9 @@ function Nd {
     if ($null -ne $Creds) { $n['credentials'] = $Creds }
     return $n
 }
-function Wf { param([string]$Nom, $Nodes, $Settings = @{ executionOrder = 'v1' }) return [ordered]@{ name = $Nom; nodes = @($Nodes); connections = @{}; settings = $Settings } }
+function Wf { param([string]$Nom, $Nodes, $Settings = @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true }) return [ordered]@{ name = $Nom; nodes = @($Nodes); connections = @{}; settings = $Settings } }
+# D-113 (N8N-C6) : reglages de journalisation exiges sur tout workflow ; With3 les ajoute a un jeu de reglages de test.
+function With3 { param([hashtable]$H = @{}) $r = @{} + $H; $r['saveDataSuccessExecution'] = 'all'; $r['saveDataErrorExecution'] = 'all'; $r['saveManualExecutions'] = $true; return $r }
 function J { param($O) return (ConvertFrom-Json -InputObject (ConvertTo-Json -InputObject $O -Depth 100 -Compress)) }
 function New-SimBase {
     $s = New-Sim
@@ -212,7 +214,7 @@ function Get-CodeRefus {
 }
 function Chk {
     # Code de refus (ou OK) d'un contenu soumis a Test-N8nContenu.
-    param($Nodes, $Settings = @{ executionOrder = 'v1' }, [string]$Op = 'creer', $Etat = $null, $Sim = $null, [scriptblock]$Ref = $null, [scriptblock]$RefCodes = $null)
+    param($Nodes, $Settings = @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true }, [string]$Op = 'creer', $Etat = $null, $Sim = $null, [scriptblock]$Ref = $null, [scriptblock]$RefCodes = $null)
     if ($null -eq $Sim) { $Sim = New-SimBase }
     Set-Ctx -Sim $Sim -Ref $Ref -RefCodes $RefCodes
     $wf = J (Wf ($script:Prefixe + 'T') $Nodes $Settings)
@@ -244,7 +246,7 @@ function New-Appelant {
             $n.parameters.jsCode = $c
         }
     }
-    Add-Member -InputObject $w -NotePropertyName settings -NotePropertyValue ([pscustomobject]@{ executionOrder = 'v1'; saveDataSuccessExecution = 'none'; saveDataErrorExecution = 'none'; saveManualExecutions = $false; callerPolicy = 'workflowsFromSameOwner'; availableInMCP = $false }) -Force
+    Add-Member -InputObject $w -NotePropertyName settings -NotePropertyValue ([pscustomobject]@{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true; callerPolicy = 'workflowsFromSameOwner'; availableInMCP = $false }) -Force
     return $w
 }
 function Get-NoeudParNom { param($W, [string]$Nom) foreach ($n in $W.nodes) { if ($n.name -ceq $Nom) { return $n } } return $null }
@@ -826,10 +828,10 @@ T 'E15' 'refus d un mot voisin sans parenthese : accepte (pas de faux positif su
 # ================================================================== E16
 $cJeton = @{ httpHeaderAuth = @{ id = 'JetonCred0001'; name = 'NILS Campagne - jeton' } }
 $whOk = @{ httpMethod = 'POST'; path = 'chemin-long-1234'; authentication = 'headerAuth'; responseMode = 'responseNode' }
-$sJeton = @{ executionOrder = 'v1'; saveDataSuccessExecution = 'none'; saveDataErrorExecution = 'none'; saveManualExecutions = $false }
+$sJeton = @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true }
 function Get-EtatWebhook { param([string]$Path = 'chemin-long-1234') $s = New-SimBase; return (J (Wf ($script:Prefixe + 'Appelant') @((Nd (B 'webhook') 'W' @{ httpMethod = 'POST'; path = $Path; authentication = 'headerAuth' } $cJeton)) $sJeton)) }
 T 'E16' 'webhook : headerAuth avec credential admis (modifier, chemin inchange) : pas de refus E16 (seule la garde E19 reste, faute de noeuds de garde)' { (Chk @((Nd (B 'webhook') 'W' $whOk $cJeton)) $sJeton 'modifier' (Get-EtatWebhook)) -ceq 'E19' }
-T 'E16' 'webhook : authentification none refusee' { (Chk @((Nd (B 'webhook') 'W' @{ path = 'abc'; authentication = 'none' })) @{ executionOrder = 'v1' }) -ceq 'E16' }
+T 'E16' 'webhook : authentification none refusee' { (Chk @((Nd (B 'webhook') 'W' @{ path = 'abc'; authentication = 'none' })) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true }) -ceq 'E16' }
 T 'E16' 'webhook : authentification absente refusee' { (Chk @((Nd (B 'webhook') 'W' @{ path = 'abc' }))) -ceq 'E16' }
 T 'E16' 'webhook : basicAuth refusee' { (Chk @((Nd (B 'webhook') 'W' @{ path = 'abc'; authentication = 'basicAuth' }))) -ceq 'E16' }
 T 'E16' 'webhook : headerAuth sans credential refusee' { (Chk @((Nd (B 'webhook') 'W' @{ path = 'abc'; authentication = 'headerAuth' }))) -ceq 'E16' }
@@ -843,32 +845,39 @@ T 'E16' 'modifier : webhook portant le jeton supprime : refus' { (Chk @((Nd (B '
 T 'E16' 'modifier : webhook portant le jeton ajoute alors que l etat n en a pas : refus' { (Chk @((Nd (B 'webhook') 'W' $whOk $cJeton)) $sJeton 'modifier' (J (Wf ($script:Prefixe + 'X') @((Nd (B 'manualTrigger') 'M'))))) -ceq 'E16' }
 
 # ================================================================== E17
-T 'E17' 'reglages propres : acceptes' { (Chk @((Nd (B 'manualTrigger') 'M')) @{ executionOrder = 'v1'; callerPolicy = 'workflowsFromSameOwner'; availableInMCP = $false }) -ceq 'OK' }
-T 'E17' 'errorWorkflow conforme E8 : accepte' { (Chk @((Nd (B 'manualTrigger') 'M')) @{ errorWorkflow = 'ConducteurV042' }) -ceq 'OK' }
-T 'E17' 'errorWorkflow = production : refus' { (Chk @((Nd (B 'manualTrigger') 'M')) @{ errorWorkflow = 'ProdWf00001' }) -ceq 'E17' }
-T 'E17' 'errorWorkflow = inexistant : refus' { (Chk @((Nd (B 'manualTrigger') 'M')) @{ errorWorkflow = 'Inexistant001' }) -ceq 'E17' }
-T 'E17' 'errorWorkflow = workflow sans tag : refus' { (Chk @((Nd (B 'manualTrigger') 'M')) @{ errorWorkflow = 'SansTag00001' }) -ceq 'E17' }
-T 'E17' 'callerPolicy any : refus' { (Chk @((Nd (B 'manualTrigger') 'M')) @{ callerPolicy = 'any' }) -ceq 'E17' }
-T 'E17' 'callerPolicy workflowsFromAList : accepte' { (Chk @((Nd (B 'manualTrigger') 'M')) @{ callerPolicy = 'workflowsFromAList' }) -ceq 'OK' }
-T 'E17' 'availableInMCP true : refus' { (Chk @((Nd (B 'manualTrigger') 'M')) @{ availableInMCP = $true }) -ceq 'E17' }
-T 'E17' 'availableInMCP chaine true : refus' { (Chk @((Nd (B 'manualTrigger') 'M')) @{ availableInMCP = 'true' }) -ceq 'E17' }
-T 'E17' 'availableInMCP absent : accepte' { (Chk @((Nd (B 'manualTrigger') 'M')) @{}) -ceq 'OK' }
-T 'E17' 'settings absents : acceptes (workflow sans jeton)' {
+T 'E17' 'reglages propres : acceptes' { (Chk @((Nd (B 'manualTrigger') 'M')) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true; callerPolicy = 'workflowsFromSameOwner'; availableInMCP = $false }) -ceq 'OK' }
+T 'E17' 'errorWorkflow conforme E8 : accepte' { (Chk @((Nd (B 'manualTrigger') 'M')) (With3 @{ errorWorkflow = 'ConducteurV042' })) -ceq 'OK' }
+T 'E17' 'errorWorkflow = production : refus' { (Chk @((Nd (B 'manualTrigger') 'M')) (With3 @{ errorWorkflow = 'ProdWf00001' })) -ceq 'E17' }
+T 'E17' 'errorWorkflow = inexistant : refus' { (Chk @((Nd (B 'manualTrigger') 'M')) (With3 @{ errorWorkflow = 'Inexistant001' })) -ceq 'E17' }
+T 'E17' 'errorWorkflow = workflow sans tag : refus' { (Chk @((Nd (B 'manualTrigger') 'M')) (With3 @{ errorWorkflow = 'SansTag00001' })) -ceq 'E17' }
+T 'E17' 'callerPolicy any : refus' { (Chk @((Nd (B 'manualTrigger') 'M')) (With3 @{ callerPolicy = 'any' })) -ceq 'E17' }
+T 'E17' 'callerPolicy workflowsFromAList : accepte' { (Chk @((Nd (B 'manualTrigger') 'M')) (With3 @{ callerPolicy = 'workflowsFromAList' })) -ceq 'OK' }
+T 'E17' 'availableInMCP true : refus' { (Chk @((Nd (B 'manualTrigger') 'M')) (With3 @{ availableInMCP = $true })) -ceq 'E17' }
+T 'E17' 'availableInMCP chaine true : refus' { (Chk @((Nd (B 'manualTrigger') 'M')) (With3 @{ availableInMCP = 'true' })) -ceq 'E17' }
+T 'E17' 'availableInMCP absent : accepte' { (Chk @((Nd (B 'manualTrigger') 'M')) (With3 @{})) -ceq 'OK' }
+# D-113 : attendu modifie. Avant : "settings absents : acceptes (workflow sans jeton)". Maintenant : les trois reglages sont exiges sur tout workflow ; creer les pose (voir D-113 plus bas), mais Test-N8nContenu les refuse absents.
+T 'E17' 'settings absents : refus E17 (D-113, les trois reglages sont exiges ; creer les pose avant ce controle)' {
     Set-Ctx -Sim (New-SimBase); $wf = J ([ordered]@{ name = ($script:Prefixe + 'T'); nodes = @((Nd (B 'manualTrigger') 'M')); connections = @{} })
-    (Get-CodeRefus { Test-N8nContenu -Wf $wf -Etat $null -Operation 'creer' }) -ceq 'OK'
+    (Get-CodeRefus { Test-N8nContenu -Wf $wf -Etat $null -Operation 'creer' }) -ceq 'E17'
 }
+# D-113 : attendu modifie. Avant : B1 exigeait none / none / false (6 cas de refus pour un reglage qui s'ecartait de none / none / false). Maintenant : all / all / true exiges, sur un workflow quelconque et sur le jeton, a publier comme a modifier.
 foreach ($c in @(
-        @{ N = 'saveDataSuccessExecution all'; S = @{ saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'none'; saveManualExecutions = $false } },
-        @{ N = 'saveDataSuccessExecution absent'; S = @{ saveDataErrorExecution = 'none'; saveManualExecutions = $false } },
-        @{ N = 'saveDataErrorExecution all'; S = @{ saveDataSuccessExecution = 'none'; saveDataErrorExecution = 'all'; saveManualExecutions = $false } },
-        @{ N = 'saveManualExecutions true'; S = @{ saveDataSuccessExecution = 'none'; saveDataErrorExecution = 'none'; saveManualExecutions = $true } },
-        @{ N = 'saveManualExecutions absent'; S = @{ saveDataSuccessExecution = 'none'; saveDataErrorExecution = 'none' } },
-        @{ N = 'availableInMCP true'; S = @{ saveDataSuccessExecution = 'none'; saveDataErrorExecution = 'none'; saveManualExecutions = $false; availableInMCP = $true } }
+        @{ N = 'saveDataSuccessExecution none'; S = @{ saveDataSuccessExecution = 'none'; saveDataErrorExecution = 'all'; saveManualExecutions = $true } },
+        @{ N = 'saveDataSuccessExecution absent'; S = @{ saveDataErrorExecution = 'all'; saveManualExecutions = $true } },
+        @{ N = 'saveDataErrorExecution none'; S = @{ saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'none'; saveManualExecutions = $true } },
+        @{ N = 'saveDataErrorExecution absent'; S = @{ saveDataSuccessExecution = 'all'; saveManualExecutions = $true } },
+        @{ N = 'saveManualExecutions false'; S = @{ saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $false } },
+        @{ N = 'saveManualExecutions absent'; S = @{ saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all' } },
+        @{ N = 'saveDataSuccessExecution progress'; S = @{ saveDataSuccessExecution = 'progress'; saveDataErrorExecution = 'all'; saveManualExecutions = $true } },
+        @{ N = 'saveManualExecutions chaine true'; S = @{ saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = 'true' } },
+        @{ N = 'availableInMCP true'; S = @{ saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true; availableInMCP = $true } }
     )) {
     $cc = $c
-    T 'E17' ('jeton (B1) : ' + $cc.N + ' refuse') { (Chk @((Nd (B 'webhook') 'W' $whOk $cJeton)) $cc.S 'publier' (Get-EtatWebhook)) -ceq 'E17' }
+    T 'E17' ('jeton (D-113) : ' + $cc.N + ' refuse (publier)') { (Chk @((Nd (B 'webhook') 'W' $whOk $cJeton)) $cc.S 'publier' (Get-EtatWebhook)) -ceq 'E17' }
+    T 'E17' ('D-113 : ' + $cc.N + ' refuse (publier, workflow sans jeton)') { (Chk @((Nd (B 'manualTrigger') 'M')) $cc.S 'publier' (J (Wf ($script:Prefixe + 'X') @((Nd (B 'manualTrigger') 'M'))))) -ceq 'E17' }
+    T 'E17' ('D-113 : ' + $cc.N + ' refuse (modifier, workflow sans jeton)') { (Chk @((Nd (B 'manualTrigger') 'M')) $cc.S 'modifier' (J (Wf ($script:Prefixe + 'X') @((Nd (B 'manualTrigger') 'M'))))) -ceq 'E17' }
 }
-T 'E17' 'jeton (B1) : none / none / false accepte' { (Chk @((Nd (B 'webhook') 'W' $whOk $cJeton)) $sJeton 'publier' (Get-EtatWebhook)) -in @('OK', 'E19') }
+T 'E17' 'jeton (D-113) : all / all / true accepte' { (Chk @((Nd (B 'webhook') 'W' $whOk $cJeton)) $sJeton 'publier' (Get-EtatWebhook)) -in @('OK', 'E19') }
 
 # ================================================================== E18
 function Chk-Param {
@@ -879,7 +888,7 @@ function Chk-Param {
     if ($CodeBrut) { $c = $CodeBrut }
     foreach ($k in $Remplace.Keys) { $c = $c.Replace([string]$k, [string]$Remplace[$k]) }
     $n.parameters.jsCode = $c
-    return (Chk @($n) @{ executionOrder = 'v1' } $Op $Etat)
+    return (Chk @($n) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true } $Op $Etat)
 }
 T 'E18' 'forme canonique : acceptee' { (Chk-Param) -ceq 'OK' }
 T 'E18' 'forme canonique avec commentaires et lignes vides : acceptee' {
@@ -1264,7 +1273,7 @@ T 'E24' 'arbitrage A1 : le candidat v0.4.2-r reel (liste du depot) passe E10 a E
     $r = Run -Env $env12 -Op 'creer' -Fichier $FichierCandidat -Suffixe 'Conducteur v0.4.2-r-cand' -Sim $s
     $j = @(Get-Journal $env12)
     if ($r.Code -ne 0) { Write-Output ('   detail : ' + $r.Texte) }
-    ($r.Code -eq 0) -and ($s.Wf['NewWf1'].tags[0].id -ceq $TagId) -and ((ConvertFrom-Json $s.LastBody).settings.availableInMCP -eq $false) -and (@($j[0].e15_admis).Count -eq 6) -and ($j[0].reglage_force -ceq 'availableInMCP')
+    ($r.Code -eq 0) -and ($s.Wf['NewWf1'].tags[0].id -ceq $TagId) -and ((ConvertFrom-Json $s.LastBody).settings.availableInMCP -eq $false) -and (@($j[0].e15_admis).Count -eq 6) -and ($j[0].reglage_force -ceq 'availableInMCP,saveDataSuccessExecution,saveDataErrorExecution,saveManualExecutions') -and ((ConvertFrom-Json $s.LastBody).settings.saveDataSuccessExecution -ceq 'all') -and ((ConvertFrom-Json $s.LastBody).settings.saveDataErrorExecution -ceq 'all') -and ((ConvertFrom-Json $s.LastBody).settings.saveManualExecutions -eq $true)
 }
 T 'E24' 'arbitrage A1 : le candidat v0.4.2 reel (liste du depot) passe E10 a E20 et 4 noeuds sont admis' {
     $env12 = New-EnvTest 'e24e3'; $s = New-SimBase
@@ -1372,9 +1381,9 @@ T 'E26' 'prefixe de la politique different : politique rejetee' {
 }
 
 # ================================================================== E27
-T 'E27' 'publier : webhook portant le jeton, reglages B1 absents sur l etat : refus, aucun POST activate' {
+T 'E27' 'publier : webhook portant le jeton, journalisation des executions desactivee sur l etat (D-113) : refus, aucun POST activate' {
     $env13 = New-EnvTest 'e27a'; $s = New-SimBase
-    $app = New-Appelant; $app.settings.saveDataSuccessExecution = 'all'
+    $app = New-Appelant; $app.settings.saveDataSuccessExecution = 'none'
     Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
     $r = Run -Env $env13 -Op 'publier' -Id 'AppelantId01' -Sim $s
     ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and (@(Get-Ecritures $s).Count -eq 0)
@@ -1685,7 +1694,7 @@ function New-LigneAdmis { param([string]$Code, [string]$Nom) return ((Get-N8nSha
 function Chk-Admis {
     param([string]$Code, [string]$Nom = 'Noeud admis', [string]$Liste, [string]$Op = 'creer', $Etat = $null)
     $ref = { $Liste }.GetNewClosure()
-    return (Chk @((Nd (B 'code') $Nom @{ jsCode = $Code })) @{ executionOrder = 'v1' } $Op $Etat $null $null $ref)
+    return (Chk @((Nd (B 'code') $Nom @{ jsCode = $Code })) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true } $Op $Etat $null $null $ref)
 }
 T 'C5' 'A1 : un code admis (empreinte et nom) passe, et le noeud est journalise' {
     $liste = New-LigneAdmis $CodeReq 'Noeud admis'
@@ -1708,7 +1717,7 @@ foreach ($f in @('$env.X', 'import(''x'')', 'child_process', 'this.helpers.httpR
 }
 T 'C5' 'A1 : le fichier de liste absent ou illisible sur main : refus (liste vide)' {
     $ref = { throw 'absent' }
-    $c = Chk @((Nd (B 'code') 'Noeud admis' @{ jsCode = $CodeReq })) @{ executionOrder = 'v1' } 'creer' $null $null $null $ref
+    $c = Chk @((Nd (B 'code') 'Noeud admis' @{ jsCode = $CodeReq })) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true } 'creer' $null $null $null $ref
     $c -ceq 'E15'
 }
 T 'C5' 'A1 : une ligne mal formee rend toute la liste illisible : refus' {
@@ -1722,17 +1731,17 @@ T 'C5' 'A1 : commentaires et lignes vides ignores' {
 T 'C5' 'A1 : l admission ne vaut que pour un noeud code : meme texte dans un noeud set : refus E15' {
     $liste = New-LigneAdmis $CodeReq 'Noeud admis'
     $ref = { $liste }.GetNewClosure()
-    (Chk @((Nd (B 'set') 'Noeud admis' @{ value = $CodeReq })) @{ executionOrder = 'v1' } 'creer' $null $null $null $ref) -ceq 'E15'
+    (Chk @((Nd (B 'set') 'Noeud admis' @{ value = $CodeReq })) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true } 'creer' $null $null $null $ref) -ceq 'E15'
 }
 T 'C5' 'A1 : l admission ne vaut que pour le code du noeud : require( dans un autre parametre du meme noeud : refus E15' {
     $liste = New-LigneAdmis $CodeReq 'Noeud admis'
     $ref = { $liste }.GetNewClosure()
-    (Chk @((Nd (B 'code') 'Noeud admis' @{ jsCode = $CodeReq; notes = 'require(''x'')' })) @{ executionOrder = 'v1' } 'creer' $null $null $null $ref) -ceq 'E15'
+    (Chk @((Nd (B 'code') 'Noeud admis' @{ jsCode = $CodeReq; notes = 'require(''x'')' })) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true } 'creer' $null $null $null $ref) -ceq 'E15'
 }
 T 'C5' 'A1 : un code admis mais en Python : refus E11 (C4)' {
     $liste = New-LigneAdmis $CodeReq 'Noeud admis'
     $ref = { $liste }.GetNewClosure()
-    (Chk @((Nd (B 'code') 'Noeud admis' @{ jsCode = $CodeReq; language = 'python' })) @{ executionOrder = 'v1' } 'creer' $null $null $null $ref) -ceq 'E11'
+    (Chk @((Nd (B 'code') 'Noeud admis' @{ jsCode = $CodeReq; language = 'python' })) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true } 'creer' $null $null $null $ref) -ceq 'E11'
 }
 T 'C5' 'A1 : la meme regle vaut pour modifier (code 0, journal e15_admis)' {
     $e = New-EnvTest 'c5m'; $s = New-SimBase
@@ -1791,7 +1800,7 @@ T 'C5' 'A1 : les en-tetes de la liste citent les empreintes de fichier des candi
 }
 T 'C5' 'A2 : creer force availableInMCP true a false (corps envoye, ligne de sortie, journal), avant l empreinte du corps' {
     $e = New-EnvTest 'c5a'; $s = New-SimBase
-    $w = Wf ($script:Prefixe + 'Mcp') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; availableInMCP = $true }
+    $w = Wf ($script:Prefixe + 'Mcp') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true; availableInMCP = $true }
     $r = Run -Env $e -Op 'creer' -Fichier (Save-Json $w 'c5a.json') -Sim $s
     $j = @(Get-Journal $e)
     $corps = ConvertFrom-Json $s.LastBody
@@ -1799,14 +1808,14 @@ T 'C5' 'A2 : creer force availableInMCP true a false (corps envoye, ligne de sor
 }
 T 'C5' 'A2 : availableInMCP chaine "true" : refus E17, aucune requete' {
     $e = New-EnvTest 'c5b'; $s = New-SimBase
-    $w = Wf ($script:Prefixe + 'Mcp') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; availableInMCP = 'true' }
+    $w = Wf ($script:Prefixe + 'Mcp') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true; availableInMCP = 'true' }
     $r = Run -Env $e -Op 'creer' -Fichier (Save-Json $w 'c5b.json') -Sim $s
     ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and ($s.Req.Count -eq 0)
 }
 T 'C5' 'A2 : creer sans availableInMCP ou a false : rien n est force (champ de journal vide)' {
     $e = New-EnvTest 'c5c'; $s = New-SimBase
-    $w1 = Wf ($script:Prefixe + 'Mcp1') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1' }
-    $w2 = Wf ($script:Prefixe + 'Mcp2') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; availableInMCP = $false }
+    $w1 = Wf ($script:Prefixe + 'Mcp1') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true }
+    $w2 = Wf ($script:Prefixe + 'Mcp2') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true; availableInMCP = $false }
     $r1 = Run -Env $e -Op 'creer' -Fichier (Save-Json $w1 'c5c1.json') -Sim $s
     $r2 = Run -Env $e -Op 'creer' -Fichier (Save-Json $w2 'c5c2.json') -Sim $s
     $j = @(Get-Journal $e)
@@ -1814,13 +1823,13 @@ T 'C5' 'A2 : creer sans availableInMCP ou a false : rien n est force (champ de j
 }
 T 'C5' 'A2 : modifier ne force rien : availableInMCP true reste refuse (E17)' {
     $e = New-EnvTest 'c5d'; $s = New-SimBase
-    $w = Wf ($script:Prefixe + 'Mcp') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; availableInMCP = $true }
+    $w = Wf ($script:Prefixe + 'Mcp') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true; availableInMCP = $true }
     $r = Run -Env $e -Op 'modifier' -Id 'ConducteurV042' -Fichier (Save-Json $w 'c5d.json') -Sim $s
     ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and (@(Get-Ecritures $s).Count -eq 0)
 }
 T 'C5' 'A2 : publier ne force rien : un etat a availableInMCP true reste refuse (E17), aucun POST activate' {
     $e = New-EnvTest 'c5e'; $s = New-SimBase
-    Add-SimWf $s 'WfMcp0000001' ($script:Prefixe + 'etat mcp') (Get-TagsOk) $false @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; availableInMCP = $true }
+    Add-SimWf $s 'WfMcp0000001' ($script:Prefixe + 'etat mcp') (Get-TagsOk) $false @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true; availableInMCP = $true }
     $r = Run -Env $e -Op 'publier' -Id 'WfMcp0000001' -Sim $s
     ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and (@(Get-Ecritures $s).Count -eq 0)
 }
@@ -2031,20 +2040,20 @@ T 'N4' 'le refus vaut aussi pour QUALYS (lecture) : aucune requete' {
 $pinSecret = [ordered]@{ 'Webhook campagne' = @(@{ json = [ordered]@{ headers = [ordered]@{ 'x-nils-campagne' = 'SECRET-PIN-A'; 'X-N8N-API-KEY' = 'SECRET-PIN-B'; 'Authorization' = 'Bearer SECRET-PIN-C' }; body = '{"x-nils-campagne":"SECRET-PIN-D"}' } }) }
 T 'N6' 'lire : pinData avec en-tete x-nils-campagne (clair, autre en-tete, chaine JSON imbriquee) : aucune valeur affichee, mention expurgee' {
     $e = New-EnvTest 'n6a'; $s = New-SimBase
-    Add-SimWf $s 'WfPin0000001' ($script:Prefixe + 'avec pin') (Get-TagsOk) $false @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1' } @{ pinData = $pinSecret }
+    Add-SimWf $s 'WfPin0000001' ($script:Prefixe + 'avec pin') (Get-TagsOk) $false @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true } @{ pinData = $pinSecret }
     $r = Run -Env $e -Op 'lire' -Id 'WfPin0000001' -Sim $s
     ($r.Code -eq 0) -and -not $r.Texte.Contains('SECRET-PIN') -and -not $r.Texte.Contains('x-nils-campagne') -and $r.Texte.Contains($script:Expurge) -and $r.Texte.Contains('"pinData"') -and $r.Texte.Contains('manualTrigger')
 }
 T 'N6' 'lire : pinData sans en-tete (donnees quelconques) : non affiche non plus' {
     $e = New-EnvTest 'n6b'; $s = New-SimBase
-    Add-SimWf $s 'WfPin0000002' ($script:Prefixe + 'pin banal') (Get-TagsOk) $false @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1' } @{ pinData = @{ D = @(@{ json = @{ valeur = 'VALEUR-PIN-QUELCONQUE' } }) } }
+    Add-SimWf $s 'WfPin0000002' ($script:Prefixe + 'pin banal') (Get-TagsOk) $false @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true } @{ pinData = @{ D = @(@{ json = @{ valeur = 'VALEUR-PIN-QUELCONQUE' } }) } }
     $r = Run -Env $e -Op 'lire' -Id 'WfPin0000002' -Sim $s
     ($r.Code -eq 0) -and -not $r.Texte.Contains('VALEUR-PIN-QUELCONQUE')
 }
 T 'N6' 'lire : ce qui sert a modifier est inchange (affichage identique a l ancien affichage hors pinData ; modifier accepte la sortie de lire)' {
     $e = New-EnvTest 'n6c'; $s = New-SimBase
     $nodes = @((Nd (B 'manualTrigger') 'D'), (Nd (B 'code') 'C' @{ jsCode = 'return [{ json: { a: 1 } }];' }))
-    Add-SimWf $s 'WfPin0000003' ($script:Prefixe + 'pin modifiable') (Get-TagsOk) $false $nodes @{ executionOrder = 'v1' } @{ pinData = $pinSecret }
+    Add-SimWf $s 'WfPin0000003' ($script:Prefixe + 'pin modifiable') (Get-TagsOk) $false $nodes @{ executionOrder = 'v1'; saveDataSuccessExecution = 'all'; saveDataErrorExecution = 'all'; saveManualExecutions = $true } @{ pinData = $pinSecret }
     Add-SimWf $s 'WfSansPin001' ($script:Prefixe + 'sans pin') (Get-TagsOk) $false $nodes
     $r = Run -Env $e -Op 'lire' -Id 'WfPin0000003' -Sim $s
     $o = $r.Texte | ConvertFrom-Json
@@ -2082,7 +2091,7 @@ $FormeNoeuds = @(
     '{"name":"Table","type":"n8n-nodes-base.dataTable","typeVersion":1,"position":[0,0],"parameters":{"dataTableId":{"__rl":true,"mode":"id","value":"TableReg0001"}}}'
 )
 $FormeNoeudsTxt = '[' + ($FormeNoeuds -join ',') + ']'
-$FormeBase = '{"id":"' + $FormeId + '","name":"' + $FormeNom + '","active":false,"tags":[{"id":"' + $TagId + '","name":"nils-engine"}],"nodes":' + $FormeNoeudsTxt + ',"connections":{},"settings":{"executionOrder":"v1"}}'
+$FormeBase = '{"id":"' + $FormeId + '","name":"' + $FormeNom + '","active":false,"tags":[{"id":"' + $TagId + '","name":"nils-engine"}],"nodes":' + $FormeNoeudsTxt + ',"connections":{},"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true}}'
 $script:NFich = 0
 function Mut {
     param([string]$T, [string]$Old, [string]$New)
@@ -2154,15 +2163,15 @@ Add-Cas 'tags de l etat = null' ('"tags":[{"id":"' + $TagId + '","name":"nils-en
 Add-CasVariantes 'liste nodes' ('"nodes":' + $FormeNoeudsTxt) '"nodes":' @('{"a":1}', ('[' + $FormeNoeudsTxt + ']'), 'null', '"x"', '{}') 'E20'
 foreach ($v in @('[]', '[{}]', 'null', '"x"')) { Add-Cas ('connections = ' + $v + ' (fichier)') '"connections":{}' ('"connections":' + $v) 'E9' @('creer', 'modifier') }
 foreach ($v in @('[]', '[{}]', 'null', '"x"')) { Add-Cas ('connections = ' + $v + ' (etat)') '"connections":{}' ('"connections":' + $v) 'E20' @('publier') }
-foreach ($v in @('[{"executionOrder":"v1"}]', '[]', 'null', '"x"')) { Add-Cas ('settings = ' + $v + ' (fichier)') '"settings":{"executionOrder":"v1"}' ('"settings":' + $v) 'E9' @('creer', 'modifier') }
-foreach ($v in @('[{"executionOrder":"v1"}]', '[]', 'null', '"x"')) { Add-Cas ('settings = ' + $v + ' (etat)') '"settings":{"executionOrder":"v1"}' ('"settings":' + $v) 'E17' @('publier') }
-foreach ($v in @('["x"]', '[]', '"x"', '1', '[{"a":1}]')) { Add-Cas ('staticData = ' + $v) '"settings":{"executionOrder":"v1"}}' ('"settings":{"executionOrder":"v1"},"staticData":' + $v + '}') 'E9' @('creer', 'modifier') }
+foreach ($v in @('[{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true}]', '[]', 'null', '"x"')) { Add-Cas ('settings = ' + $v + ' (fichier)') '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true}' ('"settings":' + $v) 'E9' @('creer', 'modifier') }
+foreach ($v in @('[{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true}]', '[]', 'null', '"x"')) { Add-Cas ('settings = ' + $v + ' (etat)') '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true}' ('"settings":' + $v) 'E17' @('publier') }
+foreach ($v in @('["x"]', '[]', '"x"', '1', '[{"a":1}]')) { Add-Cas ('staticData = ' + $v) '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true}}' ('"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true},"staticData":' + $v + '}') 'E9' @('creer', 'modifier') }
 Add-Cas 'pinData = [{... jeton ...}]' '"connections":{}' '"connections":{},"pinData":[{"k":"jeton"}]' 'E20'
 # ---- reglages (E17)
-$SetO = '"settings":{"executionOrder":"v1"}'
-foreach ($v in @('["ConducteurV042"]', '[]', '{"a":1}', '1')) { Add-Cas ('errorWorkflow = ' + $v) $SetO ('"settings":{"executionOrder":"v1","errorWorkflow":' + $v + '}') 'E17' }
-foreach ($v in @('["workflowsFromSameOwner"]', '["any"]', '[]', '1', '{"a":1}')) { Add-Cas ('callerPolicy = ' + $v) $SetO ('"settings":{"executionOrder":"v1","callerPolicy":' + $v + '}') 'E17' }
-foreach ($v in @('[false]', '[true]', '[]', '"false"', '0', '{"a":1}')) { Add-Cas ('availableInMCP = ' + $v) $SetO ('"settings":{"executionOrder":"v1","availableInMCP":' + $v + '}') 'E17' }
+$SetO = '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true}'
+foreach ($v in @('["ConducteurV042"]', '[]', '{"a":1}', '1')) { Add-Cas ('errorWorkflow = ' + $v) $SetO ('"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true,"errorWorkflow":' + $v + '}') 'E17' }
+foreach ($v in @('["workflowsFromSameOwner"]', '["any"]', '[]', '1', '{"a":1}')) { Add-Cas ('callerPolicy = ' + $v) $SetO ('"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true,"callerPolicy":' + $v + '}') 'E17' }
+foreach ($v in @('[false]', '[true]', '[]', '"false"', '0', '{"a":1}')) { Add-Cas ('availableInMCP = ' + $v) $SetO ('"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true,"availableInMCP":' + $v + '}') 'E17' }
 
 foreach ($c in $script:FormeCas) {
     foreach ($op in $c.Ops) {
@@ -2178,10 +2187,10 @@ foreach ($c in $script:FormeCas) {
 foreach ($op in @('creer', 'modifier', 'publier')) {
     T 'D-A2' ('temoin : workflow de base accepte : ' + $op) { $r = Run-Forme $op $FormeBase; ($r.Code -eq 0) -and ($r.Ecritures -ge 1) }
 }
-Add-Temoin 'callerPolicy chaine' $SetO '"settings":{"executionOrder":"v1","callerPolicy":"workflowsFromSameOwner"}'
-Add-Temoin 'errorWorkflow chaine conforme' $SetO '"settings":{"executionOrder":"v1","errorWorkflow":"ConducteurV042"}'
-Add-Temoin 'errorWorkflow chaine vide' $SetO '"settings":{"executionOrder":"v1","errorWorkflow":""}'
-Add-Temoin 'availableInMCP false' $SetO '"settings":{"executionOrder":"v1","availableInMCP":false}'
+Add-Temoin 'callerPolicy chaine' $SetO '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true,"callerPolicy":"workflowsFromSameOwner"}'
+Add-Temoin 'errorWorkflow chaine conforme' $SetO '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true,"errorWorkflow":"ConducteurV042"}'
+Add-Temoin 'errorWorkflow chaine vide' $SetO '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true,"errorWorkflow":""}'
+Add-Temoin 'availableInMCP false' $SetO '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true,"availableInMCP":false}'
 Add-Temoin 'pinData objet vide' '"connections":{}' '"connections":{},"pinData":{}'
 Add-Temoin 'proxy null' '"proxy":""' '"proxy":null'
 Add-Temoin 'allowUnauthorizedCerts null' '"allowUnauthorizedCerts":false' '"allowUnauthorizedCerts":null'
@@ -2192,9 +2201,10 @@ Add-Temoin 'language du code absent' '"language":"javaScript",' ''
 Add-Temoin 'workflowId en chaine simple' '"workflowId":{"__rl":true,"mode":"id","value":"QsgMYbHgIoSNeYG2"}' '"workflowId":"QsgMYbHgIoSNeYG2"'
 Add-Temoin 'dataTableId en chaine simple' '"dataTableId":{"__rl":true,"mode":"id","value":"TableReg0001"}' '"dataTableId":"TableReg0001"'
 Add-Temoin 'source absente' '"source":"database",' ''
-Add-Temoin 'staticData objet' '"settings":{"executionOrder":"v1"}}' '"settings":{"executionOrder":"v1"},"staticData":{"k":1}}' @('creer', 'modifier')
-Add-Temoin 'staticData null' '"settings":{"executionOrder":"v1"}}' '"settings":{"executionOrder":"v1"},"staticData":null}' @('creer', 'modifier')
-Add-Temoin 'connections et settings absents' ',"connections":{},"settings":{"executionOrder":"v1"}' '' @('creer', 'modifier')
+Add-Temoin 'staticData objet' '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true}}' '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true},"staticData":{"k":1}}' @('creer', 'modifier')
+Add-Temoin 'staticData null' '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true}}' '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true},"staticData":null}' @('creer', 'modifier')
+# D-113 : attendu modifie. Avant : temoin accepte pour creer et modifier. Maintenant : settings absents sont acceptes a creer (le script pose les trois reglages), refuses a modifier (E17, voir le test D-113 correspondant).
+Add-Temoin 'connections et settings absents' ',"connections":{},"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true}' '' @('creer')
 Add-Temoin 'texte reindente (espaces, sauts de ligne)' '"nodes":[' ("`n  " + '"nodes": [' + "`n")
 foreach ($t in $script:FormeTemoins) {
     foreach ($op in $t.Ops) {
@@ -2205,7 +2215,7 @@ foreach ($t in $script:FormeTemoins) {
     }
 }
 T 'D-A2' 'temoin : creer force availableInMCP true a false (booleen exact) et accepte' {
-    $r = Run-Forme 'creer' (Mut $FormeBase $SetO '"settings":{"executionOrder":"v1","availableInMCP":true}')
+    $r = Run-Forme 'creer' (Mut $FormeBase $SetO '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true,"availableInMCP":true}')
     ($r.Code -eq 0) -and $r.Texte.Contains('availableInMCP true -> false')
 }
 T 'D-A2' 'supprimer : active = [false] refuse (E8), aucune ecriture ; active = false accepte' {
@@ -2425,8 +2435,9 @@ foreach ($ac in $CasseApp) {
 }
 foreach ($op in @('modifier', 'publier')) {
     T 'D-A3' ('appelant : temoin complet (casse exacte) accepte : ' + $op) { $r = Run-FormeApp $op $null; ($r.Code -eq 0) -and ($r.Ecritures -eq 1) }
-    T 'D-A3' ('appelant : temoin : cles non controlees dans une autre casse (noeud Foo, reglage Timezone2) acceptees : ' + $op) {
-        $r = Run-FormeApp $op { param($w) $n = Get-NoeudParNom $w 'Garde ok ?'; Add-Member -InputObject $n -NotePropertyName 'Foo' -NotePropertyValue 1; Add-Member -InputObject $w.settings -NotePropertyName 'Timezone2' -NotePropertyValue 'x' }
+    # N7 (N8N-C6) : attendu modifie. Avant : "(noeud Foo, reglage Timezone2) acceptees" ; une cle inconnue de noeud (Foo) est maintenant refusee par la comparaison de structure C3 (voir les tests N7) ; le reglage Timezone2 reste accepte.
+    T 'D-A3' ('appelant : temoin : cle non controlee de reglage (Timezone2) acceptee : ' + $op) {
+        $r = Run-FormeApp $op { param($w) Add-Member -InputObject $w.settings -NotePropertyName 'Timezone2' -NotePropertyValue 'x' }
         ($r.Code -eq 0) -and ($r.Ecritures -eq 1)
     }
 }
@@ -2438,10 +2449,10 @@ function Add-CasseForme {
     [void]$CasseForme.Add(@{ K = $K; N = $N; O = $O; V = $V; X = $X; Ops = $Ops; CP = $CodePublier })
 }
 Add-CasseForme 'K-20' '"language":"javaScript" -> "Language":"python" (noeud code)' '"language":"javaScript"' '"Language":"python"' 'E20'
-Add-CasseForme 'K-21' 'callerPolicy any -> "CallerPolicy":"any"' $SetO '"settings":{"executionOrder":"v1","CallerPolicy":"any"}' 'E17'
+Add-CasseForme 'K-21' 'callerPolicy any -> "CallerPolicy":"any"' $SetO '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true,"CallerPolicy":"any"}' 'E17'
 Add-CasseForme 'K-22' 'options : "Proxy" renseigne' '"proxy":""' '"Proxy":"http://p.exemple.test:8080"' 'E20'
 Add-CasseForme 'K-23' 'merge : "Mode":"combineBySql"' '"mode":"append"' '"Mode":"combineBySql"' 'E20'
-Add-CasseForme 'K-24' 'availableInMCP true -> "AvailableInMCP":true (refuse : plus de lecture insensible a la casse)' $SetO '"settings":{"executionOrder":"v1","AvailableInMCP":true}' 'E17'
+Add-CasseForme 'K-24' 'availableInMCP true -> "AvailableInMCP":true (refuse : plus de lecture insensible a la casse)' $SetO '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true,"AvailableInMCP":true}' 'E17'
 Add-CasseForme 'K-25' 'name et Name a la fois (JSON a cle en double)' ('"name":"' + $FormeNom + '"') ('"name":"' + $FormeNom + '","Name":"x"') 'E9' @('creer', 'modifier')
 Add-CasseForme 'K-07' 'name et Name a la fois dans l etat rendu par l API (JSON a cle en double : erreur technique)' ('"name":"' + $FormeNom + '"') ('"name":"' + $FormeNom + '","Name":"x"') '' @('publier') 1
 Add-CasseForme 'C5-20' 'allowUnauthorizedCerts -> AllowUnauthorizedCerts' '"allowUnauthorizedCerts":false' '"AllowUnauthorizedCerts":true' 'E20'
@@ -2452,8 +2463,8 @@ Add-CasseForme 'C5-24' 'locator : value -> Value (executeWorkflow)' '"workflowId
 Add-CasseForme 'C5-25' 'dataTableId -> DataTableId' '"dataTableId":{"__rl":true,"mode":"id","value":"TableReg0001"}' '"DataTableId":{"__rl":true,"mode":"id","value":"TableReg0001"}' 'E20'
 Add-CasseForme 'C5-26' 'credential du noeud HTTP : id -> Id' '"id":"WSQpdzVhUBRiXYDs"' '"Id":"WSQpdzVhUBRiXYDs"' 'E20'
 Add-CasseForme 'C5-27' 'noeud : position -> Position' '"name":"Declencheur","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":' '"name":"Declencheur","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"Position":' 'E20'
-Add-CasseForme 'C5-28' 'reglage errorWorkflow -> ErrorWorkflow' $SetO '"settings":{"executionOrder":"v1","ErrorWorkflow":"ConducteurV042"}' 'E17'
-Add-CasseForme 'C5-29' 'premier niveau : staticData -> StaticData' '"settings":{"executionOrder":"v1"}}' '"settings":{"executionOrder":"v1"},"StaticData":{"k":1}}' 'E9' @('creer', 'modifier')
+Add-CasseForme 'C5-28' 'reglage errorWorkflow -> ErrorWorkflow' $SetO '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true,"ErrorWorkflow":"ConducteurV042"}' 'E17'
+Add-CasseForme 'C5-29' 'premier niveau : staticData -> StaticData' '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true}}' '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true},"StaticData":{"k":1}}' 'E9' @('creer', 'modifier')
 Add-CasseForme 'C5-30' 'premier niveau : pinData -> PinData' '"connections":{}' '"connections":{},"PinData":{}' 'E9' @('creer', 'modifier')
 foreach ($c in $CasseForme) {
     foreach ($op in $c.Ops) {
@@ -2481,7 +2492,7 @@ T 'D-A3' 'modifier : etat actuel : noeud parameters -> Parameters, fichier exact
     ($r.Code -eq 2) -and $r.Texte.Contains('E20') -and ($r.Ecritures -eq 0)
 }
 T 'D-A3' 'modifier : etat actuel : reglage -> CallerPolicy, fichier exact : refus E17, aucune ecriture' {
-    $e = Mut $FormeBase $SetO '"settings":{"executionOrder":"v1","CallerPolicy":"any"}'
+    $e = Mut $FormeBase $SetO '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true,"CallerPolicy":"any"}'
     $r = Run-Forme 'modifier' $FormeBase $e
     ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and ($r.Ecritures -eq 0)
 }
@@ -2491,7 +2502,7 @@ foreach ($op in @('creer', 'modifier', 'publier')) {
     T 'D-A3' ('temoin : cles non controlees dans une autre casse (Foo, Autre, ExecutionOrder) acceptees : ' + $op) {
         $m = Mut $FormeBase '"name":"Fusion","type":"n8n-nodes-base.merge"' '"Foo":1,"name":"Fusion","type":"n8n-nodes-base.merge"'
         $m = Mut $m '"parameters":{"mode":"append"}' '"parameters":{"mode":"append","Autre":2}'
-        $m = Mut $m '"settings":{"executionOrder":"v1"}' '"settings":{"ExecutionOrder":"v1"}'
+        $m = Mut $m '"executionOrder":"v1"' '"ExecutionOrder":"v1"'
         $r = Run-Forme $op $m
         ($r.Code -eq 0) -and ($r.Ecritures -ge 1)
     }
@@ -2583,6 +2594,255 @@ T 'D-A2' 'statique : les seules lectures Get-N8nProp restantes ne sont pas des c
         if ($l -match 'Statut|Corps|Write-N8nLigne|\$exec ') { continue }
         $ok = $false
     }
+    $ok
+}
+
+# ================================================================== D-113 (N8N-C6) : journalisation des executions exigee ; aucun secret dans les traces vues par les agents
+# ---- E17 adapte : creer pose les trois reglages, modifier et publier refusent qu'on les desactive
+T 'D-113' 'creer : reglages absents : poses a all / all / true (corps envoye), affiches, journalises' {
+    $e = New-EnvTest 'd113a'; $s = New-SimBase
+    $w = Wf ($script:Prefixe + 'Journal') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1' }
+    $r = Run -Env $e -Op 'creer' -Fichier (Save-Json $w 'd113a.json') -Sim $s
+    $j = @(Get-Journal $e); $c = ConvertFrom-Json $s.LastBody
+    ($r.Code -eq 0) -and ($c.settings.saveDataSuccessExecution -ceq 'all') -and ($c.settings.saveDataErrorExecution -ceq 'all') -and ($c.settings.saveManualExecutions -eq $true) -and ($c.settings.executionOrder -ceq 'v1') -and
+        $r.Texte.Contains('saveDataSuccessExecution absent -> all') -and $r.Texte.Contains('saveDataErrorExecution absent -> all') -and $r.Texte.Contains('saveManualExecutions absent -> true') -and
+        ($j[0].reglage_force -ceq 'saveDataSuccessExecution,saveDataErrorExecution,saveManualExecutions') -and ($j[0].sha256_corps -ceq (Get-N8nSha256 -Texte $s.LastBody))
+}
+T 'D-113' 'creer : settings absents du fichier : poses aussi' {
+    $e = New-EnvTest 'd113b'; $s = New-SimBase
+    $w = [ordered]@{ name = ($script:Prefixe + 'Sans settings'); nodes = @((Nd (B 'manualTrigger') 'D')); connections = @{} }
+    $r = Run -Env $e -Op 'creer' -Fichier (Save-Json $w 'd113b.json') -Sim $s
+    $c = ConvertFrom-Json $s.LastBody
+    ($r.Code -eq 0) -and ($c.settings.saveDataSuccessExecution -ceq 'all') -and ($c.settings.saveDataErrorExecution -ceq 'all') -and ($c.settings.saveManualExecutions -eq $true)
+}
+T 'D-113' 'creer : ancien reglage none / none / false : remplace par all / all / true, affiche et journalise' {
+    $e = New-EnvTest 'd113c'; $s = New-SimBase
+    $w = Wf ($script:Prefixe + 'Ancien') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; saveDataSuccessExecution = 'none'; saveDataErrorExecution = 'none'; saveManualExecutions = $false }
+    $r = Run -Env $e -Op 'creer' -Fichier (Save-Json $w 'd113c.json') -Sim $s
+    $j = @(Get-Journal $e); $c = ConvertFrom-Json $s.LastBody
+    ($r.Code -eq 0) -and ($c.settings.saveDataSuccessExecution -ceq 'all') -and ($c.settings.saveDataErrorExecution -ceq 'all') -and ($c.settings.saveManualExecutions -eq $true) -and
+        $r.Texte.Contains('saveDataSuccessExecution none -> all') -and $r.Texte.Contains('saveManualExecutions false -> true') -and ($j[0].reglage_force -ceq 'saveDataSuccessExecution,saveDataErrorExecution,saveManualExecutions')
+}
+T 'D-113' 'creer : reglages deja a all / all / true : rien n est pose (journal vide)' {
+    $e = New-EnvTest 'd113d'; $s = New-SimBase
+    $w = Wf ($script:Prefixe + 'Deja') @((Nd (B 'manualTrigger') 'D')) (With3 @{ executionOrder = 'v1' })
+    $r = Run -Env $e -Op 'creer' -Fichier (Save-Json $w 'd113d.json') -Sim $s
+    $j = @(Get-Journal $e)
+    ($r.Code -eq 0) -and ($null -eq $j[0].reglage_force) -and -not $r.Texte.Contains('reglage pose')
+}
+T 'D-113' 'creer : availableInMCP true et reglages absents : les quatre sont traites, journal dans l ordre' {
+    $e = New-EnvTest 'd113e'; $s = New-SimBase
+    $w = Wf ($script:Prefixe + 'Quatre') @((Nd (B 'manualTrigger') 'D')) @{ executionOrder = 'v1'; availableInMCP = $true }
+    $r = Run -Env $e -Op 'creer' -Fichier (Save-Json $w 'd113e.json') -Sim $s
+    $j = @(Get-Journal $e); $c = ConvertFrom-Json $s.LastBody
+    ($r.Code -eq 0) -and ($c.settings.availableInMCP -eq $false) -and ($j[0].reglage_force -ceq 'availableInMCP,saveDataSuccessExecution,saveDataErrorExecution,saveManualExecutions')
+}
+foreach ($cas in @(
+        @{ N = 'saveDataSuccessExecution en tableau'; S = '{"executionOrder":"v1","saveDataSuccessExecution":["none"]}' },
+        @{ N = 'saveDataErrorExecution en objet'; S = '{"executionOrder":"v1","saveDataErrorExecution":{"a":1}}' },
+        @{ N = 'saveManualExecutions en tableau'; S = '{"executionOrder":"v1","saveManualExecutions":[false]}' },
+        @{ N = 'saveManualExecutions en chaine'; S = '{"executionOrder":"v1","saveManualExecutions":"false"}' },
+        @{ N = 'saveDataSuccessExecution nombre'; S = '{"executionOrder":"v1","saveDataSuccessExecution":0}' }
+    )) {
+    $cc = $cas
+    T 'D-113' ('creer : forme inattendue non reecrite, refus E17, aucune requete : ' + $cc.N) {
+        $e = New-EnvTest ('d113f_' + [guid]::NewGuid().ToString('N')); $s = New-SimBase
+        $txt = '{"name":"' + $script:Prefixe + 'Forme","nodes":[{"id":"a","name":"D","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,0],"parameters":{}}],"connections":{},"settings":' + $cc.S + '}'
+        $f = Join-Path $Tmp ('d113f_' + [guid]::NewGuid().ToString('N') + '.json'); [System.IO.File]::WriteAllText($f, $txt, $Utf8)
+        $r = Run -Env $e -Op 'creer' -Fichier $f -Sim $s
+        ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and ($s.Req.Count -eq 0)
+    }
+}
+foreach ($cas in @(
+        @{ N = 'saveDataSuccessExecution none'; O = '"saveDataSuccessExecution":"all"'; V = '"saveDataSuccessExecution":"none"' },
+        @{ N = 'saveDataErrorExecution none'; O = '"saveDataErrorExecution":"all"'; V = '"saveDataErrorExecution":"none"' },
+        @{ N = 'saveManualExecutions false'; O = '"saveManualExecutions":true'; V = '"saveManualExecutions":false' },
+        @{ N = 'saveDataSuccessExecution supprime'; O = '"saveDataSuccessExecution":"all",'; V = '' },
+        @{ N = 'saveManualExecutions supprime'; O = ',"saveManualExecutions":true'; V = '' }
+    )) {
+    $cc = $cas
+    foreach ($op in @('modifier', 'publier')) {
+        $oo = $op
+        T 'D-113' ('' + $oo + ' refuse un workflow qui desactive la journalisation : ' + $cc.N) {
+            $m = Mut $FormeBase $cc.O $cc.V
+            $r = Run-Forme $oo $m
+            ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and ($r.Ecritures -eq 0)
+        }
+    }
+}
+foreach ($op in @('modifier', 'publier')) {
+    $oo = $op
+    T 'D-113' ($oo + ' accepte all / all / true et les autres regles d E17 restent actives (callerPolicy any, availableInMCP true refuses)') {
+        $r0 = Run-Forme $oo $FormeBase
+        $r1 = Run-Forme $oo (Mut $FormeBase '"executionOrder":"v1"' '"executionOrder":"v1","callerPolicy":"any"')
+        $r2 = Run-Forme $oo (Mut $FormeBase '"executionOrder":"v1"' '"executionOrder":"v1","availableInMCP":true')
+        ($r0.Code -eq 0) -and ($r1.Code -eq 2) -and $r1.Texte.Contains('E17') -and ($r2.Code -eq 2) -and $r2.Texte.Contains('E17')
+    }
+}
+T 'D-113' 'modifier : le fichier sans settings est refuse (E17) : les reglages ne sont poses qu a creer' {
+    $m = Mut $FormeBase ',"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true}' ''
+    $r = Run-Forme 'modifier' $m
+    ($r.Code -eq 2) -and $r.Texte.Contains('E17') -and ($r.Ecritures -eq 0)
+}
+T 'D-113' 'appelant (jeton) : publier avec journalisation desactivee : refus E17 ; all / all / true : accepte' {
+    $r1 = Run-FormeApp 'publier' { param($w) $w.settings.saveManualExecutions = $false }
+    $r2 = Run-FormeApp 'publier' $null
+    ($r1.Code -eq 2) -and $r1.Texte.Contains('E17') -and ($r1.Ecritures -eq 0) -and ($r2.Code -eq 0)
+}
+
+# ---- expurgation sur des donnees d'execution realistes d'un webhook n8n (resultData.runData, en-tetes du noeud Webhook)
+$ExecReel = '{"id":"77","finished":true,"mode":"webhook","retryOf":null,"status":"success","startedAt":"2026-12-02T09:00:00.000Z","stoppedAt":"2026-12-02T09:00:01.500Z","workflowId":"ConducteurV042",' +
+    '"data":{"startData":{},"resultData":{"runData":{' +
+    '"Webhook campagne":[{"startTime":1764666000000,"executionTime":3,"executionStatus":"success","source":[],"data":{"main":[[{"json":{"headers":{"host":"n8n.exemple.test","user-agent":"curl/8.4.0","accept":"*/*","content-type":"application/json","content-length":"88","x-nils-campagne":"TOKEN-CAMPAGNE-ABC123","authorization":"Bearer TOKEN-BEARER-DEF456","X-Api-Key":"TOKEN-APIKEY-GHI789","X-Custom-Secret":"TOKEN-SECRET-JKL012","X-Auth-Extra":"TOKEN-AUTHEXTRA-STU901","x-forwarded-token":"TOKEN-FWD-WXY567","Cookie":"sid=TOKEN-COOKIE-MNO345"},"params":{},"query":{"mode":"essai"},"body":{"campagne":"CAMP-X","message":"bonjour"},"webhookUrl":"https://n8n.exemple.test/webhook/chemin-long","executionMode":"production"}}]]}}],' +
+    '"Garde campagne":[{"startTime":1764666000010,"executionTime":2,"executionStatus":"success","source":[{"previousNode":"Webhook campagne"}],"data":{"main":[[{"json":{"ok":true,"recu":"TOKEN-CAMPAGNE-ABC123","motif":"campagne CAMP-X ouverte"}}]]}}]' +
+    '},"lastNodeExecuted":"Garde campagne"},"executionData":{"contextData":{},"nodeExecutionStack":[],"metadata":{},"waitingExecution":{},"waitingExecutionSource":{}}},' +
+    '"workflowData":{"id":"ConducteurV042","name":"NILS appelant","active":true,"nodes":[' +
+    '{"name":"Webhook campagne","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[0,0],"parameters":{"httpMethod":"POST","path":"chemin-long","authentication":"headerAuth"},"credentials":{"httpHeaderAuth":{"id":"JetonCred0001","name":"NILS Campagne - jeton","value":"TOKEN-CREDVALUE-PQR678"}}},' +
+    '{"name":"Appel externe","type":"n8n-nodes-base.httpRequest","typeVersion":4,"position":[200,0],"parameters":{"url":"https://api.openai.com/v1/x","sendHeaders":true,"headerParameters":{"parameters":[{"name":"X-NILS-Campagne","value":"TOKEN-PAIR-ZAB890"},{"name":"Accept","value":"application/json"}]}}}],' +
+    '"connections":{},"settings":{"executionOrder":"v1"},"pinData":{"Webhook campagne":[{"json":{"headers":{"x-nils-campagne":"TOKEN-PIN-VWX234"},"body":{"epingle":"DONNEE-EPINGLEE-001"}}}]}}}'
+function Run-ExecReel {
+    param([string]$Json = $ExecReel, [string]$Id = '77')
+    $e = New-EnvTest ('d113x_' + [guid]::NewGuid().ToString('N')); $s = New-SimBase; $s.Ex[$Id] = $Json
+    $r = Run -Env $e -Op 'execution' -Id $Id -Sim $s
+    $r['Journal'] = [System.IO.File]::ReadAllText((Join-Path $e.Journal 'n8n_acces_journal.jsonl'), $Utf8)
+    return $r
+}
+$SecretsExec = @('TOKEN-CAMPAGNE-ABC123', 'TOKEN-BEARER-DEF456', 'TOKEN-APIKEY-GHI789', 'TOKEN-SECRET-JKL012', 'TOKEN-AUTHEXTRA-STU901', 'TOKEN-FWD-WXY567', 'TOKEN-COOKIE-MNO345', 'TOKEN-CREDVALUE-PQR678', 'TOKEN-PAIR-ZAB890', 'TOKEN-PIN-VWX234', 'DONNEE-EPINGLEE-001')
+T 'D-113' 'execution realiste : aucun jeton, en-tete d authentification, valeur de credential ni pinData dans la sortie ni le journal' {
+    $r = Run-ExecReel
+    $ok = ($r.Code -eq 0)
+    foreach ($sec in $SecretsExec) { if ($r.Texte.Contains($sec) -or $r.Journal.Contains($sec)) { $ok = $false; Write-Output ('   fuite : ' + $sec) } }
+    $ok -and $r.Texte.Contains($script:Expurge)
+}
+T 'D-113' 'execution realiste : le reste du diagnostic est conserve (en-tetes banals, corps, noeuds, statuts, ids et noms de credentials)' {
+    $r = Run-ExecReel
+    $t = $r.Texte
+    foreach ($k in @('n8n.exemple.test', 'curl/8.4.0', 'application/json', 'CAMP-X', 'bonjour', 'Webhook campagne', 'Garde campagne', 'executionStatus', 'success', 'JetonCred0001', 'NILS Campagne - jeton', 'lastNodeExecuted', 'campagne CAMP-X ouverte', 'essai')) { if (-not $t.Contains($k)) { Write-Output ('   perdu : ' + $k); return $false } }
+    $true
+}
+T 'D-113' 'execution realiste : la cle de l API (connue du script) n apparait jamais, meme dans un message d erreur d execution' {
+    $j = $ExecReel.Replace('"lastNodeExecuted":"Garde campagne"', '"lastNodeExecuted":"Garde campagne","error":{"message":"401 avec ' + $Cle + ' refuse"}')
+    $r = Run-ExecReel $j
+    ($r.Code -eq 0) -and -not $r.Texte.Contains($Cle) -and -not $r.Journal.Contains($Cle) -and $r.Texte.Contains('<cle>')
+}
+T 'D-113' 'execution : jeton recopie ailleurs dans les donnees (autre noeud, autre champ) : remplace aussi (valeur apprise de l en-tete)' {
+    $r = Run-ExecReel
+    -not $r.Texte.Contains('TOKEN-CAMPAGNE-ABC123') -and $r.Texte.Contains('"recu"')
+}
+T 'D-113' 'execution : en-tete d authentification sous un autre conteneur (requestHeaders), casse variable : expurge' {
+    $j = '{"id":"78","workflowId":"ConducteurV042","status":"error","data":{"resultData":{"runData":{"Appel":[{"error":{"requestHeaders":{"AUTHORIZATION":"Bearer TOKEN-REQ-AAA111","X-Token":"TOKEN-REQ-BBB222","Proxy-Authorization":"Basic TOKEN-REQ-CCC333","Accept":"text/plain"},"message":"echec"}}]}}}}'
+    $r = Run-ExecReel $j '78'
+    ($r.Code -eq 0) -and -not $r.Texte.Contains('TOKEN-REQ-') -and $r.Texte.Contains('text/plain') -and $r.Texte.Contains('echec')
+}
+T 'D-113' 'execution : en-tete dans une chaine JSON imbriquee, nom contenant token ou key : expurge ; texte libre "x-nils-campagne: valeur" : expurge' {
+    $j = '{"id":"79","workflowId":"ConducteurV042","status":"error","brut":"{\"X-Api-Token\":\"TOKEN-IMB-DDD444\",\"a\":1}","message":"requete x-nils-campagne: TOKEN-LIBRE-EEE555 refusee"}'
+    $r = Run-ExecReel $j '79'
+    ($r.Code -eq 0) -and -not $r.Texte.Contains('TOKEN-IMB-') -and -not $r.Texte.Contains('TOKEN-LIBRE-') -and $r.Texte.Contains('refusee')
+}
+T 'D-113' 'execution : pinData seul (sans en-tete) a la racine de workflowData : valeur non affichee' {
+    $j = '{"id":"80","workflowId":"ConducteurV042","status":"success","workflowData":{"pinData":{"N":[{"json":{"v":"VALEUR-PIN-ZZZ999"}}]},"nodes":[]}}'
+    $r = Run-ExecReel $j '80'
+    ($r.Code -eq 0) -and -not $r.Texte.Contains('VALEUR-PIN-ZZZ999')
+}
+T 'D-113' 'executions (liste) : seuls id, statut, dates et mode sont affiches ; aucune donnee ni jeton, meme si la reponse en porte' {
+    $e = New-EnvTest 'd113l'; $s = New-SimBase
+    $s.Ex['91'] = '{"id":"91","workflowId":"ConducteurV042","status":"success","mode":"webhook","startedAt":"2026-12-02T09:00:00.000Z","stoppedAt":"2026-12-02T09:00:01.000Z","data":{"headers":{"x-nils-campagne":"TOKEN-LISTE-FFF666"}},"headers":{"authorization":"TOKEN-LISTE-GGG777"}}'
+    $r = Run -Env $e -Op 'executions' -Id 'ConducteurV042' -Sim $s
+    $jr = [System.IO.File]::ReadAllText((Join-Path $e.Journal 'n8n_acces_journal.jsonl'), $Utf8)
+    ($r.Code -eq 0) -and $r.Texte.Contains("91`tsuccess`t") -and $r.Texte.Contains('1 execution(s).') -and -not $r.Texte.Contains('TOKEN-LISTE') -and -not $jr.Contains('TOKEN-LISTE')
+}
+# ---- lire : meme expurgation (en-tetes, paires nom/valeur, valeurs de credentials, pinData)
+T 'D-113' 'lire : en-tete du noeud, paire nom/valeur, valeur de credential, jeton recopie dans un code : non affiches ; ids et noms de credentials conserves ; avertissement' {
+    $e = New-EnvTest 'd113m'; $s = New-SimBase
+    $nodes = @(
+        (Nd (B 'httpRequest') 'Appel' @{ url = 'https://api.openai.com/v1/x'; sendHeaders = $true; headerParameters = @{ parameters = @(@{ name = 'X-NILS-Campagne'; value = 'TOKEN-LIRE-HHH111' }, @{ name = 'Accept'; value = 'application/json' }) }; options = @{ headers = @{ 'X-Api-Key' = 'TOKEN-LIRE-III222'; 'Accept-Language' = 'fr' } } } @{ openAiApi = @{ id = 'WSQpdzVhUBRiXYDs'; name = 'OpenAI NILS recette'; value = 'TOKEN-LIRE-JJJ333' } }),
+        (Nd (B 'code') 'Code' @{ jsCode = 'const t = "TOKEN-LIRE-HHH111"; return [{ json: { t } }];' })
+    )
+    Add-SimWf $s 'WfLire000001' ($script:Prefixe + 'lire secrets') (Get-TagsOk) $false $nodes
+    $r = Run -Env $e -Op 'lire' -Id 'WfLire000001' -Sim $s
+    $t = $r.Texte
+    ($r.Code -eq 0) -and -not $t.Contains('TOKEN-LIRE-') -and $t.Contains('AVERTISSEMENT') -and $t.Contains('WSQpdzVhUBRiXYDs') -and $t.Contains('OpenAI NILS recette') -and $t.Contains('application/json') -and $t.Contains('Accept-Language') -and $t.Contains('"fr"') -and $t.Contains('api.openai.com')
+}
+T 'D-113' 'lire : un workflow sans secret reste affiche tel quel, sans avertissement (non-regression)' {
+    $e = New-EnvTest 'd113n'; $s = New-SimBase
+    Add-SimWf $s 'WfLire000002' ($script:Prefixe + 'lire banal') (Get-TagsOk) $false @((Nd (B 'code') 'C' @{ jsCode = 'return [];' }) , (Nd (B 'httpRequest') 'H' @{ url = 'https://api.openai.com/v1/x'; authentication = 'predefinedCredentialType'; nodeCredentialType = 'openAiApi' } @{ openAiApi = @{ id = 'WSQpdzVhUBRiXYDs'; name = 'OpenAI NILS recette' } }))
+    $r = Run -Env $e -Op 'lire' -Id 'WfLire000002' -Sim $s
+    $attendu = ConvertTo-Json -InputObject (J $s.Wf['WfLire000002']) -Depth 100
+    ($r.Code -eq 0) -and ($r.Texte -ceq $attendu) -and -not $r.Texte.Contains('AVERTISSEMENT')
+}
+T 'D-113' 'lire : la cle de l API et l URL restent masquees' {
+    $e = New-EnvTest 'd113o'; $s = New-SimBase
+    Add-SimWf $s 'WfLire000003' ($script:Prefixe + 'lire cle') (Get-TagsOk) $false @((Nd (B 'code') 'C' @{ jsCode = ('// ' + $Cle + ' ' + $UrlBase) }))
+    $r = Run -Env $e -Op 'lire' -Id 'WfLire000003' -Sim $s
+    ($r.Code -eq 0) -and -not $r.Texte.Contains($Cle) -and -not $r.Texte.Contains($UrlBase)
+}
+
+# ================================================================== N7 (SEC-NE-26d) : toutes les cles d'un noeud de l'appelant sont comparees (casse exacte)
+foreach ($cle in @('Foo', 'extendsCredential', 'rewireOutputLogTo', 'foo', 'extendsCredentials')) {
+    foreach ($nom in @('Garde campagne', 'Garde ok ?', 'Mesurer')) {
+        foreach ($op in @('publier', 'modifier')) {
+            $kk = $cle; $nn = $nom; $oo = $op
+            T 'N7' ('appelant : cle inconnue ' + $kk + ' sur ' + $nn + ' : refus E19 (' + $oo + ')') {
+                (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w $nn) -NotePropertyName $kk -NotePropertyValue 'x' -Force } $oo) -ceq 'E19'
+            }
+        }
+    }
+}
+T 'N7' 'appelant : cle inconnue sur le webhook et sur le noeud executeWorkflow (valeur objet) : refus E19' {
+    $a = (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParType $w 'n8n-nodes-base.webhook') -NotePropertyName 'rewireOutputLogTo' -NotePropertyValue ([pscustomobject]@{ a = 1 }) -Force }) -ceq 'E19'
+    $b = (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParType $w 'n8n-nodes-base.executeWorkflow') -NotePropertyName 'extendsCredential' -NotePropertyValue @('x') -Force }) -ceq 'E19'
+    $a -and $b
+}
+T 'N7' 'appelant : cle inconnue de valeur null, vide ou fausse : refus E19 (une cle presente n est pas une cle absente)' {
+    $ok = $true
+    foreach ($v in @($null, '', $false, 0, @())) {
+        $vv = $v
+        if ((Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName 'Foo' -NotePropertyValue $vv -Force }) -cne 'E19') { $ok = $false }
+    }
+    $ok
+}
+T 'N7' 'appelant : cle de la reference ecrite avec une autre casse (typeversion) : refus (casse exacte)' {
+    $c = Chk-App { param($w) $n = Get-NoeudParNom $w 'Garde campagne'; $v = $n.typeVersion; [void]$n.PSObject.Properties.Remove('typeVersion'); Add-Member -InputObject $n -NotePropertyName 'typeversion' -NotePropertyValue $v }
+    $c -cin @('E19', 'E20')
+}
+T 'N7' 'appelant : cle de la reference retiree du noeud (typeVersion) : refus E19' {
+    (Chk-App { param($w) [void](Get-NoeudParNom $w 'Garde campagne').PSObject.Properties.Remove('typeVersion') }) -ceq 'E19'
+}
+T 'N7' 'appelant : exclusions admises toujours acceptees (id, position, webhookId, notes, notesInFlow, credentials differents, chemin du webhook, code de Parametres)' {
+    (Chk-App { param($w)
+            foreach ($n in $w.nodes) {
+                $n.id = 'autre-id-' + [guid]::NewGuid().ToString('N'); $n.position = @(42, 43)
+                Add-Member -InputObject $n -NotePropertyName notes -NotePropertyValue 'note' -Force
+                Add-Member -InputObject $n -NotePropertyName notesInFlow -NotePropertyValue $true -Force
+                Add-Member -InputObject $n -NotePropertyName webhookId -NotePropertyValue 'W-999' -Force
+            }
+            (Get-NoeudParType $w 'n8n-nodes-base.webhook').parameters.path = 'autre-chemin-long-9876'
+        }) -ceq 'OK'
+}
+T 'N7' 'appelant : cle inconnue presente a l identique dans la reference : acceptee ; valeur ou casse differente : refus' {
+    $ref = {
+        $o = (& $RefAppelantTravail) | ConvertFrom-Json
+        Add-Member -InputObject (Get-NoeudParNom $o 'Garde campagne') -NotePropertyName 'Foo' -NotePropertyValue 1 -Force
+        ConvertTo-Json -InputObject $o -Depth 100
+    }
+    $a = (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName 'Foo' -NotePropertyValue 1 -Force } 'publier' $ref) -ceq 'OK'
+    $b = (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName 'Foo' -NotePropertyValue 2 -Force } 'publier' $ref) -ceq 'E19'
+    $c = (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName 'foo' -NotePropertyValue 1 -Force } 'publier' $ref) -ceq 'E19'
+    $d = (Chk-App $null 'publier' $ref) -ceq 'E19'
+    $a -and $b -and $c -and $d
+}
+foreach ($op in @('publier', 'modifier')) {
+    $oo = $op
+    T 'N7' ('appelant de bout en bout : cle inconnue extendsCredential : refus E19, aucune ecriture (' + $oo + ')') {
+        $r = Run-FormeApp $oo { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName 'extendsCredential' -NotePropertyValue 'httpHeaderAuth' -Force }
+        ($r.Code -eq 2) -and $r.Texte.Contains('E19') -and ($r.Ecritures -eq 0)
+    }
+}
+T 'N7' 'la copie de travail de l appelant : aucune cle de noeud hors des cles connues (la comparaison ne refuse pas le fichier livre)' {
+    $w = [System.IO.File]::ReadAllText((Join-Path $Depot 'preparation\K2\campagnes\workflow_appelant_campagne.json'), $Utf8) | ConvertFrom-Json
+    $connues = @($script:CasseNoeud) + @('credentials')
+    $ok = $true
+    foreach ($n in $w.nodes) { foreach ($p in $n.PSObject.Properties) { if ($connues -cnotcontains $p.Name) { $ok = $false; Write-Output ('   cle inconnue : ' + $n.name + ' / ' + $p.Name) } } }
     $ok
 }
 
