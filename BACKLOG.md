@@ -3,6 +3,33 @@
 Tenu par ZEUS. Statuts : PROPOSÉ, PRÉPARÉ, À LANCER, EN COURS, EN ATTENTE, FAIT, TERMINÉE, SUSPENDUE.
 Priorité du programme (Kris, 29/11) : reprise effective des chantiers et première version opérationnelle de NILS ENGINE.
 
+## ▶ PHASE OPÉRATIONNELLE (D-114, 02/12/2026) — fait foi sur les sections plus anciennes
+
+GO 3. Commun à toutes les missions : pas de production, pas d'outil `mcp__`, aucun secret, hôte ni URL dans un fichier ; après un refus d'outil, arrêt sur le point et rapport (D-079).
+
+### Chaîne prioritaire
+
+| Id | Mission | Resp. | Prérequis | Écritures autorisées / livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|---|
+| OPS-01H | Accès n8n, puis confirmation ciblée : réglages D-113, politique n8n, dépendances de recette. **Lecture seule** (`lister`, `lire`, `executions`, `execution`) ; coût LLM 0 | hephaistos | E4 | `preparation/OPS/OPS-01H_n8n.md` ; sorties de `lire` hors dépôt | constats V/D/I ; aucune écriture n8n | EN COURS |
+| OPS-01P | `verifier` et `verifier_ecriture` sur EOS Recette et FanZone Recette ; coût 0 | poseidon | E4 | `preparation/OPS/OPS-01P_pg.md` | quatre résultats avec code de sortie | EN COURS |
+| OPS-01Q | Vérification indépendante des accès en lecture (`verifier` PG, `lister` et `lire` n8n) | qualys | OPS-01P rendue (verrou à un processus) | `preparation/OPS/OPS-01Q_acces.md` | verdict motivé | À LANCER |
+| OPS-02 | Avis court d'activation (journaux des deux scripts ; O-E4-1 ; clé créée avant le contrôle D-113) | security | OPS-01H, P, Q | `preparation/OPS/OPS-02_avis_activation.md` | verdict et réserves | À LANCER |
+| OPS-03 | Étapes 12 bis puis 12 ter : créer v0.4.2 et v0.4.2-r, mettre à jour l'appelant, simulations à coût nul | hephaistos | OPS-02 favorable, réserves levées | procédure `preparation/K2/n8n_acces/PROCEDURE_AGENTS.md` | identifiants, empreintes, simulations conformes | À LANCER |
+| OPS-04 | Campagnes : QR-01 et part réservée sur v0.4.2, étalonnage M8, QR-02 et part réservée sur v0.4.2-r (`ENV-QUALYS`, estimation 3 à 8 USD, alerte à 12 USD) | qualys (+ hephaistos pour les fenêtres) | OPS-03 | preuves de campagne, `qualification/` | critères Q de D-111 | À LANCER |
+| OPS-05 | **Comparatif v0.4.1 → v0.4.2 → v0.4.2-r** et appréciation conversationnelle et golfique ; restitution à Kris | qualys puis ZEUS | OPS-04 | `qualification/evaluation/` et synthèse produit | livrable prioritaire de Kris | À LANCER |
+
+### Chantiers de fond (indépendants de la chaîne, sans conflit de ressources)
+
+| Id | Chantier | État repris | Prochaine mission | Statut |
+|---|---|---|---|---|
+| V042R-E2 | v0.4.2-r étape 2 (lots C et B, RV-1) | contrat ENG-09 v1.3 ; environ 9,75 jours indicatifs au total | DEVOS, de préférence informé par le rejeu de l'étape 1 (OPS-04) | À LANCER |
+| V043 | v0.4.3, entonnoir, vers l'Alpha | ENG-05 v1.2 proposé ; partie technique indépendante de P-1 | contrat final et cas multitours | À LANCER |
+| GJ | Grand jeu, driving pilote | GJ-0.3 méthode ; S3-G recommandée par ZEUS ; documents dans `docs/reference/graphrag/` | cadrage du pilote driving par ATHÉNA ; GJ-0.2 [I] | À LANCER |
+| GRAPH | GraphRAG | 9 documents de référence reçus (D-105) | rattaché à GJ (méthode `graphe-secteur-nils`) | À LANCER avec GJ |
+| CARTES | Tables de cartes en recette (voie A) | O-5 validé ; définitions absentes du dépôt ; prompt CORE préparé | attendre l'extraction ciblée ; lecture de structure de recette possible par POSÉIDON après OPS-02 | EN ATTENTE (définitions) |
+| OUT-DIVERS | B-17 à B-19, O-26e-1, O-26d-2, R-1 et R-2 de v0.4.2 | notés | prochain cycle DEVOS du module concerné | EN RÉSERVE |
+
 > **▶ REPRISE (D-048, 29/11/2026)** : la suspension ci-dessous est levée. Les missions reprennent dans l'ordre d'ETAT.
 >
 > **Conditions de SECURITY (bloquantes pour l'événement visé)**

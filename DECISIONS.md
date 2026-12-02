@@ -1718,3 +1718,31 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - **Écart de ZEUS** : modification de `PROCEDURE_AGENTS.md` (lu par les tests C6) pendant la qualification. QUALYS l'a neutralisé sur extraction ; ZEUS a rejoué la suite après sa modification [V : 1350/1350, C6 6/6].
   - **Règle** : pas d'écriture sur un document lu par les tests pendant une qualification.
 - **Incident récurrent** : septième mission de DEVOS avec des commandes interdites tentées (heredoc, `git config --get`). Sans effet, l'outil les refuse ; rappel renforcé dans chaque mandat.
+
+## D-114. Séance 06 faite ; constat E4 positif ; passage en phase opérationnelle
+
+- **Date** : 02/12/2026. **Décideur** : Kris (mandat) ; ZEUS (constat). GO 3 en vigueur.
+- **Constat E4 (SEC-NE-27e)**, sans appel d'outil MCP et sans lancer les deux agents :
+  - **a. conforme** : la liste des types d'agents proposés à ZEUS contient `hephaistos` et `poseidon` [D ZEUS, sa propre session] ;
+  - **b. conforme au niveau des outils** : aucun outil dont le nom commence par `mcp__` n'est proposé à ZEUS, ni chargé ni différé ; aucun nom ne contient `supabase` [D ZEUS]. **E4 bis non déclenché** ;
+  - **c. conforme** : `main`, HEAD `ce9e652`, aucune modification d'un fichier suivi avant la présente écriture ; non suivis : `.claude/agents.avant_K6/`, les deux fichiers d'agents installés, les deux sauvegardes de `settings.json`, `etudes/ATLAS-E02/` [V `git status --short`].
+- **O-E4-1 (observation, à reprendre dans l'avis d'activation de SECURITY)** : le contexte de la session contient des **notices de serveurs MCP** (dont Supabase, n8n, Vercel, Drive, pilotage de l'ordinateur), alors qu'aucun de leurs outils n'est proposé. Les serveurs paraissent donc déclarés au niveau de l'application ; seul le refus `mcp__*` retire leurs outils [I]. Règle de mandat : aucun agent `general-purpose`, `claude` ou autre type à outils illimités n'est utilisé sur ce programme.
+- **Contrôles ZEUS complémentaires** :
+  - **19/19 empreintes** de la table de la fiche 06 identiques aux fichiers de `main` [V, `Get-FileHash`, 02/12] ;
+  - les deux fichiers d'agents installés ont, à la lecture, le contenu attendu [V lecture] ; leur empreinte est déclarée conforme par Kris [D] (ZEUS ne hache pas sous `.claude\agents`, commandes filtrées).
+- **Déclarations de Kris** [D] :
+  - huit agents présents, empreintes conformes ; six agents historiques et configuration inchangés ;
+  - n8n : `lister` code 0, refus hors périmètre `REFUS E8` code 2 ; journal présent ; clé à échéance du 28/02/2027 ;
+  - PostgreSQL : quatre fichiers présents.
+- **Manques** [I] :
+  - la clé n8n a été **créée avant** le contrôle des empreintes mises à jour avec D-113 : écart à l'ordre de la fiche, à apprécier par SECURITY ;
+  - réglages D-113 effectifs de l'appelant, politique n8n (dont le 4e credential) et isolation des dépendances de recette : à confirmer ;
+  - aucune connexion PostgreSQL réelle exécutée.
+- **Mandat de Kris du 02/12 (phase opérationnelle de NILS FACTORY)** :
+  - ordre : accès (HÉPHAÏSTOS, POSÉIDON, QUALYS) ; confirmation D-113, politique n8n, dépendances ; avis d'activation de SECURITY ; import de v0.4.2 et v0.4.2-r après levée des réserves ; campagnes QR ; comparatifs v0.4.1 → v0.4.2 → v0.4.2-r ;
+  - travaux à poursuivre : v0.4.2-r, v0.4.3 et l'entonnoir, grand jeu (driving pilote), GraphRAG, cartes en recette (voie A), autres chantiers engagés ;
+  - autonomie dans les mandats, décisions et budgets ; 50 USD, plafonds par enveloppe, alerte à 80 % ; contrôles proportionnés, pas de nouveau cycle d'audit général sans justification ;
+  - Kris n'est sollicité que pour : arbitrage produit, intervention technique incontournable, risque majeur, budget supplémentaire, mise en production ;
+  - **restitutions** : résultats fonctionnels, améliorations mesurables, écarts entre versions, limites et effet sur l'expérience, fonctions testables, arbitrages produit. Les rapports techniques restent dans le dépôt ;
+  - **livrable prioritaire** : le comparatif v0.4.1 → v0.4.2 → v0.4.2-r avec appréciation conversationnelle et golfique.
+- **Portée consignée par ZEUS** : ce mandat vaut GO de Kris pour les campagnes QR (dont la condition RB-25b.2 pour CAMP-QR-02), **après** l'avis d'activation de SECURITY, la levée des réserves et une simulation conforme.

@@ -2,7 +2,27 @@
 
 Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vérifié avec preuve, [D] déclaré avec source, [I] inconnu.
 
-## ▶▶▶▶ POINT DE REPRISE — 30/11/2026, soir, après D-098 — À LIRE EN PREMIER (fait foi sur les sections plus anciennes)
+## ▶▶▶▶▶ POINT DE REPRISE — 02/12/2026, phase opérationnelle, après D-114 — À LIRE EN PREMIER (fait foi sur tout ce qui suit)
+
+**Reprise sans cadrage** : relire ce bloc, D-112 à D-114, la section « PHASE OPÉRATIONNELLE » de `BACKLOG.md`. Un livrable absent = mission non faite.
+
+**Mandat** : D-114 (Kris, 02/12) + D-112 (autonomie) + D-113 (journalisation n8n). **GO 3**. Aucune production. Restitution à Kris : résultats produit seulement.
+
+**Git [V, 02/12]** : `main`, base `ce9e652`, puis commits de pilotage. Non suivis, à ne pas commiter par ZEUS : `.claude/agents*`, `.claude/settings.json.avant_*`, `etudes/ATLAS-E02/`.
+
+**Séance 06 : faite. Constat E4 positif** (D-114). 19/19 empreintes [V]. K5 actif. Aucun agent ne lit ni ne cite le dossier restreint.
+
+**Versions** : v0.4.1 `715e4388…` (importée en recette) ; v0.4.2 `d726e5fc…` (qualifiée sous réserve, fusionnée, **non importée**) ; v0.4.2-r étape 1 `0da0d185…` (acceptée sous réserve, fusionnée, **non importée**, effet sur le modèle **non mesuré**) ; appelant de référence `132ea866…`.
+
+**Budget [D]** : `ENV-KRIS` 0,05 USD sur 10 ; `ENV-DEVOS` 0/10 ; `ENV-QUALYS` 0/15 ; `ENV-BENCH` 0/15. Total 0,05 sur 50. Alerte à 80 %.
+
+**Chaîne prioritaire** (état détaillé dans BACKLOG) : OPS-01 accès → OPS-02 avis d'activation → OPS-03 import → OPS-04 campagnes QR → OPS-05 comparatif.
+
+**Délégations en cours** : voir BACKLOG, section « PHASE OPÉRATIONNELLE ».
+
+**Restes de Kris antérieurs, état [I]** (aucun ne bloque la chaîne prioritaire) : relevé P-1 (v0.4.3, partie débrief) ; relevé GJ-0.2 (grand jeu) ; envoi du prompt CORE sur les définitions de cartes (voie A) ; S3-G contre S3-F ; K3-5-1-r, K3-5-5-b, K3-5-6-b.
+
+## (précédent) POINT DE REPRISE — 30/11/2026, soir, après D-098
 
 **Phase** : recette et évaluation réelle. Boucle d'amélioration : premier cycle en cours (DLG01).
 
