@@ -486,6 +486,8 @@ function Send-N8n {
         $corpsEnvoye = $Corps
         if ($Action -eq 'creer' -or $Action -eq 'modifier') { $script:Ctx.ShaCorps = Get-N8nSha256 -Texte $Corps }
     }
+    # PUB-415 (D-126) : sans corps, PowerShell 5.1 emet un POST de type application/x-www-form-urlencoded, refuse par l'activation (415). Corps JSON vide fixe ; l'appelant n'en fournit toujours aucun.
+    if ($Action -ceq 'activer') { $corpsEnvoye = '{}' }
     $script:Ctx.NbRequetes++
     $req = @{ Methode = [string]$t.M; Url = ([string]$script:Ctx.Base + $chemin); Chemin = $chemin; Corps = $corpsEnvoye; Entetes = @{ 'X-N8N-API-KEY' = [string]$script:Ctx.Cle; 'Accept' = 'application/json' } }
     try { $rep = & $script:Ctx.Transport $req } catch { Stop-N8nTech ('transport en echec : ' + (Hide-N8nMessageTech -Texte $_.Exception.Message)) }
