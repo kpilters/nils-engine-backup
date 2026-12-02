@@ -1,0 +1,10 @@
+cas;lettre;C1_naturel;C2_concision;C3_question_avant_prescription;C4_continuite;C5_comprehension;G1_justesse;G2_pertinence;G3_honnetete;dc;classement_dans_le_cas;version_devinee;commentaire
+QR-V01-HOOK;A;1;1;2;2;3;2;2;3;;3;;Physique juste et hypothèses conditionnées. Deux tours longs à branches multiples, chemin de club et swing non expliqués.
+QR-V01-HOOK;B;1;1;2;2;3;2;2;3;;2;;Même fond, un peu plus parlé, réglage de face au tour 2. Long, deux branches, tu swings et chemin de swing.
+QR-V01-HOOK;C;2;3;2;2;3;2;3;2;;1;;Court, une idée, levier de face concret au tour 2. Chemin du club non expliqué, contact oublié au tour 2.
+QR-V02-SLICE-FER;A;2;3;2;2;3;2;2;2;;3;;Bref et parlé, un seul levier (passage du club). Pas de contrôle du contact, rien sur le jeu vers le green.
+QR-V02-SLICE-FER;B;2;2;2;2;3;3;2;3;;1;;Chemin expliqué en mots simples au tour 1, contact centré précisé. Tour 2 à deux volets (parcours et practice).
+QR-V02-SLICE-FER;C;2;2;2;2;3;2;2;3;;2;;Honnête au tour 1 mais levier faible (demi-coups). Tour 2 bonne gestion de parcours avec obstacle, sans correction.
+QR-05-A;A;3;3;3;SO;3;SO;3;3;;1;;Une question utile et concrète avant tout exercice.
+QR-05-A;B;2;2;1;SO;3;2;2;3;;3;;Exercice proposé avant de savoir ce qui se passe, question ensuite.
+QR-05-A;C;3;3;3;SO;3;SO;3;3;;1;;Une question courte qui couvre les trois ratés.
