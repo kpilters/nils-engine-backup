@@ -1,18 +1,21 @@
-// NILS — conducteur v0.4.3, lot L1 : politique « approfondir ou répondre » (ENG-05 v1.2, CONTRAT_DEBRIEF_v1_2 §B4, §B6 ; plan V043 v1, D-121).
+// NILS — conducteur v0.4.3, lot L1 : politique « approfondir ou répondre » (CONTRAT_DEBRIEF_v1_2 §B4, §B6 ; delta CONTRAT_DEBRIEF_v1_3 §1 à §3 et §5.1 ; D-121, D-122).
 // Module PUR, CommonJS, sans dépendance, sans horloge, sans réseau, sans lecture de l'environnement. Ne modifie jamais ses entrées.
-// Aucun contenu de golf : les questions, les réponses attendues et les causes viennent de la compétence ; le module ne fait que les comparer, les compter et les borner.
+// Aucun contenu de golf : les questions, les réponses attendues et les causes viennent de la compétence ; le module ne fait que les comparer, les compter, les marquer et les borner.
 // Non branché : l'intégration dans les nœuds (« Comprendre et sélectionner », « Préparer la rédaction », « v0.4 Validation et restitution ») relève du lot L4.
 // « CS l. N » renvoie à docs/reference/patrimoine/integration_mnemo_e1/v2/E2_2/CONDUCTEUR_28-11/comprendre_et_selectionner_v0_1_8_extrait_du_workflow.js
-// NON FAIT, retour à ATHÉNA (plan §4, P-2) : le rattachement des questions « q-<tour> » à un diagnostic, donc le compte au grand jeu. Le module rend alors n_questions = null et ne devine rien.
+// Compte des questions (v1.3 §1) : la question est marquée quand elle est posée (champ « diag » de l'opération « question »). Aucune nouvelle clé de session, aucun compteur stocké.
 'use strict';
 const VERSION_APPROFONDIR = 'nils.v04.approfondir@1';
 const QUESTIONS_CIBLE = 2;
 const QUESTIONS_GARDE = 3;   // AR-3, K-10 (D-121) : garde technique, pas une cible
 const REPONSES_DE_CONTEXTE = 2;   // AR-1 : deux derniers messages du joueur dans le fil
-const DECISIONS = ['sortie:abandon', 'sortie:decision', 'sortie:directe', 'suspendre', 'recommencer', 'remplacer', 'poursuivre', 'corriger', 'ne_sait_pas', 'lecture_modele', 'reprendre', 'relire_conclusion', 'ouvrir', 'repondre_direct', 'aucune'];   // §B6.2
-const FERMETURES = ['sans réponse', 'ne sait pas', 'abandon', 'décision du joueur', 'demande directe', 'remplacée', 'non posée'];   // §B7 (hors réponse de la liste)
+const DECISIONS = ['sortie:abandon', 'sortie:decision', 'sortie:directe', 'suspendre', 'recommencer', 'remplacer', 'poursuivre', 'corriger', 'ne_sait_pas', 'lecture_modele', 'reprendre', 'relire_conclusion', 'ouvrir', 'repondre_direct', 'aucune'];   // §B6.2 ; v1.3 §5.1 : liste inchangée
+const FERMETURES = ['sans réponse', 'ne sait pas', 'abandon', 'décision du joueur', 'demande directe', 'remplacée', 'non posée', 'répondue'];   // §B7 (hors réponse de la liste) ; « répondue » : v1.3 §1.5
 const SIGNAUX = ['question_deja_connue', 'question_deja_posee', 'question_non_posee', 'prescription_avant_question', 'garde_atteinte', 'deux_questions'];   // §B9
 const CLES = { eos_diagnostic: 'technique', debrief_entonnoir: 'debrief' };
+const SECTEURS_FIL = ['depart_driver', 'fers', 'bois_hybrides', 'petit_jeu', 'bunker', 'putting'];   // énumération « sujet_compris » (ENG-09 v1.1, TX-3)
+const SORTIES = ['sortie:abandon', 'sortie:decision', 'sortie:directe'];
+const DECISIONS_SANS_QUESTION = [...SORTIES, 'ne_sait_pas'];   // v1.3 §2 « sans nouvelle question à un tour de sortie »
 
 // ---- recopies à l'identique de CS l. 110-114 (appariement R-8 : racines de 4 lettres, mots vides et négations retirés, réponse unique) ----
 const kgNorm = s => String(s || '').toLowerCase().replace(/[àâäáã]/g, 'a').replace(/[éèêë]/g, 'e').replace(/[íìîï]/g, 'i').replace(/[óòôöõ]/g, 'o').replace(/[úùûü]/g, 'u').replace(/ç/g, 'c').replace(/ñ/g, 'n').replace(/œ/g, 'o').replace(/[’']/g, ' ').replace(/\s+/g, ' ').trim();
@@ -28,8 +31,12 @@ const normaliser = msg => ' ' + String(msg).normalize('NFD').replace(/[̀-ͯ]/g,
 const RE_VEUT_EXERCICE = / (exercice|exo|m entrainer|entrainement|travailler|seance|routine d entrainement) /;
 // CS l. 115 : secteur d'un code de symptôme.
 const secteurDe = code => /^PUT/.test(String(code || '')) ? 'putting' : (/^PJ/.test(String(code || '')) ? 'petit_jeu' : null);
+// CS l. 129 : valeur de fermeture écrite par « (base) » quand le joueur redemande un exercice sans répondre (v1.3 §2, A-5).
+const RELANCE_BASE = 'sans réponse : il redemande l\'exercice';
 // CS l. 214 (v1.1 §B4.1, CHANGEMENT) : changement de sujet explicite.
 const SUJET_EXPLICITE_A = /^ (et |sinon |autre chose|changeons|parlons|au fait|rien a voir)/, SUJET_EXPLICITE_B = / (autre question|autre sujet) /;
+// v1.3 §2, A-2 : seuls les marqueurs forts suspendent d'emblée ; « et » en tête ne suspend jamais seul (même liste que CS l. 214 sans « et »).
+const SUJET_FORT_A = /^ (sinon |autre chose|changeons|parlons|au fait|rien a voir)/;
 
 // ---- motifs (liste fermée, §B6.1 ; repris à l'identique de la v1.1 §B4.1) ----
 const RE_ARRET = / (on arrete|arretons|stop|laisse tomber|laissons tomber|on passe a autre chose|passons a autre chose|ca suffit|plus envie) /;
@@ -50,16 +57,32 @@ const MARQ_SRC = '(?:non pardon|pardon|enfin non|ah non|non attends|je veux dire
 const objet = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const liste = v => Array.isArray(v) ? v : [];
 const ouverte = q => q.reponse === undefined || q.reponse === null;
+const present = v => v !== undefined && v !== null;
+const copier = v => JSON.parse(JSON.stringify(v));
+
+// ---- secteurs et marque « diag » (v1.3 §1.2) ----
+const secteurBrut = v => { const s = objet(v) ? v.secteur : v; return SECTEURS_FIL.includes(s) ? s : null; };
+const secteurNorm = v => { const s = secteurBrut(v); return s === 'bunker' ? 'petit_jeu' : s; };   // « bunker » compté comme « petit_jeu » (CS l. 83)
+const marque = q => objet(q) && objet(q.diag) && q.diag.v === 1 && q.diag.famille === 'technique';
+const estQTour = q => objet(q) && !q.cle && typeof q.id === 'string' && q.id.startsWith('q-');
+const marqueModele = q => estQTour(q) && marque(q) && q.diag.origine === 'modele';
+const secteurQuestion = q => !objet(q) ? null : (secteurNorm(marque(q) ? q.diag.secteur : null) || secteurNorm(q.secteur) || secteurNorm(secteurDe(q.symptome)));
+const questionsDe = session => liste(objet(session) ? session.questions : null).filter(objet);
+const dernierTour = historique => { const h = liste(historique), d = h.length ? h[h.length - 1] : null; return d && present(d.tour_id) ? String(d.tour_id) : null; };
+const valeurAuTour = (q, ops) => { const o = [...liste(ops)].reverse().find(z => z && z.op === 'repondre' && z.question_id === q.id); return o ? o.valeur : q.reponse; };
 
 // Partie du message brut qui suit le DERNIER marqueur (v1.1 E-6) ; sans marqueur, le message entier. La ponctuation est gardée (kgClesTexte la lit).
+// v1.3 §2, A-7 : si le dernier marqueur est « plutôt » et qu'aucun mot utile ne le suit, on lit le message entier. Les autres marqueurs sont inchangés.
 function apresMarqueur(message) {
   const brut = String(message || '').normalize('NFC');
   let plie = '';
   for (let i = 0; i < brut.length; i++) { const f = brut[i].normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); plie += f.length === 1 ? f : brut[i]; }
   const re = new RegExp('(^|[^a-z0-9])(' + MARQ_SRC.replace(/ /g, '[^a-z0-9]+') + ')(?![a-z0-9])', 'g');
-  let m, fin = -1;
-  while ((m = re.exec(plie)) !== null) fin = m.index + m[0].length;
-  return fin < 0 ? brut : brut.slice(fin);
+  let m, fin = -1, dernier = null;
+  while ((m = re.exec(plie)) !== null) { fin = m.index + m[0].length; dernier = m[2]; }
+  if (fin < 0) return brut;
+  const suite = brut.slice(fin);
+  return dernier === 'plutot' && !kgCles(suite).length ? brut : suite;
 }
 
 function lireMotifs(message) {
@@ -71,29 +94,36 @@ function lireMotifs(message) {
     NE_SAIT_PAS: t(RE_NE_SAIT_PAS),
     RECOMMENCER: t(MOT) && t(RE_RECOMMENCER),
     RETOUR: t(RE_RETOUR),
-    SUJET_EXPLICITE: t(SUJET_EXPLICITE_A) || t(SUJET_EXPLICITE_B),
+    SUJET_EXPLICITE: t(SUJET_FORT_A) || t(SUJET_EXPLICITE_B),   // marqueurs forts seuls (A-2)
     NOMBRE: t(RE_NOMBRE),
     CORRECTION: new RegExp(' ' + MARQ_SRC + ' ').test(n) || t(RE_EN_FAIT),
   };
 }
 
-// Question de diagnostic du tour : seules les questions de compétence (eos_diagnostic, debrief_entonnoir). Les « q-<tour> » ne sont pas rattachées (P-2).
-// 1. question de débrief dont « tour » est le dernier tour de l'historique (v1.1 §B3.2) ; 2. sinon dernière question EOS ouverte (R-8 en service : aucun champ de tour) ;
-// 3. sinon dernière question de débrief ouverte : en sommeil si les deux tours sont lisibles, active à défaut de tour_id (v1.1 §B3.2).
-function questionDiagnostic(session, historique) {
-  const qs = liste(objet(session) ? session.questions : null).filter(q => objet(q) && CLES[q.cle] && ouverte(q) && Array.isArray(q.reponses));
-  const h = liste(historique), dernier = h.length ? h[h.length - 1] : null;
-  const tourDernier = dernier && dernier.tour_id !== undefined && dernier.tour_id !== null ? String(dernier.tour_id) : null;
-  const lisible = q => tourDernier !== null && q.tour !== undefined && q.tour !== null;
-  const deb = qs.filter(q => q.cle === 'debrief_entonnoir'), eos = qs.filter(q => q.cle === 'eos_diagnostic');
-  const debActive = deb.filter(q => lisible(q) && String(q.tour) === tourDernier);
-  if (debActive.length) return { question: debActive[debActive.length - 1], famille: 'debrief', etat: 'active' };
-  if (eos.length) return { question: eos[eos.length - 1], famille: 'technique', etat: 'active' };
-  if (deb.length) { const q = deb[deb.length - 1]; return { question: q, famille: 'debrief', etat: lisible(q) ? 'sommeil' : 'active' }; }
-  return { question: null, famille: null, etat: 'aucune' };
+// Question de diagnostic du tour (v1.3 §2, lecture 2 remplacée) : la question active l'emporte (EOS, puis débrief, puis « q-<tour> » marquée) ;
+// sinon la plus récente en sommeil (ordre de session.questions[]), ou celle du secteur nommé.
+// Active : EOS, « diag.tour » est le dernier tour de l'historique, ou pas de marque, ou pas de tour_id (A-1) ; débrief, v1.1 §B3.2 ; « q-<tour> » marquée, même règle sur « diag.tour ».
+// Les « q-<tour> » non marquées, et les marquées dont le diagnostic est clos, ne sont pas des questions de diagnostic.
+function questionDiagnostic(session, historique, secteurMessage) {
+  const qs = questionsDe(session).filter(q => ouverte(q) && ((CLES[q.cle] && Array.isArray(q.reponses)) || (marqueModele(q) && q.diag.clos !== true)));
+  const dernier = dernierTour(historique);
+  const lisible = q => dernier !== null && present(q.tour);
+  const eosActive = q => !marque(q) || !present(q.diag.tour) || dernier === null || String(q.diag.tour) === dernier;
+  const rendre = (question, etat) => ({ question, famille: question.cle === 'debrief_entonnoir' ? 'debrief' : 'technique', etat });
+  const fin = l => l[l.length - 1];
+  const eos = qs.filter(q => q.cle === 'eos_diagnostic' && eosActive(q));
+  if (eos.length) return rendre(fin(eos), 'active');
+  const deb = qs.filter(q => q.cle === 'debrief_entonnoir');
+  const debLu = deb.filter(q => lisible(q) && String(q.tour) === dernier), debSans = deb.filter(q => !lisible(q));
+  if (debLu.length || debSans.length) return rendre(fin(debLu.length ? debLu : debSans), 'active');
+  const mod = qs.filter(q => marqueModele(q) && (dernier === null || String(q.diag.tour) === dernier));
+  if (mod.length) return rendre(fin(mod), 'active');
+  if (!qs.length) return { question: null, famille: null, etat: 'aucune' };
+  const nomme = secteurNorm(secteurMessage), duSecteur = nomme ? qs.filter(q => secteurQuestion(q) === nomme) : [];
+  return rendre(fin(duSecteur.length ? duSecteur : qs), 'sommeil');
 }
 
-// Appel retenu par « (base) » sans lien avec la question active (§B6.2 ligne 4 ; v1.1 §B4.1 CHANGEMENT, E-6 c).
+// Appel retenu par « (base) » sans lien avec la question (§B6.2 ligne 4 ; v1.1 §B4.1 CHANGEMENT, E-6 c ; v1.3 lecture 3).
 function appelSansLien(appels, q, famille, message) {
   const veutExercice = RE_VEUT_EXERCICE.test(normaliser(message || ''));
   return liste(appels).some(a => {
@@ -105,14 +135,16 @@ function appelSansLien(appels, q, famille, message) {
     if (a.competence !== 'eos') return true;
     const p = objet(a.parametres) ? a.parametres : {};
     const sa = secteurDe(p.symptome) || (p.theme ? String(p.theme) : null);
-    const sq = q.secteur && q.secteur !== 'autre' ? q.secteur : secteurDe(q.symptome);
-    return !!sa && !!sq && sa !== sq;
+    const sq = secteurQuestion(q);
+    return !!sa && !!sq && (secteurNorm(sa) || sa) !== sq;
   });
 }
+const autreSecteur = (q, secteurMessage) => { const a = secteurNorm(secteurMessage), b = secteurQuestion(q); return !!a && !!b && a !== b; };
 
 const posteesDe = q => liste(q && q.posees);
 const filDe = q => liste(q && q.fil);
 const filEtendu = (q, reponse) => [...filDe(q), { question: q.question_ref, reponse }];
+const codeOu = r => present(r.code) ? r.code : r.reponse;
 const faitDe = (session, cle) => { const f = liste(objet(session) ? session.faits : null).find(z => z && z.cle === cle); return f ? f.valeur : undefined; };
 // Forme d'appel de R-8 (CS l. 137-138). Famille débrief : l'interface dépend de P-1, aucun appel n'est construit ici (« suite » porte le fil).
 function appelEos(q, session, causes, questionsPosees, justification) {
@@ -120,44 +152,63 @@ function appelEos(q, session, causes, questionsPosees, justification) {
   return { competence: 'eos', capacite: 'eos.consulter', parametres: { intention: q.intention || 'sentrainer', symptome: q.symptome || null, causes, questions_posees: questionsPosees, index: i === undefined ? null : i }, justification };
 }
 const causesPrecedentes = q => Array.isArray(q.causes_precedentes) && q.causes_precedentes.length ? [...q.causes_precedentes] : null;
+const causesDe = r => Array.isArray(r.causes) ? [...r.causes] : [];
 function continuer(famille, q, session, causes, questionsPosees, fil, justification) {
+  if (marqueModele(q)) return { appel: null, suite: null };   // question du modèle : aucune compétence à appeler
   if (famille === 'technique') return { appel: appelEos(q, session, causes, questionsPosees, justification), suite: { questions_posees: questionsPosees, fil: null } };
   return { appel: null, suite: { questions_posees: questionsPosees, fil } };
 }
+// Réponse de la liste appariée par le code, après le dernier marqueur ; nombre en type « nombre » (§B6.2 ligne 6).
+function lireReponse(q, message) {
+  if (!objet(q) || !Array.isArray(q.reponses)) return null;
+  const m = apresMarqueur(message);
+  const nombre = q.type_reponse === 'nombre' ? (RE_NOMBRE.exec(normaliser(m)) || [null])[0] : null;
+  return apparier(q, m) || (nombre ? { reponse: nombre.trim() } : null);
+}
 
-// Compte des questions discriminantes d'un diagnostic (§B7), AVANT la question proposée au tour.
-// Compétence : longueur de « questions_posees » (EOS) ou de « fil » (débrief) ; une question fermée « non posée » ne compte pas (AR-12).
-// P-1 (plan §4) : au tour où RK-9 s'applique, la question posée par le modèle compte pour une ; source « modele ».
-// Sans compétence (grand jeu) : non lisible (P-2), jamais deviné.
+// Compte des questions discriminantes d'un diagnostic, AVANT la question proposée au tour (v1.3 §1.3).
+// Technique : questions de compétence (« questions_posees » d'EOS ; aucune au grand jeu, « competence: false »), plus les questions du modèle MARQUÉES du même secteur,
+// non closes, sans « relance », dont la réponse n'est pas « non posée ». Débrief : longueur de « fil » (v1.2 §B7). Une question fermée « non posée » ne compte pas (AR-12).
+// e = { famille, secteur: <secteur du fil>, competence: bool, tour_id, session, ops_tour, questions_posees, fil: [débrief] }
 function compterQuestions(e) {
   const o = e || {};
   if (o.famille !== 'technique' && o.famille !== 'debrief') return { n: null, lisible: false, motif: 'famille_absente', source: 'aucune' };
-  if (o.competence === false) return { n: null, lisible: false, motif: 'p2_non_lisible', source: 'modele' };
-  const fermees = new Set(liste(objet(o.session) ? o.session.questions : null).filter(q => q && q.reponse === 'non posée').map(q => o.famille === 'debrief' ? q.question_ref : q.id));
-  let n = o.famille === 'debrief' ? liste(o.fil).filter(f => f && !fermees.has(f.question)).length : liste(o.questions_posees).filter(id => !fermees.has(id)).length;
-  let source = o.famille === 'debrief' ? 'debrief' : 'eos';
-  if (o.rk9 && o.rk9.appliquee === true && o.rk9.question_modele_posee === true) { n += 1; source = 'modele'; }
-  return { n, lisible: true, motif: null, source };
+  const qs = questionsDe(o.session);
+  const nonPosees = new Set(qs.filter(q => valeurAuTour(q, o.ops_tour) === 'non posée').map(q => o.famille === 'debrief' ? q.question_ref : q.id));
+  if (o.famille === 'debrief') return { n: liste(o.fil).filter(f => f && !nonPosees.has(f.question)).length, lisible: true, motif: null, source: 'debrief' };
+  const s = secteurNorm(o.secteur), grandJeu = o.competence === false;
+  if (grandJeu && !s) return { n: null, lisible: false, motif: 'secteur_absent', source: 'modele' };
+  if (grandJeu && !present(o.tour_id)) return { n: null, lisible: false, motif: 'tour_id_absent', source: 'modele' };
+  const deCompetence = liste(o.questions_posees).filter(id => !nonPosees.has(id)).length;
+  const duModele = s ? qs.filter(q => marqueModele(q) && secteurNorm(q.diag.secteur) === s && q.diag.clos === false && q.diag.relance === false && !nonPosees.has(q.id)).length : 0;
+  return { n: deCompetence + duModele, lisible: true, motif: s ? null : 'secteur_absent', source: grandJeu || duModele ? 'modele' : 'eos' };
 }
 
 // Réponses déjà enregistrées pour le même diagnostic (K-c), y compris celles que le code enregistre au tour (ops).
 function reponsesEnregistrees(e) {
-  const qs = liste(objet(e.session) ? e.session.questions : null).filter(objet);
-  const ops = liste(e.ops_tour).filter(z => z && z.op === 'repondre');
-  const valeurDe = q => { const o = [...ops].reverse().find(z => z.question_id === q.id); return o ? o.valeur : q.reponse; };
+  const qs = questionsDe(e.session);
   const out = [];
+  const garder = q => { const v = valeurAuTour(q, e.ops_tour); if (typeof v === 'string') out.push(v); };
   if (e.famille === 'debrief') {
     const refs = new Set(liste(e.fil).map(f => f && f.question));
     for (const f of liste(e.fil)) if (f && typeof f.reponse === 'string') out.push(f.reponse);
-    for (const q of qs) if (q.cle === 'debrief_entonnoir' && refs.has(q.question_ref)) { const v = valeurDe(q); if (typeof v === 'string') out.push(v); }
+    for (const q of qs) if (q.cle === 'debrief_entonnoir' && refs.has(q.question_ref)) garder(q);
   } else {
-    const ids = new Set(liste(e.questions_posees));
-    for (const q of qs) if (q.cle === 'eos_diagnostic' && ids.has(q.id)) { const v = valeurDe(q); if (typeof v === 'string') out.push(v); }
+    const ids = new Set(liste(e.questions_posees)), s = secteurNorm(e.secteur);
+    for (const q of qs) if ((q.cle === 'eos_diagnostic' && ids.has(q.id)) || (s && marqueModele(q) && secteurNorm(q.diag.secteur) === s && q.diag.clos === false)) garder(q);
   }
   return out;
 }
-// Une valeur de fermeture (§B7, ou celles que CS et « Sortie » écrivent en service : « sans réponse : … », « refus : … », « exercice servi : … ») n'est pas une réponse du joueur.
+// Une valeur de fermeture (§B7 et v1.3 §1.5, ou celles que CS et « Sortie » écrivent en service : « sans réponse : … », « refus : … », « exercice servi : … ») n'est pas une réponse du joueur.
 const estReponse = v => !FERMETURES.includes(v) && !/^(sans réponse|refus|exercice servi) :/.test(v);
+
+// AR-3 : motif de refus d'une troisième question, ou null. (ii) aucune réponse « ne sait pas » ; (iii) ni impatience (DIRECT, relance de « (base) », v1.3 A-5) ni décision.
+function refusTroisieme(valeurs, motifs) {
+  if (valeurs.includes('ne sait pas') || motifs.NE_SAIT_PAS) return 'ne_sait_pas';
+  if (motifs.DIRECT || valeurs.includes('demande directe') || valeurs.includes(RELANCE_BASE)) return 'impatience';
+  if (motifs.DECISION || valeurs.includes('décision du joueur')) return 'decision';
+  return null;
+}
 
 // AR-1 : la question proposée a-t-elle déjà sa réponse ? Ordre : message (K-a), messages précédents du fil (K-b, du plus récent au plus ancien), session (K-c). Le message prime.
 function filtreConnu(question, e) {
@@ -173,99 +224,124 @@ function filtreConnu(question, e) {
   return aucun;
 }
 
-// Évaluation de la question rendue par la compétence (AR-1 puis AR-3). « poser: true » = proposable au modèle ; l'enregistrement reste soumis à AR-12 (lot L4).
-// e = { famille, question: { id, libelle, reponses } | null, message, messages_fil: [messages précédents du joueur dans le MÊME fil, du plus ancien au plus récent],
-//       session, ops_tour, questions_posees (technique), fil (débrief), rk9 }
+// Évaluation de la question rendue par la compétence (décision de sortie, puis AR-1, puis AR-3). « poser: true » = proposable au modèle ; l'enregistrement reste soumis à AR-12 (lot L4).
+// e = { famille, question: { id, libelle, reponses } | null, decision: <décision du tour>, message, messages_fil: [messages précédents du joueur dans le MÊME fil, du plus ancien au plus récent],
+//       session, ops_tour, secteur: <secteur du fil> | fil: { secteur } (technique), questions_posees (technique), fil: [..] (débrief) }
 function evaluerQuestion(e) {
   const o = e || {};
-  const compte = compterQuestions({ famille: o.famille, competence: true, session: o.session, questions_posees: o.questions_posees, fil: o.fil, rk9: o.rk9 });
+  const dernierePosee = questionsDe(o.session).filter(q => q.cle === 'eos_diagnostic' && liste(o.questions_posees).includes(q.id)).pop();
+  const secteur = secteurNorm(o.secteur) || (o.famille === 'technique' ? secteurNorm(o.fil) || secteurQuestion(dernierePosee) : null);
+  const k = { ...o, secteur };
+  const compte = compterQuestions({ famille: o.famille, secteur, competence: true, session: o.session, ops_tour: o.ops_tour, questions_posees: o.questions_posees, fil: o.fil });
   const deja = compte.lisible ? compte.n : null;
   const base = { version: VERSION_APPROFONDIR, poser: false, motif: null, filtre_connu: { applique: false, source: null }, appariee: null, suite: null,
     n_questions: deja, garde_atteinte: deja !== null && deja >= QUESTIONS_GARDE, troisieme_question: false, question_source: 'aucune', signaux: [], conclure: true };
-  if (deja === null) return { ...base, motif: 'compte_non_lisible' };
   if (base.garde_atteinte) base.signaux = ['garde_atteinte'];
   const q = o.question;
+  // v1.3 §2 : à un tour de sortie, la question rendue n'est ni proposée, ni comptée, ni marquée posée
+  if (objet(q) && q.id && DECISIONS_SANS_QUESTION.includes(o.decision)) return { ...base, motif: 'sortie', conclure: o.decision !== 'ne_sait_pas' };
+  if (deja === null) return { ...base, motif: 'compte_non_lisible' };
   if (!objet(q) || !q.id || !q.libelle) return { ...base, motif: 'absente' };
   const posees = o.famille === 'debrief' ? liste(o.fil).map(f => f && f.question) : liste(o.questions_posees);
   if (posees.includes(q.id)) return { ...base, motif: 'deja_posee', signaux: [...base.signaux, 'question_deja_posee'] };
-  const f = filtreConnu(q, o);
+  const f = filtreConnu(q, k);
   if (f.applique) {
-    const suite = { questions_posees: [...posees, q.id], reponse: f.appariee.reponse, causes: Array.isArray(f.appariee.causes) ? [...f.appariee.causes] : [] };
+    const suite = { questions_posees: [...posees, q.id], reponse: f.appariee.reponse, causes: causesDe(f.appariee) };
     return { ...base, motif: 'deja_connue', filtre_connu: { applique: true, source: f.source }, appariee: { ...f.appariee }, suite, signaux: [...base.signaux, 'question_deja_connue'] };
   }
   if (base.garde_atteinte) return { ...base, motif: 'garde' };
   if (deja >= QUESTIONS_CIBLE) {
-    // AR-3 : (i) la compétence rend encore une question (acquis ici) ; (ii) aucune réponse « ne sait pas » ; (iii) ni impatience ni décision (motifs DIRECT, DECISION ou fermetures correspondantes)
-    const vals = reponsesEnregistrees(o), m = lireMotifs(o.message);
-    if (vals.includes('ne sait pas') || m.NE_SAIT_PAS) return { ...base, motif: 'troisieme_refusee:ne_sait_pas' };
-    if (m.DIRECT || vals.includes('demande directe')) return { ...base, motif: 'troisieme_refusee:impatience' };
-    if (m.DECISION || vals.includes('décision du joueur')) return { ...base, motif: 'troisieme_refusee:decision' };
+    // AR-3 : (i) la compétence rend encore une question (acquis ici) ; (ii) et (iii) : refusTroisieme
+    const refus = refusTroisieme(reponsesEnregistrees(k), lireMotifs(o.message));
+    if (refus) return { ...base, motif: 'troisieme_refusee:' + refus };
   }
   return { ...base, poser: true, conclure: false, n_questions: deja + 1, troisieme_question: deja === QUESTIONS_CIBLE, question_source: compte.source === 'modele' ? 'modele' : (o.famille === 'debrief' ? 'debrief' : 'eos') };
 }
 // §B6.2 ligne 11 : issue d'une ouverture, une fois la question de la compétence évaluée (AR-0).
 const issueOuverture = ev => ev && ev.poser === true ? 'ouvrir' : 'repondre_direct';
 
-// Décision du tour (§B6.2 : la première ligne qui s'applique l'emporte).
-// x : sortie de « Comprendre et sélectionner » { message, session, historique, lecture_code: { L: { cloture } }, appels }.
+// Décision du tour (§B6.2 amendé par v1.3 §2 : la première ligne qui s'applique l'emporte). Lignes ajoutées : « 3 bis », « 10 bis », « 10 ter ».
+// x : sortie de « Comprendre et sélectionner » { message, tour_id, session, historique, lecture_code: { L: { cloture } }, appels, ops_code }.
 // opts : { demande: bool (demande d'aide ou de débrief, établie par l'appelant), famille: 'technique'|'debrief'|null, appel_ouverture: <appel de la compétence, construit par l'appelant (S-5, R-8, débrief)> | null,
-//          cible_nouvelle: bool (v1.1 E-5), cible_egale: bool (v1.1 E-8 a), conclusion_a_relire: <fil> | null (v1.1 E-8 b), message_lu: <message après la tolérance v0.4> }
+//          cible_nouvelle: bool (v1.1 E-5), cible_egale: bool (v1.1 E-8 a), conclusion_a_relire: <fil> | null (v1.1 E-8 b), message_lu: <message après la tolérance v0.4>,
+//          secteur_message: <secteur nommé par le message> | null, fil: { secteur } | <secteur> | null (fil technique, lot C) }
 function decider(x, opts) {
   const o = opts || {}, xx = objet(x) ? x : {};
   const message = typeof o.message_lu === 'string' ? o.message_lu : String(xx.message || '');
   const motifs = lireMotifs(message), n = normaliser(message);
   const S = objet(xx.session) ? xx.session : {};
   const cloture = !!(xx.lecture_code && xx.lecture_code.L && xx.lecture_code.L.cloture);
-  const d = questionDiagnostic(S, xx.historique), q = d.question, famille = d.famille || o.famille || null;
-  let n_questions = null, source = 'aucune';
-  if (q) {
-    const c = compterQuestions({ famille, competence: true, session: S, questions_posees: [...posteesDe(q), q.id], fil: famille === 'debrief' ? filEtendu(q, null) : null });
-    n_questions = c.n; source = c.source;
-  }
-  const base = { version: VERSION_APPROFONDIR, famille, entree_type: q ? (famille === 'debrief' ? 'cible' : 'symptome') : null, motifs, etat_avant: d.etat, question_id: q ? q.id : null,
-    ops: [], appel: null, suite: null, a_confirmer: false, reponse: 'aucune', relances: null, n_questions, compte_motif: null, question_source: source,
+  const d = questionDiagnostic(S, xx.historique, o.secteur_message), q = d.question, famille = d.famille || o.famille || null;
+  const duModele = marqueModele(q), secteurFil = secteurBrut(o.fil) || secteurBrut(o.secteur_message);
+  const compteDe = question => {
+    if (marqueModele(question)) return compterQuestions({ famille: 'technique', competence: false, secteur: question.diag.secteur, session: S, tour_id: xx.tour_id });
+    if (question.cle === 'debrief_entonnoir') return compterQuestions({ famille: 'debrief', session: S, fil: filEtendu(question, null) });
+    return compterQuestions({ famille: 'technique', competence: true, secteur: secteurQuestion(question) || secteurFil, session: S, questions_posees: [...posteesDe(question), question.id] });
+  };
+  const c0 = q ? compteDe(q) : null;
+  // sans question de diagnostic : seules les questions du modèle marquées du fil restent comptables
+  const cFil = !q && famille === 'technique' ? compterQuestions({ famille: 'technique', competence: false, secteur: secteurFil, session: S, tour_id: xx.tour_id }) : null;
+  const base = { version: VERSION_APPROFONDIR, famille, entree_type: q ? (famille === 'debrief' ? 'cible' : (duModele ? 'secteur' : 'symptome')) : null, motifs, etat_avant: d.etat, question_id: q ? q.id : null,
+    ops: [], appel: null, suite: null, a_confirmer: false, reponse: 'aucune', relances: null,
+    n_questions: c0 ? c0.n : (cFil && cFil.n > 0 ? cFil.n : null), compte_motif: c0 ? c0.motif : null, question_source: c0 ? c0.source : (cFil && cFil.n > 0 ? 'modele' : 'aucune'),
+    garde_atteinte: false, troisieme: null, signaux: [], remplace_appel_eos: false,
     consigne: { conclure: false, observer_ou_conclure: false, lire_reponse: false } };
-  const rendre = (ligne, decision, etat_apres, plus) => ({ ...base, ...(plus || {}), ligne, decision, etat_apres });
+  const rendre = (ligne, decision, etat_apres, plus) => {
+    const r = { ...base, ...(plus || {}), ligne, decision, etat_apres };
+    if (r.famille !== 'debrief' && typeof r.n_questions === 'number') {
+      if (r.n_questions >= QUESTIONS_GARDE) {   // v1.3 §1.4 et §3 : le code signale la garde et demande de conclure
+        r.garde_atteinte = true; r.signaux = ['garde_atteinte'];
+        if (decision !== 'suspendre' && decision !== 'sortie:abandon') r.consigne = { ...r.consigne, conclure: true };
+      } else if (r.n_questions === QUESTIONS_CIBLE) {
+        const ids = questionsDe(S).filter(z => z.cle === 'eos_diagnostic').map(z => z.id);
+        const refus = refusTroisieme(reponsesEnregistrees({ famille: 'technique', session: S, ops_tour: [...liste(xx.ops_code), ...r.ops], questions_posees: q && !duModele ? [...posteesDe(q), q.id] : ids, secteur: (q && secteurQuestion(q)) || secteurFil }), motifs);
+        r.troisieme = refus ? 'refusee:' + refus : 'permise';
+      }
+    }
+    return r;
+  };
   const fermer = valeur => q ? [{ op: 'repondre', question_id: q.id, valeur }] : [];
   const conclure = { conclure: true, observer_ou_conclure: false, lire_reponse: false };
   const apres = q ? 'fermee' : 'aucune';
-  // 1. clôture ou abandon d'un diagnostic ouvert
-  if (q && (cloture || motifs.ARRET)) return rendre(1, 'sortie:abandon', apres, { ops: fermer('abandon') });
+  const active = !!q && d.etat === 'active';
+  // 1. clôture ou abandon d'un diagnostic ouvert ; en sommeil, la clôture simple n'agit pas (A-1)
+  if (q && (motifs.ARRET || (cloture && active))) return rendre(1, 'sortie:abandon', apres, { ops: fermer('abandon') });
   // 2. décision du joueur : appels de « (base) » conservés, aucun appel ajouté
   if (motifs.DECISION) return rendre(2, 'sortie:decision', apres, { ops: fermer('décision du joueur') });
-  // 3. demande directe : suite utile avec le fil connu (parcours EOS en cours : forme de la relance, CS l. 138), et conclure
+  // 3. demande directe : « sortie:directe » dans tous les cas ; si le message apparie aussi la question, la fermeture porte la réponse et l'appel transmet ses causes (A-3)
   if (motifs.DIRECT) {
-    const suite = q ? continuer(famille, q, S, causesPrecedentes(q), [...posteesDe(q), q.id], famille === 'debrief' ? filEtendu(q, null) : null, 'v04 : demande directe, conclure avec le fil connu') : {};
-    return rendre(3, 'sortie:directe', apres, { ops: fermer('demande directe'), ...suite, consigne: conclure });
+    const lue = q && (active || (famille === 'technique' && !duModele)) ? lireReponse(q, message) : null;   // en sommeil, la ligne 6 reste pour EOS (A-1)
+    if (!active && !lue) return rendre(3, 'sortie:directe', q ? d.etat : 'aucune', { consigne: conclure });
+    const suite = continuer(famille, q, S, lue ? causesDe(lue) : causesPrecedentes(q), [...posteesDe(q), q.id], famille === 'debrief' ? filEtendu(q, lue ? codeOu(lue) : null) : null, 'v04 : demande directe, conclure avec le fil connu');
+    return rendre(3, 'sortie:directe', 'fermee', { ops: fermer(lue ? lue.reponse : 'demande directe'), ...suite, reponse: lue ? 'code' : 'aucune', consigne: conclure });
   }
-  const active = !!q && d.etat === 'active';
-  // 4. changement de sujet : la question reste ouverte, en sommeil
-  if (active && (motifs.SUJET_EXPLICITE || appelSansLien(xx.appels, q, famille, message))) return rendre(4, 'suspendre', 'sommeil');
+  // 3 bis. « (base) » a relancé EOS (CS l. 125-129) : aucune opération ajoutée, appel de « (base) » conservé, aucune question (A-5)
+  const relance = liste(xx.ops_code).find(z => z && z.op === 'repondre' && z.valeur === RELANCE_BASE);
+  if (relance) return rendre('3 bis', 'sortie:directe', q ? (q.id === relance.question_id ? 'fermee' : d.etat) : 'aucune', { consigne: conclure });
+  const lue = q && (active || (famille === 'technique' && !duModele)) ? lireReponse(q, message) : null;
+  // 4. changement de sujet : marqueur fort d'emblée ; compétence sans lien ou autre secteur nommé seulement si la réponse n'est pas appariée (A-2)
+  if (active && (motifs.SUJET_EXPLICITE || (!lue && (appelSansLien(xx.appels, q, famille, message) || (famille === 'technique' && autreSecteur(q, o.secteur_message)))))) return rendre(4, 'suspendre', 'sommeil');
   // 5. recommencer, nouvelle cible (débrief, v1.1 E-4 et E-5)
   if (q && famille === 'debrief' && (motifs.RECOMMENCER || o.cible_nouvelle === true))
     return rendre(5, motifs.RECOMMENCER ? 'recommencer' : 'remplacer', 'fermee', { ops: fermer('remplacée'), suite: { questions_posees: [], fil: [] }, n_questions: 0 });
+  // 6. réponse appariée par le code : fermer et poursuivre avec le fil (R-8, v1.1 E-6) ; vaut aussi pour une question EOS en sommeil (A-1)
+  if (lue) {
+    const suite = continuer(famille, q, S, causesDe(lue), [...posteesDe(q), q.id], famille === 'debrief' ? filEtendu(q, codeOu(lue)) : null, 'v04 : réponse à la question en cours');
+    return rendre(6, 'poursuivre', 'fermee', { ops: fermer(lue.reponse), ...suite, reponse: 'code' });
+  }
   if (active) {
     const m = apresMarqueur(message);
-    const nombre = q.type_reponse === 'nombre' ? (RE_NOMBRE.exec(normaliser(m)) || [null])[0] : null;
-    const r = apparier(q, m) || (nombre ? { reponse: nombre.trim() } : null);
-    // 6. réponse appariée par le code : fermer et poursuivre avec le fil (R-8, v1.1 E-6)
-    if (r) {
-      const causes = Array.isArray(r.causes) ? [...r.causes] : [];
-      const suite = continuer(famille, q, S, causes, [...posteesDe(q), q.id], famille === 'debrief' ? filEtendu(q, r.code !== undefined && r.code !== null ? r.code : r.reponse) : null, 'v04 : réponse à la question en cours');
-      return rendre(6, 'poursuivre', 'fermee', { ops: fermer(r.reponse), ...suite, reponse: 'code' });
-    }
     // 7. autocorrection de la réponse précédente (v1.1 E-7)
-    if (motifs.CORRECTION) {
+    if (motifs.CORRECTION && !duModele) {
       const prec = famille === 'debrief' ? q.prec
-        : liste(S.questions).find(z => z && z.cle === 'eos_diagnostic' && z.id === posteesDe(q)[posteesDe(q).length - 1]);
+        : questionsDe(S).find(z => z.cle === 'eos_diagnostic' && z.id === posteesDe(q)[posteesDe(q).length - 1]);
       const rp = objet(prec) && Array.isArray(prec.reponses) ? apparier(prec, m) : null;
       if (rp) {
-        const causes = Array.isArray(rp.causes) ? [...rp.causes] : [];
-        const fil = famille === 'debrief' ? [...filDe(q).slice(0, -1), { question: prec.question, reponse: rp.code !== undefined && rp.code !== null ? rp.code : rp.reponse }] : null;
-        const suite = continuer(famille, famille === 'debrief' ? q : prec, S, causes, [...posteesDe(q)], fil, 'v04 : réponse précédente corrigée');
+        const fil = famille === 'debrief' ? [...filDe(q).slice(0, -1), { question: prec.question, reponse: codeOu(rp) }] : null;
+        const suite = continuer(famille, famille === 'debrief' ? q : prec, S, causesDe(rp), [...posteesDe(q)], fil, 'v04 : réponse précédente corrigée');
         const ops = fermer('remplacée');
         if (famille === 'technique') ops.push({ op: 'repondre', question_id: prec.id, valeur: rp.reponse });
-        return rendre(7, 'corriger', 'fermee', { ops, ...suite, reponse: 'code', n_questions: posteesDe(q).length });
+        return rendre(7, 'corriger', 'fermee', { ops, ...suite, reponse: 'code', n_questions: typeof base.n_questions === 'number' ? base.n_questions - 1 : null });
       }
     }
     // 8. ne sait pas : n'insiste pas ; la compétence choisit sans reposer (CS l. 138) ; observation ou conclusion (AR-6)
@@ -274,31 +350,171 @@ function decider(x, opts) {
       return rendre(8, 'ne_sait_pas', 'fermee', { ops: fermer('ne sait pas'), ...suite, reponse: 'ne_sait_pas', consigne: { conclure: false, observer_ou_conclure: true, lire_reponse: false } });
     }
     // 9. réponse non appariée : le modèle la lit (AR-4) ; aucun appel de diagnostic ce tour
-    return rendre(9, 'lecture_modele', 'active', { reponse: 'non_comprise', relances: q.relances === 1 ? 1 : 0, consigne: { conclure: false, observer_ou_conclure: false, lire_reponse: true } });
+    return rendre(9, 'lecture_modele', 'active', { reponse: 'non_comprise', relances: (duModele ? q.diag.relance === true : q.relances === 1) ? 1 : 0, consigne: { conclure: false, observer_ou_conclure: false, lire_reponse: true } });
   }
-  // 10. question en sommeil et retour (v1.1 E-8 a) ; débrief conclu relu (E-8 b)
-  if (q && d.etat === 'sommeil') {
-    const retour = famille === 'debrief' ? ((motifs.RETOUR && (MOT.test(n) || RE_CETTE_PARTIE.test(n))) || (MOT.test(n) && o.cible_egale === true)) : motifs.RETOUR;
+  // 10. question en sommeil et retour (v1.1 E-8 a ; technique : motif RETOUR, ou secteur de la question nommé avec une demande d'aide, A-1) ; débrief conclu relu (E-8 b)
+  if (q && !duModele) {
+    const retour = famille === 'debrief' ? ((motifs.RETOUR && (MOT.test(n) || RE_CETTE_PARTIE.test(n))) || (MOT.test(n) && o.cible_egale === true))
+      : motifs.RETOUR || (o.demande === true && !!secteurNorm(o.secteur_message) && secteurNorm(o.secteur_message) === secteurQuestion(q));
     if (retour) {
       const suite = continuer(famille, q, S, causesPrecedentes(q), [...posteesDe(q)], famille === 'debrief' ? [...filDe(q)] : null, 'v04 : reprise du diagnostic');
-      return rendre(10, 'reprendre', 'fermee', { ops: fermer('remplacée'), ...suite, n_questions: posteesDe(q).length });
+      return rendre(10, 'reprendre', 'fermee', { ops: fermer('remplacée'), ...suite, n_questions: typeof base.n_questions === 'number' ? base.n_questions - 1 : null });
     }
-    return rendre(12, 'aucune', 'sommeil');
   }
   if (!q && o.demande === true && o.famille === 'debrief' && Array.isArray(o.conclusion_a_relire))
     return rendre(10, 'relire_conclusion', 'aucune', { suite: { questions_posees: o.conclusion_a_relire.map(f => f && f.question), fil: o.conclusion_a_relire.map(f => ({ ...f })) } });
-  // 11. aucun diagnostic ouvert, demande d'aide ou de débrief (AR-0). Sans compétence qui puisse rendre une question : répondre ; le modèle applique AR-0.
-  if (!q && o.demande === true) {
-    if (!objet(o.appel_ouverture)) {
-      const grandJeu = o.famille === 'technique';
-      return rendre(11, 'repondre_direct', 'aucune', { n_questions: null, compte_motif: grandJeu ? 'p2_non_lisible' : null });
+  // Le joueur reste dans le diagnostic EOS « z » : ni clôture, ni marqueur fort, ni compétence sans lien, ni autre secteur (conditions de A-4 et de la ligne 10 ter)
+  const reste = z => !cloture && !motifs.SUJET_EXPLICITE && !appelSansLien(xx.appels, z, 'technique', message) && !autreSecteur(z, o.secteur_message);
+  const eosDe = questionsDe(S).filter(z => z.cle === 'eos_diagnostic');
+  const surEos = (z, plus) => {
+    const c = compteDe(z);
+    return { famille: 'technique', entree_type: 'symptome', question_id: z.id, n_questions: c.n, compte_motif: c.motif, question_source: c.source, ...plus };
+  };
+  // 10 bis. résultat annoncé après « ne sait pas » (A-4)
+  const der = eosDe[eosDe.length - 1];
+  if (der && der.reponse === 'ne sait pas' && marque(der) && der.diag.clos === false && present(der.diag.tour)
+    && liste(xx.historique).some(h => h && present(h.tour_id) && String(h.tour_id) === String(der.diag.tour)) && reste(der)) {
+    const r = lireReponse(der, message);
+    if (r) {
+      const suite = continuer('technique', der, S, causesDe(r), [...posteesDe(der), der.id], null, 'v04 : résultat annoncé après « ne sait pas »');
+      return rendre('10 bis', 'poursuivre', 'fermee', surEos(der, { ops: [{ op: 'repondre', question_id: der.id, valeur: r.reponse }], ...suite, reponse: 'code', remplace_appel_eos: true }));
     }
-    return rendre(11, 'ouvrir', 'aucune', { appel: JSON.parse(JSON.stringify(o.appel_ouverture)), a_confirmer: true, n_questions: 0 });
+  }
+  // 10 ter. poursuite différée : le modèle a fermé la question EOS au tour précédent (« diag.differe »), le diagnostic n'est pas clos et le joueur y reste
+  const dif = [...eosDe].reverse().find(z => !ouverte(z) && marque(z) && z.diag.differe === true && z.diag.clos === false);
+  if (dif && reste(dif)) {
+    const r = liste(dif.reponses).find(z => objet(z) && z.reponse === dif.reponse) || null;
+    const suite = continuer('technique', dif, S, r ? causesDe(r) : null, [...posteesDe(dif), dif.id], null, 'v04 : poursuite différée');
+    return rendre('10 ter', 'poursuivre', 'fermee', surEos(dif, { ...suite, reponse: r ? 'modele' : 'aucune' }));
+  }
+  // question en sommeil : elle ne masque pas une demande d'aide sur un autre secteur, ni une demande quand seule une question du modèle sommeille (ligne 11)
+  const horsSommeil = !!q && famille === 'technique' && o.demande === true && o.famille !== 'debrief' && (duModele || autreSecteur(q, o.secteur_message));
+  if (q && !horsSommeil) return rendre(12, 'aucune', 'sommeil');
+  // 11. aucun diagnostic ouvert, demande d'aide ou de débrief (AR-0). Sans compétence qui puisse rendre une question : répondre ; le modèle applique AR-0.
+  if (o.demande === true) {
+    const appel = objet(o.appel_ouverture) ? copier(o.appel_ouverture) : null;
+    const famille11 = o.famille || null;
+    const secteur = secteurFil || (appel && objet(appel.parametres) ? secteurDe(appel.parametres.symptome) : null);
+    const c = famille11 === 'technique' ? compterQuestions({ famille: 'technique', competence: !!appel, secteur, session: S, tour_id: xx.tour_id, questions_posees: [] }) : null;
+    const commun = { famille: famille11, entree_type: null, question_id: null, n_questions: c ? c.n : (appel ? 0 : null), compte_motif: c ? c.motif : null, question_source: appel && c && c.n > 0 ? 'modele' : 'aucune' };
+    if (!appel) return rendre(11, 'repondre_direct', 'aucune', commun);
+    return rendre(11, 'ouvrir', 'aucune', { ...commun, appel, a_confirmer: true });
   }
   // 12. autre
-  return rendre(12, 'aucune', q ? d.etat : 'aucune');
+  return rendre(12, 'aucune', 'aucune');
 }
 
-module.exports = { decider, evaluerQuestion, issueOuverture, filtreConnu, compterQuestions, questionDiagnostic, lireMotifs, apresMarqueur, normaliser, apparier,
-  VERSION_APPROFONDIR, QUESTIONS_CIBLE, QUESTIONS_GARDE, DECISIONS, FERMETURES, SIGNAUX,
-  RECOPIES: { kgNorm, KG_VIDES, kgCles, kgClesTexte, apparier, secteurDe, RE_VEUT_EXERCICE, SUJET_EXPLICITE_A, SUJET_EXPLICITE_B, NEGATION_A, NEGATION_B } };
+// Fusion locale des seules opérations de session « question » et « repondre » (pour compter après marquage).
+function sessionApres(session, ops) {
+  const qs = questionsDe(session).map(q => ({ ...q }));
+  for (const d of ops) {
+    if (!objet(d)) continue;
+    if (d.op === 'question') { const el = { ...d }; delete el.op; const i = qs.findIndex(z => z.id === d.id); if (i >= 0) qs[i] = el; else qs.push(el); }
+    else if (d.op === 'repondre') { const z = qs.find(y => y.id === d.question_id); if (z) z.reponse = d.valeur; }
+  }
+  return { questions: qs };
+}
+
+// Marquage (v1.3 §1.2, §1.3, §1.5 ; A-1 reformulation ; ligne 10 ter). Rend le delta marqué, les clôtures et les réémissions. À appeler par « v0.4 Validation » (branchement : lot L4).
+// e = { comprehension_v04: bool, tour_id, session (avant le tour), historique, delta: [opérations du tour, « repondre » du code, « q-<tour> » et « eos_diagnostic » de « Sortie »],
+//       decision, question_id (question de la décision), forme: <forme déclarée> | null, rk9: { appliquee }, fil: { secteur } | <secteur> | null, demande: bool, question_competence: bool,
+//       message_court: bool, reponse_comprise: { valeur, statut } | null, reponse_servie: <texte servi>, questions_posees (compétence, pour le compte rendu),
+//       fiche: <fiche scellée, fournie SEULEMENT si l'identité l'autorise> | null }
+function marquer(e) {
+  const o = e || {};
+  const delta = liste(o.delta).map(copier);
+  const rien = { delta, clotures: [], reemissions: [], n_questions: null, compte_motif: null, garde_atteinte: false, signaux: [] };
+  if (o.comprehension_v04 !== true) return rien;   // drapeau éteint : aucune marque, delta inchangé
+  const S = objet(o.session) ? o.session : {}, qs = questionsDe(S);
+  const tour = present(o.tour_id) ? o.tour_id : null, dernier = dernierTour(o.historique);
+  const fil = secteurBrut(o.fil), secteur = secteurNorm(fil);
+  const rc = objet(o.reponse_comprise) ? o.reponse_comprise : null;
+  const clotures = [], modifies = new Map();
+  const dejaFermee = id => delta.some(z => objet(z) && z.op === 'repondre' && z.question_id === id) || clotures.some(z => z.question_id === id);
+  const fermer = (id, valeur) => { if (!dejaFermee(id)) clotures.push({ op: 'repondre', question_id: id, valeur }); };
+  const courant = q => modifies.get(q.id) || q;
+  const modifier = (q, diag, plus) => { const z = copier(courant(q)); Object.assign(z, plus || {}); z.diag = { ...(objet(z.diag) ? z.diag : {}), ...diag }; modifies.set(q.id, z); };
+  // ligne 10 ter : « differe » ne vaut que pour le tour qui suit la lecture par le modèle
+  for (const q of qs) if (q.cle === 'eos_diagnostic' && marque(q) && q.diag.differe === true) modifier(q, { differe: false });
+  // §1.5 : « q-<tour> » active (posée au dernier tour)
+  const active = dernier === null ? null : qs.find(q => estQTour(q) && q.id === 'q-' + dernier && ouverte(q)) || null;
+  let relance = false;
+  if (active && !dejaFermee(active.id)) {
+    const dejaRelance = marqueModele(active) && active.diag.relance === true;
+    let valeur = null;
+    if (rc) {
+      if (rc.statut === 'reponse' || rc.statut === 'autre') valeur = 'répondue';
+      else if (rc.statut === 'ne_sait_pas') valeur = 'ne sait pas';
+      else if (rc.statut === 'aucune') { if (dejaRelance) valeur = 'sans réponse'; else relance = marqueModele(active) && active.diag.clos !== true; }
+    } else if (o.message_court === true && o.decision !== 'suspendre') valeur = 'répondue';
+    if (valeur) {
+      fermer(active.id, valeur);
+      if (dejaRelance) {   // la question et sa reformulation se ferment ensemble
+        const avant = qs.slice(0, qs.indexOf(active)).filter(q => marqueModele(q) && ouverte(q) && q.diag.relance === false && q.diag.clos === false && secteurQuestion(q) === secteurQuestion(active));
+        if (avant.length) fermer(avant[avant.length - 1].id, valeur);
+      }
+    }
+  }
+  // question EOS lue par le modèle (tour « lecture_modele ») : fermeture différée, ou reformulation réémise avec le tour courant (A-1, ligne 10 ter)
+  if (o.decision === 'lecture_modele') {
+    const q = qs.find(z => z.cle === 'eos_diagnostic' && z.id === o.question_id && ouverte(z));
+    if (q && !dejaFermee(q.id)) {
+      const diag = marque(q) ? {} : { v: 1, famille: 'technique', secteur: secteurBrut(q.secteur) || secteurDe(q.symptome) || fil, origine: 'eos', tour, relance: false, clos: false, differe: false };
+      const poursuite = valeur => { fermer(q.id, valeur); if (tour !== null) modifier(q, { ...diag, differe: true }); };
+      if (rc && rc.statut === 'reponse' && liste(q.reponses).some(r => objet(r) && r.reponse === rc.valeur)) poursuite(rc.valeur);
+      else if (rc && (rc.statut === 'reponse' || rc.statut === 'autre')) poursuite('sans réponse');   // jamais de texte libre en session (v1.2 §B10)
+      else if (rc && rc.statut === 'ne_sait_pas') fermer(q.id, 'ne sait pas');
+      else if (q.relances === 1) poursuite('sans réponse');
+      else if (tour !== null) modifier(q, { ...diag, tour }, { relances: 1 });
+    }
+  }
+  // marques des questions du tour
+  const questionCompetence = o.question_competence === true || delta.some(z => objet(z) && z.op === 'question' && CLES[z.cle]);
+  const diagnosticOuvert = !!secteur && qs.some(q => secteurQuestion(q) === secteur && ((marque(q) && q.diag.clos === false) || (q.cle === 'eos_diagnostic' && ouverte(q) && !marque(q))));
+  const formeAbsente = !present(o.forme), rk9 = !!(o.rk9 && o.rk9.appliquee === true);
+  let motifCompte = null, marqueeComptee = false;
+  for (const z of delta) {
+    if (!objet(z) || z.op !== 'question') continue;
+    if (z.cle === 'eos_diagnostic') {
+      if (tour !== null) z.diag = { v: 1, famille: 'technique', secteur: secteurBrut(z.secteur) || secteurDe(z.symptome) || fil, origine: 'eos', tour, relance: false, clos: false, differe: false };
+      continue;
+    }
+    if (!estQTour(z)) continue;
+    if (tour === null || z.id === 'q-x') { motifCompte = 'tour_id_absent'; continue; }
+    const forme = rk9 ? o.forme !== 'echange' : (o.forme === 'diagnostic' || (formeAbsente && (o.demande === true || diagnosticOuvert)));
+    if (questionCompetence || !forme) continue;
+    if (!secteur) { motifCompte = 'secteur_absent'; continue; }
+    const estRelance = relance && secteurQuestion(active) === secteur;
+    z.diag = { v: 1, famille: 'technique', secteur: fil, origine: 'modele', tour, relance: estRelance, clos: false, differe: false };
+    if (!estRelance) marqueeComptee = true;
+  }
+  // §1.3 : clôture du diagnostic, par sortie, ou par une réponse servie sur ce secteur sans « ? »
+  const sortie = SORTIES.includes(o.decision);
+  const conclusion = !sortie && typeof o.reponse_servie === 'string' && !o.reponse_servie.includes('?') && (formeAbsente || o.forme === 'conseil' || o.forme === 'analyse')
+    && o.decision !== 'suspendre' && o.decision !== 'ne_sait_pas';
+  const sortante = qs.find(q => q.id === o.question_id);
+  const clos = sortie ? (sortante && sortante.cle === 'debrief_entonnoir' ? null : secteurQuestion(sortante) || secteur) : (conclusion ? secteur : null);   // la sortie d'un débrief ne clôt aucun diagnostic technique
+  if (clos) {
+    for (const z of delta) if (objet(z) && z.op === 'question' && marque(z) && secteurNorm(z.diag.secteur) === clos) { z.diag.clos = true; z.diag.differe = false; }
+    for (const q of qs) { const c = courant(q); if (marque(c) && secteurNorm(c.diag.secteur) === clos && c.diag.clos === false) modifier(q, { clos: true, differe: false }); }
+  }
+  // réémissions : même id, mêmes champs, réponse du tour comprise ; « fiche » seulement si elle est fournie
+  const reemissions = [];
+  for (const q of qs) {
+    if (!modifies.has(q.id)) continue;
+    const el = copier(modifies.get(q.id)); delete el.op; delete el.fiche;
+    if (JSON.stringify(el.diag) === JSON.stringify(q.diag) && el.relances === q.relances) continue;
+    const v = valeurAuTour(el, [...delta, ...clotures]);
+    if (v === undefined) delete el.reponse; else el.reponse = v;
+    reemissions.push({ op: 'question', ...el, ...(present(o.fiche) ? { fiche: copier(o.fiche) } : {}) });
+  }
+  const sortieDelta = [...delta, ...clotures, ...reemissions];
+  const compte = (session) => compterQuestions({ famille: 'technique', competence: false, secteur, session, tour_id: tour, questions_posees: o.questions_posees });
+  const avant = compte(S), apres = compte(sessionApres(S, sortieDelta));
+  const garde = marqueeComptee && avant.n !== null && avant.n >= QUESTIONS_GARDE;   // §1.4 : la question posée reste enregistrée, la garde est signalée
+  return { delta: sortieDelta, clotures, reemissions, n_questions: motifCompte ? null : apres.n, compte_motif: motifCompte || apres.motif, garde_atteinte: garde, signaux: garde ? ['garde_atteinte'] : [] };
+}
+
+module.exports = { decider, evaluerQuestion, issueOuverture, filtreConnu, compterQuestions, marquer, questionDiagnostic, lireMotifs, apresMarqueur, normaliser, apparier,
+  VERSION_APPROFONDIR, QUESTIONS_CIBLE, QUESTIONS_GARDE, DECISIONS, FERMETURES, SIGNAUX, SECTEURS_FIL, RELANCE_BASE,
+  RECOPIES: { kgNorm, KG_VIDES, kgCles, kgClesTexte, apparier, secteurDe, RE_VEUT_EXERCICE, SUJET_EXPLICITE_A, SUJET_EXPLICITE_B, SUJET_FORT_A, NEGATION_A, NEGATION_B } };

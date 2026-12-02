@@ -1,16 +1,16 @@
 {
  "suite": "v0.4.3 L1-L2",
- "total": 34,
- "reussis": 34,
+ "total": 50,
+ "reussis": 50,
  "echecs": 0,
  "ignores": 0,
- "identifiants_attendus": 15,
+ "identifiants_attendus": 30,
  "identifiants_absents": [],
  "empreintes": {
-  "module": "6c1054c5cc6e95a416a2a219e52ded26ce880bf4a0ff0b0edf26ad193294c447",
-  "harnais": "e807c89346f2de6d4252532fe13596f64423dcb66e5a7c18b9eb26247341b5b4",
-  "fixtures": "5b54b5624534070cc1656337ac1f2e59ed65182b8d8693fd584f39de7260987d",
-  "tests": "5c0723ef8c9d4b05d3e856c71248d9d90d51047cc38de24f257262081b96ab06"
+  "module": "498b212c47deaf44ac606be2a60e34ee31f979828f71e99c9dc2fb7f206288c3",
+  "harnais": "1d48cfb5f815f3eaa11d0aef075d63894b48ce192bd39f854ffb74f5c31ce159",
+  "fixtures": "bf4b4bec04e960e5ca0b00d174b2af7c609126e40216cb429c95163bd915121c",
+  "tests": "b4768cdf8abde83c77c148d1df3cabc5e2c1bb806318bc059d4f7be3ebf27412"
  },
  "resultats": [
   {
@@ -30,7 +30,7 @@
   },
   {
    "groupe": "TA AR-0 répondre par défaut, approfondir sur besoin",
-   "nom": "TA-04 grand jeu (aucune compétence) : aucun appel, répondre ; compte non lisible (P-2), jamais deviné",
+   "nom": "TA-04 grand jeu (aucune compétence) : aucun appel, répondre ; compte lisible sur les seules questions marquées (v1.3 §1.3)",
    "ok": true
   },
   {
@@ -80,7 +80,7 @@
   },
   {
    "groupe": "TA AR-6 ne sait pas et test",
-   "nom": "TA-16 (harnais) : après « ne sait pas », la question n'est pas reposée et la troisième est refusée",
+   "nom": "TA-16 (harnais) : au tour « ne sait pas », aucune question n'est posée (v1.3 §2) ; plus tard la troisième est refusée",
    "ok": true
   },
   {
@@ -125,7 +125,82 @@
   },
   {
    "groupe": "L1 autres lignes de §B6.2",
-   "nom": "P-1 : au tour où RK-9 s'applique, la question du modèle compte pour la première (source « modele »)",
+   "nom": "P-1 : au tour où RK-9 s'applique, la question du modèle est marquée et compte pour la première (v1.3 §1.2 : la marque remplace « rk9 »)",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 marque « diag » et compte",
+   "nom": "TA-25 grand jeu : deux questions marquées, n = 2 ; troisième sous conditions ; au-delà, garde_atteinte et question gardée",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 marque « diag » et compte",
+   "nom": "TA-26 marquage : « diagnostic » marquée ; « clarification », « echange », question de calendrier non marquées ; « forme » absente selon §1.2",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 marque « diag » et compte",
+   "nom": "TA-27 conclusion : « clos » ; nouveau souci du même secteur : n = 0 ; « suspendre » et « ne_sait_pas » ne closent pas",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 marque « diag » et compte",
+   "nom": "TA-28 digression, autre secteur, retour : compte conservé, question répondue non reposée",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 marque « diag » et compte",
+   "nom": "TA-29 P-1 : tour RK-9, puis tour suivant avec EOS : compte additionné, sans double compte",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 marque « diag » et compte",
+   "nom": "TA-30 sans tour_id : aucune marque, « tour_id_absent »",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 arbitrages et clôtures",
+   "nom": "TA-31 A-1 : EOS active puis en sommeil ; « cela dépend », « je ne sais pas » non lus ; réponse appariée lue ; retour à la ligne 10",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 arbitrages et clôtures",
+   "nom": "TA-32 A-2 : « et … » apparié : « poursuivre » ; « et » avec autre secteur sans réponse : « suspendre » ; second tour d'AR-QR-13",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 arbitrages et clôtures",
+   "nom": "TA-33 A-3 : réponse et demande d'exercice au même message : « sortie:directe », réponse gardée, appel « eos » conservé",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 arbitrages et clôtures",
+   "nom": "TA-34 A-4 : résultat annoncé après « ne sait pas » relu (ligne 10 bis) ; hors conditions, aucun effet",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 arbitrages et clôtures",
+   "nom": "TA-35 A-5 : relance de « (base) » : « sortie:directe », aucune opération ajoutée, aucune question ; compte comme impatience",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 arbitrages et clôtures",
+   "nom": "TA-36 A-7 : « variante girafe plutôt » apparié (message entier, réponse unique) ; autres marqueurs inchangés",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 arbitrages et clôtures",
+   "nom": "TA-37 aux quatre décisions de sortie, aucune question rendue n'est posée, comptée ni marquée posée",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 arbitrages et clôtures",
+   "nom": "TA-38 ligne 10 ter : question EOS fermée par la lecture du modèle, appel au tour suivant ; « autre » : « sans réponse », sans causes ni reformulation",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.3 arbitrages et clôtures",
+   "nom": "TA-39 §1.5 : fermeture « répondue » (jamais lue comme une réponse), relance unique non comptée, puis « sans réponse »",
    "ok": true
   },
   {
@@ -141,6 +216,11 @@
   {
    "groupe": "L1 recopies et listes fermées",
    "nom": "motifs : chaque expression du contrat (§B6.1, v1.1 §B4.1) est présente telle quelle dans le module",
+   "ok": true
+  },
+  {
+   "groupe": "L1 recopies et listes fermées",
+   "nom": "marqueurs forts (v1.3 §2, A-2) : CS l. 214 sans « et », même liste que le contrat",
    "ok": true
   },
   {
@@ -170,7 +250,7 @@
   },
   {
    "groupe": "L2 harnais multitours et fusion T3",
-   "nom": "six tours synthétiques : question, réponse, suspension, réponse libre, résultat, demande directe ; au plus une question ouverte ; deux exécutions identiques",
+   "nom": "six tours synthétiques : question, réponse, suspension, réponse libre non lue en sommeil (v1.3 A-1), résultat, clôture ; au plus une question ouverte ; deux exécutions identiques",
    "ok": true
   },
   {
