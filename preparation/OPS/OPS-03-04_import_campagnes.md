@@ -5,15 +5,66 @@
 - **Outils MCP** : aucun outil `mcp__` ne m'est proposé (notices de serveurs présentes dans le contexte, aucune utilisée).
 - Rien n'est commité ; branche `eng/v043` non changée.
 
-## 0. État actuel (à lire pour reprendre)
+## 0. État actuel (à lire pour reprendre) : mis à jour après le lot 1
 
 | Point | État |
 |---|---|
-| Étape A, import | **incomplète** : arrêt au pas 12 bis.4.10 (`publier`), erreur technique HTTP 415, code 1 |
-| Étape B, campagnes | **aucune jouée** ; 0 tour, 0 USD ; cumul `ENV-QUALYS` 0 USD (déclaré, D-117) |
-| Appelant `4U4zWJNCNq1GNvk3` | **non publié** (inactif), `campagnes_ouvertes: []`, `ouvert_jusqu_au: null`, `conducteur_id` = v0.4.2 `tldnCqO3wxXzB1Nx`, contenu APP-3 [V relecture] |
-| Candidats | v0.4.1, v0.4.2, v0.4.2-r créés, inactifs, conformes au fichier de `main` [V] |
-| Blocage | `publier` ne fonctionne pas sur l'instance : aucune campagne ni le test (a) de 12 bis.5 ne sont possibles |
+| Étape A (12 bis) | **conforme** : `publier` en code 0, test (a) conforme à coût nul, canal refermé (§0 bis) |
+| Étape B, lot 1 | **arrêté au 2e tour** : `deux_erreurs_consecutives`, conducteur non exécutable (« Workflow is not active and cannot be executed. »), 0 tour abouti, 0,72 USD **estimé** inscrit au registre |
+| Lots 2 et 3 | **non lancés** (même cause attendue) |
+| Appelant `4U4zWJNCNq1GNvk3` | **non publié** (inactif), `campagnes_ouvertes: []`, `ouvert_jusqu_au: null`, `conducteur_id` = v0.4.2 `tldnCqO3wxXzB1Nx` [V relecture et `lister`] |
+| Candidats | v0.4.1, v0.4.2, v0.4.2-r inactifs, non modifiés depuis leur création [V `lister`] |
+| Cumul `ENV-QUALYS` | **0,72 USD** au registre de la recette [V synthèse] ; le contrôle du cumul répond désormais **`ARRET`** (§0 ter) |
+| Blocage | décision de ZEUS requise : publication des candidats, puis traitement du cumul (§0 quater) |
+
+## 0 bis. Reprise du 02/12 (D-128), après le correctif PUB-415
+
+Le tableau du §0 ci-dessus et les §4 à §8 décrivent l'état **avant** la reprise ; ce qui suit les remplace.
+
+- Branche `main` (`51ff70b`) ; `git diff --quiet refs/heads/main -- outils preparation/K2 qualification engine` : code 0 [V].
+- Empreintes [V] : `n8n_acces_commun.ps1` `d86ca5b6…2ad6f78` (blob `05dcdbfd…`), `n8n_acces.ps1` `ea5a8b9b…`, `campagne.ps1` `65395530…`, appelant `132ea866…`, `CODES_ADMIS_E15.txt` `ef4d937b…`, v0.4.1 `715e4388…`, v0.4.2 `d726e5fc…`, v0.4.2-r `0da0d185…`, `CAMP-QR-01` `cd24819a…`, `CAMP-QR-01-V041` `7ca321cc…`, `CAMP-QR-02` `ddbe97f2…`, ligne figée `fda99cc7…`.
+- Outils MCP : aucun outil `mcp__` ne m'est proposé (notices de serveurs présentes, aucune utilisée).
+
+### Étape A : conforme [V, journal du script ; heures du 02/12]
+
+| Pas | Opération | Résultat |
+|---|---|---|
+| §8.1 | `lister` | 4 workflows, tous inactifs |
+| 12 bis.4.7-9 | `depublier`, `modifier` (conducteur v0.4.2, campagnes fermées, échéance 03/12 01:00+01:00), `lire` | code 0 ; relecture conforme (14 nœuds, réglages `all`/`all`/`true`, `availableInMCP` false, `callerPolicy` `workflowsFromSameOwner`, chemin inchangé) |
+| 12 bis.4.10 | `publier` | **code 0** : le correctif PUB-415 est éprouvé sur l'instance |
+| 12 bis.5 (a) | `CAMP-INT-01`, `GO_CAMP_TEST12B_A` (consommée), `-MaxTours 1` | `1 tour(s), cout 0 USD, arret : refus:campagne_non_ouverte`, code 2 : **attendu**. Exécution 251370 : nœuds exécutés « Webhook campagne », « Paramètres », « Garde campagne », « Garde ok ? », « Répondre (refus) » ; « Inscrire registre » et conducteur non exécutés. Sorties : `C:\NILS\campagnes\CAMP-INT-01\20261202-213643` |
+| 12 bis.6 | `depublier`, `modifier` (`ouvert_jusqu_au: null`), `lire` | code 0 ; inactif, canal fermé |
+
+## 0 ter. Étape B, lot 1 : arrêt [V]
+
+**Avant le lot** : ligne figée `IDENTIQUE : 26 fichiers` (code 0) ; `HEAD` = `main`, rien de modifié sur les chemins de Q-1 ; simulation `GO_CAMP_SIM_QR01V042` code 0, 128 tours, 1,408 à 3,456 USD (un premier essai, tronqué par `Select-Object -First`, a rendu -1 ; rejoué sans troncature) ; cumul déclaré 0 (D-117) : `LANCEMENT_POSSIBLE`.
+
+**Fenêtre** (N-5) : `depublier`, `modifier` (`campagnes_ouvertes: ['CAMP-QR-01']`, échéance 03/12 00:30+01:00), relecture conforme, `publier` : tous en code 0.
+
+| Lot | Campagne / version | Référence | Dossier de sortie | Tours (ok) | Erreurs | Coût | Cumul registre |
+|---|---|---|---|---|---|---|---|
+| 1 | CAMP-QR-01 / v0.4.2 | `GO_CAMP_QR01V042_A` (**consommée**) | `C:\NILS\campagnes\CAMP-QR-01\20261202-213742` | 2 (0) sur 128 | `erreur_conducteur` = 2 (100 %) | 0,72 USD, entièrement « estimé » | 0,72 USD |
+| 2 | CAMP-QR-01-V041 / v0.4.1 | `GO_CAMP_QR01V041_A` (non consommée) | non joué | 0 | | 0 | |
+| 3 | CAMP-QR-02 / v0.4.2-r | `GO_CAMP_QR02V042R_A` (non consommée) | non joué | 0 | | 0 | |
+
+- Code de sortie 2, `arret : deux_erreurs_consecutives`, aucune alerte à 80 %. Processus non interrompu (fin par le script en une seconde environ).
+- **Cause** : exécutions 251371 et 251372 de l'appelant : tous les nœuds jusqu'à « Répondre (tour) » en succès ; le nœud « Conducteur visé » rend `Workflow is not active and cannot be executed.` `executions` du conducteur v0.4.2 : **0 exécution**. Ce n'est pas un refus `callerPolicy` (N-4) : l'appel échoue parce que le candidat n'est pas publié. L'effet de `callerPolicy` (`workflowsFromAList`, liste vide) reste **non éprouvé** [NV].
+- **Coût** : 0,36 USD par tour, motif `tour_en_erreur` (bornes de jetons), `appels_modele` = 0, jetons 0. Aucune dépense réelle chez le fournisseur n'est attendue [I, 0 exécution du conducteur] ; la facturation n'est pas observable. Au-delà de l'estimation haute par tour (0,027 USD) : motif d'arrêt du mandat.
+- Contrôle a posteriori du cumul déclaré (QR-OUTILS §4.2) : 0,72 - 0,72 = 0 : concordant.
+- **Gestes d'incident** : `depublier` d'abord, puis `modifier` (canal fermé), relecture conforme : code 0.
+- **Contrôle du cumul rejoué** (hors ligne, sans déclaration) : code 2, `ARRET`. Le coût observé de 0,36 USD par tour porte l'estimation haute à 0,432 par tour, soit 55,296 USD pour 128 tours : cumul projeté 56,016 > 12 USD ; `tours_max_sous_le_seuil` = 26. Cet effet vaut pour **tout** lancement `ENV-QUALYS` tant que cette synthèse est lue.
+
+## 0 quater. Suites proposées (décisions de ZEUS ; rien n'est fait)
+
+1. **Publication du candidat visé** pendant sa fenêtre (`publier` à l'ouverture, `depublier` à la fermeture). N-2 et les fiches ne la prévoient pas : accord de ZEUS requis (avis de SECURITY s'il le juge utile au titre de D-125), puis alignement des fiches. Les trois candidats n'ont qu'un déclencheur `executeWorkflowTrigger`, aucun webhook [V fichiers de relecture]. Le script admet `publier` sur le périmètre [V mode d'emploi] ; son résultat sur un candidat est [NV]. Un refus `callerPolicy` pourrait ensuite apparaître [NV].
+2. **Cumul** : le contrôle figé bloquera la relance. Il faut un accord écrit de ZEUS (Q-3) ou une correction par QUALYS (coût des tours en erreur non retenu comme coût observé). Attention : le script de gel refuse de figer une nouvelle ligne dès qu'une sortie `CAMP-QR-*` existe (QR-OUTILS §2.3). Je n'ai ni déplacé ni supprimé la sortie.
+3. **Relance du lot 1** : référence `GO_CAMP_QR01V042_B`, avec l'accord de ZEUS (QR-OUTILS §4.1). Un essai borné (`-MaxTours 1`) validerait l'appel du conducteur avant les 128 tours ; il demande aussi l'accord écrit de ZEUS.
+
+## 0 quinquies. Fichiers hors dépôt et écarts de la reprise
+
+- C-E3 : **rien supprimé** (aucun lot conforme). Dans `C:\NILS\campagnes\n8n_travail\` : les huit fichiers du §7, plus `executions_appelant.txt`, `executions_v042.txt`, `execution_test12b.json`, `execution_lot1_251371.json`, `execution_lot1_251372.json` (C-E1 ; à supprimer avec les autres).
+- Un refus d'outil : une commande commençant par `Start-Sleep 60` (contrôle du premier tour pendant le lot) a été bloquée par l'outil. L'attente n'a pas été retentée sous une autre forme ; la notification de fin du lot est arrivée aussitôt après, et l'analyse a porté sur la campagne terminée.
+- Fichier de travail modifié par un script de remplacement placé hors dépôt (même écart qu'au §7).
 
 ## 1. Contrôles préalables [V]
 

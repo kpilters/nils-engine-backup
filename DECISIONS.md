@@ -1878,3 +1878,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **N-1 mis à jour** ; fiche 06 alignée.
 - **GO de ZEUS** : HÉPHAÏSTOS reprend au §8 d'`OPS-03-04`, sous N-2 à N-8, Q-1, Q-3, Q-4.
 - La copie de travail reste sur `main` pendant les campagnes.
+
+## D-129. Lot 1 arrêté : les candidats inactifs ne sont pas appelables ; accord écrit sur le cumul
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS.
+- **Reprise OPS-04** [D HÉPHAÏSTOS] : `publier` de l'appelant en code 0 (PUB-415 prouvé en réel) ; test 12 bis.5 (a) conforme. Lot 1 : 2 tours, `Workflow is not active` sur le conducteur v0.4.2 ; arrêt automatique ; appelant refermé et dépublié. 0,72 USD inscrit au registre `ENV-QUALYS`, entièrement estimé (0 appel de modèle ; dépense réelle attendue nulle [I]).
+- **Publication des candidats** pendant une fenêtre : non prévue par N-2 ; avis court demandé à SECURITY (D-125).
+- **Accord écrit de ZEUS (Q-3)** : l'outil `controle_cumul_qr.mjs` extrapole le coût estimé de deux tours en erreur (0,36 par tour) à toute la campagne et répond `ARRET`. Ce n'est pas un coût observé. Pour les trois lots publics, la règle appliquée est le texte de Q-3 : **cumul du registre + estimation haute de la simulation ≤ 12 USD** (0,72 + 10,37 = 11,09 au plus). Le contrôle est rejoué et sa sortie conservée ; son `ARRET` dû à ce seul motif n'empêche pas le lancement. L'outil et la ligne figée ne sont pas modifiés ; correction de l'outil après le comparatif. Plafonds de l'appelant inchangés.
+- **Essai d'un tour** autorisé avant le lot 1 (`-MaxTours 1`, `GO_CAMP_ESSAI1V042_A`) ; lot 1 relancé sous `GO_CAMP_QR01V042_B`.
