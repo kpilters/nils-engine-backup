@@ -1947,3 +1947,30 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **L0** [D DEVOS] : lots C, B et RV-1 sur `eng/v042r-e2` ; candidat `4ec00b87…5873c` (55 nœuds), 313/313, versions antérieures vertes ; D-1 à D-3 établis, D-4 non ; rapport `engine/conducteur/V04_2R/RAPPORT_ENG-09_ETAPE2.md` (sur la branche). Non fusionné.
 - **A-1 (majeur)** : le contrat veut aucun appel `eos.*` sur S-5, mais le nœud gelé choisit une recherche fermée en recette sur des formulations courantes de putting et petit jeu ; l'appui EOS ne jouerait alors pas. Arbitrage confié à ATHÉNA, avec A-2, A-3, A-6, A-7, la règle de compte de Q-3 et E-1, E-2. Puis DEVOS, QUALYS, SECURITY (commit du script `f832c6e`, lignes E15).
 - Fusion seulement après CAMP-QR-02R sur le candidat d'étape 1.
+
+## D-138. Essais utilisateur terminés (TEST UTILISATEUR 01) ; orientations de Kris
+
+- **Date** : 03/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS. Texte : `qualification/utilisateur/TEST_UTILISATEUR_01_bilan_PO.md`.
+- 36 tours, 6 conversations, 0 erreur visible, 0,3992 USD [D Kris]. Kris a utilisé `/profil redaction` : **dérogation à K3-8 pour ses propres essais**, consignée (D-133).
+- Verdict : la forme progresse, pas l'intelligence diagnostique ou golfique. Faiblesses F01 à F05. Acquis à préserver (§3).
+- **Orientations** : priorité à l'intelligence diagnostique, à EOS, à GraphRAG et à la continuité ; pas de nouveau chantier de rédaction ; pas de questionnaire systématique ; **pas de correctifs golfiques spécifiques** : traiter la capacité générale à savoir quelles informations manquent ; aucune duplication entre les travaux de DEVOS (v0.4.2-r étape 2) et la v0.4.3 ; les travaux utiles ne sont pas stoppés ; moins de versions intermédiaires.
+- Kris **valide la poursuite de la qualification réservée** et prend acte de la non-conformité.
+- **Après la qualification** : rendez-vous stratégique de convergence vers la vision V2 (ENGINE et v0.4.3, EOS et GraphRAG, JEV et CORE, MNÉMO et Hindsight, TRAJECTOIRE, NPE, simplification de P9) ; feuille de route vers l'Alpha ; sans reconception générale ni nouvel audit.
+- **Suite (ZEUS)** : fermeture de la fenêtre de dialogue ; CAMP-QR-02R puis CAMP-QR-01R (QUALYS), M2 et M3, traces EOS des essais (F05) ; avant toute nouvelle correction de l'étape 2, revue de recouvrement avec la v0.4.3 (ATHÉNA) ; dossier de convergence (ATLAS).
+
+## D-139. ENG-09 v1.5 reçu ; mise en œuvre suspendue à la revue de recouvrement
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- `preparation/ENG-09/CONTRAT_V042R_v1_5.md` (ATHÉNA, proposé) : A-1 corrigeable sans nœud gelé (l'appel EOS remplace une recherche refusée en recette ; contenu utile non garanti), A-2, A-3, A-6, A-7, règle de compte Q-3, liste des termes admis (D-134 : « à l'impact » ; Kris décide chaque entrée, QUALYS tient le fichier).
+- **Mesure** (Q-3, Q-7) : applicable dès maintenant ; QUALYS fige règle et liste **avant** CAMP-QR-02R.
+- **Développement** : aucune action DEVOS avant la revue de recouvrement avec la v0.4.3 (D-138), qui porte aussi sur cette v1.5.
+- **K15-1** (consulter EOS sur une plainte sans demande ?) : porté au rendez-vous de convergence ; défaut : non.
+
+## D-140. Fenêtre de dialogue fermée ; partie réservée lancée ; accord de cumul
+
+- **Date** : 03/12/2026, 00:00. **Décideur** : ZEUS.
+- **OPS-07** (`preparation/OPS/OPS-07_fermeture_et_reserve.md`) [D HÉPHAÏSTOS] : dialogue fermé ; `ENV-KRIS` 0,457 USD (dont 0,399 pour les essais de Kris) ; fenêtre `CAMP-QR-02R` ouverte sur v0.4.2-r (étape 1) jusqu'au 03/12 05:58 (+01:00).
+- Copie de travail revenue sur `main` [V : candidat `0da0d185…`, script `5dae9fa6…`].
+- **Accord écrit (Q-3)** pour `CAMP-QR-02R` puis `CAMP-QR-01R` : même règle que D-129 (cumul du registre + estimation haute ≤ 12 USD ; 8,19 au plus après les deux).
+- Journaux du 30/11 de `CAMP-INT-01` portant l'hôte (hors dépôt) : masquage autorisé à HÉPHAÏSTOS à son prochain passage.
+- Copies de lecture des rapports restés sur branches : `preparation/CONVERGENCE_V2/copies_branches/` (non qualifiés).
