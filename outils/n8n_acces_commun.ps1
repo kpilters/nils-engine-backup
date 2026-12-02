@@ -878,7 +878,9 @@ function Get-N8nSignatureNoeud {
     [System.Array]::Sort($tri, [System.StringComparer]::Ordinal)
     foreach ($f in $tri) {
         $v = Get-N8nBrut $N $f
-        if ($f -ceq 'parameters') { $s += ';' + $f + '=' + (ConvertTo-N8nCanon -V $v -ExclureCles $excl) } else { $s += ';' + $f + '=' + (ConvertTo-N8nCanon -V $v) }
+        # N7-a (SEC-NE-26e) : le nom de la cle est encode en JSON, pour qu'une cle contenant = ou ; ne puisse pas imiter d'autres cles (la concatenation devient injective).
+        $fe = ConvertTo-Json -InputObject ([string]$f) -Compress
+        if ($f -ceq 'parameters') { $s += ';' + $fe + '=' + (ConvertTo-N8nCanon -V $v -ExclureCles $excl) } else { $s += ';' + $fe + '=' + (ConvertTo-N8nCanon -V $v) }
     }
     return $s
 }
@@ -1410,6 +1412,8 @@ function Invoke-N8nOperation {
         $corps = New-N8nCorps -Brut $brut -Suffixe $Suffixe
         # C5 (A2) : availableInMCP a la valeur booleenne true est force a false, a creer seulement, AVANT les controles et le calcul de l'empreinte du corps ; affiche et journalise.
         $stc = $corps['settings']
+        # D-A3 (N8N-C6b) : le controle de casse des reglages precede tout forcage ; une cle de reglage d'une autre casse est refusee (E17), jamais remplacee en silence.
+        Assert-N8nCasse $stc $script:CasseReglages 'E17' 'settings'
         # D-A2 : seul le booleen exact true est force ; [true], "true" ou tout autre type ne l'est pas et est refuse ensuite par E17.
         $mcpc = Get-N8nBrut $stc 'availableInMCP'
         if ((Test-N8nProp $stc 'availableInMCP') -and ($mcpc -is [bool]) -and $mcpc) {

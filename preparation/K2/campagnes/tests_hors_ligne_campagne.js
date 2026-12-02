@@ -39,7 +39,8 @@ const garde = (b, p) => run('Garde campagne', [{}], { [NW]: { body: b }, [NP]: O
 // ---- Structure
 const txt = fs.readFileSync(path.join(D, 'workflow_appelant_campagne.json'), 'utf8');
 attendu('14 nœuds, inactif, hors MCP, un seul déclencheur : le webhook', wf.nodes.length === 14 && wf.active === false && wf.settings.availableInMCP === false && wf.nodes.filter(n => /Trigger$|webhook$/.test(n.type) && !/respond/i.test(n.type)).length === 1);
-attendu('B1 : aucune donnée d\'exécution conservée (succès none, erreur none, exécutions manuelles non enregistrées)', wf.settings.saveDataSuccessExecution === 'none' && wf.settings.saveDataErrorExecution === 'none' && wf.settings.saveManualExecutions === false);
+// ATTENDU MODIFIE, impose par D-113 (N8N-C6b) : l'ancien attendu B1 (SEC-NE-19) exigeait succes none, erreur none, executions manuelles non enregistrees ; D-113 exige la journalisation des executions (all, all, true).
+attendu('D-113 : journalisation des exécutions exigée (succès all, erreur all, exécutions manuelles enregistrées) ; remplace B1', wf.settings.saveDataSuccessExecution === 'all' && wf.settings.saveDataErrorExecution === 'all' && wf.settings.saveManualExecutions === true);
 const wh = wf.nodes.find(n => n.type === 'n8n-nodes-base.webhook');
 attendu('webhook POST, authentification par en-tête (jeton comparé par n8n), réponse par nœud', wh.parameters.httpMethod === 'POST' && wh.parameters.authentication === 'headerAuth' && wh.parameters.responseMode === 'responseNode' && wh.credentials.httpHeaderAuth.name === 'NILS Campagne - jeton');
 attendu('chemin du webhook à remplacer (aucun chemin devinable livré)', /^A_REMPLACER/.test(wh.parameters.path));

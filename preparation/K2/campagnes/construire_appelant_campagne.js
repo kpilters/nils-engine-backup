@@ -44,7 +44,7 @@ const connections = {
   [AUT]: { main: [[lien(0, ENT)], [lien(0, REPR)]] },
   [ENT]: { main: [[lien(0, COND)]] }, [COND]: { main: [[lien(0, MES)]] }, [MES]: { main: [[lien(0, INS)]] }, [INS]: { main: [[lien(0, REPT)]] },
 };
-const wf = { name: 'NILS — Appelant de campagne candidat v0.4.1 (inactif, non exécuté)', nodes, connections, active: false, settings: { executionOrder: 'v1', availableInMCP: false, saveDataSuccessExecution: 'none', saveDataErrorExecution: 'none', saveManualExecutions: false } /* B1 (SEC-NE-19) : aucune donnée d'exécution conservée */, pinData: {}, tags: [] };
+const wf = { name: 'NILS — Appelant de campagne candidat v0.4.1 (inactif, non exécuté)', nodes, connections, active: false, settings: { executionOrder: 'v1', availableInMCP: false, saveDataSuccessExecution: 'all', saveDataErrorExecution: 'all', saveManualExecutions: true } /* D-113 (remplace B1 de SEC-NE-19) : journalisation des executions exigee (all, all, true) ; le jeton y reste conserve (limite acceptee par Kris) */, pinData: {}, tags: [] };
 fs.writeFileSync(path.join(__dirname, 'workflow_appelant_campagne.json'), JSON.stringify(wf, null, 2) + '\n');
 const codes = {}; for (const n of nodes) if (n.type === 'n8n-nodes-base.code') codes[n.name] = n.parameters.jsCode;
 fs.writeFileSync(path.join(__dirname, 'codes_noeuds_campagne.json'), JSON.stringify(codes, null, 1) + '\n');

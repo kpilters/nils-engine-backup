@@ -2477,6 +2477,37 @@ foreach ($c in $CasseForme) {
         }
     }
 }
+# N8N-C6b (QUAL-N8N-R4, regression D-A3 a creer) : K-13, K-14 et C5-08 joues sur creer, modifier et publier ; le controle de casse des reglages precede tout forcage de creer.
+# Cas A-c17, A-c18, A-c20 de QUALYS. Une cle de reglage D-113 d'une autre casse est refusee (E17), jamais remplacee en silence, et la trace ne dit jamais "absent".
+$SetCle = '"saveDataSuccessExecution":"all","saveDataErrorExecution":"all","saveManualExecutions":true'
+$CasseReglagesC6b = @(
+    @{ K = 'K-13'; N = 'saveDataSuccessExecution -> SaveDataSuccessExecution'; O = '"saveDataSuccessExecution":"all"'; V = '"SaveDataSuccessExecution":"all"' },
+    @{ K = 'K-14'; N = 'saveManualExecutions -> SaveManualExecutions'; O = '"saveManualExecutions":true'; V = '"SaveManualExecutions":true' },
+    @{ K = 'C5-08'; N = 'saveDataErrorExecution -> SaveDataErrorExecution'; O = '"saveDataErrorExecution":"all"'; V = '"SaveDataErrorExecution":"all"' },
+    @{ K = 'A-c17'; N = 'SaveDataSuccessExecution = none (les deux autres exacts)'; O = '"saveDataSuccessExecution":"all"'; V = '"SaveDataSuccessExecution":"none"' },
+    @{ K = 'A-c18'; N = 'SAVEMANUALEXECUTIONS = false'; O = '"saveManualExecutions":true'; V = '"SAVEMANUALEXECUTIONS":false' },
+    @{ K = 'A-c20'; N = 'SaveDataSuccessExecution seule (les deux autres absents)'; O = $SetCle; V = '"SaveDataSuccessExecution":"all"' }
+)
+foreach ($c in $CasseReglagesC6b) {
+    foreach ($op in @('creer', 'modifier', 'publier')) {
+        $cc = $c; $oo = $op
+        T 'D-A3' ($cc.K + ' (N8N-C6b) reglage d une autre casse : refus E17, aucune ecriture, jamais "absent" : ' + $cc.N + ' : ' + $oo) {
+            $m = Mut $FormeBase $cc.O $cc.V
+            $r = Run-Forme $oo $m
+            ($r.Code -eq 2) -and ($r.Ecritures -eq 0) -and $r.Texte.Contains('E17') -and -not $r.Texte.Contains('absent') -and -not $r.Texte.Contains('reglage pose a la creation')
+        }
+    }
+}
+T 'D-A3' 'N8N-C6b creer : reglage d une autre casse alors que availableInMCP true est aussi present : refus E17 avant tout forcage, aucune ecriture' {
+    $m = Mut $FormeBase $SetO '"settings":{"executionOrder":"v1","saveDataSuccessExecution":"all","saveDataErrorExecution":"all","SAVEMANUALEXECUTIONS":true,"availableInMCP":true}'
+    $r = Run-Forme 'creer' $m
+    ($r.Code -eq 2) -and ($r.Ecritures -eq 0) -and $r.Texte.Contains('E17') -and -not $r.Texte.Contains('reglage force')
+}
+T 'D-A3' 'N8N-C6b creer : temoin, reglages exacts absents : poses (D-113), non refuses' {
+    $m = Mut $FormeBase $SetCle '"timezone":"Europe/Paris"'
+    $r = Run-Forme 'creer' $m
+    ($r.Code -eq 0) -and ($r.Ecritures -ge 1)
+}
 # publier : un premier niveau a casse differente dans l'etat rendu par l'API est une erreur technique (code 1), sans ecriture
 foreach ($p in @(@('name', 'Name'), @('nodes', 'Nodes'), @('settings', 'Settings'), @('connections', 'Connections'), @('active', 'Active'))) {
     T 'D-A3' ('publier : etat de l API : ' + $p[0] + ' -> ' + $p[1] + ' : erreur technique, aucune ecriture') {
@@ -2836,6 +2867,39 @@ foreach ($op in @('publier', 'modifier')) {
     T 'N7' ('appelant de bout en bout : cle inconnue extendsCredential : refus E19, aucune ecriture (' + $oo + ')') {
         $r = Run-FormeApp $oo { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName 'extendsCredential' -NotePropertyValue 'httpHeaderAuth' -Force }
         ($r.Code -eq 2) -and $r.Texte.Contains('E19') -and ($r.Ecritures -eq 0)
+    }
+}
+# N7-a (SEC-NE-26e, N8N-C6b) : le nom de chaque cle est encode dans la signature ; une cle contenant = ou ; ne peut pas imiter d'autres cles.
+T 'N7' 'N7-a : signature de noeud injective : une cle "a=1;b" ne reproduit pas les cles consecutives a et b' {
+    $c1 = ConvertTo-N8nCanon -V 1
+    $c2 = ConvertTo-N8nCanon -V 2
+    $na = [pscustomobject]@{ a = 1; b = 2 }
+    $nb = New-Object psobject
+    Add-Member -InputObject $nb -NotePropertyName ('a=' + $c1 + ';b') -NotePropertyValue 2
+    $sa = Get-N8nSignatureNoeud $na
+    $sb = Get-N8nSignatureNoeud $nb
+    ($sa -cne $sb) -and $sa.Contains('"a"=') -and $sa.Contains('"b"=')
+}
+T 'N7' 'N7-a : signature : un nom de cle contenant un guillemet ou une barre oblique inverse est encode (aucune ambiguite)' {
+    $n1 = New-Object psobject; Add-Member -InputObject $n1 -NotePropertyName 'k";"z' -NotePropertyValue 1
+    $n2 = New-Object psobject; Add-Member -InputObject $n2 -NotePropertyName 'k' -NotePropertyValue 1; Add-Member -InputObject $n2 -NotePropertyName 'z' -NotePropertyValue 1
+    (Get-N8nSignatureNoeud $n1) -cne (Get-N8nSignatureNoeud $n2)
+}
+foreach ($op in @('publier', 'modifier')) {
+    $oo = $op
+    T 'N7' ('N7-a : appelant de bout en bout : une cle imitant deux cles de la reference (Foo=..;Goo) est refusee E19 (' + $oo + ')') {
+        $c1 = ConvertTo-N8nCanon -V 1
+        $ref = {
+            $o = (& $RefAppelantTravail) | ConvertFrom-Json
+            $g = Get-NoeudParNom $o 'Garde campagne'
+            Add-Member -InputObject $g -NotePropertyName 'Foo' -NotePropertyValue 1 -Force
+            Add-Member -InputObject $g -NotePropertyName 'Goo' -NotePropertyValue 2 -Force
+            ConvertTo-Json -InputObject $o -Depth 100
+        }
+        $cle = 'Foo=' + $c1 + ';Goo'
+        $a = (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName 'Foo' -NotePropertyValue 1 -Force; Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName 'Goo' -NotePropertyValue 2 -Force } $oo $ref) -ceq 'OK'
+        $b = (Chk-App { param($w) Add-Member -InputObject (Get-NoeudParNom $w 'Garde campagne') -NotePropertyName $cle -NotePropertyValue 2 -Force } $oo $ref) -ceq 'E19'
+        $a -and $b
     }
 }
 T 'N7' 'la copie de travail de l appelant : aucune cle de noeud hors des cles connues (la comparaison ne refuse pas le fichier livre)' {
