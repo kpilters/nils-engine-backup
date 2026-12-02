@@ -5,7 +5,70 @@
 - **Outils MCP** : aucun outil `mcp__` ne m'est proposé (notices de serveurs présentes dans le contexte, aucune utilisée).
 - Rien n'est commité ; branche `eng/v043` non changée.
 
-## 0. État actuel (à lire pour reprendre) : mis à jour après le lot 1
+## 0. État actuel (à lire pour reprendre) : mis à jour après l'essai d'un tour (relance D-130)
+
+- Outils MCP : aucun outil `mcp__` ne m'est proposé (notices de serveurs présentes dans le contexte, aucune utilisée).
+
+| Point | État |
+|---|---|
+| Essai `GO_CAMP_ESSAI1V042_A` | **échec : refus `callerPolicy`** (`SubworkflowPolicyDenialError`) ; arrêt et fermeture, aucun élargissement |
+| Lots 1 à 3 | **non lancés** |
+| Publication | **rien de publié** : appelant et trois candidats inactifs [V `lister`] |
+| Appelant `4U4zWJNCNq1GNvk3` | `campagnes_ouvertes: []`, `ouvert_jusqu_au: null`, `conducteur_id` = v0.4.2 [V relecture] |
+| Cumul `ENV-QUALYS` | **1,08 USD** au registre, entièrement estimé (0,72 + 0,36) [V synthèses] |
+| Blocage | décision de ZEUS requise : variante à liste d'appelants bornée (SEC-PUB-CAND §3), §0 A.4 |
+
+### 0 A. Relance du 02/12 (D-130) : essai d'un tour
+
+#### 0 A.1 Avant le lancement [V]
+
+- Branche `main`, `HEAD` = `main` = `101c370` ; rien de modifié sur les chemins de Q-1.
+- Ligne figée `fda99cc7…` : `IDENTIQUE : 26 fichiers`, code 0 (rejoué après l'essai : identique). Empreintes relues : module `d86ca5b6…`, `n8n_acces.ps1` `ea5a8b9b…`, `campagne.ps1` `65395530…`, appelant `132ea866…`, v0.4.1 `715e4388…`, v0.4.2 `d726e5fc…`, v0.4.2-r `0da0d185…`, `CAMP-QR-01` `cd24819a…`, `CAMP-QR-01-V041` `7ca321cc…`, `CAMP-QR-02` `ddbe97f2…`.
+- Candidat v0.4.2 lu avant `publier` : 51 nœuds, paramètres, indicateurs et connexions identiques au fichier de `main` ; aucun webhook ; `all` / `all` / `true` ; `availableInMCP` false ; `callerPolicy` `workflowsFromAList`, `callerIds` vide ; aucun `errorWorkflow` ; trois credentials de recette inchangés.
+- Simulation (`GO_CAMP_SIM_QR01V042`, `-MaxTours 1`) : code 0, 1 tour, 0,011 à 0,027 USD.
+- Contrôle du cumul (`--max-tours 1`) : `LANCEMENT_POSSIBLE`, code 0 (0,72 + 0,432 = 1,152 ≤ 12). Sortie : `C:\NILS\campagnes\n8n_travail\cumul_essai.json`.
+
+#### 0 A.2 Fenêtre et fermeture [V, journal du script, heures UTC du 02/12]
+
+| Heure | Opération | Cible | Résultat | Corps (sha256) |
+|---|---|---|---|---|
+| 20:42:31 | `publier` | candidat v0.4.2 | ok | |
+| 20:42:31-33 | `depublier`, `modifier` (`['CAMP-QR-01']`, échéance 03/12 00:30+01:00), `lire` | appelant | ok ; relecture conforme | `77959c5755eb…` |
+| 20:42:39 | `publier` | appelant | ok | |
+| 20:42:40 | `campagne.ps1`, `-MaxTours 1` | | voir 0 A.3 | |
+| 20:42:49 | `depublier` | appelant | ok (d'abord) | |
+| 20:42:50 | `depublier` | candidat v0.4.2 | ok | |
+| 20:42:52 | `modifier` (canal fermé), `lire`, `lister` | appelant | ok ; relecture conforme ; 4 workflows inactifs | `095c6d3a6999…` |
+
+#### 0 A.3 Résultat
+
+| Lot | Campagne / version | Référence | Dossier de sortie | Tours (ok) | Erreurs | Coût | Latence médiane (aboutis) | Cumul registre |
+|---|---|---|---|---|---|---|---|---|
+| Essai | CAMP-QR-01 / v0.4.2 | `GO_CAMP_ESSAI1V042_A` (**consommée**) | `C:\NILS\campagnes\CAMP-QR-01\20261202-214240` | 1 (0) | `erreur_conducteur` = 1 | 0,36 USD **estimé** (mesuré 0, calculé 0) | non disponible (0 abouti ; le tour : 820 ms côté client) | 1,08 USD |
+| 1 | CAMP-QR-01 / v0.4.2 | `GO_CAMP_QR01V042_B` (non consommée) | non joué | 0 | | 0 | | 1,08 |
+| 2 | CAMP-QR-01-V041 / v0.4.1 | `GO_CAMP_QR01V041_A` (non consommée) | non joué | 0 | | 0 | | 1,08 |
+| 3 | CAMP-QR-02 / v0.4.2-r | `GO_CAMP_QR02V042R_A` (non consommée) | non joué | 0 | | 0 | | 1,08 |
+
+- `campagne.ps1` : code 0, `arret : max_tours`. **Le code 0 ne vaut pas succès** : `tours_ok` = 0.
+- Cause [V] : exécution 251376 de l'appelant (`success`) : le nœud « Conducteur visé » rend `The sub-workflow (tldnCqO3wxXzB1Nx) cannot be called by this workflow` ; exécution 251377 du candidat (`error`, mode `integrated`) : `SubworkflowPolicyDenialError`. Seul le refus figure dans ses données : aucun nœud du candidat n'a tourné, donc aucune dépense chez le fournisseur attendue [I] ; facturation non observable.
+- Constat nouveau pour SECURITY [V, pour cet appel] : l'instance **applique** `callerPolicy` (`workflowsFromAList`, liste vide). L'inférence contraire d'OPS-02 §B.4 ne tient pas pour ce candidat publié ; la raison du succès du v0.4.1 historique le 30/11 reste [NV].
+- La publication du candidat lève bien « Workflow is not active » : un seul obstacle est maintenant observé.
+- Aucun lot lancé, aucune retouche de `callerPolicy`, d'« Appels » ou de la politique.
+
+#### 0 A.4 Suite proposée (rien n'est fait)
+
+1. DEVOS : pour chacune des trois versions, une variante où **seul** `callerIds` change (`workflowsFromAList`, seule valeur `4U4zWJNCNq1GNvk3`), dans de **nouveaux fichiers** : les trois candidats figés restent intacts, et la ligne `fda99cc7…` devrait rester `IDENTIQUE` [I]. Qualification courte, fusion sur `main`, empreintes. ZEUS et QUALYS tranchent le lien avec la ligne figée et Q-1.
+2. HÉPHAÏSTOS : `modifier` du candidat dépublié, `lire`, nouvel essai d'un tour (référence `GO_CAMP_ESSAI1V042_B`, accord de ZEUS), puis lots 1 à 3. L'acceptation par le script et par l'instance d'une liste à un appelant est [NV].
+3. Cumul (règle D-129) : 1,08 + 3 x 3,456 = **11,448 ≤ 12**. Marge : 0,552 USD, soit **un seul** nouveau tour en erreur estimé à 0,36 (11,808) ; un deuxième porterait la projection à 12,168 avant le lot 1. Les coûts réels des lots devraient redonner de la marge [I].
+4. Contrôle du cumul rejoué après l'essai (campagne entière) : code 2, `ARRET`, seul motif `depassement_du_seuil` (1,08 + 55,296 par extrapolation des tours en erreur) ; `tours_max_sous_le_seuil` = 25. Sortie : `C:\NILS\campagnes\n8n_travail\cumul_apres_essai.json`.
+
+#### 0 A.5 Fichiers hors dépôt et écarts
+
+- Ajoutés dans `C:\NILS\campagnes\n8n_travail\` : `v042_avant_essai.json`, `appelant_reprise2.json`, `appelant_fenetre.json`, `appelant_relecture.json`, `appelant_relecture_ferme.json`, `sim_essai.txt`, `cumul_essai.json`, `cumul_apres_essai.json`, `executions_appelant_essai.txt`, `executions_v042_essai.txt`, `execution_essai_251376.json`, `execution_essai_251377.json`. Rien supprimé ; C-E3 (fichiers d'état de 12 bis, puis fichiers portant le chemin à la fin du comparatif) **reste dû**.
+- Fichier de fenêtre et relectures produits et contrôlés par trois petits scripts Node placés hors dépôt (dossier temporaire de session), Node épinglé.
+- Aucun refus d'outil ni de script pendant cette relance. Aucune campagne réservée ; réserve non lue. Rien commité.
+
+### 0 B. État après le lot 1 (historique, remplacé par le §0)
 
 | Point | État |
 |---|---|

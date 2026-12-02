@@ -1893,3 +1893,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - Un candidat à la fois, celui de `conducteur_id`, publié à l'ouverture et dépublié à la fermeture (appelant d'abord). N-2 complété. Kris n'est pas resollicité (règle D-125, point 5).
 - Dialogue de Kris : fenêtre `CAMP-DIALOGUE-KRIS` de 7 jours au plus, version désignée, échéance datée, seule ouverte, plafonds inchangés ; portée et échéance à écrire ici à l'ouverture ; à fermer avant toute campagne QR.
 - Refus `callerPolicy` : arrêt, jamais d'élargissement ; solution bornée prête à mandater (variante avec le seul appelant en liste).
+
+## D-131. L'instance applique la liste d'appelants ; variantes bornées au seul appelant
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS.
+- **Essai** (`GO_CAMP_ESSAI1V042_A`) [V, exécutions] : `SubworkflowPolicyDenialError` ; aucun nœud du candidat exécuté. L'instance **applique** la liste d'appelants vide : l'inférence d'OPS-02 §B.4 était fausse pour ces candidats. Le risque accepté par Kris (D-125) est donc plus faible que décrit. Cumul `ENV-QUALYS` : 1,08 USD, entièrement estimé.
+- **Solution (SEC-PUB-CAND §3, déjà instruite)** : pour les trois versions, variante où seul `settings.callerIds` change (`workflowsFromAList`, seul l'appelant `4U4zWJNCNq1GNvk3`), en fichiers neufs ; candidats figés et ligne figée inchangés. Pas d'élargissement, pas de nouvel accord de Kris, pas de nouvel avis de SECURITY (D-125) ; qualification courte de QUALYS.
+- **Essai suivant** autorisé : `GO_CAMP_ESSAI1V042_B`.
