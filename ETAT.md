@@ -16,6 +16,8 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 
 **Budget [D]** : `ENV-KRIS` 0,05 USD sur 10 ; `ENV-DEVOS` 0/10 ; `ENV-QUALYS` 0/15 ; `ENV-BENCH` 0/15. Total 0,05 sur 50. Alerte à 80 %.
 
+**Avancement (D-115)** : OPS-01H et OPS-01P rendues. n8n lisible ; PostgreSQL arrêté par un défaut de notre garde. **En cours** : ACCES-C4 (DEVOS, branche `eng/pg-g4`, la copie de travail est sur cette branche : ne pas en changer). Puis QUALYS (qualification et OPS-01Q), SECURITY (OPS-02), fusion, rejeu PG, OPS-03.
+
 **Chaîne prioritaire** (état détaillé dans BACKLOG) : OPS-01 accès → OPS-02 avis d'activation → OPS-03 import → OPS-04 campagnes QR → OPS-05 comparatif.
 
 **Délégations en cours** : voir BACKLOG, section « PHASE OPÉRATIONNELLE ».

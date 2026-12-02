@@ -12,7 +12,8 @@ GO 3. Commun à toutes les missions : pas de production, pas d'outil `mcp__`, au
 | Id | Mission | Resp. | Prérequis | Écritures autorisées / livrable | Critère de sortie | Statut |
 |---|---|---|---|---|---|---|
 | OPS-01H | Accès n8n, puis confirmation ciblée : réglages D-113, politique n8n, dépendances de recette. **Lecture seule** (`lister`, `lire`, `executions`, `execution`) ; coût LLM 0 | hephaistos | E4 | `preparation/OPS/OPS-01H_n8n.md` ; sorties de `lire` hors dépôt | constats V/D/I ; aucune écriture n8n | EN COURS |
-| OPS-01P | `verifier` et `verifier_ecriture` sur EOS Recette et FanZone Recette ; coût 0 | poseidon | E4 | `preparation/OPS/OPS-01P_pg.md` | quatre résultats avec code de sortie | EN COURS |
+| OPS-01P | `verifier` et `verifier_ecriture` sur EOS Recette et FanZone Recette ; coût 0 | poseidon | E4 | `preparation/OPS/OPS-01P_pg.md` | quatre résultats avec code de sortie | FAIT : 4 échecs identiques dans la garde G4 (`permission denied for schema auth`), après connexion réussie ; aucune écriture ; N14 non fait |
+| OPS-01P-C (ACCES-C4) | (a) garde G4 sans `USAGE`, cycle 1 ; (b) fiches 12 bis ; (c) étude v0.4.1 recréé dans le périmètre (D-115) | devos, qualys, security, ZEUS (fusion) | OPS-01H et P rendues | branche `eng/pg-g4` : `outils/pg_acces_commun.ps1`, tests PG, notice, `PROCEDURE_AGENTS.md`, fiche 05, `preparation/OPS/ACCES-C4_rapport.md` | tests verts, QUALYS et SECURITY favorables, fusion, puis rejeu des 4 vérifications et N14 | EN COURS (DEVOS) |
 | OPS-01Q | Vérification indépendante des accès en lecture (`verifier` PG, `lister` et `lire` n8n) | qualys | OPS-01P rendue (verrou à un processus) | `preparation/OPS/OPS-01Q_acces.md` | verdict motivé | À LANCER |
 | OPS-02 | Avis court d'activation (journaux des deux scripts ; O-E4-1 ; clé créée avant le contrôle D-113) | security | OPS-01H, P, Q | `preparation/OPS/OPS-02_avis_activation.md` | verdict et réserves | À LANCER |
 | OPS-03 | Étapes 12 bis puis 12 ter : créer v0.4.2 et v0.4.2-r, mettre à jour l'appelant, simulations à coût nul | hephaistos | OPS-02 favorable, réserves levées | procédure `preparation/K2/n8n_acces/PROCEDURE_AGENTS.md` | identifiants, empreintes, simulations conformes | À LANCER |
@@ -24,7 +25,7 @@ GO 3. Commun à toutes les missions : pas de production, pas d'outil `mcp__`, au
 | Id | Chantier | État repris | Prochaine mission | Statut |
 |---|---|---|---|---|
 | V042R-E2 | v0.4.2-r étape 2 (lots C et B, RV-1) | contrat ENG-09 v1.3 ; environ 9,75 jours indicatifs au total | DEVOS, de préférence informé par le rejeu de l'étape 1 (OPS-04) | À LANCER |
-| V043 | v0.4.3, entonnoir, vers l'Alpha | ENG-05 v1.2 proposé ; partie technique indépendante de P-1 | contrat final et cas multitours | À LANCER |
+| V043 | v0.4.3, entonnoir, vers l'Alpha | ENG-05 v1.2 proposé ; plan livré `preparation/ENG-05/PLAN_V043_v1.md` (proposé, V043-CADRAGE) ; pilote driving `preparation/F5/PILOTE_DRIVING_v1.md` (aucune connaissance départ structurée dans le dépôt, GJ-0.2 absent) | ZEUS : statuer sur les défauts K et Z-3 ; DEVOS : L0 puis L1-L2 après OPS-01P-C | À LANCER |
 | GJ | Grand jeu, driving pilote | GJ-0.3 méthode ; S3-G recommandée par ZEUS ; documents dans `docs/reference/graphrag/` | cadrage du pilote driving par ATHÉNA ; GJ-0.2 [I] | À LANCER |
 | GRAPH | GraphRAG | 9 documents de référence reçus (D-105) | rattaché à GJ (méthode `graphe-secteur-nils`) | À LANCER avec GJ |
 | CARTES | Tables de cartes en recette (voie A) | O-5 validé ; définitions absentes du dépôt ; prompt CORE préparé | attendre l'extraction ciblée ; lecture de structure de recette possible par POSÉIDON après OPS-02 | EN ATTENTE (définitions) |

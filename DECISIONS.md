@@ -1746,3 +1746,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - **restitutions** : résultats fonctionnels, améliorations mesurables, écarts entre versions, limites et effet sur l'expérience, fonctions testables, arbitrages produit. Les rapports techniques restent dans le dépôt ;
   - **livrable prioritaire** : le comparatif v0.4.1 → v0.4.2 → v0.4.2-r avec appréciation conversationnelle et golfique.
 - **Portée consignée par ZEUS** : ce mandat vaut GO de Kris pour les campagnes QR (dont la condition RB-25b.2 pour CAMP-QR-02), **après** l'avis d'activation de SECURITY, la levée des réserves et une simulation conforme.
+
+## D-115. Premiers accès réels : n8n ouvert en lecture, PostgreSQL arrêté par un défaut de garde ; cycle ACCES-C4
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS (mandat D-114).
+- **OPS-01H** (`preparation/OPS/OPS-01H_n8n.md`) [D HÉPHAÏSTOS] : 10 opérations en code 0, aucune écriture, coût nul. Un seul workflow dans le périmètre (appelant, publié, canal échu). **Écart D-113** : `saveDataSuccessExecution` absent. Appelant en service d'avant APP-2. Étape 12 bis non exécutable à la lettre (12 bis.4 : nom refusé E9 ; 12 bis.5 : commande inadaptée). Retour arrière vers le v0.4.1 existant impossible par le script (hors périmètre).
+- **OPS-01P** (`preparation/OPS/OPS-01P_pg.md`) [D POSÉIDON] : connexion et authentification réussies, deux rôles, deux projets ; puis échec identique dans la garde G4 (`permission denied for schema auth`, `to_regclass` sans `USAGE`). Échec en sûreté, aucune écriture. Cycle de correction n° 1 sur cette cause.
+- **V043-CADRAGE** (ATHÉNA) : `preparation/ENG-05/PLAN_V043_v1.md`, `preparation/F5/PILOTE_DRIVING_v1.md` (proposés).
+- **Cycle ACCES-C4 (DEVOS, `eng/pg-g4`)** : (a) garde G4, sans accorder de droit ni raccourcir la liste ; (b) fiches 12 bis corrigées, sans toucher au JSON de référence de l'appelant ; (c) étude statique d'un **v0.4.1 recréé dans le périmètre** par `creer`, pour disposer d'un retour arrière et rejouer le banc QR sur v0.4.1. Un seul passage de QUALYS puis de SECURITY (qui rend alors l'avis d'activation OPS-02 et statue sur C-24.3 / C12-3).
+- **Z-3 (plan v0.4.3)** : les lots L3 et L4 peuvent partir dès l'acceptation hors ligne de L0.
+- **Priorité de budget `ENV-QUALYS`** : le comparatif des trois versions passe avant l'étalonnage de M8.
