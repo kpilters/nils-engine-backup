@@ -2020,3 +2020,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
   - `ARBITRAGE_PO_SIMPLIFICATION_OUBLI_v1.md` `EC6C873B…1C1F`, **identique à l'empreinte de référence donnée par Kris** dans le mandat.
 - Les trois fichiers d'empreintes ne se listent pas eux-mêmes (attendu).
 - Portée : cohérence interne avec les manifestes ; seule la note a une référence extérieure. L'identité entre version lue et version contrôlée se juge sur les dates (dernière écriture : 03/12 00:14:50, avant la lecture).
+
+## D-146. Qualification close : v0.4.2-r étape 1 REFUSÉE (K3-8 non conforme)
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Le refus de QUALYS s'impose.
+- `preparation/OPS/QUAL-RES-2.md`, `qualification/evaluation/VERDICT_KRIS_qualification_v042r.md`. CAMP-QR-01R (v0.4.2) 63/63 ; cumul `ENV-QUALYS` 5,869 USD (dont 1,08 estimé).
+- Réserve : le gain de forme tient (Q-1 8 % → 83 %, Q-2 117 → 70 mots) ; **Q-5 69,7 %** (v0.4.2 : 33 %), défaut réel pour 8 à 9 des 10 tours : NILS présume l'information suffisante sur un indice de contexte (F01).
+- **F05** : aucune exécution d'EOS sur les 36 tours de Kris ; prévu sur 2 tours sans résultat ; 31 tours classés `conversation`, difficultés exprimées comprises.
+- M2, M3, seconde lecture de la réserve : **abandonnés** (D-142).
+- Trois défauts de mesure remontés (lexique des exercices, question d'auto-observation, une intention figée discutable) : à ATHÉNA et QUALYS avant tout nouveau gel.
+- **Suppression des versions importées inutiles** (engagement D-125) : **différée** après le rendez-vous, pour préserver les moyens de comparaison ; elles restent inactives et limitées au seul appelant.
+- Aucun correctif local de l'étape 1.
