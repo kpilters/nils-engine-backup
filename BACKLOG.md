@@ -34,6 +34,7 @@ GO 3. Commun à toutes les missions : pas de production, pas d'outil `mcp__`, au
 | GJ | Grand jeu, driving pilote | GJ-0.3 méthode ; S3-G recommandée par ZEUS ; documents dans `docs/reference/graphrag/` | cadrage du pilote driving par ATHÉNA ; GJ-0.2 [I] | À LANCER |
 | GRAPH | GraphRAG | 9 documents de référence reçus (D-105) | rattaché à GJ (méthode `graphe-secteur-nils`) | À LANCER avec GJ |
 | CARTES | Tables de cartes en recette (voie A) | O-5 validé ; définitions absentes du dépôt ; prompt CORE préparé | attendre l'extraction ciblée ; lecture de structure de recette possible par POSÉIDON après OPS-02 | EN ATTENTE (définitions) |
+| CONV-V2 | Rendez-vous de convergence V2 (D-143, D-147) ; ZEUS pilote MNEMO | dossier remis | arbitrages de Kris, puis plan (ATLAS, mode Projet) | EN ATTENTE DE KRIS ; aucun développement ; V042R-E2 et V043 préservés sur leurs branches, non fusionnés |
 | PERSO-TECH | Technicité adaptée à la connaissance et à l'expérience du joueur (D-134) ; termes golfiques usuels admis, expliqués au besoin | principe produit ; lexique QR à réviser avant la prochaine passe (QUALYS), contrat Q-7 à préciser (ATHÉNA) | à intégrer à l'intelligence relationnelle et à la personnalisation | PROPOSÉ |
 | OUT-DIVERS | B-17 à B-19, O-26e-1, O-26d-2, R-1 et R-2 de v0.4.2 | notés | prochain cycle DEVOS du module concerné | EN RÉSERVE |
 

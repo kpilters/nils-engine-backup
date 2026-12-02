@@ -2031,3 +2031,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - Trois défauts de mesure remontés (lexique des exercices, question d'auto-observation, une intention figée discutable) : à ATHÉNA et QUALYS avant tout nouveau gel.
 - **Suppression des versions importées inutiles** (engagement D-125) : **différée** après le rendez-vous, pour préserver les moyens de comparaison ; elles restent inactives et limitées au seul appelant.
 - Aucun correctif local de l'étape 1.
+
+## D-147. Dossier du rendez-vous de convergence V2 remis à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- Dossier unique : `etudes/ATLAS-E03/DOSSIER_RENDEZ_VOUS.md` (version 2 d'ATLAS, avis de ZEUS et feuille de route au §12). Appuis : `ETUDE.md`, `preparation/CONVERGENCE_V2/` (recouvrement v1.1, extrait MNEMO, contribution ATHÉNA).
+- Quatre arbitrages proposés (§9, précisés au §12). **Aucun GO d'implémentation** ; S-1 à S-6 non ratifiées.
+- Écart signalé par ATLAS : une recherche de texte lancée depuis la racine avait un périmètre couvrant `etudes/ATLAS-E02/` ; aucun contenu autre que `VISION_PRODUIT.md` affiché ni lu.

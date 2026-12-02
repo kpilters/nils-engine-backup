@@ -1,8 +1,9 @@
 # ATLAS-E03 : convergence vers la V2 de NILS et feuille de route vers l'Alpha
 
 Mode : Étude (préparation d'un rendez-vous stratégique). Mandant : ZEUS. GO 3. Ouverte le 03/12/2026.
-Statut : **LIVRÉE, proposée** (03/12/2026). Livrable pour Kris : `DOSSIER_RENDEZ_VOUS.md`. Pas de `PLAN.md` : le plan viendra après les arbitrages.
-Notation : [V] vérifié par ATLAS dans un fichier du dépôt ; [D] déclaré par une source, à sa date ; [H] hypothèse ; [I] inconnu.
+Statut : **COMPLÉTÉE, proposée** (03/12/2026, D-143 à D-145). Livrable pour Kris : `DOSSIER_RENDEZ_VOUS.md` (version 2). Pas de `PLAN.md` : le plan viendra après les arbitrages.
+Notation : [V] vérifié par ATLAS dans un fichier du dépôt ; [R] décision ratifiée ; [D] déclaré par une source, à sa date ; [P] proposé ; [H] hypothèse ; [I] inconnu.
+**Lecture** : les §0 à §11 sont l'état de la première livraison. Le §12 les complète et **prévaut** (Hindsight, vision produit, EOS sur demande implicite, qualification, arbitrages, prochaine action).
 
 ## 0. Position initiale d'ATLAS (écrite après lecture du seul bilan PO, messages 1 et 2)
 
@@ -157,6 +158,117 @@ Aucune n'est indispensable pour tenir le rendez-vous. La première enrichirait l
 - Aucun terminal, aucune commande, aucun test, aucune consultation lancée, aucun commit. Écritures : ce fichier et `DOSSIER_RENDEZ_VOUS.md`.
 - Outils `mcp__` : aucun dans ma liste d'outils appelables ; des notices de serveurs MCP figurent dans le contexte, non utilisées.
 
-## 11. Prochaine action
+## 11. Prochaine action (première livraison, remplacée par le §12.9)
 
 ZEUS relit le dossier, demande à Kris l'accès à ATLAS-E02 et l'emplacement du dossier Hindsight, joint (si utile) Q-A à la revue d'ATHÉNA, puis présente le dossier après le verdict de la qualification en cours. À la reprise de l'étude : intégrer ce verdict, la revue de recouvrement et les arbitrages ; produire alors `PLAN.md` en mode Projet.
+
+## 12. Complément du 03/12/2026 (mandat D-143, GO 3)
+
+### 12.1 Demande et position avant lecture des avis
+
+- Demande qui fait foi : `preparation/CONVERGENCE_V2/MANDAT_KRIS_RENDEZ_VOUS_V2.md` et le bilan PO (3 messages). ZEUS n'a transmis aucune position propre.
+- La position initiale du §0 reste datée d'avant le message 3. Pour le complément, la vision produit a été lue avant la contribution d'ATHÉNA.
+
+### 12.2 Faits nouveaux
+
+| Constat | Niveau et source |
+|---|---|
+| v0.4.2-r étape 1, profil `redaction` : **qualification refusée** (K3-8) | [D QUALYS] `preparation/OPS/QUAL-RES-2.md` §7 ; `qualification/evaluation/VERDICT_KRIS_qualification_v042r.md` |
+| Q-5 : 69,7 % sur la réserve, 76,3 % sur l'ensemble ; 8 à 9 des 10 manques sont réels ; gain de forme confirmé sur l'inconnu | [D] QUAL-RES-2 §3, §4 ; QUAL-RES-1 |
+| F05 : EOS exécuté sur 0 des 36 tours de Kris ; prévu sur 2, sans passage ; 31 tours classés `conversation` | [D] QUAL-RES-2 §6 |
+| F01 à F03 confirmés dans les traces des essais | [D] idem |
+| M2, M3, seconde lecture de la réserve abandonnés | [R] D-142 ; QUAL-RES-2 §4 |
+| Difficulté exprimée = demande implicite possible ; EOS aide à comprendre ; pas systématique ; aucun développement | [R] D-141 |
+| Mandat de convergence ; ZEUS reprend le pilotage MNÉMO ; aucun GO d'implémentation, de POC, de migration ; S-1 à S-6 non ratifiées | [R] D-143 |
+| Intégrité du dossier MNÉMO conforme aux manifestes ; seule la note a une référence extérieure | [R/D Kris] D-145. Les mentions « non vérifiée » d'EXTRAIT et de CONTRIB-ATHENA sont antérieures |
+| Hindsight : contenu connu par extrait (POC préparé, non exécuté ; DM-1 à DM-11 déclarées) | [D] `EXTRAIT_MNEMO.md` §1 à §4. Remplace « tout [I] » du §2 |
+| ENGINE n'écrit rien en mémoire ; carnet non vide jamais servi dans ENGINE | [D ATHÉNA] CONTRIB-ATHENA §1.1 ; EXTRAIT §2 |
+| `data` : disponible, intégrée, mention « recette E1 » dont la preuve n'a pas été trouvée ; banc sur un conducteur antérieur ; enveloppe appelée en recette non rattachée | [D] `preparation/F01-R/extraits/EX-1E_SKILLS_ANALYTICS.md` §0, §5 |
+| Objets lus par `data` et `debrief` absents en FanZone Recette (B-1, B-2) | [D] `preparation/ENG-04/ECARTS_RECETTE_PRODUCTION_v2.md` ; ENG-05 v1.2 C-2. État actuel [I] |
+| SKILLS en mode support depuis le 26/11 | [D] EX-1E §1. Effet d'une reprise par NILS FACTORY [I] |
+| Calendrier à adapter ; Mérite et Règles non intégrées ; acquis conversationnels portés par l'orchestrateur actuel | [D 28/11] `etudes/ATLAS-E01/ETUDE.md` §3.2 à §5. Potentiellement obsolète |
+| L1 de la v0.4.3 refusé deux fois (dont la requalification, E-2), L2 accepté ; « refusé deux fois » repris de CONTRIB-ATHENA §5 | [D] copie `QUAL-V043-L1L2-R1` |
+
+### 12.3 Confrontation à la vision produit (`etudes/ATLAS-E02/VISION_PRODUIT.md`, v0.2) [V lu entier]
+
+- Seul le bloc A engage (A1 à A7). Les blocs B à F et les scènes D ne créent aucune obligation. Le document ne définit pas le périmètre de l'Alpha.
+- Écarts de la première feuille de route : analytique absente (« comprend ton jeu », A1, A2) ; sportive absente (A2) ; interfaces absentes (A6) ; combinaison non démontrée au-delà de la boucle de coaching (A4) ; ordre justifié par la maturité, ce que A3 invite à ne pas confondre avec l'importance.
+- Correction proposée : scène signature combinée ; un fait de carte en version B ; compétition dite par le joueur ; écarts résiduels écrits (dossier §1).
+- Correspondance des noms : « intelligence golfique » du mandat = « savoir golfique » de la vision. La nature de cette dimension reste une question ouverte de la vision (F1).
+- Les croisements B5 « constat, cause, exercice » et « savoir si un conseil a marché » servent d'appui à la scène signature : hypothèses non actées.
+
+### 12.4 Faisabilité complétée
+
+| Élément | Classement |
+|---|---|
+| Lecture du carnet dans ENGINE | existe mais n'est pas exploité ; demande une intégration (appelant, identité, tour) |
+| Écriture mémoire depuis ENGINE | demande un nouveau développement et des autorisations |
+| Relevé de situation | demande un nouveau développement limité (même appel) ; effet [H] |
+| Un fait de carte | disponible, demande une adaptation ; objets de recette manquants |
+| Calendrier | disponible, demande une adaptation puis une intégration |
+| Mérite, Règles | demande une intégration |
+| Oubli simplifié | demande un développement réduit et un avenant |
+| Hindsight | reste à vérifier (POC) |
+| Interface et exploitation pour de vrais golfeurs | reste à vérifier ; non instruit |
+
+### 12.5 Solutions comparées (complément)
+
+| Option d'Alpha | Valeur | Risque | Avis |
+|---|---|---|---|
+| Alpha pilote en recette, à côté du chat actuel, puis ouverture | testable ; pas de régression des compétences en service [H] | pas d'usage réel avant l'ouverture | **retenue** |
+| Alpha directe pour quelques centaines sur ENGINE | usage réel tôt | données réelles, effacement, interface, nuits, reprise des compétences : non estimable | écartée |
+| Alpha conversation et mémoire seules | plus courte | ne tient pas « comprend ton jeu » | repli seulement, écart écrit |
+
+### 12.6 Recommandation
+
+Dossier §8 et §9 : trois versions, un essai mémoire anticipé, quatre arbitrages. Critères proposés, à rendre vérifiables par QUALYS : scènes du dossier §8 ; contre-épreuve (pas de question quand l'information suffit) ; aucun acquis dégradé ; tours avec contenu EOS utile ; aucun chiffre de carte hors source ; attente et coût publiés. Seuils non fixés.
+
+### 12.7 Désaccords
+
+| Avec | Point | Position d'ATLAS |
+|---|---|---|
+| ATHÉNA (CONTRIB §7) | chemin A, M1, B, Alpha sans analytique ni sportif | ajouter un fait de carte en B et la compétition dite ; sinon écart avec la vision |
+| ATHÉNA (A-2) | S-5 élargie si D-4 le permet | préférer le jugement du modèle (rattrapage), coût publié ; éviter un déclencheur lexical. D-4 reste nécessaire dans les deux voies |
+| ATHÉNA (§5, REC §3.1) | poursuite de L1 | borner à un cycle ; à défaut, deux invariants en L4 |
+| ATHÉNA (§1.5) | POC après M1 | accord ; préciser : aucune intégration dans l'Alpha ; témoin de recherche simple (modification du protocole, à arbitrer avec le GO du POC) |
+| ATHÉNA (§0.1) | « la lecture peut avancer maintenant » | accord sur le principe ; « maintenant » suppose un GO (D-143 n'en donne pas) et L-B2, qu'elle dit elle-même probablement le vrai travail |
+| ATLAS v1 | dossier de situation ; neuf arbitrages ; Alpha « C » | objet nouveau abandonné au profit du relevé ; quatre arbitrages ; Alpha renommée « pilote » |
+| Décisions à réviser si Kris suit | D-049 A4 ; D-089 K-3 | arbitrage 1 |
+| Contradiction à traiter au gel | préalable de qualification v0.4.2-r avant v0.4.3 (REC §5) ; D0-v2 (K3-2) contre D-138 | à porter par ZEUS et ATHÉNA |
+
+Les désaccords avec ZEUS ne peuvent pas être établis : aucune position de ZEUS transmise.
+
+### 12.8 Consultations à demander par ZEUS (non lancées)
+
+Q-A de la première livraison est largement couverte par ATHÉNA. Aucune n'est un préalable du rendez-vous.
+
+| Id | Expert | Question | Forme | Quand |
+|---|---|---|---|---|
+| Q-S2 | SECURITY | préalables à la lecture d'un carnet de test (L-B3 à L-B5) et d'une carte de test avec la même identité ; avis sur la protection par version (EXTRAIT §5.2) | autorisé, restreint, bloqué | peut précéder le rendez-vous |
+| Q-D | DEVOS | une même voie d'identité de recette sert-elle `memoire` et `data` ? Effort d'un fait de carte | oui ou non, effort [H] | après arbitrages 1 et 3 |
+| Q-Q2 | QUALYS | scènes du dossier §8 en cas multitours vérifiables, contre-épreuves comprises | cas et seuils proposés | après arbitrage 2 |
+| Étude | ATLAS puis experts | chemin d'ouverture aux golfeurs réels : accès, interface, nuits, données, capacité | étude courte | après le rendez-vous |
+
+Q-S2 et Q-Q2 peuvent partir en même temps.
+
+### 12.9 Mises à jour proposées du registre (non appliquées)
+
+- Hindsight : dossier localisé (`NILS SHARED\03_MEMORY_PROGRESSION\MNEMO_HINDSIGHT\`), intégrité D-145 ; remplace « à localiser ».
+- v0.4.2-r étape 1 : qualification refusée (QUAL-RES-2).
+- Collisions de codes S-1, S-5, S-6, K-1 à K-6, C5 : adopter ARB-S1 à ARB-S6 (proposition d'ATHÉNA).
+- ATLAS-E03 : vision produit désormais confrontée (D-143).
+- Inscrire « ouverture aux golfeurs réels » comme sujet non instruit.
+
+### 12.10 Périmètre du complément et limites
+
+- Lus : mandat ; bilan PO ; `VISION_PRODUIT.md` seul dans `etudes/ATLAS-E02/` ; EXTRAIT_MNEMO ; CONTRIBUTION_ATHENA ; RECOUVREMENT_L0_V043 ; SEC-MNEMO-LECTURE ; QUAL-RES-1 et QUAL-RES-2 ; VERDICT_KRIS ; COMPARATIF ; OPS-08 ; DECISIONS (D-135 à D-145) ; copies de branche (débuts) ; EX-1E ; ATLAS-E01 ETUDE (fenêtre) ; ENG-05 v1.2 (début) ; Grep ciblés dans `contrats/`, `preparation/` et `engine/conducteur/V04_2R/src`.
+- QUAL-RES-2 et le verdict, absents à la première recherche, ont été trouvés avant la rédaction et intégrés.
+- Non lus : G: ; `qualification/banc_qr/` ; sorties de campagnes ; dossier restreint ; `.claude` hors Skill chargé par l'outil.
+- **Écart à signaler** : un Grep sur `DECISIONS.md` a été lancé avec la racine du dépôt et un filtre de nom ; il n'a rien rendu, mais son périmètre couvrait l'arborescence, `etudes/ATLAS-E02/` comprise. Un Glob de noms de fichiers a aussi été lancé à la racine. Aucun contenu de ce dossier autre que la vision n'a été affiché ni lu.
+- Aucun terminal, commande, test, appel, consultation ou commit. Écritures : `ETUDE.md` et `DOSSIER_RENDEZ_VOUS.md`.
+- Outils `mcp__` : aucun dans ma liste d'outils appelables ; des notices de serveurs MCP figurent dans le contexte, non utilisées.
+
+### 12.11 Prochaine action
+
+ZEUS relit le dossier, y joint son propre avis (mandat §9), le présente à Kris avec les quatre arbitrages ; peut lancer Q-S2 avant le rendez-vous. Après les réponses de Kris : reprise d'ATLAS en mode Projet pour `PLAN.md`.
+
