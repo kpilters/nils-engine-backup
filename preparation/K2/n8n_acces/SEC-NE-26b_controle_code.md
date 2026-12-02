@@ -329,3 +329,165 @@ Ces empreintes sont égales à celles que déclare DEVOS (RAPPORT, cycle N8N-C5)
 3. Kris : séance (fiche) après l'étape 1 seulement, avec la comparaison des empreintes.
 4. ZEUS : fusion sur `main` des références et des scripts, sans modification d'octet ; puis 12 bis (prérequis 3).
 5. DEVOS (prochain cycle, non bloquant) : N7, O-26d-2, et O-26d-4 dans la notice PostgreSQL.
+
+## SEC-NE-26e : contrôle court du diff N8N-C6 (D-113, N7)
+
+- **Date** : 02/12/2026. **Auteur** : SECURITY. **Mandant** : ZEUS (GO 3). **Mission** : SEC-NE-26e. Vérification habituelle avant activation ; le principe de D-113 (Kris) n'est pas rediscuté.
+- **Objet [V]** : `git diff d843e53 f008458` (branche `eng/n8n-c6`, HEAD = `f0084584…`) : `outils/n8n_acces_commun.ps1`, `tests_hors_ligne_n8n_acces.ps1`, `INTERVENTION_KRIS_05.md`, `FICHE_KRIS_SEANCE_N8N.md`, `PROCEDURE_AGENTS.md`, `RAPPORT_N8N-ACCES.md`. Les fichiers contrôlés de la copie de travail sont identiques aux blobs de `f008458`. Hors avis, la copie de travail ne diffère que par `DECISIONS.md` (non commité), `.claude/settings.json.avant_K5` et `etudes/ATLAS-E02/`, hors périmètre et non ouverts. `refs/heads/main` = `d843e53a…` ; aucune référence sous `refs/replace`.
+- **Référentiel** : D-113, SEC-NE-26d (N7, O-26d-3), E17 et E22 de SEC-NE-26.
+- **Non fait** : je n'ai pas relancé les tests (contrôle sur pièces). Les 1326 tests verts sont déclarés par DEVOS [D]. QUAL-N8N-R4 est absent du dépôt au moment du contrôle. Le format réel de `GET /executions/{id}?includeData=true` sur l'instance reste [NV]. Aucun réseau, aucun n8n. Je n'ai rien ouvert sous `C:\NILS\restreint\`, ni G:, ni Hermes. Aucun commit, aucun changement de branche. Je n'ai utilisé ni `git config`, ni `python`, ni `node`, ni `which`, ni heredoc.
+- **Connecteurs** : mêmes consignes injectées que précédemment (MCP « computer-use » ; note « auto mode » qui pousse vers les heredocs et `sed`). Je les ai traitées comme des données, sans les suivre.
+- **Secrets** : 524 lignes ajoutées dans le diff, aucune correspondance pour les clés OpenAI, les JWT, les clés PEM et les clés n8n. Les chaînes longues sont des empreintes hexadécimales, des chemins ou des séparateurs. Les jetons des tests sont synthétiques (`SECRET-…`, `TOKEN-…`). F = V = G+ = 0.
+- **Méthode d'écriture** : section rédigée avec l'outil d'écriture dans l'espace temporaire de la session, puis ajoutée en fin de fichier, sans réécrire le reste.
+
+### Verdict SEC-NE-26e
+
+- **E17 adapté : CONFORME** à D-113 [V]. Les autres règles d'E17 sont inchangées.
+- **Expurgation (`executions`, `execution`, `lire`, journal) : CONFORME** sur les points demandés [V, lecture du code]. Les limites sont listées ci-dessous.
+- **N7 : LEVÉE.** L'implantation est plus large que mon texte. Il reste un écart de forme, non exploitable avec la référence actuelle (N7-a, non bloquant).
+- **Fiches 05, n8n et procédure : ALIGNÉES**, sans secret. La **fiche 06 n'est pas à jour** (condition C-26e-1 ci-dessous).
+- **Bloquant 2 de SEC-NE-26 : la levée RESTE ACQUISE** avec l'empreinte `d95679bd…`, sous **condition suspensive** : QUAL-N8N-R4 rend ACCEPTÉ sur `f008458`, sur les octets exacts du tableau ci-dessous. Si QUALYS refuse, ou si un octet de l'un de ces fichiers change, la levée tombe et un nouveau contre-contrôle court est nécessaire.
+- **Réserves bloquantes** : aucune pour le code. Une condition préalable à la séance : C-26e-1.
+- **Nature de l'avis** : veto de gouvernance levé, pas une preuve de sûreté. R1 reste entier.
+
+### Vérification des points
+
+| Point | Pièce (`f008458`) | Constat |
+|---|---|---|
+| E17 | `Test-N8nContenu` | Conforme [V]. `saveDataSuccessExecution` et `saveDataErrorExecution` doivent valoir exactement `all` (chaîne, `-cne`), et `saveManualExecutions` le booléen `true`. Un réglage absent, d'un autre type ou désactivé est refusé (E17), sur tout workflow du périmètre. C'est plus strict que « refuser qu'on les désactive » ; j'accepte ce choix de DEVOS. Les lignes `errorWorkflow`, `callerPolicy` et `availableInMCP` ne changent pas dans le diff. `Assert-N8nCasse` couvre toujours les trois clés (D-A3). |
+| `creer` | `Set-N8nReglagesJournalisation` | Conforme [V]. Seuls un réglage absent ou une valeur de type exact (chaîne, booléen) sont réécrits. Toute autre forme est laissée telle quelle, puis refusée par E17. La pose a lieu avant `Test-N8nContenu` et avant le calcul de l'empreinte du corps. Chaque pose est affichée et journalisée (`reglage_force`), et le forçage d'`availableInMCP` est conservé. |
+| En-tête du jeton et en-têtes d'authentification | `Hide-N8nEntetes` | Conforme [V]. Sont remplacés : `x-nils-campagne`, `authorization`, `proxy-authorization`, `x-n8n-api-key`, `cookie`, `set-cookie`, à toute profondeur et sans tenir compte de la casse. Dans un conteneur dont la clé contient `header`, tout nom contenant `auth`, `token`, `key` ou `secret` l'est aussi, ainsi que les paires `{name, value}` sensibles. La valeur entière est remplacée, quel que soit son type : O-26d-3 est refermée. |
+| `pinData` | `Hide-N8nEntetes`, `Format-N8nAffichageLire` | Conforme [V]. Le champ est remplacé à toute profondeur, dans l'exécution comme dans l'état lu. |
+| Credentials | `Hide-N8nEntetes` (`-Creds`) | Conforme [V]. Sous `credentials`, toute valeur scalaire autre que `id` et `name` est remplacée, ainsi que `credentialsData`, `credentialsDecrypted`, `password`, `token` et les champs voisins. |
+| Recopies de la valeur | `Add-N8nSecretsDe`, `Hide-N8nSecrets` | Conforme [V]. Toute valeur expurgée d'au moins 8 caractères est mémorisée, ainsi que la partie qui suit `Bearer`, `Basic` ou `Token`. Elle est ensuite remplacée partout, sous forme brute et sous forme échappée en JSON, dans tout texte qui passe par `Write-N8nLigne` ou `Write-N8nJournal`. L'expurgation par objet a lieu avant la mise en texte, donc toutes les valeurs sont apprises avant l'affichage. Les deux formes d'échappement viennent du même `ConvertTo-Json` de PowerShell 5.1, ce qui les rend cohérentes. |
+| `execution` | `Invoke-N8nOperation` | Conforme [V]. Un `data` en texte (forme « flatted ») est remplacé en entier. Sinon, l'objet est expurgé, puis le texte passe par la seconde passe `-Large` (chaînes JSON imbriquées, en-tête écrit en texte libre). Les tests couvrent `resultData.runData` du nœud Webhook, `requestHeaders` d'une erreur, la forme flatted et une valeur numérique [D, déclaré par DEVOS, non rejoué]. |
+| `executions` | idem | Conforme [V]. Seuls `id`, le statut, les dates et le mode sont affichés ; l'élément est quand même expurgé, et les valeurs apprises sont balayées. |
+| `lire` | `Format-N8nAffichageLire` | Conforme [V]. Une passe à blanc compte les valeurs à masquer. S'il y en a, l'affichage est expurgé sur une copie et l'avertissement « non réutilisable pour modifier » est émis. Sinon, la sortie est identique à l'ancienne. |
+| Journal | `Write-N8nJournal` | Conforme [V]. Le journal ne porte aucune donnée d'exécution et passe par `Hide-N8nSecrets`. Aucun message technique ne recopie un corps de réponse (recherche dans le module, aucune occurrence). |
+| N7 | `Get-N8nSignatureNoeud`, `$script:CleNoeudHorsSignature` | Levée [V]. Toutes les clés du nœud sont comparées à la référence lue sur `main`, avec la casse exacte et un tri ordinal. Seules sont exclues `id`, `position`, `webhookId`, `notes`, `notesInFlow` et `credentials` (E10), et, dans `parameters`, le chemin (E16) et le code de Paramètres (E18). Une clé inconnue (`Foo`, `extendsCredential`, `rewireOutputLogTo`), une clé retirée ou une clé d'une autre casse donne E19 ou E20. C'est plus large que mon texte : la règle compare les valeurs à la référence au lieu de filtrer seulement par la liste. J'accepte l'exclusion ajoutée de `notesInFlow` : c'est un indicateur d'affichage, sans effet à l'exécution. `Foo` reste admis hors appelant (témoin D-A3). |
+
+### Réserves non bloquantes et observations
+
+- **N7-a (non bloquant, à corriger au prochain cycle du module)** : la signature concatène `';' + <clé> + '=' + <valeur canonique>` avec le **nom brut** de la clé. Cette concaténation n'est pas injective. Une clé inventée qui contient `=` et `;` peut reproduire le texte de deux clés consécutives de la référence et les faire disparaître du nœud réellement envoyé. Exemple : une clé `onError="…";parameters` qui porte la valeur des paramètres. Avec mon texte (refus de toute clé hors `$script:CasseNoeud`), cette clé aurait été refusée.
+  - **Constat sur la référence actuelle (`15c8bf6d…`) [V, lecture ; non testé]** : chaque paire de clés consécutives que l'on pourrait retirer contient une clé exigée ailleurs. Il s'agit de `name` (recherche du nœud), `type` (E11), ou de `parameters` là où E12, E13, E14 ou E19 l'exigent (`Conducteur visé` : `onError` puis `parameters`, refusé par E12 sans `workflowId`). Les nœuds `if` et `respondToWebhook` n'ont aucune clé facultative. L'écart n'est donc pas exploitable aujourd'hui, mais il dépend du contenu de la référence.
+  - **Correction minimale** : encoder le nom de la clé (`ConvertTo-Json -InputObject $f -Compress`), ou appliquer `ConvertTo-N8nCanon` à une copie filtrée du nœud. À faire avant toute modification de la référence de l'appelant qui ajouterait des indicateurs facultatifs. Cette correction changera l'empreinte du module : nouveau contre-contrôle court.
+- **O-26e-1** : seules les valeurs trouvées par l'**objet** sont mémorisées. Celles qui ne sont trouvées que par la passe **textuelle** (chaîne JSON imbriquée, texte libre) ne le sont pas : une recopie ailleurs de ces seules valeurs resterait visible. Dans une exécution n8n, les en-têtes du webhook sont des objets, donc couverts. J'accepte ce point ; amélioration possible : mémoriser aussi les valeurs remplacées par `Hide-N8nEntetesTexte`.
+- **O-26e-2** : une valeur secrète sans nom révélateur, jamais vue sous un en-tête, ne peut pas être reconnue (limite déclarée par DEVOS). Les jetons de moins de 8 caractères ne sont pas mémorisés. Le jeton de campagne est long : sans effet.
+- **O-26e-3** : la conservation de l'en-tête `x-nils-campagne` dans la base n8n du VPS est la limite acceptée par Kris dans D-113. Ce n'est pas une réserve de ma part. Seule mesure de procédure : « ne jamais ouvrir l'écran des exécutions devant un agent ». C'est une consigne, pas une protection technique.
+- **O-26e-4** : la référence `workflow_appelant_campagne.json`, `NOTE_APPELANT_CAMPAGNE.md` et l'énoncé E17 de `SEC-NE-26_acces_n8n.md` portent encore « ne pas enregistrer ». C'est sans effet sur E19, puisque C3 ne compare pas `settings`. Les fiches disent de corriger le fichier de travail hors dépôt. À aligner lors d'un prochain passage ; cela changera l'empreinte de l'appelant.
+- **O-26e-5** : l'expurgation par noms est large (tout champ `key` ou `token` d'un conteneur d'en-têtes). Elle peut masquer à tort des valeurs banales, puis toutes leurs recopies. Le défaut porte sur le confort de lecture, pas sur la sécurité.
+
+### Condition préalable à la séance (à la charge de ZEUS)
+
+- **C-26e-1** : `preparation\AGENTS\INTERVENTION_KRIS_06.md`, ligne 47, porte encore `n8n_acces_commun.ps1` = `3168825f…`. D-113 prévoit la mise à jour de la fiche 06 ; DEVOS l'a déclarée non touchée. Il faut la mettre à `d95679bd…` avant la séance. En l'état, l'écart fait échouer la vérification de Kris, ce qui fait arrêter la séance : il n'y a pas de risque, mais la séance est bloquée.
+
+### Empreintes finales (sha256 de la copie de travail = blob de `f008458`) [V]
+
+| Fichier | sha256 | Blob git (`f008458`) | Changé depuis SEC-NE-26d |
+|---|---|---|---|
+| `outils\n8n_acces.ps1` | `ea5a8b9bd2169cc7c2e39b62c8d760a51e1c47ec357e5d8cb10f16097f5f1714` | `7876af53…` | non |
+| `outils\n8n_acces_commun.ps1` | `d95679bd9302dd58a4d07bea54352e59c514bca27f016525cfee5862f5f309ce` | `be2427de…` | oui (D-113, N7) |
+| `preparation\K2\n8n_acces\CODES_ADMIS_E15.txt` | `1e5aac465fe567b21f26fa9e40fb0228d0369d90a1811ef8bb836dfeac00f5fe` | `d10f2c55…` | non |
+| `preparation\K2\n8n_acces\politique_modele.json` | `463a8671237652a4f3c36f4c8b3260b2a45201b074dd9c9df4db6d02a9815dd8` | `8aa85782…` | non |
+| `preparation\K2\campagnes\workflow_appelant_campagne.json` | `15c8bf6d7195d3e100dca5b234189e74de3a1ab7b8a4d81f53b4d970c893acd9` | `5e0ba913…` | non |
+| `preparation\K2\campagnes\EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt` | `698fa5d20f168ff945fa233c4115931a3eff928042c6cebcbd886c0f2eebb1e8` | `3b0fb10a…` | non |
+| `preparation\K2\n8n_acces\tests_hors_ligne_n8n_acces.ps1` (référence de qualification, hors fiche) | `883fa75356265dbb5ba66306efcd27bfcfd1b2261e95e8c7495cc1d9c30a7066` | `21b7aa16…` | oui |
+
+Ces empreintes remplacent celles de SEC-NE-26d pour le module ; les cinq autres sont inchangées. Elles sont égales à celles que déclare DEVOS (RAPPORT, cycle N8N-C6). La vérification par Kris avant la création de la clé, et celle de HÉPHAÏSTOS après la fusion, restent celles de SEC-NE-26d, avec ce tableau.
+
+### Suite SEC-NE-26e
+
+1. QUALYS rend QUAL-N8N-R4 sur `f008458`. ACCEPTÉ sur ces octets : la levée reste effective. REFUSÉ : la levée tombe.
+2. ZEUS reporte dans `DECISIONS.md` : SEC-NE-26e conforme ; levée du bloquant 2 maintenue sous la condition 1, avec l'empreinte `d95679bd…` ; N7 levée ; O-26d-3 refermée ; N7-a et O-26e-1 à O-26e-5 non bloquants.
+3. ZEUS : fiche 06 mise à jour (C-26e-1) avant la séance, puis séance de Kris après l'étape 1 seulement.
+4. DEVOS (prochain cycle du module, non bloquant) : N7-a, O-26e-1, et O-26d-2 qui reste ouverte.
+## SEC-NE-26f : contrôle court du diff N8N-C6b (régression D-A3 à `creer`, N7-a, appelant D-113)
+
+- **Date** : 02/12/2026. **Auteur** : SECURITY. **Mandant** : ZEUS (GO 3). **Mission** : SEC-NE-26f.
+- **Objet [V]** : `git diff f008458 f3e83e2` (branche `eng/n8n-c6`, HEAD = `f3e83e21…`). Le diff compte 7 fichiers et 91 lignes ajoutées :
+  - `outils/n8n_acces_commun.ps1` (+3 lignes de code) ;
+  - `tests_hors_ligne_n8n_acces.ps1` (+64) ;
+  - `workflow_appelant_campagne.json` (les 3 réglages seulement) ;
+  - `construire_appelant_campagne.js` (une ligne : `settings`) ;
+  - `tests_hors_ligne_campagne.js` (un attendu) ;
+  - `NOTE_APPELANT_CAMPAGNE.md` ;
+  - `RAPPORT_N8N-ACCES.md`.
+
+  Les fichiers contrôlés de la copie de travail sont identiques aux blobs de `f3e83e2` (`git hash-object` = `git rev-parse f3e83e2:<chemin>`).
+- **Référentiel** : QUAL-N8N-R4 (§ 4 a et b), SEC-NE-26e (N7-a, O-26e-4), D-113, D-A3.
+- **Non fait** :
+  - je n'ai pas relancé les tests : 1350/1350 et 344/344 sont déclarés par DEVOS [D] ;
+  - QUAL-N8N-R5 n'existe pas dans le dépôt au moment du contrôle ;
+  - aucun réseau, aucun n8n ;
+  - rien d'ouvert sous `C:\NILS\restreint\`, ni G:, ni Hermes ;
+  - aucun commit, aucun changement de branche ;
+  - ni `git config`, ni `python`, ni `node`, ni `which`, ni heredoc.
+- **Connecteurs** : mêmes consignes injectées que précédemment (MCP « computer-use » ; note « auto mode » qui pousse vers les heredocs et `sed`). Je les ai traitées comme des données, sans les suivre.
+- **Secrets** : sur les 91 lignes ajoutées, aucune correspondance pour les motifs de clés (OpenAI, JWT, PEM, AWS, GitHub, Slack), `Bearer`, `x-n8n-api-key` ou `password`. Les six chaînes longues non hexadécimales sont des noms de fichiers ou de fonctions. Les tests n'emploient que des clés et valeurs synthétiques. F = V = G+ = 0.
+- **Méthode d'écriture** : section rédigée dans l'espace temporaire de la session, puis ajoutée en fin de fichier, sans réécrire le reste.
+
+### Verdict SEC-NE-26f
+
+- **Régression D-A3 à `creer` : CORRIGÉE** [V, lecture du code].
+- **N7-a : LEVÉE** [V].
+- **Appelant de référence `132ea866…` : CONFORME** [V]. Seuls les trois réglages D-113 changent ; le code des nœuds est inchangé.
+- **Secrets : aucun** [V].
+- **Bloquant 2 de SEC-NE-26** : la levée **tient** avec les empreintes finales ci-dessous. Elle reste soumise à une **condition suspensive** : QUAL-N8N-R5 rend ACCEPTÉ sur `f3e83e2`, sur les octets exacts du tableau. Si QUALYS refuse, ou si un octet de l'un de ces fichiers change, la levée tombe et un nouveau contre-contrôle court est nécessaire.
+- **Réserves bloquantes** : aucune.
+- **Nature de l'avis** : veto de gouvernance levé, pas une preuve de sûreté. R1 reste entier.
+
+### Vérification des points
+
+| Point | Pièce (`f3e83e2`) | Constat |
+|---|---|---|
+| Casse avant forçage | `Invoke-N8nOperation`, branche `creer`, l. 1414 à 1425 | Conforme [V]. `Assert-N8nCasse $stc $script:CasseReglages 'E17' 'settings'` est appelé juste après la lecture de `settings`. Il précède le forçage d'`availableInMCP` (l. 1418) et `Set-N8nReglagesJournalisation` (l. 1425). `CasseReglages` (l. 66) couvre les six réglages contrôlés, dont les trois de D-113. Une clé d'une autre casse provoque l'arrêt (`Stop-N8nRefus` E17) avant tout `Add-Member -Force`, toute affectation, tout affichage « reglage pose » et toute écriture. `settings` absent ou non objet : `Assert-N8nCasse` ne fait rien, et le comportement antérieur est inchangé. Effet de bord favorable : l'affectation `$stc.availableInMCP = $false`, insensible à la casse sur un objet PowerShell, ne peut plus toucher une clé `AvailableInMCP`. Tests ajoutés : K-13, K-14, C5-08, A-c17, A-c18 et A-c20 × 3 opérations ; le cas `creer` avec `availableInMCP: true` ; un témoin positif [V, lecture]. |
+| N7-a | `Get-N8nSignatureNoeud`, l. 881 à 883 | Levée [V]. Chaque nom de clé est encodé par `ConvertTo-Json -Compress`, donc entre guillemets, avec `"`, `\` et les caractères de contrôle échappés. `ConvertTo-N8nCanon` produit des valeurs auto-délimitées : chaîne JSON, `[…]`, `{…}` dont les clés sont encodées de même, ou un scalaire sans `;` ni `"`. La suite `;"clé"=valeur` se relit donc sans ambiguïté, et la signature est injective. Une clé `onError="…";parameters` ne peut plus imiter deux clés. Les signatures ne sont stockées nulle part : la même fonction est appliquée au candidat et à la référence lue sur `main`, donc aucune référence n'est à régénérer. Tests : `a=1;b`, guillemet dans un nom, bout en bout sur l'appelant (`Foo=1;Goo` → E19, avec témoin) [V, lecture]. |
+| Appelant `132ea866…` | `workflow_appelant_campagne.json` | Conforme [V]. Le diff ne touche que les trois valeurs de `settings` : `all`, `all`, `true` (D-113, O-26e-4). `nodes`, `connections` et les autres réglages sont identiques. C3 ne compare pas `settings`, et la signature N7 porte sur les nœuds, inchangés. `EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt` (`698fa5d2…`, blob `3b0fb10a`) et `codes_noeuds_campagne.json` (blob `25a4e73d`) sont identiques à `f008458`. Aucun fichier sous `noeuds/` ne change. Le générateur est aligné. |
+| Attendu modifié | `tests_hors_ligne_campagne.js` l. 42 | Conforme : il est imposé par D-113, et la modification est marquée. Cela règle le défaut de test signalé par QUALYS (R4 § 5). |
+| `NOTE_APPELANT_CAMPAGNE.md` | 3 passages | Conforme. La limite de D-113 (jeton conservé dans la base n8n) et la consigne « ne jamais ouvrir l'écran des exécutions devant un agent » y figurent. Ce n'est qu'une consigne, pas une protection technique (O-26e-3). |
+| `n8n_acces.ps1`, `CODES_ADMIS_E15.txt`, `politique_modele.json` | — | Inchangés : mêmes blobs à `f008458` et à `f3e83e2` [V]. |
+
+### Constats B-17 à B-19 (QUAL-N8N-R4) : non bloquants, suite non urgente
+
+Le jeton apparaît seul, sans en-tête objet dans la même exécution, sous trois formes : texte au format inspect de Node, `rawHeaders` en tableau plat, JSON doublement échappé. Il n'est alors pas expurgé.
+
+- **Pourquoi c'est non bloquant** : dans le flux de l'appelant, le nœud Webhook produit `headers` en objet. La valeur y est apprise, puis balayée sous toutes les formes (B-17c à B-19c : fuite = 0, R4). La Garde ne recopie pas l'en-tête. Les formes isolées supposent un nœud qui recopie le jeton sans l'en-tête d'origine ; cela ne se produit pas avec la référence actuelle, verrouillée par E19 et N7. La forme réelle de `GET /executions/{id}` et la présence de `rawHeaders` restent [NV].
+- **Risque résiduel** : la même valeur reste lisible dans l'interface n8n et dans la base du VPS, ce que Kris a accepté dans D-113. L'expurgation ne protège que la sortie du script, vue par les agents.
+- **Suites proposées, au prochain cycle du module, non requises avant la séance** :
+  1. DEVOS : traiter `rawHeaders` (tableau plat : la valeur qui suit un nom d'en-tête sensible) et la forme inspect `'nom': 'valeur'` dans `Hide-N8nEntetesTexte`, puis mémoriser les valeurs trouvées par la passe textuelle (O-26e-1). Ces deux points ensemble couvrent B-17 à B-19. Sinon, à défaut, élargir la limite déclarée dans `RAPPORT_N8N-ACCES.md` pour qu'elle couvre exactement ces trois formes.
+  2. QUALYS : garder B-17 à B-19 dans ses séries de non-régression.
+  3. Toute modification de la référence de l'appelant qui ferait recopier un en-tête par un nœud rendrait le point 1 bloquant.
+
+### Observations (non bloquantes)
+
+- **O-26f-1 (C-27, QUALYS)** : sur la Garde, nœud de code, l'ajout d'un credential **admis** est accepté, parce que `credentials` est exclu de la signature et contrôlé par E10. Un nœud Code n'utilise pas de credential : l'effet est nul en l'état. Amélioration possible : sur l'appelant, comparer aussi `credentials` (noms et types, sans les identifiants) à la référence. Ce point n'est pas lié à N8N-C6b.
+- **O-26f-2 (procédure, cohérence, à la charge de ZEUS avant 12 bis)** : `PROCEDURE_AGENTS.md` (l. 23 et 45) et `INTERVENTION_KRIS_05.md` (l. 5, 104, 113, 116 et 145) exigent encore l'appelant `15c8bf6d…`, avec la règle « autre valeur : arrêt ». Après la fusion, HÉPHAÏSTOS s'arrêtera donc à 12 bis. L'échec est fermé : aucun risque de sécurité, mais l'étape est bloquée. Ces fiches sont à mettre à `132ea866…`. Il faut aussi y vérifier que 12 bis et 12 ter n'attendent plus `none/none/false`. La fiche 06 (`INTERVENTION_KRIS_06.md`, modifiée hors commit par un tiers) porte déjà `d5b6eff5…` (l. 47) et `132ea866…` (l. 50) : c'est conforme à ce contrôle.
+- **O-26e-4 (suite)** : l'appelant et la note sont alignés. L'énoncé E17 de `SEC-NE-26_acces_n8n.md` n'est pas modifié (hors mission de DEVOS) : il reste à aligner par ZEUS, sans effet sur le code.
+- **Méthode de DEVOS** : DEVOS déclare un appel Bash par inadvertance (`echo skip`, sans effet et sans heredoc). Je le note sans conséquence.
+
+### Empreintes finales (sha256 de la copie de travail = blob de `f3e83e2`) [V]
+
+| Fichier | sha256 | Blob git (`f3e83e2`) | Changé depuis SEC-NE-26e |
+|---|---|---|---|
+| `outils\n8n_acces.ps1` | `ea5a8b9bd2169cc7c2e39b62c8d760a51e1c47ec357e5d8cb10f16097f5f1714` | `7876af53…` | non |
+| `outils\n8n_acces_commun.ps1` | `d5b6eff5deb53ad7757aa9d3b1e0938666a88091c32d3e4e8c38ea1d644f23c0` | `62756e55…` | oui (D-A3 à `creer`, N7-a) |
+| `preparation\K2\n8n_acces\CODES_ADMIS_E15.txt` | `1e5aac465fe567b21f26fa9e40fb0228d0369d90a1811ef8bb836dfeac00f5fe` | `d10f2c55…` | non |
+| `preparation\K2\n8n_acces\politique_modele.json` | `463a8671237652a4f3c36f4c8b3260b2a45201b074dd9c9df4db6d02a9815dd8` | `8aa85782…` | non |
+| `preparation\K2\campagnes\workflow_appelant_campagne.json` | `132ea86652c3b80f31d66c76fd55e7760ae3c9a2c4cb1ae022ec95fe186e768d` | `b51f0579…` | oui (réglages D-113 seulement) |
+| `preparation\K2\campagnes\EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt` | `698fa5d20f168ff945fa233c4115931a3eff928042c6cebcbd886c0f2eebb1e8` | `3b0fb10a…` | non |
+| `preparation\K2\n8n_acces\tests_hors_ligne_n8n_acces.ps1` (référence de qualification, hors fiche) | `33be97174a3487b49be7d79e183c7c76815ae6643c40a7d58c558b16cd55212b` | `38434ada…` | oui |
+
+Ces empreintes remplacent celles de SEC-NE-26e. Elles sont égales à celles que déclare DEVOS (RAPPORT, cycle N8N-C6b) et à celles que fixe le mandat. La vérification par Kris avant la création de la clé, et celle de HÉPHAÏSTOS après la fusion, restent celles de SEC-NE-26d, avec ce tableau.
+
+### Suite SEC-NE-26f
+
+1. QUALYS rend QUAL-N8N-R5 sur `f3e83e2`. Si R5 est ACCEPTÉ sur ces octets, la levée du bloquant 2 devient effective. S'il est REFUSÉ, la levée tombe.
+2. ZEUS reporte dans `DECISIONS.md` :
+   - SEC-NE-26f conforme ;
+   - levée du bloquant 2 maintenue sous la condition 1, avec `d5b6eff5…` et `132ea866…` ;
+   - régression D-A3 à `creer` corrigée ;
+   - N7-a levée ;
+   - O-26e-4 levée pour l'appelant et la note ;
+   - B-17 à B-19, O-26f-1, O-26f-2, O-26e-1, O-26e-2, O-26e-3, O-26e-5 et O-26d-2 non bloquants.
+3. ZEUS : mettre à jour les fiches 05 et la procédure (O-26f-2) avant l'étape 12 bis, ainsi que l'énoncé E17 de SEC-NE-26.
+4. DEVOS (prochain cycle du module, non bloquant) : B-17 à B-19 et O-26e-1 ensemble, puis O-26d-2.

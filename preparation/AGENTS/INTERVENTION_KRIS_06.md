@@ -44,10 +44,10 @@ Compare chaque valeur à cette table, **en ignorant la casse**. Ce sont les seul
 | Fichier | SHA-256 attendu | Avis |
 |---|---|---|
 | `outils\n8n_acces.ps1` | `ea5a8b9bd2169cc7c2e39b62c8d760a51e1c47ec357e5d8cb10f16097f5f1714` | SEC-NE-26d |
-| `outils\n8n_acces_commun.ps1` | `3168825f1f788d81089124c3a28e42f8e8e6c9a56ce55852eb58463b76c11599` | SEC-NE-26d |
+| `outils\n8n_acces_commun.ps1` | `d5b6eff5deb53ad7757aa9d3b1e0938666a88091c32d3e4e8c38ea1d644f23c0` | SEC-NE-26f (D-113, N7, N7-a) |
 | `CODES_ADMIS_E15.txt` | `1e5aac465fe567b21f26fa9e40fb0228d0369d90a1811ef8bb836dfeac00f5fe` | SEC-NE-26d |
 | `politique_modele.json` (n8n, avant complétion) | `463a8671237652a4f3c36f4c8b3260b2a45201b074dd9c9df4db6d02a9815dd8` | SEC-NE-26d |
-| `workflow_appelant_campagne.json` | `15c8bf6d7195d3e100dca5b234189e74de3a1ab7b8a4d81f53b4d970c893acd9` | SEC-NE-26d |
+| `workflow_appelant_campagne.json` | `132ea86652c3b80f31d66c76fd55e7760ae3c9a2c4cb1ae022ec95fe186e768d` | SEC-NE-26f (réglages D-113) |
 | `EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt` | `698fa5d20f168ff945fa233c4115931a3eff928042c6cebcbd886c0f2eebb1e8` | SEC-NE-26d |
 | `outils\pg_acces.ps1` | `50f769fac10f1a0ea74d006a832e87b6e4a4ecf6bcc91265ef23a89396f46afd` | SEC-NE-27d |
 | `outils\pg_acces_commun.ps1` | `62f76d9de2149f9ad605e4e746cbdd858759c34fc4c695b36aabd25f7a3dd5ee` | SEC-NE-27d |
@@ -69,8 +69,9 @@ Compare chaque valeur à cette table, **en ignorant la casse**. Ce sont les seul
 2. **Étape 2 : renomme et tague uniquement l'appelant de campagne en service** (`4U4zWJNCNq1GNvk3`), avec le préfixe exact `NILS ENGINE — ` et le tag `nils-engine`.
    - Les candidats v0.4.2 et v0.4.2-r **ne sont pas encore importés**. HÉPHAÏSTOS les créera lui-même par le script (étapes 12 bis et 12 ter).
    - Le candidat v0.4.1 déjà importé (`9RK9O2DbtINKm12l`) reste hors du périmètre : ne le tague pas.
-3. **Étape 3 : échéance de la clé.** Choisis le **28/02/2027 au plus tard**, la même date que l'expiration des rôles PostgreSQL. Si l'interface ne le permet pas, choisis une date antérieure.
-4. **Étape 6, contrôle** : `lister` doit afficher **un seul** workflow (l'appelant) et `1 workflow(s) dans le perimetre.`
+3. **Étape 2, réglages de l'appelant (règle D-113)** : enregistrement des exécutions **réussies, en erreur et manuelles : activé** (et non plus « ne pas enregistrer »). `availableInMCP` reste à `false`, et `callerPolicy` n'est jamais « any ». La fiche n8n a été mise à jour dans ce sens. N'ouvre pas l'écran des exécutions devant un agent : n8n y conserve l'en-tête du jeton de campagne (limite acceptée en D-113).
+4. **Étape 3 : échéance de la clé.** Choisis le **28/02/2027 au plus tard**, la même date que l'expiration des rôles PostgreSQL. Si l'interface ne le permet pas, choisis une date antérieure.
+5. **Étape 6, contrôle** : `lister` doit afficher **un seul** workflow (l'appelant) et `1 workflow(s) dans le perimetre.`
 
 ## §C. Corrections à la fiche PostgreSQL
 
@@ -109,8 +110,7 @@ Compare chaque valeur à cette table, **en ignorant la casse**. Ce sont les seul
 2. **HÉPHAÏSTOS** vérifie les références sur `main`, puis lance `lister`.
 3. **POSÉIDON** lance `verifier` et `verifier_ecriture` sur EOS Recette et FanZone Recette. **QUALYS** lance `verifier` en lecture.
 4. **SECURITY** rend un avis d'activation court, d'après les journaux.
-5. **DEVOS corrige N7** (une clé de nœud inconnue échappe encore à la comparaison de structure), avec un contre-contrôle de SECURITY, **avant** la première modification de l'appelant par HÉPHAÏSTOS (12 bis.4).
-6. **HÉPHAÏSTOS** crée les candidats v0.4.2 et v0.4.2-r et met à jour l'appelant sur place (12 bis, 12 ter). Ensuite, **QUALYS** joue les campagnes :
+5. **HÉPHAÏSTOS** crée les candidats v0.4.2 et v0.4.2-r et met à jour l'appelant sur place (12 bis, 12 ter). Ensuite, **QUALYS** joue les campagnes :
    - QR-01, sa part réservée et l'étalonnage de M8 sur v0.4.2 ;
    - QR-02 et sa part réservée sur v0.4.2-r.
 

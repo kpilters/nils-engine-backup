@@ -1678,4 +1678,43 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
     - échéance de la clé au plus tard le 28/02/2027 ;
     - `lister` doit rendre un seul workflow ;
   - constat E4 par ZEUS ; N7 corrigé avant 12 bis.4.
+## D-113. Règle permanente : journalisation des exécutions n8n de NILS ENGINE activée (décision de Product Owner)
+
+- **Date** : 02/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS.
+- **Règle permanente**, pendant le développement et la recette : sur les workflows NILS ENGINE, l'enregistrement des exécutions **réussies**, **échouées** et **manuelles** est **activé**. Motif : suivi, pilotage, diagnostic et amélioration continue. Kris ne demande ni nouvel audit ni nouvel arbitrage sur ce principe ; les autres protections restent inchangées.
+- **Ce que cela remplace** : la condition B1 de SEC-NE-19 (aucune exécution conservée) et la partie correspondante de E17 (SEC-NE-26), pour le périmètre NILS ENGINE.
+- **Mise en œuvre minimale (ZEUS)** : cycle DEVOS **N8N-C6**, regroupé avec **N7** pour ne changer qu'une fois les empreintes de la séance 06.
+  - **E17 adapté** : les trois réglages sont exigés activés sur les workflows du périmètre. `creer` les pose ; `modifier` et `publier` refusent qu'on les désactive.
+  - **Pas de secret dans les traces que voient les agents** : le script expurge, dans `executions`, `execution` et `lire`, les en-têtes du webhook (`x-nils-campagne` et tout en-tête d'authentification), `pinData`, et toute valeur de credential ou de jeton. Tests sur des données d'exécution réalistes.
+  - Fiches mises à jour : 05, n8n, 06.
+  - Requalification par QUALYS et contrôle court du diff par SECURITY (vérification habituelle avant activation, pas un nouvel audit).
+- **Limite, dite honnêtement** : n8n conservera dans sa propre base, sur le VPS de Kris, l'en-tête `x-nils-campagne` des requêtes reçues. Le script n'en montre rien aux agents.
+  - Ce jeton n'ouvre que le webhook de recette, borné par les plafonds d'enveloppe.
+  - Hors fenêtre ouverte, l'échéance `ouvert_jusqu_au` (7 jours au plus) ferme le canal quel que soit le jeton.
+  - Éviter toute conservation demanderait de remplacer le jeton statique par une signature à usage court. **ZEUS ne le fait pas**, conformément à la consigne de ne pas complexifier ; à reconsidérer seulement si Kris le souhaite.
+
+- **N8N-C6 livré** (`eng/n8n-c6` `f008458`, 1326 tests ; 344 pour l'appelant). Écarts acceptés par ZEUS :
+  - l'omission d'un réglage D-113 est refusée ;
+  - `notesInFlow` est exclu de N7 ;
+  - le JSON de référence de l'appelant garde ses anciens réglages, sans effet sur C3 ; O-26e-4 sera aligné au prochain cycle.
+  - Méthode : DEVOS a de nouveau utilisé Bash, une commande contenant `<<`, sans effet.
+- **SEC-NE-26e : AUTORISÉ** (fin de `SEC-NE-26b_controle_code.md`).
+  - La levée du bloquant 2 tient avec `n8n_acces_commun.ps1` `d95679bd…`, **sous la condition QUAL-N8N-R4 ACCEPTÉ**. **N7 levée** ; O-26d-3 refermée.
+  - Non bloquants : **N7-a** (encoder les noms de clés dans la signature ; prochain cycle, avant toute modification de la référence de l'appelant), O-26e-1 à O-26e-5.
+  - C-26e-1 : **fiche 06 mise à jour par ZEUS** (empreinte `d95679bd…`, réglages D-113 de l'appelant à l'étape 2, point N7 retiré de l'après-séance).
+- **QUAL-N8N-R4 : REFUSÉ** (`preparation/K2/n8n_acces/QUAL-N8N-R4_requalification.md`).
+  - **Régression D-A3 dans `creer`** : une clé de réglage dans une autre casse est remplacée sans message (le forçage D-113 s'exécute avant le contrôle de casse). Le corps envoyé est correct ; il n'y a donc pas de risque, mais le contrat est violé.
+  - Tout le reste est conforme : 1326/1326 ; expurgation sans trace du jeton ni de la clé sur des exécutions réalistes ; N7 ; les 8 attendus modifiés sont imposés par D-113 et N7.
+  - Non bloquants : B-17 à B-19 (jeton seul, sans en-tête objet, non expurgé dans trois formes absentes du flux de l'appelant) ; C-27.
+  - Constat : `C:\NILS\journaux\n8n_acces` a été créé à 17:41:48, ce qui laisse penser que Kris a commencé la séance avec la fiche précédente.
+- **Cycle N8N-C6b (DEVOS)** : contrôle de casse avant tout forçage dans `creer`, avec tests ; N7-a (encodage des noms de clés) ; O-26e-4 (appelant de référence, générateur, note et attendu « B1 » des tests de l'appelant alignés sur D-113). **Une seule nouvelle série d'empreintes pour la fiche 06.**
+- **N8N-C6b livré** (`f3e83e2`) : 1350 tests ; 344 pour l'appelant ; un attendu modifié, imposé par D-113 (« B1 » → « D-113 »).
+- **SEC-NE-26f : AUTORISÉ**. La levée du bloquant 2 tient avec les empreintes finales (`n8n_acces_commun.ps1` `d5b6eff5…`, appelant `132ea866…`, inchangés : `ea5a8b9b…`, `1e5aac46…`, `463a8671…`, `698fa5d2…`), **sous la condition QUAL-N8N-R5 ACCEPTÉ**.
+  - **N7-a levée.**
+  - B-17 à B-19, O-26e-1 et O-26d-2 : prochain cycle du module, sans urgence ; QUALYS les garde en non-régression.
+  - **O-26f-2 traité par ZEUS** : fiche 05 et procédure des agents mises à jour (`15c8bf6d…` → `132ea866…`, 7 occurrences) ; fiche 06 déjà à jour.
+  - O-26e-4 (énoncé E17 de SEC-NE-26) et O-26f-1 : notés.
+- **QUAL-N8N-R5 : ACCEPTÉ sur `f3e83e2`** (`preparation/K2/n8n_acces/QUAL-N8N-R5_requalification.md`) : 1350/1350 ; 344/344 ; attendu D-113 vérifié par mutation ; 32 cas nouveaux. **La levée du bloquant 2 est effective** (SEC-NE-26f).
+  - **Écart de ZEUS** : modification de `PROCEDURE_AGENTS.md` (lu par les tests C6) pendant la qualification. QUALYS l'a neutralisé sur extraction ; ZEUS a rejoué la suite après sa modification [V : 1350/1350, C6 6/6].
+  - **Règle** : pas d'écriture sur un document lu par les tests pendant une qualification.
 - **Incident récurrent** : septième mission de DEVOS avec des commandes interdites tentées (heredoc, `git config --get`). Sans effet, l'outil les refuse ; rappel renforcé dans chaque mandat.
