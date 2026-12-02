@@ -1,0 +1,187 @@
+{
+ "suite": "v0.4.3 L1-L2",
+ "total": 34,
+ "reussis": 34,
+ "echecs": 0,
+ "ignores": 0,
+ "identifiants_attendus": 15,
+ "identifiants_absents": [],
+ "empreintes": {
+  "module": "6c1054c5cc6e95a416a2a219e52ded26ce880bf4a0ff0b0edf26ad193294c447",
+  "harnais": "e807c89346f2de6d4252532fe13596f64423dcb66e5a7c18b9eb26247341b5b4",
+  "fixtures": "5b54b5624534070cc1656337ac1f2e59ed65182b8d8693fd584f39de7260987d",
+  "tests": "5c0723ef8c9d4b05d3e856c71248d9d90d51047cc38de24f257262081b96ab06"
+ },
+ "resultats": [
+  {
+   "groupe": "TA AR-0 répondre par défaut, approfondir sur besoin",
+   "nom": "TA-01 question rendue et non filtrée : le diagnostic ouvre (ligne 11)",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-0 répondre par défaut, approfondir sur besoin",
+   "nom": "TA-02 question rendue mais déjà connue : répondre directement, signal question_deja_connue",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-0 répondre par défaut, approfondir sur besoin",
+   "nom": "TA-03 aucune question rendue par la compétence : répondre directement",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-0 répondre par défaut, approfondir sur besoin",
+   "nom": "TA-04 grand jeu (aucune compétence) : aucun appel, répondre ; compte non lisible (P-2), jamais deviné",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-1 filtre du connu",
+   "nom": "TA-05 sur le message : une seule réponse appariée filtre ; deux réponses ou une négation ne filtrent pas",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-1 filtre du connu",
+   "nom": "TA-06 sur les messages précédents du fil : les deux derniers seulement, le plus récent d'abord, le message du tour prime",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-1 filtre du connu",
+   "nom": "TA-07 sur une réponse de session du même diagnostic (et seulement lui)",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-3 cible deux, troisième sous conditions, garde",
+   "nom": "TA-09 deux questions : la première et la deuxième sont posées, aucune n'est dite « troisième »",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-3 cible deux, troisième sous conditions, garde",
+   "nom": "TA-10 troisième permise après deux réponses ; refusée après « ne sait pas », impatience ou décision",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-3 cible deux, troisième sous conditions, garde",
+   "nom": "TA-11 garde : jamais de quatrième question (EOS et débrief) ; question déjà posée refusée ; « non posée » non comptée",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-3 cible deux, troisième sous conditions, garde",
+   "nom": "TA-11 (harnais) : une compétence qui rend toujours une question n'en fait jamais poser plus de trois",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-6 ne sait pas et test",
+   "nom": "TA-16 « ne sait pas » : fermée « ne sait pas », appel sans réponse et sans reposer (forme CS l. 138), observation ou conclusion",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-6 ne sait pas et test",
+   "nom": "TA-16 résultat d'un test annoncé plus tard, question restée ouverte : lu comme sa réponse (CONT-P3-b)",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-6 ne sait pas et test",
+   "nom": "TA-16 (harnais) : après « ne sait pas », la question n'est pas reposée et la troisième est refusée",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-8 sorties naturelles",
+   "nom": "TA-17 DIRECT : fermée « demande directe », suite appelée avec le fil connu, conclure",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-8 sorties naturelles",
+   "nom": "TA-18 DECISION : fermée « décision du joueur », aucun appel ajouté, appels de « (base) » intacts",
+   "ok": true
+  },
+  {
+   "groupe": "TA AR-8 sorties naturelles",
+   "nom": "TA-19 CHANGEMENT : sujet explicite ou compétence sans lien : en sommeil, aucune opération, aucun appel",
+   "ok": true
+  },
+  {
+   "groupe": "L1 autres lignes de §B6.2",
+   "nom": "ligne 1 : clôture ou ARRET avec question ouverte : « abandon », aucun appel ; sans question, « merci » n'a aucun effet",
+   "ok": true
+  },
+  {
+   "groupe": "L1 autres lignes de §B6.2",
+   "nom": "ligne 6 : réponse appariée, forme R-8 (CS l. 137), après le dernier marqueur ; nombre en type « nombre »",
+   "ok": true
+  },
+  {
+   "groupe": "L1 autres lignes de §B6.2",
+   "nom": "ligne 7 : « en fait non » corrige la réponse précédente (EOS et débrief)",
+   "ok": true
+  },
+  {
+   "groupe": "L1 autres lignes de §B6.2",
+   "nom": "ligne 9 : réponse non appariée : lecture par le modèle, aucun appel, aucune opération",
+   "ok": true
+  },
+  {
+   "groupe": "L1 autres lignes de §B6.2",
+   "nom": "lignes 5, 10, 12 (débrief, interface [H-P1]) : recommencer, remplacer, reprendre, relire, sommeil",
+   "ok": true
+  },
+  {
+   "groupe": "L1 autres lignes de §B6.2",
+   "nom": "P-1 : au tour où RK-9 s'applique, la question du modèle compte pour la première (source « modele »)",
+   "ok": true
+  },
+  {
+   "groupe": "L1 recopies et listes fermées",
+   "nom": "« apparier » : bloc CS l. 110-114 recopié à l'identique (extrait et nœud gelé), ligne citée",
+   "ok": true
+  },
+  {
+   "groupe": "L1 recopies et listes fermées",
+   "nom": "autres recopies : CS l. 88, l. 115, l. 214 identiques ; normalisation équivalente à CS l. 9",
+   "ok": true
+  },
+  {
+   "groupe": "L1 recopies et listes fermées",
+   "nom": "motifs : chaque expression du contrat (§B6.1, v1.1 §B4.1) est présente telle quelle dans le module",
+   "ok": true
+  },
+  {
+   "groupe": "L1 recopies et listes fermées",
+   "nom": "liste fermée des décisions = colonne « decision » de §B6.2",
+   "ok": true
+  },
+  {
+   "groupe": "TA pureté et déterminisme",
+   "nom": "TA-23 module sans horloge, sans réseau, sans environnement, sans dépendance (lecture du code, hors commentaires)",
+   "ok": true
+  },
+  {
+   "groupe": "TA pureté et déterminisme",
+   "nom": "TA-23 chargé dans un contexte isolé sans horloge, ni chargeur de modules, ni hasard : mêmes sorties",
+   "ok": true
+  },
+  {
+   "groupe": "TA pureté et déterminisme",
+   "nom": "TA-23 aucune entrée modifiée (entrées gelées) et deux exécutions identiques",
+   "ok": true
+  },
+  {
+   "groupe": "L2 harnais multitours et fusion T3",
+   "nom": "fusion T3 du harnais = preparation/K2/campagnes/noeuds/mesurer.js l. 9-26, à l'identique",
+   "ok": true
+  },
+  {
+   "groupe": "L2 harnais multitours et fusion T3",
+   "nom": "six tours synthétiques : question, réponse, suspension, réponse libre, résultat, demande directe ; au plus une question ouverte ; deux exécutions identiques",
+   "ok": true
+  },
+  {
+   "groupe": "D-1 relevé : forme de q-<tour>",
+   "nom": "candidat 0da0d185… : q-<tour> = { op, id, texte, sujet_id seulement si un sujet existe } ; ni cle, ni secteur, ni tour, ni fil",
+   "ok": true
+  },
+  {
+   "groupe": "D-1 relevé : forme de q-<tour>",
+   "nom": "code gelé « Comprendre et sélectionner » : une demande au grand jeu sans compétence ne pose aucun sujet (sujet_id absent, ou hérité d'un autre thème)",
+   "ok": true
+  }
+ ]
+}
