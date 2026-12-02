@@ -217,3 +217,95 @@ Aucun contenu de `qualification/banc_qr/reserve/` ouvert. **À signaler** : une 
 Aucun nœud ni dossier de candidat modifié ; rien dans `qualification/`, `preparation/`, `outils/`.
 
 **Prochaine action proposée** : QUALYS qualifie L1-L2 hors ligne ; ATHÉNA confirme L-3, L-4, L-5 et L-11 avant L4.
+
+---
+
+## 11. Correction V043-L1L2-C1 (cycle n° 1 sur E-1 ; contrat v1.4)
+
+- **Mission** : V043-L1L2-C1. **Mandant** : ZEUS, GO 3, D-123, D-124. **Date** : 02/12/2026. **Branche** : `eng/v043`, départ `a31ffdb`, livraison du code `0183daa`. Aucune fusion.
+- **Statut** : livré, **non qualifié**. Le refus de L1 reste applicable jusqu'à la requalification de toute la série (D-123).
+- **Contrat** : `preparation/ENG-05/CONTRAT_DEBRIEF_v1_4.md` (proposé), actions du §4. `ENG-09` v1.4 (L0) : non codé.
+- **Remplace** les résultats (§10.2) et les empreintes (§10.7). Les lectures L-3, L-4, L-5, L-10 et L-11 du §10.5 sont tranchées par la v1.4.
+
+### 11.1 Cause de E-1
+
+Dans `decider`, quand la question désignée venait du modèle, ou sans question, `questions_posees` recevait les identifiants de **toutes** les questions EOS de la session, sans filtre de secteur ni de clôture. À la ligne 11, le secteur lu pouvait aussi être celui d'une question en sommeil d'un autre secteur. Les tests de la reprise ne mêlaient jamais deux diagnostics au moment de juger une troisième question.
+
+**Correction** : une seule fonction (`lecturesTroisieme`) lit les questions du §1 pour `decider` et `evaluerQuestion` : questions du modèle et EOS marquées du secteur compté, non closes ; chaîne `posees` de la seule question désignée EOS. AR-1 (`reponsesEnregistrees`) est inchangé (R-1).
+
+### 11.2 Notice
+
+Le module reste pur et branché sur aucun nœud (`nils.v04.approfondir@1`).
+
+| Objet | Changement | v1.4 |
+|---|---|---|
+| `decider` | diagnostic lu pour `troisieme` ; 10 ter avant la ligne 9 sur une « q-<tour> » active ; quatre conditions de 10 ter ; ligne 11 « tout le connu » (`suite.questions_posees`, identifiants et causes au même symptôme) ; retour qui nomme un autre secteur | §1 ; §2 L-5 points 2 à 4 ; L-10 |
+| `evaluerQuestion` | mêmes questions lues ; motif `troisieme_refusee:observation` ; `question_source` : `eos` ou `debrief` | §1 ; L-4 ; L-11 |
+| `marquer` | pas de clôture par conclusion en attente d'essai ; `diag.observe` ; `differe` jusqu'à l'usage ; `diag.tour` au tour de la lecture ; entrée **nouvelle** `appel` | L-3 ; L-4 ; L-5 point 1 |
+| Harnais | passe `suite.questions_posees` à l'évaluation (la question enregistrée garde les paramètres de l'appel) ; passe `appel` au marquage | §4 |
+
+### 11.3 Reproduction et résultats [V]
+
+```
+C:\NILS\outils-externes\node-v22.22.3\node.exe C:\NILS\nils-engine\engine\conducteur\V04_3\tests\tests_l1_l2.js
+```
+
+- **62 / 62, 0 échec, 0 ignoré**, code 0 ; 37 identifiants exigés sur 37.
+- Deux exécutions successives : preuves `.txt` et `.json` et sortie console identiques à l'octet (`cmp`).
+- Module sans horloge, réseau, environnement ni dépendance : TA-23.
+- **Contre l'ancien code** (module `498b212c…`, nouveaux tests, harnais et fixtures, dans une copie miroir temporaire tirée de `a31ffdb` par `git archive`) : **47 / 62**, 15 échecs : les 3 tests modifiés ci-dessous et les 12 nouveaux (TA-40 à TA-46), dont les deux TA-40 (E-1, lignes 9 et 11 : `refusee:ne_sait_pas` au lieu de `permise`).
+- Au premier passage de la correction : 60 / 62. Deux erreurs dans **mes nouveaux** tests, corrigées dans leurs entrées, sans changer d'attendu ni le module : TA-41 grand jeu (tour sans question ni demande, famille non fournie) ; TA-44 harnais (mon deuxième tour valait conclusion et fermait le diagnostic). Après ce passage, une retouche du module (L-3 lit aussi les marques modifiées au tour), puis les deux exécutions ci-dessus.
+- Les cas G-05, G-07, G-06, A-07 et C-07 de QUALYS : **non rejoués** ; son script n'a pas été ouvert. TA-40, TA-41, TA-43 et TA-44 couvrent les situations décrites au rapport de qualification, avec mes données.
+
+### 11.4 Attendus antérieurs modifiés
+
+| Test, ligne | Avant | Après | Justification (v1.4) |
+|---|---|---|---|
+| « P-1 », attendu final | `[ev.n_questions, ev.question_source]` = `[2, 'modele']` | `[2, 'eos']` | §2 L-11 : `question_source` désigne la question proposée ; §4 « Tests modifiés » |
+| TA-16 (harnais), séquence 10 bis, attendu | `['10 bis', true, true, true]` (ligne, 2ᵉ posée, 3ᵉ posée, troisième) | `['10 bis', true, false, 'troisieme_refusee:observation', false, 'refusee:observation']` | §2 L-4 : après l'essai, la troisième est refusée, motif `observation` ; §4 |
+| TA-16 (harnais), commentaire de cette séquence | « (ii) ne s'applique donc plus » | refus après l'essai | §2 L-4 |
+| TA-16 (harnais), ligne ajoutée | néant | `diag.observe` vrai sur la question réécrite | §2 L-4 |
+| TA-38, marquage du tour qui suit 10 ter | sans `question_id` | reçoit `question_id` ; attendu `[false, 'variante girafe']` inchangé | §4 « Tests modifiés » ; L-5 point 1 |
+| TA-38, assertion ajoutée | néant | marquage sans appel : `differe` reste vrai | L-5 point 1 : `differe` ne tombe plus sans appel |
+
+La ligne `egal(c.session.questions[0].reponse, 'option lama')` et tous les autres attendus antérieurs sont inchangés. Ajouts : TA-40 à TA-46 (12 tests), liste des identifiants exigés, en-tête. Fixtures inchangées.
+
+### 11.5 Lectures de DEVOS et limites (ATHÉNA, par ZEUS)
+
+| N° | Point | Lecture codée, effet |
+|---|---|---|
+| R-1 | « mêmes questions lues » (§4) | appliqué à la troisième question (titre du §1). AR-1 lit comme avant : chaîne passée par l'appelant et questions du modèle du secteur |
+| R-2 | Ligne 11, question EOS fermée `non posée` | non listée dans `suite.questions_posees` (AR-12 : elle n'a pas été posée) |
+| R-3 | Ligne 11, « appel sur ce secteur » | tout `eos.consulter` du secteur consomme `differe`, même avec un autre symptôme : la réponse lue ne part alors jamais avec ses causes. **À confirmer** |
+| R-4 | `marquer` ne connaissait pas l'appel | entrée `appel` ajoutée ; sans elle, la ligne 11 ne consomme pas `differe` |
+| R-5 | Après la ligne 11 avec un **autre** symptôme | paramètres inchangés (lettre), donc la chaîne `posees` de la nouvelle question ne porte pas les questions EOS de l'autre symptôme : aux tours suivants `n` les oublie et peut laisser passer une question de plus. AR-3 les lit toujours par leur marque. **À trancher** |
+| R-6 | L-10, « suite : lignes 10 ter à 12 » | seule la ligne 10 est écartée ; les conditions de 10 bis sont inchangées |
+| R-7 | L-5 point 3, « demande d'aide » | une demande de débrief n'en est pas une |
+| R-8 | Ordre des motifs de refus | `ne_sait_pas`, puis `observation`, `impatience`, `decision` |
+| R-9 | « réécrite au tour même » dans `evaluerQuestion` | détectée avec `decision: 'poursuivre'` et `ops_tour` ; L4 doit passer les deux |
+
+Limites : LB-10 (v1.4) se voit au grand jeu (TA-41) : tant que le « ne sait pas » reste la dernière question et son tour dans l'historique, les conclusions ne ferment pas. Sans question ni demande, le compte n'est lu au tour que si l'appelant donne la famille (comportement antérieur). Données synthétiques, aucun modèle exécuté.
+
+### 11.6 Non exécuté, dépendances
+
+- **Non exécuté** : TA-08, TA-12 à TA-15, TA-20 à TA-22, TA-24 (L4) ; V-0 et candidat ; suites de v0.4.0 à v0.4.2-r ; recomptage EX-3.
+- **Ajouts à L4** (v1.4 §4) : consigne du §2 (L-4) ; passage de `suite.questions_posees` à l'évaluation et de `appel` à `marquer` (R-4) ; `observe` sans trace ni texte ; `reponse_comprise` lisible au tour 10 ter avec « q-<tour> » active [I].
+- **Hors DEVOS** : extension `observe` de K-9 (ZEUS, avis SECURITY S-1, avenant), K-5, Q-D.
+
+### 11.7 Accès
+
+Aucun corpus réservé ni script de qualification ouvert ; aucune commande ne vise `qualification/banc_qr` (seuls `git status` et `git diff --stat`, à l'échelle du dépôt, n'en ont rien affiché). Aucun appel de modèle, réseau, accès réel ou secret. Aucun refus d'outil. Fichier de qualification de QUALYS non modifié (empreinte identique avant et après, `94da2166…`).
+
+### 11.8 Fichiers touchés
+
+| Fichier (`engine/conducteur/V04_3/`) | SHA-256 |
+|---|---|
+| `src/approfondir_v04.js` | `30ab5c6c8a913c5bdc1ffb3f6d17bfaa2d92c209842aaf20141ffed3a93bbd5d` |
+| `tests/tests_l1_l2.js` | `c158fa6cd18b8f4e766fc132a22d341688c159f20045841ac3f57f3245891ed8` |
+| `tests/harnais_multitours.js` | `0c15069f58dabb2a7d212b31b262ed763784413a5a51d6c1f76978f22b157ee9` |
+| `tests/fixtures_synthetiques_ta.js` (inchangé) | `bf4b4bec04e960e5ca0b00d174b2af7c609126e40216cb429c95163bd915121c` |
+| `tests/PREUVES_TESTS_HORS_LIGNE_L1_L2.txt` | `60fb389c924984fe8dc6d4bada79a26cdaebb0d52c70397acc420375239ea6ea` |
+| `tests/PREUVES_TESTS_HORS_LIGNE_L1_L2.json` | `fa85fb3be823e57f0d26e3c264979ddb3680912de814e20193f28126f96779b3` |
+| `RAPPORT_L1_L2.md` | ce rapport |
+
+**Prochaine action proposée** : QUALYS requalifie toute la série (suite livrée et cas indépendants) ; ATHÉNA confirme R-3 et R-5 avant L4.
