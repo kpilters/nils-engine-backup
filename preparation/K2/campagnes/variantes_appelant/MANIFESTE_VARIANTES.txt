@@ -1,0 +1,67 @@
+# MANIFESTE_VARIANTES.txt -- mission VAR-CALLER. Empreintes SHA-256 avant (candidat fige) et apres (variante), lignes differentes.
+
+v0.4.1  (workflow vise : fgMUFyq8iDMgbmjS)
+  avant 715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca  engine/conducteur/V04_1/candidat/workflow_conducteur_v0_4_1_cand.json
+  apres 4f78b5d985274eb59dc6606ae7473b84690b62a34f7ccac63adbd19465d2d115  preparation/K2/campagnes/variantes_appelant/workflow_conducteur_v0_4_1_cand_appelant.json
+  ligne 2 [nom en service (creer -Suffixe ; E9)]
+    - "name": "NILS — Conducteur v0.4.1-cand (RECETTE, inactif)",
+    + "name": "NILS ENGINE — Conducteur v0.4.1",
+  ligne 1489 [force par creer (C5 ; E17)]
+    - "availableInMCP": true,
+    + "availableInMCP": false,
+  ligne 1491 [CHAMP VISE (SEC-PUB-CAND sect. 3)]
+    - "callerIds": "",
+    + "callerIds": "4U4zWJNCNq1GNvk3",
+  ligne 1495 [pose par creer (D-113 ; E17)]
+    - "saveDataErrorExecution": "none",
+    + "saveDataErrorExecution": "all",
+  ligne 1496 [pose par creer (D-113 ; E17)]
+    - "saveDataSuccessExecution": "none",
+    + "saveDataSuccessExecution": "all",
+  ligne 1498 [pose par creer (D-113 ; E17)]
+    - "saveManualExecutions": false
+    + "saveManualExecutions": true
+
+v0.4.2  (workflow vise : tldnCqO3wxXzB1Nx)
+  avant d726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278  engine/conducteur/V04_2/candidat/workflow_conducteur_v0_4_2_cand.json
+  apres 8f43e5c6a35d065eea3ba6dd4d0e5ce791a4845e0f1e0b1fec566feccb129c19  preparation/K2/campagnes/variantes_appelant/workflow_conducteur_v0_4_2_cand_appelant.json
+  ligne 2 [nom en service (creer -Suffixe ; E9)]
+    - "name": "NILS — Conducteur v0.4.2-cand (RECETTE, inactif)",
+    + "name": "NILS ENGINE — Conducteur v0.4.2",
+  ligne 1489 [force par creer (C5 ; E17)]
+    - "availableInMCP": true,
+    + "availableInMCP": false,
+  ligne 1491 [CHAMP VISE (SEC-PUB-CAND sect. 3)]
+    - "callerIds": "",
+    + "callerIds": "4U4zWJNCNq1GNvk3",
+  ligne 1495 [pose par creer (D-113 ; E17)]
+    - "saveDataErrorExecution": "none",
+    + "saveDataErrorExecution": "all",
+  ligne 1496 [pose par creer (D-113 ; E17)]
+    - "saveDataSuccessExecution": "none",
+    + "saveDataSuccessExecution": "all",
+  ligne 1498 [pose par creer (D-113 ; E17)]
+    - "saveManualExecutions": false
+    + "saveManualExecutions": true
+
+v0.4.2-r  (workflow vise : YyaAmB39959DcXtH)
+  avant 0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0  engine/conducteur/V04_2R/candidat/workflow_conducteur_v0_4_2r_cand.json
+  apres 01f459bdd577809c2866b3bd057d366693218314920af95e8df004c29bac31c6  preparation/K2/campagnes/variantes_appelant/workflow_conducteur_v0_4_2r_cand_appelant.json
+  ligne 2 [nom en service (creer -Suffixe ; E9)]
+    - "name": "NILS — Conducteur v0.4.2-r-cand (RECETTE, inactif)",
+    + "name": "NILS ENGINE — Conducteur v0.4.2-r",
+  ligne 1537 [force par creer (C5 ; E17)]
+    - "availableInMCP": true,
+    + "availableInMCP": false,
+  ligne 1539 [CHAMP VISE (SEC-PUB-CAND sect. 3)]
+    - "callerIds": "",
+    + "callerIds": "4U4zWJNCNq1GNvk3",
+  ligne 1543 [pose par creer (D-113 ; E17)]
+    - "saveDataErrorExecution": "none",
+    + "saveDataErrorExecution": "all",
+  ligne 1544 [pose par creer (D-113 ; E17)]
+    - "saveDataSuccessExecution": "none",
+    + "saveDataSuccessExecution": "all",
+  ligne 1546 [pose par creer (D-113 ; E17)]
+    - "saveManualExecutions": false
+    + "saveManualExecutions": true

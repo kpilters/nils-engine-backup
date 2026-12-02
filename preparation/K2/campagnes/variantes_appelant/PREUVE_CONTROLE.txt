@@ -1,0 +1,116 @@
+
+=== v0.4.1 (fgMUFyq8iDMgbmjS)
+candidat 715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca
+variante 4f78b5d985274eb59dc6606ae7473b84690b62a34f7ccac63adbd19465d2d115
+OK     candidat : empreinte figee inchangee
+OK     octets : meme nombre de lignes
+OK     octets : exactement 6 lignes differentes (name, availableInMCP, callerIds, 3 reglages D-113)
+       ligne 2 : "name": "NILS — Conducteur v0.4.1-cand (RECETTE, inactif)",  ->  "name": "NILS ENGINE — Conducteur v0.4.1",
+       ligne 1489 : "availableInMCP": true,  ->  "availableInMCP": false,
+       ligne 1491 : "callerIds": "",  ->  "callerIds": "4U4zWJNCNq1GNvk3",
+       ligne 1495 : "saveDataErrorExecution": "none",  ->  "saveDataErrorExecution": "all",
+       ligne 1496 : "saveDataSuccessExecution": "none",  ->  "saveDataSuccessExecution": "all",
+       ligne 1498 : "saveManualExecutions": false  ->  "saveManualExecutions": true
+OK     JSON : noeuds identiques
+OK     JSON : connexions identiques
+OK     JSON : callerPolicy workflowsFromAList, callerIds = appelant seul
+OK     creer simule du candidat fige : code 0
+       reglage force a la creation : availableInMCP true -> false.
+       reglage pose a la creation (D-113) : saveDataSuccessExecution none -> all.
+       reglage pose a la creation (D-113) : saveDataErrorExecution none -> all.
+       reglage pose a la creation (D-113) : saveManualExecutions false -> true.
+       cree NewWf1 (tag nils-engine pose, inactif).
+OK     creer simule : empreinte du corps = celle du creer reel (a8abfb713dd0)
+OK     modifier avec la variante : code 0
+OK     modifier : une seule ecriture, PUT sur le candidat vise
+OK     corps de modifier = corps du creer reel, au seul callerIds pres (JSON canonique du corps entier)
+       ordre settings creer    : availableInMCP,binaryMode,callerIds,callerPolicy,executionOrder,executionTimeout,saveExecutionProgress,saveDataSuccessExecution,saveDataErrorExecution,saveManualExecutions
+       ordre settings modifier : availableInMCP,binaryMode,callerIds,callerPolicy,executionOrder,executionTimeout,saveDataErrorExecution,saveDataSuccessExecution,saveExecutionProgress,saveManualExecutions
+OK     corps de modifier et de creer : texte identique hors objet settings (comparaison ordinale)
+       sha256 corps creer    a8abfb713dd0f8427c5ee4af6ee5b2566c985b8f988f00432693c63006795570
+       sha256 corps modifier be416429c39c6efeed87bad97c9a0304154c58bbdbc50482584a4144ca7f1a1d
+OK     lire : nom en service, inactif, callerPolicy et callerIds attendus
+OK     publier : code 0
+OK     depublier : code 0
+OK     temoin : modifier avec le candidat fige tel quel : refus E9, aucune ecriture
+OK     temoin : availableInMCP true (modifier ne force rien) : refus E17, aucune ecriture
+OK     temoin : reglage D-113 du candidat fige : refus E17, aucune ecriture
+OK     candidat : toujours inchange apres les essais
+
+=== v0.4.2 (tldnCqO3wxXzB1Nx)
+candidat d726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278
+variante 8f43e5c6a35d065eea3ba6dd4d0e5ce791a4845e0f1e0b1fec566feccb129c19
+OK     candidat : empreinte figee inchangee
+OK     octets : meme nombre de lignes
+OK     octets : exactement 6 lignes differentes (name, availableInMCP, callerIds, 3 reglages D-113)
+       ligne 2 : "name": "NILS — Conducteur v0.4.2-cand (RECETTE, inactif)",  ->  "name": "NILS ENGINE — Conducteur v0.4.2",
+       ligne 1489 : "availableInMCP": true,  ->  "availableInMCP": false,
+       ligne 1491 : "callerIds": "",  ->  "callerIds": "4U4zWJNCNq1GNvk3",
+       ligne 1495 : "saveDataErrorExecution": "none",  ->  "saveDataErrorExecution": "all",
+       ligne 1496 : "saveDataSuccessExecution": "none",  ->  "saveDataSuccessExecution": "all",
+       ligne 1498 : "saveManualExecutions": false  ->  "saveManualExecutions": true
+OK     JSON : noeuds identiques
+OK     JSON : connexions identiques
+OK     JSON : callerPolicy workflowsFromAList, callerIds = appelant seul
+OK     creer simule du candidat fige : code 0
+       reglage force a la creation : availableInMCP true -> false.
+       reglage pose a la creation (D-113) : saveDataSuccessExecution none -> all.
+       reglage pose a la creation (D-113) : saveDataErrorExecution none -> all.
+       reglage pose a la creation (D-113) : saveManualExecutions false -> true.
+       cree NewWf1 (tag nils-engine pose, inactif).
+OK     creer simule : empreinte du corps = celle du creer reel (624f74b34a29)
+OK     modifier avec la variante : code 0
+OK     modifier : une seule ecriture, PUT sur le candidat vise
+OK     corps de modifier = corps du creer reel, au seul callerIds pres (JSON canonique du corps entier)
+       ordre settings creer    : availableInMCP,binaryMode,callerIds,callerPolicy,executionOrder,executionTimeout,saveExecutionProgress,saveDataSuccessExecution,saveDataErrorExecution,saveManualExecutions
+       ordre settings modifier : availableInMCP,binaryMode,callerIds,callerPolicy,executionOrder,executionTimeout,saveDataErrorExecution,saveDataSuccessExecution,saveExecutionProgress,saveManualExecutions
+OK     corps de modifier et de creer : texte identique hors objet settings (comparaison ordinale)
+       sha256 corps creer    624f74b34a295a7ef91ee1181e039de5274652e7c29eda6d5950e9dc2386cca8
+       sha256 corps modifier b101e0b8e1f25c1f3c787d001821012cea52a7cc63dc468b45d101c5b94ba33c
+OK     lire : nom en service, inactif, callerPolicy et callerIds attendus
+OK     publier : code 0
+OK     depublier : code 0
+OK     temoin : modifier avec le candidat fige tel quel : refus E9, aucune ecriture
+OK     temoin : availableInMCP true (modifier ne force rien) : refus E17, aucune ecriture
+OK     temoin : reglage D-113 du candidat fige : refus E17, aucune ecriture
+OK     candidat : toujours inchange apres les essais
+
+=== v0.4.2-r (YyaAmB39959DcXtH)
+candidat 0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0
+variante 01f459bdd577809c2866b3bd057d366693218314920af95e8df004c29bac31c6
+OK     candidat : empreinte figee inchangee
+OK     octets : meme nombre de lignes
+OK     octets : exactement 6 lignes differentes (name, availableInMCP, callerIds, 3 reglages D-113)
+       ligne 2 : "name": "NILS — Conducteur v0.4.2-r-cand (RECETTE, inactif)",  ->  "name": "NILS ENGINE — Conducteur v0.4.2-r",
+       ligne 1537 : "availableInMCP": true,  ->  "availableInMCP": false,
+       ligne 1539 : "callerIds": "",  ->  "callerIds": "4U4zWJNCNq1GNvk3",
+       ligne 1543 : "saveDataErrorExecution": "none",  ->  "saveDataErrorExecution": "all",
+       ligne 1544 : "saveDataSuccessExecution": "none",  ->  "saveDataSuccessExecution": "all",
+       ligne 1546 : "saveManualExecutions": false  ->  "saveManualExecutions": true
+OK     JSON : noeuds identiques
+OK     JSON : connexions identiques
+OK     JSON : callerPolicy workflowsFromAList, callerIds = appelant seul
+OK     creer simule du candidat fige : code 0
+       reglage force a la creation : availableInMCP true -> false.
+       reglage pose a la creation (D-113) : saveDataSuccessExecution none -> all.
+       reglage pose a la creation (D-113) : saveDataErrorExecution none -> all.
+       reglage pose a la creation (D-113) : saveManualExecutions false -> true.
+       cree NewWf1 (tag nils-engine pose, inactif).
+OK     creer simule : empreinte du corps = celle du creer reel (bcd7d8f1047d)
+OK     modifier avec la variante : code 0
+OK     modifier : une seule ecriture, PUT sur le candidat vise
+OK     corps de modifier = corps du creer reel, au seul callerIds pres (JSON canonique du corps entier)
+       ordre settings creer    : availableInMCP,binaryMode,callerIds,callerPolicy,executionOrder,executionTimeout,saveExecutionProgress,saveDataSuccessExecution,saveDataErrorExecution,saveManualExecutions
+       ordre settings modifier : availableInMCP,binaryMode,callerIds,callerPolicy,executionOrder,executionTimeout,saveDataErrorExecution,saveDataSuccessExecution,saveExecutionProgress,saveManualExecutions
+OK     corps de modifier et de creer : texte identique hors objet settings (comparaison ordinale)
+       sha256 corps creer    bcd7d8f1047d2eb97d0a6bb136eb0cf966fa807a1e66e1b2e9ed92597dbcf31c
+       sha256 corps modifier e0ce19fbcea076557ebec1cd847a73dd96b426531b83f717186e84faf30c1226
+OK     lire : nom en service, inactif, callerPolicy et callerIds attendus
+OK     publier : code 0
+OK     depublier : code 0
+OK     temoin : modifier avec le candidat fige tel quel : refus E9, aucune ecriture
+OK     temoin : availableInMCP true (modifier ne force rien) : refus E17, aucune ecriture
+OK     temoin : reglage D-113 du candidat fige : refus E17, aucune ecriture
+OK     candidat : toujours inchange apres les essais
+
+TOTAL 57 controles, 0 echec(s). Transport simule : aucune requete reseau.
