@@ -35,6 +35,12 @@ function contexteDe(requete, n_historique, n_passages) {
 }
 const effortDe = requete => (isObj(requete) && isObj(requete.requete_openai) && isObj(requete.requete_openai.reasoning) && typeof requete.requete_openai.reasoning.effort === 'string' ? requete.requete_openai.reasoning.effort : null);
 
+// ENG-09 lot B : si « v0.4 Effort (banc) » a modifié la requête, la requête réellement envoyée est la sienne ; la trace porte l'écart avec la configuration validée par la garde (clé « effort_banc » absente sinon).
+function envoyee(requete, effort) {
+  if (!(isObj(effort) && isObj(effort.effort_banc) && effort.effort_banc.applique === true && isObj(effort.requete_openai))) return { requete, ecart: {} };
+  return { requete: { requete_openai: effort.requete_openai, empreintes: {} }, ecart: { effort_banc: { applique: true, garde_config: effort.effort_banc.garde_config } } };
+}
+
 // type de tour d'après les appels RÉELLEMENT exécutés (DEF-06 : le « type_tour » du journal gelé est défaillant)
 function typeTour(resultats_initial, complement_accepte) {
   if (complement_accepte > 0) return 'complement';
@@ -48,12 +54,12 @@ function tracerLatence(e) {
   const li = k => (Array.isArray(e[k]) ? e[k] : []);
   const h1 = li('http_redaction'), h2 = li('http_reprise'), a1 = li('adapte_redaction'), a2 = li('adapte_reprise'), q1 = li('requetes_redaction'), q2 = li('requetes_reprise'), cp = li('complements');
   const appels = []; let rang = 0;
-  h1.forEach((brut, k) => { rang++; const q = q1[k] || null;
+  h1.forEach((brut, k) => { rang++; const s = envoyee(q1[k] || null, li('effort_redaction')[k]), q = s.requete;
     appels.push({ etape: k === 0 ? 'redaction' : 'redaction_' + k, tentative: rang, statut: statutDe(brut, a1[k]), modele: (isObj(brut) && typeof brut.model === 'string' ? brut.model : null) ?? (isObj(a1[k]) ? a1[k].model ?? null : null) ?? null, effort_effectif: effortDe(q),
-      duree_ms: num((cp[k] || {}).redaction_ms), premier_jeton_ms: null, premier_jeton_motif: 'voie_sans_flux', jetons: jetonsDe(brut), contexte: contexteDe(q, e.n_historique, e.n_passages_eos) }); });
-  h2.forEach((brut, k) => { rang++; const q = q2[k] || null;
+      duree_ms: num((cp[k] || {}).redaction_ms), premier_jeton_ms: null, premier_jeton_motif: 'voie_sans_flux', jetons: jetonsDe(brut), contexte: contexteDe(q, e.n_historique, e.n_passages_eos), ...s.ecart }); });
+  h2.forEach((brut, k) => { rang++; const s = envoyee(q2[k] || null, li('effort_reprise')[k]), q = s.requete;
     appels.push({ etape: 'reprise', tentative: rang, statut: statutDe(brut, a2[k]), modele: (isObj(brut) && typeof brut.model === 'string' ? brut.model : null) ?? (isObj(a2[k]) ? a2[k].model ?? null : null) ?? null, effort_effectif: effortDe(q),
-      duree_ms: num(e.duree_reprise_ms), premier_jeton_ms: null, premier_jeton_motif: 'voie_sans_flux', jetons: jetonsDe(brut), contexte: contexteDe(q, e.n_historique, e.n_passages_eos) }); });
+      duree_ms: num(e.duree_reprise_ms), premier_jeton_ms: null, premier_jeton_motif: 'voie_sans_flux', jetons: jetonsDe(brut), contexte: contexteDe(q, e.n_historique, e.n_passages_eos), ...s.ecart }); });
   const decisions = cp.map(c => (isObj(c) && isObj(c.complement) ? c.complement : {}));
   const tentatives = { redaction: h1.length, reprise: h2.length, complement_demande: decisions.filter(d => d.demande === true).length, complement_accepte: decisions.filter(d => d.accepte === true).length };
   const dur = appels.map(a => a.duree_ms).filter(v => v !== null);

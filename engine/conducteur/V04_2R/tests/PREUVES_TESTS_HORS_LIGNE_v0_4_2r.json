@@ -3,13 +3,13 @@
  "date": "2026-12-02",
  "node": "v22.22.3",
  "export_gele_sha256": "792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394",
- "candidat_sha256": "86bb220cce720e959e04997537cb25af614aac14044becd7dffd0e362d093382",
- "total": 307,
- "ok": 307,
+ "candidat_sha256": "4ec00b871a04a27e7968b2a207d57c073fea34c3ae3ad6b65287e79585f5873c",
+ "total": 313,
+ "ok": 313,
  "ko": 0,
  "herites": 186,
  "etape1": 52,
- "etape2": 69,
+ "etape2": 75,
  "retires": [
   "ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds, mêmes connexions et mêmes nœuds que V04_1 ; seuls diffèrent les codes qui embarquent un module modifié (drapeaux.js) et le code de « v0.4 Validation et restitution » ; pour les trois premiers, la seule différence est le module drapeaux.js",
   "ENG-05 TD-2 structure : 45 codes gelés identiques (dont « Lire le diagnostic », « Préparer les appels », « Complément ? »), 51 nœuds, mêmes noms et connexions que V04_1 ; seuls diffèrent les codes des nœuds v0.4 « Comprendre et sélectionner » et « v0.4 Validation et restitution » (et, par module ou libellé, « Préparer la rédaction » et « v0.4 Aiguillage », voir l'écart E-1 d'ENG-08)"
@@ -127,6 +127,10 @@
    "ok": 4,
    "ko": 0
   },
+  "Étape 2 — Lot B : effort bas au banc (TB-01 à TB-04)": {
+   "ok": 6,
+   "ko": 0
+  },
   "Étape 2 — comprehension_v04 et effort_bas_banc éteints : comparaison à l'étape 1": {
    "ok": 2,
    "ko": 0
@@ -165,13 +169,13 @@
   },
   {
    "groupe": "V-0 structure",
-   "nom": "nœuds ajoutés = exactement les 8 nœuds v0.4 (6 de v0.4.2 + 2 nœuds R-I)",
+   "nom": "nœuds ajoutés = exactement les 10 nœuds v0.4 (6 de v0.4.2 + 2 nœuds R-I + 2 nœuds « effort (banc) »)",
    "ok": true,
-   "detail": 8
+   "detail": 10
   },
   {
    "groupe": "V-0 structure",
-   "nom": "connexions : en court-circuitant les 8 nœuds v0.4 et en annulant les 4 renommages, on retrouve exactement les connexions gelées",
+   "nom": "connexions : en court-circuitant les 10 nœuds v0.4 et en annulant les 4 renommages, on retrouve exactement les connexions gelées",
    "ok": true,
    "detail": null
   },
@@ -771,7 +775,7 @@
   },
   {
    "groupe": "ENG-06 sélection (selection_v04)",
-   "nom": "T-2 structure : 51 nœuds ; « (base) » → « Comprendre et sélectionner » → « v0.4 Aiguillage » ; code gelé identique sous le nom « (base) »",
+   "nom": "T-2 structure : 55 nœuds ; « (base) » → « Comprendre et sélectionner » → « v0.4 Aiguillage » ; code gelé identique sous le nom « (base) »",
    "ok": true,
    "detail": "ok"
   },
@@ -1301,7 +1305,7 @@
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
    "nom": "export gelé inchangé (792622d8…) ; v0.4.2 (d726e5fc…) inchangée",
    "ok": true,
-   "detail": "86bb220cce720e959e04997537cb25af614aac14044becd7dffd0e362d093382"
+   "detail": "4ec00b871a04a27e7968b2a207d57c073fea34c3ae3ad6b65287e79585f5873c"
   },
   {
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
@@ -1317,9 +1321,9 @@
   },
   {
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
-   "nom": "53 nœuds = 45 gelés + 8 v0.4 (6 de v0.4.2 + « Requête OpenAI (rédaction) » et « (reprise) » v0.4) ; noms et identifiants uniques",
+   "nom": "55 nœuds = 45 gelés + 10 v0.4 (6 de v0.4.2 + « Requête OpenAI (rédaction) » et « (reprise) » v0.4 + 2 « v0.4 Effort (banc) ») ; noms et identifiants uniques",
    "ok": true,
-   "detail": 8
+   "detail": 10
   },
   {
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
@@ -1355,7 +1359,7 @@
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
    "nom": "codes_noeuds_v04.json = jsCode des nœuds v0.4 du candidat",
    "ok": true,
-   "detail": "7 codes"
+   "detail": "9 codes"
   },
   {
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
@@ -1595,7 +1599,7 @@
    "groupe": "Candidat v0.4.2-r-cand",
    "nom": "chaque nœud v0.4 : aucun motif interdit (environnement, horloge de n8n, static data, appel réseau, require réseau) ; module intégré avec dépendances dans l'ordre ; code exécutable (compilation)",
    "ok": true,
-   "detail": "7 nœuds"
+   "detail": "9 nœuds"
   },
   {
    "groupe": "Candidat v0.4.2-r-cand",
@@ -2008,6 +2012,42 @@
   {
    "groupe": "Étape 2 — Lot C : recopies, isolation, forme de la trace",
    "nom": "module comprehension_v04 pur : ni horloge, ni réseau, ni dépendance",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot B : effort bas au banc (TB-01 à TB-04)",
+   "nom": "topologie G1 : garde gelée → « v0.4 Effort (banc) » → appel HTTP, qui envoie $json.requete_openai ; nœud sans credential",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "Étape 2 — Lot B : effort bas au banc (TB-01 à TB-04)",
+   "nom": "V-0 : drapeau éteint, sans extension, v = 1, ou drapeaux en erreur : entrée rendue (même objet), rédaction et reprise",
+   "ok": true,
+   "detail": 10
+  },
+  {
+   "groupe": "Étape 2 — Lot B : effort bas au banc (TB-01 à TB-04)",
+   "nom": "TB-01 hors banc : refus au drapeau (drapeau_banc_seul) et entrée rendue : aucune requête en « low »",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot B : effort bas au banc (TB-01 à TB-04)",
+   "nom": "TB-02 au banc : seul reasoning.effort change ; le reste de la requête est identique à l'octet près ; réserve de la garde inchangée (max_output_tokens 4000)",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "Étape 2 — Lot B : effort bas au banc (TB-01 à TB-04)",
+   "nom": "TB-03 requête non conforme à celle de la garde → CONFIG, aucun appel",
+   "ok": true,
+   "detail": 10
+  },
+  {
+   "groupe": "Étape 2 — Lot B : effort bas au banc (TB-01 à TB-04)",
+   "nom": "TB-04 trace : effort_effectif low, effort_banc { applique, garde_config medium }, motif v04:effort_bas_banc ; sans latence : motif seul ; éteint : ni clé ni motif",
    "ok": true,
    "detail": null
   },

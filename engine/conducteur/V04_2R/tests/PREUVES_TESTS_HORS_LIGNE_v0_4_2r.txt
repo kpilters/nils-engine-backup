@@ -1,6 +1,6 @@
-NILS v0.4.2-r-cand — tests hors ligne — 2026-12-02 — 307/307 OK (186 hérités de v0.4.2 sur 188 d'origine, dont 2 retirés et remplacés ; 52 de l'étape 1, 69 de l'étape 2)
+NILS v0.4.2-r-cand — tests hors ligne — 2026-12-02 — 313/313 OK (186 hérités de v0.4.2 sur 188 d'origine, dont 2 retirés et remplacés ; 52 de l'étape 1, 75 de l'étape 2)
 export gelé 792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394
-candidat    86bb220cce720e959e04997537cb25af614aac14044becd7dffd0e362d093382
+candidat    4ec00b871a04a27e7968b2a207d57c073fea34c3ae3ad6b65287e79585f5873c
 retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-05 TD-2 structure : 45 codes gelés identiques (dont « Li
 
 ## V-0 structure
@@ -9,8 +9,8 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] réglages identiques hors callerIds  — availableInMCP,binaryMode,callerPolicy,executionOrder,executionTimeout,saveDataErrorExecution,saveDataSuccessExecution,saveExecutionProgress,saveManualExecutions
 [OK] 45 nœuds gelés présents, paramètres/type/version/identifiants identiques (renommage seul pour 4)  — 45 nœuds
 [OK] empreinte de chaque code gelé identique dans le candidat  — 30 codes
-[OK] nœuds ajoutés = exactement les 8 nœuds v0.4 (6 de v0.4.2 + 2 nœuds R-I)  — 8
-[OK] connexions : en court-circuitant les 8 nœuds v0.4 et en annulant les 4 renommages, on retrouve exactement les connexions gelées
+[OK] nœuds ajoutés = exactement les 10 nœuds v0.4 (6 de v0.4.2 + 2 nœuds R-I + 2 nœuds « effort (banc) »)  — 10
+[OK] connexions : en court-circuitant les 10 nœuds v0.4 et en annulant les 4 renommages, on retrouve exactement les connexions gelées
 [OK] aucun nœud v0.4 n'utilise $env, $now, static data, require réseau, fetch ou HTTP
 [OK] nœud IF terminal : seule condition $json.v04_terminal === true
 ## V-0 comportement (drapeaux éteints)
@@ -122,7 +122,7 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] ENG-02 8/9 traces.v04.controle présente si allumé, absente si éteint ; drapeau non booléen → appel_invalide  — ok
 [OK] ENG-02 9/9 réversibilité : allumer puis éteindre controle_contexte rend la sortie précédente (conforme et retrait)  — ok
 ## ENG-06 sélection (selection_v04)
-[OK] T-2 structure : 51 nœuds ; « (base) » → « Comprendre et sélectionner » → « v0.4 Aiguillage » ; code gelé identique sous le nom « (base) »  — ok
+[OK] T-2 structure : 55 nœuds ; « (base) » → « Comprendre et sélectionner » → « v0.4 Aiguillage » ; code gelé identique sous le nom « (base) »  — ok
 [OK] T-1 V-0 : « Comprendre et sélectionner » v0.4 : sortie = entrée sur 187 tours gelés [sans_extension]  — 187
 [OK] T-1 V-0 : « Comprendre et sélectionner » v0.4 : sortie = entrée sur 187 tours gelés [v04_v1]  — 187
 [OK] T-1 V-0 : « Comprendre et sélectionner » v0.4 : sortie = entrée sur 187 tours gelés [v04_v2_tous_faux]  — 187
@@ -205,16 +205,16 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] ENG-05 TD-19 réversibilité : allumé puis éteint → sortie de TD-1 (drapeau absent), sur les fixtures et 187 tours ; allumé : seuls traces.v04.debrief, drapeaux.actifs et le motif de journal s'ajoutent  — 208 bascules
 [OK] ENG-05 E-3 (écart d'ENG-08) : les deux libellés de version du mode terminal (aiguillage_seul, appel_invalide) portent nils.conducteur@0.4.2-r-cand, comme « v0.4 Validation et restitution » ; rien d'autre ne change dans la sortie terminale par rapport à V04_1  — ok
 ## V-0 relatif à v0.4.2 (structure et empreintes)
-[OK] export gelé inchangé (792622d8…) ; v0.4.2 (d726e5fc…) inchangée  — 86bb220cce720e959e04997537cb25af614aac14044becd7dffd0e362d093382
+[OK] export gelé inchangé (792622d8…) ; v0.4.2 (d726e5fc…) inchangée  — 4ec00b871a04a27e7968b2a207d57c073fea34c3ae3ad6b65287e79585f5873c
 [OK] K3-1 : 45 nœuds gelés, code, identifiant, paramètres, type et réglages IDENTIQUES à l'octet ; 4 renommages seulement (nom)  — 45 nœuds, 30 codes identiques à l'octet ; renommés : Comprendre et sélectionner (base) | Préparer la rédaction (carnet) | Requête OpenAI (rédaction) (mémoire) | Requête OpenAI (reprise) (mémoire)
 [OK] empreinte SHA-256 de chaque nœud gelé (parameters complets) identique à l'export gelé  — 45
-[OK] 53 nœuds = 45 gelés + 8 v0.4 (6 de v0.4.2 + « Requête OpenAI (rédaction) » et « (reprise) » v0.4) ; noms et identifiants uniques  — 8
+[OK] 55 nœuds = 45 gelés + 10 v0.4 (6 de v0.4.2 + « Requête OpenAI (rédaction) » et « (reprise) » v0.4 + 2 « v0.4 Effort (banc) ») ; noms et identifiants uniques  — 10
 [OK] relation à V04_2 : mêmes 51 nœuds (aux 2 renommages près), mêmes paramètres hors jsCode, mêmes réglages ; les nœuds v0.4 ajoutés sont les 2 nœuds R-I  — ok
 [OK] relation à V04_2 : codes différents = exactement 4 nœuds v0.4 (Comprendre et sélectionner, v0.4 Aiguillage, Préparer la rédaction, v0.4 Validation et restitution) ; « v0.4 Aiguillage seul ? » et « v0.4 Sortie (terminal) » identiques  — Comprendre et sélectionner, Préparer la rédaction, v0.4 Aiguillage, v0.4 Validation et restitution
 [OK] relation à V04_2 : « Comprendre et sélectionner » et « v0.4 Aiguillage » conservent toutes les lignes de V04_2 (hors module drapeaux.js, libellé de version et en-tête), sauf la condition d'entrée de « Comprendre » (élargie à comprehension_v04, lot C)  — ok
 [OK] relation à V04_2 : les lignes de V04_2 absentes de « Préparer la rédaction » et « v0.4 Validation et restitution » (hors module drapeaux.js) sont exactement les lignes modifiées listées  — Préparer 1 ligne(s) modifiée(s), Validation 2 ligne(s) modifiée(s)
 [OK] connexions : celles de V04_2 + « (mémoire) » → nœud R-I → garde, pour la rédaction et pour la reprise ; rien d'autre  — ok
-[OK] codes_noeuds_v04.json = jsCode des nœuds v0.4 du candidat  — 7 codes
+[OK] codes_noeuds_v04.json = jsCode des nœuds v0.4 du candidat  — 9 codes
 [OK] texte du bloc = texte EXACT du CONTRAT §3.2 (fence) ; paragraphe = texte exact du §4 ; empreintes constantes recoupées avec crypto  — 1d608351ef621b5bcdbf8822a7d43c9ded8c173dd2a4df220a2908320d1120f5 / 9a04b40252fe6a767e38bc31ef4cacd1ef539e42a81c8cc2d156a342b2b0d6ba
 [OK] le module blocs_v04.js est régénérable depuis le contrat (build/generer_blocs.js) : sortie identique  — script présent
 ## V-0 sortie identique à v0.4.2 (cinq nouveaux drapeaux éteints ou absents)
@@ -260,7 +260,7 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] ordre des clés de traces.v04 : …, selection, debrief, redaction, provenance, latence, chiffres ; « chiffres » reste la dernière (I-7)  — version > drapeaux > aiguillage > index_memoire > drapeaux_sans_effet > ecritures_durables > selection > debrief > redaction > provenance > latence > chiffres
 [OK] le module latence est pur et sans environnement ; aucune donnée de joueur dans la trace (comptes et octets seulement)  — ok
 ## Candidat v0.4.2-r-cand
-[OK] chaque nœud v0.4 : aucun motif interdit (environnement, horloge de n8n, static data, appel réseau, require réseau) ; module intégré avec dépendances dans l'ordre ; code exécutable (compilation)  — 7 nœuds
+[OK] chaque nœud v0.4 : aucun motif interdit (environnement, horloge de n8n, static data, appel réseau, require réseau) ; module intégré avec dépendances dans l'ordre ; code exécutable (compilation)  — 9 nœuds
 [OK] les nœuds R-I embarquent exactement : drapeaux, sha256_pur, blocs_v04, redaction_v04 (et rien d'autre) ; « Validation » embarque aussi provenance_v04 et latence_v04  — ok
 [OK] le module de chaque src embarqué dans le candidat est identique au fichier de src/ (aucun écart entre source et candidat)  — ok
 ## Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)
@@ -336,6 +336,13 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] forme de la trace comprehension@3 : clés fermées, ordre, aucun texte, aucune valeur de distance, aucun identifiant ; ordre de traces.v04 : selection, comprehension, debrief, redaction, provenance, latence
 [OK] isolation : lecture illisible → entrée rendue, aucun appel ; trace comprehension en erreur sans effet sur les autres
 [OK] module comprehension_v04 pur : ni horloge, ni réseau, ni dépendance
+## Étape 2 — Lot B : effort bas au banc (TB-01 à TB-04)
+[OK] topologie G1 : garde gelée → « v0.4 Effort (banc) » → appel HTTP, qui envoie $json.requete_openai ; nœud sans credential  — ok
+[OK] V-0 : drapeau éteint, sans extension, v = 1, ou drapeaux en erreur : entrée rendue (même objet), rédaction et reprise  — 10
+[OK] TB-01 hors banc : refus au drapeau (drapeau_banc_seul) et entrée rendue : aucune requête en « low »
+[OK] TB-02 au banc : seul reasoning.effort change ; le reste de la requête est identique à l'octet près ; réserve de la garde inchangée (max_output_tokens 4000)  — ok
+[OK] TB-03 requête non conforme à celle de la garde → CONFIG, aucun appel  — 10
+[OK] TB-04 trace : effort_effectif low, effort_banc { applique, garde_config medium }, motif v04:effort_bas_banc ; sans latence : motif seul ; éteint : ni clé ni motif
 ## Étape 2 — comprehension_v04 et effort_bas_banc éteints : comparaison à l'étape 1
 [OK] référence de l'étape 1 : copie à l'octet du candidat 0da0d185… ; ses codes e8d152b3…
 [OK] drapeaux de l'étape 1 seuls (8 combinaisons valides ou non) × 8 tours avec résultats EOS : « Comprendre et sélectionner », « v0.4 Aiguillage », « Préparer la rédaction » identiques à l'étape 1 ; « v0.4 Validation » identique hors traces.v04.provenance et le motif eos_sans_passage  — 64 tours comparés ; écarts de provenance : eos_sans_passage/non_sollicite → eos_sans_passage/non_sollicite ; ok/couvert → ok/couvert ; eos_sans_passage/couvert → ok/couvert

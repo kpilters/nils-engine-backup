@@ -73,10 +73,11 @@ t('K3-1 : 45 nœuds gelés, code, identifiant, paramètres, type et réglages ID
   return n + ' nœuds, ' + codes + ' codes identiques à l\'octet ; renommés : ' + renommes.join(' | ');
 });
 t('empreinte SHA-256 de chaque nœud gelé (parameters complets) identique à l\'export gelé', () => { const REN = { 'Préparer la rédaction': 'Préparer la rédaction (carnet)', 'Comprendre et sélectionner': 'Comprendre et sélectionner (base)', 'Requête OpenAI (rédaction)': 'Requête OpenAI (rédaction) (mémoire)', 'Requête OpenAI (reprise)': 'Requête OpenAI (reprise) (mémoire)' }; for (const g of gele.nodes) exige(sha(canon(g.parameters)) === sha(canon(C[REN[g.name] || g.name].parameters)), g.name); return gele.nodes.length; });
-t('53 nœuds = 45 gelés + 8 v0.4 (6 de v0.4.2 + « Requête OpenAI (rédaction) » et « (reprise) » v0.4) ; noms et identifiants uniques', () => {
-  exige(cand.nodes.length === 53 && new Set(cand.nodes.map(n => n.name)).size === 53 && new Set(cand.nodes.map(n => n.id)).size === 53, 'unicité');
+t('55 nœuds = 45 gelés + 10 v0.4 (6 de v0.4.2 + « Requête OpenAI (rédaction) » et « (reprise) » v0.4 + 2 « v0.4 Effort (banc) ») ; noms et identifiants uniques', () => {
+  // ENG-09 étape 2 (L-7) : attendu de l'étape 1 modifié (53 → 55), déclaré au rapport d'étape 2.
+  exige(cand.nodes.length === 55 && new Set(cand.nodes.map(n => n.name)).size === 55 && new Set(cand.nodes.map(n => n.id)).size === 55, 'unicité');
   const ajoutes = cand.nodes.filter(n => !gele.nodes.some(g => g.id === n.id)).map(n => n.name).sort();
-  return exige(egal(ajoutes, ['Comprendre et sélectionner', 'Préparer la rédaction', 'Requête OpenAI (rédaction)', 'Requête OpenAI (reprise)', 'v0.4 Aiguillage', 'v0.4 Aiguillage seul ?', 'v0.4 Sortie (terminal)', 'v0.4 Validation et restitution'].sort()), ajoutes.join(',')) && ajoutes.length;
+  return exige(egal(ajoutes, ['Comprendre et sélectionner', 'Préparer la rédaction', 'Requête OpenAI (rédaction)', 'Requête OpenAI (reprise)', 'v0.4 Aiguillage', 'v0.4 Aiguillage seul ?', 'v0.4 Effort (banc) (rédaction)', 'v0.4 Effort (banc) (reprise)', 'v0.4 Sortie (terminal)', 'v0.4 Validation et restitution'].sort()), ajoutes.join(',')) && ajoutes.length;
 });
 t('relation à V04_2 : mêmes 51 nœuds (aux 2 renommages près), mêmes paramètres hors jsCode, mêmes réglages ; les nœuds v0.4 ajoutés sont les 2 nœuds R-I', () => {
   const REN = { 'Requête OpenAI (rédaction)': 'Requête OpenAI (rédaction) (mémoire)', 'Requête OpenAI (reprise)': 'Requête OpenAI (reprise) (mémoire)' };
@@ -116,6 +117,8 @@ t('connexions : celles de V04_2 + « (mémoire) » → nœud R-I → garde, pour
   const REN = { 'Requête OpenAI (rédaction)': 'Requête OpenAI (rédaction) (mémoire)', 'Requête OpenAI (reprise)': 'Requête OpenAI (reprise) (mémoire)' };
   const attendu = {}; for (const [k, v] of Object.entries(c1(cand42.connections))) attendu[REN[k] || k] = v.map(br => br.map(n => REN[n] || n));
   for (const e of ['rédaction', 'reprise']) { const ri = 'Requête OpenAI (' + e + ')'; exige(egal(attendu[ri + ' (mémoire)'], [['Garde budget (' + e + ')']]), 'V04_2 : mémoire → garde (' + e + ')'); attendu[ri + ' (mémoire)'] = [[ri]]; attendu[ri] = [['Garde budget (' + e + ')']]; }
+  // ENG-09 étape 2 (lot B, voie G1, L-7) : « v0.4 Effort (banc) » entre la garde et l'appel HTTP ; attendu de l'étape 1 complété, déclaré au rapport d'étape 2.
+  for (const e of ['rédaction', 'reprise']) { const g = 'Garde budget (' + e + ')', n = 'v0.4 Effort (banc) (' + e + ')'; attendu[n] = attendu[g]; attendu[g] = [[n]]; }
   exige(egal(c1(Cc), attendu), 'connexions = V04_2 + 2 nœuds R-I');
   const cible = [].concat(...Object.values(Cc).map(v => [].concat(...v.main.map(br => (br || []).map(e => e.node))))); for (const nm of cible) exige(C[nm], 'cible inexistante ' + nm);
   return 'ok';

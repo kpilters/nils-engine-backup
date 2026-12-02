@@ -89,7 +89,7 @@ if (D.d.mesures_latence_v04) v04.latence = (() => { try { const LT = __req('./la
   const prep = runs('Préparer la rédaction'), t1 = essai(() => $('Préparer la reprise').first(0, 0).json.t_reprise_debut), h2 = runs('Reprise (OpenAI)');
   const t0 = Number.isFinite(x.t0) ? x.t0 : null, tdeb = prep.length && Number.isFinite(prep[0].t_redaction_debut) ? prep[0].t_redaction_debut : null;
   return LT.tracerLatence({ http_redaction: runs('Rédaction NILS (OpenAI)'), http_reprise: h2, adapte_redaction: runs('Adapter la réponse OpenAI (rédaction)'), adapte_reprise: runs('Adapter la réponse OpenAI (reprise)'),
-    requetes_redaction: runs('Requête OpenAI (rédaction)'), requetes_reprise: runs('Requête OpenAI (reprise)'), complements: runs('Complément ?'), duree_reprise_ms: t1 && h2.length ? Date.now() - t1 : null,
+    requetes_redaction: runs('Requête OpenAI (rédaction)'), requetes_reprise: runs('Requête OpenAI (reprise)'), effort_redaction: D.d.effort_bas_banc ? runs('v0.4 Effort (banc) (rédaction)') : [], effort_reprise: D.d.effort_bas_banc ? runs('v0.4 Effort (banc) (reprise)') : [],complements: runs('Complément ?'), duree_reprise_ms: t1 && h2.length ? Date.now() - t1 : null,
     n_historique: essai(() => $('Contexte').first().json.historique.length), n_passages_eos: prep.length ? (Array.isArray(prep[prep.length - 1].passages_meta) ? prep[prep.length - 1].passages_meta.length : null) : null,
     resultats_initial: essai(() => $('Appels (initial)').first().json.resultats) || [], total_ms: s.journal && Number.isFinite(s.journal.duree_ms) ? s.journal.duree_ms : null, avant_redaction_ms: t0 !== null && tdeb !== null ? Math.max(0, tdeb - t0) : null }); }
   catch (e) { return { version: 'nils.v04.latence@1', erreur: 'trace_indisponible' }; } })();
@@ -107,5 +107,7 @@ if (v04.controle && v04.controle.action === 'carnet_retire') motifs.push('v04:co
 if (v04.debrief && v04.debrief.decision === 'debrief' && v04.debrief.emis === false) motifs.push('v04:debrief:non_emis');
 if (v04.redaction && v04.redaction.hors_plage === true) motifs.push('v04:redaction:hors_plage');
 if (v04.provenance && v04.provenance.coherence === 'eos_sans_passage') motifs.push('v04:provenance:eos_sans_passage');
+// ENG-09 lot B : motif dès qu'un appel est parti en « low » (écart à la configuration validée par la garde, K3-6), que la trace de latence soit allumée ou non.
+if (D.d.effort_bas_banc && ['v0.4 Effort (banc) (rédaction)', 'v0.4 Effort (banc) (reprise)'].some(nm => { for (let r = 0; r < 6; r++) { const it = essai(() => $(nm).all(0, r)); if (!it || !it.length) return false; if (it[0].json.effort_banc && it[0].json.effort_banc.applique === true) return true; } return false; })) motifs.push('v04:effort_bas_banc');
 if (v04.chiffres && v04.chiffres.comptes && v04.chiffres.comptes.n_non_rattaches > 0) motifs.push('v04:chiffres:non_rattache');
 return [{ json: { ...s, delta, journal: { ...s.journal, motifs }, traces: { ...s.traces, v04 } } }];

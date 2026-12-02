@@ -32,7 +32,7 @@ function extraire(code, nom) {
 }
 const G = Object.fromEntries(gele.nodes.map(n => [n.name, n]));
 const C = Object.fromEntries(cand.nodes.map(n => [n.name, n]));
-const AJOUTS = ['Comprendre et sélectionner', 'v0.4 Aiguillage', 'v0.4 Aiguillage seul ?', 'v0.4 Sortie (terminal)', 'Préparer la rédaction', 'v0.4 Validation et restitution', 'Requête OpenAI (rédaction)', 'Requête OpenAI (reprise)'];   // ENG-09 K3-1 : + les 2 nœuds R-I
+const AJOUTS = ['Comprendre et sélectionner', 'v0.4 Aiguillage', 'v0.4 Aiguillage seul ?', 'v0.4 Sortie (terminal)', 'Préparer la rédaction', 'v0.4 Validation et restitution', 'Requête OpenAI (rédaction)', 'Requête OpenAI (reprise)', 'v0.4 Effort (banc) (rédaction)', 'v0.4 Effort (banc) (reprise)'];   // ENG-09 K3-1 : + les 2 nœuds R-I ; L-7 (étape 2) : + les 2 nœuds « effort (banc) »
 const RENOMME = { 'Préparer la rédaction': 'Préparer la rédaction (carnet)', 'Comprendre et sélectionner': 'Comprendre et sélectionner (base)', 'Requête OpenAI (rédaction)': 'Requête OpenAI (rédaction) (mémoire)', 'Requête OpenAI (reprise)': 'Requête OpenAI (reprise) (mémoire)' }; const RENOMME_INV = Object.fromEntries(Object.entries(RENOMME).map(([a, b]) => [b, a]));   // ENG-09 K3-1 : 4 renommages, code identique
 
 // ===================== V-0 =====================
@@ -53,13 +53,13 @@ t('45 nœuds gelés présents, paramètres/type/version/identifiants identiques 
 t('empreinte de chaque code gelé identique dans le candidat', () => {
   let n = 0; for (const g of gele.nodes) if (g.parameters && typeof g.parameters.jsCode === 'string') { exige(sha(g.parameters.jsCode) === sha(C[RENOMME[g.name] || g.name].parameters.jsCode), g.name); n++; } return n + ' codes';
 });
-t('nœuds ajoutés = exactement les 8 nœuds v0.4 (6 de v0.4.2 + 2 nœuds R-I)', () => { const plus = cand.nodes.map(n => n.name).filter(nm => !gele.nodes.some(g => (RENOMME[g.name] || g.name) === nm)); return exige(egal(plus.sort(), [...AJOUTS].sort()), plus.join(',')) && plus.length; });
-t('connexions : en court-circuitant les 8 nœuds v0.4 et en annulant les 4 renommages, on retrouve exactement les connexions gelées', () => {
+t('nœuds ajoutés = exactement les 10 nœuds v0.4 (6 de v0.4.2 + 2 nœuds R-I + 2 nœuds « effort (banc) »)', () => { const plus = cand.nodes.map(n => n.name).filter(nm => !gele.nodes.some(g => (RENOMME[g.name] || g.name) === nm)); return exige(egal(plus.sort(), [...AJOUTS].sort()), plus.join(',')) && plus.length; });
+t('connexions : en court-circuitant les 10 nœuds v0.4 et en annulant les 4 renommages, on retrouve exactement les connexions gelées', () => {
   const Cc = JSON.parse(JSON.stringify(cand.connections));
   const suivre = nm => { // un ajout transparent se résout en son successeur de la voie normale
     if (nm === 'Comprendre et sélectionner') return suivre(Cc[nm].main[0][0].node); if (nm === 'v0.4 Aiguillage') return suivre(Cc['v0.4 Aiguillage seul ?'].main[1][0].node);
     if (nm === 'Préparer la rédaction' ) return suivre(Cc['Préparer la rédaction'].main[0][0].node);
-    if (nm === 'v0.4 Validation et restitution' || nm === 'Requête OpenAI (rédaction)' || nm === 'Requête OpenAI (reprise)') return suivre(Cc[nm].main[0][0].node);   // ENG-09 K3-1 : + les 2 nœuds R-I
+    if (nm === 'v0.4 Validation et restitution' || nm === 'Requête OpenAI (rédaction)' || nm === 'Requête OpenAI (reprise)' || nm.startsWith('v0.4 Effort (banc)')) return suivre(Cc[nm].main[0][0].node);   // ENG-09 K3-1 : + les 2 nœuds R-I ; L-7 : + « effort (banc) »
     return nm; };
   const out = {};
   for (const [k, v] of Object.entries(Cc)) { if (AJOUTS.includes(k)) continue;
@@ -380,8 +380,8 @@ const viaNoeud = (x, a, on) => noeud('Comprendre et sélectionner', [x], { 'Appe
 const sansRepondre = (ops, id) => ops.filter(z => !(z.op === 'repondre' && z.question_id === id));
 const memeSauf = (a, b, cles) => { const A = { ...a }, B = { ...b }; for (const k of cles) { delete A[k]; delete B[k]; } return egal(A, B); };
 
-t('T-2 structure : 51 nœuds ; « (base) » → « Comprendre et sélectionner » → « v0.4 Aiguillage » ; code gelé identique sous le nom « (base) »', () => {
-  exige(cand.nodes.length === 53, cand.nodes.length + ' nœuds');   // ENG-09 : 51 + 2 nœuds R-I (étape 1)
+t('T-2 structure : 55 nœuds ; « (base) » → « Comprendre et sélectionner » → « v0.4 Aiguillage » ; code gelé identique sous le nom « (base) »', () => {
+  exige(cand.nodes.length === 55, cand.nodes.length + ' nœuds');   // ENG-09 : 51 + 2 nœuds R-I (étape 1) + 2 nœuds « effort (banc) » (étape 2, L-7)
   exige(cand.connections['Comprendre et sélectionner (base)'].main[0][0].node === 'Comprendre et sélectionner' && cand.connections['Comprendre et sélectionner'].main[0][0].node === 'v0.4 Aiguillage', 'chaînage');
   exige(sha(C['Comprendre et sélectionner (base)'].parameters.jsCode) === sha(G['Comprendre et sélectionner'].parameters.jsCode) && C['Comprendre et sélectionner (base)'].id === G['Comprendre et sélectionner'].id, 'nœud gelé');
   return 'ok';
