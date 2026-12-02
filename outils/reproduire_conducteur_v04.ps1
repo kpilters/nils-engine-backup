@@ -59,7 +59,7 @@
   fichiers de preuves, si Node n'accepte pas un fichier dans --allow-fs-write.
 .PARAMETER Profil
   Liste fermee : v0.4.0 (defaut : V04_28-11, candidat daf83f8b..., 97 tests), v0.4.1 (V04_1,
-  candidat 715e4388..., 142 tests) ou v0.4.2 (V04_2, ENG-08 puis ENG-05 partie A, candidat d726e5fc..., 188 tests ; voir AfficherProfil) ou v0.4.2-r (V04_2R, ENG-09 etape 1, candidat 0da0d185..., 238 tests ; voir AfficherProfil). Chaque profil fixe en un seul endroit (table $Profils) dossier,
+  candidat 715e4388..., 142 tests) ou v0.4.2 (V04_2, ENG-08 puis ENG-05 partie A, candidat d726e5fc..., 188 tests ; voir AfficherProfil) ou v0.4.2-r (V04_2R, ENG-09 etapes 1 et 2, candidat 4ec00b87..., 313 tests ; voir AfficherProfil). Chaque profil fixe en un seul endroit (table $Profils) dossier,
   noms de fichiers, empreinte du candidat, nombre de tests et dossiers de l'exception (ii). Les
   entrees externes (export gele, R3 v1.1, plan P2-a) sont communes. Toute autre valeur est refusee.
 .PARAMETER AfficherProfil
@@ -112,9 +112,9 @@ $Profils = @{
     }
     'v0.4.2-r' = @{
         Dossier = 'V04_2R'; Candidat = 'workflow_conducteur_v0_4_2r_cand.json'
-        CandidatSha = '0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0'
-        Preuves = 'PREUVES_TESTS_HORS_LIGNE_v0_4_2r'; Tests = 238
-        ExceptionII = @('V04_2R', 'V04_2', 'V04_1', 'V04_28-11')  # ENG-09 etape 1 : le comptage porte sur tout engine/conducteur ; ligne 70 de run_tests_hors_ligne.js identique dans les QUATRE lanceurs (RB-22.2)
+        CandidatSha = '4ec00b871a04a27e7968b2a207d57c073fea34c3ae3ad6b65287e79585f5873c'
+        Preuves = 'PREUVES_TESTS_HORS_LIGNE_v0_4_2r'; Tests = 313
+        ExceptionII = @('V04_2R', 'V04_2', 'V04_1', 'V04_28-11')  # ENG-09 etapes 1 et 2 : le comptage porte sur tout engine/conducteur ; ligne 70 de run_tests_hors_ligne.js identique dans les QUATRE lanceurs (RB-22.2)
     }
 }
 $P = $Profils[$Profil]
