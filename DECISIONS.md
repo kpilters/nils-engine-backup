@@ -1789,3 +1789,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Fusion [V]** : `main` = `c737a94`, avance rapide ; blob de la garde `36bcb09c…` ; module `a15a2e12…` ; `pg_acces.ps1`, `autorises.json`, scripts n8n, `campagne.ps1`, banc QR et `preparation/K2` inchangés. Fiche 06 : une empreinte mise à jour.
 - **GO de ZEUS (POSÉIDON)** : `verifier` EOS, `verifier` FANZONE, `verifier_ecriture` EOS, `verifier_ecriture` FANZONE, une fois chacun, sans relance ; poursuite après un refus G4 diagnostiqué ; arrêt de série dans les cas du §2 de l'avis. N14 puis `verifier` QUALYS seulement si les quatre réussissent.
 - Aucun changement de droit en base sans décision de Kris (cadre au §3 de l'avis). Remarque 1 de QUALYS : à corriger avant toute ouverture de `synthetique` ou `executer`.
+
+## D-119. Cause PostgreSQL nommée : droit ouvert à tous sur deux fonctions, en recette
+
+- **Date** : 02/12/2026. **Consigné par** : ZEUS.
+- **PG-PASSAGE** (`preparation/OPS/PG-PASSAGE.md`) [D POSÉIDON, journal du script] : quatre refus G4, code 2, même cause sur EOS Recette et FanZone Recette, deux rôles : `EXECUTE` sur `net.http_post` et `cron.schedule`, détenu via `PUBLIC` seul. Aucun autre sous-contrôle signalé. Première exécution réelle du diagnostic. Aucune écriture, aucun droit modifié.
+- Écart : `cron.schedule` existe sur EOS Recette, alors qu'EC-12 déclare `pg_cron` absent (à trancher par la capture).
+- **Suite** : requête de capture (catalogue seul, non exécutée) à relire par SECURITY, puis à lancer par Kris sur les deux recettes. Le choix entre A (retirer le droit à `PUBLIC` et le redonner nommément), B (assouplir la garde) et C (attendre) ne sera demandé qu'**après** la capture.
+- Aucun effet sur la chaîne prioritaire (import n8n, campagnes QR).
