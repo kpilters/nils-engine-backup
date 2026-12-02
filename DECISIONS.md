@@ -1812,3 +1812,4 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Z-3** : confirmé (D-115).
 - **L0 (v0.4.2-r étape 2) attend l'étape 12 ter** : il modifie le dossier `V04_2R/`, d'où l'import doit lire le candidat `0da0d185…`.
 - **L1 et L2 lancés** (DEVOS, `eng/v043`) : fichiers neufs seulement, sans effet sur l'import ni sur la ligne figée du comparatif.
+- **Retour L1-L2** [D DEVOS] : livrés sur `eng/v043` (`1a6b232`, `01d1896`), 34/34, non qualifiés, non fusionnés, branchés sur aucun nœud. P-2 arrêtée (au grand jeu, le compte des questions n'est pas lisible) ; points A-1 à A-7 à arbitrer. Confié à ATHÉNA (ENG-05 v1.3) avant L4 et avant qualification.
