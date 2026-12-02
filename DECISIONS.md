@@ -1957,3 +1957,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - Kris **valide la poursuite de la qualification réservée** et prend acte de la non-conformité.
 - **Après la qualification** : rendez-vous stratégique de convergence vers la vision V2 (ENGINE et v0.4.3, EOS et GraphRAG, JEV et CORE, MNÉMO et Hindsight, TRAJECTOIRE, NPE, simplification de P9) ; feuille de route vers l'Alpha ; sans reconception générale ni nouvel audit.
 - **Suite (ZEUS)** : fermeture de la fenêtre de dialogue ; CAMP-QR-02R puis CAMP-QR-01R (QUALYS), M2 et M3, traces EOS des essais (F05) ; avant toute nouvelle correction de l'étape 2, revue de recouvrement avec la v0.4.3 (ATHÉNA) ; dossier de convergence (ATLAS).
+
+## D-139. ENG-09 v1.5 reçu ; mise en œuvre suspendue à la revue de recouvrement
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- `preparation/ENG-09/CONTRAT_V042R_v1_5.md` (ATHÉNA, proposé) : A-1 corrigeable sans nœud gelé (l'appel EOS remplace une recherche refusée en recette ; contenu utile non garanti), A-2, A-3, A-6, A-7, règle de compte Q-3, liste des termes admis (D-134 : « à l'impact » ; Kris décide chaque entrée, QUALYS tient le fichier).
+- **Mesure** (Q-3, Q-7) : applicable dès maintenant ; QUALYS fige règle et liste **avant** CAMP-QR-02R.
+- **Développement** : aucune action DEVOS avant la revue de recouvrement avec la v0.4.3 (D-138), qui porte aussi sur cette v1.5.
+- **K15-1** (consulter EOS sur une plainte sans demande ?) : porté au rendez-vous de convergence ; défaut : non.
