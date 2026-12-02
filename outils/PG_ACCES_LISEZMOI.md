@@ -54,7 +54,7 @@ Codes de sortie : 0 succès, 1 erreur technique, 2 refus (politique ou garde, av
 2. Contrôle le service : utilisateur = rôle attendu (suffixe de référence admis), `sslmode=verify-full` avec le certificat du dossier (`require` seulement si la politique marque `tls_degrade`, journalisé comme réserve), aucune clé inattendue.
 3. Refuse tout texte SQL qui contient `\` (méta-commandes `psql`), puis les mots de contrôle de transaction et constructions de P10. Un commentaire SQL (`--`, `/* */`, imbriqué compris) entre deux mots d'une construction compte comme un espace : `PREPARE/**/TRANSACTION` est refusé comme `PREPARE TRANSACTION`. Un `SET` en tête d'instruction est refusé (`UPDATE … SET` reste admis).
 4. Lance `psql` par le chemin de la politique (version 16 au moins), avec un environnement **sans** variable `PG*` ni `PSQL*` héritée, puis seulement `PGSERVICEFILE`, `PGPASSFILE`, `PGREQUIREAUTH=scram-sha-256`, `PGCONNECT_TIMEOUT=15`, `PGAPPNAME=nils_pg_acces`. Arguments fixes : `-X -w -q -v ON_ERROR_STOP=1 -P pager=off -f - service=<nom>` ; le SQL passe par l'entrée standard.
-5. Envoie dans **une seule transaction** : `BEGIN [READ ONLY]`, les trois délais en `SET LOCAL`, la garde, une sentinelle (`SET LOCAL nils.enveloppe = <nonce aléatoire>`), le contenu, un bloc `DO` qui relit la sentinelle, puis `COMMIT` ou `ROLLBACK`. Avec `ON_ERROR_STOP`, un échec de garde empêche tout contenu. Si le contenu a fermé la transaction (par exemple un `END;`), la sentinelle a disparu : refus `ENVELOPPE` (code 2), **des écritures ont pu être conservées, même avec `-Essai`** ; POSÉIDON s'arrête et rapporte.
+5. Envoie dans **une seule transaction** : `BEGIN [READ ONLY]`, les trois délais en `SET LOCAL`, le diagnostic G4, la garde, le verdict du diagnostic (voir plus bas), une sentinelle (`SET LOCAL nils.enveloppe = <nonce aléatoire>`), le contenu, un bloc `DO` qui relit la sentinelle, puis `COMMIT` ou `ROLLBACK`. Avec `ON_ERROR_STOP`, un échec de garde empêche tout contenu. Si le contenu a fermé la transaction (par exemple un `END;`), la sentinelle a disparu : refus `ENVELOPPE` (code 2), **des écritures ont pu être conservées, même avec `-Essai`** ; POSÉIDON s'arrête et rapporte.
 6. Expurge la sortie (sans tenir compte de la casse), **puis** la tronque, écrit une ligne de journal.
 
 ### `executer` : `BEGIN` et `END` dans un fichier listé
@@ -78,9 +78,37 @@ Pour `executer` seulement, et seulement après le contrôle de l'empreinte sur `
 | G3 (deux objets d'identité) | `to_regclass`, précédé d'un test d'`USAGE` sur les deux schémas | refus G3 (code 2) |
 | G4 relations sensibles et objets de configuration | catalogue (`pg_class` joint à `pg_namespace`), privilèges testés par **OID** | la garde s'exécute ; un privilège de table ou de colonne détenu **même sans `USAGE`** donne un refus G4 |
 | G4 `EXECUTE` et `CREATE` | par OID (`pg_proc`, `pg_namespace`), inchangé | la garde s'exécute |
-| G4 appartenances | noms de rôles (aucun schéma), inchangé | sans objet |
+| G4 appartenances | noms de rôles (aucun schéma) ; existence puis appartenance en deux `IF` imbriqués (R-5) | sans objet |
 
-Un schéma ou un objet absent ne lève rien : G1 et G3 (objet attendu présent) refusent, G4 n'a rien à contrôler. Aucun droit n'est accordé, le SQL des rôles et les listes sont inchangés. Si G4 refuse à la première connexion réelle à cause d'un privilège détenu par `PUBLIC` sur une relation sensible, c'est un fait nouveau à instruire, pas à contourner. Le message affiché ne dit pas quel sous-contrôle de G4 a refusé.
+Un schéma ou un objet absent ne lève rien : G1 et G3 (objet attendu présent) refusent, G4 n'a rien à contrôler. Aucun droit n'est accordé, le SQL des rôles et les listes sont inchangés. Si G4 refuse à cause d'un privilège détenu par `PUBLIC`, c'est un fait à instruire, pas à contourner.
+
+### Refus G4 : lire le détail (PG-DIAG, D-117)
+
+Un refus G4 liste **tous** les sous-contrôles en échec, en une seule exécution :
+
+```
+REFUS G4 : le role a des attributs, des appartenances ou des privileges interdits.
+  G4 sous-controle EXECUTE - EXECUTE sur une fonction interdite - objet net.http_post - origine public
+  G4 sous-controle CREATE - CREATE hors des schemas prevus - objet public - origine public
+```
+
+Le journal porte les mêmes entrées dans un champ `g4` (`"CONTROLE|objet|origine"`), présent seulement dans ce cas.
+
+| Contrôle | Objet restitué (liste fermée sauf `CREATE`) |
+|---|---|
+| `ATTRIBUT` | nom de l'attribut, ou `role_introuvable` |
+| `APPARTENANCE` | rôle de la liste interdite |
+| `RELATION` | une des cinq relations sensibles |
+| `EXECUTE` | `net.http_post`, `cron.schedule` (surcharges réunies) |
+| `CONFIG` | un des quatre objets de configuration |
+| `CREATE` | nom de schéma au motif `^[a-z_][a-z0-9_]{0,62}$`, sans secret connu ni suite de 20 lettres ou chiffres ; sinon `(nom non restitue)` ; 30 au plus |
+| `NONEVALUABLE` | contrôle que le diagnostic n'a pas pu évaluer, avec le code `SQLSTATE` ; compté comme un échec |
+| `TRONQUE` | nombre de schémas non affichés |
+| `ILLISIBLE` | jeton non reconnu, contenu non recopié |
+
+Origine : `direct` (accordé au rôle, ou rôle propriétaire), `public`, `appartenance` (hérité d'un autre rôle ; pour `APPARTENANCE`, `direct` ou indirecte), `indetermine` (aucune ACL ne l'explique, par exemple un rôle prédéfini, ou origine non calculable), `attribut`. Plusieurs origines sont séparées par une virgule : il faut les lever toutes.
+
+Fonctionnement : un bloc `DO` de diagnostic précède la garde ; il ne lève aucune exception (G1, G2 et G3 gardent la priorité, et rien n'est alors restitué), émet un `WARNING` à jetons et pose le compte des échecs dans la transaction. La garde reste la référence du refus. Un second bloc, après la garde, refuse en G4 si le compte n'est pas zéro. Le script ne recopie aucun texte du serveur : chaque jeton est revalidé. `G4 detail : aucun diagnostic recu` signale un avertissement non transmis (par exemple `client_min_messages` relevé sur le rôle) : le refus reste valable. Sur une erreur technique (code 1), les entrées ne sont interprétées que pour `verifier` et `verifier_ecriture`.
 
 Limite connue : le marqueur d'EOS Recette reste modifiable avec la clé anonyme (S-1 suspendu). La garde échoue alors en sûreté, sans escalade. G2 et G3 ne dépendent pas du contenu du marqueur.
 

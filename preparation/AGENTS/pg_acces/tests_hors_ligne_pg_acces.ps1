@@ -1594,6 +1594,194 @@ T 'P7' 'ACCES-C4 : le SQL des roles n accorde toujours aucun USAGE sur auth, sto
     $ok
 }
 
+# ================================================================== CYCLE PG-DIAG (D-117) : restitution de TOUS les sous-controles G4, et R-5
+# Memes limites que ci-dessus : psql est simule. Les lignes de diagnostic sont SIMULEES ; le bloc SQL de diagnostic n'est controle que sur son texte.
+function Get-BlocSql {
+    param([string]$Sql, [string]$Balise)
+    $i = $Sql.IndexOf('DO $' + $Balise + '$'); $j = $Sql.IndexOf('$' + $Balise + '$;')
+    if ($i -lt 0 -or $j -le $i) { throw ('bloc absent : ' + $Balise) }
+    return $Sql.Substring($i, $j - $i)
+}
+function Get-DiagTexte {
+    param([string]$Op = 'verifier', [string]$Cible = 'EOS')
+    Reset-Sim; [void](Run -Op $Op -Cible $Cible)
+    return (Get-BlocSql (Get-LastSql) 'nils_diag')
+}
+function Invoke-AvecDiag {
+    # Simule la sortie d'erreur de psql : un avertissement de diagnostic, puis une erreur (garde ou autre).
+    param([string]$Jetons, [string]$Erreur = 'NILS_GARDE_G4 : attributs du role interdits', [string]$Op = 'verifier', [string]$Req = '', [string]$Avant = '')
+    Reset-Sim
+    $script:DiagErr = $Avant
+    if ($Jetons) { $script:DiagErr += 'psql:<stdin>:60: WARNING:  NILS_G4_DIAG ' + $Jetons + "`n" }
+    $script:DiagErr += 'psql:<stdin>:99: ERROR:  ' + $Erreur + "`nCONTEXT:  PL/pgSQL function inline_code_block line 9 at RAISE"
+    $script:Sim.Resp = { param($q) return @{ Code = 3; Out = ''; Err = $script:DiagErr; Timeout = $false } }
+    return (Run -Op $Op -Req $Req)
+}
+$JetonsTous = '[[ATTRIBUT|rolcreatedb|attribut]] [[APPARTENANCE|pg_read_all_data|direct]] [[RELATION|auth.users|public]] [[RELATION|vault.decrypted_secrets|appartenance]] [[EXECUTE|net.http_post|public]] [[EXECUTE|cron.schedule|direct,public]] [[CONFIG|public.kg_reglage|indetermine]] [[CREATE|public|public]] [[CREATE|extensions|direct]]'
+$LignesTous = @(
+    'G4 sous-controle ATTRIBUT - attribut de role interdit - objet rolcreatedb - origine attribut',
+    'G4 sous-controle APPARTENANCE - appartenance a un role interdit - objet pg_read_all_data - origine direct',
+    'G4 sous-controle RELATION - privilege sur une relation sensible - objet auth.users - origine public',
+    'G4 sous-controle RELATION - privilege sur une relation sensible - objet vault.decrypted_secrets - origine appartenance',
+    'G4 sous-controle EXECUTE - EXECUTE sur une fonction interdite - objet net.http_post - origine public',
+    'G4 sous-controle EXECUTE - EXECUTE sur une fonction interdite - objet cron.schedule - origine direct,public',
+    'G4 sous-controle CONFIG - ecriture possible sur un objet de configuration - objet public.kg_reglage - origine indetermine',
+    'G4 sous-controle CREATE - CREATE hors des schemas prevus - objet public - origine public',
+    'G4 sous-controle CREATE - CREATE hors des schemas prevus - objet extensions - origine direct'
+)
+T 'P7' 'PG-DIAG : tous les sous-controles G4 en echec sont restitues en une seule execution (code 2, REFUS G4, aucun contenu)' {
+    $r = Invoke-AvecDiag -Jetons $JetonsTous
+    $ok = ($r.Code -eq 2) -and ($r.Texte -match 'REFUS G4 : le role a des attributs') -and ((Get-SqlCalls).Count -eq 1) -and ($r.Texte -notmatch 'NILS_PG_VERIFIER_OK')
+    foreach ($l in $LignesTous) { if (-not $r.Texte.Contains($l)) { $ok = $false } }
+    $ok
+}
+T 'P16' 'PG-DIAG : le journal porte les memes sous-controles (champ g4, ajoute en fin de ligne)' {
+    $r = Invoke-AvecDiag -Jetons $JetonsTous
+    $j = Get-LastJournal
+    $noms = (@($j.PSObject.Properties | ForEach-Object { $_.Name }) -join ',')
+    ($noms -ceq 'horodatage,agent,operation,cible,role,sha256_sql,essai,resultat,code,reserve,duree_ms,g4') -and (@($j.g4).Count -eq 9) -and (@($j.g4)[4] -ceq 'EXECUTE|net.http_post|public') -and ($j.code -ceq 'G4') -and ($j.resultat -ceq 'refus')
+}
+T 'P16' 'PG-DIAG : un seul sous-controle : g4 reste un tableau' {
+    $r = Invoke-AvecDiag -Jetons '[[EXECUTE|net.http_post|public]]'
+    $f = Join-Path $Journal 'pg_acces_journal.jsonl'
+    $l = @([System.IO.File]::ReadAllLines($f, $Utf8))
+    $l[$l.Count - 1].EndsWith('"g4":["EXECUTE|net.http_post|public"]}')
+}
+T 'P15' 'PG-DIAG : hote, reference, role suffixe, texte libre et objets hors liste ne sont jamais restitues (sortie et journal)' {
+    $mauvais = @(
+        ('[[RELATION|' + $HoteEos + '|public]]'),
+        ('[[APPARTENANCE|nils_poseidon_lecture.' + $RefEos + '|direct]]'),
+        ('[[CREATE|' + $RefEos + '|public]]'),
+        ('[[CREATE|s_' + $RefEos + '_x|public]]'),
+        '[[CREATE|abcdefghijklmnopqrst|public]]',
+        '[[CREATE|Schema Libre TEXTE_SERVEUR|public]]',
+        '[[APPARTENANCE|role_libre_x|direct]]',
+        '[[RELATION|public.table_applicative|public]]',
+        '[[EXECUTE|net.http_get|public]]',
+        '[[CONFIG|public.autre_objet|public]]',
+        '[[LIBRE|TEXTE_SERVEUR|public]]',
+        '[[ATTRIBUT|rollibre|attribut]]',
+        '[[NONEVALUABLE|RELATION|TEXTE_SERVEUR]]'
+    ) -join ' '
+    $r = Invoke-AvecDiag -Jetons ($mauvais + ' TEXTE_SERVEUR en vrac')
+    $f = Join-Path $Journal 'pg_acces_journal.jsonl'
+    $l = @([System.IO.File]::ReadAllLines($f, $Utf8)); $dj = $l[$l.Count - 1]
+    $ok = ($r.Code -eq 2) -and ($r.Texte -match 'entree de diagnostic non reconnue') -and ($r.Texte -match 'G4 sous-controle CREATE - [^\r\n]* - objet \(nom non restitue\)')
+    foreach ($x in @($HoteEos, $RefEos, 'abcdefghijklmnopqrst', 'TEXTE_SERVEUR', 'role_libre_x', 'table_applicative', 'http_get', 'autre_objet', 'rollibre', 'nils_poseidon_lecture.')) {
+        if ($r.Texte.Contains($x) -or $dj.Contains($x)) { $ok = $false }
+    }
+    $ok
+}
+T 'P15' 'PG-DIAG : origine hors vocabulaire rendue indetermine ; schema marque ? rendu (nom non restitue)' {
+    $r = Invoke-AvecDiag -Jetons '[[CREATE|schema_a|texte_libre]] [[CREATE|?|public]]'
+    $r.Texte.Contains('objet schema_a - origine indetermine') -and $r.Texte.Contains('objet (nom non restitue) - origine public') -and (-not $r.Texte.Contains('texte_libre'))
+}
+T 'P7' 'PG-DIAG : sous-controle non evaluable (SQLSTATE) et liste CREATE tronquee sont restitues' {
+    $r = Invoke-AvecDiag -Jetons '[[NONEVALUABLE|EXECUTE|42501]] [[TRONQUE|CREATE|12]]'
+    $r.Texte.Contains('G4 sous-controle NONEVALUABLE - sous-controle non evaluable, compte comme un echec - objet EXECUTE - code SQLSTATE 42501') -and $r.Texte.Contains('G4 sous-controle TRONQUE - liste tronquee, entrees supplementaires non affichees - objet CREATE - nombre 12')
+}
+T 'P7' 'PG-DIAG : des jetons hors de la ligne NILS_G4_DIAG sont ignores ; refus G4 sans diagnostic : dit explicitement' {
+    $r = Invoke-AvecDiag -Jetons '' -Avant "psql: NOTICE:  [[RELATION|auth.users|public]]`n"
+    ($r.Code -eq 2) -and ($r.Texte -match 'G4 detail : aucun diagnostic recu') -and ($r.Texte -notmatch 'G4 sous-controle') -and ($null -eq (Get-LastJournal).g4)
+}
+T 'P7' 'PG-DIAG : refus G1, G2, G3 : le diagnostic G4 n est ni affiche ni journalise (ordre des gardes preserve)' {
+    $ok = $true
+    foreach ($g in @('G1', 'G2', 'G3')) {
+        $r = Invoke-AvecDiag -Jetons $JetonsTous -Erreur ('NILS_GARDE_' + $g + ' : simule')
+        if (($r.Code -ne 2) -or ($r.Texte -notmatch ('REFUS ' + $g + ' :')) -or ($r.Texte -match 'G4 ') -or ($null -ne (Get-LastJournal).g4)) { $ok = $false }
+    }
+    $ok
+}
+T 'P15' 'PG-DIAG : erreur technique pendant verifier : code 1, sous-controles restitues apres controle, ligne brute retiree' {
+    $r = Invoke-AvecDiag -Jetons '[[EXECUTE|net.http_post|public]] TEXTE_SERVEUR' -Erreur 'canceling statement due to statement timeout'
+    ($r.Code -eq 1) -and $r.Texte.Contains('objet net.http_post - origine public') -and $r.Texte.Contains('canceling statement') -and (-not $r.Texte.Contains('NILS_G4_DIAG')) -and (-not $r.Texte.Contains('TEXTE_SERVEUR')) -and (@((Get-LastJournal).g4).Count -eq 1)
+}
+T 'P15' 'PG-DIAG : erreur technique pendant lire : aucune entree interpretee (le contenu pourrait l imiter), ligne brute retiree' {
+    $r = Invoke-AvecDiag -Op 'lire' -Req 'SELECT 1' -Jetons '[[EXECUTE|net.http_post|public]]' -Erreur 'division by zero'
+    ($r.Code -eq 1) -and ($r.Texte -notmatch 'G4 sous-controle') -and (-not $r.Texte.Contains('NILS_G4_DIAG')) -and $r.Texte.Contains('division by zero') -and ($null -eq (Get-LastJournal).g4)
+}
+foreach ($op in @('verifier', 'verifier_ecriture', 'lire', 'synthetique')) {
+    T 'P7' ('PG-DIAG : enveloppe : diagnostic, puis garde, puis verdict, tous avant le contenu (' + $op + ')') {
+        Reset-Sim; $r = Run -Op $op -Req $(if ($op -in @('lire', 'synthetique')) { "SELECT 'MARQUEUR_CONTENU' AS x" } else { '' }); $s = Get-LastSql
+        $c = $(if ($op -in @('lire', 'synthetique')) { $s.IndexOf('MARQUEUR_CONTENU') } else { $s.IndexOf('NILS_PG_VERIFIER_OK') })
+        $d = $s.IndexOf('DO $nils_diag$'); $g = $s.IndexOf('DO $nils_garde$'); $v = $s.IndexOf('DO $nils_verdict$'); $f = $s.IndexOf('$nils_verdict$;')
+        ($d -gt 0) -and ($g -gt $d) -and ($v -gt $g) -and ($f -gt $v) -and ($c -gt $f)
+    }
+}
+T 'P7' 'PG-DIAG : le verdict refuse (G4) tout compte de diagnostic different de zero, y compris absent' {
+    Reset-Sim; $r = Run -Op verifier; $v = ConvertTo-UneLigne (Get-BlocSql (Get-LastSql) 'nils_verdict')
+    $v.Contains("IF pg_catalog.current_setting('nils.g4_diag', true) IS DISTINCT FROM '0' THEN RAISE EXCEPTION 'NILS_GARDE_G4 : sous-controle en echec au diagnostic'; END IF;")
+}
+T 'P7' 'PG-DIAG : le diagnostic ne leve aucune exception (il ne devance ni G1, ni G2, ni G3) et ne sort jamais avant la fin' {
+    $d = Get-DiagTexte
+    ($d -notmatch 'RAISE EXCEPTION') -and ($d -notmatch '\b(RETURN|EXIT|CONTINUE)\b') -and $d.Contains("RAISE WARNING 'NILS_G4_DIAG%', v_d;") -and $d.Contains("PERFORM pg_catalog.set_config('nils.g4_diag', v_k::text, true);")
+}
+foreach ($op in @('verifier', 'verifier_ecriture')) {
+    T 'P7' ('PG-DIAG : le diagnostic reprend exactement les listes et les conditions de la garde (' + $op + ')') {
+        Reset-Sim; [void](Run -Op $op); $s = Get-LastSql
+        $g = ConvertTo-UneLigne (Get-BlocSql $s 'nils_garde'); $d = ConvertTo-UneLigne (Get-BlocSql $s 'nils_diag')
+        $listes = @([regex]::Matches($g, 'FOREACH v_obj IN ARRAY (ARRAY\[[^\]]*\]::text\[\]) LOOP') | ForEach-Object { $_.Groups[1].Value })
+        $crea = [regex]::Match($g, 'n\.nspname <> ALL \(ARRAY\[[^\]]*\]::text\[\]\)').Value
+        $preds = @(
+            "WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND c.relname = pg_catalog.split_part(v_obj, '.', 2) AND (pg_catalog.has_table_privilege(current_user, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') OR pg_catalog.has_any_column_privilege(current_user, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES'))",
+            "WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND c.relname = pg_catalog.split_part(v_obj, '.', 2) AND (pg_catalog.has_table_privilege(current_user, c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') OR pg_catalog.has_any_column_privilege(current_user, c.oid, 'INSERT,UPDATE,REFERENCES'))",
+            "((n.nspname = 'net' AND p.proname = 'http_post') OR (n.nspname = 'cron' AND p.proname = 'schedule'))",
+            "pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE')",
+            "pg_catalog.has_schema_privilege(current_user, n.oid, 'CREATE')",
+            "pg_catalog.pg_has_role(current_user, v_obj, 'MEMBER')",
+            $crea
+        )
+        $ok = ($listes.Count -eq 3) -and ($crea.Length -gt 0)
+        foreach ($x in $listes) { if (-not $d.Contains('FOREACH v_obj IN ARRAY ' + $x + ' LOOP')) { $ok = $false } }
+        foreach ($x in $preds) { if (-not $g.Contains($x) -or -not $d.Contains($x)) { $ok = $false } }
+        foreach ($a in @('rolsuper', 'rolbypassrls', 'rolcreaterole', 'rolcreatedb', 'rolreplication')) { if (-not $d.Contains('IF v_r.' + $a + ' THEN')) { $ok = $false } }
+        $ok -and $d.Contains("ARRAY['net.http_post', 'cron.schedule']::text[]")
+    }
+}
+T 'P7' 'PG-DIAG : chaque sous-controle est isole et compte comme un echec s il ne peut pas etre evalue' {
+    $d = ConvertTo-UneLigne (Get-DiagTexte)
+    $ok = $true
+    foreach ($c in @('ATTRIBUT', 'APPARTENANCE', 'RELATION', 'EXECUTE', 'CONFIG', 'CREATE')) {
+        if (-not $d.Contains("EXCEPTION WHEN OTHERS THEN v_k := v_k + 1; v_d := v_d || ' [[NONEVALUABLE|" + $c + "|' || SQLSTATE || ']]';")) { $ok = $false }
+    }
+    # Chaque compte d'echec precede la recherche de l'origine ; une origine non calculable n'efface pas l'echec.
+    $ok -and ([regex]::Matches($d, "EXCEPTION WHEN OTHERS THEN v_org := 'indetermine'; END;").Count -eq 5)
+}
+T 'P7' 'PG-DIAG : le diagnostic ne resout aucun nom (privileges par OID) et qualifie ses fonctions pg_catalog' {
+    $d = Get-DiagTexte -Op 'verifier_ecriture'
+    $tab = @([regex]::Matches($d, 'has_(?:table|any_column|function|schema)_privilege\(current_user, ([^,]+),'))
+    $nus = @([regex]::Matches($d, '(?<![\w.])(pg_has_role|has_table_privilege|has_any_column_privilege|has_function_privilege|has_schema_privilege|aclexplode|acldefault|string_agg|split_part|set_config|to_regrole)\('))
+    ($tab.Count -ge 6) -and (@($tab | Where-Object { $_.Groups[1].Value -cnotmatch '^[cnp]\.oid$' }).Count -eq 0) -and ($nus.Count -eq 0) -and ($d -notmatch 'to_regclass|::\s*reg[a-z]+')
+}
+T 'P7' 'PG-DIAG : texte du diagnostic et du verdict equilibre (IF, LOOP, BEGIN, parentheses, apostrophes), ASCII, sans barre oblique inverse' {
+    $ok = $true
+    foreach ($op in @('verifier', 'verifier_ecriture')) {
+        Reset-Sim; [void](Run -Op $op); $s = Get-LastSql
+        foreach ($b in @('nils_diag', 'nils_garde', 'nils_verdict')) {
+            $t = Get-BlocSql $s $b
+            if ($t.Contains('\') -or $t -match '[^\x00-\x7F]') { $ok = $false }
+            if (([regex]::Matches($t, "'").Count % 2) -ne 0) { $ok = $false }
+            $sans = [regex]::Replace([regex]::Replace($t, '(?m)--.*$', ''), "'(?:[^']|'')*'", "''")
+            if ([regex]::Matches($sans, '\(').Count -ne [regex]::Matches($sans, '\)').Count) { $ok = $false }
+            $nEndIf = [regex]::Matches($sans, '\bEND\s+IF\b').Count
+            $nIf = [regex]::Matches($sans, '\bIF\b').Count - $nEndIf
+            $nEndLoop = [regex]::Matches($sans, '\bEND\s+LOOP\b').Count
+            $nLoop = [regex]::Matches($sans, '\bLOOP\b').Count - $nEndLoop
+            $nBegin = [regex]::Matches($sans, '\bBEGIN\b').Count
+            $nCase = [regex]::Matches($sans, '\bCASE\b').Count
+            $nEnd = [regex]::Matches($sans, '\bEND\b(?!\s+(?:IF|LOOP)\b)').Count
+            if ($nIf -ne $nEndIf -or $nLoop -ne $nEndLoop -or $nEnd -ne ($nBegin + $nCase)) { $ok = $false }
+        }
+    }
+    $ok
+}
+T 'P7' 'PG-DIAG R-5 : la boucle des appartenances ne depend plus de l ordre d evaluation d un AND (IF imbriques)' {
+    $att = "IF pg_catalog.to_regrole(v_obj) IS NOT NULL THEN IF pg_catalog.pg_has_role(current_user, v_obj, 'MEMBER') THEN"
+    Reset-Sim; [void](Run -Op verifier); $s = Get-LastSql
+    $g = ConvertTo-UneLigne (Get-BlocSql $s 'nils_garde'); $d = ConvertTo-UneLigne (Get-BlocSql $s 'nils_diag')
+    $g.Contains($att + " RAISE EXCEPTION 'NILS_GARDE_G4 : appartenance interdite'; END IF; END IF; END LOOP;") -and $d.Contains($att) -and (($g + $d) -notmatch 'to_regrole\(v_obj\) IS NOT NULL AND')
+}
+
 # ================================================================== test global : aucun secret dans aucune sortie (P15)
 T 'P15' 'aucune sortie de toute la serie ne contient un secret fictif' {
     $tout = ($script:Toutes -join "`n")

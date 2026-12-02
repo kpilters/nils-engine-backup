@@ -74,6 +74,25 @@ $script:DelaiRegexMs = 5000
 $script:RolesInterdits = @('postgres', 'service_role', 'supabase_admin', 'authenticator', 'anon', 'authenticated', 'pg_read_all_data', 'pg_write_all_data', 'pg_read_server_files', 'pg_write_server_files', 'pg_execute_server_program')
 $script:RelationsInterdites = @('auth.users', 'auth.identities', 'auth.sessions', 'storage.objects', 'vault.decrypted_secrets')
 
+# PG-DIAG : listes du diagnostic G4 (memes objets que la garde, ou ils sont ecrits en toutes lettres ; un test compare les deux textes).
+$script:ObjetsConfiguration = @('public.nils_environnement_recette', 'supervision.comptes_test', 'public.kg_reglage', 'supervision.ia_tarifs')
+$script:FonctionsInterdites = @('net.http_post', 'cron.schedule')
+$script:AttributsInterdits = @('rolsuper', 'rolbypassrls', 'rolcreaterole', 'rolcreatedb', 'rolreplication')
+$script:ControlesG4 = @('ATTRIBUT', 'APPARTENANCE', 'RELATION', 'EXECUTE', 'CONFIG', 'CREATE')
+$script:OriginesG4 = @('direct', 'public', 'appartenance', 'indetermine', 'attribut')
+$script:LibellesG4 = @{
+    'ATTRIBUT' = 'attribut de role interdit'
+    'APPARTENANCE' = 'appartenance a un role interdit'
+    'RELATION' = 'privilege sur une relation sensible'
+    'EXECUTE' = 'EXECUTE sur une fonction interdite'
+    'CONFIG' = 'ecriture possible sur un objet de configuration'
+    'CREATE' = 'CREATE hors des schemas prevus'
+    'NONEVALUABLE' = 'sous-controle non evaluable, compte comme un echec'
+    'TRONQUE' = 'liste tronquee, entrees supplementaires non affichees'
+    'ILLISIBLE' = 'entree de diagnostic non reconnue, non restituee'
+}
+$script:MaxEntreesG4 = 80
+
 $script:MessagesGarde = @{
     'G1' = 'le marqueur de recette est absent, vide ou illisible par ce role : le projet n est pas reconnu comme recette.'
     'G2' = 'l utilisateur connecte n est pas le role attendu.'
@@ -457,8 +476,10 @@ BEGIN
     RAISE EXCEPTION 'NILS_GARDE_G4 : attributs du role interdits';
   END IF;
   FOREACH v_obj IN ARRAY ARRAY[{ROLES}]::text[] LOOP
-    IF pg_catalog.to_regrole(v_obj) IS NOT NULL AND pg_catalog.pg_has_role(current_user, v_obj, 'MEMBER') THEN
-      RAISE EXCEPTION 'NILS_GARDE_G4 : appartenance interdite';
+    IF pg_catalog.to_regrole(v_obj) IS NOT NULL THEN
+      IF pg_catalog.pg_has_role(current_user, v_obj, 'MEMBER') THEN
+        RAISE EXCEPTION 'NILS_GARDE_G4 : appartenance interdite';
+      END IF;
     END IF;
   END LOOP;
   FOREACH v_obj IN ARRAY ARRAY[{RELATIONS}]::text[] LOOP
@@ -498,8 +519,268 @@ $nils_garde$;
     return $g.Replace('{ROLE}', $Role).Replace('{ID_PRESENT}', $IdPresent).Replace('{ID_ABSENT}', $IdAbsent).Replace('{ROLES}', $roles).Replace('{RELATIONS}', $rels).Replace('{CREATION}', $crea)
 }
 
+# ---------------------------------------------------------------- diagnostic G4 (PG-DIAG, D-117)
+
+function New-PgDiagObjets {
+    # Fragment de New-PgDiagG4 : relations (sensibles ou de configuration). Meme condition de detection que la garde, privileges testes par OID.
+    # L'origine vient des ACL du catalogue (table et colonnes) : aucun USAGE requis.
+    param([string]$Controle, [string[]]$Objets, [string]$PrivTable, [string]$PrivColonne)
+    $bloc = @'
+  FOREACH v_obj IN ARRAY ARRAY[{LISTE}]::text[] LOOP
+    BEGIN
+      IF EXISTS (SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+                 WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND c.relname = pg_catalog.split_part(v_obj, '.', 2)
+                   AND (pg_catalog.has_table_privilege(current_user, c.oid, '{PT}')
+                     OR pg_catalog.has_any_column_privilege(current_user, c.oid, '{PC}'))) THEN
+        v_k := v_k + 1;
+        v_org := 'indetermine';
+        BEGIN
+          SELECT COALESCE(pg_catalog.string_agg(DISTINCT s.o, ',' ORDER BY s.o), 'indetermine') INTO v_org
+          FROM (
+            SELECT CASE WHEN a.grantee = 0 THEN 'public' WHEN a.grantee = v_moi THEN 'direct'
+                        WHEN pg_catalog.pg_has_role(current_user, a.grantee, 'USAGE') THEN 'appartenance' END AS o
+            FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+            CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(c.relacl, pg_catalog.acldefault('r', c.relowner))) a
+            WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND c.relname = pg_catalog.split_part(v_obj, '.', 2)
+              AND a.privilege_type = ANY (pg_catalog.string_to_array('{PT}', ','))
+            UNION ALL
+            SELECT CASE WHEN a.grantee = 0 THEN 'public' WHEN a.grantee = v_moi THEN 'direct'
+                        WHEN pg_catalog.pg_has_role(current_user, a.grantee, 'USAGE') THEN 'appartenance' END AS o
+            FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+            JOIN pg_catalog.pg_attribute t ON t.attrelid = c.oid AND t.attnum > 0 AND NOT t.attisdropped
+            CROSS JOIN LATERAL pg_catalog.aclexplode(t.attacl) a
+            WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND c.relname = pg_catalog.split_part(v_obj, '.', 2)
+              AND a.privilege_type = ANY (pg_catalog.string_to_array('{PC}', ','))
+          ) s;
+        EXCEPTION WHEN OTHERS THEN
+          v_org := 'indetermine';
+        END;
+        v_d := v_d || ' [[{CODE}|' || v_obj || '|' || v_org || ']]';
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      v_k := v_k + 1;
+      v_d := v_d || ' [[NONEVALUABLE|{CODE}|' || SQLSTATE || ']]';
+    END;
+  END LOOP;
+'@
+    $liste = (@($Objets) | ForEach-Object { "'" + $_ + "'" }) -join ', '
+    return $bloc.Replace('{LISTE}', $liste).Replace('{CODE}', $Controle).Replace('{PT}', $PrivTable).Replace('{PC}', $PrivColonne)
+}
+
+function New-PgDiagG4 {
+    # Bloc DO place AVANT la garde. Il evalue TOUS les sous-controles G4 sans s'arreter au premier, ne leve AUCUNE exception (G1, G2 et G3 gardent la
+    # priorite et la garde reste inchangee), emet un avertissement NILS_G4_DIAG a jetons [[CONTROLE|objet|origine]] et pose le compte des echecs dans
+    # nils.g4_diag (local a la transaction), relu apres la garde par New-PgVerdictG4. Chaque sous-controle est isole : non evaluable = echec.
+    param([string[]]$Creation = @())
+    foreach ($n in @($Creation)) { if ($n -cnotmatch '^[a-z_][a-z0-9_]{0,62}$') { Stop-PgTech 'garde : nom de schema de creation invalide.' } }
+    $debut = @'
+DO $nils_diag$
+DECLARE
+  v_d text := '';
+  v_k integer := 0;
+  v_nc integer := 0;
+  v_obj text;
+  v_org text;
+  v_moi oid;
+  v_r pg_catalog.pg_roles%ROWTYPE;
+  v_s record;
+BEGIN
+  BEGIN
+    SELECT * INTO v_r FROM pg_catalog.pg_roles WHERE rolname = current_user;
+    IF NOT FOUND THEN
+      v_k := v_k + 1;
+      v_d := v_d || ' [[ATTRIBUT|role_introuvable|attribut]]';
+    ELSE
+      v_moi := v_r.oid;
+{ATTRIBUTS}
+    END IF;
+  EXCEPTION WHEN OTHERS THEN
+    v_k := v_k + 1;
+    v_d := v_d || ' [[NONEVALUABLE|ATTRIBUT|' || SQLSTATE || ']]';
+  END;
+  FOREACH v_obj IN ARRAY ARRAY[{ROLES}]::text[] LOOP
+    BEGIN
+      IF pg_catalog.to_regrole(v_obj) IS NOT NULL THEN
+        IF pg_catalog.pg_has_role(current_user, v_obj, 'MEMBER') THEN
+          v_k := v_k + 1;
+          v_org := 'indetermine';
+          BEGIN
+            IF EXISTS (SELECT 1 FROM pg_catalog.pg_auth_members m JOIN pg_catalog.pg_roles r ON r.oid = m.roleid
+                       WHERE m.member = v_moi AND r.rolname = v_obj) THEN
+              v_org := 'direct';
+            ELSE
+              v_org := 'appartenance';
+            END IF;
+          EXCEPTION WHEN OTHERS THEN
+            v_org := 'indetermine';
+          END;
+          v_d := v_d || ' [[APPARTENANCE|' || v_obj || '|' || v_org || ']]';
+        END IF;
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      v_k := v_k + 1;
+      v_d := v_d || ' [[NONEVALUABLE|APPARTENANCE|' || SQLSTATE || ']]';
+    END;
+  END LOOP;
+'@
+    $fonctions = @'
+  FOREACH v_obj IN ARRAY ARRAY[{FONCTIONS}]::text[] LOOP
+    BEGIN
+      IF EXISTS (SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+                 WHERE ((n.nspname = 'net' AND p.proname = 'http_post') OR (n.nspname = 'cron' AND p.proname = 'schedule'))
+                   AND n.nspname = pg_catalog.split_part(v_obj, '.', 1)
+                   AND pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE')) THEN
+        v_k := v_k + 1;
+        v_org := 'indetermine';
+        BEGIN
+          SELECT COALESCE(pg_catalog.string_agg(DISTINCT s.o, ',' ORDER BY s.o), 'indetermine') INTO v_org
+          FROM (
+            SELECT CASE WHEN a.grantee = 0 THEN 'public' WHEN a.grantee = v_moi THEN 'direct'
+                        WHEN pg_catalog.pg_has_role(current_user, a.grantee, 'USAGE') THEN 'appartenance' END AS o
+            FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+            CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))) a
+            WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND p.proname = pg_catalog.split_part(v_obj, '.', 2)
+              AND pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE')
+              AND a.privilege_type = 'EXECUTE'
+          ) s;
+        EXCEPTION WHEN OTHERS THEN
+          v_org := 'indetermine';
+        END;
+        v_d := v_d || ' [[EXECUTE|' || v_obj || '|' || v_org || ']]';
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      v_k := v_k + 1;
+      v_d := v_d || ' [[NONEVALUABLE|EXECUTE|' || SQLSTATE || ']]';
+    END;
+  END LOOP;
+'@
+    $fin = @'
+  BEGIN
+    FOR v_s IN SELECT n.oid AS ident, n.nspname::text AS nom FROM pg_catalog.pg_namespace n
+               WHERE pg_catalog.has_schema_privilege(current_user, n.oid, 'CREATE')
+                 AND n.nspname <> ALL (ARRAY[{CREATION}]::text[])
+               ORDER BY n.nspname
+    LOOP
+      v_k := v_k + 1;
+      v_nc := v_nc + 1;
+      IF v_nc <= 30 THEN
+        v_org := 'indetermine';
+        BEGIN
+          SELECT COALESCE(pg_catalog.string_agg(DISTINCT s.o, ',' ORDER BY s.o), 'indetermine') INTO v_org
+          FROM (
+            SELECT CASE WHEN a.grantee = 0 THEN 'public' WHEN a.grantee = v_moi THEN 'direct'
+                        WHEN pg_catalog.pg_has_role(current_user, a.grantee, 'USAGE') THEN 'appartenance' END AS o
+            FROM pg_catalog.pg_namespace n
+            CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(n.nspacl, pg_catalog.acldefault('n', n.nspowner))) a
+            WHERE n.oid = v_s.ident AND a.privilege_type = 'CREATE'
+          ) s;
+        EXCEPTION WHEN OTHERS THEN
+          v_org := 'indetermine';
+        END;
+        v_d := v_d || ' [[CREATE|' || CASE WHEN v_s.nom ~ '^[a-z_][a-z0-9_]{0,62}$' THEN v_s.nom ELSE '?' END || '|' || v_org || ']]';
+      END IF;
+    END LOOP;
+    IF v_nc > 30 THEN
+      v_d := v_d || ' [[TRONQUE|CREATE|' || (v_nc - 30)::text || ']]';
+    END IF;
+  EXCEPTION WHEN OTHERS THEN
+    v_k := v_k + 1;
+    v_d := v_d || ' [[NONEVALUABLE|CREATE|' || SQLSTATE || ']]';
+  END;
+  PERFORM pg_catalog.set_config('nils.g4_diag', v_k::text, true);
+  IF v_k > 0 THEN
+    RAISE WARNING 'NILS_G4_DIAG%', v_d;
+  END IF;
+END
+$nils_diag$;
+'@
+    $attributs = (@($script:AttributsInterdits) | ForEach-Object { "      IF v_r." + $_ + " THEN`n        v_k := v_k + 1;`n        v_d := v_d || ' [[ATTRIBUT|" + $_ + "|attribut]]';`n      END IF;" }) -join "`n"
+    $roles = (@($script:RolesInterdits) | ForEach-Object { "'" + $_ + "'" }) -join ', '
+    $fct = (@($script:FonctionsInterdites) | ForEach-Object { "'" + $_ + "'" }) -join ', '
+    $crea = (@($Creation) | ForEach-Object { "'" + $_ + "'" }) -join ', '
+    $parts = @(
+        $debut.Replace('{ATTRIBUTS}', $attributs).Replace('{ROLES}', $roles)
+        (New-PgDiagObjets -Controle 'RELATION' -Objets $script:RelationsInterdites -PrivTable 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER' -PrivColonne 'SELECT,INSERT,UPDATE,REFERENCES')
+        $fonctions.Replace('{FONCTIONS}', $fct)
+        (New-PgDiagObjets -Controle 'CONFIG' -Objets $script:ObjetsConfiguration -PrivTable 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER' -PrivColonne 'INSERT,UPDATE,REFERENCES')
+        $fin.Replace('{CREATION}', $crea)
+    )
+    return (($parts -join "`n") -replace "`r", '')
+}
+
+function New-PgVerdictG4 {
+    # Bloc DO place APRES la garde et avant le contenu : si le diagnostic a compte un echec (ou n'a rien pose), le contenu ne s'execute pas.
+    $v = @'
+DO $nils_verdict$
+BEGIN
+  IF pg_catalog.current_setting('nils.g4_diag', true) IS DISTINCT FROM '0' THEN
+    RAISE EXCEPTION 'NILS_GARDE_G4 : sous-controle en echec au diagnostic';
+  END IF;
+END
+$nils_verdict$;
+'@
+    return ($v -replace "`r", '')
+}
+
+function Format-PgNomSchema {
+    # Seul identifiant restitue qui ne vient pas d'une liste fermee. Motif strict ; refus de tout nom contenant un secret connu
+    # ou une suite de 20 lettres ou chiffres (forme d'une reference de projet).
+    param([string]$Nom)
+    $non = '(nom non restitue)'
+    if ($Nom -cnotmatch '^[a-z_][a-z0-9_]{0,62}\z' -or $Nom -cmatch '[a-z0-9]{20,}') { return $non }
+    if ($null -ne $script:Ctx) {
+        foreach ($s in @($script:Ctx.Secrets)) {
+            if ($s -and ([string]$s).Length -ge 4 -and $Nom.IndexOf([string]$s, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { return $non }
+        }
+    }
+    return $Nom
+}
+
+function Get-PgDiagG4 {
+    # Lit les seuls jetons des lignes NILS_G4_DIAG de la sortie d'erreur. Chaque champ est revalide contre une liste fermee (ou le motif strict des
+    # schemas) : aucun texte du serveur n'est recopie. Un jeton non reconnu donne une entree ILLISIBLE sans son contenu. Rend des entrees C, O, G.
+    param([string]$Err)
+    $res = New-Object System.Collections.ArrayList
+    $vus = @{}
+    foreach ($ligne in ([string]$Err -split "\r?\n")) {
+        $i = $ligne.IndexOf('NILS_G4_DIAG ', [System.StringComparison]::Ordinal)
+        if ($i -lt 0) { continue }
+        foreach ($m in [regex]::Matches($ligne.Substring($i), '\[\[([^\[\]|]{1,30})\|([^\[\]|]{1,70})\|([^\[\]|]{1,60})\]\]')) {
+            if ($res.Count -ge $script:MaxEntreesG4) { return $res.ToArray() }
+            $c = $m.Groups[1].Value
+            $o = $m.Groups[2].Value
+            $g = $m.Groups[3].Value
+            $ok = $false
+            if ($c -ceq 'ATTRIBUT') { $ok = (($script:AttributsInterdits + 'role_introuvable') -ccontains $o) }
+            elseif ($c -ceq 'APPARTENANCE') { $ok = ($script:RolesInterdits -ccontains $o) }
+            elseif ($c -ceq 'RELATION') { $ok = ($script:RelationsInterdites -ccontains $o) }
+            elseif ($c -ceq 'EXECUTE') { $ok = ($script:FonctionsInterdites -ccontains $o) }
+            elseif ($c -ceq 'CONFIG') { $ok = ($script:ObjetsConfiguration -ccontains $o) }
+            elseif ($c -ceq 'CREATE') { $ok = $true; $o = Format-PgNomSchema -Nom $o }
+            elseif ($c -ceq 'NONEVALUABLE') { $ok = (($script:ControlesG4 -ccontains $o) -and ($g -cmatch '^[0-9A-Z]{5}\z')) }
+            elseif ($c -ceq 'TRONQUE') { $ok = (($o -ceq 'CREATE') -and ($g -cmatch '^[0-9]{1,6}\z')) }
+            if (-not $ok) { $c = 'ILLISIBLE'; $o = '-'; $g = 'indetermine' }
+            elseif ($c -cne 'NONEVALUABLE' -and $c -cne 'TRONQUE') {
+                if (@($g.Split(',') | Where-Object { $script:OriginesG4 -cnotcontains $_ }).Count -gt 0) { $g = 'indetermine' }
+            }
+            $cle = $c + '|' + $o + '|' + $g
+            # Les schemas non restitues restent comptes un par un.
+            if ($vus.ContainsKey($cle) -and $o -cne '(nom non restitue)') { continue }
+            $vus[$cle] = $true
+            [void]$res.Add(@{ C = $c; O = $o; G = $g })
+        }
+    }
+    return $res.ToArray()
+}
+
+function Format-PgLigneG4 {
+    param($E)
+    $suite = $(if ($E.C -ceq 'NONEVALUABLE') { 'code SQLSTATE ' } elseif ($E.C -ceq 'TRONQUE') { 'nombre ' } else { 'origine ' })
+    return ('  G4 sous-controle ' + $E.C + ' - ' + $script:LibellesG4[$E.C] + ' - objet ' + $E.O + ' - ' + $suite + $E.G)
+}
+
 function New-PgEnveloppe {
-    # P7, P8, P12, P14 : BEGIN [READ ONLY] ; delais ; garde ; contenu (octets exacts) ; COMMIT ou ROLLBACK. Rend les octets envoyes a psql.
+    # P7, P8, P12, P14 : BEGIN [READ ONLY] ; delais ; diagnostic G4, garde, verdict ; contenu (octets exacts) ; COMMIT ou ROLLBACK. Rend les octets envoyes a psql.
     # C6 : une sentinelle (SET LOCAL nils.enveloppe = nonce, puis un bloc DO qui la relit apres le contenu) detecte un contenu qui aurait ferme la transaction.
     param([string]$Role, $Ident, $Delais, [bool]$LectureSeule, [bool]$Annuler, [byte[]]$Contenu, [bool]$Long, [string[]]$Creation = @(), [string]$Nonce)
     if ($Nonce -cnotmatch '^[0-9a-f]{32}$') { Stop-PgTech 'enveloppe : nonce invalide.' }
@@ -509,7 +790,9 @@ function New-PgEnveloppe {
     $pre += "SET LOCAL statement_timeout = '" + $st + "s';`n"
     $pre += "SET LOCAL lock_timeout = '" + $Delais.Lock + "s';`n"
     $pre += "SET LOCAL idle_in_transaction_session_timeout = '" + $Delais.Idle + "s';`n"
+    $pre += (New-PgDiagG4 -Creation $Creation) + "`n"
     $pre += (New-PgGarde -Role $Role -IdPresent $Ident.Present -IdAbsent $Ident.Absent -Creation $Creation) + "`n"
+    $pre += (New-PgVerdictG4) + "`n"
     $pre += "SET LOCAL nils.enveloppe = '" + $Nonce + "';`n"
     $fin = $(if ($Annuler) { 'ROLLBACK' } else { 'COMMIT' })
     $sentinelle = "DO `$nils_fin`$`nBEGIN`n  IF pg_catalog.current_setting('nils.enveloppe', true) IS DISTINCT FROM '" + $Nonce + "' THEN`n    RAISE EXCEPTION 'NILS_ENVELOPPE_ROMPUE';`n  END IF;`nEND`n`$nils_fin`$;`n"
@@ -728,6 +1011,8 @@ function Write-PgJournal {
         reserve = $script:Ctx.Reserve
         duree_ms = $DureeMs
     }
+    # PG-DIAG : champ present seulement quand des sous-controles G4 sont restitues ; valeurs deja revalidees par Get-PgDiagG4.
+    if (@($script:Ctx.G4).Count -gt 0) { $ligne['g4'] = @($script:Ctx.G4 | ForEach-Object { $_.C + '|' + $_.O + '|' + $_.G }) }
     $txt = Hide-PgSecrets -Texte (ConvertTo-Json -InputObject $ligne -Compress)
     if (-not (Test-Path -LiteralPath $Dossier)) { [void](New-Item -ItemType Directory -Force -Path $Dossier) }
     [System.IO.File]::AppendAllText((Join-Path $Dossier $script:NomJournal), ($txt + "`n"), $script:Utf8)
@@ -776,7 +1061,7 @@ function Invoke-PgAcces {
         [string]$Agent, [string]$Operation, [string]$Cible, [string]$Fichier, [string]$Requete, [switch]$Essai,
         [switch]$ModeTest, [string]$RacineTest, [scriptblock]$Executeur, [scriptblock]$AutorisesRef
     )
-    $script:Ctx = @{ Secrets = @(); Sortie = (New-Object System.Collections.ArrayList); NbSql = 0; ShaSql = $null; Reserve = $null }
+    $script:Ctx = @{ Secrets = @(); Sortie = (New-Object System.Collections.ArrayList); NbSql = 0; ShaSql = $null; Reserve = $null; G4 = @() }
     $code = 0
     $resultat = 'ok'
     $codeRefus = 'ok'
@@ -857,11 +1142,18 @@ function Invoke-PgAcces {
             $out = [string]$r.Out
             $err = [string]$r.Err
             $g = [regex]::Match($err + "`n" + $out, 'NILS_GARDE_(G[1-4])')
-            if ($g.Success) { Stop-PgRefus $g.Groups[1].Value $script:MessagesGarde[$g.Groups[1].Value] }
+            if ($g.Success) {
+                # PG-DIAG : les sous-controles ne sont restitues que pour un refus G4 (G1 a G3 : identite non etablie).
+                if ($g.Groups[1].Value -ceq 'G4') { $script:Ctx.G4 = @(Get-PgDiagG4 -Err $err) }
+                Stop-PgRefus $g.Groups[1].Value $script:MessagesGarde[$g.Groups[1].Value]
+            }
             # C6 : sentinelle d'enveloppe (sortie d'erreur seulement) : le contenu a termine la transaction.
             if ($err.Contains('NILS_ENVELOPPE_ROMPUE')) { Stop-PgRefus 'ENVELOPPE' 'la transaction a ete terminee par le contenu : des ecritures ont pu etre conservees, meme en essai. Arret : POSEIDON s arrete et rapporte.' }
             if ([int]$r.Code -ne 0) {
-                $e2 = Hide-PgSecrets -Texte $err
+                # PG-DIAG : la ligne brute du diagnostic n'est jamais recopiee. Ses entrees ne sont interpretees que pour verifier*
+                # (aucun contenu de l'utilisateur ne peut alors l'imiter).
+                if ($Operation -cin @('verifier', 'verifier_ecriture')) { $script:Ctx.G4 = @(Get-PgDiagG4 -Err $err) }
+                $e2 = Hide-PgSecrets -Texte ((@($err -split "\r?\n") | Where-Object { -not $_.Contains('NILS_G4_DIAG') }) -join "`n")
                 if ($e2.Length -gt 800) { $e2 = $e2.Substring(0, 800) }
                 Stop-PgTech ('psql a echoue (code ' + [int]$r.Code + ') : ' + $e2.Trim())
             }
@@ -883,6 +1175,8 @@ function Invoke-PgAcces {
                 if ([string]::IsNullOrEmpty($m)) { $m = 'erreur inattendue (' + $ex.GetType().Name + ').' }
                 Write-PgLigne ('ERREUR : ' + $m)
             }
+            foreach ($entree in @($script:Ctx.G4)) { Write-PgLigne (Format-PgLigneG4 -E $entree) }
+            if ($codeRefus -ceq 'G4' -and @($script:Ctx.G4).Count -eq 0) { Write-PgLigne '  G4 detail : aucun diagnostic recu (sous-controle inconnu).' }
         }
         if ($null -ne $dossierJournal) {
             try {
