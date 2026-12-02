@@ -1916,3 +1916,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Fenêtre de dialogue** (SEC-PUB-CAND (b)) : version désignée v0.4.2-r `YyaAmB39959DcXtH`, seule `CAMP-DIALOGUE-KRIS` ouverte, enveloppe `ENV-KRIS` (10 USD, plafonds inchangés), échéance au plus tard le **09/12/2026 à 23:00 (+01:00)**, référence `GO_CAMP_DLG02_A`, aucune donnée personnelle dans les messages, à fermer avant toute campagne QR.
 - **Profil `redaction` (K3-8, accordé par Kris : dialogue après un rejeu conforme)** : ZEUS ne lève pas la condition. Kris, qui l'a accordée, est informé de la non-conformité ; s'il tape lui-même `/profil redaction`, c'est sa dérogation, pour ses seuls essais en recette, à consigner à son retour. Le profil par défaut de la fenêtre reste `demo_selection`.
 - **Lancés** : ouverture de la fenêtre (HÉPHAÏSTOS) ; seconde lecture et avis sur « à l'impact » (ATHÉNA).
+
+## D-134. Arbitrage de Kris : les termes golfiques usuels ne sont pas du jargon ; technicité adaptée au joueur
+
+- **Date** : 02/12/2026. **Décideur** : Kris (Product Owner). **Consigné par** : ZEUS.
+- **« À l'impact » est du vocabulaire golfique courant** et doit être accepté dans le référentiel.
+- **Principe produit** : les termes golfiques usuels ne sont pas du jargon, y compris pour un débutant ; NILS peut les expliquer quand c'est nécessaire. NILS doit **adapter son niveau de technicité à la connaissance et à l'expérience du joueur**. Cette capacité relève de l'intelligence relationnelle et de la personnalisation future.
+- **Application au comparatif (ZEUS, selon l'avis d'ATHÉNA)** : Q-7 est publié sous les deux lectures (lexique figé 80,2 % ; après arbitrage 91,7 % selon le calcul d'ATHÉNA, à confirmer par QUALYS). **La seconde fait foi** pour v0.4.2-r. Le lexique figé n'est pas réécrit ; un lexique révisé, avec liste des termes golfiques admis, sera figé avant la prochaine passe et appliqué à toutes les séries comparées (QUALYS). La précision du contrat (E-1, E-2) revient à ATHÉNA.
+- Cet arbitrage ne vaut pas, à lui seul, rejeu conforme (K3-8) : Q-3, M2 et M3 restent à établir.
