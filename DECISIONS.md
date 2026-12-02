@@ -1860,6 +1860,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 02/12/2026. **Consigné par** : ZEUS.
 - **OPS-03** (`preparation/OPS/OPS-03-04_import_campagnes.md`) [D HÉPHAÏSTOS, journal du script] : v0.4.1 `fgMUFyq8iDMgbmjS`, v0.4.2 `tldnCqO3wxXzB1Nx`, v0.4.2-r `YyaAmB39959DcXtH` créés, inactifs ; appelant passé en APP-3, **non publié**, canal fermé, conducteur v0.4.2. Aucune campagne, coût 0.
 - **Dépendances de recette** : sur les candidats et l'appelant, uniquement les credentials et cibles de recette, API OpenAI ; aucun appel ouvert à tous ; aucune anomalie visible. Limites : politique non lue ; « Appels » hors périmètre (recette selon Kris, 30/11).
-- **Plafond OpenAI** : non observable par les agents ; demandé à Kris (non bloquant).
+- **Plafond OpenAI** : non observable par les agents. **Réponse de Kris (02/12) : plafond mensuel de 50 USD** [D Kris]. Le risque accepté en D-125 est tenu pour borné en dépense ; aucune anomalie. La nature de ce plafond chez le fournisseur (blocage ou alerte) n'est pas vérifiée ; pas de nouvelle sollicitation.
 - **Échec** : premier `publier` réel, `HTTP 415` (cause probable [I] : `Content-Type` ajouté par PowerShell à un POST sans corps). Pas de relance ni de contournement.
 - **Correctif (D-125, proportionné)** : DEVOS corrige le seul transport de `publier` ; une vérification courte de QUALYS et de SECURITY ; fusion ; fiche 06 ; reprise par HÉPHAÏSTOS.
+
+## D-127. QUAL-V043-L1L2-R1 : E-1 levé, nouvel écart E-2 ; v0.4.3 mise en attente du comparatif
+
+- **Date** : 02/12/2026. **Consigné par** : ZEUS.
+- `engine/conducteur/V04_3/QUAL-V043-L1L2-R1_requalification.md` : **L1 refusé** (E-2 : après une ouverture sur un autre symptôme du même secteur, une question EOS déjà répondue est reposée et sa réponse écrasée ; jusqu'à quatre questions), L2 accepté. 62/62 rejoués. Rien n'est fusionné de L1.
+- Deuxième refus de L1, cause distincte de E-1 (compteur des trois cycles par cause).
+- **Priorité (D-125)** : la suite de la v0.4.3 (ATHÉNA sur R-1, R-3, R-4, R-5 ; DEVOS sur E-2 ; requalification) reprend **après le lancement des campagnes**.
