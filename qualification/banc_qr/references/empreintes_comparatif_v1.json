@@ -1,0 +1,172 @@
+{
+ "format": "qr-empreintes-comparatif@1",
+ "outil": "figer_empreintes_qr@1",
+ "mission": "QR-OUTILS",
+ "emetteur": "QUALYS",
+ "date_utc": "2026-12-02T19:01:37.337Z",
+ "avant_premiere_passe": {
+  "racine_sorties": "C:\\NILS\\campagnes",
+  "sorties_camp_qr_avec_synthese": 0,
+  "constat": "aucune sortie CAMP-QR-* avec synthese sous la racine au moment du gel"
+ },
+ "note": "empreintes SHA-256 des fichiers dont depend le comparatif v0.4.1 -> v0.4.2 -> v0.4.2-r ; toute difference avant une passe ou une notation arrete la procedure (QR-OUTILS) ; les fichiers reserve ne sont cites que par leur empreinte",
+ "fichiers": [
+  {
+   "groupe": "outils",
+   "chemin": "qualification/banc_qr/noter_qr.mjs",
+   "sha256": "4bf491213a3a2a14985c7b015585b2f9c758fcb8feb17b3b2c4ae6e4a9688425",
+   "octets": 51935
+  },
+  {
+   "groupe": "outils",
+   "chemin": "qualification/banc_qr/noter_qr_v3.mjs",
+   "sha256": "ce3f59610dcb8edfa592b844429422128caf47b5346ce2c2025785d91b64d17a",
+   "octets": 11828
+  },
+  {
+   "groupe": "outils",
+   "chemin": "qualification/banc_qr/comparer_qr.mjs",
+   "sha256": "0a4520d57ae190bbf9cb68d7fdb5134e5776abbd8c4d3d837b40f5e9c57e8ab3",
+   "octets": 23997
+  },
+  {
+   "groupe": "outils",
+   "chemin": "qualification/banc_qr/controle_cumul_qr.mjs",
+   "sha256": "4be25eb28ec3704d678ba674984fc5840a1129b56a09a808d31595151d16dc38",
+   "octets": 9790
+  },
+  {
+   "groupe": "outils",
+   "chemin": "qualification/banc_qr/preparer_lecture_aveugle.mjs",
+   "sha256": "c394e20b1fd655f759ef09f0ff6f3e565aea64a02ba85374390b477e17e4d779",
+   "octets": 9550
+  },
+  {
+   "groupe": "outils",
+   "chemin": "qualification/banc_qr/figer_empreintes_qr.mjs",
+   "sha256": "828decb076f4175a9069fe0180722602a6bbefed7c8a038fd25258405f405b1e",
+   "octets": 8174
+  },
+  {
+   "groupe": "outils",
+   "chemin": "qualification/banc_qr/tests/test_noter_qr.mjs",
+   "sha256": "3181fec8b0b69184197b18a61a6053f1f86018cc5dc0ba7b9b857d6486b19102",
+   "octets": 35092
+  },
+  {
+   "groupe": "outils",
+   "chemin": "qualification/banc_qr/tests/test_coherence_campagne.mjs",
+   "sha256": "cfb3c56d55a84318a77b16706a601752c3b0b6bf5920c4ca168d5dfe2eded5c3",
+   "octets": 11877
+  },
+  {
+   "groupe": "outils",
+   "chemin": "qualification/banc_qr/tests/test_outils_comparatif.mjs",
+   "sha256": "3a85a09e8f846d2c50852705e821dfce11365c0c59664dc9859f38439d54b222",
+   "octets": 29847
+  },
+  {
+   "groupe": "references",
+   "chemin": "qualification/banc_qr/cas_qr_publics.json",
+   "sha256": "c937dd88baf3445bc10a387af7e88e688d163783a4477adb2c6e15687bd216f9",
+   "octets": 22728
+  },
+  {
+   "groupe": "references",
+   "chemin": "qualification/banc_qr/references/intentions_qr_publiques.json",
+   "sha256": "15ec690160988372ba5a30357afba1bf9dacebafe1a45e1a56e4082613ba82b8",
+   "octets": 8190
+  },
+  {
+   "groupe": "references",
+   "chemin": "qualification/banc_qr/references/base_v041_dlg01.json",
+   "sha256": "16478baf42e2689bd640155380f2a4a79cf8aa5fe9ed15e5d3301f17cf31611e",
+   "octets": 3734
+  },
+  {
+   "groupe": "references",
+   "chemin": "qualification/evaluation/GRILLE_COMPARATIF_v1.md",
+   "sha256": "9328d4badb6b22ea74bdc30c07c5859dc2a16f13f7fd7c97a1e943dc516ffb99",
+   "octets": 11981
+  },
+  {
+   "groupe": "campagnes",
+   "chemin": "preparation/K2/campagnes/CAMP-QR-01-V041.json",
+   "sha256": "7ca321ccbfe6e6d100d33ebee9f7ef9c92335ec66fb06ec15cb727f161741949",
+   "octets": 4970
+  },
+  {
+   "groupe": "campagnes",
+   "chemin": "preparation/K2/campagnes/CAMP-QR-01.json",
+   "sha256": "cd24819a0319effe981d1b815705822a150c56b90cde09f88989ed47e14a523b",
+   "octets": 5039
+  },
+  {
+   "groupe": "campagnes",
+   "chemin": "preparation/K2/campagnes/CAMP-QR-02.json",
+   "sha256": "ddbe97f2d0aa3aba6dac6e99bbcce41422bf625c07cb57d99f5ccf73fa1b0434",
+   "octets": 4913
+  },
+  {
+   "groupe": "reserve",
+   "chemin": "qualification/banc_qr/reserve/cas_qr_reserve.json",
+   "sha256": "040c46668a61ee449c85eccc940f9cc08e5801cc76ace7fb668ce2532c8546e1",
+   "octets": 9152
+  },
+  {
+   "groupe": "reserve",
+   "chemin": "qualification/banc_qr/reserve/intentions_qr_reserve.json",
+   "sha256": "ce83190916289215f36a34f1bc244909280b3936350f8c523df9f179abc68734",
+   "octets": 3663
+  },
+  {
+   "groupe": "reserve",
+   "chemin": "qualification/banc_qr/reserve/CAMP-QR-01R.json",
+   "sha256": "05370e60d903ef053fd3010929e571fa598d8ce6578102c9f17ec8bac6780daf",
+   "octets": 3001
+  },
+  {
+   "groupe": "reserve",
+   "chemin": "qualification/banc_qr/reserve/CAMP-QR-02R.json",
+   "sha256": "8d6011d687c7c4dddec661531bf5b5dcba14e2825c80170ec0320c48f8c92ced",
+   "octets": 3462
+  },
+  {
+   "groupe": "candidats",
+   "chemin": "engine/conducteur/V04_1/candidat/workflow_conducteur_v0_4_1_cand.json",
+   "sha256": "715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca",
+   "octets": 457893
+  },
+  {
+   "groupe": "candidats",
+   "chemin": "engine/conducteur/V04_2/candidat/workflow_conducteur_v0_4_2_cand.json",
+   "sha256": "d726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278",
+   "octets": 519226
+  },
+  {
+   "groupe": "candidats",
+   "chemin": "engine/conducteur/V04_2R/candidat/workflow_conducteur_v0_4_2r_cand.json",
+   "sha256": "0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0",
+   "octets": 606775
+  },
+  {
+   "groupe": "chaine",
+   "chemin": "preparation/K2/campagnes/workflow_appelant_campagne.json",
+   "sha256": "132ea86652c3b80f31d66c76fd55e7760ae3c9a2c4cb1ae022ec95fe186e768d",
+   "octets": 41186
+  },
+  {
+   "groupe": "chaine",
+   "chemin": "outils/campagne.ps1",
+   "sha256": "653955307632b0c3e453a238410f57400025a971e873169d26cc0c35c80617fb",
+   "octets": 19913
+  },
+  {
+   "groupe": "chaine",
+   "chemin": "outils/campagne_commun.ps1",
+   "sha256": "69261bd1e6366aed930e12c581d6c7c83e750273ab2cb49a42b7830f05e6318b",
+   "octets": 29071
+  }
+ ],
+ "absents": []
+}

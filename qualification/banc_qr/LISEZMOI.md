@@ -125,3 +125,20 @@ Pour les explications approfondies, aucune limite de longueur ne s'applique (D-1
   - ouverture de la campagne dans le registre de recette ;
   - `candidat_attendu` et drapeaux alignés sur le candidat importé (APP-2 pour v0.4.2, APP-3 et l'étape 12 ter pour v0.4.2-r) ;
   - GO de Kris (`-GoRef`).
+
+## Outils du comparatif v0.4.1 → v0.4.2 → v0.4.2-r (QR-OUTILS, 02/12/2026)
+
+Procédure de jeu et rapport : `preparation/OPS/QR-OUTILS.md`. Grille de lecture : `qualification/evaluation/GRILLE_COMPARATIF_v1.md`. Gabarit de restitution : `qualification/evaluation/GABARIT_RESTITUTION_KRIS_v1.md`.
+
+| Fichier | Rôle |
+|---|---|
+| `noter_qr_v3.mjs` | `noter_qr@3` : appelle `noter_qr.mjs` (@2, inchangé) et ajoute l'identification de la série (go_ref, campagne, profil par passe, version des traces, complétude, homogénéité) et les empreintes des entrées ; code 3 si la série n'est pas homogène |
+| `comparer_qr.mjs` | `comparer_qr@1` : trois séries par profil (v0.4.1 et v0.4.2 en `demo_selection`, v0.4.2-r en `redaction`, témoins publiés) ; refus si séries hétérogènes ou empreintes différentes de la ligne figée ; « n.d. » n'est jamais un échec |
+| `controle_cumul_qr.mjs` | contrôle du cumul avant lancement : arrêt si cumul + estimation haute > 12 USD, alerte à 80 %, synthèse en cours, campagne hors ligne figée |
+| `figer_empreintes_qr.mjs` | ligne figée des empreintes (`--figer`, une seule fois) et vérification (`--verifier`, avant chaque lancement et chaque notation) |
+| `preparer_lecture_aveugle.mjs` | cahier de lecture à l'aveugle hors dépôt, clé séparée sous empreinte |
+| `tests/test_outils_comparatif.mjs` | 22 tests hors ligne, données synthétiques |
+
+Ligne figée avant toute passe (26 fichiers, aucune sortie CAMP-QR-* le 02/12/2026) :
+
+- `empreintes_comparatif_v1.json` : `fda99cc719127f840fe588b07fd9230eba764fb3a1d99aab3286fcc286a17e50`

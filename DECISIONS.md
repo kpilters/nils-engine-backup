@@ -1771,3 +1771,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Fiche 06** : deux empreintes mises à jour (`pg_acces_commun.ps1` `e4ee3254…`, `CODES_ADMIS_E15.txt` `ef4d937b…`). Kris n'a rien à refaire.
 - **Décision de ZEUS** : le `depublier` autorisé n'est **pas** fait maintenant. Il n'est pas réversible par le script et n'apporte rien avant la réponse sur C-24.3 (canal déjà échu). Il sera le premier geste de 12 bis.
 - **Séquencement** : v0.4.2-r étape 2 (L0) ne part pas avant l'import, pour garder la copie de travail sur `main` et profiter du rejeu de l'étape 1.
+
+## D-117. Outils du comparatif prêts et figés ; PostgreSQL refusé par la garde G4 ; cycle PG-DIAG
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS.
+- **PG-REPRISE** (`preparation/OPS/PG-REPRISE.md`) [D POSÉIDON] : `verifier` EOS refusé, code 2, G4 ; sous-contrôle non restitué ; aucune relance, aucune écriture. **Cycle PG-DIAG** (DEVOS) : restituer tous les sous-contrôles en échec avec libellés et objets, sans rien assouplir. Si la cause demande de changer un droit ou la garde, c'est un point pour SECURITY, puis Kris.
+- **QR-OUTILS** (`preparation/OPS/QR-OUTILS.md`) [D QUALYS] : `noter_qr@3`, comparateur à trois versions, contrôle du cumul, cahier de lecture à l'aveugle, grille de comparaison, gabarit de restitution ; ligne figée `empreintes_comparatif_v1.json` `fda99cc7…`, avant toute passe.
+- **Ordre de jeu retenu** : celui de `QR-OUTILS.md` §4 (v0.4.2, v0.4.1, v0.4.2-r publiques, puis réserves v0.4.2-r et v0.4.2), références `GO_CAMP_..._A` du même tableau. Il remplace l'ordre de QUAL-ACCES-C4.
+- **12 ter** : QUAL-V042R-E1 (accepté sous réserve, D-111) suffit pour importer v0.4.2-r en recette : la campagne est le moyen de lever RV-2. Aucune autre portée.
+- **Second lecteur du comparatif** : ATHÉNA (20 % des cas, à l'aveugle), ZEUS gardant la synthèse.
+- **Cumul `ENV-QUALYS` de départ** : 0 USD (aucune campagne exécutée à ce jour [D, BACKLOG et ETAT]) ; à rapprocher du registre au premier lancement.
+- **Observation de méthode** : QUALYS, sans l'outil Edit, a corrigé deux de ses propres fichiers par substitution en ligne de commande, avant le gel. Sans effet sur l'indépendance ; à écrire par l'outil d'écriture à l'avenir.
