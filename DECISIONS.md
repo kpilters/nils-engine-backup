@@ -1829,3 +1829,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **E-1** : au grand jeu, la permission d'une troisième question lit les fermetures de toutes les questions EOS de la session (autre secteur compris) ; NILS conclurait trop tôt. 50/50 rejoués, 110 contrôles propres, 107 conformes.
 - **Ordre** : ATHÉNA (L-3, L-4, L-5, L-11 ; précision ENG-09 §5.1 avant L0), puis DEVOS (E-1 et arbitrages), puis requalification complète.
 - **Signalement** (`wc -l` de DEVOS sur `qualification/banc_qr/*`, sortie supprimée) [D DEVOS] : aucun contenu affiché ; à porter au prochain passage de SECURITY. Rappel dans les mandats : aucune commande globale sur le banc QR.
+
+## D-124. ENG-05 v1.4 et ENG-09 v1.4 reçus ; correction L1 lancée
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS (D-112, D-114).
+- `preparation/ENG-05/CONTRAT_DEBRIEF_v1_4.md` (E-1, L-3, L-4, L-5, L-10, L-11) et `preparation/ENG-09/CONTRAT_V042R_v1_4.md` (« et … » ne rompt plus le fil ; pour le lot C ; candidat `0da0d185…` inchangé) : proposés, **retenus pour le développement**.
+- `diag.observe` : couvert pour le développement comme extension de K-9 (D-122) ; à joindre à S-1 et à la ligne d'avenant avant gel.
+- L-4 (après un test du joueur, pas de nouvel interrogatoire) : choix d'ATHÉNA conforme au principe de Kris, révisable par lui à la version testable.
+- **Lancé** : correction de L1-L2 (DEVOS, cycle 1 sur E-1), puis requalification de toute la série.
