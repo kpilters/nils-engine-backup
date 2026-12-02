@@ -11,6 +11,12 @@ if (!D.v2) return items;
 const s = items[0].json;
 const x = essai(() => $('Comprendre et sélectionner').first().json) || {};
 const trace = __req('./aiguillage.js').construireTrace(x, a.v04.qualification, { drapeau_qualification: D.d.qualification });
+// ENG-09 lot C (étape 2) : lecture v0.4 recalculée sur la sortie de « (base) » corrigée par ENG-06 ; « aiguillage@2 » ; état de RK-9 (v1.3 §1.1, condition 2). Drapeau éteint : rien.
+const CO = D.d.comprehension_v04 ? __req('./comprehension_v04.js') : null;
+const ANA = CO ? essai(() => { let b = $('Comprendre et sélectionner (base)').first().json; if (D.d.selection_v04) b = __req('./selection_v04.js').corrigerSelection(b).json; return CO.comprendre(b).ana; }) : null;
+if (CO) Object.assign(trace, __req('./aiguillage.js').completerAvecFil(trace, ANA && ANA.fil));
+const resI = CO ? (essai(() => $('Appels (initial)').first().json.resultats) || []) : [];
+const RK9 = ANA ? essai(() => CO.etatRK9(ANA, resI)) : null;
 const v04 = { version: 'nils.conducteur@0.4.2-r-cand', drapeaux: { actifs: D.actifs, erreurs: D.erreurs, version: D.version }, aiguillage: trace,
   index_memoire: D.d.index_memoire ? { disponible: false, motif: 'lecture_avant_selection_non_disponible_v04' } : null,
   drapeaux_sans_effet: ['conseil_decider', 'eos_ouvert'].filter(k => D.d[k]), ecritures_durables: 0 };
@@ -46,10 +52,23 @@ if (D.d.propositions_memoire) {
   v04.restitution = rvr; v04.restrictions_respectees_en_session = respectees;
   if (D.d.conserver_texte_synthetique && x.banc === true && idt.compte === 'a5a5a5a5-0000-4000-8000-00000000000a') v04.texte_synthetique = texte.slice(0, 4000);
 }
+// ENG-09 lot C : trace « comprehension@3 » (aucun texte, aucune valeur, aucun identifiant) et fait de SESSION « fil_technique » (L-8, K3-4 ; non durable : ecritures_durables reste à 0). Au plus une opération « fil_technique », écrite par ce nœud seul.
+if (CO) v04.comprehension = (() => { try {
+  if (!ANA) throw new Error('analyse indisponible');
+  const res = [...resI, ...(essai(() => $('Appels (complément)').first().json.resultats) || [])];
+  const PV = __req('./provenance_v04.js');
+  const op = s.statut === 'ok' ? CO.operationFil(ANA, (s.reponse_fanzone || {}).sujet_compris, x.session, s.tour_id ?? x.tour_id) : null;
+  const idt = x.identite || {};
+  if (op && idt.sceau && idt.sceau.joueur_id && idt.data_autorisee) op.fiche = idt.sceau.joueur_id;
+  if (Array.isArray(delta)) delta = delta.filter(z => !(z && (z.op === 'fait' || z.op === 'corriger') && z.cle === 'fil_technique'));
+  if (op) delta = [...(Array.isArray(delta) ? delta : []), op];
+  return CO.tracer(ANA, { intention: trace.intention, domaine: trace.domaine, couverture_eos: PV.couvertureDe(PV.lireEos(res), ANA.hors_eos), fil_ecrit: !!op, rk9: RK9, rk7: CO.dejaRepondue(ANA, res) });
+} catch (e) { return { version: 'nils.v04.comprehension@3', erreur: 'trace_indisponible' }; } })();
 // ENG-05 partie A : trace de la décision « debrief » (clé présente seulement si debrief_v04 est allumé ; avant « chiffres », qui reste la dernière clé). Recalculée, de façon déterministe, sur la sortie de « (base) », corrigée par ENG-06 si selection_v04 est allumé.
 // Aucun texte de message, aucune date, aucune valeur, aucun identifiant. Toute exception : { version, erreur: 'debrief_indisponible' } (isolée des autres traces).
 if (D.d.debrief_v04) v04.debrief = (() => { try { const DB = __req('./debrief_v04.js'); let b = $('Comprendre et sélectionner (base)').first().json;
   if (D.d.selection_v04) b = __req('./selection_v04.js').corrigerSelection(b).json;
+  if (D.d.comprehension_v04) b = __req('./comprehension_v04.js').comprendre(b).json;
   return DB.selectionnerDebrief(b, { mode: DB.DEBRIEF_APPEL, auj: DB.aujDepuis(b.t0) }).trace; }
   catch (e) { return { version: 'nils.v04.debrief@1', erreur: 'debrief_indisponible' }; } })();
 // ENG-09 lot R : trace de la forme de la réponse (clé présente seulement si redaction_v04 est allumé). Signaler, ne pas reprendre : aucune reprise, aucun effet sur la réponse. Aucun texte de joueur dans la trace (comptes seulement).
@@ -62,7 +81,7 @@ if (D.d.redaction_v04) v04.redaction = (() => { try { const RD = __req('./redact
 // ENG-09 lot P : provenance déclarée par le modèle, couverture EOS et cohérence calculées par le code (clé présente seulement si savoir_modele_v04 est allumé).
 if (D.d.savoir_modele_v04) v04.provenance = (() => { try { const PV = __req('./provenance_v04.js');
   return PV.tracerProvenance({ declaree: outilF ? outilF.provenance : null, resultats: [...(essai(() => $('Appels (initial)').first().json.resultats) || []), ...(essai(() => $('Appels (complément)').first().json.resultats) || [])],
-    passages_utilises: outilF ? outilF.passages_utilises : [], question_diagnostic: essai(() => $('Préparer la rédaction').last().json.question_eos_permise) === true, secteur_hors_eos: null }); }
+    passages_utilises: outilF ? outilF.passages_utilises : [], question_diagnostic: essai(() => $('Préparer la rédaction').last().json.question_eos_permise) === true, secteur_hors_eos: ANA ? ANA.hors_eos : null, retenus: RK9 && RK9.appliquee ? [RK9.rang] : [] }); }
   catch (e) { return { version: 'nils.v04.provenance@2', erreur: 'trace_indisponible' }; } })();
 // ENG-09 lot L : latence par appel de modèle. Jetons lus dans l'usage BRUT des nœuds HTTP (« Rédaction NILS (OpenAI) », « Reprise (OpenAI) »), exécution par exécution ; durées déjà mesurées par les nœuds gelés (« Complément ? », « Préparer la reprise »).
 if (D.d.mesures_latence_v04) v04.latence = (() => { try { const LT = __req('./latence_v04.js');

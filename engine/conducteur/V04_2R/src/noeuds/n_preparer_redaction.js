@@ -8,7 +8,7 @@
 const items = $input.all();
 const a = (() => { try { return $('Appel du conducteur').first().json || {}; } catch (e) { return {}; } })();
 const D = __req('./drapeaux.js').lireDrapeaux(a);
-if (!D.v2 || !(D.d.propositions_memoire || D.d.controle_contexte || D.d.redaction_v04)) return items;   // ENG-09 : « savoir_modele_v04 » exige « redaction_v04 » (refusé sinon, au drapeau)
+if (!D.v2 || !(D.d.propositions_memoire || D.d.controle_contexte || D.d.redaction_v04 || D.d.comprehension_v04)) return items;   // ENG-09 : « savoir_modele_v04 » exige « redaction_v04 » (refusé sinon, au drapeau)
 let j = items[0].json;
 if (D.d.controle_contexte) {
   const essai = f => { try { return f(); } catch (e) { return null; } };
@@ -37,6 +37,13 @@ if (D.d.controle_contexte) {
     r.v04_controle = v04_controle;
     j = r;
   }
+}
+// ENG-09 lot C (étape 2), comprehension_v04 : ligne de lecture (v1.2 §3.4) et, si RK-9 (voie V9-b, D-3), retrait de l'exercice retenu. Lecture recalculée sur la sortie de « (base) » corrigée par ENG-06 ; résultats EOS du tour lus par le nom des nœuds d'appels (D-2).
+if (D.d.comprehension_v04) {
+  const CO = __req('./comprehension_v04.js');
+  const ana = (() => { try { let b = $('Comprendre et sélectionner (base)').first().json; if (D.d.selection_v04) b = __req('./selection_v04.js').corrigerSelection(b).json; return CO.comprendre(b).ana; } catch (e) { return null; } })();
+  const res = nom => { try { return $(nom).first().json.resultats || []; } catch (e) { return []; } };
+  if (ana) j = CO.appliquerLecture(j, ana, res('Appels (initial)'), res('Appels (complément)'));   // RK-9 en échec : exception, aucun appel
 }
 if (D.d.propositions_memoire) j = __req('./schema_propositions.js').etendre(j);
 // ENG-09 lots R et P : propriété facultative « forme » (redaction_v04) et « provenance » (savoir_modele_v04) de l'outil « repondre » ; « required » inchangé. Le bloc de règles, lui, est ajouté aux instructions par « Requête OpenAI (rédaction) » (voie R-I).

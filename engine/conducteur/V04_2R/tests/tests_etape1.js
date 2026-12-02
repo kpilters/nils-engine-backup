@@ -90,12 +90,15 @@ t('relation à V04_2 : codes différents = exactement 4 nœuds v0.4 (Comprendre 
   exige(codesR['v0.4 Sortie (terminal)'] === codes42['v0.4 Sortie (terminal)'] && sha(C['v0.4 Aiguillage seul ?'].parameters.conditions ? canon(C['v0.4 Aiguillage seul ?'].parameters) : '') === sha(canon(C42['v0.4 Aiguillage seul ?'].parameters)), 'Sortie / IF identiques');
   return diff.join(', ');
 });
-t('relation à V04_2 : « Comprendre et sélectionner » = V04_2 au module drapeaux.js près ; « v0.4 Aiguillage » = V04_2 au module drapeaux.js, au libellé de version et à l\'en-tête près', () => {
+t('relation à V04_2 : « Comprendre et sélectionner » et « v0.4 Aiguillage » conservent toutes les lignes de V04_2 (hors module drapeaux.js, libellé de version et en-tête), sauf la condition d\'entrée de « Comprendre » (élargie à comprehension_v04, lot C)', () => {
+  // ENG-09 étape 2 (lot C) : attendu de l'étape 1 modifié (les deux nœuds embarquent désormais le module du lot C), déclaré au rapport d'étape 2.
   const dr42 = fs.readFileSync(path.join(V42, 'src/drapeaux.js'), 'utf8'), drR = fs.readFileSync(path.join(R, 'src/drapeaux.js'), 'utf8');
   exige(codesR['Comprendre et sélectionner'].includes(drR) && codes42['Comprendre et sélectionner'].includes(dr42), 'module drapeaux');
-  exige(codesR['Comprendre et sélectionner'].replace(drR, () => dr42) === codes42['Comprendre et sélectionner'], 'Comprendre : autre différence que drapeaux.js');
   const nom = c => c.replace(/^\/\/ NILS — conducteur v0\.4\.2(-r)?-cand \(RECETTE, inactif\) — « v0\.4 Aiguillage ».*$/m, 'EN-TETE').split('nils.conducteur@0.4.2-r-cand').join('nils.conducteur@0.4.2-cand');
-  exige(nom(codesR['v0.4 Aiguillage'].replace(drR, () => dr42)) === nom(codes42['v0.4 Aiguillage']), 'Aiguillage : autre différence');
+  const retirees = nm => { const a = nom(codes42[nm].replace(dr42, () => '')).split('\n'), b = new Set(nom(codesR[nm].replace(drR, () => '')).split('\n')); return a.filter(l => !b.has(l)); };
+  const c = retirees('Comprendre et sélectionner'), g = retirees('v0.4 Aiguillage');
+  exige(c.length === 1 && /^if \(!D\.v2 \|\| D\.erreurs\.length \|\| \(D\.d\.selection_v04 !== true && D\.d\.debrief_v04 !== true\)\) return items;/.test(c[0]), 'Comprendre : ' + JSON.stringify(c));
+  exige(g.length === 0, 'Aiguillage : ' + JSON.stringify(g));
   return 'ok';
 });
 t('relation à V04_2 : les lignes de V04_2 absentes de « Préparer la rédaction » et « v0.4 Validation et restitution » (hors module drapeaux.js) sont exactement les lignes modifiées listées', () => {
@@ -183,10 +186,11 @@ t('savoir_modele_v04 sans redaction_v04 : refus, motif drapeau_sans_prerequis:sa
   const noeud = exec(codesR['v0.4 Aiguillage'], xs[1], { 'Appel du conducteur': { ...sortiesGelees[1].a, v04: { v: 2, drapeaux: { savoir_modele_v04: true } } } }, true).sortie[0].json;
   exige(noeud.v04_terminal === true && noeud.statut === 'appel_invalide' && noeud.erreurs.join() === 'v04:drapeau_sans_prerequis:savoir_modele_v04' && noeud.traces.v04.version === 'nils.conducteur@0.4.2-r-cand' && noeud.journal.versions.conducteur === 'nils.conducteur@0.4.2-r-cand' && noeud.traces.v04.drapeaux.version === 'nils.v04.drapeaux@5', 'terminal appel_invalide');
   return 'ok'; });
-t('effort_bas_banc hors banc : refusé (drapeau_banc_seul) ; comprehension_v04 et effort_bas_banc (étape 2, non livrés) : refus drapeau_non_livre, jamais d\'effet muet', () => {
+t('effort_bas_banc hors banc : refusé (drapeau_banc_seul) ; étape 2 : comprehension_v04 et effort_bas_banc (banc) livrés, acceptés ; plus aucun drapeau non livré', () => {
+  // ENG-09 étape 2 : attendu de l'étape 1 modifié (refus « drapeau_non_livre » sans objet une fois les lots C et B livrés, écart E-1 de l'étape 1), déclaré au rapport d'étape 2.
   const h = DR.lireDrapeaux({ chaine: ['orchestrateur'], v04: { v: 2, drapeaux: { effort_bas_banc: true } } }); exige(h.erreurs[0] === 'drapeau_banc_seul:effort_bas_banc' && h.d.effort_bas_banc === false, 'hors banc');
-  for (const k of ['comprehension_v04', 'effort_bas_banc']) { const b = DR.lireDrapeaux({ chaine: ['banc'], v04: { v: 2, drapeaux: { [k]: true } } }); exige(b.erreurs.join() === 'drapeau_non_livre:' + k && b.d[k] === false && b.actifs.length === 0, k); }
-  return 'ok'; });
+  for (const k of ['comprehension_v04', 'effort_bas_banc']) { const b = DR.lireDrapeaux({ chaine: ['banc'], v04: { v: 2, drapeaux: { [k]: true } } }); exige(!b.erreurs.length && b.d[k] === true && b.actifs.join() === k, k); }
+  return exige(DR.NON_LIVRES.length === 0); });
 t('chaque drapeau livré s\'allume seul (hors savoir_modele_v04 : redaction_v04 requis) ; le module est pur (aucune horloge, aucun réseau)', () => { for (const k of ['redaction_v04', 'mesures_latence_v04']) { const d = DR.lireDrapeaux({ chaine: ['banc'], v04: { v: 2, drapeaux: { [k]: true } } }); exige(d.actifs.join() === k && !d.erreurs.length, k); }
   for (const f of ['drapeaux.js', 'redaction_v04.js', 'provenance_v04.js', 'latence_v04.js', 'sha256_pur.js', 'blocs_v04.js']) exige(!MOTIFS_INTERDITS.test(fs.readFileSync(path.join(R, 'src', f), 'utf8')) && !/Date\.now|new Date/.test(fs.readFileSync(path.join(R, 'src', f), 'utf8')), f); return 'ok'; });
 

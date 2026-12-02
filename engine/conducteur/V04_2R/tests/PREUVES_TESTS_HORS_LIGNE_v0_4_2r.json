@@ -3,13 +3,13 @@
  "date": "2026-12-02",
  "node": "v22.22.3",
  "export_gele_sha256": "792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394",
- "candidat_sha256": "3be63f1671a991102f4cd2a075fea4c8c0c41b456546c7c51bd8e5e4ad61fc39",
- "total": 246,
- "ok": 246,
+ "candidat_sha256": "86bb220cce720e959e04997537cb25af614aac14044becd7dffd0e362d093382",
+ "total": 307,
+ "ok": 307,
  "ko": 0,
  "herites": 186,
  "etape1": 52,
- "etape2": 8,
+ "etape2": 69,
  "retires": [
   "ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds, mêmes connexions et mêmes nœuds que V04_1 ; seuls diffèrent les codes qui embarquent un module modifié (drapeaux.js) et le code de « v0.4 Validation et restitution » ; pour les trois premiers, la seule différence est le module drapeaux.js",
   "ENG-05 TD-2 structure : 45 codes gelés identiques (dont « Lire le diagnostic », « Préparer les appels », « Complément ? »), 51 nœuds, mêmes noms et connexions que V04_1 ; seuls diffèrent les codes des nœuds v0.4 « Comprendre et sélectionner » et « v0.4 Validation et restitution » (et, par module ou libellé, « Préparer la rédaction » et « v0.4 Aiguillage », voir l'écart E-1 d'ENG-08)"
@@ -105,6 +105,30 @@
   },
   "Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)": {
    "ok": 8,
+   "ko": 0
+  },
+  "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)": {
+   "ok": 14,
+   "ko": 0
+  },
+  "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)": {
+   "ok": 18,
+   "ko": 0
+  },
+  "Étape 2 — Lot C : transversalité et S-6 (TC-24 à TC-28)": {
+   "ok": 7,
+   "ko": 0
+  },
+  "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)": {
+   "ok": 16,
+   "ko": 0
+  },
+  "Étape 2 — Lot C : recopies, isolation, forme de la trace": {
+   "ok": 4,
+   "ko": 0
+  },
+  "Étape 2 — comprehension_v04 et effort_bas_banc éteints : comparaison à l'étape 1": {
+   "ok": 2,
    "ko": 0
   }
  },
@@ -1277,7 +1301,7 @@
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
    "nom": "export gelé inchangé (792622d8…) ; v0.4.2 (d726e5fc…) inchangée",
    "ok": true,
-   "detail": "3be63f1671a991102f4cd2a075fea4c8c0c41b456546c7c51bd8e5e4ad61fc39"
+   "detail": "86bb220cce720e959e04997537cb25af614aac14044becd7dffd0e362d093382"
   },
   {
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
@@ -1311,7 +1335,7 @@
   },
   {
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
-   "nom": "relation à V04_2 : « Comprendre et sélectionner » = V04_2 au module drapeaux.js près ; « v0.4 Aiguillage » = V04_2 au module drapeaux.js, au libellé de version et à l'en-tête près",
+   "nom": "relation à V04_2 : « Comprendre et sélectionner » et « v0.4 Aiguillage » conservent toutes les lignes de V04_2 (hors module drapeaux.js, libellé de version et en-tête), sauf la condition d'entrée de « Comprendre » (élargie à comprehension_v04, lot C)",
    "ok": true,
    "detail": "ok"
   },
@@ -1395,9 +1419,9 @@
   },
   {
    "groupe": "Drapeaux @5",
-   "nom": "effort_bas_banc hors banc : refusé (drapeau_banc_seul) ; comprehension_v04 et effort_bas_banc (étape 2, non livrés) : refus drapeau_non_livre, jamais d'effet muet",
+   "nom": "effort_bas_banc hors banc : refusé (drapeau_banc_seul) ; étape 2 : comprehension_v04 et effort_bas_banc (banc) livrés, acceptés ; plus aucun drapeau non livré",
    "ok": true,
-   "detail": "ok"
+   "detail": null
   },
   {
    "groupe": "Drapeaux @5",
@@ -1632,6 +1656,372 @@
    "nom": "TP-14 couverture : passage, prescription seule, question à libellé seule → couvert ; ok sans contenu utile, rien_a_proposer, question sans libellé → non_couvert ; aucun appel EOS → non_sollicite",
    "ok": true,
    "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-01 « corrriger » : même lecture que l'orthographe correcte",
+   "ok": true,
+   "detail": "j aimerais corriger mes putts"
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-02 « arete » : même lecture que « arrete »",
+   "ok": true,
+   "detail": "arrete de me laisser rater au putting"
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-03 « j'aimera » : même lecture que « j'aimerai »",
+   "ok": true,
+   "detail": "j aimerai mieux jouer au putting"
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-04 faux positifs : des mots proches hors de la liste fermée ne sont pas corrigés et ne déclenchent rien",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-05 « je n'arrive pas à », « arrêter de » : demande d'aide reconnue, S-5 appelle eos.consulter",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-06 réponse courte reliée à q-<tour-1> ; une question plus ancienne n'est pas « du tour précédent » ; identifiant q-<tour-1>-<rang> admis",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-07 fil issu du fait de session fil_technique (tous les secteurs, TX-3) ; un fait mal formé ou fermé est ignoré",
+   "ok": true,
+   "detail": 6
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-08 fil issu de la question ouverte du tour précédent (sans fait de session)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-09 rupture : changement de sujet explicite, clôture, émotion sans demande, autre secteur nommé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-10 aiguillage@2 : demande technique au driver → conseil / technique ; drapeau éteint : aiguillage@1, conversation / libre (cause de DEF-07)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-43 fil depart_driver ; « et elles tournent encore à droite » : fil conservé, lu comme une suite, message précédent du fil lisible",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-44 fil putting ; « et mon bunker ? » : fil putting rompu, nouveau fil bunker (source message), aucun message d'avant la rupture lu",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-45 « sinon … », « au fait … », « … autre question … » : fil rompu",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)",
+   "nom": "TC-46 fil putting ; « et » en tête avec une compétence calendrier, sans secteur : fil conservé, reponse_a null, S-5 non appliquée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-11 S-5 sur un fil putting → eos.consulter, symptôme générique ; paramètres fermés ; thème, sujet, registre, lecture_code et refuses inchangés (R-SEL-1)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-12a « ils partent à 4 m » dans un fil putting → PUT-08 (distance, 3_5m)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-12b « mes putts courts de 4 m » dans un fil putting → PUT-03 (mot, 3_5m)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-12c « les putts courts, de 2 à 3 m » dans un fil putting → PUT-03 (mot, chevauche)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-12d « entre 1 et 3 mètres » dans un fil putting → PUT-00 (generique, chevauche)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-12e « à 8 m » dans un fil putting → PUT-00 (generique, plus_5m)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-12f « à 4 m » sans demande ni fil : aucun appel (RK-2)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-13 S-5 bloqué par un refus (actif, de secteur, ou du tour)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-14 S-5 bloqué par une question eos_diagnostic ouverte du secteur (R-8 prime) ; reponse_a question_eos (TX-2)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-15 S-5 bloqué par un exercice déjà servi pour le même secteur et le même symptôme ; un autre symptôme ne bloque pas",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-16 plafond de 3 appels : S-5 n'ajoute rien",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-17 contre-épreuve : sans fil ni demande, aucun appel, entrée rendue (même objet)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-18 grand jeu : aucun appel ; couverture_eos non_couvert (comprehension et provenance)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-19 ligne de lecture : insérée avant la phrase finale quand un fil ou une réponse courte est établi, absente sinon ; sans texte de session",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-20 fait fil_technique : écrit si certitude sure et domaine technique ; fermé (secteur aucun) quand le sujet change ; rien sinon ; au plus une opération ; fiche portée si identité autorisée ; ecritures_durables 0",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-21 RK-7 (a) : question EOS à quatre réponses, message « ils partent à droite » → la ligne cite la réponse attendue « à droite », aucun texte du joueur",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-22 RK-7 : deux réponses s'apparient → pas de réponse citée (apparier exige une réponse unique) ; sans message précédent et message court : rien",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)",
+   "nom": "TC-23 RK-1 étendu à la pente : aucun paramètre EOS, aucun fait, aucune cause ne contient la distance ni la pente (tous les cas TC-12 et TC-31)",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "Étape 2 — Lot C : transversalité et S-6 (TC-24 à TC-28)",
+   "nom": "TC-24 TX-1 : lecture tracée pour tout message, avec ou sans compétence",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : transversalité et S-6 (TC-24 à TC-28)",
+   "nom": "TC-25 TX-2 : question du modèle sur une autre compétence, réponse « oui » → message court, reponse_a question_modele",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : transversalité et S-6 (TC-24 à TC-28)",
+   "nom": "TC-26 fil fers, « à droite » : fil conservé, aiguillage technique, aucun appel EOS, non_couvert",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : transversalité et S-6 (TC-24 à TC-28)",
+   "nom": "TC-27 TX-4 : fil putting ; tour data ; « et comment je corrige ça ? » → fil putting conservé, S-5 possible",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : transversalité et S-6 (TC-24 à TC-28)",
+   "nom": "TC-28 TX-5 : fil depart_driver avec faute (« arete les push ») → conseil / technique",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : transversalité et S-6 (TC-24 à TC-28)",
+   "nom": "S-6 : faute sur une demande de calendrier → même capacité que l'orthographe correcte ; sur des données : sous identité autorisée seulement ; refus et plafond respectés ; refuses inchangé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : transversalité et S-6 (TC-24 à TC-28)",
+   "nom": "S-5 et la base : une demande en mots de CS (« comment corriger mes putts ») obtient eos.rechercher de la base ; S-5 ne s'applique alors pas (condition 2) : constat transmis à ATHÉNA",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TC-31 RK-6 : fil putting, « surtout en descente », question EOS : indice descente, complément pente, rappel RK-7 (b) ; aucun paramètre ni fait",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TC-32 RK-6 : « mes putts en montée » sans mot de symptôme → PUT-00 (jamais PUT-04), indice montee",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TC-33 RK-6 : pente dite deux messages plus tôt dans le même fil : présente ; après une rupture : null",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TC-34 RK-6 : fil fers, « en montée » : aucun complément pente, aucun appel EOS",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TC-35 / TC-12a RK-9, symptôme générique, EOS rend un exercice : exercice, cause et prescription absents du message et des champs de contrôle ; complément RK-9 ; rk9 appliquée, voie signale (V9-b)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "LC-3 (D-3) : le nœud GELÉ « Sortie », exécuté tel qu'exporté, enregistre quand même eos_exercice_putting quand RK-9 a retenu l'exercice ; au tour suivant S-5 est bloquée pour le même symptôme",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TC-36 RK-9 : même entrée, EOS rend une question → non appliquée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TC-37 RK-9 : tour suivant, réponse courte à la question du modèle, toujours générique, même exercice → non appliquée, exercice transmis (session sans fait d'exercice : voir LC-3)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TC-38 RK-9 : « donne-moi un exercice pour mon putting » (base CS, sans S-5) → non appliquée ; appels et exercice identiques à v0.4.2",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TC-39 RK-9 : entrée par un mot (« putts courts », PUT-03), EOS rend un exercice → non appliquée (RK-3)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TC-40 RK-4 a′ : « mes longs putts » au tour précédent, puis « comment je corrige ? » → PUT-15, source mot_fil ; le mot du message du tour prime",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TC-41 RK-7 (b) : question sur le côté, message précédent « ils partent toujours à droite » : aucune réponse appariée, rappel présent, aucun texte du joueur dans la ligne",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TC-42 RK-7 (b) : premier message du fil, court, avec question EOS → aucun complément",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "TP-10 RK-9 appliquée au résultat porteur de la prescription (V9-b), fond eos → eos_sans_passage, prescriptions_servies 0, couverture couvert ; comprehension éteinte : condition vraie",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "RK-9 : un bloc EOS introuvable lève une exception (aucune prescription par défaut)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)",
+   "nom": "RK-9 au second passage (complément accepté) : l'exercice reste retiré, le résultat du complément reste transmis",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : recopies, isolation, forme de la trace",
+   "nom": "recopies de CS vérifiées à l'identique : l. 77-85 (table des symptômes), 90, 93, 94, 96 (déclencheurs), 110-114 (apparier), 27, 29, 67, 88, 89 (expressions)",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "Étape 2 — Lot C : recopies, isolation, forme de la trace",
+   "nom": "forme de la trace comprehension@3 : clés fermées, ordre, aucun texte, aucune valeur de distance, aucun identifiant ; ordre de traces.v04 : selection, comprehension, debrief, redaction, provenance, latence",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : recopies, isolation, forme de la trace",
+   "nom": "isolation : lecture illisible → entrée rendue, aucun appel ; trace comprehension en erreur sans effet sur les autres",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — Lot C : recopies, isolation, forme de la trace",
+   "nom": "module comprehension_v04 pur : ni horloge, ni réseau, ni dépendance",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — comprehension_v04 et effort_bas_banc éteints : comparaison à l'étape 1",
+   "nom": "référence de l'étape 1 : copie à l'octet du candidat 0da0d185… ; ses codes e8d152b3…",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — comprehension_v04 et effort_bas_banc éteints : comparaison à l'étape 1",
+   "nom": "drapeaux de l'étape 1 seuls (8 combinaisons valides ou non) × 8 tours avec résultats EOS : « Comprendre et sélectionner », « v0.4 Aiguillage », « Préparer la rédaction » identiques à l'étape 1 ; « v0.4 Validation » identique hors traces.v04.provenance et le motif eos_sans_passage",
+   "ok": true,
+   "detail": "64 tours comparés ; écarts de provenance : eos_sans_passage/non_sollicite → eos_sans_passage/non_sollicite ; ok/couvert → ok/couvert ; eos_sans_passage/couvert → ok/couvert"
   }
  ]
 }

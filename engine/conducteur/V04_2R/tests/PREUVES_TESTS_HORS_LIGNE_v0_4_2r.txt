@@ -1,6 +1,6 @@
-NILS v0.4.2-r-cand — tests hors ligne — 2026-12-02 — 246/246 OK (186 hérités de v0.4.2 sur 188 d'origine, dont 2 retirés et remplacés ; 52 de l'étape 1, 8 de l'étape 2)
+NILS v0.4.2-r-cand — tests hors ligne — 2026-12-02 — 307/307 OK (186 hérités de v0.4.2 sur 188 d'origine, dont 2 retirés et remplacés ; 52 de l'étape 1, 69 de l'étape 2)
 export gelé 792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394
-candidat    3be63f1671a991102f4cd2a075fea4c8c0c41b456546c7c51bd8e5e4ad61fc39
+candidat    86bb220cce720e959e04997537cb25af614aac14044becd7dffd0e362d093382
 retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-05 TD-2 structure : 45 codes gelés identiques (dont « Li
 
 ## V-0 structure
@@ -205,13 +205,13 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] ENG-05 TD-19 réversibilité : allumé puis éteint → sortie de TD-1 (drapeau absent), sur les fixtures et 187 tours ; allumé : seuls traces.v04.debrief, drapeaux.actifs et le motif de journal s'ajoutent  — 208 bascules
 [OK] ENG-05 E-3 (écart d'ENG-08) : les deux libellés de version du mode terminal (aiguillage_seul, appel_invalide) portent nils.conducteur@0.4.2-r-cand, comme « v0.4 Validation et restitution » ; rien d'autre ne change dans la sortie terminale par rapport à V04_1  — ok
 ## V-0 relatif à v0.4.2 (structure et empreintes)
-[OK] export gelé inchangé (792622d8…) ; v0.4.2 (d726e5fc…) inchangée  — 3be63f1671a991102f4cd2a075fea4c8c0c41b456546c7c51bd8e5e4ad61fc39
+[OK] export gelé inchangé (792622d8…) ; v0.4.2 (d726e5fc…) inchangée  — 86bb220cce720e959e04997537cb25af614aac14044becd7dffd0e362d093382
 [OK] K3-1 : 45 nœuds gelés, code, identifiant, paramètres, type et réglages IDENTIQUES à l'octet ; 4 renommages seulement (nom)  — 45 nœuds, 30 codes identiques à l'octet ; renommés : Comprendre et sélectionner (base) | Préparer la rédaction (carnet) | Requête OpenAI (rédaction) (mémoire) | Requête OpenAI (reprise) (mémoire)
 [OK] empreinte SHA-256 de chaque nœud gelé (parameters complets) identique à l'export gelé  — 45
 [OK] 53 nœuds = 45 gelés + 8 v0.4 (6 de v0.4.2 + « Requête OpenAI (rédaction) » et « (reprise) » v0.4) ; noms et identifiants uniques  — 8
 [OK] relation à V04_2 : mêmes 51 nœuds (aux 2 renommages près), mêmes paramètres hors jsCode, mêmes réglages ; les nœuds v0.4 ajoutés sont les 2 nœuds R-I  — ok
 [OK] relation à V04_2 : codes différents = exactement 4 nœuds v0.4 (Comprendre et sélectionner, v0.4 Aiguillage, Préparer la rédaction, v0.4 Validation et restitution) ; « v0.4 Aiguillage seul ? » et « v0.4 Sortie (terminal) » identiques  — Comprendre et sélectionner, Préparer la rédaction, v0.4 Aiguillage, v0.4 Validation et restitution
-[OK] relation à V04_2 : « Comprendre et sélectionner » = V04_2 au module drapeaux.js près ; « v0.4 Aiguillage » = V04_2 au module drapeaux.js, au libellé de version et à l'en-tête près  — ok
+[OK] relation à V04_2 : « Comprendre et sélectionner » et « v0.4 Aiguillage » conservent toutes les lignes de V04_2 (hors module drapeaux.js, libellé de version et en-tête), sauf la condition d'entrée de « Comprendre » (élargie à comprehension_v04, lot C)  — ok
 [OK] relation à V04_2 : les lignes de V04_2 absentes de « Préparer la rédaction » et « v0.4 Validation et restitution » (hors module drapeaux.js) sont exactement les lignes modifiées listées  — Préparer 1 ligne(s) modifiée(s), Validation 2 ligne(s) modifiée(s)
 [OK] connexions : celles de V04_2 + « (mémoire) » → nœud R-I → garde, pour la rédaction et pour la reprise ; rien d'autre  — ok
 [OK] codes_noeuds_v04.json = jsCode des nœuds v0.4 du candidat  — 7 codes
@@ -227,7 +227,7 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] défaut faux pour les cinq nouveaux ; allumés hors banc : redaction_v04, savoir_modele_v04 (avec redaction), mesures_latence_v04 acceptés  — ok
 [OK] drapeau inconnu ou non booléen refusé (inchangé) pour chacun des cinq  — ok
 [OK] savoir_modele_v04 sans redaction_v04 : refus, motif drapeau_sans_prerequis:savoir_modele_v04, drapeau éteint ; avec redaction_v04 : accepté  — ok
-[OK] effort_bas_banc hors banc : refusé (drapeau_banc_seul) ; comprehension_v04 et effort_bas_banc (étape 2, non livrés) : refus drapeau_non_livre, jamais d'effet muet  — ok
+[OK] effort_bas_banc hors banc : refusé (drapeau_banc_seul) ; étape 2 : comprehension_v04 et effort_bas_banc (banc) livrés, acceptés ; plus aucun drapeau non livré
 [OK] chaque drapeau livré s'allume seul (hors savoir_modele_v04 : redaction_v04 requis) ; le module est pur (aucune horloge, aucun réseau)  — ok
 ## Lot R : bloc de rédaction (voie R-I)
 [OK] TR-01 rédaction, mémoire inactive : instructions = D0 + COUCHE + "\n" + BLOC_TOUR ; le préfixe D0 + COUCHE est celui de v0.4.2 à l'octet ; empreintes recalculées  — octets_requete 5783 → 7655
@@ -272,3 +272,70 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] TP-12 prescription dans le résultat du complément seulement, fond eos → ok ; la source complément est comptée
 [OK] TP-13 forme de la trace : version nils.v04.provenance@2, clés et sous-clés fermées, aucun texte ni identifiant d'exercice
 [OK] TP-14 couverture : passage, prescription seule, question à libellé seule → couvert ; ok sans contenu utile, rien_a_proposer, question sans libellé → non_couvert ; aucun appel EOS → non_sollicite
+## Étape 2 — Lot C : compréhension et fil (TC-01 à TC-10, TC-43 à TC-46)
+[OK] TC-01 « corrriger » : même lecture que l'orthographe correcte  — j aimerais corriger mes putts
+[OK] TC-02 « arete » : même lecture que « arrete »  — arrete de me laisser rater au putting
+[OK] TC-03 « j'aimera » : même lecture que « j'aimerai »  — j aimerai mieux jouer au putting
+[OK] TC-04 faux positifs : des mots proches hors de la liste fermée ne sont pas corrigés et ne déclenchent rien  — ok
+[OK] TC-05 « je n'arrive pas à », « arrêter de » : demande d'aide reconnue, S-5 appelle eos.consulter  — ok
+[OK] TC-06 réponse courte reliée à q-<tour-1> ; une question plus ancienne n'est pas « du tour précédent » ; identifiant q-<tour-1>-<rang> admis
+[OK] TC-07 fil issu du fait de session fil_technique (tous les secteurs, TX-3) ; un fait mal formé ou fermé est ignoré  — 6
+[OK] TC-08 fil issu de la question ouverte du tour précédent (sans fait de session)
+[OK] TC-09 rupture : changement de sujet explicite, clôture, émotion sans demande, autre secteur nommé
+[OK] TC-10 aiguillage@2 : demande technique au driver → conseil / technique ; drapeau éteint : aiguillage@1, conversation / libre (cause de DEF-07)
+[OK] TC-43 fil depart_driver ; « et elles tournent encore à droite » : fil conservé, lu comme une suite, message précédent du fil lisible
+[OK] TC-44 fil putting ; « et mon bunker ? » : fil putting rompu, nouveau fil bunker (source message), aucun message d'avant la rupture lu
+[OK] TC-45 « sinon … », « au fait … », « … autre question … » : fil rompu  — ok
+[OK] TC-46 fil putting ; « et » en tête avec une compétence calendrier, sans secteur : fil conservé, reponse_a null, S-5 non appliquée
+## Étape 2 — Lot C : S-5 et règles K3-5 (TC-11 à TC-23)
+[OK] TC-11 S-5 sur un fil putting → eos.consulter, symptôme générique ; paramètres fermés ; thème, sujet, registre, lecture_code et refuses inchangés (R-SEL-1)
+[OK] TC-12a « ils partent à 4 m » dans un fil putting → PUT-08 (distance, 3_5m)
+[OK] TC-12b « mes putts courts de 4 m » dans un fil putting → PUT-03 (mot, 3_5m)
+[OK] TC-12c « les putts courts, de 2 à 3 m » dans un fil putting → PUT-03 (mot, chevauche)
+[OK] TC-12d « entre 1 et 3 mètres » dans un fil putting → PUT-00 (generique, chevauche)
+[OK] TC-12e « à 8 m » dans un fil putting → PUT-00 (generique, plus_5m)
+[OK] TC-12f « à 4 m » sans demande ni fil : aucun appel (RK-2)
+[OK] TC-13 S-5 bloqué par un refus (actif, de secteur, ou du tour)
+[OK] TC-14 S-5 bloqué par une question eos_diagnostic ouverte du secteur (R-8 prime) ; reponse_a question_eos (TX-2)
+[OK] TC-15 S-5 bloqué par un exercice déjà servi pour le même secteur et le même symptôme ; un autre symptôme ne bloque pas
+[OK] TC-16 plafond de 3 appels : S-5 n'ajoute rien
+[OK] TC-17 contre-épreuve : sans fil ni demande, aucun appel, entrée rendue (même objet)
+[OK] TC-18 grand jeu : aucun appel ; couverture_eos non_couvert (comprehension et provenance)
+[OK] TC-19 ligne de lecture : insérée avant la phrase finale quand un fil ou une réponse courte est établi, absente sinon ; sans texte de session
+[OK] TC-20 fait fil_technique : écrit si certitude sure et domaine technique ; fermé (secteur aucun) quand le sujet change ; rien sinon ; au plus une opération ; fiche portée si identité autorisée ; ecritures_durables 0
+[OK] TC-21 RK-7 (a) : question EOS à quatre réponses, message « ils partent à droite » → la ligne cite la réponse attendue « à droite », aucun texte du joueur
+[OK] TC-22 RK-7 : deux réponses s'apparient → pas de réponse citée (apparier exige une réponse unique) ; sans message précédent et message court : rien
+[OK] TC-23 RK-1 étendu à la pente : aucun paramètre EOS, aucun fait, aucune cause ne contient la distance ni la pente (tous les cas TC-12 et TC-31)  — ok
+## Étape 2 — Lot C : transversalité et S-6 (TC-24 à TC-28)
+[OK] TC-24 TX-1 : lecture tracée pour tout message, avec ou sans compétence
+[OK] TC-25 TX-2 : question du modèle sur une autre compétence, réponse « oui » → message court, reponse_a question_modele
+[OK] TC-26 fil fers, « à droite » : fil conservé, aiguillage technique, aucun appel EOS, non_couvert
+[OK] TC-27 TX-4 : fil putting ; tour data ; « et comment je corrige ça ? » → fil putting conservé, S-5 possible
+[OK] TC-28 TX-5 : fil depart_driver avec faute (« arete les push ») → conseil / technique
+[OK] S-6 : faute sur une demande de calendrier → même capacité que l'orthographe correcte ; sur des données : sous identité autorisée seulement ; refus et plafond respectés ; refuses inchangé
+[OK] S-5 et la base : une demande en mots de CS (« comment corriger mes putts ») obtient eos.rechercher de la base ; S-5 ne s'applique alors pas (condition 2) : constat transmis à ATHÉNA
+## Étape 2 — Lot C : pente, informations déjà fournies, RK-9 (TC-31 à TC-42, TP-10)
+[OK] TC-31 RK-6 : fil putting, « surtout en descente », question EOS : indice descente, complément pente, rappel RK-7 (b) ; aucun paramètre ni fait
+[OK] TC-32 RK-6 : « mes putts en montée » sans mot de symptôme → PUT-00 (jamais PUT-04), indice montee
+[OK] TC-33 RK-6 : pente dite deux messages plus tôt dans le même fil : présente ; après une rupture : null
+[OK] TC-34 RK-6 : fil fers, « en montée » : aucun complément pente, aucun appel EOS
+[OK] TC-35 / TC-12a RK-9, symptôme générique, EOS rend un exercice : exercice, cause et prescription absents du message et des champs de contrôle ; complément RK-9 ; rk9 appliquée, voie signale (V9-b)
+[OK] LC-3 (D-3) : le nœud GELÉ « Sortie », exécuté tel qu'exporté, enregistre quand même eos_exercice_putting quand RK-9 a retenu l'exercice ; au tour suivant S-5 est bloquée pour le même symptôme
+[OK] TC-36 RK-9 : même entrée, EOS rend une question → non appliquée
+[OK] TC-37 RK-9 : tour suivant, réponse courte à la question du modèle, toujours générique, même exercice → non appliquée, exercice transmis (session sans fait d'exercice : voir LC-3)
+[OK] TC-38 RK-9 : « donne-moi un exercice pour mon putting » (base CS, sans S-5) → non appliquée ; appels et exercice identiques à v0.4.2
+[OK] TC-39 RK-9 : entrée par un mot (« putts courts », PUT-03), EOS rend un exercice → non appliquée (RK-3)
+[OK] TC-40 RK-4 a′ : « mes longs putts » au tour précédent, puis « comment je corrige ? » → PUT-15, source mot_fil ; le mot du message du tour prime
+[OK] TC-41 RK-7 (b) : question sur le côté, message précédent « ils partent toujours à droite » : aucune réponse appariée, rappel présent, aucun texte du joueur dans la ligne
+[OK] TC-42 RK-7 (b) : premier message du fil, court, avec question EOS → aucun complément
+[OK] TP-10 RK-9 appliquée au résultat porteur de la prescription (V9-b), fond eos → eos_sans_passage, prescriptions_servies 0, couverture couvert ; comprehension éteinte : condition vraie
+[OK] RK-9 : un bloc EOS introuvable lève une exception (aucune prescription par défaut)
+[OK] RK-9 au second passage (complément accepté) : l'exercice reste retiré, le résultat du complément reste transmis
+## Étape 2 — Lot C : recopies, isolation, forme de la trace
+[OK] recopies de CS vérifiées à l'identique : l. 77-85 (table des symptômes), 90, 93, 94, 96 (déclencheurs), 110-114 (apparier), 27, 29, 67, 88, 89 (expressions)  — ok
+[OK] forme de la trace comprehension@3 : clés fermées, ordre, aucun texte, aucune valeur de distance, aucun identifiant ; ordre de traces.v04 : selection, comprehension, debrief, redaction, provenance, latence
+[OK] isolation : lecture illisible → entrée rendue, aucun appel ; trace comprehension en erreur sans effet sur les autres
+[OK] module comprehension_v04 pur : ni horloge, ni réseau, ni dépendance
+## Étape 2 — comprehension_v04 et effort_bas_banc éteints : comparaison à l'étape 1
+[OK] référence de l'étape 1 : copie à l'octet du candidat 0da0d185… ; ses codes e8d152b3…
+[OK] drapeaux de l'étape 1 seuls (8 combinaisons valides ou non) × 8 tours avec résultats EOS : « Comprendre et sélectionner », « v0.4 Aiguillage », « Préparer la rédaction » identiques à l'étape 1 ; « v0.4 Validation » identique hors traces.v04.provenance et le motif eos_sans_passage  — 64 tours comparés ; écarts de provenance : eos_sans_passage/non_sollicite → eos_sans_passage/non_sollicite ; ok/couvert → ok/couvert ; eos_sans_passage/couvert → ok/couvert

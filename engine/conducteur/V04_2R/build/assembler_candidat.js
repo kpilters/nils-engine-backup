@@ -8,7 +8,7 @@ const SRC = path.join(__dirname, '..', 'src');
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const gele = fs.readFileSync(process.argv[2]);
 const w = JSON.parse(gele);
-const MODULES = { './normaliseurs.js': 'normaliseurs.js', './drapeaux.js': 'drapeaux.js', './aiguillage.js': 'aiguillage.js', './validation_propositions.js': 'validation_propositions.js', './restitution.js': 'restitution.js', './schema_propositions.js': 'schema_propositions.js', './controle_contexte.js': 'controle_contexte.js', './selection_v04.js': 'selection_v04.js', './chiffres_v04.js': 'chiffres_v04.js', './debrief_v04.js': 'debrief_v04.js',
+const MODULES = { './normaliseurs.js': 'normaliseurs.js', './drapeaux.js': 'drapeaux.js', './aiguillage.js': 'aiguillage.js', './validation_propositions.js': 'validation_propositions.js', './restitution.js': 'restitution.js', './schema_propositions.js': 'schema_propositions.js', './controle_contexte.js': 'controle_contexte.js', './selection_v04.js': 'selection_v04.js', './chiffres_v04.js': 'chiffres_v04.js', './debrief_v04.js': 'debrief_v04.js', './comprehension_v04.js': 'comprehension_v04.js',
   './sha256_pur.js': 'sha256_pur.js', './blocs_v04.js': 'blocs_v04.js', './redaction_v04.js': 'redaction_v04.js', './provenance_v04.js': 'provenance_v04.js', './latence_v04.js': 'latence_v04.js' };
 const prelude = noms => {
   let p = '// ---- modules v0.4 intégrés (sources : V04_1/src, empreintes dans MANIFESTE) ----\nconst __mods = {};\nconst __req = n => { if (!(n in __mods)) throw new Error("V04 : module absent " + n); return __mods[n]; };\n';
@@ -17,13 +17,13 @@ const prelude = noms => {
 };
 const RI = ['./drapeaux.js', './sha256_pur.js', './blocs_v04.js', './redaction_v04.js'];
 const NOEUDS = {
-  'Comprendre et sélectionner': { f: 'n_selection.js', m: ['./drapeaux.js', './selection_v04.js', './debrief_v04.js'] },
-  'v0.4 Aiguillage': { f: 'n_aiguillage.js', m: ['./drapeaux.js', './aiguillage.js'] },
+  'Comprendre et sélectionner': { f: 'n_selection.js', m: ['./drapeaux.js', './selection_v04.js', './debrief_v04.js', './comprehension_v04.js'] },
+  'v0.4 Aiguillage': { f: 'n_aiguillage.js', m: ['./drapeaux.js', './aiguillage.js', './selection_v04.js', './comprehension_v04.js'] },
   'v0.4 Sortie (terminal)': { f: 'n_sortie_aiguillage.js', m: [] },
-  'Préparer la rédaction': { f: 'n_preparer_redaction.js', m: ['./drapeaux.js', './normaliseurs.js', './validation_propositions.js', './schema_propositions.js', './controle_contexte.js', './sha256_pur.js', './blocs_v04.js', './redaction_v04.js'] },
+  'Préparer la rédaction': { f: 'n_preparer_redaction.js', m: ['./drapeaux.js', './selection_v04.js', './comprehension_v04.js', './normaliseurs.js', './validation_propositions.js', './schema_propositions.js', './controle_contexte.js', './sha256_pur.js', './blocs_v04.js', './redaction_v04.js'] },
   'Requête OpenAI (rédaction)': { f: 'n_requete_openai.js', etape: 'rédaction', m: RI },
   'Requête OpenAI (reprise)': { f: 'n_requete_openai.js', etape: 'reprise', m: RI },
-  'v0.4 Validation et restitution': { f: 'n_validation.js', m: ['./drapeaux.js', './aiguillage.js', './normaliseurs.js', './validation_propositions.js', './restitution.js', './selection_v04.js', './chiffres_v04.js', './debrief_v04.js', './sha256_pur.js', './blocs_v04.js', './redaction_v04.js', './provenance_v04.js', './latence_v04.js'] }
+  'v0.4 Validation et restitution': { f: 'n_validation.js', m: ['./drapeaux.js', './aiguillage.js', './normaliseurs.js', './validation_propositions.js', './restitution.js', './selection_v04.js', './chiffres_v04.js', './debrief_v04.js', './comprehension_v04.js', './sha256_pur.js', './blocs_v04.js', './redaction_v04.js', './provenance_v04.js', './latence_v04.js'] }
 };
 const codeNoeud = nm => { const d = NOEUDS[nm]; let src = fs.readFileSync(path.join(SRC, 'noeuds', d.f), 'utf8'); if (d.etape) src = src.split('@@ETAPE@@').join(d.etape); return (d.m.length ? prelude(d.m) : '') + src; };
 const byName = Object.fromEntries(w.nodes.map(n => [n.name, n]));

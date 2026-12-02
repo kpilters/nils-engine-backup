@@ -79,4 +79,12 @@ function construireTrace(x, qualification, options) {
   if (qConsommee && q.champs && typeof q.champs === 'object') trace.indices_qualification = q.champs;   // indices tracés ; le choix des compétences reste celui du code
   return trace;
 }
+// ENG-09 lot C (v1 §5.1, maillon 2 ; AV-1 v1.3 L-4), drapeau « comprehension_v04 » seulement : « aiguillage@2 ». Si aucune compétence ne fixe le domaine et qu'un fil existe : conseil / technique. Format §9 inchangé. Rend une copie.
+const VERSION_AIGUILLAGE_2 = 'nils.v04.aiguillage@2';
+function completerAvecFil(trace, fil) {
+  const t = { ...trace, version: VERSION_AIGUILLAGE_2 };
+  if (fil && t.domaine === 'libre') { t.domaine = 'technique'; t.intention = 'conseil'; }
+  return t;
+}
 module.exports = { construireTrace, codeDe, QUALIFICATIONS_ACCEPTEES, INTENTIONS, DOMAINES, VERSION_AIGUILLAGE };
+Object.assign(module.exports, { completerAvecFil, VERSION_AIGUILLAGE_2 });

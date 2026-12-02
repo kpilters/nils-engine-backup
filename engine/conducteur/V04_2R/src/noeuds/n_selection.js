@@ -7,11 +7,15 @@
 const items = $input.all();
 const a = (() => { try { return $('Appel du conducteur').first().json || {}; } catch (e) { return {}; } })();
 const D = __req('./drapeaux.js').lireDrapeaux(a);
-if (!D.v2 || D.erreurs.length || (D.d.selection_v04 !== true && D.d.debrief_v04 !== true)) return items;
+if (!D.v2 || D.erreurs.length || (D.d.selection_v04 !== true && D.d.debrief_v04 !== true && D.d.comprehension_v04 !== true)) return items;
 let sortie = items;
 if (D.d.selection_v04 === true) {
   const r = __req('./selection_v04.js').corrigerSelection(items[0].json);
   if (r.corrections.length) sortie = [{ json: r.json }];
+}
+// ENG-09 lot C (étape 2) : comprehension_v04 allumé (APRÈS ENG-06, AVANT debrief) : S-5 et S-6 (module comprehension_v04.js), qui n'ajoutent que des appels. Toute exception : l'entrée (déjà corrigée par ENG-06) est rendue telle quelle.
+if (D.d.comprehension_v04 === true) {
+  try { const r = __req('./comprehension_v04.js').comprendre(sortie[0].json); if (r.json !== sortie[0].json) sortie = [{ json: r.json }]; } catch (e) { /* comprehension_indisponible : aucun appel ajouté */ }
 }
 if (D.d.debrief_v04 === true) {
   try {
