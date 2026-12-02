@@ -1940,3 +1940,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Suite de la conformité** (regroupée) : après fermeture de la fenêtre de dialogue, CAMP-QR-02R, puis notation M2 et M3 des deux séries et seconde lecture. Règle de compte de Q-3 et précision E-1, E-2 : ATHÉNA avant l'annotation de la réserve.
 - **Refus d'outil** : une commande de QUALYS contenant `git config --get` a été refusée ; non rejouée.
 - **L0 lancé** (DEVOS, `eng/v042r-e2`). `main` garde le candidat `0da0d185…` jusqu'à ce que CAMP-QR-02R soit jouée et L0 qualifié.
+
+## D-137. v0.4.2-r étape 2 livrée, non qualifiée ; contradiction A-1 à arbitrer
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- **L0** [D DEVOS] : lots C, B et RV-1 sur `eng/v042r-e2` ; candidat `4ec00b87…5873c` (55 nœuds), 313/313, versions antérieures vertes ; D-1 à D-3 établis, D-4 non ; rapport `engine/conducteur/V04_2R/RAPPORT_ENG-09_ETAPE2.md` (sur la branche). Non fusionné.
+- **A-1 (majeur)** : le contrat veut aucun appel `eos.*` sur S-5, mais le nœud gelé choisit une recherche fermée en recette sur des formulations courantes de putting et petit jeu ; l'appui EOS ne jouerait alors pas. Arbitrage confié à ATHÉNA, avec A-2, A-3, A-6, A-7, la règle de compte de Q-3 et E-1, E-2. Puis DEVOS, QUALYS, SECURITY (commit du script `f832c6e`, lignes E15).
+- Fusion seulement après CAMP-QR-02R sur le candidat d'étape 1.
