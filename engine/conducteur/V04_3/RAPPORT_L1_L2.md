@@ -1,0 +1,122 @@
+# V043-L1L2 — Rapport de DEVOS : politique « approfondir ou répondre » (module) et harnais multitours
+
+- **Mission** : V043-L1L2. **Mandant** : ZEUS, GO 3, D-114, D-121. **Date** : 02/12/2026. **Branche** : `eng/v043`. Aucune fusion.
+- **Statut de livraison** : livré, **non qualifié**. **Un point arrêté** : le compte des questions au grand jeu (précision P-2), retour à ATHÉNA (§4).
+- **Contrat** : `preparation/ENG-05/CONTRAT_DEBRIEF_v1_2.md` (§B4, §B6, §B7, §B9, §B16), v1.1 §B3 à §B4 pour ce qu'il reprend ; `PLAN_V043_v1.md` §2 à §4 ; ENG-09 v1 à v1.3 (contexte).
+- **Node** : `C:\NILS\outils-externes\node-v22.22.3\node.exe` (v22.22.3).
+- **Notation** : [V] vérifié ; [D] déclaré ; [I] inconnu.
+
+## 1. Notice
+
+`src/approfondir_v04.js` est un module pur (`nils.v04.approfondir@1`). Il n'est **branché sur aucun nœud** : aucun candidat n'est assemblé, aucun comportement ne change.
+
+| Fonction | Rôle |
+|---|---|
+| `decider(x, opts)` | décision du tour selon §B6.2 : ligne, `decision`, opérations de session, appel EOS de la suite (forme R-8), consigne, compte |
+| `evaluerQuestion(e)` | question rendue par la compétence : absente, déjà posée, déjà connue (AR-1), garde et troisième question (AR-3) |
+| `issueOuverture(ev)` | `ouvrir` ou `repondre_direct` (AR-0) |
+| `compterQuestions(e)` | compte d'un diagnostic (§B7), P-1 au tour de RK-9 ; non lisible au grand jeu |
+| `filtreConnu`, `questionDiagnostic`, `lireMotifs`, `apresMarqueur` | briques, exportées pour L4 et les tests |
+
+`poser: true` veut dire « proposable au modèle », pas « enregistrée » (AR-12, lot L4). L'appelant du module fournit ce que L1 ne peut pas établir : la demande d'aide, l'appel d'ouverture (S-5, débrief), les messages précédents **du même fil** (lot C), le message après tolérance v0.4 (`message_lu`), l'état de RK-9.
+
+`tests/harnais_multitours.js` (L2) enchaîne des tours hors ligne : décision, résultat de compétence synthétique, évaluation, delta, fusion T3, historique. Famille technique avec compétence seulement. L'enregistrement de la question y **imite** « Sortie » ; les nœuds ne sont pas exécutés.
+
+## 2. Reproduction et résultats [V]
+
+```
+C:\NILS\outils-externes\node-v22.22.3\node.exe C:\NILS\nils-engine\engine\conducteur\V04_3\tests\tests_l1_l2.js
+```
+
+Résultat : **34 / 34, 0 échec, 0 ignoré**, code de sortie 0 ; les 15 identifiants exigés sont présents (TA-01 à TA-07, TA-09 à TA-11, TA-16 à TA-19, TA-23). Deux exécutions successives : fichiers de preuves identiques (`.txt` `5b4173e8…`, `.json` `33b20fd6…`).
+
+| Critère (plan §3, L1-L2) | Preuve |
+|---|---|
+| TA listés, 0 échec, 0 ignoré | `tests/PREUVES_TESTS_HORS_LIGNE_L1_L2.txt` |
+| Recopie d'`apparier` identique à CS l. 110-114, ligne citée | module l. 17 (citation) et l. 18-22 ; test qui compare les cinq lignes à l'extrait CS et au code du nœud gelé de l'export |
+| Module sans horloge ni réseau | TA-23 : lecture du code (motifs interdits), exécution dans un contexte isolé sans horloge, sans chargeur de modules ni hasard |
+| Deux exécutions identiques | TA-23 (entrées gelées), test L2 à six tours, comparaison des fichiers de preuves |
+
+Un échec pendant le développement : TA-10, causé par ma fixture (le message citait un mot d'une réponse attendue, donc AR-1 filtrait avant AR-3). J'ai changé le mot du message synthétique ; ni l'attendu ni le module n'ont changé.
+
+**Non exécuté** : TA-08, TA-12 à TA-15, TA-20 à TA-22, TA-24 (lot L4) ; V-0 et candidat (rien n'est branché) ; suites de v0.4.0 à v0.4.2-r (aucun fichier existant modifié). Le test à six tours du harnais ne vaut pas TA-24.
+
+Les données sont synthétiques et étiquetées (`tests/fixtures_synthetiques_ta.js`) : réponses attendues sous forme de noms d'animaux, identifiants `Q-SYN-`, causes `C-SYN-`. Les seuls textes golfiques sont une intention de cas du contrat (AR-QR-13, preuve D-1) et les mots de secteur.
+
+## 3. Relevé D-1 : forme de `q-<tour>` [V]
+
+Source : nœud « Sortie » du candidat v0.4.2-r (`0da0d185…`), `jsCode` sha256 `fef96fb9…`, lignes 65, 69, 93 et 97 ; nœud « Lire l'appel », lignes 93 à 111.
+
+```
+{ op: 'question', id: 'q-' + (tour_id ?? 'x'), texte: <dernière phrase interrogative, 200 car.>,
+  sujet_id: <x.sujet_id>,      // clé supprimée si x.sujet_id est null ou absent (l. 93)
+  fiche: <joueur> }            // seulement avec identité autorisée (l. 97) ; retirée à la relecture
+```
+
+- **Absents** : `cle`, `secteur`, champ de tour (hors `id`), fil, famille, `reponses`.
+- Émise seulement si `statut = ok`, si la réponse **finit** par « ? » et si le delta ne porte aucune autre question (l. 69). Une question EOS la remplace (l. 82).
+- `historique[]` garde `tour_id`, `null` si l'appelant ne le donne pas ; 10 éléments au plus.
+- **Grand jeu** : le code gelé « Comprendre et sélectionner », exécuté sur l'intention AR-QR-13 sans compétence, ne pose aucun sujet. `sujet_id` vaut `null` dans une session neuve, et **le sujet précédent** (essai : un sujet `calendrier`) sinon.
+
+Preuves exécutables : groupe « D-1 relevé » des tests.
+
+## 4. P-2 : point arrêté, retour à ATHÉNA
+
+**Constat.** P-2 n'est pas lisible de façon sûre avec ce qui existe.
+
+1. **Branche « même `sujet_id` »** (E5 §B7). Sans compétence, `sujet_id` est absent ou hérité d'un sujet sans rapport (§3). Des `q-*` d'un autre propos peuvent le partager.
+2. **La bascule de P-2 est mal placée** : elle ne passe au repli que si `sujet_id` manque. Avec un sujet hérité, la clé est présente et fausse.
+3. **Repli « `q-*` consécutives du même fil technique »**. La consécutivité se reconstruit (`id` et `historique[].tour_id`, quand l'appelant le fournit). L'appartenance au **même fil** n'est enregistrée ni dans `q-<tour>` ni dans `historique[]`. Le fait `fil_technique` prévu par ENG-09 ne porte que la valeur courante, et le lot C qui calcule le fil (v0.4.2-r, étape 2) n'est pas développé.
+
+**Ce qui est fait en conséquence.** Au grand jeu : `n_questions: null`, `compte_motif: 'p2_non_lisible'`. Aucune garde AR-3 n'y est appliquée ; les `q-<tour>` ne sont pas traitées comme questions du diagnostic. TA-04 (AR-0) et TA-09 à TA-11 (AR-3, sur fixtures EOS et débrief) n'en dépendent pas. AR-QR-13 et AR-QR-20 restent sans couverture par le code.
+
+**Options à arbitrer (ATHÉNA)** : (a) le lot C rend la liste des tours du fil courant (sa lecture « jusqu'à la dernière rupture », ENG-09 v1.2 RK-4 a′) et P-2 compte les `q-<tour_id>` consécutives de cette liste, sans lire `sujet_id` au grand jeu ; sans `tour_id`, compte non lisible. (b) « v0.4 Validation » marque la question au moment où elle est posée (famille, secteur du fil) par une opération de session : extension de K-9, avis SECURITY. Je recommande (a) si aucune opération nouvelle n'est souhaitée.
+
+**P-1** : appliquée au tour même de RK-9 (compte 1, source `modele`). **Aux tours suivants elle n'est pas lisible** : rien dans la session ne dit qu'une `q-<tour>` a été posée sous RK-9. En putting et petit jeu, le compte suit alors `questions_posees` d'EOS et peut laisser passer une question de plus. Même arbitrage que P-2.
+
+## 5. Contestations et ambiguïtés du contrat (ATHÉNA, par ZEUS)
+
+Le module applique le texte tel qu'écrit.
+
+| N° | Constat | Effet |
+|---|---|---|
+| A-1 | La question `eos_diagnostic` n'a aucun champ de tour : « active » ou « en sommeil » (v1.1 §B3.2) n'est pas lisible pour EOS. Le module tient la dernière question EOS ouverte pour active (R-8 en service) | après `suspendre`, la réponse courte suivante peut être lue comme sa réponse (contraire à l'esprit de TD-27) ; la ligne 10 est inatteignable pour la famille technique |
+| A-2 | CHANGEMENT reprend CS l. 214 (`^ (et \|sinon \|…)`) et la ligne 4 précède la ligne 6 (en v1.1, E-6 précédait E-10) | « et … » en tête d'une réponse, même appariée, suspend ; c'est le deuxième tour d'AR-QR-13 |
+| A-3 | DIRECT (ligne 3) précède l'appariement | la variante de TD-33 « Surtout au putting, donne-moi un exercice » donne `sortie:directe`, pas `poursuivre` (L7) |
+| A-4 | AR-6 : le résultat d'un test est lu comme la réponse « à la question laissée ouverte », mais la ligne 8 ferme la question « ne sait pas » | si aucune autre question n'est ouverte, le résultat annoncé n'est pas rattaché ; TA-16 ne couvre que la question restée ouverte |
+| A-5 | Ligne 9 « aucun appel de diagnostic », alors que « (base) » relance EOS et ferme la question quand le joueur redemande un exercice sans répondre (CS l. 125-129) | à trancher avant L4 |
+| A-6 | AR-3 (iii) : « impatience » n'a pas de motif propre | le code ne voit que DIRECT, DECISION et les fermetures correspondantes ; le reste revient au modèle |
+| A-7 | MARQ contient « plutôt » : « à droite plutôt » ne laisse rien après le marqueur | non apparié par le code (lecture par le modèle) ; AR-1 ne filtre pas non plus |
+
+## 6. Lectures de DEVOS (à confirmer)
+
+1. Ligne 1 : seulement si une question de diagnostic est ouverte. Lignes 2 et 3 : appliquées même sans question ouverte (elles empêchent d'en poser une). Ligne 4 : question active seulement.
+2. Choix de la question du tour : débrief posée au dernier tour, sinon dernière question EOS, sinon débrief ouverte (TD-34 et TX-2).
+3. « Compétence sans lien » (technique) : toute compétence autre qu'EOS, ou un appel EOS d'un autre secteur. Débrief : v1.1, E-6 c.
+4. Ligne 7 en EOS : la « question précédente » est le dernier élément de `posees` ; sa réponse est réécrite et la question courante fermée « remplacée ».
+5. AR-1 lit le message après le dernier marqueur d'autocorrection, puis les deux messages précédents (le plus récent d'abord), puis les réponses enregistrées.
+6. Plafond de 3 appels, identité, retrait d'appels de « (base) », trace §B11 : lot L4. Débrief : aucun appel construit (interface [H-P1]), `suite` porte le fil.
+
+## 7. Dépendances, limites
+
+- [I] (h) d'E5 §B12 : « Sortie » recopie les réponses telles qu'EOS les rend ; la présence de `causes` dépend de `kg_consulter`. Les fixtures la supposent.
+- Tolérance v0.4, fil technique, RK-9 : lot C, non développé.
+- **Script de reproduction** : non modifié. Recomptage EX-3 en lecture (`-Recompter` sur le dépôt, quatre profils) [V] : 100 fichiers `.js`, 0 occurrence hors exception, CONFORME. **Aucun changement requis pour L1-L2.** À L3, il faudra un profil v0.4.3 et, si le lanceur hérité (ligne 70) est copié dans `V04_3/tests/run_tests_hors_ligne.js`, ajouter `V04_3` aux `ExceptionII` : non fait. Mon lanceur porte un autre nom (`tests_l1_l2.js`) pour que la copie de L3 n'écrase rien.
+
+## 8. Accès et incidents
+
+Aucun fichier de `qualification/banc_qr/reserve/` ni sortie de campagne réservée ouvert. Aucun appel de modèle, aucun réseau, aucun accès réel, aucun secret. Aucun refus d'outil. Un script de relevé temporaire, en lecture, a été écrit dans le dossier temporaire de session.
+
+## 9. Fichiers touchés (tous neufs)
+
+| Fichier (`engine/conducteur/V04_3/`) | SHA-256 |
+|---|---|
+| `src/approfondir_v04.js` | `6c1054c5cc6e95a416a2a219e52ded26ce880bf4a0ff0b0edf26ad193294c447` |
+| `tests/tests_l1_l2.js` | `5c0723ef8c9d4b05d3e856c71248d9d90d51047cc38de24f257262081b96ab06` |
+| `tests/harnais_multitours.js` | `e807c89346f2de6d4252532fe13596f64423dcb66e5a7c18b9eb26247341b5b4` |
+| `tests/fixtures_synthetiques_ta.js` | `5b54b5624534070cc1656337ac1f2e59ed65182b8d8693fd584f39de7260987d` |
+| `tests/PREUVES_TESTS_HORS_LIGNE_L1_L2.txt` | `5b4173e8ba1ed05f181635dfd17911f5eb0f5f3a878fc05ae25088f5e195d1fc` |
+| `tests/PREUVES_TESTS_HORS_LIGNE_L1_L2.json` | `33b20fd6ea31a10c0691caf1525506599f44ca7eaecb599cc829d15543eb877a` |
+| `RAPPORT_L1_L2.md` | ce rapport |
+
+**Prochaine action proposée** : ATHÉNA tranche P-2, P-1 (tours suivants), A-1, A-2, A-4 et A-5 avant L4 ; QUALYS qualifie L1-L2 hors ligne.
