@@ -1886,3 +1886,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Publication des candidats** pendant une fenêtre : non prévue par N-2 ; avis court demandé à SECURITY (D-125).
 - **Accord écrit de ZEUS (Q-3)** : l'outil `controle_cumul_qr.mjs` extrapole le coût estimé de deux tours en erreur (0,36 par tour) à toute la campagne et répond `ARRET`. Ce n'est pas un coût observé. Pour les trois lots publics, la règle appliquée est le texte de Q-3 : **cumul du registre + estimation haute de la simulation ≤ 12 USD** (0,72 + 10,37 = 11,09 au plus). Le contrôle est rejoué et sa sortie conservée ; son `ARRET` dû à ce seul motif n'empêche pas le lancement. L'outil et la ligne figée ne sont pas modifiés ; correction de l'outil après le comparatif. Plafonds de l'appelant inchangés.
 - **Essai d'un tour** autorisé avant le lot 1 (`-MaxTours 1`, `GO_CAMP_ESSAI1V042_A`) ; lot 1 relancé sous `GO_CAMP_QR01V042_B`.
+
+## D-130. Publication des candidats autorisée (même risque que D-125) ; campagnes relancées
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS, sur `preparation/OPS/SEC-PUB-CAND.md` (autorisé sous conditions, aucune réserve bloquante).
+- Un candidat à la fois, celui de `conducteur_id`, publié à l'ouverture et dépublié à la fermeture (appelant d'abord). N-2 complété. Kris n'est pas resollicité (règle D-125, point 5).
+- Dialogue de Kris : fenêtre `CAMP-DIALOGUE-KRIS` de 7 jours au plus, version désignée, échéance datée, seule ouverte, plafonds inchangés ; portée et échéance à écrire ici à l'ouverture ; à fermer avant toute campagne QR.
+- Refus `callerPolicy` : arrêt, jamais d'élargissement ; solution bornée prête à mandater (variante avec le seul appelant en liste).
