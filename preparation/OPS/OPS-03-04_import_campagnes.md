@@ -5,7 +5,66 @@
 - **Outils MCP** : aucun outil `mcp__` ne m'est proposé (notices de serveurs présentes dans le contexte, aucune utilisée).
 - Rien n'est commité ; branche `eng/v043` non changée.
 
-## 0. État actuel (à lire pour reprendre) : mis à jour après l'essai d'un tour (relance D-130)
+## R3. Troisième relance du 02/12 (D-131) : terminée, trois lots publics joués (remplace le §0 ci-dessous ; état final en R3.4)
+
+- Outils MCP : aucun outil `mcp__` ne m'est proposé (notices de serveurs MCP présentes dans le contexte, aucune utilisée).
+- Branche `main`, `HEAD` `2185bc4` ; rien commité par moi.
+
+### R3.1 Étape 1 : variantes appliquées aux trois candidats dépubliés [V]
+
+| Version | Identifiant | sha256 de la variante (vérifié avant) | Corps au journal | sha256 du fichier `lire` « après » (`C:\NILS\campagnes\n8n_travail\`) |
+|---|---|---|---|---|
+| v0.4.2 | `tldnCqO3wxXzB1Nx` | `8f43e5c6a35d065eea3ba6dd4d0e5ce791a4845e0f1e0b1fec566feccb129c19` | `b101e0b8e1f2…` | `v042_apres_variante.json` : `d18e669ca06e3c974d90c1d7ac93b4300d86d76c9fa2190bea1f037e049da58a` |
+| v0.4.1 | `fgMUFyq8iDMgbmjS` | `4f78b5d985274eb59dc6606ae7473b84690b62a34f7ccac63adbd19465d2d115` | `be416429c39c…` | `v041_apres_variante.json` : `96da5a9ac883b703de8bf86c9125c40fd16095eee410912a0b91e1fce539d748` |
+| v0.4.2-r | `YyaAmB39959DcXtH` | `01f459bdd577809c2866b3bd057d366693218314920af95e8df004c29bac31c6` | `e0ce19fbcea0…` | `v042r_apres_variante.json` : `e9633d4da89d9056ffc53d78b5db38b5a7065894683177944c20561705fefc43` |
+
+- `lire`, `modifier`, `lire` : code 0 pour les trois. Pour chaque version (comparaison canonique par script Node hors dépôt) : nœuds (51, 51, 53) et connexions **égaux au candidat figé** et à l'état « avant » ; seul réglage changé : `callerIds` = `4U4zWJNCNq1GNvk3` (seul) ; `workflowsFromAList` ; `availableInMCP` false ; `all` / `all` / `true` ; nom inchangé ; inactif ; aucun `errorWorkflow`.
+- `lister` ensuite : 4 workflows, tous inactifs.
+- Fichiers « avant » : `v042_avant_variante.json` `5b77d1e0080ef291cc0247431e78079df89c2cb7bd6cb0864191e1ff179d3cac`, `v041_avant_variante.json` `f2389b7eedea36be34df373e5bc1946a8b9a3365ef42ada0a51c2c2245345b86`, `v042r_avant_variante.json` `d2713958feadc5dced8538d66a90f36fd418d84a46f2bd59def85017e0caecaf`.
+- **Les trois fichiers « après » sont à conserver jusqu'à la fin du comparatif** (exclus de C-E3).
+
+### R3.2 Étape 2 : essai d'un tour, v0.4.2 : **abouti** [V]
+
+- Avant : `HEAD` = `main` = `2185bc4`, rien de modifié sur les chemins de Q-1 ; ligne figée `IDENTIQUE : 26 fichiers` ; simulation `GO_CAMP_SIM_QR01V042` code 0 (0,011 à 0,027 USD) ; cumul : `LANCEMENT_POSSIBLE` (1,08 + 0,432 = 1,512 ≤ 12 ; règle D-129 : 1,08 + 0,027 = 1,107 ≤ 12).
+- Fenêtre (échéance 03/12 01:00+01:00) : `publier` candidat, `depublier` / `modifier` / `lire` (relecture conforme) / `publier` appelant : code 0.
+- `campagne.ps1`, `GO_CAMP_ESSAI1V042_B` (**consommée**), `-MaxTours 1` : code 0, `max_tours`. Sortie `C:\NILS\campagnes\CAMP-QR-01\20261202-215556`.
+- Synthèse et tour : **1 tour, 1 abouti**, 0 erreur, 0 anomalie ; `reponse.ok` vrai, texte non vide (128 caractères) ; 1 appel de modèle, coût **mesuré** 0,007197 USD ; latence client 7753 ms ; drapeaux `controle_contexte` et `selection_v04` (profil `demo_selection`) ; cumul registre **1,087197 USD**.
+- Fermeture : `depublier` appelant puis candidat, canal refermé (`modifier`, relecture conforme), `lister` : 4 inactifs.
+- La liste à un appelant est donc acceptée et appliquée par l'instance pour cet appel.
+
+### R3.3 Étape 3 : lots publics
+
+| Lot | Campagne / version | GO | Dossier de sortie | Tours (aboutis) | Erreurs | Coût réel (USD) | Latence médiane client | Cumul registre (USD) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | CAMP-QR-01 / v0.4.2 | `GO_CAMP_QR01V042_B` (**consommée**) | `C:\NILS\campagnes\CAMP-QR-01\20261202-215707` | 128 / 128 (128) | 0 | 1,201291, entièrement mesuré | 8058 ms (p95 14874) | 2,288488 |
+
+**Lot 1 [V]** : avant : ligne figée `IDENTIQUE : 26 fichiers` ; simulation 128 tours, 1,408 à 3,456 ; cumul : `ARRET`, seul motif `depassement_du_seuil` par extrapolation des tours en erreur (0,432 x 128 = 55,296) ; accord écrit D-129 : 1,087197 + 3,456 = **4,543197 ≤ 12** (`n8n_travail\cumul_lot1_B.json`, `cumul_lot1_B_calcul.txt`) ; candidat relu avant `publier` : nœuds et connexions égaux au figé, appelant seul. Fenêtre jusqu'au 03/12 02:00+01:00, relecture conforme. `campagne.ps1` code 0, `arret : aucun`, aucune alerte, 0 anomalie, 0 refus, 0 texte vide ; version des traces `nils.conducteur@0.4.2-cand` (128) ; drapeaux attendus (96 `demo_selection` : `controle_contexte`, `selection_v04` ; 32 `eteint` : aucun) ; appels de modèle : 1 (108 tours), 2 (20) ; coût max par tour 0,018176 ; `synthese.json` sha256 `f572495be9da2ed94d0782171e520f1189b729405770dd9b23f532e290806d81`. Fermeture : `depublier` appelant puis candidat, canal refermé et relu, `lister` : 4 inactifs. Aucun motif d'arrêt du mandat.
+
+| Lot | Campagne / version | GO | Dossier de sortie | Tours (aboutis) | Erreurs | Coût réel (USD) | Latence médiane client | Cumul registre (USD) |
+|---|---|---|---|---|---|---|---|---|
+| 2 | CAMP-QR-01-V041 (nom de campagne `CAMP-QR-01`) / v0.4.1 | `GO_CAMP_QR01V041_A` (**consommée**) | `C:\NILS\campagnes\CAMP-QR-01\20261202-221616` | 128 / 128 (128) | 0 | 1,205134, entièrement mesuré | 7308 ms (p95 14663) | 3,493622 |
+
+**Lot 2 [V]** : ligne figée `IDENTIQUE : 26 fichiers` ; simulation `GO_CAMP_SIM_QR01V041` 128 tours, 1,408 à 3,456 ; cumul : `ARRET`, seul motif `depassement_du_seuil` (extrapolation) ; D-129 : 2,288488 + 3,456 = **5,744488 ≤ 12** (`cumul_lot2.json`, `cumul_lot2_calcul.txt`) ; candidat relu avant `publier` : conforme ; fenêtre jusqu'au 03/12 02:30+01:00, `conducteur_id` = v0.4.1, relecture conforme. `campagne.ps1` code 0, `arret : aucun`, 0 alerte, anomalie, refus ou texte vide ; version `nils.conducteur@0.4.1-cand` (128) ; drapeaux 96 `controle_contexte` + `selection_v04`, 32 aucun ; appels de modèle : 1 (104), 2 (24) ; coût max par tour 0,019676 ; `synthese.json` sha256 `e234697baaae4985a07027db52a4fc302f724e4c21f1764df89680005e4d5460`. Fermeture conforme, 4 inactifs.
+
+| Lot | Campagne / version | GO | Dossier de sortie | Tours (aboutis) | Erreurs | Coût réel (USD) | Latence médiane client | Cumul registre (USD) |
+|---|---|---|---|---|---|---|---|---|
+| 3 | CAMP-QR-02 / v0.4.2-r | `GO_CAMP_QR02V042R_A` (**consommée**) | `C:\NILS\campagnes\CAMP-QR-02\20261202-223422` | 128 / 128 (128) | 0 | 1,296313, entièrement mesuré | 7954 ms (p95 14392) | 4,789935 |
+
+**Lot 3 [V]** : ligne figée `IDENTIQUE : 26 fichiers` ; 12 ter pas 3 (`lire` de l'appelant, seul `conducteur_id` passe à v0.4.2-r, canal ouvert dans le même geste ; `campagne_enveloppe` d'APP-3 inchangée) ; pas 5 (`GO_CAMP_SIM12C`) et simulation `GO_CAMP_SIM_QR02V042R` : code 0, 128 tours, 1,408 à 3,456 ; cumul : `ARRET`, seul motif `depassement_du_seuil` (extrapolation) ; D-129 : 3,493622 + 3,456 = **6,949622 ≤ 12** (`cumul_lot3.json`, `cumul_lot3_calcul.txt`) ; candidat relu avant `publier` : conforme ; fenêtre jusqu'au 03/12 03:00+01:00, relecture conforme. `campagne.ps1` code 0, `arret : aucun`, 0 alerte, anomalie, refus ou texte vide ; version `nils.conducteur@0.4.2-r-cand` (128) ; drapeaux attendus (96 `redaction` : `controle_contexte`, `selection_v04`, `redaction_v04`, `savoir_modele_v04`, `mesures_latence_v04` ; 32 `demo_selection` : les deux premiers) ; appels de modèle : 1 (109), 2 (19) ; coût max par tour 0,020968 ; `synthese.json` sha256 `87a712d8451667bab1ebb440c133393cab65905347ecd62011582bedbaf9918e`. Fermeture conforme, 4 inactifs.
+
+### R3.4 État final (02/12, 22:53+01:00) [V]
+
+- Les trois lots publics sont joués : **384 tours aboutis sur 384, 0 erreur**, coût des lots 3,702738 USD, essai 0,007197 USD. Cumul `ENV-QUALYS` au registre : **4,789935 USD** (dont 1,08 estimé des essais en échec antérieurs). Seuil 12.
+- `lister` : appelant et trois candidats **inactifs**. Appelant : `campagnes_ouvertes: []`, `ouvert_jusqu_au: null`, **`conducteur_id` = v0.4.2-r** `YyaAmB39959DcXtH` (à régler avant toute autre fenêtre).
+- Les trois candidats portent les variantes (R3.1) ; chaque relecture avant `publier` des lots était égale à la relecture « après ».
+- Ligne figée rejouée après le lot 3 : `IDENTIQUE : 26 fichiers`. `HEAD` `2185bc4` ; seul ce document est modifié ; rien commité.
+- Journal depuis 20:54 UTC : 10 `lister`, 18 `lire`, 11 `modifier`, 8 `publier`, 12 `depublier`, tous `ok`. Aucun refus d'outil ni de script. Aucun `supprimer`, aucun `execution`.
+- Aucune campagne réservée ; aucun contenu de la réserve lu (l'outil de gel en recalcule les empreintes seules).
+- Empreinte de la synthèse de l'essai : `9ab3dd5f6a33f87667ea7b471b0a786596dd5a3eebfdf14099d95d9987b330f8`.
+- Fichiers hors dépôt dans `C:\NILS\campagnes\n8n_travail\` : fichiers `appelant_*` de cette relance (`appelant_avant_12ter`, `appelant_fenetre_*`, `appelant_ferme_*`, `appelant_relecture*` ; ils portent le chemin), `v04*_avant_*`, `v04*_apres_variante`, `cumul_*`, `sim_*`. **Rien supprimé : C-E3 reste dû** (12 bis est faite). **À conserver jusqu'à la fin du comparatif : les trois `*_apres_variante.json`.** Les fichiers de fenêtre sont produits par remplacements de texte (script Node hors dépôt) à partir de `appelant_12bis.json`.
+- Suite (QUALYS) : QR-OUTILS §4.2 pas 7 puis §4.5, avec la section « Écart de déploiement » (D-131). Lots 1 et 2 sous le même dossier `CAMP-QR-01` : les distinguer par la référence GO.
+
+## 0. État après l'essai d'un tour (relance D-130) : historique, remplacé par le §R3
 
 - Outils MCP : aucun outil `mcp__` ne m'est proposé (notices de serveurs présentes dans le contexte, aucune utilisée).
 

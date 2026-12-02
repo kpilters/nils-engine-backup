@@ -1902,3 +1902,9 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Essai suivant** autorisé : `GO_CAMP_ESSAI1V042_B`.
 - **VAR-CALLER et QUAL-VAR-CALLER : acceptés hors ligne.** Variantes `4f78b5d9…` (v0.4.1), `8f43e5c6…` (v0.4.2), `01f459bd…` (v0.4.2-r) : candidat figé plus six lignes (nom en service, `availableInMCP`, trois réglages D-113, `callerIds`), aucun nœud changé. **Comparatif** : section « Écart de déploiement » obligatoire, relecture « après » de chaque version conservée et empreinte citée ; ligne figée non regelée.
 - DEVOS : un refus d'outil (`ls .git/hooks`), non contourné ; il n'a pas commité. Commit fait par ZEUS après qualification.
+
+## D-132. Trois campagnes publiques jouées ; comparatif confié à QUALYS
+
+- **Date** : 02/12/2026. **Consigné par** : ZEUS.
+- **OPS-04** [V synthèses, D HÉPHAÏSTOS] : v0.4.2 (`GO_CAMP_QR01V042_B`), v0.4.1 (`GO_CAMP_QR01V041_A`), v0.4.2-r (`GO_CAMP_QR02V042R_A`) : 128/128 chacune, 0 erreur ; coûts mesurés 1,201 / 1,205 / 1,296 USD ; latences médianes 8,06 / 7,31 / 7,95 s. Cumul `ENV-QUALYS` 4,79 USD, dont 1,08 estimé (tours en erreur). Appelant et candidats refermés ; `conducteur_id` = v0.4.2-r.
+- **Ordre (ZEUS)** : comparatif public et version à tester d'abord ; seconde lecture d'ATHÉNA ensuite ; campagnes réservées après (elles exigent que la fenêtre de dialogue soit fermée).
