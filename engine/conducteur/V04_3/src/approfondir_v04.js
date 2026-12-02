@@ -1,4 +1,4 @@
-// NILS — conducteur v0.4.3, lot L1 : politique « approfondir ou répondre » (CONTRAT_DEBRIEF_v1_2 §B4, §B6 ; delta CONTRAT_DEBRIEF_v1_3 §1 à §3 et §5.1 ; D-121, D-122).
+// NILS — conducteur v0.4.3, lot L1 : politique « approfondir ou répondre » (CONTRAT_DEBRIEF_v1_2 §B4, §B6 ; delta CONTRAT_DEBRIEF_v1_3 §1 à §3 et §5.1 ; delta CONTRAT_DEBRIEF_v1_4 §1, §2 et §4 ; D-121 à D-124).
 // Module PUR, CommonJS, sans dépendance, sans horloge, sans réseau, sans lecture de l'environnement. Ne modifie jamais ses entrées.
 // Aucun contenu de golf : les questions, les réponses attendues et les causes viennent de la compétence ; le module ne fait que les comparer, les compter, les marquer et les borner.
 // Non branché : l'intégration dans les nœuds (« Comprendre et sélectionner », « Préparer la rédaction », « v0.4 Validation et restitution ») relève du lot L4.
@@ -202,9 +202,25 @@ function reponsesEnregistrees(e) {
 // Une valeur de fermeture (§B7 et v1.3 §1.5, ou celles que CS et « Sortie » écrivent en service : « sans réponse : … », « refus : … », « exercice servi : … ») n'est pas une réponse du joueur.
 const estReponse = v => !FERMETURES.includes(v) && !/^(sans réponse|refus|exercice servi) :/.test(v);
 
-// AR-3 : motif de refus d'une troisième question, ou null. (ii) aucune réponse « ne sait pas » ; (iii) ni impatience (DIRECT, relance de « (base) », v1.3 A-5) ni décision.
-function refusTroisieme(valeurs, motifs) {
+// v1.4 L-4 : le résultat d'un essai est relu (ligne 10 bis) : au tour même, une question EOS marquée dont la réponse en session est « ne sait pas » est réécrite par une réponse. La ligne 7 (« corriger ») n'en est pas.
+function essaiRelu(q, ops, decision) {
+  if (decision !== 'poursuivre' || q.cle !== 'eos_diagnostic' || !marque(q) || q.reponse !== 'ne sait pas') return false;
+  const v = valeurAuTour(q, ops);
+  return typeof v === 'string' && estReponse(v);
+}
+// v1.4 §1 : ce que lit la troisième question (diagnostic en cours seulement). Questions du modèle et questions EOS marquées de ce secteur, non closes ;
+// sur la voie EOS, en plus, la chaîne « posees » de la question désignée. Jamais un autre secteur, un diagnostic clos ou une question EOS sans marque hors chaîne.
+function lecturesTroisieme(session, secteur, chaine, ops, decision) {
+  const ids = new Set(liste(chaine)), s = secteurNorm(secteur);
+  const duDiagnostic = q => !!s && (marqueModele(q) || (q.cle === 'eos_diagnostic' && marque(q))) && secteurNorm(q.diag.secteur) === s && q.diag.clos === false;
+  const lues = questionsDe(session).filter(q => (q.cle === 'eos_diagnostic' && ids.has(q.id)) || duDiagnostic(q));
+  return { valeurs: lues.map(q => valeurAuTour(q, ops)).filter(v => typeof v === 'string'), observe: lues.some(q => (marque(q) && q.diag.observe === true) || essaiRelu(q, ops, decision)) };
+}
+
+// AR-3 : motif de refus d'une troisième question, ou null. (ii) aucune réponse « ne sait pas », aucun essai déjà relu (v1.4 L-4) ; (iii) ni impatience (DIRECT, relance de « (base) », v1.3 A-5) ni décision.
+function refusTroisieme(valeurs, motifs, observe) {
   if (valeurs.includes('ne sait pas') || motifs.NE_SAIT_PAS) return 'ne_sait_pas';
+  if (observe) return 'observation';
   if (motifs.DIRECT || valeurs.includes('demande directe') || valeurs.includes(RELANCE_BASE)) return 'impatience';
   if (motifs.DECISION || valeurs.includes('décision du joueur')) return 'decision';
   return null;
@@ -252,15 +268,17 @@ function evaluerQuestion(e) {
   if (base.garde_atteinte) return { ...base, motif: 'garde' };
   if (deja >= QUESTIONS_CIBLE) {
     // AR-3 : (i) la compétence rend encore une question (acquis ici) ; (ii) et (iii) : refusTroisieme
-    const refus = refusTroisieme(reponsesEnregistrees(k), lireMotifs(o.message));
+    const l = o.famille === 'technique' ? lecturesTroisieme(o.session, secteur, o.questions_posees, o.ops_tour, o.decision) : { valeurs: reponsesEnregistrees(k), observe: false };
+    const refus = refusTroisieme(l.valeurs, lireMotifs(o.message), l.observe);
     if (refus) return { ...base, motif: 'troisieme_refusee:' + refus };
   }
-  return { ...base, poser: true, conclure: false, n_questions: deja + 1, troisieme_question: deja === QUESTIONS_CIBLE, question_source: compte.source === 'modele' ? 'modele' : (o.famille === 'debrief' ? 'debrief' : 'eos') };
+  // v1.4 L-11 : « question_source » désigne la question proposée, quel que soit le contenu du compte
+  return { ...base, poser: true, conclure: false, n_questions: deja + 1, troisieme_question: deja === QUESTIONS_CIBLE, question_source: o.famille === 'debrief' ? 'debrief' : 'eos' };
 }
 // §B6.2 ligne 11 : issue d'une ouverture, une fois la question de la compétence évaluée (AR-0).
 const issueOuverture = ev => ev && ev.poser === true ? 'ouvrir' : 'repondre_direct';
 
-// Décision du tour (§B6.2 amendé par v1.3 §2 : la première ligne qui s'applique l'emporte). Lignes ajoutées : « 3 bis », « 10 bis », « 10 ter ».
+// Décision du tour (§B6.2 amendé par v1.3 §2 et v1.4 §2 : la première ligne qui s'applique l'emporte). Lignes ajoutées : « 3 bis », « 10 bis », « 10 ter » (qui passe avant la ligne 9 sur une « q-<tour> » active, L-5).
 // x : sortie de « Comprendre et sélectionner » { message, tour_id, session, historique, lecture_code: { L: { cloture } }, appels, ops_code }.
 // opts : { demande: bool (demande d'aide ou de débrief, établie par l'appelant), famille: 'technique'|'debrief'|null, appel_ouverture: <appel de la compétence, construit par l'appelant (S-5, R-8, débrief)> | null,
 //          cible_nouvelle: bool (v1.1 E-5), cible_egale: bool (v1.1 E-8 a), conclusion_a_relire: <fil> | null (v1.1 E-8 b), message_lu: <message après la tolérance v0.4>,
@@ -286,15 +304,18 @@ function decider(x, opts) {
     n_questions: c0 ? c0.n : (cFil && cFil.n > 0 ? cFil.n : null), compte_motif: c0 ? c0.motif : null, question_source: c0 ? c0.source : (cFil && cFil.n > 0 ? 'modele' : 'aucune'),
     garde_atteinte: false, troisieme: null, signaux: [], remplace_appel_eos: false,
     consigne: { conclure: false, observer_ou_conclure: false, lire_reponse: false } };
-  const rendre = (ligne, decision, etat_apres, plus) => {
+  const rendre = (ligne, decision, etat_apres, plus, secteurSansQuestion = secteurFil) => {
     const r = { ...base, ...(plus || {}), ligne, decision, etat_apres };
     if (r.famille !== 'debrief' && typeof r.n_questions === 'number') {
       if (r.n_questions >= QUESTIONS_GARDE) {   // v1.3 §1.4 et §3 : le code signale la garde et demande de conclure
         r.garde_atteinte = true; r.signaux = ['garde_atteinte'];
         if (decision !== 'suspendre' && decision !== 'sortie:abandon') r.consigne = { ...r.consigne, conclure: true };
       } else if (r.n_questions === QUESTIONS_CIBLE) {
-        const ids = questionsDe(S).filter(z => z.cle === 'eos_diagnostic').map(z => z.id);
-        const refus = refusTroisieme(reponsesEnregistrees({ famille: 'technique', session: S, ops_tour: [...liste(xx.ops_code), ...r.ops], questions_posees: q && !duModele ? [...posteesDe(q), q.id] : ids, secteur: (q && secteurQuestion(q)) || secteurFil }), motifs);
+        // v1.4 §1 : le diagnostic lu est celui pour lequel « n » est compté : secteur de la question désignée ; sinon celui de la demande (ligne 11) ou du fil
+        const designee = r.question_id ? questionsDe(S).find(z => z.id === r.question_id) : null;
+        const l = lecturesTroisieme(S, designee ? secteurQuestion(designee) || secteurFil : secteurSansQuestion,
+          designee && designee.cle === 'eos_diagnostic' ? [...posteesDe(designee), designee.id] : [], [...liste(xx.ops_code), ...r.ops], decision);
+        const refus = refusTroisieme(l.valeurs, motifs, l.observe);
         r.troisieme = refus ? 'refusee:' + refus : 'permise';
       }
     }
@@ -319,6 +340,23 @@ function decider(x, opts) {
   const relance = liste(xx.ops_code).find(z => z && z.op === 'repondre' && z.valeur === RELANCE_BASE);
   if (relance) return rendre('3 bis', 'sortie:directe', q ? (q.id === relance.question_id ? 'fermee' : d.etat) : 'aucune', { consigne: conclure });
   const lue = q && (active || (famille === 'technique' && !duModele)) ? lireReponse(q, message) : null;
+  // Le joueur reste dans le diagnostic EOS « z » : ni clôture, ni marqueur fort, ni compétence sans lien, ni autre secteur (conditions de A-4 et de la ligne 10 ter)
+  const reste = z => !cloture && !motifs.SUJET_EXPLICITE && !appelSansLien(xx.appels, z, 'technique', message) && !autreSecteur(z, o.secteur_message);
+  const eosDe = questionsDe(S).filter(z => z.cle === 'eos_diagnostic');
+  const surEos = (z, plus) => {
+    const c = compteDe(z);
+    return { famille: 'technique', entree_type: 'symptome', question_id: z.id, n_questions: c.n, compte_motif: c.motif, question_source: c.source, ...plus };
+  };
+  // 10 ter, conditions (v1.4 L-5 point 3) : « differe » dure jusqu'à l'usage ; l'appel part si le joueur reste et que l'une au moins des quatre conditions vaut
+  const dernier = dernierTour(xx.historique);
+  const qTourActive = s => questionsDe(S).some(z => marqueModele(z) && ouverte(z) && z.diag.clos !== true && (dernier === null || String(z.diag.tour) === dernier) && secteurQuestion(z) === s);
+  const demandeSur = s => o.demande === true && o.famille !== 'debrief' && (secteurNorm(o.secteur_message) || secteurNorm(o.fil)) === s;
+  const aReprendre = filtre => [...eosDe].reverse().find(z => !ouverte(z) && marque(z) && z.diag.differe === true && z.diag.clos === false && reste(z) && filtre(z, secteurQuestion(z)));
+  const poursuiteDifferee = (z, plus) => {
+    const r = liste(z.reponses).find(y => objet(y) && y.reponse === z.reponse) || null;
+    const suite = continuer('technique', z, S, r ? causesDe(r) : null, [...posteesDe(z), z.id], null, 'v04 : poursuite différée');
+    return rendre('10 ter', 'poursuivre', 'fermee', surEos(z, { ...suite, reponse: r ? 'modele' : 'aucune', ...plus }));
+  };
   // 4. changement de sujet : marqueur fort d'emblée ; compétence sans lien ou autre secteur nommé seulement si la réponse n'est pas appariée (A-2)
   if (active && (motifs.SUJET_EXPLICITE || (!lue && (appelSansLien(xx.appels, q, famille, message) || (famille === 'technique' && autreSecteur(q, o.secteur_message)))))) return rendre(4, 'suspendre', 'sommeil');
   // 5. recommencer, nouvelle cible (débrief, v1.1 E-4 et E-5)
@@ -349,13 +387,18 @@ function decider(x, opts) {
       const suite = continuer(famille, q, S, causesPrecedentes(q), [...posteesDe(q), q.id], famille === 'debrief' ? filEtendu(q, null) : null, 'v04 : il ne sait pas, la question n\'est pas reposée');
       return rendre(8, 'ne_sait_pas', 'fermee', { ops: fermer('ne sait pas'), ...suite, reponse: 'ne_sait_pas', consigne: { conclure: false, observer_ou_conclure: true, lire_reponse: false } });
     }
+    // 10 ter avant la ligne 9 (v1.4 L-5 point 2) : « q-<tour> » active et lecture différée du même secteur ; la « q-<tour> » est fermée par « marquer » (v1.3 §1.5)
+    if (duModele) {
+      const z = aReprendre((y, s) => !!s && s === secteurQuestion(q) && qTourActive(s));
+      if (z) return poursuiteDifferee(z, { consigne: { conclure: false, observer_ou_conclure: false, lire_reponse: true } });
+    }
     // 9. réponse non appariée : le modèle la lit (AR-4) ; aucun appel de diagnostic ce tour
     return rendre(9, 'lecture_modele', 'active', { reponse: 'non_comprise', relances: (duModele ? q.diag.relance === true : q.relances === 1) ? 1 : 0, consigne: { conclure: false, observer_ou_conclure: false, lire_reponse: true } });
   }
   // 10. question en sommeil et retour (v1.1 E-8 a ; technique : motif RETOUR, ou secteur de la question nommé avec une demande d'aide, A-1) ; débrief conclu relu (E-8 b)
   if (q && !duModele) {
     const retour = famille === 'debrief' ? ((motifs.RETOUR && (MOT.test(n) || RE_CETTE_PARTIE.test(n))) || (MOT.test(n) && o.cible_egale === true))
-      : motifs.RETOUR || (o.demande === true && !!secteurNorm(o.secteur_message) && secteurNorm(o.secteur_message) === secteurQuestion(q));
+      : (motifs.RETOUR && !autreSecteur(q, o.secteur_message)) || (o.demande === true && !!secteurNorm(o.secteur_message) && secteurNorm(o.secteur_message) === secteurQuestion(q));   // v1.4 L-10
     if (retour) {
       const suite = continuer(famille, q, S, causesPrecedentes(q), [...posteesDe(q)], famille === 'debrief' ? [...filDe(q)] : null, 'v04 : reprise du diagnostic');
       return rendre(10, 'reprendre', 'fermee', { ops: fermer('remplacée'), ...suite, n_questions: typeof base.n_questions === 'number' ? base.n_questions - 1 : null });
@@ -363,13 +406,6 @@ function decider(x, opts) {
   }
   if (!q && o.demande === true && o.famille === 'debrief' && Array.isArray(o.conclusion_a_relire))
     return rendre(10, 'relire_conclusion', 'aucune', { suite: { questions_posees: o.conclusion_a_relire.map(f => f && f.question), fil: o.conclusion_a_relire.map(f => ({ ...f })) } });
-  // Le joueur reste dans le diagnostic EOS « z » : ni clôture, ni marqueur fort, ni compétence sans lien, ni autre secteur (conditions de A-4 et de la ligne 10 ter)
-  const reste = z => !cloture && !motifs.SUJET_EXPLICITE && !appelSansLien(xx.appels, z, 'technique', message) && !autreSecteur(z, o.secteur_message);
-  const eosDe = questionsDe(S).filter(z => z.cle === 'eos_diagnostic');
-  const surEos = (z, plus) => {
-    const c = compteDe(z);
-    return { famille: 'technique', entree_type: 'symptome', question_id: z.id, n_questions: c.n, compte_motif: c.motif, question_source: c.source, ...plus };
-  };
   // 10 bis. résultat annoncé après « ne sait pas » (A-4)
   const der = eosDe[eosDe.length - 1];
   if (der && der.reponse === 'ne sait pas' && marque(der) && der.diag.clos === false && present(der.diag.tour)
@@ -380,13 +416,9 @@ function decider(x, opts) {
       return rendre('10 bis', 'poursuivre', 'fermee', surEos(der, { ops: [{ op: 'repondre', question_id: der.id, valeur: r.reponse }], ...suite, reponse: 'code', remplace_appel_eos: true }));
     }
   }
-  // 10 ter. poursuite différée : le modèle a fermé la question EOS au tour précédent (« diag.differe »), le diagnostic n'est pas clos et le joueur y reste
-  const dif = [...eosDe].reverse().find(z => !ouverte(z) && marque(z) && z.diag.differe === true && z.diag.clos === false);
-  if (dif && reste(dif)) {
-    const r = liste(dif.reponses).find(z => objet(z) && z.reponse === dif.reponse) || null;
-    const suite = continuer('technique', dif, S, r ? causesDe(r) : null, [...posteesDe(dif), dif.id], null, 'v04 : poursuite différée');
-    return rendre('10 ter', 'poursuivre', 'fermee', surEos(dif, { ...suite, reponse: r ? 'modele' : 'aucune' }));
-  }
+  // 10 ter. poursuite différée : le modèle a fermé une question EOS (« diag.differe »), l'appel n'est pas encore parti, le diagnostic n'est pas clos et le joueur y reste (v1.4 L-5)
+  const dif = aReprendre((z, s) => (dernier !== null && String(z.diag.tour) === dernier) || (!!s && (qTourActive(s) || demandeSur(s))) || motifs.RETOUR);
+  if (dif) return poursuiteDifferee(dif);
   // question en sommeil : elle ne masque pas une demande d'aide sur un autre secteur, ni une demande quand seule une question du modèle sommeille (ligne 11)
   const horsSommeil = !!q && famille === 'technique' && o.demande === true && o.famille !== 'debrief' && (duModele || autreSecteur(q, o.secteur_message));
   if (q && !horsSommeil) return rendre(12, 'aucune', 'sommeil');
@@ -395,10 +427,24 @@ function decider(x, opts) {
     const appel = objet(o.appel_ouverture) ? copier(o.appel_ouverture) : null;
     const famille11 = o.famille || null;
     const secteur = secteurFil || (appel && objet(appel.parametres) ? secteurDe(appel.parametres.symptome) : null);
-    const c = famille11 === 'technique' ? compterQuestions({ famille: 'technique', competence: !!appel, secteur, session: S, tour_id: xx.tour_id, questions_posees: [] }) : null;
-    const commun = { famille: famille11, entree_type: null, question_id: null, n_questions: c ? c.n : (appel ? 0 : null), compte_motif: c ? c.motif : null, question_source: appel && c && c.n > 0 ? 'modele' : 'aucune' };
-    if (!appel) return rendre(11, 'repondre_direct', 'aucune', commun);
-    return rendre(11, 'ouvrir', 'aucune', { ...commun, appel, a_confirmer: true });
+    // v1.4 L-5 point 4, tout le connu : les questions EOS du diagnostic (§1) comptent comme posées ; une « non posée » ne l'a pas été (AR-12)
+    const s11 = secteurNorm(secteur);
+    const connues = famille11 === 'technique' && s11 ? eosDe.filter(z => marque(z) && secteurNorm(z.diag.secteur) === s11 && z.diag.clos === false && z.reponse !== 'non posée') : [];
+    const p = appel && appel.competence === 'eos' && appel.capacite === 'eos.consulter' && objet(appel.parametres) ? appel.parametres : null;
+    const posees11 = connues.length ? [...new Set([...liste(p && p.questions_posees), ...connues.map(z => z.id)])] : [];
+    const memes = p && p.symptome ? connues.filter(z => z.symptome === p.symptome) : [];
+    if (memes.length) {   // autre symptôme : paramètres inchangés
+      p.questions_posees = [...new Set([...liste(p.questions_posees), ...memes.map(z => z.id)])];
+      if (!liste(p.causes).length) {
+        const r = [...memes].reverse().map(z => liste(z.reponses).find(y => objet(y) && y.reponse === z.reponse)).find(Boolean);
+        if (r && causesDe(r).length) p.causes = causesDe(r);
+      }
+    }
+    const c = famille11 === 'technique' ? compterQuestions({ famille: 'technique', competence: !!appel, secteur, session: S, tour_id: xx.tour_id, questions_posees: posees11 }) : null;
+    const commun = { famille: famille11, entree_type: null, question_id: null, n_questions: c ? c.n : (appel ? 0 : null), compte_motif: c ? c.motif : null, question_source: appel && c && c.n > 0 ? c.source : 'aucune',
+      suite: connues.length ? { questions_posees: posees11, fil: null } : null };
+    if (!appel) return rendre(11, 'repondre_direct', 'aucune', commun, secteur);
+    return rendre(11, 'ouvrir', 'aucune', { ...commun, appel, a_confirmer: true }, secteur);
   }
   // 12. autre
   return rendre(12, 'aucune', 'aucune');
@@ -415,10 +461,19 @@ function sessionApres(session, ops) {
   return { questions: qs };
 }
 
-// Marquage (v1.3 §1.2, §1.3, §1.5 ; A-1 reformulation ; ligne 10 ter). Rend le delta marqué, les clôtures et les réémissions. À appeler par « v0.4 Validation » (branchement : lot L4).
+// L-5 point 1 : l'appel du tour est un appel EOS sur ce secteur (secteur lu dans l'appel, sinon celui du fil).
+const appelEosSur = (a, secteur, secteurDuFil) => {
+  if (!objet(a) || a.competence !== 'eos' || a.capacite !== 'eos.consulter') return false;
+  const p = objet(a.parametres) ? a.parametres : {};
+  const s = secteurNorm(secteurDe(p.symptome) || p.theme) || secteurDuFil;
+  return !!s && s === secteur;
+};
+
+// Marquage (v1.3 §1.2, §1.3, §1.5 ; A-1 reformulation ; ligne 10 ter ; v1.4 L-3, L-4, L-5 point 1). Rend le delta marqué, les clôtures et les réémissions. À appeler par « v0.4 Validation » (branchement : lot L4).
 // e = { comprehension_v04: bool, tour_id, session (avant le tour), historique, delta: [opérations du tour, « repondre » du code, « q-<tour> » et « eos_diagnostic » de « Sortie »],
 //       decision, question_id (question de la décision), forme: <forme déclarée> | null, rk9: { appliquee }, fil: { secteur } | <secteur> | null, demande: bool, question_competence: bool,
 //       message_court: bool, reponse_comprise: { valeur, statut } | null, reponse_servie: <texte servi>, questions_posees (compétence, pour le compte rendu),
+//       appel: <appel rendu par « decider » au tour> | null (v1.4 L-5 : consommation de « differe » à la ligne 11),
 //       fiche: <fiche scellée, fournie SEULEMENT si l'identité l'autorise> | null }
 function marquer(e) {
   const o = e || {};
@@ -434,8 +489,14 @@ function marquer(e) {
   const fermer = (id, valeur) => { if (!dejaFermee(id)) clotures.push({ op: 'repondre', question_id: id, valeur }); };
   const courant = q => modifies.get(q.id) || q;
   const modifier = (q, diag, plus) => { const z = copier(courant(q)); Object.assign(z, plus || {}); z.diag = { ...(objet(z.diag) ? z.diag : {}), ...diag }; modifies.set(q.id, z); };
-  // ligne 10 ter : « differe » ne vaut que pour le tour qui suit la lecture par le modèle
-  for (const q of qs) if (q.cle === 'eos_diagnostic' && marque(q) && q.diag.differe === true) modifier(q, { differe: false });
+  // v1.4 L-5 point 1 : « differe » dure jusqu'à l'usage ; il repasse à faux quand l'appel est fait (10 ter, ou ligne 11 avec un appel sur ce secteur) ou à la clôture (plus bas)
+  const ouverture = o.decision === 'ouvrir' || o.decision === 'repondre_direct';
+  for (const q of qs) {
+    if (q.cle !== 'eos_diagnostic' || !marque(q) || q.diag.differe !== true) continue;
+    if ((o.decision === 'poursuivre' && o.question_id === q.id) || (ouverture && appelEosSur(o.appel, secteurQuestion(q), secteur))) modifier(q, { differe: false });
+  }
+  // v1.4 L-4 : résultat d'un essai relu (ligne 10 bis) : la question réécrite porte « observe »
+  for (const q of qs) if (essaiRelu(q, delta, o.decision)) modifier(q, { observe: true });
   // §1.5 : « q-<tour> » active (posée au dernier tour)
   const active = dernier === null ? null : qs.find(q => estQTour(q) && q.id === 'q-' + dernier && ouverte(q)) || null;
   let relance = false;
@@ -460,7 +521,7 @@ function marquer(e) {
     const q = qs.find(z => z.cle === 'eos_diagnostic' && z.id === o.question_id && ouverte(z));
     if (q && !dejaFermee(q.id)) {
       const diag = marque(q) ? {} : { v: 1, famille: 'technique', secteur: secteurBrut(q.secteur) || secteurDe(q.symptome) || fil, origine: 'eos', tour, relance: false, clos: false, differe: false };
-      const poursuite = valeur => { fermer(q.id, valeur); if (tour !== null) modifier(q, { ...diag, differe: true }); };
+      const poursuite = valeur => { fermer(q.id, valeur); if (tour !== null) modifier(q, { ...diag, differe: true, tour }); };   // v1.4 L-5 : « diag.tour » = tour de la lecture
       if (rc && rc.statut === 'reponse' && liste(q.reponses).some(r => objet(r) && r.reponse === rc.valeur)) poursuite(rc.valeur);
       else if (rc && (rc.statut === 'reponse' || rc.statut === 'autre')) poursuite('sans réponse');   // jamais de texte libre en session (v1.2 §B10)
       else if (rc && rc.statut === 'ne_sait_pas') fermer(q.id, 'ne sait pas');
@@ -493,7 +554,13 @@ function marquer(e) {
   const conclusion = !sortie && typeof o.reponse_servie === 'string' && !o.reponse_servie.includes('?') && (formeAbsente || o.forme === 'conseil' || o.forme === 'analyse')
     && o.decision !== 'suspendre' && o.decision !== 'ne_sait_pas';
   const sortante = qs.find(q => q.id === o.question_id);
-  const clos = sortie ? (sortante && sortante.cle === 'debrief_entonnoir' ? null : secteurQuestion(sortante) || secteur) : (conclusion ? secteur : null);   // la sortie d'un débrief ne clôt aucun diagnostic technique
+  // v1.4 L-3 : une conclusion ne ferme pas un diagnostic qui attend un essai : après les opérations du tour, la dernière question marquée non close du secteur
+  // est fermée « ne sait pas » et son « diag.tour » est encore dans l'historique. Les sorties ferment toujours.
+  const attendEssai = () => {
+    const z = sessionApres({ questions: qs.map(courant) }, [...delta, ...clotures]).questions.filter(q => marque(q) && secteurNorm(q.diag.secteur) === secteur && q.diag.clos === false).pop();
+    return !!z && z.reponse === 'ne sait pas' && present(z.diag.tour) && liste(o.historique).some(h => h && present(h.tour_id) && String(h.tour_id) === String(z.diag.tour));
+  };
+  const clos = sortie ? (sortante && sortante.cle === 'debrief_entonnoir' ? null : secteurQuestion(sortante) || secteur) : (conclusion && !attendEssai() ? secteur : null);   // la sortie d'un débrief ne clôt aucun diagnostic technique
   if (clos) {
     for (const z of delta) if (objet(z) && z.op === 'question' && marque(z) && secteurNorm(z.diag.secteur) === clos) { z.diag.clos = true; z.diag.differe = false; }
     for (const q of qs) { const c = courant(q); if (marque(c) && secteurNorm(c.diag.secteur) === clos && c.diag.clos === false) modifier(q, { clos: true, differe: false }); }

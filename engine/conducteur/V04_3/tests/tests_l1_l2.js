@@ -1,5 +1,5 @@
 // NILS — conducteur v0.4.3 : tests HORS LIGNE des lots L1 (module approfondir_v04) et L2 (harnais multitours).
-// Critères (PLAN_V043_v1 §3 ; CONTRAT_DEBRIEF_v1_3 §5.1) : TA-01 à TA-07, TA-09 à TA-11, TA-16 à TA-19, TA-23, TA-25 à TA-39 : 0 échec, 0 ignoré. Fixtures SYNTHÉTIQUES. Aucun réseau, aucun modèle, aucune base.
+// Critères (PLAN_V043_v1 §3 ; CONTRAT_DEBRIEF_v1_3 §5.1 ; v1.4 §4) : TA-01 à TA-07, TA-09 à TA-11, TA-16 à TA-19, TA-23, TA-25 à TA-46 : 0 échec, 0 ignoré. Fixtures SYNTHÉTIQUES. Aucun réseau, aucun modèle, aucune base.
 // Les motifs interdits du recomptage EX-3 sont composés par fragments : ce fichier ne les contient pas en clair.
 // Usage : node tests_l1_l2.js            (écrit PREUVES_TESTS_HORS_LIGNE_L1_L2.txt et .json, sans horodatage)
 'use strict';
@@ -178,8 +178,9 @@ t('TA-16 (harnais) : au tour « ne sait pas », aucune question n\'est posée (v
   const b = H.jouer(P, [tours[0], nsp, { message: 'option koala', resultat: F.questionRendue('Q-SYN-3', F.autres('bison', 'renard')) }]);
   egal([b.journal[1].posee, b.journal[1].motif, b.journal[2].decision, b.session.questions.length], [false, 'sortie', 'aucune', 1]);
   const c = H.jouer(P, [tours[0], nsp, { message: 'option lama', resultat: F.questionRendue('Q-SYN-2', F.autres('koala', 'morse')) }, { message: 'option koala', resultat: F.questionRendue('Q-SYN-3', F.autres('bison', 'renard')) }]);
-  // v1.3 A-4 : la ligne 10 bis remplace « ne sait pas » par la réponse ; la condition (ii) d'AR-3 ne s'applique donc plus à la troisième
-  egal([c.journal[2].ligne, c.journal[2].posee, c.journal[3].posee, c.journal[3].troisieme], ['10 bis', true, true, true]);
+  // v1.4 L-4 (§4, « tests modifiés ») : après l'essai relu par la ligne 10 bis, la deuxième question reste posée, la troisième est refusée, motif « observation »
+  egal([c.journal[2].ligne, c.journal[2].posee, c.journal[3].posee, c.journal[3].motif, c.journal[3].troisieme, c.journal[3].decision_troisieme], ['10 bis', true, false, 'troisieme_refusee:observation', false, 'refusee:observation']);
+  egal(c.session.questions[0].diag.observe, true);
   return egal(c.session.questions[0].reponse, 'option lama');
 });
 
@@ -272,7 +273,7 @@ t('P-1 : au tour où RK-9 s\'applique, la question du modèle est marquée et co
   for (const f of ['diagnostic', 'clarification', 'conseil', 'explication', 'analyse', null]) exige(marquerRk9(f).delta[0].diag, 'RK-9 marquée, forme ' + f);
   exige(!marquerRk9('echange').delta[0].diag, 'sauf « echange »');
   const ev = evaluer({ question: F.questionRendue('Q-SYN-1'), message: 'aide moi', secteur: 'putting', session });
-  return egal([ev.n_questions, ev.question_source], [2, 'modele']);
+  return egal([ev.n_questions, ev.question_source], [2, 'eos']);   // v1.4 L-11 : « question_source » désigne la question proposée
 });
 
 // ===================== TA-25 à TA-30 : marque et compte (v1.3 §1) =====================
@@ -469,7 +470,10 @@ t('TA-38 ligne 10 ter : question EOS fermée par la lecture du modèle, appel au
   egal([a.d.decision, a.d.appel, a.s.questions[0].reponse, a.s.questions[0].diag.differe], ['lecture_modele', null, 'variante girafe', true]);
   const n = suite(a.s);
   egal([n.ligne, n.decision, n.reponse, n.appel.parametres.causes, n.appel.parametres.questions_posees, n.ops], ['10 ter', 'poursuivre', 'modele', ['C-SYN-GIRAFE'], ['Q-SYN-1'], []]);
-  const rendu = apres(a.s, P.marquer(entreeMarque({ tour_id: 9, session: a.s, historique: [{ tour_id: 7 }, { tour_id: 8 }], delta: [], decision: n.decision, forme: 'diagnostic' })));
+  // v1.4 L-5 point 1 (§4, « tests modifiés ») : « differe » ne tombe plus sans appel ; le marquage du tour 10 ter reçoit « question_id »
+  const tour9 = plus => apres(a.s, P.marquer(entreeMarque(Object.assign({ tour_id: 9, session: a.s, historique: [{ tour_id: 7 }, { tour_id: 8 }], delta: [], forme: 'diagnostic' }, plus))));
+  egal(tour9({ decision: 'aucune' }).questions[0].diag.differe, true, 'sans appel, « differe » reste');
+  const rendu = tour9({ decision: n.decision, question_id: n.question_id });
   egal([rendu.questions[0].diag.differe, rendu.questions[0].reponse], [false, 'variante girafe']);
   egal(suite(rendu).decision, 'aucune', 'un seul appel');
   for (const rc of [{ statut: 'autre', valeur: 'texte libre synthétique' }, { statut: 'reponse', valeur: 'texte libre synthétique' }]) {
@@ -499,6 +503,193 @@ t('TA-39 §1.5 : fermeture « répondue » (jamais lue comme une réponse), rela
   egal(a.journal.map(x => x.marque_n), [1, 1, 2]);
   egal([a.journal[1].ouvertes, a.journal[2].decision, a.journal[2].decision_n], [0, 'lecture_modele', 1]);
   return egal(valeurs(a.session), [['q-1', 'sans réponse'], ['q-2', 'sans réponse'], ['q-3', null]]);
+});
+
+// ===================== TA-40 à TA-46 : CONTRAT_DEBRIEF v1.4 (E-1, L-3, L-4, L-5, L-11, L-10) =====================
+groupe('TA v1.4 portée des fermetures et arbitrages');
+const drive = { secteur: 'depart_driver' };
+const gjDrive = Object.assign({ fil: 'depart_driver' }, grandJeu);
+const rc = (statut, valeur) => ({ reponse_comprise: { statut, valeur: valeur || '' } });
+const ailleurs = (reponse, plusDiag) => F.questionEosMarquee('Q-SYN-1', 3, { reponse }, plusDiag);   // putting
+const driveDeux = (...avant) => ({ questions: [...avant, F.questionModele(11, drive, { reponse: 'répondue' }), F.questionModele(12, drive)] });
+const l9 = session => { const d = P.decider(F.entree('cela dépend', session, Object.assign(hist(11, 12), { tour_id: 13 })), { fil: 'depart_driver' }); return [d.ligne, d.n_questions, d.troisieme]; };
+const evDrive = (session, plus) => evaluer(Object.assign({ question: q3(), message: 'suite', secteur: 'depart_driver', session }, plus || {}));
+t('TA-40 E-1, ligne 9 : un « ne sait pas » ou une demande directe d\'un autre secteur ou d\'un diagnostic clos n\'est pas lu', () => {
+  for (const v of ['ne sait pas', 'demande directe']) {
+    const hors = [ailleurs(v, { clos: true }), ailleurs(v), F.questionEos('Q-SYN-1', { reponse: v }), F.questionModele(3, {}, { reponse: v }), F.questionModele(3, { secteur: 'depart_driver', clos: true }, { reponse: v }),
+      ailleurs(v, { secteur: 'depart_driver', clos: true }), F.questionEos('Q-SYN-1', { reponse: v, secteur: 'depart_driver' })];
+    for (const q of hors) {
+      egal(l9(driveDeux(q)), [9, 2, 'permise'], 'non lu : ' + j([q.id, q.diag || null, v]));
+      const ev = evDrive(driveDeux(q));
+      egal([ev.poser, ev.troisieme_question, ev.motif], [true, true, null], 'évaluation, non lu : ' + j([q.id, q.diag || null, v]));
+    }
+    const motif = v === 'ne sait pas' ? 'ne_sait_pas' : 'impatience';
+    for (const q of [ailleurs(v, { secteur: 'depart_driver' }), F.questionModele(3, { secteur: 'depart_driver', relance: true }, { reponse: v })]) {
+      egal(l9(driveDeux(q)), [9, 2, 'refusee:' + motif], 'même secteur non clos : lu');
+      egal(evDrive(driveDeux(q)).motif, 'troisieme_refusee:' + motif);
+    }
+  }
+  const bunker = { questions: [F.questionModele(3, { secteur: 'bunker', relance: true }, { reponse: 'ne sait pas' }), F.questionModele(11, { secteur: 'petit_jeu' }, { reponse: 'répondue' }), F.questionModele(12, { secteur: 'petit_jeu' })] };
+  return egal(P.decider(F.entree('cela dépend', bunker, Object.assign(hist(11, 12), { tour_id: 13 })), { fil: 'petit_jeu' }).troisieme, 'refusee:ne_sait_pas', 'bunker compté comme petit jeu');
+});
+t('TA-40 E-1, ligne 11 : secteur de la demande, jamais celui d\'une question en sommeil d\'un autre secteur', () => {
+  const deux = [F.questionModele(11, drive, { reponse: 'répondue' }), F.questionModele(12, drive, { reponse: 'répondue' })];
+  const l11 = (questions, opts) => { const d = P.decider(F.entree('aide moi', { questions }, Object.assign(hist(11, 12, 13), { tour_id: 14 })), Object.assign({}, gjDrive, opts || {})); return [d.ligne, d.n_questions, d.troisieme]; };
+  for (const v of ['ne sait pas', 'demande directe']) {
+    for (const q of [ailleurs(v, { clos: true }), ailleurs(v), F.questionModele(3, {}, { reponse: v })]) egal(l11([q, ...deux]), [11, 2, 'permise'], 'autre secteur ou clos');
+    const sommeil = F.questionEosMarquee('Q-SYN-2', 4, { posees: ['Q-SYN-1'] });
+    egal(l11([F.questionEos('Q-SYN-1', { reponse: v }), sommeil, ...deux], { secteur_message: 'depart_driver' }), [11, 2, 'permise'], 'question EOS en sommeil au putting, chaîne non lue');
+    egal(l11([F.questionModele(3, {}, { reponse: v }), F.questionModele(4), ...deux], { secteur_message: 'depart_driver' }), [11, 2, 'permise'], 'question du modèle en sommeil au putting');
+    egal(l11([ailleurs(v, { secteur: 'depart_driver', clos: true }), ...deux]), [11, 2, 'permise'], 'même secteur, clos');
+  }
+  egal(l11([F.questionModele(3, { secteur: 'depart_driver', relance: true }, { reponse: 'ne sait pas' }), ...deux]), [11, 2, 'refusee:ne_sait_pas'], 'même secteur non clos');
+  return egal(l11([F.questionModele(3, { secteur: 'depart_driver', relance: true }, { reponse: 'demande directe' }), ...deux]), [11, 2, 'refusee:impatience']);
+});
+t('TA-41 L-3, EOS : « ne sait pas », conclusion sans « ? » : le diagnostic reste ouvert et le résultat est relu', () => {
+  const tours = [
+    { message: 'aide moi', opts: demande, resultat: F.questionRendue('Q-SYN-1', F.autres('lama', 'tapir')) },
+    { message: 'aucune idée' },
+    { message: 'ok je vais tester', forme: 'conseil' },
+    { message: 'option lama' },
+  ];
+  const avant = H.jouer(P, tours.slice(0, 3));
+  egal([avant.journal[2].decision, avant.session.questions[0].diag.clos, avant.session.questions[0].reponse], ['aucune', false, 'ne sait pas']);
+  const a = H.jouer(P, tours);
+  egal([a.journal[3].ligne, a.journal[3].appel.parametres.causes], ['10 bis', ['C-SYN-lama']]);
+  const lu = P.marquer(entreeMarque({ tour_id: 8, session: eosM(7), historique: [{ tour_id: 7 }], delta: [], decision: 'lecture_modele', question_id: 'Q-SYN-1', reponse_comprise: { statut: 'ne_sait_pas' }, forme: 'conseil', reponse_servie: 'Phrase synthétique.' }));
+  return egal(apres(eosM(7), lu).questions[0].diag.clos, false, '« ne sait pas » lu par le modèle au tour de la conclusion');
+});
+t('TA-41 L-3, grand jeu : compte conservé ; contre-épreuves : sortie, tour hors historique, conclusion après 10 bis, réponse plus récente', () => {
+  const muet = forme => ({ question_modele: null, forme });
+  const a = H.jouer(P, [tourGJ('aide moi', { opts: grandJeu }), tourGJ('cela dépend', rc('autre')), tourGJ('je ne sais pas', muet(null)), tourGJ('ok je vais tester', muet('conseil')), tourGJ('résultat synthétique', Object.assign({ opts: { famille: 'technique' } }, muet('analyse')))]);   // sans question ni demande, la famille vient de l'appelant
+  egal(a.session.questions.map(q => q.diag.clos), [false, false]);
+  egal([a.journal[3].marque_n, a.journal[4].decision_n, a.journal[4].marque_n], [2, 2, 2]);
+  const conclure = (session, plus) => apres(session, P.marquer(entreeMarque(Object.assign({ tour_id: 9, session, historique: [{ tour_id: 7 }, { tour_id: 8 }], delta: [], decision: 'aucune', forme: 'conseil', reponse_servie: 'Phrase synthétique.' }, plus || {})))).questions.map(q => q.diag.clos);
+  egal(conclure(eosM(7, { reponse: 'ne sait pas' })), [false], 'témoin');
+  egal(conclure(eosM(7, { reponse: 'ne sait pas' }), { decision: 'sortie:directe', forme: null }), [true], 'sortie');
+  egal(conclure(eosM(7, { reponse: 'ne sait pas' }), { historique: [{ tour_id: 8 }] }), [true], 'tour hors historique');
+  egal(conclure(eosM(7, { reponse: 'ne sait pas' }), { decision: 'poursuivre', question_id: 'Q-SYN-1', delta: [{ op: 'repondre', question_id: 'Q-SYN-1', valeur: 'variante girafe' }] }), [true], 'conclusion après 10 bis');
+  return egal(conclure({ questions: [F.questionModele(6, {}, { reponse: 'ne sait pas' }), F.questionModele(7, {}, { reponse: 'répondue' })] }), [true, true], 'la dernière question n\'est pas « ne sait pas »');
+});
+t('TA-42 L-4, une question : après 10 bis, une deuxième est permise, la troisième refusée (motif « observation »)', () => {
+  const tours = [
+    { message: 'aide moi', opts: demande, resultat: F.questionRendue('Q-SYN-1', F.autres('lama', 'tapir')) },
+    { message: 'aucune idée' },
+    { message: 'option lama', resultat: F.questionRendue('Q-SYN-2', F.autres('koala', 'morse')) },
+    { message: 'option koala', resultat: F.questionRendue('Q-SYN-3', F.autres('bison', 'renard')) },
+  ];
+  const a = H.jouer(P, tours);
+  egal(a.journal.map(x => x.posee), [true, false, true, false]);
+  egal([a.journal[2].n_questions, a.journal[3].motif, a.journal[3].decision_troisieme], [2, 'troisieme_refusee:observation', 'refusee:observation']);
+  return egal(a.session.questions.map(q => q.diag.observe === true), [true, false]);
+});
+t('TA-42 L-4, deux questions : refus au tour même ; « observe » réémis et conservé ; ligne 7 sans « observe »', () => {
+  const s = gele({ questions: [F.questionEosMarquee('Q-SYN-1', 6, { reponse: 'variante zèbre' }), F.questionEosMarquee('Q-SYN-2', 7, { reponse: 'ne sait pas', posees: ['Q-SYN-1'], reponses: F.autres('lama', 'tapir') })] });
+  const x = F.entree('option lama', s, Object.assign(hist(7, 8), { tour_id: 9 }));
+  const d = P.decider(x);
+  egal([d.ligne, d.n_questions, d.troisieme], ['10 bis', 2, 'refusee:observation']);
+  const e = { question: F.questionRendue('Q-SYN-3', F.autres('bison', 'renard')), message: 'option lama', secteur: 'putting', session: s, questions_posees: d.appel.parametres.questions_posees };
+  egal(evaluer(Object.assign({ decision: d.decision, ops_tour: d.ops }, e)).motif, 'troisieme_refusee:observation');
+  const m = P.marquer(entreeMarque({ tour_id: 9, session: s, historique: x.historique, delta: d.ops, decision: d.decision, question_id: d.question_id }));
+  egal(m.reemissions.map(r => [r.id, r.diag.observe, r.reponse]), [['Q-SYN-2', true, 'option lama']]);
+  const s2 = apres(s, m);
+  egal(evaluer(Object.assign({}, e, { session: s2 })).motif, 'troisieme_refusee:observation', 'au tour suivant');
+  const clos = apres(s2, P.marquer(entreeMarque({ tour_id: 10, session: s2, historique: [{ tour_id: 9 }], delta: [], decision: 'aucune', forme: 'conseil', reponse_servie: 'Phrase synthétique.' })));
+  egal(clos.questions.map(q => [q.diag.clos, q.diag.observe === true]), [[true, false], [true, true]]);
+  const c7 = { questions: [F.questionEosMarquee('Q-SYN-1', 6, { reponse: 'ne sait pas' }), F.questionEosMarquee('Q-SYN-2', 7, { posees: ['Q-SYN-1'], reponses: F.autres('lama', 'tapir') })] };
+  const y = F.entree('en fait non, la variante girafe', c7, Object.assign(hist(7), { tour_id: 8 })), d7 = P.decider(y);
+  egal([d7.ligne, d7.decision], [7, 'corriger']);
+  const m7 = P.marquer(entreeMarque({ tour_id: 8, session: c7, historique: y.historique, delta: d7.ops, decision: d7.decision, question_id: d7.question_id }));
+  return exige(!j(m7.delta).includes('observe'), 'la ligne 7 ne pose pas « observe »');
+});
+// EOS lue par le modèle au tour 8 ; « avecQuestion » : le modèle pose sa propre question au même tour
+const lecture8 = avecQuestion => { const s = eosM(7); const x = F.entree('cela dépend', s, Object.assign(hist(7), { tour_id: 8 })), d = P.decider(x);
+  return apres(s, P.marquer(entreeMarque({ tour_id: 8, session: s, historique: x.historique, delta: avecQuestion ? [...d.ops, opQ(8)] : d.ops, decision: d.decision, question_id: d.question_id, reponse_comprise: { statut: 'reponse', valeur: 'variante girafe' }, forme: 'diagnostic' }))); };
+const tourDe = (session, tour, message, opts, plus, marquage) => {
+  const x = F.entree(message, session, Object.assign({ tour_id: tour, historique: Array.from({ length: tour - 7 }, (z, i) => ({ tour_id: 7 + i })) }, plus || {})), d = P.decider(x, opts);
+  const m = P.marquer(entreeMarque(Object.assign({ tour_id: tour, session, historique: x.historique, delta: d.ops, decision: d.decision, question_id: d.question_id, appel: d.appel, forme: 'diagnostic', fil: (opts && opts.fil) ? { secteur: opts.fil } : { secteur: 'putting' } }, marquage || {})));
+  return { d, s: apres(session, m) };
+};
+t('TA-43 L-5 points 1 et 2 : « q-<tour> » active après la lecture : 10 ter avec les causes ; lignes 4 et 8 devant, « differe » conservé', () => {
+  const s = lecture8(true);
+  egal([s.questions[0].reponse, s.questions[0].diag.differe, s.questions[0].diag.tour, s.questions[1].id], ['variante girafe', true, 8, 'q-8']);
+  const a = tourDe(s, 9, 'cela dépend', {}, {}, { message_court: true });
+  egal([a.d.ligne, a.d.decision, a.d.question_id, a.d.ops, a.d.consigne.lire_reponse, a.d.appel.parametres.causes], ['10 ter', 'poursuivre', 'Q-SYN-1', [], true, ['C-SYN-GIRAFE']]);
+  egal([a.d.n_questions, a.d.troisieme], [2, 'permise']);
+  egal([a.s.questions[0].diag.differe, a.s.questions[1].reponse], [false, 'répondue'], 'appel fait ; « q-<tour> » fermée selon §1.5');
+  const suspendu = tourDe(s, 9, 'au fait, autre propos', {});
+  egal([suspendu.d.ligne, suspendu.s.questions[0].diag.differe], [4, true]);
+  const nsp = tourDe(s, 9, 'je ne sais pas', {}, {}, { forme: null });
+  egal([nsp.d.ligne, nsp.d.appel, nsp.s.questions[0].diag.differe, nsp.s.questions[1].reponse], [8, null, true, 'ne sait pas']);
+  const retour = tourDe(nsp.s, 10, 'revenons à la question', {});
+  egal([retour.d.ligne, retour.d.appel.parametres.causes], ['10 ter', ['C-SYN-GIRAFE']], 'appel conservé');
+  return egal(retour.s.questions[0].diag.differe, false);
+});
+t('TA-43 L-5 points 1 et 3 : digression puis demande : appel fait une seule fois ; sans condition, aucun appel ; clos : aucun appel', () => {
+  const s = lecture8(false);
+  const dig = tourDe(s, 9, 'un propos sur le bunker', { secteur_message: 'bunker', fil: 'bunker' });
+  egal([dig.d.appel, dig.s.questions[0].diag.differe], [null, true]);
+  const rien = tourDe(dig.s, 10, 'un propos', {});
+  egal([rien.d.decision, rien.d.appel, rien.s.questions[0].diag.differe], ['aucune', null, true], 'aucune des quatre conditions');
+  egal(tourDe(dig.s, 10, 'aide moi', Object.assign({ fil: 'fers' }, demande)).d.ligne === '10 ter', false, 'demande sur un autre secteur');
+  const dem = tourDe(rien.s, 11, 'aide moi', Object.assign({ fil: 'putting' }, demande));
+  egal([dem.d.ligne, dem.d.appel.parametres.causes, dem.s.questions[0].diag.differe], ['10 ter', ['C-SYN-GIRAFE'], false]);
+  const encore = tourDe(dem.s, 12, 'aide moi', Object.assign({ fil: 'putting' }, demande));
+  egal(encore.d.ligne, 11, 'un seul appel');
+  const l11 = tourDe(dig.s, 10, 'au fait, aide moi', Object.assign({ fil: 'putting' }, demande));
+  egal([l11.d.ligne, l11.d.decision, l11.s.questions[0].diag.differe], [11, 'ouvrir', false], 'ligne 11 avec un appel sur le secteur : usage');
+  egal(tourDe(dig.s, 10, 'au fait, aide moi', Object.assign({}, grandJeu, { fil: 'putting' })).s.questions[0].diag.differe, true, 'ligne 11 sans appel : « differe » reste');
+  const clos = tourDe(dig.s, 10, 'un propos', {}, {}, { forme: 'conseil', reponse_servie: 'Phrase synthétique.' });
+  egal([clos.s.questions[0].diag.clos, clos.s.questions[0].diag.differe], [true, false]);
+  return egal(tourDe(clos.s, 11, 'revenons à la question', {}).d.appel, null, 'clos : aucun appel');
+});
+const connu = (plus, plusDiag) => ({ questions: [F.questionEosMarquee('Q-SYN-1', 3, Object.assign({ reponse: 'variante girafe' }, plus || {}), plusDiag)] });
+const l11 = (session, appel, opts) => P.decider(F.entree('aide moi', session, hist(7, 8)), Object.assign({ demande: true, famille: 'technique', fil: 'putting', appel_ouverture: appel === undefined ? F.appelOuverture() : appel }, opts || {}));
+t('TA-44 L-5 point 4, même symptôme : identifiants et causes transmis, question comptée et non reproposée', () => {
+  const s = gele(connu()), d = l11(s);
+  egal([d.ligne, d.decision, d.n_questions, d.compte_motif, d.question_source], [11, 'ouvrir', 1, null, 'eos']);
+  egal(d.appel.parametres, { intention: 'sentrainer', symptome: 'PUT-SYN', index: null, questions_posees: ['Q-SYN-1'], causes: ['C-SYN-GIRAFE'] });
+  egal(d.suite, { questions_posees: ['Q-SYN-1'], fil: null });
+  const avec = F.appelOuverture(); avec.parametres.causes = ['C-SYN-0'];
+  egal(l11(s, gele(avec)).appel.parametres.causes, ['C-SYN-0'], 'causes de l\'appel conservées');
+  const ev = evaluer({ question: F.questionRendue('Q-SYN-1'), message: 'aide moi', secteur: 'putting', session: s, questions_posees: d.suite.questions_posees });
+  egal([ev.poser, ev.motif], [false, 'deja_posee']);
+  for (const x of [connu({}, { clos: true }), connu({}, { secteur: 'fers' }), { questions: [F.questionEos('Q-SYN-1', { reponse: 'variante girafe' })] }, connu({ reponse: 'non posée' })]) {
+    const n = l11(x);
+    egal([n.suite, n.appel], [null, F.appelOuverture()], 'hors du diagnostic');
+  }
+  const a = H.jouer(P, [
+    { message: 'aide moi', opts: demande, resultat: F.questionRendue('Q-SYN-1', F.autres('lama', 'tapir')) },
+    { message: 'option lama', forme: 'diagnostic' },   // pas une conclusion : le diagnostic reste ouvert
+    { message: 'au fait, un propos sur le bunker', fil: 'bunker', secteur_message: 'bunker' },
+    { message: 'aide moi', opts: demande, resultat: F.questionRendue('Q-SYN-1', F.autres('lama', 'tapir')) },
+  ]);
+  return egal([a.journal[3].ligne, a.journal[3].posee, a.journal[3].motif, a.journal[3].appel.parametres.causes], [11, false, 'deja_posee', ['C-SYN-lama']]);
+});
+t('TA-44 L-5 point 4, autre symptôme : paramètres inchangés, « deja_posee » et AR-1 actifs', () => {
+  const autre = F.appelOuverture(); autre.parametres.symptome = 'PUT-SYN-B';
+  const s = gele(connu()), d = l11(s, gele(autre));
+  egal([d.appel, d.suite, d.n_questions], [autre, { questions_posees: ['Q-SYN-1'], fil: null }, 1]);
+  const e = plus => evaluer(Object.assign({ message: 'aide moi', secteur: 'putting', session: s, questions_posees: d.suite.questions_posees }, plus));
+  egal(e({ question: F.questionRendue('Q-SYN-1') }).motif, 'deja_posee');
+  const r = e({ question: F.questionRendue('Q-SYN-3') });
+  return egal([r.motif, r.filtre_connu], ['deja_connue', { applique: true, source: 'session' }]);
+});
+t('TA-45 L-11 : question EOS proposée après une question du modèle : « eos », compte inchangé', () => {
+  const session = { questions: [F.questionModele(8)] };
+  const ev = evaluer({ question: F.questionRendue('Q-SYN-1'), message: 'aide moi', secteur: 'putting', session });
+  egal([ev.poser, ev.n_questions, ev.question_source], [true, 2, 'eos']);
+  egal(P.compterQuestions({ famille: 'technique', competence: true, secteur: 'putting', session, questions_posees: [] }).source, 'modele', 'le compte garde sa description');
+  const deb = P.evaluerQuestion({ famille: 'debrief', question: F.questionRendue('Q-SYN-1'), message: 'suite', messages_fil: [], session: {}, fil: [] });
+  egal(deb.question_source, 'debrief');
+  return egal(evaluer({ question: null, secteur: 'putting', session }).question_source, 'aucune');
+});
+t('TA-46 L-10 : un retour qui nomme un autre secteur ne reprend pas la question en sommeil', () => {
+  const dec = (msg, opts) => { const d = P.decider(F.entree(msg, eosM(7), hist(7, 8)), opts); return [d.ligne, d.decision, d.ops.length]; };
+  egal(dec('revenons au bunker', { secteur_message: 'bunker' }), [12, 'aucune', 0]);
+  egal(dec('revenons au bunker', Object.assign({ secteur_message: 'bunker', fil: 'bunker' }, grandJeu)), [11, 'repondre_direct', 0]);
+  egal(dec('revenons à la question', {}), [10, 'reprendre', 1], 'sans secteur nommé : inchangé');
+  return egal(dec('revenons au putting', { secteur_message: 'putting' }), [10, 'reprendre', 1]);
 });
 
 // ===================== recopies et contrat =====================
@@ -618,7 +809,8 @@ t('code gelé « Comprendre et sélectionner » : une demande au grand jeu sans 
 
 // ===================== bilan =====================
 const attendus = ['TA-01', 'TA-02', 'TA-03', 'TA-04', 'TA-05', 'TA-06', 'TA-07', 'TA-09', 'TA-10', 'TA-11', 'TA-16', 'TA-17', 'TA-18', 'TA-19', 'TA-23',
-  'TA-25', 'TA-26', 'TA-27', 'TA-28', 'TA-29', 'TA-30', 'TA-31', 'TA-32', 'TA-33', 'TA-34', 'TA-35', 'TA-36', 'TA-37', 'TA-38', 'TA-39'];
+  'TA-25', 'TA-26', 'TA-27', 'TA-28', 'TA-29', 'TA-30', 'TA-31', 'TA-32', 'TA-33', 'TA-34', 'TA-35', 'TA-36', 'TA-37', 'TA-38', 'TA-39',
+  'TA-40', 'TA-41', 'TA-42', 'TA-43', 'TA-44', 'TA-45', 'TA-46'];
 const absents = attendus.filter(id => !res.some(r => r.nom.startsWith(id + ' ')));
 const echecs = res.filter(r => !r.ok);
 const bilan = { suite: 'v0.4.3 L1-L2', total: res.length, reussis: res.length - echecs.length, echecs: echecs.length, ignores: 0, identifiants_attendus: attendus.length, identifiants_absents: absents,

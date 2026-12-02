@@ -1,16 +1,16 @@
 {
  "suite": "v0.4.3 L1-L2",
- "total": 50,
- "reussis": 50,
+ "total": 62,
+ "reussis": 62,
  "echecs": 0,
  "ignores": 0,
- "identifiants_attendus": 30,
+ "identifiants_attendus": 37,
  "identifiants_absents": [],
  "empreintes": {
-  "module": "498b212c47deaf44ac606be2a60e34ee31f979828f71e99c9dc2fb7f206288c3",
-  "harnais": "1d48cfb5f815f3eaa11d0aef075d63894b48ce192bd39f854ffb74f5c31ce159",
+  "module": "30ab5c6c8a913c5bdc1ffb3f6d17bfaa2d92c209842aaf20141ffed3a93bbd5d",
+  "harnais": "0c15069f58dabb2a7d212b31b262ed763784413a5a51d6c1f76978f22b157ee9",
   "fixtures": "bf4b4bec04e960e5ca0b00d174b2af7c609126e40216cb429c95163bd915121c",
-  "tests": "b4768cdf8abde83c77c148d1df3cabc5e2c1bb806318bc059d4f7be3ebf27412"
+  "tests": "c158fa6cd18b8f4e766fc132a22d341688c159f20045841ac3f57f3245891ed8"
  },
  "resultats": [
   {
@@ -201,6 +201,66 @@
   {
    "groupe": "TA v1.3 arbitrages et clôtures",
    "nom": "TA-39 §1.5 : fermeture « répondue » (jamais lue comme une réponse), relance unique non comptée, puis « sans réponse »",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.4 portée des fermetures et arbitrages",
+   "nom": "TA-40 E-1, ligne 9 : un « ne sait pas » ou une demande directe d'un autre secteur ou d'un diagnostic clos n'est pas lu",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.4 portée des fermetures et arbitrages",
+   "nom": "TA-40 E-1, ligne 11 : secteur de la demande, jamais celui d'une question en sommeil d'un autre secteur",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.4 portée des fermetures et arbitrages",
+   "nom": "TA-41 L-3, EOS : « ne sait pas », conclusion sans « ? » : le diagnostic reste ouvert et le résultat est relu",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.4 portée des fermetures et arbitrages",
+   "nom": "TA-41 L-3, grand jeu : compte conservé ; contre-épreuves : sortie, tour hors historique, conclusion après 10 bis, réponse plus récente",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.4 portée des fermetures et arbitrages",
+   "nom": "TA-42 L-4, une question : après 10 bis, une deuxième est permise, la troisième refusée (motif « observation »)",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.4 portée des fermetures et arbitrages",
+   "nom": "TA-42 L-4, deux questions : refus au tour même ; « observe » réémis et conservé ; ligne 7 sans « observe »",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.4 portée des fermetures et arbitrages",
+   "nom": "TA-43 L-5 points 1 et 2 : « q-<tour> » active après la lecture : 10 ter avec les causes ; lignes 4 et 8 devant, « differe » conservé",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.4 portée des fermetures et arbitrages",
+   "nom": "TA-43 L-5 points 1 et 3 : digression puis demande : appel fait une seule fois ; sans condition, aucun appel ; clos : aucun appel",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.4 portée des fermetures et arbitrages",
+   "nom": "TA-44 L-5 point 4, même symptôme : identifiants et causes transmis, question comptée et non reproposée",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.4 portée des fermetures et arbitrages",
+   "nom": "TA-44 L-5 point 4, autre symptôme : paramètres inchangés, « deja_posee » et AR-1 actifs",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.4 portée des fermetures et arbitrages",
+   "nom": "TA-45 L-11 : question EOS proposée après une question du modèle : « eos », compte inchangé",
+   "ok": true
+  },
+  {
+   "groupe": "TA v1.4 portée des fermetures et arbitrages",
+   "nom": "TA-46 L-10 : un retour qui nomme un autre secteur ne reprend pas la question en sommeil",
    "ok": true
   },
   {

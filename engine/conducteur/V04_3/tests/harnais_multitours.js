@@ -43,8 +43,9 @@ function jouer(P, tours, sessionInitiale) {
     let ev = null, decision = d.decision;
     const appel = d.appel || x.appels.find(a => a.capacite === 'eos.consulter') || null;   // appel de la politique, sinon celui de « (base) » ou de S-5
     if (appel) {
-      const posees = appel.parametres.questions_posees || [];
-      ev = P.evaluerQuestion({ famille: 'technique', question: t.resultat || null, decision, message: t.message, messages_fil: t.messages_fil || messages, session, ops_tour: delta, secteur: fil, questions_posees: posees });
+      const posees = appel.parametres.questions_posees || [];   // ce que « Sortie » enregistre : les paramètres de l'appel
+      const connues = d.suite && d.suite.questions_posees ? d.suite.questions_posees : posees;   // v1.4 §4 : « suite.questions_posees » passe à l'évaluation quand elle existe
+      ev = P.evaluerQuestion({ famille: 'technique', question: t.resultat || null, decision, message: t.message, messages_fil: t.messages_fil || messages, session, ops_tour: delta, secteur: fil, questions_posees: connues });
       if (d.a_confirmer) decision = P.issueOuverture(ev);
       if (ev.poser) delta.push({ op: 'question', id: t.resultat.id, cle: 'eos_diagnostic', texte: t.resultat.libelle, reponses: copie(t.resultat.reponses), symptome: appel.parametres.symptome || null, intention: appel.parametres.intention || 'sentrainer', posees: copie(posees), causes_precedentes: appel.parametres.causes || null, secteur: 'putting' });
     }
@@ -52,7 +53,7 @@ function jouer(P, tours, sessionInitiale) {
     if (questionModele) delta.push({ op: 'question', id: 'q-' + (tour_id === null ? 'x' : tour_id), texte: questionModele });   // forme du relevé D-1
     const reponse = 'réponse synthétique ' + (i + 1) + ((ev && ev.poser) || questionModele ? ' ?' : '');
     const m = P.marquer({ comprehension_v04: t.comprehension_v04 !== false, tour_id, session, historique, delta, decision, question_id: d.question_id, forme: t.forme || null, rk9: { appliquee: !!t.rk9 }, fil: fil ? { secteur: fil } : null,
-      demande: !!opts.demande, message_court: !!t.message_court, reponse_comprise: t.reponse_comprise || null, reponse_servie: reponse, questions_posees: [] });
+      demande: !!opts.demande, message_court: !!t.message_court, reponse_comprise: t.reponse_comprise || null, reponse_servie: reponse, questions_posees: [], appel: d.appel });
     session = fusionT3(session, m.delta);
     messages.push(t.message);
     historique.push({ message: t.message, reponse, tour_id });

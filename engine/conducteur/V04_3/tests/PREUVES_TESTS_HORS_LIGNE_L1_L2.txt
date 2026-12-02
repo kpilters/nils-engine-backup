@@ -36,6 +36,18 @@ OK    [TA v1.3 arbitrages et clôtures] TA-36 A-7 : « variante girafe plutôt �
 OK    [TA v1.3 arbitrages et clôtures] TA-37 aux quatre décisions de sortie, aucune question rendue n'est posée, comptée ni marquée posée
 OK    [TA v1.3 arbitrages et clôtures] TA-38 ligne 10 ter : question EOS fermée par la lecture du modèle, appel au tour suivant ; « autre » : « sans réponse », sans causes ni reformulation
 OK    [TA v1.3 arbitrages et clôtures] TA-39 §1.5 : fermeture « répondue » (jamais lue comme une réponse), relance unique non comptée, puis « sans réponse »
+OK    [TA v1.4 portée des fermetures et arbitrages] TA-40 E-1, ligne 9 : un « ne sait pas » ou une demande directe d'un autre secteur ou d'un diagnostic clos n'est pas lu
+OK    [TA v1.4 portée des fermetures et arbitrages] TA-40 E-1, ligne 11 : secteur de la demande, jamais celui d'une question en sommeil d'un autre secteur
+OK    [TA v1.4 portée des fermetures et arbitrages] TA-41 L-3, EOS : « ne sait pas », conclusion sans « ? » : le diagnostic reste ouvert et le résultat est relu
+OK    [TA v1.4 portée des fermetures et arbitrages] TA-41 L-3, grand jeu : compte conservé ; contre-épreuves : sortie, tour hors historique, conclusion après 10 bis, réponse plus récente
+OK    [TA v1.4 portée des fermetures et arbitrages] TA-42 L-4, une question : après 10 bis, une deuxième est permise, la troisième refusée (motif « observation »)
+OK    [TA v1.4 portée des fermetures et arbitrages] TA-42 L-4, deux questions : refus au tour même ; « observe » réémis et conservé ; ligne 7 sans « observe »
+OK    [TA v1.4 portée des fermetures et arbitrages] TA-43 L-5 points 1 et 2 : « q-<tour> » active après la lecture : 10 ter avec les causes ; lignes 4 et 8 devant, « differe » conservé
+OK    [TA v1.4 portée des fermetures et arbitrages] TA-43 L-5 points 1 et 3 : digression puis demande : appel fait une seule fois ; sans condition, aucun appel ; clos : aucun appel
+OK    [TA v1.4 portée des fermetures et arbitrages] TA-44 L-5 point 4, même symptôme : identifiants et causes transmis, question comptée et non reproposée
+OK    [TA v1.4 portée des fermetures et arbitrages] TA-44 L-5 point 4, autre symptôme : paramètres inchangés, « deja_posee » et AR-1 actifs
+OK    [TA v1.4 portée des fermetures et arbitrages] TA-45 L-11 : question EOS proposée après une question du modèle : « eos », compte inchangé
+OK    [TA v1.4 portée des fermetures et arbitrages] TA-46 L-10 : un retour qui nomme un autre secteur ne reprend pas la question en sommeil
 OK    [L1 recopies et listes fermées] « apparier » : bloc CS l. 110-114 recopié à l'identique (extrait et nœud gelé), ligne citée
 OK    [L1 recopies et listes fermées] autres recopies : CS l. 88, l. 115, l. 214 identiques ; normalisation équivalente à CS l. 9
 OK    [L1 recopies et listes fermées] motifs : chaque expression du contrat (§B6.1, v1.1 §B4.1) est présente telle quelle dans le module
@@ -49,4 +61,4 @@ OK    [L2 harnais multitours et fusion T3] six tours synthétiques : question, r
 OK    [D-1 relevé : forme de q-<tour>] candidat 0da0d185… : q-<tour> = { op, id, texte, sujet_id seulement si un sujet existe } ; ni cle, ni secteur, ni tour, ni fil
 OK    [D-1 relevé : forme de q-<tour>] code gelé « Comprendre et sélectionner » : une demande au grand jeu sans compétence ne pose aucun sujet (sujet_id absent, ou hérité d'un autre thème)
 
-50 / 50 ; échecs 0 ; ignorés 0 ; identifiants TA exigés 30 / 30
+62 / 62 ; échecs 0 ; ignorés 0 ; identifiants TA exigés 37 / 37
