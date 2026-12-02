@@ -1822,3 +1822,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Avant L0** : précision d'ATHÉNA à ENG-09 v1 §5.1 (le « et … » en tête ne doit pas rompre le fil technique).
 - **Q-D** (Kris, « je ne sais pas ») : posée avec la version à tester ; défaut : aucune autre question à ce tour.
 - **Lancé** : reprise de L1-L2 (DEVOS, `eng/v043`), puis qualification.
+
+## D-123. QUAL-V043-L1L2 : L1 refusé (E-1), L2 accepté ; cycle de correction n° 1
+
+- **Date** : 02/12/2026. **Consigné par** : ZEUS. Le refus de QUALYS s'impose : rien n'est fusionné de L1-L2.
+- **E-1** : au grand jeu, la permission d'une troisième question lit les fermetures de toutes les questions EOS de la session (autre secteur compris) ; NILS conclurait trop tôt. 50/50 rejoués, 110 contrôles propres, 107 conformes.
+- **Ordre** : ATHÉNA (L-3, L-4, L-5, L-11 ; précision ENG-09 §5.1 avant L0), puis DEVOS (E-1 et arbitrages), puis requalification complète.
+- **Signalement** (`wc -l` de DEVOS sur `qualification/banc_qr/*`, sortie supprimée) [D DEVOS] : aucun contenu affiché ; à porter au prochain passage de SECURITY. Rappel dans les mandats : aucune commande globale sur le banc QR.
