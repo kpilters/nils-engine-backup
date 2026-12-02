@@ -1854,3 +1854,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Demandes de Kris** : lancer immédiatement l'import et les campagnes comparatives ; confirmer les dépendances de recette et vérifier le plafond de consommation OpenAI sans nouvel audit ; signaler toute anomalie élargissant significativement le risque accepté ; priorité : comparatif v0.4.1 → v0.4.2 → v0.4.2-r et une version qu'il puisse tester.
 - **Organisation (ZEUS)** : HÉPHAÏSTOS fait 12 bis et 12 ter, puis joue les trois campagnes publiques par `campagne.ps1` (D-112), ce qui évite les allers-retours entre agents ; QUALYS garde la notation, la lecture, le verdict et les parties réservées. Écart à la condition Q-2 et à l'intitulé du §B.5, assumé au titre de la règle ci-dessus ; les contrôles Q-1, Q-3 et Q-4 restent dus.
 - **Après le comparatif** : suppression des versions importées devenues inutiles (engagement de ZEUS à Kris).
+
+## D-126. Import fait ; publication de l'appelant en échec technique (HTTP 415) ; correctif court
+
+- **Date** : 02/12/2026. **Consigné par** : ZEUS.
+- **OPS-03** (`preparation/OPS/OPS-03-04_import_campagnes.md`) [D HÉPHAÏSTOS, journal du script] : v0.4.1 `fgMUFyq8iDMgbmjS`, v0.4.2 `tldnCqO3wxXzB1Nx`, v0.4.2-r `YyaAmB39959DcXtH` créés, inactifs ; appelant passé en APP-3, **non publié**, canal fermé, conducteur v0.4.2. Aucune campagne, coût 0.
+- **Dépendances de recette** : sur les candidats et l'appelant, uniquement les credentials et cibles de recette, API OpenAI ; aucun appel ouvert à tous ; aucune anomalie visible. Limites : politique non lue ; « Appels » hors périmètre (recette selon Kris, 30/11).
+- **Plafond OpenAI** : non observable par les agents ; demandé à Kris (non bloquant).
+- **Échec** : premier `publier` réel, `HTTP 415` (cause probable [I] : `Content-Type` ajouté par PowerShell à un POST sans corps). Pas de relance ni de contournement.
+- **Correctif (D-125, proportionné)** : DEVOS corrige le seul transport de `publier` ; une vérification courte de QUALYS et de SECURITY ; fusion ; fiche 06 ; reprise par HÉPHAÏSTOS.
