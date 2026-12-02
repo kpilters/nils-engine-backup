@@ -2062,3 +2062,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - Premier passage non concluant (traces désignées vides) ; second passage sur les transcriptions enregistrées des deux missions : **d'après ces transcriptions, aucun contenu non autorisé de `etudes/ATLAS-E02` n'a été restitué à ATLAS ; la première mission en a vu trois noms de fichiers.**
 - Limites : recherche par motifs, sans lecture intégrale ; d'autres documents du dépôt qui mentionnent ATLAS-E02 ont été lus par ATLAS ; le périmètre reste une règle de mandat.
 - Règle pour la suite : les recherches depuis la racine excluent ce dossier ; chaque mandat nomme les sous-dossiers.
+
+## D-150. P9 simplifiée présentée à Kris ; avis SECURITY ; attente du 11/12
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- `preparation/CONVERGENCE_V2/P9_A_RATIFIER.md` (ATHÉNA) ; `SEC-P9_avis.md` : ARB-S3 à ARB-S6 **favorables sous conditions** (pilote synthétique et données réelles distingués). Rien n'est ratifié.
+- **Rôle CORE** (repris, D-062) : ZEUS désigne ATHÉNA. Sa recommandation sur ARB-S4 et S5 est favorable ; la signature formelle sera recueillie avec l'avenant. Réserve de SECURITY : même auteur pour la proposition et pour CORE.
+- **Soumis à Kris** : ARB-S1, ARB-S2, ARB-S6 (principe), avec la phrase de risque de SECURITY.
+- **Attente mémoire du 11/12** (`ATTENTE_11_12.md`) : d'après D-049 et D-054, aucune action nécessaire ; base non consultée ; ni nuit ni fixture sur le compte concerné ; autre compte pour le carnet de test ; question facultative au responsable historique.
