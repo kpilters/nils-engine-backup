@@ -2055,3 +2055,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Clarifications autorisées** : interroger le responsable historique de MNEMO sur l'attente du 11/12 (sans rouvrir le chantier) ; vérification ciblée des traces sur l'incident de périmètre d'ATLAS.
 - **GO opérationnel** : étape 0 et préparatifs (constats EOS ; identité et accès recette ; essai de lecture mémorielle ; mesure du relevé ; préparation de la version A). **Non autorisés** : production, migration non autorisée, données réelles, POC Hindsight payant.
 - **Pilotage** : ZEUS pilote la convergence V2 ; Kris n'est saisi que des décisions produit structurantes, autorisations indispensables, risques significatifs et versions à tester ; pas de nouvel audit général ni de réécriture documentaire prématurée.
+
+## D-149. Incident de périmètre ATLAS : vérifié et clos
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur `preparation/CONVERGENCE_V2/SEC-TRACES_ATLAS.md`.
+- Premier passage non concluant (traces désignées vides) ; second passage sur les transcriptions enregistrées des deux missions : **d'après ces transcriptions, aucun contenu non autorisé de `etudes/ATLAS-E02` n'a été restitué à ATLAS ; la première mission en a vu trois noms de fichiers.**
+- Limites : recherche par motifs, sans lecture intégrale ; d'autres documents du dépôt qui mentionnent ATLAS-E02 ont été lus par ATLAS ; le périmètre reste une règle de mandat.
+- Règle pour la suite : les recherches depuis la racine excluent ce dossier ; chaque mandat nomme les sous-dossiers.
