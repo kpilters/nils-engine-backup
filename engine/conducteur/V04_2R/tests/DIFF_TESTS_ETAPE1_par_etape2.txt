@@ -1,0 +1,40 @@
+diff --git a/engine/conducteur/V04_2R/tests/tests_etape1.js b/engine/conducteur/V04_2R/tests/tests_etape1.js
+index 155dce3..961f4c2 100644
+--- a/engine/conducteur/V04_2R/tests/tests_etape1.js
++++ b/engine/conducteur/V04_2R/tests/tests_etape1.js
+@@ -76,2 +76,3 @@ t('empreinte SHA-256 de chaque nœud gelé (parameters complets) identique à l\
+-t('53 nœuds = 45 gelés + 8 v0.4 (6 de v0.4.2 + « Requête OpenAI (rédaction) » et « (reprise) » v0.4) ; noms et identifiants uniques', () => {
+-  exige(cand.nodes.length === 53 && new Set(cand.nodes.map(n => n.name)).size === 53 && new Set(cand.nodes.map(n => n.id)).size === 53, 'unicité');
++t('55 nœuds = 45 gelés + 10 v0.4 (6 de v0.4.2 + « Requête OpenAI (rédaction) » et « (reprise) » v0.4 + 2 « v0.4 Effort (banc) ») ; noms et identifiants uniques', () => {
++  // ENG-09 étape 2 (L-7) : attendu de l'étape 1 modifié (53 → 55), déclaré au rapport d'étape 2.
++  exige(cand.nodes.length === 55 && new Set(cand.nodes.map(n => n.name)).size === 55 && new Set(cand.nodes.map(n => n.id)).size === 55, 'unicité');
+@@ -79 +80 @@ t('53 nœuds = 45 gelés + 8 v0.4 (6 de v0.4.2 + « Requête OpenAI (rédaction)
+-  return exige(egal(ajoutes, ['Comprendre et sélectionner', 'Préparer la rédaction', 'Requête OpenAI (rédaction)', 'Requête OpenAI (reprise)', 'v0.4 Aiguillage', 'v0.4 Aiguillage seul ?', 'v0.4 Sortie (terminal)', 'v0.4 Validation et restitution'].sort()), ajoutes.join(',')) && ajoutes.length;
++  return exige(egal(ajoutes, ['Comprendre et sélectionner', 'Préparer la rédaction', 'Requête OpenAI (rédaction)', 'Requête OpenAI (reprise)', 'v0.4 Aiguillage', 'v0.4 Aiguillage seul ?', 'v0.4 Effort (banc) (rédaction)', 'v0.4 Effort (banc) (reprise)', 'v0.4 Sortie (terminal)', 'v0.4 Validation et restitution'].sort()), ajoutes.join(',')) && ajoutes.length;
+@@ -93 +94,2 @@ t('relation à V04_2 : codes différents = exactement 4 nœuds v0.4 (Comprendre
+-t('relation à V04_2 : « Comprendre et sélectionner » = V04_2 au module drapeaux.js près ; « v0.4 Aiguillage » = V04_2 au module drapeaux.js, au libellé de version et à l\'en-tête près', () => {
++t('relation à V04_2 : « Comprendre et sélectionner » et « v0.4 Aiguillage » conservent toutes les lignes de V04_2 (hors module drapeaux.js, libellé de version et en-tête), sauf la condition d\'entrée de « Comprendre » (élargie à comprehension_v04, lot C)', () => {
++  // ENG-09 étape 2 (lot C) : attendu de l'étape 1 modifié (les deux nœuds embarquent désormais le module du lot C), déclaré au rapport d'étape 2.
+@@ -96 +97,0 @@ t('relation à V04_2 : « Comprendre et sélectionner » = V04_2 au module drape
+-  exige(codesR['Comprendre et sélectionner'].replace(drR, () => dr42) === codes42['Comprendre et sélectionner'], 'Comprendre : autre différence que drapeaux.js');
+@@ -98 +99,4 @@ t('relation à V04_2 : « Comprendre et sélectionner » = V04_2 au module drape
+-  exige(nom(codesR['v0.4 Aiguillage'].replace(drR, () => dr42)) === nom(codes42['v0.4 Aiguillage']), 'Aiguillage : autre différence');
++  const retirees = nm => { const a = nom(codes42[nm].replace(dr42, () => '')).split('\n'), b = new Set(nom(codesR[nm].replace(drR, () => '')).split('\n')); return a.filter(l => !b.has(l)); };
++  const c = retirees('Comprendre et sélectionner'), g = retirees('v0.4 Aiguillage');
++  exige(c.length === 1 && /^if \(!D\.v2 \|\| D\.erreurs\.length \|\| \(D\.d\.selection_v04 !== true && D\.d\.debrief_v04 !== true\)\) return items;/.test(c[0]), 'Comprendre : ' + JSON.stringify(c));
++  exige(g.length === 0, 'Aiguillage : ' + JSON.stringify(g));
+@@ -115,0 +120,2 @@ t('connexions : celles de V04_2 + « (mémoire) » → nœud R-I → garde, pour
++  // ENG-09 étape 2 (lot B, voie G1, L-7) : « v0.4 Effort (banc) » entre la garde et l'appel HTTP ; attendu de l'étape 1 complété, déclaré au rapport d'étape 2.
++  for (const e of ['rédaction', 'reprise']) { const g = 'Garde budget (' + e + ')', n = 'v0.4 Effort (banc) (' + e + ')'; attendu[n] = attendu[g]; attendu[g] = [[n]]; }
+@@ -186 +192,2 @@ t('savoir_modele_v04 sans redaction_v04 : refus, motif drapeau_sans_prerequis:sa
+-t('effort_bas_banc hors banc : refusé (drapeau_banc_seul) ; comprehension_v04 et effort_bas_banc (étape 2, non livrés) : refus drapeau_non_livre, jamais d\'effet muet', () => {
++t('effort_bas_banc hors banc : refusé (drapeau_banc_seul) ; étape 2 : comprehension_v04 et effort_bas_banc (banc) livrés, acceptés ; plus aucun drapeau non livré', () => {
++  // ENG-09 étape 2 : attendu de l'étape 1 modifié (refus « drapeau_non_livre » sans objet une fois les lots C et B livrés, écart E-1 de l'étape 1), déclaré au rapport d'étape 2.
+@@ -188,2 +195,2 @@ t('effort_bas_banc hors banc : refusé (drapeau_banc_seul) ; comprehension_v04 e
+-  for (const k of ['comprehension_v04', 'effort_bas_banc']) { const b = DR.lireDrapeaux({ chaine: ['banc'], v04: { v: 2, drapeaux: { [k]: true } } }); exige(b.erreurs.join() === 'drapeau_non_livre:' + k && b.d[k] === false && b.actifs.length === 0, k); }
+-  return 'ok'; });
++  for (const k of ['comprehension_v04', 'effort_bas_banc']) { const b = DR.lireDrapeaux({ chaine: ['banc'], v04: { v: 2, drapeaux: { [k]: true } } }); exige(!b.erreurs.length && b.d[k] === true && b.actifs.join() === k, k); }
++  return exige(DR.NON_LIVRES.length === 0); });
+@@ -318 +325 @@ t('TP-05 couverture_eos : « couvert » (résultat EOS présent), « non_couvert
+-  exige(egal(Object.keys(prov({})), ['version', 'declaree', 'couverture_eos', 'eos', 'coherence']) && egal(Object.keys(prov({}).eos), ['resultats', 'passages_utilises', 'question_diagnostic']) && prov({}).version === 'nils.v04.provenance@1', 'forme du contrat §4');
++  exige(egal(Object.keys(prov({})), ['version', 'declaree', 'couverture_eos', 'eos', 'coherence']) && egal(Object.keys(prov({}).eos), ['resultats', 'passages_utilises', 'question_diagnostic', 'prescriptions_servies']) && prov({}).version === 'nils.v04.provenance@2', 'forme du contrat v1.3 §1.3');   // ENG-09 v1.3 (C-24) : attendu de l'étape 1 modifié, déclaré au rapport d'étape 2
