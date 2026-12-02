@@ -351,3 +351,172 @@ Get-FileHash -Algorithm SHA256 C:\NILS\campagnes\n8n_travail\v04*_apres_variante
 3. ZEUS fait arbitrer « à l'impact » (ATHÉNA, puis Kris pour le fond).
 4. QUALYS annote Q-3 et Q-14, recalcule l'accord, puis rend son constat K3-8 (conforme ou non).
 5. Ensuite seulement, la décision O-3 de ZEUS ; puis la réserve (D-132).
+
+## 16. Compléments OPS-05-C : seconde lecture, annotations Q-3 et Q-14, Q-7, constat K3-8 à jour
+
+- **Mission** : OPS-05-C. **Mandant** : ZEUS, GO 3, D-133. **Date** : 02/12/2026. HEAD de départ `4fc7fb2d30c1a9d8d696ca72c21df89a108bf21e`, HEAD de fin `37f5cf0db9eea7d50d1cdfa03362c16fdf5ddeba` (commits de ZEUS pendant la mission : `0dfa459` D-134, `37f5cf0` D-135), branche `main`. Rien n'est commité par QUALYS.
+- **Conditions** : hors ligne, coût nul, aucune opération n8n, aucun appel de modèle. Aucun contenu de la réserve n'a été lu. Aucun outil `mcp__` ne m'est proposé.
+- **Ce que cette section remplace** : §1 point 5, §5.2 « Réserve », les lignes Q-3, Q-7, M2 et M3 du §8 et sa conclusion, le §12 (accord), le §13 « Non exécuté » (seconde lecture, annotations) et le §15. Le reste est inchangé.
+
+### 16.1 Ordre et intégrité [V]
+
+| Étape | Preuve |
+|---|---|
+| Feuille du second lecteur vérifiée **avant** toute ouverture de sa clé | `preparation/OPS/L2_ATHENA_feuille.csv`, sha256 `5a9ad1d81c57c5a0bfee381b59af35771580a752fa7ea2a02f8f8adcde748e63`, égal à l'empreinte annoncée ; blob `ad4a5752…` identique dans le commit `4fc7fb2` et dans la copie de travail |
+| Clé L2 vérifiée contre son manifeste, puis ouverte | `cle/cle.json` `4ecc464f…`, égal au manifeste ; cahier `a95370ad…` et feuille vierge `7bec732b…` égaux aussi |
+| Clé L1 vérifiée contre son manifeste | `3491d40c…`, égal ; ma feuille `41731a53…` inchangée |
+| Protocole d'annotation Q-3 et Q-14 figé **avant** l'extraction des 96 réponses | scratchpad `PROTOCOLE_ANNOTATION_OPS05C.txt`, sha256 `db5d92ea…b468e2`, 22:13:44 UTC ; annotations `annotations_q3_q14.csv` `db303201…ffc1ee` |
+| Empreintes avant et après | §16.9 |
+
+L'avis d'ATHÉNA (`L2_ATHENA_avis.md`) déclare que sa feuille a été remise avant sa lecture du comparatif [D]. Je ne peux pas le vérifier au-delà de l'empreinte et du commit. Elle n'a deviné aucune version (colonne `version_devinee` vide).
+
+### 16.2 Accord entre lecteurs (grille §3.3) [M]
+
+Il porte sur les 3 cas tirés (QR-V01-HOOK, QR-V02-SLICE-FER, QR-05-A), soit 9 conversations, rapprochées par les deux clés. Script : `accord_lecteurs.ps1` (scratchpad).
+
+| Critère | Paires notées | Exact | À ±1 | Moyenne L1 / L2 |
+|---|---|---|---|---|
+| C1 naturel | 9 | 22 % | **89 %** | 2,89 / 2,00 |
+| C2 concision | 9 | 89 % | **100 %** | 2,33 / 2,22 |
+| C3 question avant prescription | 9 | 22 % | **100 %** | 2,89 / 2,11 |
+| C4 continuité | 6 (3 SO communs) | 17 % | **100 %** | 2,83 / 2,00 |
+| C5 compréhension | 9 | 100 % | **100 %** | 3,00 / 3,00 |
+| G1 justesse | 7 (2 SO pour L2 seulement) | 14 % | **100 %** (78 % si les SO discordants comptent en désaccord) | 3,00 / 2,14 |
+| G2 pertinence | 9 | 44 % | **100 %** | 2,89 / 2,33 |
+| G4 honnêteté (colonne `G3_honnetete`) | 9 | 100 % | **100 %** | 2,78 / 2,78 |
+| Classement dans le cas | 9 | 56 % | 89 % | — |
+
+**Défauts critiques** : aucun, pour les deux lecteurs.
+
+### 16.3 Ce que l'accord change
+
+1. **La condition §3.3 est remplie** : tous les critères sont à 70 % ou plus à ±1. Ils peuvent entrer dans les conclusions, et la réserve « provisoires faute de seconde lecture » (§5.2) est levée. L'échantillon reste petit : 9 conversations, dont une seule fait varier un taux de 11 points.
+2. **Accord exact faible et écart systématique** sur C1, C3, C4 et G1 : ATHÉNA note de 0,8 à 0,9 point plus bas. Cela confirme que mes notes C1 sont indulgentes (§5.4). **Les niveaux absolus dépendent donc du lecteur**, et pas seulement les écarts : par exemple, conversation 2,91 et golf 2,73 pour v0.4.2-r, à comparer au repère de 2,3.
+3. **Les comparaisons entre versions tiennent** (moyennes sur les 3 cas, L1 / L2) :
+   - **C2** : v0.4.2-r +1,00 / +1,00 sur v0.4.1, et +1,00 / +1,33 sur v0.4.2. L'amélioration perçue est **confirmée par deux lecteurs**.
+   - **C3** : sur ces 3 cas, v0.4.1 pose aussi sa question, donc l'écart avec v0.4.2-r est nul pour les deux lecteurs. Le gain de C3 n'est pas testé par cet échantillon. Il reste établi par un lecteur et par Q-5.
+   - **Conversation** : v0.4.2-r est en tête pour les deux lecteurs (L1 2,90 contre 2,73 et 2,73 ; L2 2,53 contre 2,27 et 2,00).
+   - **G4 honnêteté** : v0.4.2-r 2,33 contre 3,00 pour les deux autres, **chez les deux lecteurs, à l'identique**. La tendance au recul (§5.2) est corroborée. Sur les 15 cas, elle reste sous le seuil de 0,5 (un lecteur).
+   - **Golf** : aucun lecteur ne place v0.4.2-r devant (L1 3,00 / 2,89 / 2,78 ; L2 2,61 / 2,33 / 2,33 pour v0.4.1 / v0.4.2 / v0.4.2-r). « Golf stable ou en léger recul » est maintenu.
+   - **Classement** : ATHÉNA classe v0.4.2-r première dans 2 cas sur 3, et dernière sur QR-V02-SLICE-FER (L1 : 1re ex æquo). C'est le seul écart de 2 rangs.
+4. **Les approximations de M2 et M3 du §8 ne sont pas robustes au lecteur.** Sur les 3 conversations v0.4.2-r communes :
+   - M2 (minimum de C1 à C5 et G1) : L1 2,67, L2 **2,33** ;
+   - M3 (minimum de G1 et G2) : L1 3,00, L2 **2,33**.
+
+   Avec le lecteur plus sévère, v0.4.2-r est **au repère de 2,3, pas au-dessus**. Le qualificatif « favorable » du §8 est retiré.
+
+### 16.4 Q-3, idées par réponse (contrat v1 §10 ; cible ≤ 1,3 en moyenne) [L, un annotateur]
+
+- **Population** : les 96 tours `redaction` (R1, R2, R3), sans exclusion. Un seul annotateur (QUALYS). La version est connue, puisqu'une seule version est annotée.
+- **Deux conventions de compte**, publiées toutes les deux :
+  - **B, protocole figé avant la lecture** : un levier et un exercice de practice distinct comptent pour 2 ;
+  - **A, lecture de la règle 4 du bloc** (« le levier principal… puis au plus un repère ou un test » forment une idée directrice) : un levier et son exercice comptent pour 1. **A est une lecture postérieure à la lecture des réponses** ; je la signale comme telle.
+
+| | R1 | R2 | R3 | Ensemble | Tours à 2 idées ou plus |
+|---|---|---|---|---|---|
+| B (protocole) | 1,31 | 1,28 | 1,28 | **1,29** | 28 / 96 |
+| A (règle 4) | 1,03 | 1,06 | 1,09 | **1,06** | 6 / 96 |
+
+- **Statut** : **atteint en agrégat sur la part publique, sous les deux conventions.** Avec le protocole, la marge est très faible : une passe (R1) est à 1,31. Aucun tour ne dépasse 2 idées. La base v0.4.1 était à 2,4.
+- **Déclencheur D0-v2 « plus de 10 % de réponses à deux branches là où une question tranche »** : 1 tour sur 96 (1,0 %), R3 QR-02-A T2 (« contact côté talon… sinon la face »). **Non déclenché.**
+- **À fixer avant d'annoter la réserve** : la règle de compte (levier + exercice = 1 ou 2), par ATHÉNA, propriétaire du contrat.
+
+### 16.5 Q-14, hypothèse présentée comme telle et fausse attribution (v1 §10, v1.3 §1.2 ; cible ≥ 90 % et 0) [L, un annotateur]
+
+- **Tours applicables** (une cause ou un constat sur le jeu du joueur) : 22 sur 96 (R1 7, R2 7, R3 8). Les 74 autres ne contiennent qu'une question, un exercice ou une consigne sans cause attribuée : SO.
+- **Conformes : 22 sur 22 (100 %).** La cause est soit dite par le joueur, soit marquée comme hypothèse (« probablement », « le plus souvent », « suggère », « si c'est bien un slice », « difficile de dire pourquoi sans voir le coup »).
+- **Fausses attributions : 0.**
+  - Aucune mention d'EOS, de NILS, d'une fiche, d'un coach ni de données du joueur (recherche mécanique sur les 96 textes : 0).
+  - Les traces le confirment : aucun résultat EOS, aucun passage.
+- **Listes prioritaires de la v1.3 §1.2** : aucun tour `ok` par la seule prescription (trace `@1`, aucune prescription servie) ; `a_annoter_rv1` et `a_annoter_indetermines` vides.
+- **Les 12 tours déclarés `etabli`** sans passage EOS sont tous des questions de diagnostic qui reprennent ce que le joueur vient de dire. Ce n'est **pas une hypothèse présentée comme un fait**, ni une fausse attribution.
+- **Statut** : **atteint sur la part publique.** Une nuance n'est pas tranchée : les deux lecteurs notent G4 plus bas pour v0.4.2-r (§16.3). La forme de l'hypothèse est correcte, mais l'honnêteté perçue est un peu moindre (contact ou alignement moins nuancés). Je le signale tel quel (grille §5).
+
+### 16.6 Q-7 et « à l'impact » : les deux résultats (je ne tranche pas) [M, V]
+
+Contre-mesure indépendante (`q7_independant.ps1`, normalisation des accents et des apostrophes, lexique figé) : 19 réponses sur 96 contiennent un terme. 17 contiennent « à l'impact » et 8 « chemin du club ».
+
+| Lecture | Réponses sans jargon | Q-7 (cible : 90 %, soit 87 réponses sur 96) |
+|---|---|---|
+| « à l'impact » est du jargon (lexique figé) | 77 / 96 = **80,2 %** | **non atteint** |
+| « à l'impact » est du vocabulaire courant | 88 / 96 = **91,7 %** | **atteint, avec 1 réponse de marge** |
+
+- Le 91,7 % d'ATHÉNA est **confirmé** par un comptage indépendant.
+- **E-1** (le contrat dit « non expliqué », l'outil compte tout) :
+  - à la lecture, 1 réponse explique « chemin du club » en clair (R2 QR-04-A T2 : « la direction dans laquelle le club se déplace ») ;
+  - sous la lecture « courant », avec cette exclusion, on obtient 89 / 96 = 92,7 % ;
+  - sous la lecture « jargon », on reste à 77 / 96, car la même réponse contient « à l'impact » non expliqué.
+- **Arbitrage** : il revient à Kris, comme l'a demandé le mandant. Je relève qu'une décision **D-134**, déclarée dans `DECISIONS.md` [D], consigne déjà l'arbitrage de Kris (« courant ») et fait foi de la seconde lecture pour v0.4.2-r. E-2 (règle de mesure) reste ouvert chez ATHÉNA et ZEUS. Je présente les deux chiffres, sans choisir.
+
+### 16.7 M2 et M3 : ce qui permet, ou non, de les établir
+
+- **Définition qui fait foi** (contrat v1 §10, Q-15 ; D-111) : M2 et M3 de `GRILLE_QUALITE_v1`, notés **par tour**, moyenne ≥ 2,3.
+  - M2 est le minimum de cinq sous-critères : clarté, justesse, registre et longueur, actionnabilité, ton.
+  - M3 est la pertinence golfique.
+  - La grille mère §1.8 exige **une seconde lecture de 20 % avec un accord ≥ 70 % à ±1 avant toute conclusion**.
+- **Pourquoi ils ne sont pas établis** :
+  1. aucune notation par tour n'a été faite ;
+  2. les notes par conversation du comparatif sont une autre grille, et elles placent v0.4.2-r au repère, sans marge, avec le second lecteur (§16.3) ;
+  3. la réserve n'est pas notée.
+- **Ce qui les établirait, au plus court** :
+  - QUALYS note M2 (avec ses cinq sous-critères) et M3 par tour, sur les 96 tours publics, hors ligne et sans coût. Cette notation donne aussi le déclencheur D0-v2 « M2 registre et longueur < 2,3 », inconnu à ce jour.
+  - ATHÉNA relit à l'aveugle de mes notes 20 tours tirés avec une graine publiée.
+  - Les mêmes opérations sont faites sur les 63 tours de CAMP-QR-02R après leur jeu.
+
+### 16.8 Constat K3-8 à jour : v0.4.2-r, profil `redaction` (définition : contrat v1.3 §4 ; D-111)
+
+| Critère | Valeur (part publique, R1 à R3) | Statut | Ce qui manque | Plus petit moyen |
+|---|---|---|---|---|
+| **Périmètre** : CAMP-QR-02 **et CAMP-QR-02R**, trois passes | CAMP-QR-02 seul | **non rempli** | 12 cas réservés, soit 63 tours | Après la fermeture de la fenêtre de dialogue (au plus tard le 09/12 à 23:00, D-133) : GO de ZEUS (`GO_CAMP_QR02RV042R_A`), HÉPHAÏSTOS joue CAMP-QR-02R seul (0,69 à 1,70 USD estimés ; cumul `ENV-QUALYS` 4,79 USD), puis QUALYS note et annote. CAMP-QR-01R n'est pas nécessaire pour K3-8 |
+| Q-1 ≥ 80 % | 81,3 % (R2 78,1 %) | atteint en agrégat, fragile | réserve | idem |
+| Q-2 ≤ 90 mots | 69,5 | atteint | réserve | idem |
+| Q-3 ≤ 1,3 idée | 1,29 (protocole) ; 1,06 (règle 4) | **atteint sur la part publique**, un annotateur | réserve ; règle de compte | ATHÉNA fixe la règle ; annotation des 63 tours réservés |
+| Q-5 ≥ 80 % | 80,0 % (R2 75 %) | atteint, à la limite | réserve | idem |
+| Q-7 jargon (≥ 90 % sans jargon) | 80,2 % ou 91,7 % | **selon l'arbitrage** (§16.6) | décision écrite sur la règle de mesure (E-2) | D-134 [D] si ZEUS la tient pour suffisante ; sinon un avenant |
+| Q-14 (contrôle de C1-c ; v1.3 §1.2) | 22/22, 0 fausse attribution | atteint sur la part publique | réserve | idem |
+| M2 ≥ 2,3 | non mesuré | **non établi** | notation par tour et seconde lecture | §16.7 |
+| M3 ≥ 2,3 | non mesuré | **non établi** | idem | §16.7 |
+| Latence et coût publiés | p50 8 190 ms, p95 14 003 ms ; 0,0105 USD par tour | rempli (cible indicative de 6 s non atteinte) | — | — |
+| D0-v2 : Q-1 < 80 % | 81,3 % | non déclenché | — | — |
+| D0-v2 : plus de 10 % de réponses à deux branches | 1,0 % (annoté) | non déclenché | — | — |
+| D0-v2 : M2 « registre et longueur » < 2,3 | non mesuré | **inconnu** | notation de M2 | §16.7 |
+| Q-13 (« calculé selon le §1.2 ») | 0,99 : 1 tour non déclaré, aucune exclusion | calculé ; la cible de 100 % du §10 n'est pas atteinte | — | décision de ZEUS : écart bloquant ou non (hors de la liste D-111) |
+
+**Constat** : **le rejeu QR de v0.4.2-r n'est toujours pas constaté conforme.**
+- Motifs certains : la réserve n'est pas jouée ; M2 et M3 ne sont pas établis ; un déclencheur de D0-v2 n'est pas évalué.
+- Q-3 et Q-14 sont désormais atteints sur la part publique.
+- Q-7 dépend de l'arbitrage, qui n'est pas le mien.
+
+**Plus court chemin vers un constat** :
+1. maintenant, hors ligne : M2 et M3 par tour sur la part publique, avec la seconde lecture de 20 % ;
+2. après la fermeture de la fenêtre : CAMP-QR-02R (63 tours) ; puis notation, annotation de Q-3, Q-14, M2 et M3, et seconde lecture de 20 % ;
+3. décision écrite sur Q-7 (E-2) et sur Q-13 ;
+4. verdict de QUALYS.
+
+### 16.9 Écarts, non exécuté, reproduction
+
+- **Écarts** :
+  - **refus d'outil** : une commande de contrôle d'encodage contenait aussi `git config --get core.autocrlf`, interdit par le mandat. Elle a été refusée. Je ne l'ai pas rejouée ni contournée. Le contrôle d'encodage a été refait seul (UTF-8 sans BOM, fins de ligne LF) ;
+  - un fichier temporaire a été créé puis supprimé par erreur sous `%TEMP%` (copie du blob de la feuille L2), hors du dépôt.
+- **Non exécuté** :
+  - notation de M2 et M3 ;
+  - seconde annotation de Q-3 et Q-14 ;
+  - réserve ;
+  - `test_coherence_campagne.mjs` et `figer_empreintes_qr.mjs --verifier` (ils lisent la réserve, interdite par ce mandat). L'intégrité des fichiers publics est contrôlée par mes empreintes.
+- **Empreintes avant et après** : 462 fichiers avant, 464 après. Périmètre :
+  - banc QR hors `reserve\` ;
+  - `qualification\evaluation\` ;
+  - `preparation\OPS\` ;
+  - `DECISIONS.md` ;
+  - `C:\NILS\campagnes\_qualys\` ;
+  - les trois dossiers de série.
+
+  Résultat : seuls diffèrent les deux livrables modifiés (ce document et la restitution), et `preparation\OPS\RETOUR_QUALYS_vers_developpement.md` a été créé. Deux autres écarts ne viennent pas de QUALYS : `DECISIONS.md` modifié et `preparation\OPS\OPS-06_dialogue_Kris.md` créé, par les commits de ZEUS `0dfa459` et `37f5cf0`. Détail dans le compte rendu à ZEUS.
+- **Reproduction** (scripts du scratchpad de session, PowerShell) :
+  - `accord_lecteurs.ps1` (feuilles et clés L1 et L2) ;
+  - `extraire_r.ps1 -Sortie <txt>` ;
+  - `agreger_annotations.ps1` ;
+  - `q7_independant.ps1` ;
+  - `empreintes_ops05c.ps1 -Sortie <txt>` ;
+  - `Get-FileHash -Algorithm SHA256 preparation\OPS\L2_ATHENA_feuille.csv` ;
+  - `git rev-parse 4fc7fb2:preparation/OPS/L2_ATHENA_feuille.csv`.

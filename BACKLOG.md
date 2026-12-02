@@ -29,7 +29,7 @@ GO 3. Commun à toutes les missions : pas de production, pas d'outil `mcp__`, au
 
 | Id | Chantier | État repris | Prochaine mission | Statut |
 |---|---|---|---|---|
-| V042R-E2 | v0.4.2-r étape 2 (lots C et B, RV-1) | contrat ENG-09 v1.3 ; environ 9,75 jours indicatifs au total | DEVOS, de préférence informé par le rejeu de l'étape 1 (OPS-04) | À LANCER |
+| V042R-E2 | v0.4.2-r étape 2 (lots C et B, RV-1) | contrat ENG-09 v1.3 ; environ 9,75 jours indicatifs au total | DEVOS, de préférence informé par le rejeu de l'étape 1 (OPS-04) | EN COURS (D-136) |
 | V043 | v0.4.3, entonnoir, vers l'Alpha | ENG-05 v1.2 proposé ; plan livré `preparation/ENG-05/PLAN_V043_v1.md` (proposé, V043-CADRAGE) ; pilote driving `preparation/F5/PILOTE_DRIVING_v1.md` (aucune connaissance départ structurée dans le dépôt, GJ-0.2 absent) | K et Z-3 statués (D-121) ; L1-L2 livrés `eng/v043`, non qualifiés ; ENG-05 v1.3 (ATHÉNA) puis ajustements et QUALYS ; L0 après 12 ter | EN COURS |
 | GJ | Grand jeu, driving pilote | GJ-0.3 méthode ; S3-G recommandée par ZEUS ; documents dans `docs/reference/graphrag/` | cadrage du pilote driving par ATHÉNA ; GJ-0.2 [I] | À LANCER |
 | GRAPH | GraphRAG | 9 documents de référence reçus (D-105) | rattaché à GJ (méthode `graphe-secteur-nils`) | À LANCER avec GJ |

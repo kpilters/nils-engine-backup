@@ -95,18 +95,30 @@ Les cas ont été désignés avant toute lecture. Extraits de la première rép�
 - **Situations connues** : ces 15 situations sont connues de l'équipe de développement, et une version a pu être ajustée à elles. Une série de situations gardées secrètes **reste à jouer**.
 - **Peu de répétitions** : trois par situation, c'est peu. Les écarts faibles sont des tendances.
 - **Aveugle imparfait** : la lecture « sans savoir la version » n'a pas tenu pour v0.4.2-r. Sa brièveté la trahit : 12 réponses devinées sur 12 tentatives. La préférence de lecture peut donc contenir un biais.
-- **Un seul lecteur** pour l'instant. Une seconde lecture (ATHÉNA) est prévue. Le fond golfique est à valider par vous.
+- **Deux lecteurs** (mise à jour du 02/12, OPS-05-C) :
+  - ATHÉNA a relu à l'aveugle 3 des 15 situations. Les deux lecteurs s'accordent à un point près sur tous les critères (de 89 à 100 %).
+  - ATHÉNA note toutefois près d'un point plus sévèrement le naturel, la question avant prescription, la continuité et la justesse.
+  - Les comparaisons entre versions tiennent : la réponse plus ajustée de v0.4.2-r est confirmée par les deux lecteurs. Mais les notes absolues (2,9 et 2,7 sur 3) dépendent du lecteur.
+  - Le fond golfique est à valider par vous.
 - **Base EOS** : l'appui sur EOS n'est mesurable qu'avec v0.4.2-r, et il y est nul.
 - **Repères** : ce sont des propositions, à fixer avec vous.
 
 ### Notre recommandation : la version à tester en dialogue
 
 - **La version qui vaut votre temps est v0.4.2-r avec le profil « rédaction ».** C'est la seule qui change ce que vous vivez. v0.4.2 n'apporte rien, et v0.4.2-r sans ce profil se comporte comme v0.4.2.
-- **QUALYS ne peut pas encore vous ouvrir ce profil.** La règle convenue (K3-8, D-111 O-3) exige un rejeu « conforme » constaté par QUALYS. Ce n'est pas le cas aujourd'hui, pour trois raisons :
-  - le vocabulaire sans jargon est à 80 % pour 90 % visés ;
-  - la règle « une idée par réponse » et les notes de qualité n'ont pas encore été annotées ni relues par un second lecteur ;
-  - une répétition sur trois est juste sous le repère de longueur.
-- **Ce qui débloquerait le profil** : la seconde lecture, votre avis sur « à l'impact » (jargon ou vocabulaire courant ?) et l'annotation par QUALYS. ZEUS décide ensuite. Ouvrir le profil avant serait une dérogation que seul ZEUS peut prendre, et elle doit être écrite.
+- **QUALYS ne peut pas encore vous ouvrir ce profil.** La règle convenue (K3-8, D-111 O-3) exige un rejeu « conforme » constaté par QUALYS. La seconde lecture et l'annotation sont faites (mise à jour du 02/12, OPS-05-C), et ce n'est **toujours pas** le cas :
+  - **désormais atteint**, sur les situations connues :
+    - « une idée par réponse » : 1,1 à 1,3 idée en moyenne selon la façon de compter, pour 1,3 au plus ;
+    - « une hypothèse présentée comme telle » : 22 cas sur 22, sans rien attribuer à tort à NILS ou à EOS ;
+  - **selon « à l'impact »** : le vocabulaire sans jargon est à 80 % si c'est du jargon, et à 92 %, de justesse, si c'est du vocabulaire courant. Votre arbitrage est consigné par ZEUS (D-134) ;
+  - **pas encore établies** : les notes de qualité des réponses et de pertinence golfique (M2, M3). Il faut les noter réponse par réponse et les faire relire par un second lecteur. Avec le lecteur le plus sévère, la seconde lecture les place juste au repère de 2,3, pas au-dessus ;
+  - **pas encore jouée** : la série de situations gardées secrètes, que la règle exige aussi ;
+  - une répétition sur trois reste juste sous le repère de longueur. C'est fragile, mais pas bloquant en moyenne.
+- **Ce qui débloquerait le profil** :
+  - la notation M2 et M3 avec une seconde lecture (hors ligne, sans coût) ;
+  - puis, après la fermeture de votre fenêtre de dialogue, la série secrète (environ 1 à 2 USD), notée de la même façon.
+  
+  ZEUS décide ensuite. Ouvrir le profil avant serait une dérogation que seul ZEUS peut prendre, et elle doit être écrite.
 - **Messages d'essai** : quand le profil vous sera ouvert, envoyez ces messages, de préférence dans cet ordre, dans une même conversation puis dans une conversation neuve.
 
   | # | Message | Ce qu'il faut observer |

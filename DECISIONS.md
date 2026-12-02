@@ -1931,3 +1931,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **OPS-06** (`preparation/OPS/OPS-06_dialogue_Kris.md`) [D HÉPHAÏSTOS] : v0.4.2-r publiée, appelant ouvert à la seule `CAMP-DIALOGUE-KRIS` jusqu'au **09/12/2026 23:00 (+01:00)** ; contrôle d'un tour abouti (`GO_CAMP_DLGCTRL_A`, 8,2 s, 0,008 USD) ; `ENV-KRIS` 0,058 USD sur 10. C-E3 : 31 fichiers portant le chemin du webhook supprimés ; un fichier de fermeture gardé.
 - **Portée** (SEC-PUB-CAND (b)) : recette, Kris seul, aucune donnée personnelle ; à fermer avant toute campagne QR ou réservée, et à l'échéance (qui ne dépublie rien).
 - **Restes** : anciens journaux du 30/11 sous `C:\NILS\campagnes\CAMP-DIALOGUE-KRIS\` portant l'hôte en clair (hors dépôt, à nettoyer au prochain passage d'HÉPHAÏSTOS) ; `dialoguer.ps1` non exécuté sur ce montage (même fonction d'envoi).
+
+## D-136. Compléments du comparatif ; K3-8 non conforme ; lancement de la v0.4.2-r étape 2 (L0)
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS, sur OPS-05-C (QUALYS).
+- Accord entre lecteurs : condition de la grille remplie à un point près ; accord exact faible (14 à 22 % sur quatre critères) ; ATHÉNA note 0,8 à 0,9 point plus bas. Gain de concision confirmé ; recul d'honnêteté corroboré ; avec les deux lecteurs, v0.4.2-r est à 2,33 pour un repère de 2,3. Q-3 atteint (1,29, ou 1,06 selon la règle 4), Q-14 atteint.
+- **K3-8 : non conforme** : CAMP-QR-02R non jouée ; M2 et M3 non établis. D-134 fait foi pour Q-7 (atteint, 91,7 %).
+- **Suite de la conformité** (regroupée) : après fermeture de la fenêtre de dialogue, CAMP-QR-02R, puis notation M2 et M3 des deux séries et seconde lecture. Règle de compte de Q-3 et précision E-1, E-2 : ATHÉNA avant l'annotation de la réserve.
+- **Refus d'outil** : une commande de QUALYS contenant `git config --get` a été refusée ; non rejouée.
+- **L0 lancé** (DEVOS, `eng/v042r-e2`). `main` garde le candidat `0da0d185…` jusqu'à ce que CAMP-QR-02R soit jouée et L0 qualifié.
