@@ -1924,3 +1924,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Principe produit** : les termes golfiques usuels ne sont pas du jargon, y compris pour un débutant ; NILS peut les expliquer quand c'est nécessaire. NILS doit **adapter son niveau de technicité à la connaissance et à l'expérience du joueur**. Cette capacité relève de l'intelligence relationnelle et de la personnalisation future.
 - **Application au comparatif (ZEUS, selon l'avis d'ATHÉNA)** : Q-7 est publié sous les deux lectures (lexique figé 80,2 % ; après arbitrage 91,7 % selon le calcul d'ATHÉNA, à confirmer par QUALYS). **La seconde fait foi** pour v0.4.2-r. Le lexique figé n'est pas réécrit ; un lexique révisé, avec liste des termes golfiques admis, sera figé avant la prochaine passe et appliqué à toutes les séries comparées (QUALYS). La précision du contrat (E-1, E-2) revient à ATHÉNA.
 - Cet arbitrage ne vaut pas, à lui seul, rejeu conforme (K3-8) : Q-3, M2 et M3 restent à établir.
+
+## D-135. Fenêtre de dialogue de Kris ouverte
+
+- **Date** : 02/12/2026, 23:10. **Consigné par** : ZEUS.
+- **OPS-06** (`preparation/OPS/OPS-06_dialogue_Kris.md`) [D HÉPHAÏSTOS] : v0.4.2-r publiée, appelant ouvert à la seule `CAMP-DIALOGUE-KRIS` jusqu'au **09/12/2026 23:00 (+01:00)** ; contrôle d'un tour abouti (`GO_CAMP_DLGCTRL_A`, 8,2 s, 0,008 USD) ; `ENV-KRIS` 0,058 USD sur 10. C-E3 : 31 fichiers portant le chemin du webhook supprimés ; un fichier de fermeture gardé.
+- **Portée** (SEC-PUB-CAND (b)) : recette, Kris seul, aucune donnée personnelle ; à fermer avant toute campagne QR ou réservée, et à l'échéance (qui ne dépublie rien).
+- **Restes** : anciens journaux du 30/11 sous `C:\NILS\campagnes\CAMP-DIALOGUE-KRIS\` portant l'hôte en clair (hors dépôt, à nettoyer au prochain passage d'HÉPHAÏSTOS) ; `dialoguer.ps1` non exécuté sur ce montage (même fonction d'envoi).
