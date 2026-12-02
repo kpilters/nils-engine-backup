@@ -1,14 +1,15 @@
 {
  "version": "nils.v04.tests_hors_ligne@1",
- "date": "2026-11-30",
+ "date": "2026-12-02",
  "node": "v22.22.3",
  "export_gele_sha256": "792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394",
- "candidat_sha256": "0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0",
- "total": 238,
- "ok": 238,
+ "candidat_sha256": "3be63f1671a991102f4cd2a075fea4c8c0c41b456546c7c51bd8e5e4ad61fc39",
+ "total": 246,
+ "ok": 246,
  "ko": 0,
  "herites": 186,
  "etape1": 52,
+ "etape2": 8,
  "retires": [
   "ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds, mêmes connexions et mêmes nœuds que V04_1 ; seuls diffèrent les codes qui embarquent un module modifié (drapeaux.js) et le code de « v0.4 Validation et restitution » ; pour les trois premiers, la seule différence est le module drapeaux.js",
   "ENG-05 TD-2 structure : 45 codes gelés identiques (dont « Lire le diagnostic », « Préparer les appels », « Complément ? »), 51 nœuds, mêmes noms et connexions que V04_1 ; seuls diffèrent les codes des nœuds v0.4 « Comprendre et sélectionner » et « v0.4 Validation et restitution » (et, par module ou libellé, « Préparer la rédaction » et « v0.4 Aiguillage », voir l'écart E-1 d'ENG-08)"
@@ -100,6 +101,10 @@
   },
   "Candidat v0.4.2-r-cand": {
    "ok": 3,
+   "ko": 0
+  },
+  "Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)": {
+   "ok": 8,
    "ko": 0
   }
  },
@@ -1272,7 +1277,7 @@
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
    "nom": "export gelé inchangé (792622d8…) ; v0.4.2 (d726e5fc…) inchangée",
    "ok": true,
-   "detail": "0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0"
+   "detail": "3be63f1671a991102f4cd2a075fea4c8c0c41b456546c7c51bd8e5e4ad61fc39"
   },
   {
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
@@ -1579,6 +1584,54 @@
    "nom": "le module de chaque src embarqué dans le candidat est identique au fichier de src/ (aucun écart entre source et candidat)",
    "ok": true,
    "detail": "ok"
+  },
+  {
+   "groupe": "Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)",
+   "nom": "TP-06 fond eos, résultat EOS ok avec une prescription, aucun passage ni question → ok, prescriptions_servies 1, aucun motif",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)",
+   "nom": "TP-07 même cas, fond mixte → ok",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)",
+   "nom": "TP-08 fond eos, action exercice sans cc2.prescriptions → eos_sans_passage, prescriptions_servies 0, motif",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)",
+   "nom": "TP-09 prescriptions dans un résultat au statut vide ou en erreur → eos_sans_passage, prescriptions_servies 0",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)",
+   "nom": "TP-11 fond savoir_modele, prescription servie, aucun passage → ok (règle eos_ignore inchangée)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)",
+   "nom": "TP-12 prescription dans le résultat du complément seulement, fond eos → ok ; la source complément est comptée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)",
+   "nom": "TP-13 forme de la trace : version nils.v04.provenance@2, clés et sous-clés fermées, aucun texte ni identifiant d'exercice",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)",
+   "nom": "TP-14 couverture : passage, prescription seule, question à libellé seule → couvert ; ok sans contenu utile, rien_a_proposer, question sans libellé → non_couvert ; aucun appel EOS → non_sollicite",
+   "ok": true,
+   "detail": null
   }
  ]
 }

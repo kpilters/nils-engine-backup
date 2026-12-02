@@ -63,7 +63,7 @@ if (D.d.redaction_v04) v04.redaction = (() => { try { const RD = __req('./redact
 if (D.d.savoir_modele_v04) v04.provenance = (() => { try { const PV = __req('./provenance_v04.js');
   return PV.tracerProvenance({ declaree: outilF ? outilF.provenance : null, resultats: [...(essai(() => $('Appels (initial)').first().json.resultats) || []), ...(essai(() => $('Appels (complément)').first().json.resultats) || [])],
     passages_utilises: outilF ? outilF.passages_utilises : [], question_diagnostic: essai(() => $('Préparer la rédaction').last().json.question_eos_permise) === true, secteur_hors_eos: null }); }
-  catch (e) { return { version: 'nils.v04.provenance@1', erreur: 'trace_indisponible' }; } })();
+  catch (e) { return { version: 'nils.v04.provenance@2', erreur: 'trace_indisponible' }; } })();
 // ENG-09 lot L : latence par appel de modèle. Jetons lus dans l'usage BRUT des nœuds HTTP (« Rédaction NILS (OpenAI) », « Reprise (OpenAI) »), exécution par exécution ; durées déjà mesurées par les nœuds gelés (« Complément ? », « Préparer la reprise »).
 if (D.d.mesures_latence_v04) v04.latence = (() => { try { const LT = __req('./latence_v04.js');
   const runs = nom => { const out = []; for (let r = 0; r < 6; r++) { let it = null; try { it = $(nom).all(0, r); } catch (e) { it = null; } if (!it || !it.length) break; out.push(it[0].json); } return out; };

@@ -1365,12 +1365,14 @@ t('ENG-05 E-3 (écart d\'ENG-08) : les deux libellés de version du mode termina
 // ===================== ENG-09 étape 1 (lots L, R, P ; V-0 relatif à v0.4.2) : bibliothèque de tests, mêmes exécuteur de résultats =====================
 const NB_HERITES = res.length;
 require('./tests_etape1.js')({ t, groupe });
+const NB_AVANT_E2 = res.length;
+require('./tests_etape2.js')({ t, groupe });
 // ===================== rapport =====================
 const ok = res.filter(r => r.ok).length;
 const parGroupe = {}; for (const r of res) { parGroupe[r.groupe] = parGroupe[r.groupe] || { ok: 0, ko: 0 }; parGroupe[r.groupe][r.ok ? 'ok' : 'ko']++; }
-const rapport = { version: 'nils.v04.tests_hors_ligne@1', date: new Date().toISOString().slice(0, 10), node: process.version, export_gele_sha256: sha(gelBrut), candidat_sha256: sha(candBrut), total: res.length, ok, ko: res.length - ok, herites: NB_HERITES, etape1: res.length - NB_HERITES, retires, par_groupe: parGroupe, resultats: res };
+const rapport = { version: 'nils.v04.tests_hors_ligne@1', date: new Date().toISOString().slice(0, 10), node: process.version, export_gele_sha256: sha(gelBrut), candidat_sha256: sha(candBrut), total: res.length, ok, ko: res.length - ok, herites: NB_HERITES, etape1: NB_AVANT_E2 - NB_HERITES, etape2: res.length - NB_AVANT_E2, retires, par_groupe: parGroupe, resultats: res };
 fs.writeFileSync(path.join(__dirname, 'PREUVES_TESTS_HORS_LIGNE_v0_4_2r.json'), JSON.stringify(rapport, null, 1));
-const lignes = [`NILS v0.4.2-r-cand — tests hors ligne — ${rapport.date} — ${ok}/${res.length} OK (${NB_HERITES} hérités de v0.4.2 sur 188 d'origine, dont ${retires.length} retirés et remplacés ; ${res.length - NB_HERITES} de l'étape 1)`, `export gelé ${rapport.export_gele_sha256}`, `candidat    ${rapport.candidat_sha256}`, 'retirés : ' + retires.map(z => z.slice(0, 60)).join(' | '), ''];
+const lignes = [`NILS v0.4.2-r-cand — tests hors ligne — ${rapport.date} — ${ok}/${res.length} OK (${NB_HERITES} hérités de v0.4.2 sur 188 d'origine, dont ${retires.length} retirés et remplacés ; ${NB_AVANT_E2 - NB_HERITES} de l'étape 1, ${res.length - NB_AVANT_E2} de l'étape 2)`, `export gelé ${rapport.export_gele_sha256}`, `candidat    ${rapport.candidat_sha256}`, 'retirés : ' + retires.map(z => z.slice(0, 60)).join(' | '), ''];
 let g = ''; for (const r of res) { if (r.groupe !== g) { g = r.groupe; lignes.push('## ' + g); } lignes.push((r.ok ? '[OK] ' : '[KO] ') + r.nom + (r.detail ? '  — ' + (typeof r.detail === 'string' ? r.detail : JSON.stringify(r.detail)) : '')); }
 fs.writeFileSync(path.join(__dirname, 'PREUVES_TESTS_HORS_LIGNE_v0_4_2r.txt'), lignes.join('\n') + '\n');
 console.log(lignes.filter(l => l.startsWith('[KO]') || l.startsWith('NILS') || l.startsWith('##')).join('\n'));

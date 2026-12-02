@@ -1,6 +1,6 @@
-NILS v0.4.2-r-cand — tests hors ligne — 2026-11-30 — 238/238 OK (186 hérités de v0.4.2 sur 188 d'origine, dont 2 retirés et remplacés ; 52 de l'étape 1)
+NILS v0.4.2-r-cand — tests hors ligne — 2026-12-02 — 246/246 OK (186 hérités de v0.4.2 sur 188 d'origine, dont 2 retirés et remplacés ; 52 de l'étape 1, 8 de l'étape 2)
 export gelé 792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394
-candidat    0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0
+candidat    3be63f1671a991102f4cd2a075fea4c8c0c41b456546c7c51bd8e5e4ad61fc39
 retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-05 TD-2 structure : 45 codes gelés identiques (dont « Li
 
 ## V-0 structure
@@ -205,7 +205,7 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] ENG-05 TD-19 réversibilité : allumé puis éteint → sortie de TD-1 (drapeau absent), sur les fixtures et 187 tours ; allumé : seuls traces.v04.debrief, drapeaux.actifs et le motif de journal s'ajoutent  — 208 bascules
 [OK] ENG-05 E-3 (écart d'ENG-08) : les deux libellés de version du mode terminal (aiguillage_seul, appel_invalide) portent nils.conducteur@0.4.2-r-cand, comme « v0.4 Validation et restitution » ; rien d'autre ne change dans la sortie terminale par rapport à V04_1  — ok
 ## V-0 relatif à v0.4.2 (structure et empreintes)
-[OK] export gelé inchangé (792622d8…) ; v0.4.2 (d726e5fc…) inchangée  — 0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0
+[OK] export gelé inchangé (792622d8…) ; v0.4.2 (d726e5fc…) inchangée  — 3be63f1671a991102f4cd2a075fea4c8c0c41b456546c7c51bd8e5e4ad61fc39
 [OK] K3-1 : 45 nœuds gelés, code, identifiant, paramètres, type et réglages IDENTIQUES à l'octet ; 4 renommages seulement (nom)  — 45 nœuds, 30 codes identiques à l'octet ; renommés : Comprendre et sélectionner (base) | Préparer la rédaction (carnet) | Requête OpenAI (rédaction) (mémoire) | Requête OpenAI (reprise) (mémoire)
 [OK] empreinte SHA-256 de chaque nœud gelé (parameters complets) identique à l'export gelé  — 45
 [OK] 53 nœuds = 45 gelés + 8 v0.4 (6 de v0.4.2 + « Requête OpenAI (rédaction) » et « (reprise) » v0.4) ; noms et identifiants uniques  — 8
@@ -263,3 +263,12 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] chaque nœud v0.4 : aucun motif interdit (environnement, horloge de n8n, static data, appel réseau, require réseau) ; module intégré avec dépendances dans l'ordre ; code exécutable (compilation)  — 7 nœuds
 [OK] les nœuds R-I embarquent exactement : drapeaux, sha256_pur, blocs_v04, redaction_v04 (et rien d'autre) ; « Validation » embarque aussi provenance_v04 et latence_v04  — ok
 [OK] le module de chaque src embarqué dans le candidat est identique au fichier de src/ (aucun écart entre source et candidat)  — ok
+## Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)
+[OK] TP-06 fond eos, résultat EOS ok avec une prescription, aucun passage ni question → ok, prescriptions_servies 1, aucun motif
+[OK] TP-07 même cas, fond mixte → ok
+[OK] TP-08 fond eos, action exercice sans cc2.prescriptions → eos_sans_passage, prescriptions_servies 0, motif
+[OK] TP-09 prescriptions dans un résultat au statut vide ou en erreur → eos_sans_passage, prescriptions_servies 0
+[OK] TP-11 fond savoir_modele, prescription servie, aucun passage → ok (règle eos_ignore inchangée)
+[OK] TP-12 prescription dans le résultat du complément seulement, fond eos → ok ; la source complément est comptée
+[OK] TP-13 forme de la trace : version nils.v04.provenance@2, clés et sous-clés fermées, aucun texte ni identifiant d'exercice
+[OK] TP-14 couverture : passage, prescription seule, question à libellé seule → couvert ; ok sans contenu utile, rien_a_proposer, question sans libellé → non_couvert ; aucun appel EOS → non_sollicite
