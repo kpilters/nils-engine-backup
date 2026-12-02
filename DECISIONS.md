@@ -2070,3 +2070,16 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Rôle CORE** (repris, D-062) : ZEUS désigne ATHÉNA. Sa recommandation sur ARB-S4 et S5 est favorable ; la signature formelle sera recueillie avec l'avenant. Réserve de SECURITY : même auteur pour la proposition et pour CORE.
 - **Soumis à Kris** : ARB-S1, ARB-S2, ARB-S6 (principe), avec la phrase de risque de SECURITY.
 - **Attente mémoire du 11/12** (`ATTENTE_11_12.md`) : d'après D-049 et D-054, aucune action nécessaire ; base non consultée ; ni nuit ni fixture sur le compte concerné ; autre compte pour le carnet de test ; question facultative au responsable historique.
+
+## D-151. Kris ratifie ARB-S1, ARB-S2 et ARB-S6 ; quatre mécaniques validées ; S3 à S5 délégués
+
+- **Date** : 03/12/2026. **Décideur** : Kris (Product Owner). **Consigné par** : ZEUS.
+- **Ratifiés** : ARB-S1, ARB-S2, ARB-S6, avec les conditions présentées. Quatre mécaniques validées pour l'Alpha ; simplification générale de P9 validée.
+- **Distinction à maintenir** : conservation technique d'une information ; exclusion du raisonnement de NILS ; effacement définitif.
+- **Exigence** : « ne plus utiliser » est respecté dans le comportement de NILS, **y compris lors d'une consultation ultérieure de ses archives**. Cela n'impose pas d'automatiser l'effacement physique. Solution minimale, sans réintroduire P9.
+- **Délégation** : modalités techniques d'ARB-S3, S4, S5 à **ATHÉNA et SECURITY**, dans le respect des garanties présentées.
+- **Avant toute donnée réelle** : durée de conservation des sauvegardes et obligations réglementaires à confirmer.
+- **Avenant** aux textes figés : à préparer, sans nouvelle étude ni réécriture exhaustive.
+- **11/12** : aucune intervention ; ne pas relancer le responsable historique sauf risque nouveau.
+- **D-149** : clôture de l'incident ATLAS actée.
+- Aucun GO de développement de la mémoire durable, de données réelles ni de production n'est donné par ce message.

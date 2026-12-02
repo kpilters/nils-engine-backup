@@ -9,7 +9,8 @@ GO 3. Aucune production, aucune donnée réelle, aucun POC payant. Contrôles pr
 
 | Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
 |---|---|---|---|---|---|
-| V2-P9 | Quatre mécaniques, S-1 à S-6, risques résiduels, en forme courte ; attente MNEMO du 11/12 | athena | `preparation/CONVERGENCE_V2/P9_A_RATIFIER.md`, `ATTENTE_11_12.md` | présentable à Kris sans autre étude | EN COURS |
+| V2-P9 | Quatre mécaniques, S-1 à S-6, risques résiduels, en forme courte ; attente MNEMO du 11/12 | athena | `preparation/CONVERGENCE_V2/P9_A_RATIFIER.md`, `ATTENTE_11_12.md` | présentable à Kris sans autre étude | FAIT ; ARB-S1, S2, S6 ratifiés (D-151) |
+| V2-AVN | Modalités S3 à S5 et avenant court aux textes figés ; « ne plus utiliser » y compris sur les archives | athena puis security | `preparation/CONVERGENCE_V2/AVENANT_P9_projet.md` | projet présentable, sans réécriture des textes | EN COURS |
 | V2-E0 | Contrat court de l'étape 0 : constat EOS, préalables identité et réservation du tour, essai de lecture mémoire, mesure du relevé, préparation de la version A | athena | `preparation/CONVERGENCE_V2/ETAPE0_CONTRAT.md` | missions DEVOS, HÉPHAÏSTOS, POSÉIDON, QUALYS directement mandatables | EN COURS |
 | V2-MES | Banc de mesure F01 à F03 (scènes) et explication des écarts de latence et de coût sur les traces existantes | qualys | `preparation/CONVERGENCE_V2/MESURE_QUALYS.md` | critères mesurables, leviers de latence | EN COURS |
 | SEC-TRACES | Vérification ciblée de l'incident de périmètre ATLAS | security | `preparation/CONVERGENCE_V2/SEC-TRACES_ATLAS.md` | confirmé ou infirmé sur traces | EN COURS |
