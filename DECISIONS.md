@@ -1974,3 +1974,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Accord écrit (Q-3)** pour `CAMP-QR-02R` puis `CAMP-QR-01R` : même règle que D-129 (cumul du registre + estimation haute ≤ 12 USD ; 8,19 au plus après les deux).
 - Journaux du 30/11 de `CAMP-INT-01` portant l'hôte (hors dépôt) : masquage autorisé à HÉPHAÏSTOS à son prochain passage.
 - Copies de lecture des rapports restés sur branches : `preparation/CONVERGENCE_V2/copies_branches/` (non qualifiés).
+
+## D-141. Arbitrage de Kris sur K15-1 : la difficulté exprimée est une demande implicite ; rôle d'EOS élargi
+
+- **Date** : 03/12/2026. **Décideur** : Kris (Product Owner). **Consigné par** : ZEUS. Texte : bilan utilisateur, message 3.
+- Le défaut « non » de K15-1 est **écarté**. Une difficulté exprimée sans question (« Je rate beaucoup de putts courts », « Mon drive part souvent à droite ») peut être une demande implicite d'accompagnement.
+- **EOS** n'est pas seulement une source de conseils et d'exercices : il contribue à la compréhension golfique de la situation, à l'identification des informations manquantes, au choix des questions diagnostiques et à l'exploration des hypothèses.
+- **Pas de consultation systématique** : selon l'intention, le contexte et la valeur ajoutée.
+- **Aucun développement** sur ce point pour l'instant. À intégrer au rendez-vous de convergence V2 (ATLAS, ATHÉNA). ENG-09 v1.5 est à lire avec cet arbitrage.
+- ATLAS-E03 et la revue de recouvrement, déjà en cours à la réception, sont à contrôler à leur retour ; complément ciblé si l'arbitrage n'y est pas.

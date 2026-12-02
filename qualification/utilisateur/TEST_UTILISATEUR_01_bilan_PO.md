@@ -70,3 +70,15 @@ Assure-toi que les travaux actuellement engagés par DEVOS ne créent pas de dup
 Après la qualification actuelle, nous organiserons notre rendez-vous stratégique de convergence vers la vision V2 de NILS, avec notamment : ENGINE et v0.4.3 ; EOS et GraphRAG ; JEV et CORE ; MNÉMO et Hindsight ; TRAJECTOIRE et NPE ; la simplification de P9.
 
 Notre priorité est désormais l'amélioration de l'intelligence globale de NILS, et non la multiplication des versions intermédiaires ou des corrections locales. Termine la qualification, capitalise sur les acquis et prépare cette convergence sans lancer de nouvel audit général.
+
+## Message 3 : arbitrage sur EOS et les demandes implicites (03/12, en réponse à K15-1)
+
+Concernant la question d'ATHÉNA sur EOS, je ne retiens pas le « non » par défaut.
+
+Un golfeur qui exprime une difficulté sans poser de question explicite peut parfaitement formuler une demande implicite d'accompagnement. Par exemple : « Je rate beaucoup de putts courts » ou « Mon drive part souvent à droite ».
+
+EOS ne doit pas uniquement être une source de conseils et d'exercices. Il doit également contribuer à la compréhension golfique de la situation, à l'identification des informations manquantes, au choix des questions diagnostiques et à l'exploration des hypothèses.
+
+Cela ne signifie pas qu'EOS doit être consulté systématiquement. Son utilisation doit dépendre de l'intention, du contexte et de sa valeur ajoutée potentielle.
+
+Ne lance aucun développement supplémentaire sur ce point pour l'instant. Intègre cet arbitrage au rendez-vous de convergence V2 avec ATLAS et ATHÉNA.
