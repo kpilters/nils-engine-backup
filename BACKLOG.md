@@ -3,6 +3,20 @@
 Tenu par ZEUS. Statuts : PROPOSÉ, PRÉPARÉ, À LANCER, EN COURS, EN ATTENTE, FAIT, TERMINÉE, SUSPENDUE.
 Priorité du programme (Kris, 29/11) : reprise effective des chantiers et première version opérationnelle de NILS ENGINE.
 
+## ▶▶ ÉTAPE 0 V2 (D-148, 03/12/2026) — fait foi sur les sections plus anciennes
+
+GO 3. Aucune production, aucune donnée réelle, aucun POC payant. Contrôles proportionnés (D-125).
+
+| Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|
+| V2-P9 | Quatre mécaniques, S-1 à S-6, risques résiduels, en forme courte ; attente MNEMO du 11/12 | athena | `preparation/CONVERGENCE_V2/P9_A_RATIFIER.md`, `ATTENTE_11_12.md` | présentable à Kris sans autre étude | EN COURS |
+| V2-E0 | Contrat court de l'étape 0 : constat EOS, préalables identité et réservation du tour, essai de lecture mémoire, mesure du relevé, préparation de la version A | athena | `preparation/CONVERGENCE_V2/ETAPE0_CONTRAT.md` | missions DEVOS, HÉPHAÏSTOS, POSÉIDON, QUALYS directement mandatables | EN COURS |
+| V2-MES | Banc de mesure F01 à F03 (scènes) et explication des écarts de latence et de coût sur les traces existantes | qualys | `preparation/CONVERGENCE_V2/MESURE_QUALYS.md` | critères mesurables, leviers de latence | EN COURS |
+| SEC-TRACES | Vérification ciblée de l'incident de périmètre ATLAS | security | `preparation/CONVERGENCE_V2/SEC-TRACES_ATLAS.md` | confirmé ou infirmé sur traces | EN COURS |
+| V2-KRIS07 | Capture des droits (recette) et relevé GJ-0.2 (production, lecture seule) | Kris | `preparation/KRIS/INTERVENTION_KRIS_07.md` | fichiers déposés | EN ATTENTE DE KRIS |
+| V2-PG | Réouverture de l'accès recette après la capture | security, devos, poseidon | — | gardes franchies | BLOQUÉ (V2-KRIS07) |
+| V2-A | Version A « comprendre » | devos, qualys | — | après V2-E0 et mesure | À LANCER |
+
 ## ▶ PHASE OPÉRATIONNELLE (D-114, 02/12/2026) — fait foi sur les sections plus anciennes
 
 GO 3. Commun à toutes les missions : pas de production, pas d'outil `mcp__`, aucun secret, hôte ni URL dans un fichier ; après un refus d'outil, arrêt sur le point et rapport (D-079).
