@@ -1,5 +1,6 @@
 # tests_hors_ligne_n8n_acces.ps1 -- tests hors ligne de outils\n8n_acces.ps1 (mission N8N-ACCES, contrat SEC-NE-26 E1 a E27). PowerShell 5.1. Fichier ASCII.
-# Transport HTTP SIMULE : aucune requete reseau, aucune cle reelle (cle fictive connue), aucun fichier du dossier restreint. Les fichiers de test vivent dans un dossier temporaire.
+# Transport HTTP SIMULE : aucune requete hors de la machine, aucune cle reelle (cle fictive connue), aucun fichier du dossier restreint. Les fichiers de test vivent dans un dossier temporaire.
+# Une exception (PUB415) : le transport reel est essaye contre un ecouteur ephemere sur la boucle locale 127.0.0.1, avec la cle fictive.
 # Lancement : powershell -NoProfile -ExecutionPolicy Bypass -File preparation\K2\n8n_acces\tests_hors_ligne_n8n_acces.ps1
 # Sortie : une ligne par echec, puis le decompte par exigence ; code de sortie 0 si tout est vert, 1 sinon.
 $ErrorActionPreference = 'Stop'
@@ -3024,6 +3025,92 @@ T 'V041' 'CAMP-QR-01-V041 : memes scenarios, passes, profils et enveloppe que CA
     }
     $p = Read-N8nParametresDuWf (New-FichierTravail)
     $ok -and ($b.candidat_attendu -ceq 'nils.conducteur@0.4.1-cand') -and ($b.drapeaux_version_attendue -ceq 'nils.v04.drapeaux@3') -and ($p['campagne_enveloppe'][[string]$b.campagne] -ceq $b.enveloppe) -and ($p['campagne_enveloppe'].Count -eq 7)
+}
+
+# ================================================================== PUB415 (D-126) : publier en HTTP 415
+T 'PUB415' 'publier : POST activate porte exactement le corps JSON vide {}' {
+    $e = New-EnvTest 'pub415a'; $s = New-SimBase
+    $app = New-Appelant
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
+    $r = Run -Env $e -Op 'publier' -Id 'AppelantId01' -Sim $s
+    $q = @($s.Req | Where-Object { $_.Chemin -ceq '/workflows/AppelantId01/activate' })
+    ($r.Code -eq 0) -and ($q.Count -eq 1) -and ($q[0].Corps -is [string]) -and ($q[0].Corps -ceq '{}')
+}
+T 'PUB415' 'depublier et supprimer : toujours sans corps' {
+    $e = New-EnvTest 'pub415b'; $s = New-SimBase
+    $a = Run -Env $e -Op 'depublier' -Id 'ConducteurV042' -Sim $s
+    $s.Wf['ConducteurV042']['active'] = $false
+    $b = Run -Env $e -Op 'supprimer' -Id 'ConducteurV042' -Sim $s
+    $q = @($s.Req | Where-Object { $_.Methode -cne 'GET' })
+    ($a.Code -eq 0) -and ($b.Code -eq 0) -and ($q.Count -eq 2) -and ($null -eq $q[0].Corps) -and ($null -eq $q[1].Corps)
+}
+T 'PUB415' 'activer : un corps fourni par un appelant reste refuse, rien ne part' {
+    $script:Ctx = @{ NbRequetes = 0 }
+    $m = ''
+    try { [void](Send-N8n -Action 'activer' -Id 'AppelantId01' -Corps '{"a":1}') } catch { $m = $_.Exception.Message }
+    $n = $script:Ctx.NbRequetes
+    $script:Ctx = $null
+    ($m -ceq 'corps non attendu.') -and ($n -eq 0)
+}
+T 'PUB415' 'transport reel de PowerShell 5.1 sur 127.0.0.1 : publier emet application/json et {} (un autre type recoit 415)' {
+    # Seul test qui utilise le transport reel : ecouteur ephemere sur la boucle locale, cle fictive. La requete activate seule y est envoyee ; le reste est simule.
+    $e = New-EnvTest 'pub415d'; $s = New-SimBase
+    $app = New-Appelant
+    Add-SimWf $s 'AppelantId01' $app.name (Get-TagsOk) $false @($app.nodes) $app.settings @{ connections = $app.connections }
+    $ecoute = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0)
+    $ecoute.Start()
+    $ps = [powershell]::Create()
+    try {
+        $script:Port415 = ([System.Net.IPEndPoint]$ecoute.LocalEndpoint).Port
+        [void]$ps.AddScript({
+            param($Ecoute)
+            $att = $Ecoute.BeginAcceptTcpClient($null, $null)
+            if (-not $att.AsyncWaitHandle.WaitOne(15000)) { return }
+            $client = $Ecoute.EndAcceptTcpClient($att)
+            try {
+                $flux = $client.GetStream(); $flux.ReadTimeout = 5000
+                $latin = [System.Text.Encoding]::GetEncoding(28591)
+                $tampon = New-Object byte[] 4096
+                $recu = ''; $suite = $false
+                while ($true) {
+                    $fin = $recu.IndexOf("`r`n`r`n")
+                    if ($fin -ge 0) {
+                        $tete = $recu.Substring(0, $fin)
+                        $lg = 0
+                        if ($tete -match '(?im)^Content-Length:\s*([0-9]+)') { $lg = [int]$Matches[1] }
+                        if (($recu.Length - $fin - 4) -ge $lg) { break }
+                        if (-not $suite -and $tete -match '(?im)^Expect:\s*100-continue') { $c = $latin.GetBytes("HTTP/1.1 100 Continue`r`n`r`n"); $flux.Write($c, 0, $c.Length); $suite = $true }
+                    }
+                    $n = $flux.Read($tampon, 0, $tampon.Length)
+                    if ($n -le 0) { break }
+                    $recu += $latin.GetString($tampon, 0, $n)
+                }
+                if ($recu -match '(?im)^Content-Type:\s*application/json') { $statut = '200 OK'; $corps = '{"id":"AppelantId01","active":true}' } else { $statut = '415 Unsupported Media Type'; $corps = '{"message":"unsupported media type"}' }
+                $rep = $latin.GetBytes('HTTP/1.1 ' + $statut + "`r`nContent-Type: application/json`r`nContent-Length: " + $corps.Length + "`r`nConnection: close`r`n`r`n" + $corps)
+                $flux.Write($rep, 0, $rep.Length); $flux.Flush()
+                $recu
+            } finally { $client.Close() }
+        }).AddArgument($ecoute)
+        $tache = $ps.BeginInvoke()
+        $transport = {
+            param($Req)
+            if ($Req.Chemin -cne '/workflows/AppelantId01/activate') { return (Invoke-Sim -Req $Req) }
+            $local = @{ Methode = $Req.Methode; Url = ('http://127.0.0.1:' + $script:Port415 + '/api/v1' + $Req.Chemin); Corps = $Req.Corps; Entetes = $Req.Entetes }
+            return (Invoke-N8nTransportReel -Req $local)
+        }
+        $script:Sim = $s
+        $r = Invoke-N8nAcces -Agent 'HEPHAISTOS' -Operation 'publier' -Id 'AppelantId01' -ModeTest -RacineTest $e.Racine -Transport $transport -EmpreintesRef $RefTravail -AppelantRef $RefAppelantTravail -CodesAdmisRef $RefCodesTravail
+        if (-not $tache.AsyncWaitHandle.WaitOne(20000)) { throw 'ecouteur local sans reponse.' }
+        $brut = [string](@($ps.EndInvoke($tache)) -join '')
+    } finally {
+        $ecoute.Stop(); $ps.Dispose()
+    }
+    $fin = $brut.IndexOf("`r`n`r`n")
+    if ($fin -lt 0) { throw 'aucune requete recue sur la boucle locale.' }
+    $tete = $brut.Substring(0, $fin); $corpsRecu = $brut.Substring($fin + 4)
+    $ct = ''; if ($tete -match '(?im)^Content-Type:\s*([^\r\n]+)') { $ct = $Matches[1].Trim() }
+    if ($r.Code -ne 0) { throw ('code ' + $r.Code + ' ; Content-Type emis : [' + $ct + '] ; longueur du corps : ' + $corpsRecu.Length + ' ; ' + $r.Texte) }
+    $tete.StartsWith('POST /api/v1/workflows/AppelantId01/activate HTTP/1.1', [System.StringComparison]::Ordinal) -and ($ct -ceq 'application/json; charset=utf-8') -and ($tete -match '(?im)^Content-Length:\s*2\s*$') -and ($corpsRecu -ceq '{}')
 }
 
 # ------------------------------------------------------------------ bilan
