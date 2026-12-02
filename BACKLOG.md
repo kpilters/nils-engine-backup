@@ -23,7 +23,7 @@ GO 3. Commun à toutes les missions : pas de production, pas d'outil `mcp__`, au
 | QR-OUTILS | `noter_qr` à trois versions, comparateur, empreintes figées avant la première passe | qualys | — | `qualification/banc_qr/`, `preparation/OPS/QR-OUTILS.md` | tests verts, simulations | FAIT (D-117) |
 | OPS-03 | Étapes 12 bis puis 12 ter : créer v0.4.2 et v0.4.2-r, mettre à jour l'appelant, simulations à coût nul | hephaistos | OPS-02 favorable, réserves levées | procédure `preparation/K2/n8n_acces/PROCEDURE_AGENTS.md` | identifiants, empreintes, simulations conformes | FAIT (D-126 à D-131) |
 | OPS-04 | Campagnes : QR-01 et part réservée sur v0.4.2, étalonnage M8, QR-02 et part réservée sur v0.4.2-r (`ENV-QUALYS`, estimation 3 à 8 USD, alerte à 12 USD) | qualys (+ hephaistos pour les fenêtres) | OPS-03 | preuves de campagne, `qualification/` | critères Q de D-111 | parties publiques FAITES (D-132) ; réserve et M8 à faire |
-| OPS-05 | **Comparatif v0.4.1 → v0.4.2 → v0.4.2-r** et appréciation conversationnelle et golfique ; restitution à Kris | qualys puis ZEUS | OPS-04 | `qualification/evaluation/` et synthèse produit | livrable prioritaire de Kris | EN COURS (QUALYS) |
+| OPS-05 | **Comparatif v0.4.1 → v0.4.2 → v0.4.2-r** et appréciation conversationnelle et golfique ; restitution à Kris | qualys puis ZEUS | OPS-04 | `qualification/evaluation/` et synthèse produit | livrable prioritaire de Kris | FAIT sur les cas publics (D-133) ; seconde lecture, annotations, réserve à faire |
 
 ### Chantiers de fond (indépendants de la chaîne, sans conflit de ressources)
 

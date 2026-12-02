@@ -1908,3 +1908,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 02/12/2026. **Consigné par** : ZEUS.
 - **OPS-04** [V synthèses, D HÉPHAÏSTOS] : v0.4.2 (`GO_CAMP_QR01V042_B`), v0.4.1 (`GO_CAMP_QR01V041_A`), v0.4.2-r (`GO_CAMP_QR02V042R_A`) : 128/128 chacune, 0 erreur ; coûts mesurés 1,201 / 1,205 / 1,296 USD ; latences médianes 8,06 / 7,31 / 7,95 s. Cumul `ENV-QUALYS` 4,79 USD, dont 1,08 estimé (tours en erreur). Appelant et candidats refermés ; `conducteur_id` = v0.4.2-r.
 - **Ordre (ZEUS)** : comparatif public et version à tester d'abord ; seconde lecture d'ATHÉNA ensuite ; campagnes réservées après (elles exigent que la fenêtre de dialogue soit fermée).
+
+## D-133. Comparatif rendu ; fenêtre de dialogue de Kris sur v0.4.2-r
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS.
+- **OPS-05** [D QUALYS] : `qualification/evaluation/COMPARATIF_v041_v042_v042r.md` et `RESTITUTION_KRIS_comparatif_v1.md`. v0.4.2 n'apporte rien sur v0.4.1 ; v0.4.2-r en profil `redaction` progresse nettement en conversation ; attente inchangée ; aucun appui EOS ; Q-7 non atteint (0,802) ; Q-3, M2, M3 non établis. **Constat K3-8 : pas de rejeu conforme.** Un seul lecteur ; réserve non jouée.
+- **Fenêtre de dialogue** (SEC-PUB-CAND (b)) : version désignée v0.4.2-r `YyaAmB39959DcXtH`, seule `CAMP-DIALOGUE-KRIS` ouverte, enveloppe `ENV-KRIS` (10 USD, plafonds inchangés), échéance au plus tard le **09/12/2026 à 23:00 (+01:00)**, référence `GO_CAMP_DLG02_A`, aucune donnée personnelle dans les messages, à fermer avant toute campagne QR.
+- **Profil `redaction` (K3-8, accordé par Kris : dialogue après un rejeu conforme)** : ZEUS ne lève pas la condition. Kris, qui l'a accordée, est informé de la non-conformité ; s'il tape lui-même `/profil redaction`, c'est sa dérogation, pour ses seuls essais en recette, à consigner à son retour. Le profil par défaut de la fenêtre reste `demo_selection`.
+- **Lancés** : ouverture de la fenêtre (HÉPHAÏSTOS) ; seconde lecture et avis sur « à l'impact » (ATHÉNA).
