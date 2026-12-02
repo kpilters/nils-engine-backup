@@ -120,3 +120,100 @@ Aucun fichier de `qualification/banc_qr/reserve/` ni sortie de campagne réserv�
 | `RAPPORT_L1_L2.md` | ce rapport |
 
 **Prochaine action proposée** : ATHÉNA tranche P-2, P-1 (tours suivants), A-1, A-2, A-4 et A-5 avant L4 ; QUALYS qualifie L1-L2 hors ligne.
+
+---
+
+## 10. Reprise V043-L1L2-R (contrat v1.3)
+
+- **Mission** : V043-L1L2-R. **Mandant** : ZEUS, GO 3, D-121, D-122. **Date** : 02/12/2026. **Branche** : `eng/v043`, départ `a107f81`. Aucune fusion.
+- **Statut** : livré, **non qualifié**. Aucun point arrêté. Lectures à confirmer au §10.5.
+- **Contrat** : `preparation/ENG-05/CONTRAT_DEBRIEF_v1_3.md` (delta sur la v1.2), actions du §5.1.
+- **Remplace** dans les §1 à §9 : le point arrêté P-2 (§4), les arbitrages demandés (§5, A-1 à A-7), les résultats (§2) et les empreintes (§9). Les relevés D-1 (§3) restent valables.
+
+### 10.1 Notice
+
+Le module reste pur et **branché sur aucun nœud** (`nils.v04.approfondir@1`).
+
+| Objet | Changement | Contrat |
+|---|---|---|
+| `marquer(e)` (nouvelle) | marque `diag` des questions du modèle et d'EOS, clôtures `q-<tour>`, relance unique, `clos`, fermeture différée d'une question EOS, reformulation réémise, réémissions | §1.2, §1.3, §1.5, A-1, ligne 10 ter |
+| `compterQuestions` | entrée `secteur` ; compte les marques ; `bunker` = `petit_jeu` ; motifs `secteur_absent`, `tour_id_absent` ; plus de `p2_non_lisible` ni de `rk9` | §1.3 |
+| `questionDiagnostic`, `decider` | `q-<tour>` marquées ; sommeil EOS ; marqueurs forts ; A-3 ; lignes 3 bis, 10 bis, 10 ter ; liste des décisions inchangée | §2 |
+| `evaluerQuestion` | entrée `decision` : motif `sortie` aux quatre décisions de sortie | §2 |
+| `apresMarqueur` | « plutôt » final : message entier | A-7 |
+| `FERMETURES` | ajout de `répondue` ; la relance de « (base) » compte comme impatience | §1.5, A-5 |
+| Harnais | marquage imité, question du modèle (grand jeu), fusion T3 inchangée | §5.1 |
+
+**Entrées** : `decider` reçoit `opts.secteur_message` et `opts.fil` ; `marquer` reçoit `comprehension_v04`, `tour_id`, `session`, `historique`, `delta`, `decision`, `question_id`, `forme`, `rk9`, `fil`, `demande`, `message_court`, `reponse_comprise`, `reponse_servie`, et `fiche` (fournie seulement si l'identité l'autorise).
+**Sorties ajoutées à `decider`** : `garde_atteinte`, `troisieme` (`permise` ou `refusee:<motif>` après deux questions), `signaux`, `remplace_appel_eos` (A-4). À la garde, `consigne.conclure` est vrai. Les textes de consigne du §3 ne sont pas codés (L4, K-5).
+
+### 10.2 Reproduction et résultats [V]
+
+```
+C:\NILS\outils-externes\node-v22.22.3\node.exe C:\NILS\nils-engine\engine\conducteur\V04_3\tests\tests_l1_l2.js
+```
+
+**50 / 50, 0 échec, 0 ignoré**, code 0 ; 30 identifiants exigés sur 30 (ceux du §2, plus TA-25 à TA-39). Deux exécutions successives : preuves `.txt` et `.json` identiques à l'octet (`cmp`). Module sans horloge ni réseau : TA-23.
+
+Au premier passage de la reprise : 49 / 50. L'échec portait sur une séquence **nouvelle** ajoutée par moi dans TA-16 (harnais) : j'attendais un refus de la troisième question après un résultat relu par la ligne 10 bis. A-4 remplace « ne sait pas » par la réponse, la condition (ii) d'AR-3 ne s'applique donc plus. J'ai corrigé cet attendu neuf, non le module (voir L-4).
+
+**Non exécuté** : TA-08, TA-12 à TA-15, TA-20 à TA-22, TA-24 (L4) ; V-0 et candidat ; suites de v0.4.0 à v0.4.2-r ; recomptage EX-3 (script de reproduction non relancé, non modifié).
+
+### 10.3 Attendus de test modifiés
+
+| Test | Avant | Après | Ligne du contrat v1.3 |
+|---|---|---|---|
+| TA-04 | `n_questions: null`, `p2_non_lisible` | compte lisible (0 sans marque, 2 avec) ; `secteur_absent` ; entrées `fil`, `secteur`, `tour_id` ajoutées | §1.3 (« le motif `p2_non_lisible` est supprimé ») ; §5.1, tests modifiés |
+| P-1 | entrée `rk9` de `compterQuestions` | question marquée en session ; marque vérifiée pour chaque `forme`, sauf `echange` ; attendus de compte inchangés | §1.2 (« P-1, au tour de RK-9 ») ; §5.1 |
+| TA-16 (harnais) | motif `deja_posee` ; question posée au tour « ne sait pas », troisième refusée | motif `sortie` ; aucune question à ce tour ; séquence 10 bis ajoutée | §2, « Sans nouvelle question à un tour de sortie » ; A-4 ; §5.1 |
+| TA-17 | `variante girafe, dis moi juste quoi faire` : `sortie:directe` | en plus : réponse enregistrée, causes transmises | A-3 ; §5.1 |
+| TA-19 | cas existants | ajout de `sinon` et du cas `et` en tête (`lecture_modele`) | A-2 ; §5.1 |
+| **L2, six tours** (**absent de la liste du §5.1**) | 4e décision `lecture_modele` | `aucune` : la question est en sommeil après la suspension ; entrées inchangées ; titre corrigé (« clôture ») | A-1 (« les lignes 3, 4, 7, 8, 9 […] n'agissent pas ») ; TA-31 |
+
+Les autres attendus antérieurs sont inchangés. La liste des identifiants exigés et l'en-tête du fichier de tests sont complétés.
+
+### 10.4 Listé, non codé
+
+- **L3** : copie de v0.4.2-r vers `V04_3/` ; trace débrief `@2` (TD-44) ; citations CS (CA-14) ; profil v0.4.3 du script de reproduction (§7).
+- **L4** (§5.2) : branchement de `marquer` et des réémissions ; retrait de `q-<tour>` quand une question EOS est réémise ; consigne du §3 ; schéma `reponse_comprise` et TA-12 à TA-14 ; AR-12 (`non posée`) ; identité, **plafond de 3 appels (dont celui d'A-2)**, retrait ou remplacement d'appels de « (base) » (A-4) ; trace §B11 (sans `diag.tour`) ; TA-08, TA-15, TA-20 à TA-22, TA-24.
+- **[I] à constater en L4 avec preuve** : rien après « v0.4 Validation » ne réécrit le `delta` ; l'appelant conserve `diag` à la fusion ; `tour_id` présent dans l'historique.
+- **Lot C de v0.4.2-r** (§6) : sortie en mémoire de `comprehension_v04` (secteur du message, fil, deux messages précédents, message court, `reponse_a`, demande d'aide, appel S-5, état de RK-9) ; « et » en tête ne rompt pas seul le fil (précision d'ENG-09 v1 §5.1, avant L0, D-122).
+- **Hors DEVOS** : avis SECURITY S-1, ligne d'avenant K-9, K-5, Q-D.
+
+### 10.5 Lectures de DEVOS et ambiguïtés (ATHÉNA, par ZEUS)
+
+| N° | Point | Lecture codée |
+|---|---|---|
+| L-1 | `secteur_absent`, `tour_id_absent` quand une compétence compte déjà | au grand jeu : `n: null` ; avec `questions_posees` d'EOS : ce compte reste lu (sans secteur, motif `secteur_absent`, marques non ajoutées). Sinon TA-09 à TA-11 et le « comportement actuel » d'A-1 tombaient |
+| L-2 | A-1 (ligne 3 sans effet en sommeil) et A-3 (écrit pour la question active) : demande directe qui apparie une question EOS en sommeil | `sortie:directe`, la fermeture porte la réponse (ligne 6 conservée) ; sans appariement, la question reste en sommeil |
+| L-3 | A-4, « diagnostic non fermé par une sortie » : la marque n'a que `clos`, posé aussi par une conclusion | `clos: true` empêche la ligne 10 bis, quelle qu'en soit la cause. **À trancher** |
+| L-4 | A-4 écrase « ne sait pas » par la réponse | une troisième question redevient possible. **À confirmer** |
+| L-5 | Ligne 10 ter, « au tour suivant » | `differe` repasse à `false` au marquage du tour suivant, appel fait ou non. Si une `q-<tour>` marquée est active à ce tour, elle l'emporte et l'appel différé est perdu. **À confirmer** |
+| L-6 | Question EOS lue par le modèle : seconde absence, ou `reponse_comprise` absente | absente = `aucune` ; une reformulation, puis `sans réponse` avec appel différé (AR-4). Une valeur hors liste est traitée comme `autre` (v1.2 §B10), aucun texte libre n'entre en session |
+| L-7 | Relance d'une `q-<tour>` | la question et sa reformulation se ferment ensemble. Une absence sans reformulation ne laisse aucune trace : elle n'est pas décomptée comme « première » |
+| L-8 | `q-<tour>` marquée `clos` et encore ouverte | n'est plus une question de diagnostic |
+| L-9 | Ligne 11 et question en sommeil | une demande d'aide sur un autre secteur nommé, ou quand seule une `q-<tour>` sommeille, atteint la ligne 11 |
+| L-10 | Ligne 10, motif `RETOUR` pris à la lettre | « revenons à » un autre secteur, sans question en sommeil de ce secteur, reprend la plus récente |
+| L-11 | `question_source` d'une question EOS proposée après une question du modèle comptée | reste `modele` (attendu du test P-1 conservé) ; sens de §B11 à confirmer |
+| L-12 | Sortie d'une question de débrief | ne clôt aucune marque technique |
+| L-13 | `q-<tour>` marquée active et question EOS en sommeil appariée par le message | le module suit la question active ; « (base) » (R-8) lira la réponse EOS. À contrôler en L4 |
+
+### 10.6 Accès et incidents
+
+Aucun contenu de `qualification/banc_qr/reserve/` ouvert. **À signaler** : une commande de repérage a passé `qualification/banc_qr/*` à `wc -l`, sortie entièrement supprimée (`head -0`) : aucun contenu ni compte affiché, rien utilisé. Elle n'était pas nécessaire et n'a pas été répétée. Aucun appel de modèle, aucun réseau, aucun accès réel, aucun secret, aucun refus d'outil. Aucun contenu golfique inventé : fixtures synthétiques ; les seuls messages golfiques sont des intentions de cas écrites au contrat (AR-QR-13) et des mots de secteur.
+
+### 10.7 Fichiers touchés
+
+| Fichier (`engine/conducteur/V04_3/`) | SHA-256 |
+|---|---|
+| `src/approfondir_v04.js` | `498b212c47deaf44ac606be2a60e34ee31f979828f71e99c9dc2fb7f206288c3` |
+| `tests/tests_l1_l2.js` | `b4768cdf8abde83c77c148d1df3cabc5e2c1bb806318bc059d4f7be3ebf27412` |
+| `tests/harnais_multitours.js` | `1d48cfb5f815f3eaa11d0aef075d63894b48ce192bd39f854ffb74f5c31ce159` |
+| `tests/fixtures_synthetiques_ta.js` | `bf4b4bec04e960e5ca0b00d174b2af7c609126e40216cb429c95163bd915121c` |
+| `tests/PREUVES_TESTS_HORS_LIGNE_L1_L2.txt` | `1fdc4c3668d89ec47d1d82b66baf1b0ad55ce1ab996453a9d9a2908bab7928f3` |
+| `tests/PREUVES_TESTS_HORS_LIGNE_L1_L2.json` | `272bc4474da954d7d17358a46b6870ab8b8177896e1786b964fd53e8705a3947` |
+| `RAPPORT_L1_L2.md` | ce rapport |
+
+Aucun nœud ni dossier de candidat modifié ; rien dans `qualification/`, `preparation/`, `outils/`.
+
+**Prochaine action proposée** : QUALYS qualifie L1-L2 hors ligne ; ATHÉNA confirme L-3, L-4, L-5 et L-11 avant L4.
