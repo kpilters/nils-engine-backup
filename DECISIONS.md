@@ -2091,3 +2091,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Retenus** : O-7 (mesure sur l'étape 2 sans A-1) ; mesure témoin contre relevé imputée à **`ENV-BENCH`** (15 USD, non entamée), par les campagnes `CAMP-CONV-*` de l'appelant à produire (APP-4).
 - **Mandatés** : E0-Q1 et E0-H1 (HÉPHAÏSTOS, `GO_CAMP_E0H1_A`) ; E0-S1 (SECURITY). **Ensuite**, quand la copie de travail est libre : E0-D1, D2, D3 (DEVOS), E0-Q2 (QUALYS).
 - Écart d'ATHÉNA signalé : une liste de noms à la racine (`.claude`, `.git`), aucun contenu.
+
+## D-153. Mesure V2 reçue : F01 à F03 et causes de l'attente ; gel des scènes lancé
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- `preparation/CONVERGENCE_V2/MESURE_QUALYS.md` : mesure fondée sur l'information décisive et des comportements admissibles ; 12 scènes publiques proposées ; réserve V2 après gel du candidat. Attente [D QUALYS, 420 tours] : modèle 76 à 83 %, proportionnel aux jetons de sortie, dont environ 70 % de structure [inféré] ; **second appel sur 11 à 21 % des tours** (50 sur 68 par la validation du `delta`), +4,2 à 6,5 s, responsable du p95 ; cache écrit presque à chaque tour et peu relu ; aucune exécution EOS.
+- **GO** : QUALYS écrit et fige les scènes et les seuils (E0-Q2), alignés sur le contrat d'étape 0, et réannote la base. DEVOS étudiera les leviers d'attente avec le candidat de mesure, sans fausser la comparaison.
+- Incident QUALYS : copie par erreur d'anciens fichiers du scratchpad vers `_qualys\MES-V2` (hors dépôt), supprimés aussitôt, non ouverts.
