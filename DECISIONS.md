@@ -2111,3 +2111,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - S3, S4, S5, définition d'« appliquée », fiche vidée, registre (avec dates de réception et de clôture), exigibilité et repli Hindsight : **signés**. « Horizon par joueur » : tient sous H1 et H2, avec deux tests (H3) ; aucun repli plus doux aussi simple trouvé.
 - **Avant gel** : corrections C1 à C3 (ATHÉNA), vérifiées par SECURITY ; puis présentation à Kris avec la phrase de risque à jour. Ne bloquent pas le pilote synthétique.
 - **Écart** (V2-AVN, distinct de celui de D-152) : une recherche depuis la racine, trois noms de fichiers de la racine restitués ; non bloquant. **Règle** : chaque recherche d'agent porte un chemin de sous-dossier ou un fichier nommé ; troisième écart de ce type en une journée, à rappeler en tête de mandat.
+
+## D-156. Avenant P9 v2 : signature complète de SECURITY ; à geler par Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- `AVENANT_P9_projet.md` v2 : C1 à C3 et H3 levés ; lecture restrictive des deux points ouverts gelable sans arbitrage séparé, sous condition de dire à Kris : « Une demande restée floue et abandonnée laisse le joueur sans mémoire, sans durée limitée, tant qu'elle n'est pas appliquée ; aucune autre sortie n'est écrite. »
+- En-tête du projet (« non relue par SECURITY ») à actualiser au gel ; toute retouche du texte à geler redemande SECURITY.
+- **À Kris** : geler ou refuser.

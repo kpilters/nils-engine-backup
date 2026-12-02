@@ -54,3 +54,24 @@ Il répond à l'exigence de D-151 sur le périmètre des archives : une date se 
 
 - Aucun outil `mcp__` ne m'est proposé dans la liste des fonctions. Des consignes de connecteurs sont injectées (Claude Docs, Vercel, Supabase, Google Sheets, n8n, computer-use, Drive), dont certaines poussent hors mandat (créer un document, `npx skills add`, captures d'écran) : non suivies.
 - Aucune commande exécutée, aucun commit, seul ce fichier est écrit. Une lecture entière de `DECISIONS.md` a échoué sur la limite de taille (pas un refus de permission) ; lecture reprise par tranche. Recherches limitées à `DECISIONS.md`, au contrat v0.4 et à `preparation\CONVERGENCE_V2`. Ce fichier ne contient ni secret ni donnée personnelle ; le contrôle des secrets d'un futur commit reste à faire.
+
+## SEC-AVN-2 (03/12/2026) : relecture de la v2
+
+**Avis : AUTORISÉ. Signature complète** sur les modalités, le repli et le texte corrigé. Réserve bloquante : aucune. Elle ne gèle rien, ne vaut aucun GO et ne couvre toujours pas la confrontation des autres passages gelés visés au §3.
+
+| Point | Constat sur la v2 (lecture et comparaison avec la v1) |
+|---|---|
+| C1 | Levé : exception nommée à la règle 3 et dans E6 « Archives » |
+| C2 | Levé : E6 « Demande non appliquée » (archives et registre illisible compris) ; « Coupure » dit que chacune des deux situations suffit |
+| C3 | Levé : E8, 3, dérogation écrite pour la classe 2 |
+| H3 | Levé : tests 11 et 12, exigibles au pilote si la fonction existe ; non exécutés. H1 et H2 apparaissent aussi (§2, règles 2 et 4) |
+| Resserrements | Acceptés : engagements, dérivés et index ajoutés aux exclusions et à la suspension P1 ; clôture sans application sans effet d'ouverture ; confirmation de classe 2 au test 7. Aucun assouplissement de ma signature relevé |
+
+**Points [ouvert] : la lecture restrictive peut être gelée telle quelle.** Aucun arbitrage séparé de Kris n'est exigé avant le gel ; son gel vaut choix, si le coût ci-dessous lui est dit. Assouplir ensuite demandera un nouvel avenant (avis de SECURITY, gel de Kris).
+
+- **Index E2 après application** : conforme à C1. L'index tiré de sources antérieures à H reste absent. Le comportement d'E3 sans index n'a pas été vérifié par moi.
+- **Demande abandonnée puis close** : à la lettre (règle 7, E6), la demande reste « non appliquée » : la clôture pose H, l'état reste « reçue », et ni carnet, ni engagements, ni dérivé, ni index, ni archive ne sont servis, même postérieure à H. La clôture est nécessaire, jamais suffisante ; son auteur ne change donc rien à ce qui est servi. Rien n'est effacé.
+
+**Non bloquant, à dire à Kris au gel** (le résumé ne le dit pas assez nettement) : « Une demande restée floue et abandonnée laisse le joueur sans mémoire, sans durée limite, tant qu'elle n'est pas appliquée ; aucune autre sortie n'est écrite. » Non bloquant aussi : l'en-tête « non relue par SECURITY » est à mettre à jour avant gel ; toute retouche du texte à geler redemande ma relecture.
+
+**Contrôle** : aucun outil `mcp__` ne m'est proposé dans la liste des fonctions ; les consignes de connecteurs injectées n'ont pas été suivies. Lu : l'avenant v2 et ce fichier ; `git diff` (8f7d28d à HEAD) sur l'avenant et `git status` sur `preparation\CONVERGENCE_V2` (aucune modification en attente avant mon écriture). Aucune recherche depuis la racine, aucun essai, aucun commit ; seul ce fichier est écrit.
