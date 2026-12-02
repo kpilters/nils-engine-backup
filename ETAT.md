@@ -16,7 +16,7 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 
 **Budget [D]** : `ENV-KRIS` 0,05 USD sur 10 ; `ENV-DEVOS` 0/10 ; `ENV-QUALYS` 0/15 ; `ENV-BENCH` 0/15. Total 0,05 sur 50. Alerte à 80 %.
 
-**Avancement (D-115)** : OPS-01H et OPS-01P rendues. n8n lisible ; PostgreSQL arrêté par un défaut de notre garde. **En cours** : ACCES-C4 (DEVOS, branche `eng/pg-g4`, la copie de travail est sur cette branche : ne pas en changer). Puis QUALYS (qualification et OPS-01Q), SECURITY (OPS-02), fusion, rejeu PG, OPS-03.
+**Avancement (D-115)** : OPS-01H et OPS-01P rendues. n8n lisible ; PostgreSQL arrêté par un défaut de notre garde. ACCES-C4 livré par DEVOS (`eng/pg-g4` `23d2577`, rapport `preparation/OPS/ACCES-C4_rapport.md`, non qualifié ; 406 PG, 1362 n8n, 344 appelant [D]). QUAL-ACCES-C4 : (a) accepté hors ligne, (b) et (c) acceptés ; OPS-01Q : constats n8n confirmés [D QUALYS]. **En cours** : SEC ACCES-C4 et OPS-02 (SECURITY) ; la copie de travail est sur `eng/pg-g4`, ne pas en changer. Après SECURITY (diff, admission E15, OPS-02, C-24.3), fusion, empreintes de la fiche 06, POSÉIDON (4 `verifier`, N14), QUALYS (`verifier` PG), HÉPHAÏSTOS (v0.4.1 de retour, 12 bis, 12 ter).
 
 **Chaîne prioritaire** (état détaillé dans BACKLOG) : OPS-01 accès → OPS-02 avis d'activation → OPS-03 import → OPS-04 campagnes QR → OPS-05 comparatif.
 
