@@ -1797,3 +1797,18 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - Écart : `cron.schedule` existe sur EOS Recette, alors qu'EC-12 déclare `pg_cron` absent (à trancher par la capture).
 - **Suite** : requête de capture (catalogue seul, non exécutée) à relire par SECURITY, puis à lancer par Kris sur les deux recettes. Le choix entre A (retirer le droit à `PUBLIC` et le redonner nommément), B (assouplir la garde) et C (attendre) ne sera demandé qu'**après** la capture.
 - Aucun effet sur la chaîne prioritaire (import n8n, campagnes QR).
+
+## D-120. Requête de capture des droits autorisée ; fiche remise à Kris
+
+- **Date** : 02/12/2026. **Consigné par** : ZEUS.
+- **SEC PG-CAPTURE** (`preparation/OPS/SEC-PG-CAPTURE_avis.md`) : Kris peut lancer `preparation/OPS/capture_droits_recette.sql` (SHA-256 `1caa212b…` [V ZEUS]) sur EOS Recette puis FanZone Recette ; fiche `FICHE_KRIS_CAPTURE_PG.md` ; export hors dépôt sous `C:\NILS\captures\pg_droits\`. Rien exécuté sur une base.
+- Appréciation de SECURITY [inférence] : l'option A (retirer le droit à `PUBLIC`) est probablement impraticable depuis l'éditeur ; la capture doit permettre de l'écarter ou non. Aucun `GRANT`, `REVOKE` ni assouplissement sans décision de Kris.
+- Non urgent : ne conditionne pas le comparatif.
+
+## D-121. v0.4.3 : défauts retenus pour le développement ; lots L1 et L2 lancés
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS (D-112, D-114).
+- **Retenus pour le développement** (plan `PLAN_V043_v1.md`) : K-4, K-7, K-8, K-9, K-10 ; précisions P-1 à P-3 ; E-1 (D0-v2 en lot L9) ; E-3 (garde à 3). L'inscription des lignes K-4 et K-8 à un avenant avant gel reste soumise à Kris, avec la version à tester. K-5 (Q-A) sera posé avec cette version ; K-2 et K-6 plus tard.
+- **Z-3** : confirmé (D-115).
+- **L0 (v0.4.2-r étape 2) attend l'étape 12 ter** : il modifie le dossier `V04_2R/`, d'où l'import doit lire le candidat `0da0d185…`.
+- **L1 et L2 lancés** (DEVOS, `eng/v043`) : fichiers neufs seulement, sans effet sur l'import ni sur la ligne figée du comparatif.
