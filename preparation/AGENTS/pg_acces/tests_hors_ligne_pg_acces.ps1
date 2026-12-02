@@ -422,7 +422,8 @@ T 'P7' 'G4 : les dix appartenances interdites, testees si le role existe' {
 }
 T 'P7' 'G4 : privileges sur les cinq relations sensibles, testes si elles existent' {
     Reset-Sim; $r = Run -Op verifier; $s = Get-LastSql
-    $ok = $s.Contains('pg_catalog.to_regclass(v_obj) IS NOT NULL') -and $s.Contains('has_table_privilege') -and $s.Contains('has_any_column_privilege')
+    # ACCES-C4 : attendu modifie. L'ancien texte exige (to_regclass(v_obj)) est l'expression en defaut (OPS-01P) ; l'existence est desormais testee dans le catalogue.
+    $ok = $s.Contains("c.relname = pg_catalog.split_part(v_obj, '.', 2)") -and $s.Contains('has_table_privilege') -and $s.Contains('has_any_column_privilege')
     foreach ($a in @('auth.users', 'auth.identities', 'auth.sessions', 'storage.objects', 'vault.decrypted_secrets')) { if (-not $s.Contains("'" + $a + "'")) { $ok = $false } }
     $ok
 }
@@ -1442,6 +1443,156 @@ T 'P20' 'E-5 : la ligne sur l arret des SQL distingue creation des roles, retour
     ($fiche -match 'Les deux SQL de cr.ation des r.les s.arr.tent d.eux-m.mes') -and ($fiche -match 'Les \*\*retours arri.re\*\* et l.\*\*arr.t d.urgence\*\* ne contr.lent que ce marqueur')
 }
 T 'P20' 'E-5 : la fiche annonce l echeance unique du 28/02/2027' { ($fiche -match '28/02/2027 . 23:59:59 UTC') -and $fiche.Contains('jamais plus tard') }
+
+# ================================================================== CYCLE ACCES-C4 : garde sans USAGE sur les schemas sensibles (OPS-01P)
+# Limite : psql est simule. Aucun SQL de la garde n'est execute par PostgreSQL ici. Test-ModeleGarde n'est qu'un MODELE TEXTUEL d'une seule regle de
+# PostgreSQL (resoudre un nom schema.relation sans USAGE sur un schema existant leve "permission denied for schema") ; il ne prouve ni la syntaxe,
+# ni les types, ni le resultat des fonctions de privilege. Seule une connexion reelle (verifier) le prouvera.
+function Get-GardeTexte {
+    param([string]$Op = 'verifier', [string]$Cible = 'EOS')
+    Reset-Sim; [void](Run -Op $Op -Cible $Cible)
+    $s = Get-LastSql
+    $i = $s.IndexOf('DO $nils_garde$'); $j = $s.IndexOf('$nils_garde$;')
+    return $s.Substring($i, $j - $i)
+}
+function ConvertTo-UneLigne { param([string]$T) return (($T -replace '\s+', ' ').Trim()) }
+function Test-ModeleGarde {
+    # Rend $null (garde franchie dans le modele), 'G1'/'G3'/'G4' (refus de la garde) ou 'DENIED:<schema>' (erreur de PostgreSQL).
+    param([string]$Garde, [string[]]$SansUsage = @(), [string[]]$Accordes = @())
+    $ev = New-Object System.Collections.ArrayList
+    foreach ($m in [regex]::Matches($Garde, "(?s)IF EXISTS \(SELECT 1 FROM pg_catalog\.pg_(?:namespace|class).*?THEN\s+RAISE EXCEPTION 'NILS_GARDE_(G[13])")) {
+        if (-not $m.Value.Contains("has_schema_privilege(current_user, n.oid, 'USAGE')")) { continue }
+        $sch = @()
+        foreach ($x in [regex]::Matches($m.Value, "split_part\('([a-z_0-9]+)\.[a-z_0-9]+', '\.', 1\)")) { $sch += $x.Groups[1].Value }
+        foreach ($x in [regex]::Matches($m.Value, "n\.nspname = '([a-z_0-9]+)'")) { $sch += $x.Groups[1].Value }
+        [void]$ev.Add(@{ P = $m.Index; K = 'prealable'; S = $sch; G = $m.Groups[1].Value })
+    }
+    foreach ($m in [regex]::Matches($Garde, "(?:to_regclass\(|has_(?:table|any_column)_privilege\(current_user, )'([a-z_0-9]+)\.[a-z_0-9]+'")) {
+        [void]$ev.Add(@{ P = $m.Index; K = 'nom'; S = @($m.Groups[1].Value) })
+    }
+    foreach ($m in [regex]::Matches($Garde, '(?s)FOREACH v_obj IN ARRAY ARRAY\[([^\]]*)\]::text\[\] LOOP(.*?)END LOOP;')) {
+        $objs = @([regex]::Matches($m.Groups[1].Value, "'([a-z_0-9]+\.[a-z_0-9]+)'") | ForEach-Object { $_.Groups[1].Value })
+        if ($objs.Count -eq 0) { continue }
+        $b = $m.Groups[2].Value
+        if ($b -match 'to_regclass\(v_obj\)|privilege\(current_user, v_obj,') { [void]$ev.Add(@{ P = $m.Index; K = 'boucle_nom'; O = $objs }) }
+        elseif ($b -match 'privilege\(current_user, c\.oid,') { [void]$ev.Add(@{ P = $m.Index; K = 'boucle_oid'; O = $objs }) }
+        else { throw 'modele : boucle non reconnue' }
+    }
+    if ($ev.Count -eq 0) { throw 'modele : aucun element reconnu' }
+    foreach ($e in @($ev | Sort-Object -Property @{ Expression = { $_.P } })) {
+        if ($e.K -eq 'prealable') { foreach ($s in $e.S) { if ($SansUsage -ccontains $s) { return $e.G } } }
+        elseif ($e.K -eq 'nom') { foreach ($s in $e.S) { if ($SansUsage -ccontains $s) { return ('DENIED:' + $s) } } }
+        elseif ($e.K -eq 'boucle_nom') {
+            foreach ($o in $e.O) {
+                $s = $o.Split('.')[0]
+                if ($SansUsage -ccontains $s) { return ('DENIED:' + $s) }
+                if ($Accordes -ccontains $o) { return 'G4' }
+            }
+        } else { foreach ($o in $e.O) { if ($Accordes -ccontains $o) { return 'G4' } } }
+    }
+    return $null
+}
+function Invoke-AvecModele {
+    param([string]$Op = 'verifier', [string]$Cible = 'EOS', [string[]]$SansUsage = @(), [string[]]$Accordes = @())
+    Reset-Sim
+    $script:SansUsage = $SansUsage; $script:Accordes = $Accordes
+    $script:Sim.Resp = {
+        param($q)
+        $t = Get-Texte $q.Stdin
+        $i = $t.IndexOf('DO $nils_garde$'); $j = $t.IndexOf('$nils_garde$;')
+        $v = Test-ModeleGarde -Garde $t.Substring($i, $j - $i) -SansUsage $script:SansUsage -Accordes $script:Accordes
+        if ($null -eq $v) { return @{ Code = 0; Out = 'NILS_PG_VERIFIER_OK'; Err = ''; Timeout = $false } }
+        if ($v.StartsWith('DENIED:')) { return @{ Code = 3; Out = ''; Err = ('psql:<stdin>:62: ERROR:  permission denied for schema ' + $v.Substring(7)); Timeout = $false } }
+        return @{ Code = 3; Out = ''; Err = ('psql:<stdin>:62: ERROR:  NILS_GARDE_' + $v + ' : modele'); Timeout = $false }
+    }
+    return (Run -Op $Op -Cible $Cible)
+}
+$Techniques = @('auth', 'storage', 'vault', 'net', 'cron')
+foreach ($c in @('EOS', 'FANZONE')) {
+    foreach ($op in @('verifier', 'verifier_ecriture', 'lire')) {
+        T 'P7' ('ACCES-C4 : modele, sans USAGE sur auth, storage, vault, net, cron : garde franchie (' + $op + ', ' + $c + ')') {
+            Reset-Sim
+            if ($op -eq 'lire') {
+                $g = Get-GardeTexte -Cible $c
+                return ($null -eq (Test-ModeleGarde -Garde $g -SansUsage $Techniques))
+            }
+            $r = Invoke-AvecModele -Op $op -Cible $c -SansUsage $Techniques
+            ($r.Code -eq 0) -and ($r.Texte -notmatch 'permission denied') -and ($r.Texte -match 'garde G1 a G4 satisfaite')
+        }
+    }
+    foreach ($rel in @('auth.users', 'auth.identities', 'auth.sessions', 'storage.objects', 'vault.decrypted_secrets')) {
+        T 'P7' ('ACCES-C4 : modele, privilege sur ' + $rel + ' SANS USAGE sur le schema : refus G4 (' + $c + ')') {
+            $r = Invoke-AvecModele -Cible $c -SansUsage $Techniques -Accordes @($rel)
+            ($r.Code -eq 2) -and ($r.Texte -match 'REFUS G4 :') -and ($r.Texte -notmatch 'NILS_PG_VERIFIER_OK')
+        }
+    }
+}
+foreach ($c in @('EOS', 'FANZONE')) {
+    T 'P7' ('ACCES-C4 : modele, sans USAGE sur supervision : refus G3 (code 2), jamais une erreur technique (' + $c + ')') {
+        $r = Invoke-AvecModele -Cible $c -SansUsage ($Techniques + 'supervision')
+        ($r.Code -eq 2) -and ($r.Texte -match 'REFUS G3 :') -and ($r.Texte -notmatch 'permission denied')
+    }
+    T 'P7' ('ACCES-C4 : modele, sans USAGE sur public : refus G1 (code 2), jamais une erreur technique (' + $c + ')') {
+        $r = Invoke-AvecModele -Cible $c -SansUsage ($Techniques + 'public')
+        ($r.Code -eq 2) -and ($r.Texte -match 'REFUS G1 :') -and ($r.Texte -notmatch 'permission denied')
+    }
+}
+T 'P7' 'ACCES-C4 : tout appel has_table_privilege et has_any_column_privilege de la garde porte un OID (c.oid), jamais un nom' {
+    $g = Get-GardeTexte -Op 'verifier_ecriture'
+    $tous = @([regex]::Matches($g, 'has_(?:table|any_column)_privilege\(current_user, ([^,]+),'))
+    ($tous.Count -eq 5) -and (@($tous | Where-Object { $_.Groups[1].Value -cne 'c.oid' }).Count -eq 0)
+}
+T 'P7' 'ACCES-C4 : to_regclass ne porte que sur le marqueur et les deux objets d identite ; aucune conversion regclass' {
+    $g = Get-GardeTexte -Cible 'EOS'
+    $a = @([regex]::Matches($g, 'to_regclass\(([^)]*)\)') | ForEach-Object { $_.Groups[1].Value })
+    (($a -join '|') -ceq "'public.nils_environnement_recette'|'supervision.ia_tarifs'|'public.nils_lecture_contexte'") -and ($g -notmatch '::\s*reg(class|proc|procedure|namespace|role)\b')
+}
+T 'P7' 'ACCES-C4 : les controles prealables d USAGE precedent les to_regclass, en instructions IF distinctes' {
+    $g = Get-GardeTexte -Cible 'EOS'
+    $p1 = $g.IndexOf('NILS_GARDE_G1 : pas de droit USAGE'); $r1 = $g.IndexOf("to_regclass('public.nils_environnement_recette')")
+    $p3 = $g.IndexOf('NILS_GARDE_G3 : pas de droit USAGE'); $r3 = $g.IndexOf("to_regclass('supervision.ia_tarifs')")
+    $e1 = $g.IndexOf('END IF;', $p1); $e3 = $g.IndexOf('END IF;', $p3)
+    ($p1 -gt 0) -and ($e1 -gt $p1) -and ($r1 -gt $e1) -and ($p3 -gt 0) -and ($e3 -gt $p3) -and ($r3 -gt $e3)
+}
+T 'P7' 'ACCES-C4 : marqueur sans aucun droit SELECT : controle par OID avant la lecture, refus G1' {
+    $g = ConvertTo-UneLigne (Get-GardeTexte)
+    $a = $g.IndexOf("AND NOT pg_catalog.has_any_column_privilege(current_user, c.oid, 'SELECT')) THEN RAISE EXCEPTION 'NILS_GARDE_G1 : marqueur de recette illisible")
+    ($a -gt 0) -and ($g.IndexOf("EXECUTE 'SELECT pg_catalog.count(*)") -gt $a)
+}
+T 'P7' 'ACCES-C4 : boucle des relations sensibles, bloc exact (liste complete, memes privileges, aucun filtre sur USAGE)' {
+    $g = ConvertTo-UneLigne (Get-GardeTexte)
+    $att = "FOREACH v_obj IN ARRAY ARRAY['auth.users', 'auth.identities', 'auth.sessions', 'storage.objects', 'vault.decrypted_secrets']::text[] LOOP " +
+        "IF EXISTS (SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace " +
+        "WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND c.relname = pg_catalog.split_part(v_obj, '.', 2) " +
+        "AND (pg_catalog.has_table_privilege(current_user, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') " +
+        "OR pg_catalog.has_any_column_privilege(current_user, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES'))) THEN " +
+        "RAISE EXCEPTION 'NILS_GARDE_G4 : privilege interdit sur une relation sensible'; END IF; END LOOP;"
+    $g.Contains($att)
+}
+T 'P7' 'ACCES-C4 : boucle des objets de configuration, bloc exact (quatre objets, memes privileges d ecriture)' {
+    $g = ConvertTo-UneLigne (Get-GardeTexte -Op 'verifier_ecriture')
+    $att = "FOREACH v_obj IN ARRAY ARRAY['public.nils_environnement_recette', 'supervision.comptes_test', 'public.kg_reglage', 'supervision.ia_tarifs']::text[] LOOP " +
+        "IF EXISTS (SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace " +
+        "WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND c.relname = pg_catalog.split_part(v_obj, '.', 2) " +
+        "AND (pg_catalog.has_table_privilege(current_user, c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') " +
+        "OR pg_catalog.has_any_column_privilege(current_user, c.oid, 'INSERT,UPDATE,REFERENCES'))) THEN " +
+        "RAISE EXCEPTION 'NILS_GARDE_G4 : ecriture possible sur un objet de configuration'; END IF; END LOOP;"
+    $g.Contains($att)
+}
+foreach ($o in @('public.nils_environnement_recette', 'supervision.comptes_test', 'public.kg_reglage', 'supervision.ia_tarifs')) {
+    T 'P7' ('ACCES-C4 : modele, ecriture accordee sur ' + $o + ' : refus G4') {
+        $r = Invoke-AvecModele -Op 'verifier_ecriture' -SansUsage $Techniques -Accordes @($o)
+        ($r.Code -eq 2) -and ($r.Texte -match 'REFUS G4 :')
+    }
+}
+T 'P7' 'ACCES-C4 : le SQL des roles n accorde toujours aucun USAGE sur auth, storage, vault, net, cron' {
+    $ok = $true
+    foreach ($c in $sqls.Keys) {
+        $sq = Get-SqlSansCommentaires $sqls[$c]
+        if ($sq -match '(?i)GRANT\s+[^;'']*\bSCHEMA\s+(auth|storage|vault|net|cron)\b') { $ok = $false }
+    }
+    $ok
+}
 
 # ================================================================== test global : aucun secret dans aucune sortie (P15)
 T 'P15' 'aucune sortie de toute la serie ne contient un secret fictif' {

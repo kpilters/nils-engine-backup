@@ -75,9 +75,9 @@ $script:RolesInterdits = @('postgres', 'service_role', 'supabase_admin', 'authen
 $script:RelationsInterdites = @('auth.users', 'auth.identities', 'auth.sessions', 'storage.objects', 'vault.decrypted_secrets')
 
 $script:MessagesGarde = @{
-    'G1' = 'le marqueur de recette est absent ou vide : ce n est pas un projet de recette.'
+    'G1' = 'le marqueur de recette est absent, vide ou illisible par ce role : le projet n est pas reconnu comme recette.'
     'G2' = 'l utilisateur connecte n est pas le role attendu.'
-    'G3' = 'l identite du projet ne correspond pas a la cible demandee.'
+    'G3' = 'l identite du projet ne correspond pas a la cible demandee ou ne peut pas etre verifiee par ce role.'
     'G4' = 'le role a des attributs, des appartenances ou des privileges interdits.'
 }
 
@@ -410,6 +410,11 @@ function Get-PgVersionPsql {
 
 function New-PgGarde {
     # P7 : bloc DO execute dans la meme transaction, avant le contenu. Toutes les valeurs inserees ont ete validees (roles fixes, objets ^schema.nom$).
+    # ACCES-C4 (OPS-01P) : PostgreSQL leve "permission denied for schema" quand un nom qualifie est resolu (to_regclass, has_*_privilege par nom)
+    # sans USAGE sur le schema. En G4, les relations sont donc retrouvees dans le catalogue (pg_class, pg_namespace) et les privileges testes par OID :
+    # aucun USAGE requis, et un privilege detenu sans USAGE est vu (refus). En G1 et G3, l'absence d'USAGE sur le schema d'un objet d'identite
+    # (ou du droit SELECT sur le marqueur) est testee d'abord et rend un refus G1 ou G3 au lieu d'une erreur technique : memes cas bloques.
+    # Les tests prealables sont des instructions IF distinctes : PostgreSQL ne garantit pas l'ordre d'evaluation des operandes d'un AND ou d'un OR.
     param([string]$Role, [string]$IdPresent, [string]$IdAbsent, [string[]]$Creation = @())
     $roles =($script:RolesInterdits | ForEach-Object { "'" + $_ + "'" }) -join ', '
     $rels = ($script:RelationsInterdites | ForEach-Object { "'" + $_ + "'" }) -join ', '
@@ -420,8 +425,17 @@ DECLARE
   v_r pg_catalog.pg_roles%ROWTYPE;
   v_obj text;
 BEGIN
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_namespace n
+             WHERE n.nspname = 'public' AND NOT pg_catalog.has_schema_privilege(current_user, n.oid, 'USAGE')) THEN
+    RAISE EXCEPTION 'NILS_GARDE_G1 : pas de droit USAGE sur le schema du marqueur de recette';
+  END IF;
   IF pg_catalog.to_regclass('public.nils_environnement_recette') IS NULL THEN
     RAISE EXCEPTION 'NILS_GARDE_G1 : marqueur de recette absent';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'public' AND c.relname = 'nils_environnement_recette'
+               AND NOT pg_catalog.has_any_column_privilege(current_user, c.oid, 'SELECT')) THEN
+    RAISE EXCEPTION 'NILS_GARDE_G1 : marqueur de recette illisible (aucun droit SELECT)';
   END IF;
   EXECUTE 'SELECT pg_catalog.count(*) FROM public.nils_environnement_recette' INTO v_n;
   IF v_n = 0 THEN
@@ -429,6 +443,11 @@ BEGIN
   END IF;
   IF current_user::text <> '{ROLE}' THEN
     RAISE EXCEPTION 'NILS_GARDE_G2 : utilisateur connecte different du role attendu';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_namespace n
+             WHERE n.nspname IN (pg_catalog.split_part('{ID_PRESENT}', '.', 1), pg_catalog.split_part('{ID_ABSENT}', '.', 1))
+               AND NOT pg_catalog.has_schema_privilege(current_user, n.oid, 'USAGE')) THEN
+    RAISE EXCEPTION 'NILS_GARDE_G3 : pas de droit USAGE sur un schema d identite, identite non verifiable';
   END IF;
   IF pg_catalog.to_regclass('{ID_PRESENT}') IS NULL OR pg_catalog.to_regclass('{ID_ABSENT}') IS NOT NULL THEN
     RAISE EXCEPTION 'NILS_GARDE_G3 : identite du projet differente de la cible';
@@ -443,11 +462,11 @@ BEGIN
     END IF;
   END LOOP;
   FOREACH v_obj IN ARRAY ARRAY[{RELATIONS}]::text[] LOOP
-    IF pg_catalog.to_regclass(v_obj) IS NOT NULL THEN
-      IF pg_catalog.has_table_privilege(current_user, v_obj, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
-         OR pg_catalog.has_any_column_privilege(current_user, v_obj, 'SELECT,INSERT,UPDATE,REFERENCES') THEN
-        RAISE EXCEPTION 'NILS_GARDE_G4 : privilege interdit sur une relation sensible';
-      END IF;
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+               WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND c.relname = pg_catalog.split_part(v_obj, '.', 2)
+                 AND (pg_catalog.has_table_privilege(current_user, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+                   OR pg_catalog.has_any_column_privilege(current_user, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES'))) THEN
+      RAISE EXCEPTION 'NILS_GARDE_G4 : privilege interdit sur une relation sensible';
     END IF;
   END LOOP;
   IF EXISTS (
@@ -458,9 +477,10 @@ BEGIN
     RAISE EXCEPTION 'NILS_GARDE_G4 : EXECUTE interdit (net.http_post ou cron.schedule)';
   END IF;
   FOREACH v_obj IN ARRAY ARRAY['public.nils_environnement_recette', 'supervision.comptes_test', 'public.kg_reglage', 'supervision.ia_tarifs']::text[] LOOP
-    IF pg_catalog.to_regclass(v_obj) IS NOT NULL AND (
-         pg_catalog.has_table_privilege(current_user, v_obj, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
-      OR pg_catalog.has_any_column_privilege(current_user, v_obj, 'INSERT,UPDATE,REFERENCES')) THEN
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+               WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND c.relname = pg_catalog.split_part(v_obj, '.', 2)
+                 AND (pg_catalog.has_table_privilege(current_user, c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+                   OR pg_catalog.has_any_column_privilege(current_user, c.oid, 'INSERT,UPDATE,REFERENCES'))) THEN
       RAISE EXCEPTION 'NILS_GARDE_G4 : ecriture possible sur un objet de configuration';
     END IF;
   END LOOP;

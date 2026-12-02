@@ -70,6 +70,18 @@ Pour `executer` seulement, et seulement après le contrôle de l'empreinte sur `
 - **G3** : l'objet d'identité de la cible existe et celui de l'autre projet n'existe pas (constantes de la politique).
 - **G4** : le rôle n'a aucun des attributs `rolsuper`, `rolbypassrls`, `rolcreaterole`, `rolcreatedb`, `rolreplication` ; n'est membre d'aucun des dix rôles interdits ; n'a aucun privilège sur `auth.users`, `auth.identities`, `auth.sessions`, `storage.objects`, `vault.decrypted_secrets` ; n'a pas `EXECUTE` sur `net.http_post` ni `cron.schedule` ; n'a aucun droit d'écriture (ni `TRUNCATE`, `REFERENCES`, `TRIGGER`) sur `public.nils_environnement_recette`, `supervision.comptes_test`, `public.kg_reglage`, `supervision.ia_tarifs` ; n'a `CREATE` sur aucun schéma hors de la liste `creation` de la politique (liste vide pour le rôle de lecture). Chaque test d'objet seulement si l'objet existe. Si G4 échoue parce que `PUBLIC` a `CREATE` sur `public` ou des droits sur le marqueur, la garde n'est pas assouplie : c'est un point pour Kris.
 
+**La garde ne demande aucun `USAGE` sur les schémas sensibles** (ACCES-C4, constat OPS-01P). PostgreSQL lève `permission denied for schema` quand un nom qualifié est résolu (`to_regclass`, `has_*_privilege` par nom) sans `USAGE` sur le schéma. La garde fait donc ceci :
+
+| Contrôle | Résolution | Sans `USAGE` sur le schéma |
+|---|---|---|
+| G1 (marqueur, schéma `public`) | `to_regclass`, précédé d'un test d'`USAGE`, puis d'un test du droit `SELECT` | refus G1 (code 2) |
+| G3 (deux objets d'identité) | `to_regclass`, précédé d'un test d'`USAGE` sur les deux schémas | refus G3 (code 2) |
+| G4 relations sensibles et objets de configuration | catalogue (`pg_class` joint à `pg_namespace`), privilèges testés par **OID** | la garde s'exécute ; un privilège de table ou de colonne détenu **même sans `USAGE`** donne un refus G4 |
+| G4 `EXECUTE` et `CREATE` | par OID (`pg_proc`, `pg_namespace`), inchangé | la garde s'exécute |
+| G4 appartenances | noms de rôles (aucun schéma), inchangé | sans objet |
+
+Un schéma ou un objet absent ne lève rien : G1 et G3 (objet attendu présent) refusent, G4 n'a rien à contrôler. Aucun droit n'est accordé, le SQL des rôles et les listes sont inchangés. Si G4 refuse à la première connexion réelle à cause d'un privilège détenu par `PUBLIC` sur une relation sensible, c'est un fait nouveau à instruire, pas à contourner. Le message affiché ne dit pas quel sous-contrôle de G4 a refusé.
+
 Limite connue : le marqueur d'EOS Recette reste modifiable avec la clé anonyme (S-1 suspendu). La garde échoue alors en sûreté, sans escalade. G2 et G3 ne dépendent pas du contenu du marqueur.
 
 ## Limites connues du script
@@ -96,4 +108,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File preparation\AGENTS\pg_acces\
 
 `psql` est simulé (il n'est pas installé sur le W3 et ne doit pas l'être par un agent). Le test ne se connecte à rien. La sortie donne le décompte par exigence (P1 à P20, R1 à R8).
 
-La première connexion réelle (`verifier`, après la séance de Kris) est le seul moyen de confirmer le pooler en mode session pour des rôles personnalisés, le format du nom d'utilisateur et les deux objets d'identité de G3 : ces points ne sont pas vérifiables hors ligne.
+**Le SQL de la garde n'est jamais exécuté par les tests** : ils contrôlent son texte, et un modèle textuel de la seule règle « résoudre un nom sans `USAGE` lève une erreur ». Ni la syntaxe, ni les types, ni le résultat des fonctions de privilège ne sont prouvés hors ligne ; le défaut d'OPS-01P n'était pas détectable ainsi.
+
+La première connexion réelle (`verifier`) est le seul moyen de confirmer que la garde corrigée s'exécute, ainsi que les deux objets d'identité de G3 et le mode du pooler. Les quatre vérifications du 02/12 (OPS-01P) ont établi la connexion et l'authentification, puis se sont arrêtées dans la garde.
