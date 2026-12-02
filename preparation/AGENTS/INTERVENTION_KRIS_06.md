@@ -45,12 +45,12 @@ Compare chaque valeur à cette table, **en ignorant la casse**. Ce sont les seul
 |---|---|---|
 | `outils\n8n_acces.ps1` | `ea5a8b9bd2169cc7c2e39b62c8d760a51e1c47ec357e5d8cb10f16097f5f1714` | SEC-NE-26d |
 | `outils\n8n_acces_commun.ps1` | `d5b6eff5deb53ad7757aa9d3b1e0938666a88091c32d3e4e8c38ea1d644f23c0` | SEC-NE-26f (D-113, N7, N7-a) |
-| `CODES_ADMIS_E15.txt` | `1e5aac465fe567b21f26fa9e40fb0228d0369d90a1811ef8bb836dfeac00f5fe` | SEC-NE-26d |
+| `CODES_ADMIS_E15.txt` | `ef4d937b524d4a338924e75bb1b5ea6dfa437d0840f144366911964b222c5863` | OPS-02 (D-116, après la séance ; avant : `1e5aac46…`) |
 | `politique_modele.json` (n8n, avant complétion) | `463a8671237652a4f3c36f4c8b3260b2a45201b074dd9c9df4db6d02a9815dd8` | SEC-NE-26d |
 | `workflow_appelant_campagne.json` | `132ea86652c3b80f31d66c76fd55e7760ae3c9a2c4cb1ae022ec95fe186e768d` | SEC-NE-26f (réglages D-113) |
 | `EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt` | `698fa5d20f168ff945fa233c4115931a3eff928042c6cebcbd886c0f2eebb1e8` | SEC-NE-26d |
 | `outils\pg_acces.ps1` | `50f769fac10f1a0ea74d006a832e87b6e4a4ecf6bcc91265ef23a89396f46afd` | SEC-NE-27d |
-| `outils\pg_acces_commun.ps1` | `62f76d9de2149f9ad605e4e746cbdd858759c34fc4c695b36aabd25f7a3dd5ee` | SEC-NE-27d |
+| `outils\pg_acces_commun.ps1` | `e4ee32544d461313a6426f199af13a724628b4adc0ee846b9977f0d8725d180e` | OPS-02 (D-116, après la séance ; avant : `62f76d9d…`) |
 | `outils\pg_acces_preparer.ps1` | `c3d947fdd6c196c1dbb48effc95518de519173804c57301990fd9321eb0830c1` | SEC-NE-27d |
 | `outils\pg_acces_preparer_commun.ps1` | `9e98b0eab98735416f044e3287e683ced180175961ca1d9b9f7f5e995e309e89` | SEC-NE-27d |
 | `outils\pg_acces\autorises.json` | `c6dfcdec4b17ef90eae468f52b9ea1ad93c0e0df5763efb92d44c88f68fe6719` | SEC-NE-27d |

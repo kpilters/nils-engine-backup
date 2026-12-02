@@ -1756,3 +1756,18 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Cycle ACCES-C4 (DEVOS, `eng/pg-g4`)** : (a) garde G4, sans accorder de droit ni raccourcir la liste ; (b) fiches 12 bis corrigées, sans toucher au JSON de référence de l'appelant ; (c) étude statique d'un **v0.4.1 recréé dans le périmètre** par `creer`, pour disposer d'un retour arrière et rejouer le banc QR sur v0.4.1. Un seul passage de QUALYS puis de SECURITY (qui rend alors l'avis d'activation OPS-02 et statue sur C-24.3 / C12-3).
 - **Z-3 (plan v0.4.3)** : les lots L3 et L4 peuvent partir dès l'acceptation hors ligne de L0.
 - **Priorité de budget `ENV-QUALYS`** : le comparatif des trois versions passe avant l'étalonnage de M8.
+
+## D-116. ACCES-C4 qualifié, autorisé et fusionné ; avis d'activation OPS-02 ; une réserve bloquante pour Kris (C-24.3)
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS, sur les avis de QUALYS et SECURITY.
+- **ACCES-C4** (DEVOS, `23d2577`) ; **QUAL-ACCES-C4** : (a) accepté hors ligne, (b) et (c) acceptés ; **OPS-01Q** : constats n8n confirmés. 406 PG, 1362 n8n, 344 appelant [D QUALYS].
+- **OPS-02** (`preparation/OPS/OPS-02_avis_activation.md`, SECURITY) :
+  - fusion autorisée ; lecture n8n autorisée (C-E1 à C-E5) ; `depublier` de l'appelant autorisé ;
+  - **12 bis et 12 ter bloqués** jusqu'à la réponse de Kris sur **C-24.3** (`callerPolicy`) ; après acceptation consignée ici : autorisés sous N-1 à N-8, sans nouvel avis ;
+  - campagnes QR autorisées après 12 bis, sous Q-1 à Q-4 (arrêt à 12 USD sans accord écrit de ZEUS) ;
+  - PostgreSQL : `verifier`, `verifier_ecriture`, N14 puis `verifier` QUALYS autorisés ; `synthetique` et `executer` fermés ;
+  - clé créée avant le contrôle D-113 : aucune conséquence observable, aucun geste ; O-E4-1 non bloquant ; R-1 à R-6 aux prochains cycles.
+- **Fusion [V]** : `main` = `ea782d9`, avance rapide depuis `7075bd6` ; blobs `6a91c80c…` et `c91655ac…` ; `.claude`, `contrats/`, `engine/`, scripts n8n, appelant `132ea866…` et `autorises.json` inchangés ; refus K5 et `mcp__*` toujours présents.
+- **Fiche 06** : deux empreintes mises à jour (`pg_acces_commun.ps1` `e4ee3254…`, `CODES_ADMIS_E15.txt` `ef4d937b…`). Kris n'a rien à refaire.
+- **Décision de ZEUS** : le `depublier` autorisé n'est **pas** fait maintenant. Il n'est pas réversible par le script et n'apporte rien avant la réponse sur C-24.3 (canal déjà échu). Il sera le premier geste de 12 bis.
+- **Séquencement** : v0.4.2-r étape 2 (L0) ne part pas avant l'import, pour garder la copie de travail sur `main` et profiter du rejeu de l'étape 1.
