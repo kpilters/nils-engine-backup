@@ -1837,3 +1837,20 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - `diag.observe` : couvert pour le développement comme extension de K-9 (D-122) ; à joindre à S-1 et à la ligne d'avenant avant gel.
 - L-4 (après un test du joueur, pas de nouvel interrogatoire) : choix d'ATHÉNA conforme au principe de Kris, révisable par lui à la version testable.
 - **Lancé** : correction de L1-L2 (DEVOS, cycle 1 sur E-1), puis requalification de toute la série.
+
+## D-125. Kris accepte le risque C-24.3 ; RÈGLE PERMANENTE de proportionnalité de la sécurité ; import et campagnes lancés
+
+- **Date** : 02/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS.
+- **Acceptation (C-24.3 et C12-3)** : « J'accepte. » Portée : risque `callerPolicy` sur les versions de NILS importées sur l'instance n8n partagée, en recette. La condition de SECURITY est remplie : 12 bis et 12 ter autorisés sous N-1 à N-8 (`OPS-02_avis_activation.md` §B.5), sans nouvel avis.
+- **RÈGLE PERMANENTE DE PROPORTIONNALITÉ (Kris)**. Contexte déclaré par Kris : il est le seul utilisateur et administrateur de l'infrastructure, aucun tiers n'y a accès, environnement de développement et de recette, non ouvert au public.
+  1. Protection **stricte** de la production, des secrets et des données personnelles.
+  2. Distinguer les risques **théoriques** des risques **réalistes** dans cet environnement.
+  3. **Accepter** en recette les risques résiduels raisonnables, bornés et réversibles.
+  4. Ne pas multiplier procédures, audits et mécanismes dont le coût est disproportionné au risque réel.
+  5. **Ne pas resolliciter Kris** pour un risque de même nature et de même portée déjà accepté.
+  6. **Réévaluer** les protections au passage en production ou à l'ouverture à des tiers.
+  - « La sécurité doit faciliter le développement de NILS, pas devenir un chantier permanent qui ralentit sa progression. »
+- **Application (ZEUS)** : la règle complète D-052 et s'applique à tous les mandats, SECURITY comprise ; le veto de SECURITY demeure. Elle ne couvre ni la production, ni un secret, ni une donnée personnelle, ni un risque d'une autre nature. Tout risque accepté au titre de cette règle est écrit avec sa portée. Le rappel du point 6 est une condition de toute demande de mise en production.
+- **Demandes de Kris** : lancer immédiatement l'import et les campagnes comparatives ; confirmer les dépendances de recette et vérifier le plafond de consommation OpenAI sans nouvel audit ; signaler toute anomalie élargissant significativement le risque accepté ; priorité : comparatif v0.4.1 → v0.4.2 → v0.4.2-r et une version qu'il puisse tester.
+- **Organisation (ZEUS)** : HÉPHAÏSTOS fait 12 bis et 12 ter, puis joue les trois campagnes publiques par `campagne.ps1` (D-112), ce qui évite les allers-retours entre agents ; QUALYS garde la notation, la lecture, le verdict et les parties réservées. Écart à la condition Q-2 et à l'intitulé du §B.5, assumé au titre de la règle ci-dessus ; les contrôles Q-1, Q-3 et Q-4 restent dus.
+- **Après le comparatif** : suppression des versions importées devenues inutiles (engagement de ZEUS à Kris).
