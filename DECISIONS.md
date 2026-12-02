@@ -1782,3 +1782,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Second lecteur du comparatif** : ATHÉNA (20 % des cas, à l'aveugle), ZEUS gardant la synthèse.
 - **Cumul `ENV-QUALYS` de départ** : 0 USD (aucune campagne exécutée à ce jour [D, BACKLOG et ETAT]) ; à rapprocher du registre au premier lancement.
 - **Observation de méthode** : QUALYS, sans l'outil Edit, a corrigé deux de ses propres fichiers par substitution en ligne de commande, avant le gel. Sans effet sur l'indépendance ; à écrire par l'outil d'écriture à l'avenir.
+
+## D-118. PG-DIAG qualifié, autorisé et fusionné ; GO du passage réel de diagnostic
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS, sur QUALYS (accepté hors ligne, 428/428, 14 cas propres) et SECURITY (`preparation/OPS/SEC-PG-DIAG_avis.md` : fusion autorisée, passage réel sous conditions).
+- **Fusion [V]** : `main` = `c737a94`, avance rapide ; blob de la garde `36bcb09c…` ; module `a15a2e12…` ; `pg_acces.ps1`, `autorises.json`, scripts n8n, `campagne.ps1`, banc QR et `preparation/K2` inchangés. Fiche 06 : une empreinte mise à jour.
+- **GO de ZEUS (POSÉIDON)** : `verifier` EOS, `verifier` FANZONE, `verifier_ecriture` EOS, `verifier_ecriture` FANZONE, une fois chacun, sans relance ; poursuite après un refus G4 diagnostiqué ; arrêt de série dans les cas du §2 de l'avis. N14 puis `verifier` QUALYS seulement si les quatre réussissent.
+- Aucun changement de droit en base sans décision de Kris (cadre au §3 de l'avis). Remarque 1 de QUALYS : à corriger avant toute ouverture de `synthetique` ou `executer`.
