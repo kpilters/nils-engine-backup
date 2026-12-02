@@ -2118,3 +2118,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - `AVENANT_P9_projet.md` v2 : C1 à C3 et H3 levés ; lecture restrictive des deux points ouverts gelable sans arbitrage séparé, sous condition de dire à Kris : « Une demande restée floue et abandonnée laisse le joueur sans mémoire, sans durée limitée, tant qu'elle n'est pas appliquée ; aucune autre sortie n'est écrite. »
 - En-tête du projet (« non relue par SECURITY ») à actualiser au gel ; toute retouche du texte à geler redemande SECURITY.
 - **À Kris** : geler ou refuser.
+
+## D-157. E0-H1 : « Appels » refuse les versions NILS importées ; EOS n'était pas atteignable
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur `preparation/CONVERGENCE_V2/E0-H1_appels_EOS.md` [D HÉPHAÏSTOS, exécutions 252631, 251911, 251949].
+- **Risque F-2 confirmé** : « Appels » (`QsgMYbHgIoSNeYG2`) refuse v0.4.2-r et v0.4.1 (`cannot be called by this workflow`) ; v0.4.2 refusée par inférence. **EOS n'a rien rendu et ne pouvait rien rendre** : cela explique l'absence d'EOS dans les campagnes et les essais (31 appels attendus, 0 abouti ; 2 refus prouvés, 29 indéterminés). La lecture mémoire, qui passe par le même workflow, est bloquée de la même façon [I].
+- **Défaut de trace** : un appel refusé apparaît `non_sollicite`, sans refus ni anomalie, exécution en succès. À corriger ; les constats « EOS non sollicité » antérieurs sont à lire avec cette réserve.
+- Rien n'a été modifié sur « Appels » ni sur les listes. Cumul `ENV-QUALYS` 5,878 USD.
+- **Suspendus** : E0-H2, E0-H4 et le critère R-6. **Choix O-1** : voie propre à la recette à instruire (DEVOS puis SECURITY), puis une seule question à Kris. La mesure témoin contre relevé reste possible pour les autres critères.
