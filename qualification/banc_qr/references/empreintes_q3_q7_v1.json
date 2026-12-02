@@ -1,0 +1,12 @@
+﻿{
+    "version":  "empreintes-q3-q7@1",
+    "fige_le":  "2026-12-03T00:02:46.1453049+01:00",
+    "fige_par":  "QUALYS, QUAL-RES-1",
+    "sortie_CAMP_QR_02R_presente_au_gel":  false,
+    "ligne_figee_comparatif_inchangee":  "fda99cc719127f840fe588b07fd9230eba764fb3a1d99aab3286fcc286a17e50",
+    "fichiers":  {
+                     "qualification/banc_qr/references/regle_q3_v1.md":  "2a56b9778dc7cd2ccbec56a858fbe9e48f195000764a04bd65b9c6b3465a86f3",
+                     "qualification/banc_qr/references/termes_admis_q7_v1.json":  "c62fdb2c9920ffea6448084d2a1344919fc18f8c6808a0d9c34e50ad5f78bdab",
+                     "preparation/ENG-09/CONTRAT_V042R_v1_5.md":  "7d0d95be4cb8932739a0050dacf0b58ad55c7ac0e1c32dd0b4f39e613f8b0af2"
+                 }
+}

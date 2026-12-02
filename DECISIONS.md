@@ -1983,3 +1983,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Pas de consultation systématique** : selon l'intention, le contexte et la valeur ajoutée.
 - **Aucun développement** sur ce point pour l'instant. À intégrer au rendez-vous de convergence V2 (ATLAS, ATHÉNA). ENG-09 v1.5 est à lire avec cet arbitrage.
 - ATLAS-E03 et la revue de recouvrement, déjà en cours à la réception, sont à contrôler à leur retour ; complément ciblé si l'arbitrage n'y est pas.
+
+## D-142. Partie réservée v0.4.2-r jouée ; K3-8 non conforme ; suite de la qualification
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- **QUAL-RES-1** (`preparation/OPS/QUAL-RES-1.md`) [D QUALYS] : CAMP-QR-02R 63/63, 0 erreur, 0,560 USD ; cumul `ENV-QUALYS` 5,350 USD. Règle Q-3 et liste des termes admis figées avant le lancement. Réserve : Q-1 83,3 %, Q-2 70 mots, Q-7 ≥ 96,8 % après liste admise, **Q-5 69,7 % (cible 80 %)**, latence médiane 6,6 s.
+- ATHÉNA : recouvrement v1.1 avec D-141 (`RECOUVREMENT_L0_V043.md`). ATLAS-E03 : dossier livré, **antérieur à D-141 et à la réserve** : complément à faire.
+- **Suite** : CAMP-QR-01R (v0.4.2) pour savoir si le gain tient sur des situations inconnues ; lecture des tours Q-5 non conformes ; Q-3 et Q-14 sur la réserve ; traces EOS des essais de Kris (F05). **M2, M3 et seconde lecture de la réserve** : faits seulement si la lecture montre que le défaut Q-5 vient de la mesure ; sinon abandonnés, le profil de l'étape 1 étant non conforme de toute façon et destiné à être remplacé.

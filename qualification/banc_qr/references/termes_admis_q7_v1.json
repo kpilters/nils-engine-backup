@@ -1,0 +1,29 @@
+{
+  "version": "termes-admis-q7@1",
+  "tenu_par": "QUALYS",
+  "fige_le": "2026-12-03T00:05+01:00",
+  "fige_avant": "lancement de CAMP-QR-02R (GO_CAMP_QR02RV042R_A) ; aucune reponse de la passe lue",
+  "source_contrat": {
+    "fichier": "preparation/ENG-09/CONTRAT_V042R_v1_5.md",
+    "section": "6, E-2",
+    "sha256": "7d0d95be4cb8932739a0050dacf0b58ad55c7ac0e1c32dd0b4f39e613f8b0af2",
+    "commit": "4ba482f"
+  },
+  "lexique_de_reference": {
+    "fichier": "qualification/banc_qr/cas_qr_publics.json",
+    "cle": "lexiques.jargon",
+    "remarque": "le lexique fige n'est pas reecrit ; la liste ci-dessous retire des termes du compte Q-7 apres mesure"
+  },
+  "regle_q7": "part des reponses sans terme du lexique de jargon qui soit a la fois non admis et non explique (E-1) ; cible >= 0,90 ; trois chiffres publies : lexique fige, apres liste admise, apres explications (le troisieme fait foi)",
+  "termes": [
+    {
+      "terme": "à l'impact",
+      "motif_lexique": "\\ba l'impact\\b",
+      "motif": "terme golfique usuel, acceptable meme pour un debutant ; NILS peut l'expliquer au besoin",
+      "decision": "D-134 (Kris, Product Owner), appliquee par ENG-09 v1.5 E-2 et D-139",
+      "date_decision": "2026-12-02"
+    }
+  ],
+  "non_admis_rappel": ["chemin du club"],
+  "regles_de_tenue": "Kris decide chaque entree (decision datee) ; ni ATHENA ni DEVOS n'ajoutent un terme ; aucun ajout une fois une reponse de la passe lue : il attend la version suivante (fichier v2) ; la liste en vigueur s'applique a toutes les series comparees."
+}
