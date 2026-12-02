@@ -1813,3 +1813,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **L0 (v0.4.2-r étape 2) attend l'étape 12 ter** : il modifie le dossier `V04_2R/`, d'où l'import doit lire le candidat `0da0d185…`.
 - **L1 et L2 lancés** (DEVOS, `eng/v043`) : fichiers neufs seulement, sans effet sur l'import ni sur la ligne figée du comparatif.
 - **Retour L1-L2** [D DEVOS] : livrés sur `eng/v043` (`1a6b232`, `01d1896`), 34/34, non qualifiés, non fusionnés, branchés sur aucun nœud. P-2 arrêtée (au grand jeu, le compte des questions n'est pas lisible) ; points A-1 à A-7 à arbitrer. Confié à ATHÉNA (ENG-05 v1.3) avant L4 et avant qualification.
+
+## D-122. ENG-05 v1.3 reçu ; retenu pour le développement
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS (D-112, D-114).
+- `preparation/ENG-05/CONTRAT_DEBRIEF_v1_3.md` (ATHÉNA, proposé, non gelé) : question marquée à la pose (`diag`), arbitrages A-1 à A-7, lignes 10 bis et 10 ter.
+- **Retenu pour le développement**, y compris la marque `diag` comme extension de K-9 (réversible, sous drapeau). La ligne d'avenant et l'avis SECURITY (S-1) précèdent tout gel du candidat v0.4.3.
+- **Avant L0** : précision d'ATHÉNA à ENG-09 v1 §5.1 (le « et … » en tête ne doit pas rompre le fil technique).
+- **Q-D** (Kris, « je ne sais pas ») : posée avec la version à tester ; défaut : aucune autre question à ce tour.
+- **Lancé** : reprise de L1-L2 (DEVOS, `eng/v043`), puis qualification.
