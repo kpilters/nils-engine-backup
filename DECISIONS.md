@@ -2098,3 +2098,9 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - `preparation/CONVERGENCE_V2/MESURE_QUALYS.md` : mesure fondée sur l'information décisive et des comportements admissibles ; 12 scènes publiques proposées ; réserve V2 après gel du candidat. Attente [D QUALYS, 420 tours] : modèle 76 à 83 %, proportionnel aux jetons de sortie, dont environ 70 % de structure [inféré] ; **second appel sur 11 à 21 % des tours** (50 sur 68 par la validation du `delta`), +4,2 à 6,5 s, responsable du p95 ; cache écrit presque à chaque tour et peu relu ; aucune exécution EOS.
 - **GO** : QUALYS écrit et fige les scènes et les seuils (E0-Q2), alignés sur le contrat d'étape 0, et réannote la base. DEVOS étudiera les leviers d'attente avec le candidat de mesure, sans fausser la comparaison.
 - Incident QUALYS : copie par erreur d'anciens fichiers du scratchpad vers `_qualys\MES-V2` (hors dépôt), supprimés aussitôt, non ouverts.
+
+## D-154. Avis E0-S1 : premier essai de lecture mémoire autorisé sous conditions
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur `preparation/CONVERGENCE_V2/E0-S1_avis.md`.
+- **O-3** : lecture sur les fixtures SYNTH-E1 autorisée (via APP-4 fusionné, un tour d'abord, aucune écriture, arrêt sur contenu non reconnu). **O-4** : relevé conservé dans les exécutions de banc, synthétique seulement. Conditions B-1 à B-10 bloquantes pour la fusion d'APP-4 et du drapeau `releve_v04`.
+- Écart de SECURITY signalé : une recherche de noms depuis la racine, sans contenu.
