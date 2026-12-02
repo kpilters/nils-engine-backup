@@ -1777,11 +1777,12 @@ T 'C5' 'A1 : la liste est lue sur main par git show (chemin constant du depot, p
     $t = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\n8n_acces_commun.ps1'), $Utf8)
     ($script:ReferenceCodesAdmis -ceq 'preparation/K2/n8n_acces/CODES_ADMIS_E15.txt') -and ($t -match 'Read-N8nFichierMain -Chemin \$script:ReferenceCodesAdmis') -and ($t -notmatch 'ReadAllText\([^)]*CODES_ADMIS') -and ($null -eq (Read-N8nFichierMain -Chemin 'preparation/K2/n8n_acces/inexistant_zzz.txt'))
 }
-T 'C5' 'A1 : le fichier CODES_ADMIS_E15.txt du depot est bien forme et chaque ligne correspond a un noeud reel des candidats v0.4.2 et v0.4.2-r' {
+# ACCES-C4 : attendu modifie (liste etendue a v0.4.1 : 8 lignes deviennent 10, et le candidat v0.4.1 entre dans les candidats controles).
+T 'C5' 'A1 : le fichier CODES_ADMIS_E15.txt du depot est bien forme et chaque ligne correspond a un noeud reel des candidats v0.4.1, v0.4.2 et v0.4.2-r' {
     $d = ConvertFrom-N8nCodesAdmis -Texte (& $RefCodesTravail)
     if ($d.Count -eq 0) { return $false }
     $trouves = New-Object 'System.Collections.Generic.HashSet[string]'
-    foreach ($f in @($FichierCandidat, $FichierCandidatV042)) {
+    foreach ($f in @((Join-Path $Depot 'engine\conducteur\V04_1\candidat\workflow_conducteur_v0_4_1_cand.json'), $FichierCandidat, $FichierCandidatV042)) {
         $o = [System.IO.File]::ReadAllText($f, $Utf8) | ConvertFrom-Json
         foreach ($n in $o.nodes) {
             if ($n.type -ceq 'n8n-nodes-base.code') {
@@ -1792,7 +1793,7 @@ T 'C5' 'A1 : le fichier CODES_ADMIS_E15.txt du depot est bien forme et chaque li
             }
         }
     }
-    ($trouves.Count -eq $d.Count) -and ($d.Count -eq 8)
+    ($trouves.Count -eq $d.Count) -and ($d.Count -eq 10)
 }
 T 'C5' 'A1 : les en-tetes de la liste citent les empreintes de fichier des candidats v0.4.2 (d726e5fc) et v0.4.2-r (0da0d185)' {
     $t = & $RefCodesTravail
@@ -2908,6 +2909,121 @@ T 'N7' 'la copie de travail de l appelant : aucune cle de noeud hors des cles co
     $ok = $true
     foreach ($n in $w.nodes) { foreach ($p in $n.PSObject.Properties) { if ($connues -cnotcontains $p.Name) { $ok = $false; Write-Output ('   cle inconnue : ' + $n.name + ' / ' + $p.Name) } } }
     $ok
+}
+
+# ================================================================== ACCES-C4 : etapes 12 bis (nom, preambule, relecture, retour arriere) et v0.4.1 recree dans le perimetre
+# Tout se joue sur le transport simule : le comportement de l'instance n8n (normalisation des reglages, publication) n'est pas prouve ici.
+# La variable $Cle est reutilisee par des blocs precedents : la cle fictive de ce bloc est reposee.
+$Cle = 'CLE-FICTIVE-n8n-0123456789abcdef-SECRET'
+$FichierCandidatV041 = Join-Path $Depot 'engine\conducteur\V04_1\candidat\workflow_conducteur_v0_4_1_cand.json'
+$NomEnService = $script:Prefixe + 'Appelant de campagne candidat v0.4.1 (inactif, non ex' + [string][char]0x00E9 + 'cut' + [string][char]0x00E9 + ')'
+$HorsPerimetre = 'HorsPerim9RK0001'
+function New-FichierTravail {
+    # Fichier de travail de 12 bis.4 : la reference telle quelle (reglages compris), nom en service, chemin et identifiants reportes, Parametres repris.
+    param([string]$Nom = $NomEnService, [string]$Conducteur = 'ConducteurV042', [string]$Tarif = '0.13', [string]$Echeance = 'null', [string]$Ouvertes = '[]')
+    $w = [System.IO.File]::ReadAllText((Join-Path $Depot 'preparation\K2\campagnes\workflow_appelant_campagne.json'), $Utf8) | ConvertFrom-Json
+    if ($Nom) { $w.name = $Nom }
+    foreach ($n in $w.nodes) {
+        if ($n.type -eq 'n8n-nodes-base.webhook') { $n.parameters.path = 'chemin-long-de-test-0123456789'; Add-Member -InputObject $n.credentials.httpHeaderAuth -NotePropertyName id -NotePropertyValue 'JetonCred0001' -Force }
+        if ($n.type -eq 'n8n-nodes-base.postgres') { Add-Member -InputObject $n.credentials.postgres -NotePropertyName id -NotePropertyValue 'RnVmtAcnLn3TDf0f' -Force }
+        if ($n.name -ceq $script:NomParametres) {
+            $c = $n.parameters.jsCode.Replace('A_REMPLACER_PAR_ID_DU_CANDIDAT_IMPORTE', $Conducteur).Replace('A_REMPLACER_PAR_ID_TABLE_REGISTRE_CAMPAGNES', 'TableReg0001')
+            $c = $c.Replace('tarif_embedding_usd_par_million: null', 'tarif_embedding_usd_par_million: ' + $Tarif).Replace('campagnes_ouvertes: [],', 'campagnes_ouvertes: ' + $Ouvertes + ',').Replace('ouvert_jusqu_au: null,', 'ouvert_jusqu_au: ' + $Echeance + ',')
+            $n.parameters.jsCode = $c
+        }
+    }
+    return $w
+}
+function New-SimEnService {
+    # Etat decrit par OPS-01H : appelant publie, conducteur hors perimetre, campagne restee ouverte, echeance passee, saveDataSuccessExecution absent.
+    $s = New-SimBase
+    $a = New-FichierTravail -Conducteur $HorsPerimetre -Ouvertes "['CAMP-DIALOGUE-KRIS']" -Echeance "'2026-11-30T23:00:00+01:00'"
+    Add-SimWf $s 'AppelantId01' $NomEnService (Get-TagsOk) $true @($a.nodes) @{ executionOrder = 'v1'; saveDataErrorExecution = 'all'; saveManualExecutions = $true; availableInMCP = $false; callerPolicy = 'workflowsFromSameOwner' }
+    $s.Wf['AppelantId01']['connections'] = $a.connections
+    return $s
+}
+function Get-Echeance { return ("'" + [DateTimeOffset]::UtcNow.AddHours(4).ToString('yyyy-MM-ddTHH:mm:sszzz') + "'") }
+
+T '12bis' 'le fichier de reference porte un nom hors prefixe : modifier est refuse (E9), aucune ecriture' {
+    $e = New-EnvTest 'c4a'; $s = New-SimEnService
+    $r = Run -Env $e -Op 'modifier' -Id 'AppelantId01' -Fichier (Save-Json (New-FichierTravail -Nom '') 'c4a.json') -Sim $s
+    ($r.Code -eq 2) -and $r.Texte.Contains('REFUS E9') -and (@(Get-Ecritures $s).Count -eq 0)
+}
+T '12bis' 'le nom en service (avec accents) ne peut pas etre donne par -Suffixe (E9)' {
+    $e = New-EnvTest 'c4b'; $s = New-SimEnService
+    $r = Run -Env $e -Op 'modifier' -Id 'AppelantId01' -Fichier (Save-Json (New-FichierTravail) 'c4b.json') -Suffixe $NomEnService.Substring($script:Prefixe.Length) -Sim $s
+    ($r.Code -eq 2) -and $r.Texte.Contains('REFUS E9') -and (@(Get-Ecritures $s).Count -eq 0)
+}
+T '12bis' 'sequence complete : depublier, modifier avec le nom en service (E9, E19, C3 acceptes), lire, publier ; nom inchange, trois reglages D-113 presents' {
+    $e = New-EnvTest 'c4c'; $s = New-SimEnService
+    $r1 = Run -Env $e -Op 'depublier' -Id 'AppelantId01' -Sim $s
+    $r2 = Run -Env $e -Op 'modifier' -Id 'AppelantId01' -Fichier (Save-Json (New-FichierTravail -Echeance (Get-Echeance)) 'c4c.json') -Sim $s
+    $r3 = Run -Env $e -Op 'lire' -Id 'AppelantId01' -Sim $s
+    $l = $r3.Texte | ConvertFrom-Json
+    $r4 = Run -Env $e -Op 'publier' -Id 'AppelantId01' -Sim $s
+    ($r1.Code -eq 0) -and ($r2.Code -eq 0) -and ($r3.Code -eq 0) -and ($r4.Code -eq 0) -and ($l.name -ceq $NomEnService) -and ($l.active -eq $false) -and ($l.settings.saveDataSuccessExecution -ceq 'all') -and ($l.settings.saveDataErrorExecution -ceq 'all') -and ($l.settings.saveManualExecutions -eq $true) -and ($l.settings.availableInMCP -eq $false) -and ($s.Wf['AppelantId01'].active -eq $true)
+}
+T '12bis' 'si l instance ne restitue pas saveDataSuccessExecution apres modifier : publier est refuse (E17), aucune publication' {
+    $e = New-EnvTest 'c4d'; $s = New-SimEnService
+    [void](Run -Env $e -Op 'depublier' -Id 'AppelantId01' -Sim $s)
+    $r2 = Run -Env $e -Op 'modifier' -Id 'AppelantId01' -Fichier (Save-Json (New-FichierTravail -Echeance (Get-Echeance)) 'c4d.json') -Sim $s
+    $s.Wf['AppelantId01'].settings.PSObject.Properties.Remove('saveDataSuccessExecution')
+    $r3 = Run -Env $e -Op 'publier' -Id 'AppelantId01' -Sim $s
+    ($r2.Code -eq 0) -and ($r3.Code -eq 2) -and $r3.Texte.Contains('REFUS E17') -and ($s.Wf['AppelantId01'].active -eq $false)
+}
+T '12bis' 'tarif_embedding non repris de l etat en service (null) : refus E18' {
+    $e = New-EnvTest 'c4e'; $s = New-SimEnService
+    $r = Run -Env $e -Op 'modifier' -Id 'AppelantId01' -Fichier (Save-Json (New-FichierTravail -Tarif 'null') 'c4e.json') -Sim $s
+    ($r.Code -eq 2) -and $r.Texte.Contains('REFUS E18')
+}
+T '12bis' 'retour arriere : l ancien etat ne peut pas etre republie par le script, et l ancien conducteur hors perimetre est refuse (E12) ; depublier reste possible' {
+    $e = New-EnvTest 'c4f'; $s = New-SimEnService
+    $r1 = Run -Env $e -Op 'depublier' -Id 'AppelantId01' -Sim $s
+    $r2 = Run -Env $e -Op 'publier' -Id 'AppelantId01' -Sim $s
+    $r3 = Run -Env $e -Op 'modifier' -Id 'AppelantId01' -Fichier (Save-Json (New-FichierTravail -Conducteur $HorsPerimetre) 'c4f.json') -Sim $s
+    ($r1.Code -eq 0) -and ($r2.Code -eq 2) -and ($r3.Code -eq 2) -and $r3.Texte.Contains('REFUS E12') -and ($s.Wf['AppelantId01'].active -eq $false)
+}
+T 'V041' 'candidat v0.4.1 : empreinte du fichier 715e4388, version de trace et liste de drapeaux attendues par la campagne' {
+    $sha = [System.Security.Cryptography.SHA256]::Create(); $h = ([System.BitConverter]::ToString($sha.ComputeHash([System.IO.File]::ReadAllBytes($FichierCandidatV041))) -replace '-', '').ToLower(); $sha.Dispose()
+    $t = [System.IO.File]::ReadAllText($FichierCandidatV041, $Utf8)
+    ($h -ceq '715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca') -and $t.Contains('nils.conducteur@0.4.1-cand') -and $t.Contains("VERSION_DRAPEAUX = 'nils.v04.drapeaux@3'")
+}
+T 'V041' 'creer v0.4.1 : accepte (E9 a E20), tag pose, availableInMCP force a false, trois reglages D-113 poses, quatre noeuds admis par E15' {
+    $e = New-EnvTest 'c4g'; $s = New-SimBase
+    $r = Run -Env $e -Op 'creer' -Fichier $FichierCandidatV041 -Suffixe 'Conducteur v0.4.1' -Sim $s
+    $j = @(Get-Journal $e)
+    $c = $s.LastBody | ConvertFrom-Json
+    ($r.Code -eq 0) -and ($c.name -ceq ($script:Prefixe + 'Conducteur v0.4.1')) -and ($c.settings.availableInMCP -eq $false) -and ($c.settings.saveDataSuccessExecution -ceq 'all') -and ($c.settings.saveDataErrorExecution -ceq 'all') -and ($c.settings.saveManualExecutions -eq $true) -and (@($j[0].e15_admis).Count -eq 4) -and ($s.Wf['NewWf1'].tags[0].id -ceq $TagId)
+}
+T 'V041' 'creer v0.4.1 sans les deux lignes v0.4.1 de la liste : refus E15, aucune ecriture' {
+    $e = New-EnvTest 'c4h'; $s = New-SimBase
+    $sans = (@((& $RefCodesTravail) -split "\r?\n" | Where-Object { $_ -notmatch '  v0\.4\.1:' }) -join "`n")
+    $r = Run -Env $e -Op 'creer' -Fichier $FichierCandidatV041 -Suffixe 'Conducteur v0.4.1' -Sim $s -RefCodes ({ $sans }.GetNewClosure())
+    ($r.Code -eq 2) -and $r.Texte.Contains('REFUS E15') -and (@(Get-Ecritures $s).Count -eq 0)
+}
+T 'V041' 'creer v0.4.1 sans -Suffixe : refus E9' {
+    $e = New-EnvTest 'c4i'; $s = New-SimBase
+    $r = Run -Env $e -Op 'creer' -Fichier $FichierCandidatV041 -Sim $s
+    ($r.Code -eq 2) -and $r.Texte.Contains('REFUS E9')
+}
+T 'V041' 'retour arriere par un v0.4.1 recree : conducteur_id regle sur lui, modifier et publier acceptes' {
+    $e = New-EnvTest 'c4j'; $s = New-SimEnService
+    [void](Run -Env $e -Op 'depublier' -Id 'AppelantId01' -Sim $s)
+    $r1 = Run -Env $e -Op 'creer' -Fichier $FichierCandidatV041 -Suffixe 'Conducteur v0.4.1' -Sim $s
+    $r2 = Run -Env $e -Op 'modifier' -Id 'AppelantId01' -Fichier (Save-Json (New-FichierTravail -Conducteur 'NewWf1' -Ouvertes "['CAMP-QR-01']" -Echeance (Get-Echeance)) 'c4j.json') -Sim $s
+    $r3 = Run -Env $e -Op 'publier' -Id 'AppelantId01' -Sim $s
+    ($r1.Code -eq 0) -and ($r2.Code -eq 0) -and ($r3.Code -eq 0)
+}
+T 'V041' 'CAMP-QR-01-V041 : memes scenarios, passes, profils et enveloppe que CAMP-QR-01 ; nom de campagne present dans campagne_enveloppe de la reference ; v0.4.1 et drapeaux@3' {
+    $d = Join-Path $Depot 'preparation\K2\campagnes'
+    $a = [System.IO.File]::ReadAllText((Join-Path $d 'CAMP-QR-01.json'), $Utf8) | ConvertFrom-Json
+    $b = [System.IO.File]::ReadAllText((Join-Path $d 'CAMP-QR-01-V041.json'), $Utf8) | ConvertFrom-Json
+    $ok = $true
+    foreach ($k in @('campagne', 'enveloppe', 'niveau', 'version', 'mode', 'enveloppe_usd', 'estimation_usd', 'drapeaux_attendus_par_profil', 'passes', 'scenarios')) {
+        if ((ConvertTo-Json -InputObject $a.$k -Depth 10 -Compress) -cne (ConvertTo-Json -InputObject $b.$k -Depth 10 -Compress)) { $ok = $false }
+    }
+    $p = Read-N8nParametresDuWf (New-FichierTravail)
+    $ok -and ($b.candidat_attendu -ceq 'nils.conducteur@0.4.1-cand') -and ($b.drapeaux_version_attendue -ceq 'nils.v04.drapeaux@3') -and ($p['campagne_enveloppe'][[string]$b.campagne] -ceq $b.enveloppe) -and ($p['campagne_enveloppe'].Count -eq 7)
 }
 
 # ------------------------------------------------------------------ bilan

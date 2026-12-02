@@ -11,6 +11,11 @@
 f6da820e7b5bb2495e9caa3d53adb8e43204b56a76a6f0385158fa2aee52ec41  Requête OpenAI (reprise) (base)  v0.4.2:d726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278
 7ce15298e9aa9067c09cedd3279a7673948f235d29043f88045a987cf64d9774  Préparer la rédaction  v0.4.2:d726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278
 5f1a581720b3b1e5d4d74d5c83c77b454392458423088c32a072807ff555fd6d  v0.4 Validation et restitution  v0.4.2:d726e5fcf54d2c7628e1467543849559b4e89d83fe0d8e7b2a097795c0863278
+# Candidat v0.4.1 (engine/conducteur/V04_1/candidat/workflow_conducteur_v0_4_1_cand.json, fichier 715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca) :
+# qualifie par QUALYS (QUAL-V041-R2, D-081) et present sur main (D-082 ; reproduction REPRO-MAIN, D-083). ACCES-C4 : retour arriere et rejeu du banc QR.
+# Ses deux noeuds de requete OpenAI ont le meme code et le meme nom que les noeuds "(base)" de v0.4.2 : ils sont couverts par les deux premieres lignes ci-dessus.
+2e68db8966878a12082ea3556492f53ce84375ff191adf0b5554802b8cfab176  Préparer la rédaction  v0.4.1:715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca
+8e8c20fdddcc91cfb3856e943de12f2afbb8e29d634f8049e9d7289a0f444d5d  v0.4 Validation et restitution  v0.4.1:715e4388994ddc1e58515fbe54a1faa0cde30b51dca8d66f0c7f1b450ef295ca
 # Candidat v0.4.2-r (engine/conducteur/V04_2R/candidat/workflow_conducteur_v0_4_2r_cand.json, fichier 0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0).
 # Les lignes ci-dessous ne prennent effet qu'une fois ce fichier fusionne sur main ; la fusion de v0.4.2-r suit sa qualification par QUALYS (decision de ZEUS).
 7040bb3ca5d2bc92211eb6cdde1947ec3e8acab5971756d9dfef0ec698b47126  Requête OpenAI (rédaction) (base)  v0.4.2-r:0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0
