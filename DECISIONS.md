@@ -2083,3 +2083,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **11/12** : aucune intervention ; ne pas relancer le responsable historique sauf risque nouveau.
 - **D-149** : clôture de l'incident ATLAS actée.
 - Aucun GO de développement de la mémoire durable, de données réelles ni de production n'est donné par ce message.
+
+## D-152. Contrat de l'étape 0 reçu ; premières missions mandatées
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS (D-148, D-151).
+- `preparation/CONVERGENCE_V2/ETAPE0_CONTRAT.md` (ATHÉNA, proposé), retenu pour l'étape 0. **Risque F-2** : EOS et mémoire passent par « Appels », hors périmètre, dont l'admission des versions importées n'est pas établie ; c'est le premier point à trancher.
+- **Retenus** : O-7 (mesure sur l'étape 2 sans A-1) ; mesure témoin contre relevé imputée à **`ENV-BENCH`** (15 USD, non entamée), par les campagnes `CAMP-CONV-*` de l'appelant à produire (APP-4).
+- **Mandatés** : E0-Q1 et E0-H1 (HÉPHAÏSTOS, `GO_CAMP_E0H1_A`) ; E0-S1 (SECURITY). **Ensuite**, quand la copie de travail est libre : E0-D1, D2, D3 (DEVOS), E0-Q2 (QUALYS).
+- Écart d'ATHÉNA signalé : une liste de noms à la racine (`.claude`, `.git`), aucun contenu.
