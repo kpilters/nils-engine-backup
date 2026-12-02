@@ -2006,3 +2006,17 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - Écart accepté pour le seul Skill nouveau `anthropic-skills:artifact-emulator` (jamais appelé) et pour la session ancienne ; A3 par ATHÉNA (E1 attendu 8) avant toute lecture ; comptage de Kris seulement en cas d'arrêt.
 - Étape 0 : liste des Skills comparée à l'annexe de `NE-PREP-01_phase2_resultats.md` [D ZEUS] : un seul nom nouveau.
 - **Intégrité « non vérifiée »** tant que Kris n'a pas lancé la commande du §2 de l'avis. Obligatoire avant de présenter les acquis comme intègres.
+
+## D-145. Intégrité du dossier MNEMO vérifiée par Kris
+
+- **Date** : 03/12/2026. **Source** : sortie de la commande de `SEC-MNEMO-LECTURE.md` §2, exécutée par Kris et collée à ZEUS [D Kris, sortie brute].
+- Dossier `NILS SHARED\03_MEMORY_PROGRESSION\MNEMO_HINDSIGHT\` : **conformes à leur manifeste** :
+  - `MNEMO_ARCHITECTURE_CIBLE_v1.md` `0B19FCD9…7380`
+  - `MNEMO_HINDSIGHT_COMPATIBILITE_v1.md` `37146260…0DD3`
+  - `MNEMO_CONTRATS_ENGINE_v1.md` `3B0C85DD…B3AB`
+  - `MNEMO_HINDSIGHT_PROTOCOLE_POC_v1.md` `161C2A77…323C`
+  - `MNEMO_PASSATION_ZEUS_v1.md` `4E2703AD…7194`
+  - `ADDENDUM_01_MNEMO_PASSATION_ZEUS_SIMPLIFICATION_P9.md` `36911314…9FCC`
+  - `ARBITRAGE_PO_SIMPLIFICATION_OUBLI_v1.md` `EC6C873B…1C1F`, **identique à l'empreinte de référence donnée par Kris** dans le mandat.
+- Les trois fichiers d'empreintes ne se listent pas eux-mêmes (attendu).
+- Portée : cohérence interne avec les manifestes ; seule la note a une référence extérieure. L'identité entre version lue et version contrôlée se juge sur les dates (dernière écriture : 03/12 00:14:50, avant la lecture).
