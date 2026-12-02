@@ -1813,3 +1813,68 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **L0 (v0.4.2-r étape 2) attend l'étape 12 ter** : il modifie le dossier `V04_2R/`, d'où l'import doit lire le candidat `0da0d185…`.
 - **L1 et L2 lancés** (DEVOS, `eng/v043`) : fichiers neufs seulement, sans effet sur l'import ni sur la ligne figée du comparatif.
 - **Retour L1-L2** [D DEVOS] : livrés sur `eng/v043` (`1a6b232`, `01d1896`), 34/34, non qualifiés, non fusionnés, branchés sur aucun nœud. P-2 arrêtée (au grand jeu, le compte des questions n'est pas lisible) ; points A-1 à A-7 à arbitrer. Confié à ATHÉNA (ENG-05 v1.3) avant L4 et avant qualification.
+
+## D-122. ENG-05 v1.3 reçu ; retenu pour le développement
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS (D-112, D-114).
+- `preparation/ENG-05/CONTRAT_DEBRIEF_v1_3.md` (ATHÉNA, proposé, non gelé) : question marquée à la pose (`diag`), arbitrages A-1 à A-7, lignes 10 bis et 10 ter.
+- **Retenu pour le développement**, y compris la marque `diag` comme extension de K-9 (réversible, sous drapeau). La ligne d'avenant et l'avis SECURITY (S-1) précèdent tout gel du candidat v0.4.3.
+- **Avant L0** : précision d'ATHÉNA à ENG-09 v1 §5.1 (le « et … » en tête ne doit pas rompre le fil technique).
+- **Q-D** (Kris, « je ne sais pas ») : posée avec la version à tester ; défaut : aucune autre question à ce tour.
+- **Lancé** : reprise de L1-L2 (DEVOS, `eng/v043`), puis qualification.
+
+## D-123. QUAL-V043-L1L2 : L1 refusé (E-1), L2 accepté ; cycle de correction n° 1
+
+- **Date** : 02/12/2026. **Consigné par** : ZEUS. Le refus de QUALYS s'impose : rien n'est fusionné de L1-L2.
+- **E-1** : au grand jeu, la permission d'une troisième question lit les fermetures de toutes les questions EOS de la session (autre secteur compris) ; NILS conclurait trop tôt. 50/50 rejoués, 110 contrôles propres, 107 conformes.
+- **Ordre** : ATHÉNA (L-3, L-4, L-5, L-11 ; précision ENG-09 §5.1 avant L0), puis DEVOS (E-1 et arbitrages), puis requalification complète.
+- **Signalement** (`wc -l` de DEVOS sur `qualification/banc_qr/*`, sortie supprimée) [D DEVOS] : aucun contenu affiché ; à porter au prochain passage de SECURITY. Rappel dans les mandats : aucune commande globale sur le banc QR.
+
+## D-124. ENG-05 v1.4 et ENG-09 v1.4 reçus ; correction L1 lancée
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS (D-112, D-114).
+- `preparation/ENG-05/CONTRAT_DEBRIEF_v1_4.md` (E-1, L-3, L-4, L-5, L-10, L-11) et `preparation/ENG-09/CONTRAT_V042R_v1_4.md` (« et … » ne rompt plus le fil ; pour le lot C ; candidat `0da0d185…` inchangé) : proposés, **retenus pour le développement**.
+- `diag.observe` : couvert pour le développement comme extension de K-9 (D-122) ; à joindre à S-1 et à la ligne d'avenant avant gel.
+- L-4 (après un test du joueur, pas de nouvel interrogatoire) : choix d'ATHÉNA conforme au principe de Kris, révisable par lui à la version testable.
+- **Lancé** : correction de L1-L2 (DEVOS, cycle 1 sur E-1), puis requalification de toute la série.
+
+## D-125. Kris accepte le risque C-24.3 ; RÈGLE PERMANENTE de proportionnalité de la sécurité ; import et campagnes lancés
+
+- **Date** : 02/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS.
+- **Acceptation (C-24.3 et C12-3)** : « J'accepte. » Portée : risque `callerPolicy` sur les versions de NILS importées sur l'instance n8n partagée, en recette. La condition de SECURITY est remplie : 12 bis et 12 ter autorisés sous N-1 à N-8 (`OPS-02_avis_activation.md` §B.5), sans nouvel avis.
+- **RÈGLE PERMANENTE DE PROPORTIONNALITÉ (Kris)**. Contexte déclaré par Kris : il est le seul utilisateur et administrateur de l'infrastructure, aucun tiers n'y a accès, environnement de développement et de recette, non ouvert au public.
+  1. Protection **stricte** de la production, des secrets et des données personnelles.
+  2. Distinguer les risques **théoriques** des risques **réalistes** dans cet environnement.
+  3. **Accepter** en recette les risques résiduels raisonnables, bornés et réversibles.
+  4. Ne pas multiplier procédures, audits et mécanismes dont le coût est disproportionné au risque réel.
+  5. **Ne pas resolliciter Kris** pour un risque de même nature et de même portée déjà accepté.
+  6. **Réévaluer** les protections au passage en production ou à l'ouverture à des tiers.
+  - « La sécurité doit faciliter le développement de NILS, pas devenir un chantier permanent qui ralentit sa progression. »
+- **Application (ZEUS)** : la règle complète D-052 et s'applique à tous les mandats, SECURITY comprise ; le veto de SECURITY demeure. Elle ne couvre ni la production, ni un secret, ni une donnée personnelle, ni un risque d'une autre nature. Tout risque accepté au titre de cette règle est écrit avec sa portée. Le rappel du point 6 est une condition de toute demande de mise en production.
+- **Demandes de Kris** : lancer immédiatement l'import et les campagnes comparatives ; confirmer les dépendances de recette et vérifier le plafond de consommation OpenAI sans nouvel audit ; signaler toute anomalie élargissant significativement le risque accepté ; priorité : comparatif v0.4.1 → v0.4.2 → v0.4.2-r et une version qu'il puisse tester.
+- **Organisation (ZEUS)** : HÉPHAÏSTOS fait 12 bis et 12 ter, puis joue les trois campagnes publiques par `campagne.ps1` (D-112), ce qui évite les allers-retours entre agents ; QUALYS garde la notation, la lecture, le verdict et les parties réservées. Écart à la condition Q-2 et à l'intitulé du §B.5, assumé au titre de la règle ci-dessus ; les contrôles Q-1, Q-3 et Q-4 restent dus.
+- **Après le comparatif** : suppression des versions importées devenues inutiles (engagement de ZEUS à Kris).
+
+## D-126. Import fait ; publication de l'appelant en échec technique (HTTP 415) ; correctif court
+
+- **Date** : 02/12/2026. **Consigné par** : ZEUS.
+- **OPS-03** (`preparation/OPS/OPS-03-04_import_campagnes.md`) [D HÉPHAÏSTOS, journal du script] : v0.4.1 `fgMUFyq8iDMgbmjS`, v0.4.2 `tldnCqO3wxXzB1Nx`, v0.4.2-r `YyaAmB39959DcXtH` créés, inactifs ; appelant passé en APP-3, **non publié**, canal fermé, conducteur v0.4.2. Aucune campagne, coût 0.
+- **Dépendances de recette** : sur les candidats et l'appelant, uniquement les credentials et cibles de recette, API OpenAI ; aucun appel ouvert à tous ; aucune anomalie visible. Limites : politique non lue ; « Appels » hors périmètre (recette selon Kris, 30/11).
+- **Plafond OpenAI** : non observable par les agents. **Réponse de Kris (02/12) : plafond mensuel de 50 USD** [D Kris]. Le risque accepté en D-125 est tenu pour borné en dépense ; aucune anomalie. La nature de ce plafond chez le fournisseur (blocage ou alerte) n'est pas vérifiée ; pas de nouvelle sollicitation.
+- **Échec** : premier `publier` réel, `HTTP 415` (cause probable [I] : `Content-Type` ajouté par PowerShell à un POST sans corps). Pas de relance ni de contournement.
+- **Correctif (D-125, proportionné)** : DEVOS corrige le seul transport de `publier` ; une vérification courte de QUALYS et de SECURITY ; fusion ; fiche 06 ; reprise par HÉPHAÏSTOS.
+
+## D-127. QUAL-V043-L1L2-R1 : E-1 levé, nouvel écart E-2 ; v0.4.3 mise en attente du comparatif
+
+- **Date** : 02/12/2026. **Consigné par** : ZEUS.
+- `engine/conducteur/V04_3/QUAL-V043-L1L2-R1_requalification.md` : **L1 refusé** (E-2 : après une ouverture sur un autre symptôme du même secteur, une question EOS déjà répondue est reposée et sa réponse écrasée ; jusqu'à quatre questions), L2 accepté. 62/62 rejoués. Rien n'est fusionné de L1.
+- Deuxième refus de L1, cause distincte de E-1 (compteur des trois cycles par cause).
+- **Priorité (D-125)** : la suite de la v0.4.3 (ATHÉNA sur R-1, R-3, R-4, R-5 ; DEVOS sur E-2 ; requalification) reprend **après le lancement des campagnes**.
+
+## D-128. Correctif PUB-415 accepté, autorisé et reporté sur `main` ; reprise des campagnes
+
+- **Date** : 02/12/2026. **Décideur** : ZEUS, sur QUAL-PUB-415 (accepté, 1366/1366 rejoués) et SEC-PUB-415 (autorisé).
+- **Fusion [V]** : `e4e7fd0` reporté sur `main` par cherry-pick (la branche `eng/v043`, dont L1 est refusé, n'est pas fusionnée) ; blobs `05dcdbfd…` et `2d9b0ad5…` identiques à ceux de SECURITY ; module `d86ca5b6…2ad6f78`. Documents de pilotage et contrats proposés repris sur `main` ; `engine/conducteur/V04_3/` reste sur la branche.
+- **N-1 mis à jour** ; fiche 06 alignée.
+- **GO de ZEUS** : HÉPHAÏSTOS reprend au §8 d'`OPS-03-04`, sous N-2 à N-8, Q-1, Q-3, Q-4.
+- La copie de travail reste sur `main` pendant les campagnes.

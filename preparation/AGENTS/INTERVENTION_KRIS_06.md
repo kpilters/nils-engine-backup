@@ -44,7 +44,7 @@ Compare chaque valeur à cette table, **en ignorant la casse**. Ce sont les seul
 | Fichier | SHA-256 attendu | Avis |
 |---|---|---|
 | `outils\n8n_acces.ps1` | `ea5a8b9bd2169cc7c2e39b62c8d760a51e1c47ec357e5d8cb10f16097f5f1714` | SEC-NE-26d |
-| `outils\n8n_acces_commun.ps1` | `d5b6eff5deb53ad7757aa9d3b1e0938666a88091c32d3e4e8c38ea1d644f23c0` | SEC-NE-26f (D-113, N7, N7-a) |
+| `outils\n8n_acces_commun.ps1` | `d86ca5b67daf7095dbc0c9e5563b3b94ada556358beab2b5e78fa81be2ad6f78` | SEC-PUB-415 (D-128, après la séance ; avant : `d5b6eff5…`) |
 | `CODES_ADMIS_E15.txt` | `ef4d937b524d4a338924e75bb1b5ea6dfa437d0840f144366911964b222c5863` | OPS-02 (D-116, après la séance ; avant : `1e5aac46…`) |
 | `politique_modele.json` (n8n, avant complétion) | `463a8671237652a4f3c36f4c8b3260b2a45201b074dd9c9df4db6d02a9815dd8` | SEC-NE-26d |
 | `workflow_appelant_campagne.json` | `132ea86652c3b80f31d66c76fd55e7760ae3c9a2c4cb1ae022ec95fe186e768d` | SEC-NE-26f (réglages D-113) |
