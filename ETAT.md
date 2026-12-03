@@ -8,7 +8,7 @@ Relire ce bloc puis D-173 à D-206.
 
 - **Git** : copie principale sur `main`. Arbre séparé `.worktrees\app4` (`eng/v2-app4`), 11 fichiers modifiés non commités. Non suivis à ne jamais commiter : `.claude`, `etudes\ATLAS-E02`, `.worktrees`.
 - **EOS** : « Appels » écrit ; fiches `ahNoCB9QJL9cEMRG` et mémoire `sTxAGrW9Zt5mpnQn` publiées en recette ; nos workflows inactifs hors fenêtre. Premier tour : recopie de 10 mots. Contrôle anti-recopie qualifié, fusionné, chargé inactif dans `7DOJzipKe6FNqAPJ`.
-- **Tours** : B joué, bloqué (9 mots, `ST136`), classé justifié (D-208). **C non joué, simulation refusée (D-209), reprise à autoriser par Kris.** En cours : vérification ciblée de `QUAL-V2-ACCES.md` (SECURITY).
+- **Tours** : B joué, bloqué (9 mots, `ST136`), classé justifié (D-208). **C non joué, simulation refusée (D-209), reprise à autoriser par Kris.** `QUAL-V2-ACCES.md` vérifié : faux positif. Aucune délégation en cours ; aucune fenêtre ouverte.
 - **MNÉMO** : commit des 11 fichiers autorisé par SECURITY, **QUAL-APP4 arrêtée (D-205), reprise à autoriser par Kris**. Pas de fusion avant la fin des tours. Carnet V2 : installation par Kris plus tard, conditions `SEC-APP4_avis.md`.
 - **En attente de Kris** : reprise QUAL-APP4 ; dépôt du dossier GraphRAG (`C:\NILS\depot_cartes\graphrag\`) ; application des permissions v2 hors mission (`preparation\CONVERGENCE_V2\permissions_v2\PROCEDURE_KRIS.md`).
 - **À faire** : vérification ciblée du seul fichier `QUAL-V2-ACCES.md` (motif ressemblant à un secret) ; candidat de mesure E0-D2 ; `RELEVE_MISSIONS.md`.
