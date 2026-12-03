@@ -111,3 +111,35 @@ Portée et état :
 - `jevhl\src\` non modifié ; `devos\p0` contient les 9 fichiers copiés ; autres copies laissées en place, effacement non fait. Aucune écriture demandée à Node, aucune coupure réseau technique.
 - Fichier du dépôt écrit : ce rapport seul, non commité. Aucune empreinte, aucun chemin de G:, 0 USD, aucun appel ni action distante.
 - Suite proposée : QUALYS ne s'arrête pas pour cause de refus, mais sa C-7 aurait la même issue sur les mêmes fichiers (conséquence probable, non vérifiée). ZEUS : mandater, s'il le souhaite, la mise en conformité de la lecture des contrats (constat de la forme par une voie à fixer avec SECURITY) ; toute correction annule B-3 pour les fichiers modifiés.
+
+## 2026-12-03 : adaptateur corrigé et banc P0, HYB-L4d (DEVOS, D-299, D-307)
+
+- Avis appliqué : `SEC-JEV-B3-2_avis.md` §3 à §5 (avec `SEC-JEV-HL-2_avis.md` et `SEC-JEV-HL_avis.md`), outil PowerShell, une commande par appel, préfixe [B2] redéfini pour C-0, C-6 et C-7.
+- **Statut : C-7 exécutée jusqu'à sa sortie, P0 48/48 conformes, aucun cas KO. Aucun arrêt de l'adaptateur, aucun refus.**
+- **Mention obligatoire : copies non épinglées, intégrité non vérifiée.**
+
+| Commande | Code de sortie | Verdict |
+|---|---|---|
+| Préalable 1, état Git des fichiers de l'adaptateur | pas d'erreur signalée par l'outil | conforme : aucune sortie |
+| Préalable 1, dernier commit sur ces fichiers | pas d'erreur signalée par l'outil | conforme : `520ddc1` |
+| C-0 version de Node | pas d'erreur signalée par l'outil | conforme : `v22.22.3` |
+| C-6 copie vers `devos\p0` (4 fichiers nommés, écrasement en place) | pas d'erreur signalée par l'outil | passée |
+| C-7 `p0.mjs` sous confinement, lecture seule | pas d'erreur signalée par l'outil | passée : 48/48 conformes |
+
+Aucun code de sortie numérique n'a été affiché ; aucune commande n'a été ajoutée pour le relever.
+
+Comptes agrégés affichés par `p0.mjs` :
+
+- cas : 48 ; `[OK]` : 48 ; `[KO]` : 0 (aucun nom ni motif à rapporter) ;
+- envois tentés : 0 ;
+- fichiers du dossier ignorés : aucun ; fichier de paramètres : absent ;
+- le script rappelle : lectures inventées, aucune mesure.
+
+Portée et limites :
+
+- Établi pour ce jour et ce poste : sur les fichiers présents dans `devos\p0`, l'adaptateur au commit `520ddc1` (nos quatre fichiers recopiés) passe le contrôle de forme des contrats et ses 48 cas de P0 sous `--permission`, lecture seule.
+- Non établi : identité, provenance et stabilité des copies JEV ; étendue du confinement (écriture, sous-processus) ; aucune coupure réseau technique. Le compte d'envois est celui de la garde de notre script, non une preuve réseau. Ni mesure ni qualification ; le préalable J-a et T6 « sur copies épinglées » ne sont pas levés. DEVOS ne prononce pas sa recette.
+- Non exécutés : C-1 à C-5 (hors de ce mandat), `tests_unitaires.mjs` sous `jevhl\` (exclu), banc E2-0, essai avec paramètres de composition (fichier ni créé ni copié).
+- `jevhl\src\` non modifié ; les cinq copies JEV de `devos\p0` non recopiées ; rien supprimé ni recréé ; copies laissées en place, effacement non fait. Aucune empreinte ni comparaison, aucun chemin de G:, aucune modification de code.
+- Fichier du dépôt écrit : ce rapport seul, non commité. 0 USD, aucun appel, aucune action distante.
+- Suite proposée : DEVOS n'ayant rencontré aucun refus, QUALYS peut dérouler sa séquence selon le §4 de `SEC-JEV-B3-2_avis.md`, sur mandat de ZEUS.

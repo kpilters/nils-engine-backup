@@ -3205,6 +3205,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS ; `HYBRIDE\SEC-JEV-B3-2_avis.md`. B-3 rempli pour les quatre fichiers, J-5 admis. SECURITY corrige son avis précédent : des bornes numériques sont présentes dans `p0.mjs` (non bloquant).
 - **Lancé** : DEVOS (préalables, C-0, C-6, C-7).
 
+## D-308. Banc P0 de l'adaptateur : 48 sur 48 sur les copies ; qualification lancée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `HYBRIDE\HYB-L4a_rapport.md`. 0 envoi tenté. Lectures inventées : ni mesure ni qualification ; copies non épinglées.
+- **Lancé** : QUALYS (L5 : version de comparaison et adaptateur, successeurs, cas incohérent des invariants, recalcul à blanc).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
