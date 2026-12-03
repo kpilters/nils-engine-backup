@@ -2917,6 +2917,7 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS.
 - C-1 [D QUALYS] : accepté ; les deux échecs du test du carnet V2 nommés, de la seule cause attendue. C-2 [V] : aucun changement de `main` sous `preparation/K2`, `outils`, `.gitattributes` depuis l'avis ; fusion en avance rapide sans affichage de différence. C-3 [V] : `git diff --quiet 5128fd9 main -- preparation/K2` en code 0 ; appelant `132ea866…`.
 - **Effet** : le blocage P-0 des fenêtres perd sa cause ; C-4 : constat de l'appelant sur l'instance avant la première fenêtre (lancé). Le test du carnet V2 reste en échec attendu sur `main` ; son sort relève d'ATHÉNA, sans affaiblissement.
+- **C-4 constatée** [D HÉPHAÏSTOS, `preparation/MNEMO/A1-C4_constat.md`] : appelant conforme à APP-3, inactif, aucune campagne ouverte ; cinq workflows inactifs. Il vise le conducteur `tldnCqO3wxXzB1Nx` (v0.4.2) : à changer avant toute fenêtre sur le graphe. Constat périmé à tout changement.
 
 ## D-256. Outil de publication de `C8…` fusionné
 
