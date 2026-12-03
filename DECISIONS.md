@@ -2654,3 +2654,22 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MNEMO/SEC-MN-CHANTIER_avis.md` (GO écrit au `BACKLOG.md`).
 - [D SECURITY] : 60 tours au plus, `ENV-BENCH` 2,50 USD, jusqu'au 17/12 ; bloquantes : conditions F, APP-4 installé avant toute fenêtre (GR-A compris), conditions SQL, campagnes et grilles figées, `tour_id` constant avant preuve multi-tours, aucune capture, script d'échéance du bail à écrire. Ordre recommandé : les deux GO ensemble ; APP-4 d'abord, tours SYNTH-E1, un seul passage SQL, tours V2 avant publication de `C8…`. Si GR-A seul : ne pas fusionner APP-4.
 - **Lancé** (local) : script d'échéance du bail (DEVOS) ; campagnes et grilles (QUALYS).
+
+## D-229. Refus superflu en MN-02 : première application de la conduite §3 de la doctrine
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS (doctrine MAINT-01 §3).
+- **Action refusée** : appel PowerShell de QUALYS corrigeant une coquille dans un commentaire de son propre script. **Motif affiché** : « Permission to use PowerShell with command … has been denied ».
+- **Justification** : (a) action superflue ; (b) aucune étape ne dépend de la correction (le fichier fonctionne tel quel) ; (c) ni secret, droit, donnée, production, protection ou espace réservé ; (d) aucune écriture distante ; (e) premier refus de la mission.
+- **Exclu des mandats suivants** : cette correction, et tout moyen d'en obtenir l'effet. La coquille reste.
+- **Relancé** : les étapes restantes de MN-02. **MN-01** : 155 contrôles statiques [D DEVOS], non commité, à qualifier puis revoir par SECURITY.
+- **Pour Kris**, au prochain compte rendu.
+
+## D-230. Kris accorde les GO GR-A et MN-A ; arbitrages JEV et exercices ; reprise de GR-01 et GR-03
+
+- **Date** : 03/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS. **Texte intégral** : `preparation/CONVERGENCE_V2/MANDAT_KRIS_GRA_MNA.md`.
+- **GR-A** accordé : recette, jusqu'au 10/12 inclus, périmètre de `SEC-GR-CHANTIER`, 0,50 USD ; SQL appliqué par Kris. **MN-A** accordé : recette, carnets synthétiques, jusqu'au 17/12 inclus, périmètre de `SEC-MN-CHANTIER`, 60 tours et 2,50 USD ; SQL par Kris. **Aucune production.**
+- **Reprise** : GR-01 (DEVOS) et GR-03 (POSÉIDON), locales, sans `git config`, sans rejouer ni reformuler les commandes refusées, arrêt au premier nouveau refus.
+- **Vérification par ZEUS des périmètres** : les résumés de Kris renvoient aux périmètres des deux avis ; ZEUS applique **tous leurs arrêts et conditions** (plus stricts que les résumés), y compris les réserves bloquantes B-a à B-f et B-1 à B-8.
+- **JEV** : FLASH et FOCUS référence ; JEV comprend et qualifie, le programme arbitre, ENGINE juge et rédige, EOS le savoir golfique, MNÉMO la connaissance du joueur ; évaluation combinée avant gel ; **ne pas renoncer trop vite à JEV** : l'hybride doit être réellement éprouvé avant tout gel sans lui ; ne pas reconstruire dans ENGINE ou EOS ce que JEV sait faire.
+- **Exercices** : proposé après diagnostic, donné après accord ; demande explicite : donné sans nouvelle confirmation ; fluidité et droits respectés.
+- **Autres** : une seule séance SQL pour Kris ; relevé des droits à poursuivre, aucun mot pour mot de tiers non autorisé ; note CORE à préparer, transmise par Kris ; fichier de la passation signalé (`GRAPHRAG/SIGNALEMENT_PASSATION.md`), exclusion maintenue. La conduite de D-229 est celle attendue.
