@@ -2448,3 +2448,18 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [V] `main` avancé en avance rapide de `a908664`-lignée à `d3c0886` ; candidat `cbc6e6b7…fab5`, module `8d4e5fab…56c3`, fichier de chargement `477a9fae…1d8d` inchangés après qualification.
 - **Levée du blocage `SEC-V2-TOUR`** : conditions 1 à 3 remplies (QUAL-RECOPIE), condition 4 constatée. Portée : ce candidat, en recette, par l'emplacement, messages synthétiques et essais EOS (`SEC-RECOPIE_avis.md` §3.1).
 - **Suite** : ligne E15 (DEVOS) ; un chargement par HÉPHAÏSTOS et suppression du fichier d'exécution du tour A ; contrôle après coup de SECURITY ; au plus les deux tours restants de D-173.
+
+## D-200. Kris : jetons de fixture du carnet V2 acceptés ; permissions v2 acceptées ; essais anti-recopie à poursuivre
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **Jetons V2** : « En recette et pour le seul carnet synthétique V2, j'accepte que les jetons de ses sessions de test soient des constantes de fixture, écrites dans les scripts d'application et dans la table fermée de l'appelant, aux mêmes conditions que le jeton M2_01 ; ce ne sont pas des secrets d'authentification. Aucune autre valeur, aucune donnée réelle. Ces constantes ne doivent permettre aucun accès à un compte réel ou à la production. »
+- **Permissions** : « J'accepte la proposition de permissions v2. Prépare les fichiers prêts à copier, avec une procédure simple d'application, de vérification et de retour arrière. Ne modifie pas les réglages pendant les missions actuellement engagées. » Application par Kris seul.
+- **Anti-recopie** : « Concernant l'anti-recopie, je prends acte du premier résultat. La perte intégrale d'une réponse pour dix mots repris confirme notre point de vigilance sur l'expérience utilisateur. Poursuis les essais prévus avant de décider d'une éventuelle reformulation. »
+- « Termine la qualification du candidat et poursuis les travaux EOS et MNÉMO. Aucun nouvel audit ni chantier supplémentaire. »
+- **Écart consigné** : DEVOS (V2-E15-T) a lancé un appel avec un tube, en lecture seule, contraire à « un programme par commande ».
+
+## D-201. Fichiers de permissions v2 prêts, non appliqués
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Dossier : `preparation/CONVERGENCE_V2/permissions_v2/` (réglage de projet complet, bloc utilisateur, `PROCEDURE_KRIS.md`, avis SECURITY).
+- [D SECURITY] : 36 `allow`, 2 `ask`, 244 `deny` (76 ajouts, rien retiré) ; aucune commande exécutée ; syntaxe et effet non essayés ; contrôle par l'auteur des fichiers, donc non indépendant.
+- **Remise à Kris** pour application **quand aucune mission ni session n'est en cours** ; ZEUS le signale. Tout changement du réglage de projet d'ici là oblige à refaire le fichier.

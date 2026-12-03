@@ -1779,11 +1779,19 @@ T 'C5' 'A1 : la liste est lue sur main par git show (chemin constant du depot, p
     ($script:ReferenceCodesAdmis -ceq 'preparation/K2/n8n_acces/CODES_ADMIS_E15.txt') -and ($t -match 'Read-N8nFichierMain -Chemin \$script:ReferenceCodesAdmis') -and ($t -notmatch 'ReadAllText\([^)]*CODES_ADMIS') -and ($null -eq (Read-N8nFichierMain -Chemin 'preparation/K2/n8n_acces/inexistant_zzz.txt'))
 }
 # ACCES-C4 : attendu modifie (liste etendue a v0.4.1 : 8 lignes deviennent 10, et le candidat v0.4.1 entre dans les candidats controles).
-T 'C5' 'A1 : le fichier CODES_ADMIS_E15.txt du depot est bien forme et chaque ligne correspond a un noeud reel des candidats v0.4.1, v0.4.2 et v0.4.2-r' {
+# V2-E15 (D-199) : attendu modifie (liste etendue a v0.4.2-r-rc : 10 entrees deviennent 11, et ce candidat entre dans les candidats controles ; sa ligne est celle du noeud v0.4 Validation et restitution).
+T 'C5' 'A1 : le fichier CODES_ADMIS_E15.txt du depot est bien forme et chaque ligne correspond a un noeud reel des candidats v0.4.1, v0.4.2, v0.4.2-r et v0.4.2-r-rc' {
     $d = ConvertFrom-N8nCodesAdmis -Texte (& $RefCodesTravail)
     if ($d.Count -eq 0) { return $false }
     $trouves = New-Object 'System.Collections.Generic.HashSet[string]'
-    foreach ($f in @((Join-Path $Depot 'engine\conducteur\V04_1\candidat\workflow_conducteur_v0_4_1_cand.json'), $FichierCandidat, $FichierCandidatV042)) {
+    $fichierRc = Join-Path $Depot 'engine\conducteur\V04_2R_RC\candidat\workflow_conducteur_v0_4_2r_rc_cand.json'
+    $refRc = 'v0.4.2-r-rc:cbc6e6b737a7d9fbc09974b78f4ca63b46efcd897b11cb4252a11e67edfcfab5'
+    $noeudRc = @(([System.IO.File]::ReadAllText($fichierRc, $Utf8) | ConvertFrom-Json).nodes | Where-Object { $_.type -ceq 'n8n-nodes-base.code' -and $_.name -ceq 'v0.4 Validation et restitution' })
+    if ($noeudRc.Count -ne 1) { return $false }
+    $cleRc = (Get-N8nSha256 -Texte ([string]$noeudRc[0].parameters.jsCode)) + '|' + $noeudRc[0].name
+    if (-not $d.ContainsKey($cleRc) -or $d[$cleRc] -cne $refRc) { return $false }
+    if (@($d.Values | Where-Object { $_ -clike 'v0.4.2-r-rc:*' }).Count -ne 1) { return $false }
+    foreach ($f in @((Join-Path $Depot 'engine\conducteur\V04_1\candidat\workflow_conducteur_v0_4_1_cand.json'), $FichierCandidat, $FichierCandidatV042, $fichierRc)) {
         $o = [System.IO.File]::ReadAllText($f, $Utf8) | ConvertFrom-Json
         foreach ($n in $o.nodes) {
             if ($n.type -ceq 'n8n-nodes-base.code') {
@@ -1794,7 +1802,7 @@ T 'C5' 'A1 : le fichier CODES_ADMIS_E15.txt du depot est bien forme et chaque li
             }
         }
     }
-    ($trouves.Count -eq $d.Count) -and ($d.Count -eq 10)
+    ($trouves.Count -eq $d.Count) -and ($d.Count -eq 11)
 }
 T 'C5' 'A1 : les en-tetes de la liste citent les empreintes de fichier des candidats v0.4.2 (d726e5fc) et v0.4.2-r (0da0d185)' {
     $t = & $RefCodesTravail
