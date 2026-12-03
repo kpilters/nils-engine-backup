@@ -189,7 +189,7 @@ T 'S' 'scripts en ASCII, sans erreur de syntaxe' {
     foreach ($f in @('outils\appels_publier.ps1', 'outils\appels_publier_commun.ps1')) { $err = $null; [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Depot $f), [ref]$null, [ref]$err); $n += @($err).Count }
     ($n -eq 0) -and (($src + $srcC) -notmatch '[^\x00-\x7F]')
 }
-T 'S' 'exactement deux cibles fixees dans le code' { ($script:PublierCibles -join ',') -ceq ($Fiches + ',' + $Memoire) }
+T 'S' 'exactement trois cibles fixees dans le code ; PUT reserve aux fiches et a la competence' { (($script:PublierCibles -join ',') -ceq ($Fiches + ',' + $Memoire + ',C8GrPyxjt2ZQcyGs')) -and (($script:PublierCiblesReglees -join ',') -ceq ($Fiches + ',C8GrPyxjt2ZQcyGs')) }
 T 'S' 'un seul point d ecriture ; ni suppression ; ni outil d ecriture d Appels ; ni any' {
     ($srcC -cnotmatch 'DELETE|PATCH|Send-N8n\b|Send-AppelsEcriture|appels_ajouter|''"any"''') -and (([regex]::Matches($srcC, '& \$script:Ctx\.Transport')).Count -eq 1)
 }
@@ -200,11 +200,11 @@ T 'S' 'le retour et la restauration ne contiennent aucune publication' {
 }
 T 'S' 'point d ecriture : cible hors liste refusee, PUT refuse sur la cible memoire, aucune requete' {
     Reset-Sim; New-AppelsContexte; $c = @()
-    foreach ($x in @(@('publier', 'QsgMYbHgIoSNeYG2'), @('depublier', 'C8GrPyxjt2ZQcyGs'), @('remplacer', $Memoire), @('publier', $Fiches.ToLower()))) {
+    foreach ($x in @(@('publier', 'QsgMYbHgIoSNeYG2'), @('depublier', '7DOJzipKe6FNqAPJ'), @('remplacer', $Memoire), @('publier', $Fiches.ToLower()), @('publier', 'c8grpyxjt2zqcygs'))) {
         try { [void](Send-PubliEcriture -Action $x[0] -Cible $x[1] -Corps '{}') } catch { $c += $_.Exception.Data['n8n_code'] }
     }
     $script:Ctx = $null
-    (($c -join ',') -ceq 'P2,P2,P2,P2') -and ($script:Sim.Req.Count -eq 0)
+    (($c -join ',') -ceq 'P2,P2,P2,P2,P2') -and ($script:Sim.Req.Count -eq 0)
 }
 T 'S' 'dossiers officiels constants : sauvegardes hors depot, constats dans preparation\CONVERGENCE_V2' {
     $d = Resolve-AppelsDossiers
@@ -231,7 +231,7 @@ T 'L' 'lire : conservation et connecteur en vocabulaire fixe, cle inconnue seule
 }
 $z = '0' * 64
 $params = [ordered]@{
-    'cible absente' = @{ P = @{}; C = 'P2' }; 'cible Appels' = @{ P = @{ Cible = 'QsgMYbHgIoSNeYG2' }; C = 'P2' }; 'cible competence' = @{ P = @{ Cible = 'C8GrPyxjt2ZQcyGs' }; C = 'P2' }
+    'cible absente' = @{ P = @{}; C = 'P2' }; 'cible Appels' = @{ P = @{ Cible = 'QsgMYbHgIoSNeYG2' }; C = 'P2' }; 'cible emplacement stable' = @{ P = @{ Cible = '7DOJzipKe6FNqAPJ' }; C = 'P2' }
     'cible en autre casse' = @{ P = @{ Cible = $Fiches.ToUpper() }; C = 'P2' }; 'deux cibles' = @{ P = @{ Cible = ($Fiches + ',' + $Memoire) }; C = 'P2' }
     'mode inconnu' = @{ P = @{ Mode = 'supprimer'; Cible = $Fiches }; C = 'P1' }; 'lire avec -GoRef' = @{ P = @{ Cible = $Fiches; GoRef = 'GO_PUB_XXXX' }; C = 'P1' }
     'ecrire sans -GoRef' = @{ P = @{ Mode = 'ecrire'; Cible = $Fiches; EtatAttendu = $z }; C = 'P3' }

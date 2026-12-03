@@ -1,4 +1,4 @@
-# appels_publier.ps1 : publication de deux enveloppes en recette (V2-PUB ; D-169, D-171, D-173, phrases R1 et R2)
+# appels_publier.ps1 : publication de trois enveloppes en recette (V2-PUB : D-169, D-171, D-173, phrases R1 et R2 ; GR-PUB-C8 : GO GR-A, O-5, D-230, D-250)
 
 Outil distinct, même famille que `appels_lire` et `appels_ajouter_appelants`. Il charge `appels_lire_commun.ps1` et `n8n_acces_commun.ps1` sans les modifier (clé et adresse aux emplacements constants, jamais affichées). Il ne charge pas l'outil d'écriture sur « Appels ».
 
@@ -10,10 +10,26 @@ Outil distinct, même famille que `appels_lire` et `appels_ajouter_appelants`. I
 |---|---|---|
 | `ahNoCB9QJL9cEMRG` (fiches) | R1 | un `PUT` des réglages ci-dessous, relecture, publication, relecture ; nom, nœuds et connexions recopiés à l'octet |
 | `sTxAGrW9Zt5mpnQn` (mémoire) | R2 | publication et relecture ; **aucun `PUT`**, jamais |
+| `C8GrPyxjt2ZQcyGs` (compétence EOS) | GR-A, O-5 | comme les fiches, avec les contrôles propres du §1 bis ; **jamais** de connecteur maintenu |
 
-Réglages posés sur les fiches : `callerPolicy` = `workflowsFromAList` ; `callerIds` = `QsgMYbHgIoSNeYG2` ; `saveDataSuccessExecution` et `saveDataErrorExecution` = `none` ; `saveManualExecutions` et `saveExecutionProgress` = `false` ; `availableInMCP` = `false`. Les autres réglages sont recopiés à l'octet.
+Réglages posés sur les fiches et sur la compétence : `callerPolicy` = `workflowsFromAList` ; `callerIds` = `QsgMYbHgIoSNeYG2` ; `saveDataSuccessExecution` et `saveDataErrorExecution` = `none` ; `saveManualExecutions` et `saveExecutionProgress` = `false` ; `availableInMCP` = `false`. Les autres réglages sont recopiés à l'octet.
 
-Appels possibles, sur la seule cible demandée : `GET` ; `PUT` (fiches) ; `POST …/activate` (mode d'écriture seulement) ; `POST …/deactivate` (retour). Aucune suppression.
+Appels possibles, sur la seule cible demandée : `GET` ; `PUT` (fiches, compétence) ; `POST …/activate` (mode d'écriture seulement) ; `POST …/deactivate` (retour). Aucune suppression.
+
+## 1 bis. Compétence `C8GrPyxjt2ZQcyGs`
+
+Contrôlés par `lire` (`conditions_non_remplies`) et avant toute écriture (refus P6), en plus des préalables du §4 :
+
+| Condition | Règle |
+|---|---|
+| `TYPE_DE_NOEUD_NON_ADMIS` | types admis, liste fermée (préfixe `n8n-nodes-base.`) : `executeWorkflowTrigger`, `code`, `if`, `httpRequest`, `postgres`, `stickyNote`. Tout autre type refuse, y compris un déclencheur dont le nom ne le dit pas (`emailReadImap`) ou une reprise par webhook (`wait`, `form`) |
+| `CREDENTIAL_POSTGRES_NON_CONFORME` | un nœud PostgreSQL au moins ; chaque nœud PostgreSQL, et tout nœud portant un credential `postgres`, porte l'identifiant `RnVmtAcnLn3TDf0f` |
+
+- Un candidat O-4 qui introduit un autre type de nœud sera refusé : la liste ne s'étend que par une modification qualifiée et relue de l'outil.
+- Après le `PUT` et après la publication, nom, nœuds (credentials compris), connexions et réglages sont relus et comparés ; tout écart conduit au retour (§5).
+- Le retour rétablit les réglages **d'avant** (dans la copie du 03/12 : connecteur ouvert, conservation des succès `all`, politique par propriétaire), sur une cible relue non publiée seulement. Aucune activation.
+- GR-A : deux lancements au plus, le second après correction et nouvel avis, avec `-RelanceKris KRIS_<réf>`. L'outil n'impose ni ce nombre ni l'échéance du 10/12/2026 : règles de mandat.
+- Après toute modification de `C8…` (O-4), relire (`lire`) : `-EtatAttendu` change.
 
 ## 2. Commandes
 
@@ -30,7 +46,7 @@ $o = 'C:\NILS\nils-engine\outils\appels_publier.ps1'
 
 ## 3. Accès par connecteur
 
-`ecrire` ne publie que si la relecture montre `availableInMCP` = `false` et tous les réglages attendus.
+`ecrire` ne publie que si la relecture montre `availableInMCP` = `false` et tous les réglages attendus. Pour la compétence, c'est la seule voie : `ecrire_connecteur_maintenu` est refusé (P2) ; connecteur non coupé, pas de publication (voir K-e de `SEC-GR-CHANTIER` pour la suite, hors outil).
 
 - `PUT` refusé, état relu inchangé : rien n'est écrit, non publié, code 1. La cause exacte du refus n'est pas établie par l'outil.
 - `PUT` accepté mais connecteur non coupé : non publié, réglages rétablis, code 3 ou 4.
@@ -58,7 +74,7 @@ Refus P6 si : cible déjà publiée ou publication illisible ; archivée ; donn�
 ## 5. Écart après écriture, et `restaurer`
 
 1. Dépublication d'abord (toujours après une tentative de publication ; sinon dès que la cible n'est pas relue non publiée).
-2. Fiches : définition et réglages d'origine rétablis par un `PUT`, **seulement sur une cible relue non publiée**. Dépublication non confirmée : aucun `PUT` (les réglages restreints restent en place), code 4.
+2. Fiches et compétence : définition et réglages d'origine rétablis par un `PUT`, **seulement sur une cible relue non publiée**. Dépublication non confirmée : aucun `PUT` (les réglages restreints restent en place), code 4.
 3. Aucune activation dans le retour ni dans `restaurer`.
 
 `restaurer` dépublie puis rétablit les réglages de la sauvegarde (mémoire : dépublication seule). Il n'accepte qu'une sauvegarde non publiée de la même cible, consignée au journal par une écriture, sans champ étranger. Si le nom, les nœuds, les connexions ou un réglage non géré par l'outil diffèrent en direct : **dépublication quand même, aucun `PUT`**, code 4.
@@ -77,7 +93,10 @@ Processus interrompu après la référence consommée : `-Cible <id>` (lire), pu
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File C:\NILS\nils-engine\preparation\AGENTS\appels\tests_hors_ligne_appels_publier.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\NILS\nils-engine\preparation\AGENTS\appels\tests_hors_ligne_appels_publier_c8.ps1 [-CopieLue <copie de lecture de C8…>]
 ```
+
+La première suite date de V2-PUB : trois de ses attendus ont été alignés sur les trois cibles (remplacements du §3 de `preparation\GRAPHRAG\QUAL-PUB-C8.md`).
 
 n8n simulé, clé et adresse fictives. `-ModeTest`, `-RacineTest`, `-SortieTest`, `-Transport` n'existent que sur la fonction.
 

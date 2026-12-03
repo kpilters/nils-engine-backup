@@ -1,24 +1,34 @@
-# appels_publier_commun.ps1 -- fonctions de l'outil de publication de deux enveloppes en recette (mission V2-PUB ; D-169, D-171, D-173 : phrases R1 et R2 de Kris).
+# appels_publier_commun.ps1 -- fonctions de l'outil de publication de trois enveloppes en recette (mission V2-PUB ; D-169, D-171, D-173 : phrases R1 et R2 de Kris ;
+# GR-PUB-C8 : GO GR-A, O-5, D-230, D-250).
 # A charger par "dot-sourcing". PowerShell 5.1. Fichier ASCII. Aucun effet de bord a l'import : des fonctions et des constantes seulement.
-# Deux cibles fixees dans le code. Appels emis, tous sur la seule cible demandee : GET ; POST activate (ecrire) ; POST deactivate (retour) ;
-# PUT, sur la seule cible des fiches (reglages avant publication, retablissement ensuite). La cible memoire ne recoit jamais de PUT.
+# Trois cibles fixees dans le code. Appels emis, tous sur la seule cible demandee : GET ; POST activate (ecrire) ; POST deactivate (retour) ;
+# PUT, sur les seules cibles des fiches et de la competence (reglages avant publication, retablissement ensuite). La cible memoire ne recoit jamais de PUT.
 # Le retour (restauration automatique ou mode restaurer) n'active jamais. Ni suppression, ni autre workflow. n8n_acces n'est ni utilise pour ecrire, ni modifie.
 
 . (Join-Path $PSScriptRoot 'appels_lire_commun.ps1')
 
 $script:PublierCibleFiches = 'ahNoCB9QJL9cEMRG'
 $script:PublierCibleMemoire = 'sTxAGrW9Zt5mpnQn'
-$script:PublierCibles = @($script:PublierCibleFiches, $script:PublierCibleMemoire)
+$script:PublierCibleCompetence = 'C8GrPyxjt2ZQcyGs'
+$script:PublierCibles = @($script:PublierCibleFiches, $script:PublierCibleMemoire, $script:PublierCibleCompetence)
+# Cibles dont les reglages sont forces par un PUT avant publication.
+$script:PublierCiblesReglees = @($script:PublierCibleFiches, $script:PublierCibleCompetence)
+# Competence (O-5 et condition ajoutee, SEC-GR-REVUE paragraphe 1) : credential PostgreSQL exige, et liste fermee des types de noeuds admis
+# (ceux de la copie lue le 03/12). Un type hors liste refuse la publication : un declencheur ne se reconnait pas toujours a son nom.
+$script:PublierCredentialPostgres = 'RnVmtAcnLn3TDf0f'
+$script:PublierTypePostgres = 'n8n-nodes-base.postgres'
+$script:PublierTypesCompetence = @('n8n-nodes-base.executeWorkflowTrigger', 'n8n-nodes-base.code', 'n8n-nodes-base.if', 'n8n-nodes-base.httpRequest', 'n8n-nodes-base.postgres', 'n8n-nodes-base.stickyNote')
 $script:PublierAppelant = 'QsgMYbHgIoSNeYG2'
 $script:PublierModes = @('lire', 'ecrire', 'ecrire_connecteur_maintenu', 'restaurer')
 $script:PublierMotifGoRef = '^GO_PUB_[A-Za-z0-9_-]{4,40}\z'
 $script:PublierMotifRelance = '^KRIS_[A-Za-z0-9_-]{4,40}\z'
-$script:PublierMotifSauvegarde = '^publication_[0-9]{8}T[0-9]{9}Z_(ahNoCB9QJL9cEMRG|sTxAGrW9Zt5mpnQn)_GO_PUB_[A-Za-z0-9_-]{4,40}_(ecriture|restauration)\.json\z'
+$script:PublierMotifSauvegarde = '^publication_[0-9]{8}T[0-9]{9}Z_(ahNoCB9QJL9cEMRG|sTxAGrW9Zt5mpnQn|C8GrPyxjt2ZQcyGs)_GO_PUB_[A-Za-z0-9_-]{4,40}_(ecriture|restauration)\.json\z'
 $script:PublierChampsSauvegarde = @('id', 'name', 'active', 'isArchived', 'versionId', 'activeVersionId', 'nodes', 'connections', 'settings')
 # Constat de SECURITY (mode ecrire_connecteur_maintenu seulement) : fichier du depot, nom, empreinte et ligne exacts.
 $script:PublierMotifConstat = '^SEC-CONNECTEUR-ahNoCB9QJL9cEMRG[A-Za-z0-9_-]{0,40}\.md\z'
 $script:PublierDossierConstats = Join-Path $script:DepotRacine 'preparation\CONVERGENCE_V2'
-# Reglages poses sur la cible des fiches avant publication (R1) : appelant unique, conservation coupee, acces par connecteur coupe. Valeurs JSON brutes.
+# Reglages poses avant publication sur la cible des fiches (R1) et sur la competence (O-5, memes valeurs) : appelant unique, conservation coupee,
+# acces par connecteur coupe. Valeurs JSON brutes.
 $script:PublierReglagesFiches = [ordered]@{
     callerPolicy             = '"workflowsFromAList"'
     callerIds                = '"QsgMYbHgIoSNeYG2"'
@@ -36,7 +46,7 @@ function Send-PubliEcriture {
     param([string]$Action, [string]$Cible, [string]$Corps)
     if ($script:PublierCibles -cnotcontains $Cible) { Stop-N8nRefus 'P2' 'cible hors de la liste fixe ; aucune requete.' }
     if ($Action -ceq 'remplacer') {
-        if ($Cible -cne $script:PublierCibleFiches) { Stop-N8nRefus 'P2' 'aucune modification de definition ni de reglage sur cette cible.' }
+        if ($script:PublierCiblesReglees -cnotcontains $Cible) { Stop-N8nRefus 'P2' 'aucune modification de definition ni de reglage sur cette cible.' }
         $methode = 'PUT'; $chemin = '/workflows/' + $Cible
     }
     elseif ($Action -ceq 'publier') { $methode = 'POST'; $chemin = '/workflows/' + $Cible + '/activate'; $Corps = '{}' }
@@ -85,6 +95,34 @@ function Test-PubliDeclencheurs {
     return ($appel -ge 1)
 }
 
+function Test-PubliTypesCompetence {
+    # Competence : chaque noeud doit etre d'un type de la liste fermee (casse exacte).
+    param($Wf)
+    $noeuds = Get-N8nBrut $Wf 'nodes'
+    foreach ($n in @($noeuds)) {
+        if ($script:PublierTypesCompetence -cnotcontains [string](Get-N8nChaine $n 'type')) { return $false }
+    }
+    return $true
+}
+
+function Test-PubliCredentialPostgres {
+    # Competence : un noeud PostgreSQL au moins ; chaque noeud PostgreSQL, et tout noeud portant un credential postgres, porte l'identifiant exige.
+    param($Wf)
+    $nb = 0
+    $noeuds = Get-N8nBrut $Wf 'nodes'
+    foreach ($n in @($noeuds)) {
+        $estPostgres = ((Get-N8nChaine $n 'type') -ceq $script:PublierTypePostgres)
+        $creds = Get-N8nBrut $n 'credentials'
+        $porte = ((Test-N8nObjet $creds) -and (Test-N8nProp $creds 'postgres'))
+        if (-not $estPostgres -and -not $porte) { continue }
+        if (-not $porte) { return $false }
+        $c = Get-N8nBrut $creds 'postgres'
+        if (-not (Test-N8nObjet $c) -or (Get-N8nChaine $c 'id') -cne $script:PublierCredentialPostgres) { return $false }
+        if ($estPostgres) { $nb++ }
+    }
+    return ($nb -ge 1)
+}
+
 function Get-PubliPrealables {
     # Conditions sur l'etat lu avant une publication. Rend la liste des conditions non remplies (vide : publication possible).
     param([string]$Cible, $Wf)
@@ -103,6 +141,10 @@ function Get-PubliPrealables {
     if (-not (Test-PubliVide (Get-N8nBrut $Wf 'pinData'))) { [void]$res.Add('DONNEES_EPINGLEES') }
     if (-not (Test-PubliVide (Get-N8nBrut $Wf 'staticData'))) { [void]$res.Add('DONNEES_STATIQUES') }
     if (-not (Test-PubliDeclencheurs $Wf)) { [void]$res.Add('DECLENCHEUR_NON_ADMIS') }
+    if ($Cible -ceq $script:PublierCibleCompetence) {
+        if (-not (Test-PubliTypesCompetence $Wf)) { [void]$res.Add('TYPE_DE_NOEUD_NON_ADMIS') }
+        if (-not (Test-PubliCredentialPostgres $Wf)) { [void]$res.Add('CREDENTIAL_POSTGRES_NON_CONFORME') }
+    }
     return , $res.ToArray()
 }
 
@@ -182,7 +224,7 @@ function Test-PubliNonPublie {
 }
 
 function Invoke-PubliRetour {
-    # Retour a un etat non publie, puis, sur la cible des fiches seulement, a la definition et aux reglages de reference. N'active jamais.
+    # Retour a un etat non publie, puis, sur les cibles reglees seulement, a la definition et aux reglages de reference. N'active jamais.
     # Le PUT de retablissement n'a lieu que sur une cible RELUE non publiee : sinon il remettrait en service des reglages plus ouverts.
     # $DefinitionIntouchable (mode restaurer) : pas de PUT si autre chose que les reglages geres par l'outil differe de la sauvegarde.
     # Rend @{ Ok ; Depublie ; Ecarts ; Lu }.
@@ -196,7 +238,7 @@ function Invoke-PubliRetour {
     }
     if (-not (Test-PubliNonPublie $lu)) { return @{ Ok = $false; Depublie = $false; Ecarts = @('depublication_non_confirmee'); Lu = $lu } }
     $e = Compare-PubliEtat -Ref $Ref -Lu $lu.Wf -Reglages $sr -Publie 'non'
-    if ($e.Count -eq 0 -or $Cible -cne $script:PublierCibleFiches) { return @{ Ok = ($e.Count -eq 0); Depublie = $true; Ecarts = $e; Lu = $lu } }
+    if ($e.Count -eq 0 -or $script:PublierCiblesReglees -cnotcontains $Cible) { return @{ Ok = ($e.Count -eq 0); Depublie = $true; Ecarts = $e; Lu = $lu } }
     $sl = Get-N8nBrut $lu.Wf 'settings'
     if ($DefinitionIntouchable) {
         $autres = @($e | Where-Object { @('nom', 'noeuds', 'connexions', 'archive', 'donnees') -ccontains $_ })
@@ -330,9 +372,10 @@ function Get-PubliTraces {
 
 function Invoke-PubliEcrire {
     param($Dossiers, [string]$Cible, [string]$Mode, [string]$GoRef, [string]$EtatAttendu, [string]$RelanceKris, [string]$NomConstat, [string]$EmpreinteConstat, $Suivi)
-    $fiches = ($Cible -ceq $script:PublierCibleFiches)
+    $reglee = ($script:PublierCiblesReglees -ccontains $Cible)
     $connecteur = 'inchange'
-    if ($fiches) { $connecteur = $(if ($Mode -ceq 'ecrire_connecteur_maintenu') { 'maintenu' } else { 'coupe' }) }
+    # Le connecteur maintenu n'existe que pour les fiches (controle P2 a l'entree) : la competence est toujours demandee connecteur coupe (O-5).
+    if ($reglee) { $connecteur = $(if ($Mode -ceq 'ecrire_connecteur_maintenu' -and $Cible -ceq $script:PublierCibleFiches) { 'maintenu' } else { 'coupe' }) }
     Test-PubliGoRefLibre -Dossier $Dossiers.Journal -GoRef $GoRef
     if ($EtatAttendu -cnotmatch '^[0-9a-f]{64}\z') { Stop-N8nRefus 'P5' '-EtatAttendu obligatoire : empreinte de l etat relu par SECURITY.' }
     Test-PubliLancement -Dossier $Dossiers.Journal -Cible $Cible -RelanceKris $RelanceKris
@@ -346,10 +389,10 @@ function Invoke-PubliEcrire {
     $pre = Get-PubliPrealables -Cible $Cible -Wf $avant.Wf
     if ($pre.Count -gt 0) { Stop-N8nRefus 'P6' ('conditions non remplies : ' + ($pre -join ',') + ' ; aucune ecriture.') }
 
-    # Reglages attendus une fois publie : fiches, ceux du corps du PUT ; memoire, ceux lus (aucun PUT).
+    # Reglages attendus une fois publie : cibles reglees, ceux du corps du PUT ; memoire, ceux lus (aucun PUT).
     $corps = $null
     $reglages = Get-N8nBrut $avant.Wf 'settings'
-    if ($fiches) {
+    if ($reglee) {
         $omettre = @()
         if ($connecteur -ceq 'maintenu') { $omettre = @('availableInMCP') }
         $corps = New-PubliCorps -Texte $avant.Texte -Modifs $script:PublierReglagesFiches -Omettre $omettre
@@ -383,7 +426,7 @@ function Invoke-PubliEcrire {
     $activation = $false
     try {
         $suite = $true
-        if ($fiches) {
+        if ($reglee) {
             $st = Send-PubliEcriture -Action 'remplacer' -Cible $Cible -Corps $corps
             Write-N8nLigne ('reglages : PUT, statut HTTP ' + $st + '.')
             $lu = Read-PubliRelecture $Cible
@@ -416,7 +459,7 @@ function Invoke-PubliEcrire {
                     Write-N8nLigne ('apres : ' + (Format-AppelsEtat $Cible $lu.Wf))
                     Write-N8nLigne ('apres : ' + (Format-PubliConservation $lu.Wf))
                     $Suivi.EtatApres = Get-AppelsEmpreinteEtat $lu.Wf
-                    Write-N8nLigne ('PUBLICATION CONFIRMEE : noeuds inchanges ; ' + $(if (-not $fiches) { 'reglages et appelants inchanges.' } elseif ($connecteur -ceq 'coupe') { 'appelant unique, conservation coupee, connecteur coupe.' } else { 'appelant unique, conservation coupee, CONNECTEUR NON DEMANDE (constat de SECURITY ' + $NomConstat + ').' }))
+                    Write-N8nLigne ('PUBLICATION CONFIRMEE : noeuds inchanges ; ' + $(if (-not $reglee) { 'reglages et appelants inchanges.' } elseif ($connecteur -ceq 'coupe') { 'appelant unique, conservation coupee, connecteur coupe.' } else { 'appelant unique, conservation coupee, CONNECTEUR NON DEMANDE (constat de SECURITY ' + $NomConstat + ').' }))
                     return 0
                 }
                 Write-N8nLigne ('ECART apres publication : ' + (@($e) -join ',') + '.')
@@ -492,7 +535,7 @@ function Invoke-AppelsPublier {
         $d = Resolve-AppelsDossiers -SortieTest $SortieTest -ModeTest:$ModeTest
         $d.Constats = $(if ($ModeTest) { Join-Path ([System.IO.Path]::GetFullPath($SortieTest)) 'constats' } else { $script:PublierDossierConstats })
         if ($script:PublierModes -cnotcontains $Mode) { Stop-N8nRefus 'P1' '-Mode lire, ecrire, ecrire_connecteur_maintenu ou restaurer.' }
-        if ($script:PublierCibles -cnotcontains $Cible) { Stop-N8nRefus 'P2' '-Cible obligatoire : une seule des deux cibles fixes.' }
+        if ($script:PublierCibles -cnotcontains $Cible) { Stop-N8nRefus 'P2' '-Cible obligatoire : une seule des trois cibles fixes.' }
         $ecriture = (@('ecrire', 'ecrire_connecteur_maintenu') -ccontains $Mode)
         if ($Mode -ceq 'lire' -and ($GoRef -or $EtatAttendu -or $Sauvegarde -or $EmpreinteSauvegarde -or $Constat -or $EmpreinteConstat -or $RelanceKris)) { Stop-N8nRefus 'P1' 'le mode lire n accepte que -Cible.' }
         if ($ecriture -and ($Sauvegarde -or $EmpreinteSauvegarde)) { Stop-N8nRefus 'P1' '-Sauvegarde ne sert qu a restaurer.' }
