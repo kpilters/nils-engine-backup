@@ -2813,4 +2813,42 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [V POSÉIDON, dépôt et catalogue] : seul lecteur dépendant du bail `carnet_lire_pour_tour` ; nuit Mnémo et pilote excluent les sessions SYNTH-E1 ; ni `pg_cron` ni `pg_net` ; `cron.job` non lisible. **Après l'échéance, ne réserver aucun tour sur ces sessions** (le retour arrière s'arrêterait). Non vérifiés : Hermes, PSYCHÉ, n8n hors périmètre, tâches du poste.
 - **Écarts de POSÉIDON** : listage depuis la racine ; début tronqué d'une constante de jeton d'un cas de banc ouvert affiché dans sa session, recopié nulle part.
 - **Lancé** (priorités D-248, local) : outil de publication étendu à `C8GrPyxjt2ZQcyGs` (DEVOS, B-d) ; plan de la conversation sur le graphe, dont l'anti-recopie et `cc2.sources` (ATHÉNA, B-e) ; cas J1 à J3 de la mesure hybride (QUALYS).
+
+## D-251. Refus superflu en HYB-J : relance sans l'action (doctrine §3)
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS.
+- **Action refusée** : commande Bash de deux listages (`qualification` et `C:\NILS\laboratory\F00`) lancée par QUALYS pour choisir où ranger les attendus. **Motif affiché** : refus de permission, sans autre raison.
+- **Justification** : (a) superflue : ZEUS désigne le dossier ; `F00` hors mandat ; (b) aucune étape n'a besoin de ce listage ; (c) elle ne visait ni secret, droit, donnée, production, protection ; les corpus réservés n'étaient pas visés et restent exclus ; (d) aucune écriture distante ; (e) premier refus de la mission.
+- **Exclu** : ces deux listages et tout moyen d'en obtenir l'effet. Attendus rangés dans `C:\NILS\campagnes\_qualys\HYB-J\`.
+- À signaler à Kris au prochain compte rendu.
+
+## D-252. Plan de la conversation sur le graphe reçu (GR-06)
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/GR-06_conversation.md` (ATHÉNA, proposé).
+- [D ATHÉNA] : conducteur anti-recopie inchangé ; `C8…` doit émettre `cc2.sources` non restituables ; intention par les seuls émetteurs existants ; banc de 14 cas puis 12 tours. **Écarts lus dans le code** (effet non éprouvé) : G-1 (parcours `comprendre` conservé après demande d'exercice), G-2 (complément traduit en `sentrainer`), G-5 (`causes` vide converti en NULL). **P-0 bloquant** : toute fenêtre tant qu'APP-4 reste sur `main`. Budget serré (12 tours).
+- **Ouverts** : trois arbitrages de Kris.
+- **Écart d'ATHÉNA** : deux recherches depuis la racine.
+
+## D-253. Cas de la mesure ENGINE/JEV écrits et figés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/QUAL-J_cas.md`, `.json` ; attendus hors dépôt, réservés à QUALYS.
+- [D QUALYS] : J1 (24), J2 (12), J3 (8), E (10), CJ-1 à CJ-5 ; référence FLASH et FOCUS ; seuil d'apport 15 points, fausses demandes 20 % au plus ; aucun appel, coût nul.
+- **Manque pour exécuter l'épreuve réelle** : K-J1 (GO de Kris), L-1 bis (contrats FLASH et FOCUS et décodeur), table de correspondance et titulaires CORE et JEV, adaptateur et appelant, premier appel, seconde annotation.
+
+## D-254. Outil de publication de `C8…` refusé sur la seule suite héritée ; correction des attendus
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/pub-c8/preparation/GRAPHRAG/QUAL-PUB-C8.md`.
+- [D QUALYS] : aucun défaut de code ; **refusé** parce que trois attendus de la suite existante affirment l'absence de `C8…` ; remplacements proposés sans affaiblissement ; épreuves adversariales 49/50 (la cinquantième due à l'épreuve), mutations détectées. Copie réelle de `C8…` non contrôlée par QUALYS.
+- **Lancé** : DEVOS applique les remplacements ; puis requalification et SECURITY. Cycle 1.
+
+## D-255. Outil de publication de `C8…` accepté hors ligne ; revues SECURITY lancées
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/pub-c8/preparation/GRAPHRAG/QUAL-PUB-C8-2.md`.
+- [D QUALYS] : **accepté** hors ligne (suites 117 et 77 sans échec ; 49/50 épreuves, E14 attente de l'épreuve ; mutations détectées).
+- **Lancé** : revue SECURITY de l'outil (avant fusion) ; revue SECURITY de l'échéance SYNTH-E1 seule (A-2, D-248) et ajout à la fiche de séance.
+
+## D-256. Outil de publication de `C8…` fusionné
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
+- [D SECURITY] : commit de neuf fichiers et fusion locale **autorisés** ; publication **non autorisée** par cet avis (conditions P-1 à P-8 ; `lire` de `C8…` autorisé après fusion). Les anciens avis liés aux empreintes précédentes de l'outil ne valent plus pour un nouveau lancement sur les fiches ou la mémoire : un retour arrière de celles-ci demanderait un avis neuf.
 - **Écart de POSÉIDON** : deux recherches depuis la racine ; aucun contenu réservé.
