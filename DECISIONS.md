@@ -2332,3 +2332,9 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Kris** (message dans la conversation, texte collé par lui) : « Le contrôle automatique a refusé la lecture des fiches. J'autorise HÉPHAÏSTOS à lancer, en recette, `outils\appels_publier.ps1` pour lire puis publier `ahNoCB9QJL9cEMRG` (`GO_PUB_R1_E01`) et `sTxAGrW9Zt5mpnQn` (`GO_PUB_R2_E01`), et au besoin à les restaurer (`GO_PUB_R1_R01`, `GO_PUB_R2_R01`), dans les conditions de SEC-V2-PUB §4 et §5 et de SEC-V2-POST. Tout nouveau refus arrête la séquence. Avant toute écriture, assure-toi que les moyens de restauration sont disponibles. Si une restauration est bloquée, informe-moi immédiatement. Poursuis en parallèle la préparation du carnet fictif. »
 - **GO de ZEUS** : HÉPHAÏSTOS seul ; §5.1 refait ; étapes 2 à 5 de `SEC-V2-PUB_avis.md` §5.2 (étape 1 jamais rejouée) ; restauration §5.3 ; arrêt `binaryMode` (D-180) ; contrôle des moyens de restauration avant chaque écriture. Pas de tour dans ce GO.
 - **Limite connue, déjà portée à Kris** (D-177, D-178) : le retour sur les fiches peut n'être que partiel (code 4 : non publiées, restrictions conservées, connecteur revenu à `true`).
+
+## D-184. R1 et R2 publiés en recette, confirmés par l'outil
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-EXEC-2_rapport.md`.
+- [D HÉPHAÏSTOS, sorties de l'outil ; à contrôler par SECURITY] : `ahNoCB9QJL9cEMRG` publié, appelant « Appels » seul, conservation et connecteur coupés (état `b0a29afb…1acb`) ; `sTxAGrW9Zt5mpnQn` publié, nœuds, réglages et appelants inchangés (état `6236dcdf…928e`). Aucun refus, aucune restauration. Sauvegardes vérifiées ; références de restauration non consommées. Nos cinq workflows inactifs.
+- Non prouvé : que l'appel aboutisse à l'exécution.
