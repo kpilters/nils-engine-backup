@@ -2885,6 +2885,19 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D DEVOS] : commit `8357175` sur `eng/v2-revert-app4` : sept fichiers restaurés à `5128fd9`, deux tests retirés ; appelant égal à la référence APP-3 `132ea866…` ; suites 344 et 1366 sans échec. Aucun refus. Non fusionné.
 - **Lancé** : QUALYS (rejeu) et SECURITY (avis), conditions de D-248 avant fusion.
 
+## D-262. Refus superflu en QUAL-A1 : relance sans l'action (doctrine §3)
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS.
+- **Action refusée** : `git ls-tree` sur le commit de référence, second moyen de contrôle ajouté par QUALYS. **Motif affiché** : contrôle automatique, « Destructive or Unwanted Actions ».
+- **Justification** : (a) superflue : l'égalité demandée était déjà établie (`git diff --quiet` en code 0) ; (b) aucun critère de sortie n'en dépend ; (c) lecture sans secret, droit, donnée, production ni protection ; (d) aucune écriture distante ; (e) premier refus de la mission.
+- **Exclu** : `git ls-tree` et tout autre contrôle croisé de ces contenus. La notice `A1_annulation.md` sera commitée avec les rapports.
+- À signaler à Kris au prochain compte rendu.
+
+## D-263. Décodeur JEV lu ; format de requête manquant
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `HYB-03` v2, `DEMANDE_JEV.md` v2.
+- [D ATHÉNA] : décodeur `qualif_flash_focus.mjs` sans cas ni attendus ; révision `ff-v0-2026-11-26`, seuils (choix net à 0,70 avec écart 0,25), « non net » nul ; **le format de la requête n'est donné par aucune pièce lue** : préalable technique de l'épreuve réelle. Demande ciblée à transmettre au responsable historique de JEV.
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.

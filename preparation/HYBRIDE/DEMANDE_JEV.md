@@ -1,13 +1,15 @@
 # Demande ciblée au responsable historique de JEV : FLASH et FOCUS `ff-v0-2026-11-26`
 
-- **De** : NILS FACTORY (rédaction ATHÉNA). **Transmise par** : Kris. **Date** : 03/12/2026, v1.
+- **De** : NILS FACTORY (rédaction ATHÉNA). **Transmise par** : Kris. **Date** : 03/12/2026, v2 (après lecture du décodeur ; P-1 et P-2 retirées, numéros conservés).
 - **Objet** : obtenir ce qui manque ou reste ambigu pour appeler FLASH et FOCUS tels quels, en recette, sur données synthétiques, afin d'éprouver la combinaison ENGINE, JEV et graphe EOS avant le gel d'une version.
 - **Rien n'est demandé en développement** : ni nouveau champ, ni nouveau prompt, ni nouveau contrat. Cette demande ne suppose aucun accord ; l'absence de réponse ne vaudra pas accord.
 - **Merci de ne pas joindre** de cas, d'attendus, de résultats, de secret ni de donnée de joueur.
 
 ## 1. Ce que nous avons lu
 
-Les quatre contrats `contrat_flash.json`, `contrat_focus_intention.json`, `contrat_focus_information.json`, `contrat_focus_conversation.json` (dossier `04_JEV\JEV_etape1_ff_v0`, révision `ff-v0-2026-11-26`, modèle `jev-1.14.0`). **Nous n'avons pas lu le décodeur** ni aucun code, cas ou résultat de ce dossier pour cette demande.
+Les quatre contrats `contrat_flash.json`, `contrat_focus_intention.json`, `contrat_focus_information.json`, `contrat_focus_conversation.json` (dossier `04_JEV\JEV_etape1_ff_v0`, révision `ff-v0-2026-11-26`, modèle `jev-1.14.0`) et le décodeur `qualif_flash_focus.mjs` (lu, non exécuté). Aucun autre code, aucun cas ni résultat de ce dossier n'a été lu.
+
+Nous tenons donc pour établis, sans question : le décodeur de référence et ses fonctions (dont `valeurSure`), son absence de dépendance, la réponse qu'il attend (`answers`, `choice` avec `probabilities`, `noul`), les seuils, le « non net », les gardes et la forme de sa sortie.
 
 Cadre déjà posé et que nous reprenons : la lecture est facultative et n'autorise rien ; FLASH à chaque tour, un FOCUS au plus ; « non net » vaut signal absent ; jamais de cible, de valeur ni d'écriture par JEV ; le programme arbitre.
 
@@ -15,11 +17,10 @@ Cadre déjà posé et que nous reprenons : la lecture est facultative et n'autor
 
 | N° | Question |
 |---|---|
-| P-1 | Quel fichier est **le décodeur de référence** ? Les contrats renvoient à `qualif_flash_focus.mjs` pour une « lecture à seuils fixes ». Contient-il la fonction `valeurSure` ? A-t-il des dépendances ? Contient-il des cas ou des attendus qui interdiraient de le lire tel quel ? |
-| P-2 | Définition exacte du **non net** : seuils par type (`choice`, `noul`), sens du type `noul`, gardes posés par le décodeur, forme de sa sortie. |
-| P-3 | **Format de requête** : structure de `echanges_precedents` ; valeurs admises de `en_cours`, `derniere_reponse_type`, `options_en_attente` ; que passer quand une entrée manque (« aucune », vide, omise) ; FLASH et FOCUS sont-ils deux appels distincts ? |
-| P-4 | La révision `ff-v0-2026-11-26` est-elle la dernière à épingler ? Empreintes SHA-256 des quatre contrats et du décodeur. |
+| P-3 | **Format de requête** (ni les contrats ni le décodeur ne le donnent) : forme complète d'un appel et pièce de référence qui le construit ; structure de `echanges_precedents` ; valeurs admises de `en_cours`, `derniere_reponse_type`, `options_en_attente` ; que passer quand une entrée manque (« aucune », vide, omise) ; FLASH et FOCUS sont-ils deux appels distincts ? |
+| P-4 | La révision `ff-v0-2026-11-26` (contrats et décodeur) est-elle la dernière à épingler ? Empreintes SHA-256 des quatre contrats et du décodeur. |
 | P-5 | **Exécution** : point d'appel, accès nécessaire (sans transmettre de secret), disponibilité de `jev-1.14.0`, cause et remède de l'incident de modèle inconnu du 26/11, délai conseillé, solde, conservation des messages chez le fournisseur. |
+| P-6 | Le décodeur sort une lecture par appel, sans `model` ni `revision`, et ne produit jamais le statut `absent` cité en en-tête. Existe-t-il un composant qui assemble `{statut, flash, focus, model, revision}` et contrôle le modèle effectif ? |
 
 ## 3. Ambiguïtés à lever
 
@@ -65,4 +66,4 @@ Après un refus suivi d'une nouvelle demande, la demande est traitée, sans exer
 | F-4 | Quelles capacités de JEV existent déjà et ne doivent pas être refaites par NILS FACTORY ? |
 | F-5 | Avez-vous une objection à la correspondance et à la règle du §4 ? Lesquelles de leurs lignes trahissent le sens de vos champs ? |
 
-**Priorité si le temps manque** : P-1, P-2, P-3, P-5, puis A-1.
+**Priorité si le temps manque** : P-3, P-5, P-4, puis A-1.
