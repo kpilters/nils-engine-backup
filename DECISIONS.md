@@ -3241,7 +3241,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Écart de moyen** : outil Edit absent chez QUALYS, registre réécrit avec Write.
 - **Aucune suite enchaînée** (D-311).
 
-## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
+## D-313. Kris autorise une nouvelle reprise de l'étape 0 et fixe le cap
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message, texte collé). **Consigné par** : ZEUS. Texte : « J'autorise une nouvelle reprise de l'étape 0 hors ligne. ZEUS fournit dans chaque mandat la liste des fichiers, tirée des comptes rendus existants. Aucune commande de listage ni d'inventaire ; Git seulement pour enregistrer des fichiers nommés et rétablir les preuves réécrites par les tests. DEVOS termine et enregistre son travail et écrit le décodage des 80 réponses ; SECURITY contrôle ; QUALYS termine la qualification. Aucun appel payant, aucune action distante. Au premier nouveau refus, arrêt. Documente également la différence de comportement entre la nouvelle version et la base concernant l'option désactivée. »
+- **Cap** : préparer vite l'expérimentation hybride ENGINE/JEV sans perfectionner JEV ; les 80 réponses servent à l'intégration et à la non-régression ; la prochaine étape doit rapprocher d'une comparaison fonctionnelle d'ENGINE avec et sans JEV ; GraphRAG poursuivi indépendamment.
+- **Conséquence** : plus de préalables `git status` ni `git log` dans les commandes d'avis. D-310 (fichiers écrits par l'outil d'écriture) maintenu.
+- **Différence à l'option désactivée** [D DEVOS, D-311] : écrite à faux, `releve_v04` est accepté par la nouvelle version et refusé par la base (`v04:drapeau_inconnu`), et le déclencheur rend alors l'appel reçu avec cette clé ; absente, aucun écart au-delà de la version de liste et de l'identité du candidat. À reporter dans la notice et, par ATHÉNA, au regard du contrat.
+- **Lancé** : DEVOS (étape 0) ; ATHÉNA (plus court chemin vers la comparaison) ; DEVOS (GraphRAG, banc D3).
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
 - **P-4 satisfaite** pour l'état `1b13e9c8…faa3` seulement ; aucune nouvelle copie. P-1, P-2, P-5 satisfaites ; P-3 et P-6 manquent : **publication non autorisée**.
