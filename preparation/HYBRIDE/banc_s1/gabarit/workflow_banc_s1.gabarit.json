@@ -1,0 +1,127 @@
+{
+  "name": "NILS ENGINE - Banc S1 (RECETTE, inactif)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "A_REMPLACER_PAR_UN_CHEMIN_NON_DEVINABLE",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook banc S1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "credentials": { "httpHeaderAuth": { "name": "A_REMPLACER_PAR_LE_NOM_DU_CREDENTIAL_D_ENTREE_DE_RECETTE" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// NILS BANC S1 — Réglage d'installation, à renseigner à l'import, dans ce nœud seulement. Livré inexploitable : la garde refuse.\n// Aucun jeton ici : il vit dans le credential du webhook.\nreturn [{ json: {\n  date_ref: 'A_REMPLACER_DATE_REF',\n  go_ref: 'A_REMPLACER_REFERENCE_DU_GO',\n  motifs_id: ['A_REMPLACER_MOTIF_DES_CAS_ADMIS'],\n  membre: { forme: 'A_REMPLACER_FORME_DU_MEMBRE' }\n} }];"
+      },
+      "name": "Réglage du banc",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "//{{MODULE_GARDE}}\nconst requete = ($('Webhook banc S1').first().json || {}).body;\nconst r = controler(requete, $('Réglage du banc').first().json);\nreturn [{ json: Object.assign(r, { t0: Date.now() }) }];"
+      },
+      "name": "Garde du banc",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+          "conditions": [
+            { "leftValue": "={{ $json.ok === true }}", "operator": { "type": "boolean", "operation": "true", "singleValue": true } }
+          ],
+          "combinator": "and"
+        }
+      },
+      "name": "Appel autorisé ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// NILS BANC S1 — l'appel seul, tel que rendu par la garde.\nreturn [{ json: $('Garde du banc').first().json.appel }];"
+      },
+      "name": "Entrée du candidat",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 200]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": { "__rl": true, "mode": "id", "value": "A_REMPLACER_PAR_ID_DU_CANDIDAT_S1_IMPORTE" },
+        "mode": "once",
+        "workflowInputs": { "mappingMode": "passThrough" },
+        "options": { "waitForSubWorkflow": true }
+      },
+      "name": "Candidat S1",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [1100, 200],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "//{{MODULE_GARDE}}\nconst g = $('Garde du banc').first().json;\nreturn [{ json: relever({ campagne: g.campagne, id: g.id, passe: g.passe, recu: $input.first().json, duree_ms: Date.now() - g.t0 }) }];"
+      },
+      "name": "Relever",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1320, 200]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{ JSON.stringify($json) }}", "options": {} },
+      "name": "Répondre (tour)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1540, 200]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={{ JSON.stringify({ ok: false, refus: $json.refus, cle: $json.cle }) }}", "options": {} },
+      "name": "Répondre (refus)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [880, 420]
+    }
+  ],
+  "connections": {
+    "Webhook banc S1": { "main": [[{ "node": "Réglage du banc", "type": "main", "index": 0 }]] },
+    "Réglage du banc": { "main": [[{ "node": "Garde du banc", "type": "main", "index": 0 }]] },
+    "Garde du banc": { "main": [[{ "node": "Appel autorisé ?", "type": "main", "index": 0 }]] },
+    "Appel autorisé ?": { "main": [[{ "node": "Entrée du candidat", "type": "main", "index": 0 }], [{ "node": "Répondre (refus)", "type": "main", "index": 0 }]] },
+    "Entrée du candidat": { "main": [[{ "node": "Candidat S1", "type": "main", "index": 0 }]] },
+    "Candidat S1": { "main": [[{ "node": "Relever", "type": "main", "index": 0 }]] },
+    "Relever": { "main": [[{ "node": "Répondre (tour)", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "executionTimeout": 180,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "tags": []
+}

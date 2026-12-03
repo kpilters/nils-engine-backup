@@ -1,0 +1,44 @@
+{
+  "version": "nils.s1.forme_appel@1",
+  "objet": "Clés et types seulement. Aucune valeur de cas.",
+  "requete": {
+    "campagne": "texte, constante CAMPAGNE du module de garde",
+    "id": "texte ; motif de base ^[a-z0-9][a-z0-9_-]{0,60}$ (insensible à la casse) ET un motif du réglage",
+    "passe": "entier, 1 ou 2",
+    "appel": "objet : le champ « appel » du rendu de entree_cas.convertir(cas, { bras: R, passe, drapeaux, date_ref }), complété de « garde_budget » à l'envoi"
+  },
+  "appel": {
+    "v": "entier, 1",
+    "session_id": "texte : banc-s1-<id>-r-p<passe>, en minuscules (forme de la conversion ; remplacée par le banc)",
+    "tour_id": "entier, 1 à 200 (tour de la conversation)",
+    "chaine": "liste de textes ; premier élément banc (remplacée par le banc)",
+    "moteur_cognitif": "texte, openai",
+    "date_ref": "texte AAAA-MM-JJ, égal à celui du réglage",
+    "message": "texte non vide, 3000 caractères au plus",
+    "session": {
+      "questions": "facultatif : liste de { id: texte, texte: texte, cle?: eos_diagnostic, reponses?: liste de { reponse: texte }, symptome?: texte ou nul, intention?: texte ou nul, secteur?: texte ou nul }"
+    },
+    "historique": "liste de { message: texte, reponse: texte, tour_id: entier }",
+    "v04": { "v": "entier, 2", "drapeaux": "objet : exactement drapeaux_bras_R" },
+    "garde_budget": {
+      "go_ref": "texte, égal à celui du réglage",
+      "enveloppe_usd": "nombre, 3 au plus",
+      "restant_usd": "nombre, au plus enveloppe_usd",
+      "plafond_passe_usd": "nombre, au plus restant_usd",
+      "depense_passe_usd": "nombre, inférieur à plafond_passe_usd",
+      "tarif": { "entree": "nombre > 0", "sortie": "nombre > 0", "cache_lu": "nombre", "cache_ecrit": "nombre" },
+      "mesure_a": "texte, date et heure ISO 8601 ; le candidat refuse au-delà de 15 minutes",
+      "tarif_embedding_usd_par_million": "facultatif : nombre ou nul"
+    }
+  },
+  "appel_cles": ["v", "session_id", "tour_id", "chaine", "moteur_cognitif", "date_ref", "message", "session", "historique", "v04", "garde_budget"],
+  "drapeaux_bras_R": { "redaction_v04": true, "comprehension_v04": true, "releve_v04": true },
+  "drapeaux_du_candidat": {
+    "liste_version": "nils.v04.drapeaux@6",
+    "liste": ["qualification", "index_memoire", "propositions_memoire", "conseil_decider", "eos_ouvert", "conserver_texte_synthetique", "aiguillage_seul", "controle_contexte", "selection_v04", "chiffres_v04", "debrief_v04", "redaction_v04", "savoir_modele_v04", "comprehension_v04", "mesures_latence_v04", "effort_bas_banc", "releve_v04"],
+    "reserves_au_banc": ["aiguillage_seul", "conserver_texte_synthetique", "chiffres_v04", "effort_bas_banc", "releve_v04"],
+    "prerequis_de_releve_v04": ["redaction_v04", "comprehension_v04"]
+  },
+  "poses_par_le_banc": ["chaine", "session_id", "identite"],
+  "identite_posee": "seulement si le membre désigné a la forme compte_test : { mode, compte, session_fanzone, joueur_id, membre_eos, verifiee_par } ; forme sans_compte : rien"
+}
