@@ -2912,6 +2912,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **`HYB-03` v2 gelé** : toute modification arrête la campagne avant tirage.
 - Préalables avant tirage : GO K-J1 et format de requête ; vérification des noms de champs ; ratification par les responsables JEV et CORE ; script de recalcul ; seconde annotation.
 
+## D-266. Fusion d'APP-4 annulée sur `main` ; conditions C-1 à C-3 remplies
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- C-1 [D QUALYS] : accepté ; les deux échecs du test du carnet V2 nommés, de la seule cause attendue. C-2 [V] : aucun changement de `main` sous `preparation/K2`, `outils`, `.gitattributes` depuis l'avis ; fusion en avance rapide sans affichage de différence. C-3 [V] : `git diff --quiet 5128fd9 main -- preparation/K2` en code 0 ; appelant `132ea866…`.
+- **Effet** : le blocage P-0 des fenêtres perd sa cause ; C-4 : constat de l'appelant sur l'instance avant la première fenêtre (lancé). Le test du carnet V2 reste en échec attendu sur `main` ; son sort relève d'ATHÉNA, sans affaiblissement.
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.

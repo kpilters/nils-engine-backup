@@ -17,7 +17,11 @@ Tenu par ZEUS. [V] vérifié ; [D] déclaré ; [I] inconnu. Historique complet :
 
 APP-4 accepté, commité sur `eng/v2-app4`, **non fusionné** (D-227). Chantier MNÉMO : avis rendu (D-228), **GO MN-A à accorder** ; en cours : script d'échéance (DEVOS), campagnes et grilles (QUALYS), dans `.worktrees\app4`. **En attente de Kris** : GO GR-A (`BACKLOG.md`) ; reprise de GR-01 (copie expurgée) et GR-03 (scripts), arrêtées sur refus (D-218, D-221) ; arbitrages HYB-01 §6 et A1-d ; transmission de `HYBRIDE\NOTE_CORE_graphrag.md`. Livrés : `GRAPHRAG\` (dépôt contrôlé, plan, avis de chantier), `HYBRIDE\` (HYB-01, HYB-02, GR-04).
 
-## D-248 (le plus récent) : A-1 à A-4 acceptés
+## D-266 (le plus récent)
+
+APP-4 annulé sur `main` (D-266) ; constat de l'appelant en cours (C-4). Séance SQL de Kris prête (`GRAPHRAG\SEANCE_SQL_KRIS.md` : graphe, échéance SYNTH-E1). Outil de publication `C8` fusionné ; publication après installation et L-2. ENGINE/JEV : cas et règles figés ; **GO K-J1 à accorder** (`HYBRIDE\SEC-JEV-CHANTIER_avis.md`) ; format de requête à obtenir (`HYBRIDE\DEMANDE_JEV.md`). MNÉMO : PSYCHÉ ; MN-A en sommeil.
+
+## D-248 : A-1 à A-4 acceptés
 
 MN-A en sommeil (travaux conservés). Annulation de la fusion d'APP-4 arrêtée sur refus (D-249), **reprise à autoriser par Kris**. SYNTH-E1 sans dépendance connue (D-250). En cours : publication `C8` (DEVOS, `.worktrees\pub-c8`), plan conversation sur le graphe (ATHÉNA), cas J1 à J3 (QUALYS). Priorité : GraphRAG (partie graphe de la séance SQL prête), puis ENGINE/JEV.
 
