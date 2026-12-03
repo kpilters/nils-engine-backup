@@ -2584,3 +2584,22 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Désignés par ZEUS** : ATHÉNA, ATLAS, DEVOS, QUALYS, HÉPHAÏSTOS, POSÉIDON ; l'original bloqué réservé à DEVOS (expurgation) et SECURITY.
 - **Lancé** : DEVOS (copie expurgée au dépôt, sans commit avant relecture) ; POSÉIDON (plan d'installation en recette, hors ligne).
 - **À signaler à l'auteur de la passation** : sa déclaration d'expurgation est à corriger.
+
+## D-218. Copie expurgée (GR-01) arrêtée sur un refus ; reprise soumise à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [D DEVOS] : refus, à sa deuxième action, d'une commande composée de lecture qui comprenait la lecture d'un réglage Git (`git config --get`). Aucun fichier source ouvert, rien écrit.
+- **Conduite après refus (doctrine §3)** : la condition (c) n'est pas remplie à coup sûr (la configuration Git est une protection) et l'inventaire des fichiers sert à la suite : **au doute, Kris**. Ni rejeu, ni reformulation. La copie au dépôt n'est pas nécessaire au plan d'installation (POSÉIDON), qui continue.
+
+## D-219. HYB-01 reçu : examen de l'hybride ENGINE/JEV existant ; écarts de lecture consignés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/HYBRIDE/HYB-01_existant.md` (ATHÉNA, proposé).
+- [D ATHÉNA] : hybride construit en pièces non reliées (aucun consommateur) ; référence à mesurer FLASH/FOCUS `ff-v0-2026-11-26` ; V2-JEV à corriger ; écart d'interface avec `aiguillage.js` ; doublon principal sur l'intention ; trois arbitrages **ouverts**.
+- **Écarts d'ATHÉNA** : une lecture dans un sous-dossier de `04_JEV` hors mandat (non refusée par l'outil ; aucun secret ni donnée de joueur vu ; aucun constat n'en dépend) ; recherches de contenu depuis la racine et sur `.worktrees`, contraires à la doctrine §2 ; aucun nom réservé restitué.
+
+## D-220. Plan d'installation du graphe reçu ; chantier GraphRAG préparé
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/GR-02_plan_installation.md` (POSÉIDON, proposé).
+- [D POSÉIDON] : charger les JSON validés et les fonctions exportées, sans rejouer les 26 migrations (le rejeu ne rend pas l'état déployé) ; écart : 707 liens dont **704 valides et 3 retirés** ; 224 nœuds et 83 exercices confirmés ; empreintes des 19 fonctions recalculées à l'identique ; lot A (`kg_consulter`) sans `SECURITY DEFINER` ni embedding ; un seul rendez-vous de Kris.
+- **Écart de POSÉIDON** : une recherche de noms depuis la racine du dépôt (même type que D-219) ; aucun contenu réservé.
+- **Lancé** (étapes indépendantes de GR-01) : POSÉIDON (scripts du lot A, locaux) ; SECURITY (avis de début de chantier de recette) ; ATHÉNA (`kg_intention`, droits par notion, note à CORE).
