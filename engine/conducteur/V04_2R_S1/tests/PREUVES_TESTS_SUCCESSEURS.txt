@@ -1,0 +1,48 @@
+NILS HYB-S1 — successeurs des divergences héritées (DEVOS ; à valider par QUALYS)
+SUITE HÉRITÉE NON MODIFIÉE sur le candidat S1 : 294/313, code 1 — NON VERTE (19 divergences)
+candidat S1 7e546dcd5e277070dc9474e5eb8f9157cb83692945814b9551ebd9ccee7bdfd9
+successeurs : 19/19 ; contrôles : 22/22
+
+[OK] registre fermé des 19 divergences retrouvé exactement (total, réussites, code de sortie, noms, groupes, motifs)  — 19/19
+[OK] remplacements déclarés appliqués, chacun au nombre d'occurrences annoncé ; un successeur par numéro, nom hérité retrouvé dans le registre  — 31 occurrences dans les corps de test
+[OK] hors des 19 : mêmes tests et mêmes réussites que la suite héritée non modifiée (aucun effet de bord des remplacements)  — 294 tests
+[OK] successeur n° 1 [ID] candidat distinct : nom, sans id, inactif, aucun appelant  — 
+[OK] successeur n° 2 [P] chaque drapeau livré s'allume seul (indépendance) ; ENG-09 : « savoir_modele_v04 » (exige   — 131072 combinaisons × (absent, faux, vrai) ; S1-2 et S1-4 rejoués (requêtes au modèle, paragraphe)
+[OK] successeur n° 3 [P,L] ENG-02 1/9 controle_contexte éteint (explicite ou absent), 128 combinaisons des 7 autres d  — 1024 comparaisons ; version @6 exacte ; 5120 comparaisons avec releve_v04 (1536 « @5 » de la base remplacés) ; S1-2 et S1-4 rejoués (requêtes au modèle, paragraphe)
+[OK] successeur n° 4 [L] ENG-02 8/9 traces.v04.controle présente si allumé, absente si éteint ; drapeau non booléen  — version @6 exacte
+[OK] successeur n° 5 [N17] T-12 selection_v04 non booléen → appel_invalide ; drapeau inconnu avec selection_v04 true   — liste de 17, 5 réservés, refus hors banc
+[OK] successeur n° 6 [P,L] ENG-06 éteint : 128 combinaisons des 7 autres drapeaux × { selection_v04 absent, explicite  — 256 comparaisons ; version @6 exacte ; 4096 comparaisons avec releve_v04 (1536 « @5 » de la base remplacés) ; S1-2 et S1-4 rejoués (requêtes au modèle, paragraphe)
+[OK] successeur n° 7 [L] ENG-08 T-1 V-0 : « v0.4 Validation et restitution », drapeau absent ou faux : sortie ident  — 935 comparaisons ; version @6 exacte
+[OK] successeur n° 8 [P,L] ENG-08 T-1 bis : les autres nœuds v0.4 (Aiguillage, Comprendre et sélectionner, Préparer l  — 2244 comparaisons ; version @6 exacte ; 5610 comparaisons avec releve_v04, 1122 faux explicites (187 tours) ; S1-2 et S1-4 rejoués (requêtes au modèle, paragraphe)
+[OK] successeur n° 9 [L,N17] ENG-08 T-3 drapeau : chiffres_v04 faux par défaut, réservé au banc (hors banc : drapeau_ba  — version @6 exacte ; liste de 17, 5 réservés, refus hors banc
+[OK] successeur n° 10 [L] ENG-05 TD-1 V-0 : debrief_v04 absent ou faux (seul, puis combiné à selection_v04 et chiffr  — 1122 comparaisons ; version @6 exacte
+[OK] successeur n° 11 [L,N17] ENG-05 TD-3 drapeau : debrief_v04 faux par défaut, non réservé au banc (accepté hors banc)  — version @6 exacte ; liste de 17, 5 réservés, refus hors banc
+[OK] successeur n° 12 [L] ENG-05 E-3 (écart d'ENG-08) : les deux libellés de version du mode terminal (aiguillage_se  — version @6 exacte
+[OK] successeur n° 13 [ID] relation à V04_2 : mêmes 51 nœuds (aux 2 renommages près), mêmes paramètres hors jsCode, m  — 
+[OK] successeur n° 14 [L] éteint : 2 048 combinaisons des 11 drapeaux existants × 2 chaînes (banc, recette) × 4 mess  — 8192 combinaisons (variantes absent/expl ; version @6 exacte
+[OK] successeur n° 15 [L,N17] version nils.v04.drapeaux@5 ; liste fermée de 16 dans l'ordre de L-1 ; les 11 de @4 inchan  — version @6 exacte ; liste de 17, 5 réservés, refus hors banc
+[OK] successeur n° 16 [N17] réservés au banc : aiguillage_seul, conserver_texte_synthetique, chiffres_v04, effort_bas_  — liste de 17, 5 réservés, refus hors banc
+[OK] successeur n° 17 [L] savoir_modele_v04 sans redaction_v04 : refus, motif drapeau_sans_prerequis:savoir_modele_v  — version @6 exacte
+[OK] successeur n° 18 [L] drapeaux de l'étape 1 seuls (8 combinaisons valides ou non) × 8 tours avec résultats EOS :  — 64 tours comparés ; écarts de provenance ; version @6 exacte
+[OK] successeur n° 19 [M] les nœuds R-I embarquent exactement : drapeaux, sha256_pur, blocs_v04, redaction_v04 (et r  — cinq modules nommés ; sha256_pur, blocs_v04, redaction_v04 identiques à la base ; drapeaux.js = copie modifiée de A.2 ; releve_v04 = src
+
+Remplacements déclarés dans les corps hérités (en mémoire ; occurrences exigées) :
+n° 1 : 'NILS — Conducteur v0.4.2-r-cand (RECETTE, inactif)'  =>  'NILS — Conducteur v0.4.2-r-s1-cand (RECETTE, inactif)'  (1)
+n° 2 : z !== 'savoir_modele_v04' && !DR.NON_LIVRES.includes(z)  =>  z !== 'savoir_modele_v04' && z !== 'releve_v04' && !DR.NON_LIVRES.includes(z)  (1)
+n° 3 : k !== 'debrief_v04' && !NOUVEAUX_R.includes(k))  =>  k !== 'debrief_v04' && k !== 'releve_v04' && !NOUVEAUX_R.includes(k))  (1) | 'nils.v04.drapeaux@5'  =>  'nils.v04.drapeaux@6'  (1)
+n° 4 : 'nils.v04.drapeaux@5'  =>  'nils.v04.drapeaux@6'  (1)
+n° 5 : DR.DRAPEAUX.length === 16  =>  DR.DRAPEAUX.length === 17  (1)
+n° 6 : k !== 'debrief_v04' && !NOUVEAUX_R.includes(k))  =>  k !== 'debrief_v04' && k !== 'releve_v04' && !NOUVEAUX_R.includes(k))  (1) | 'nils.v04.drapeaux@5'  =>  'nils.v04.drapeaux@6'  (1)
+n° 7 : versV41(  =>  __versV41(  (1) | VARIANTES41  =>  __VARIANTES41  (1)
+n° 8 : versV41(  =>  __versV41(  (1) | VARIANTES41  =>  __VARIANTES41  (1)
+n° 9 : DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@5'  =>  DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@6'  (1) | DR.DRAPEAUX.length === 16  =>  DR.DRAPEAUX.length === 17  (1)
+n° 10 : versV41(  =>  __versV41(  (1)
+n° 11 : DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@5'  =>  DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@6'  (1) | DR.DRAPEAUX.length === 16  =>  DR.DRAPEAUX.length === 17  (1)
+n° 12 : 'nils.v04.drapeaux@5'  =>  'nils.v04.drapeaux@6'  (1)
+n° 13 : 'NILS — Conducteur v0.4.2-r-cand (RECETTE, inactif)'  =>  'NILS — Conducteur v0.4.2-r-s1-cand (RECETTE, inactif)'  (1)
+n° 14 : NORM_VERSION(  =>  __NORM_VERSION(  (1) | effort_bas_banc: false }]  =>  effort_bas_banc: false, releve_v04: false }]  (1)
+n° 15 : DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@5'  =>  DR.VERSION_DRAPEAUX === 'nils.v04.drapeaux@6'  (1) | effort_bas_banc' && DR.DRAPEAUX.length === 16  =>  effort_bas_banc,releve_v04' && DR.DRAPEAUX.length === 17  (1)
+n° 16 : chiffres_v04,effort_bas_banc')  =>  chiffres_v04,effort_bas_banc,releve_v04')  (1)
+n° 17 : 'nils.v04.drapeaux@5'  =>  'nils.v04.drapeaux@6'  (1)
+n° 18 : sortieN(codes1, nom, base, { 'Appel du conducteur': a, 'Comprendre et sélectionner (base)': base })  =>  __ref6(sortieN(codes1, nom, base, { 'Appel du conducteur': a, 'Comprendre et sélectionner (base)': base }))  (1) | sortieN(codes1, 'Préparer la rédaction', prepBase, refsP)  =>  __ref6(sortieN(codes1, 'Préparer la rédaction', prepBase, refsP))  (1) | sortieN(codes1, 'v0.4 Validation et restitution', sortieSv(), refsV)[0].json  =>  __ref6(sortieN(codes1, 'v0.4 Validation et restitution', sortieSv(), refsV)[0].json)  (1)
+n° 19 : './drapeaux.js,./sha256_pur.js,./blocs_v04.js,./redaction_v04.js'  =>  './drapeaux.js,./sha256_pur.js,./blocs_v04.js,./redaction_v04.js,./releve_v04.js'  (1) | .slice(-5)  =>  .slice(-6)  (1) | ./latence_v04.js', 'Validation'  =>  ./latence_v04.js,./releve_v04.js', 'Validation'  (1)

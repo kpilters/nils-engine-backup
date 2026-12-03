@@ -1,0 +1,6 @@
+NILS HYB-S1 — forme de l'appariement (DEVOS) — 4/4 OK
+
+[OK] question appariée : clés exactes ; seules les réponses à une question en attente avant le tour sont appariées  — en_attente_avant,reponses_appariees,questions_ouvertes_apres,offre_en_session_apres
+[OK] question non appariée : liste vide (constat), distincte de « non_mesure » ; la question reste ouverte  — ok
+[OK] sans question en attente : trois listes vides  — ok
+[OK] sortie sans delta, ou sortie absente : « non_mesure »  — ok

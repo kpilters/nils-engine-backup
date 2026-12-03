@@ -1,0 +1,141 @@
+{
+ "objet": "HYB-S1 : registre FERMÉ des divergences des suites héritées sur le candidat S1 (relevé sur la preuve du lot L1 ; causes : DIFF_TESTS_S1.txt)",
+ "total": 313,
+ "ok": 294,
+ "code": 1,
+ "divergences": [
+  {
+   "n": 1,
+   "causes": "ID",
+   "groupe": "V-0 structure",
+   "nom": "candidat distinct : nom, sans id, inactif, aucun appelant",
+   "motif": "EXCEPTION condition fausse"
+  },
+  {
+   "n": 2,
+   "causes": "P",
+   "groupe": "V-1 drapeaux",
+   "nom": "chaque drapeau livré s'allume seul (indépendance) ; ENG-09 : « savoir_modele_v04 » (exige redaction_v04) et les deux drapeaux de l'étape 2 (non livrés) sont testés à part dans run_tests_etape1.js",
+   "motif": "EXCEPTION releve_v04"
+  },
+  {
+   "n": 3,
+   "causes": "P,L",
+   "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
+   "nom": "ENG-02 1/9 controle_contexte éteint (explicite ou absent), 128 combinaisons des 7 autres drapeaux : « Préparer la rédaction » et validation identiques à la v0.4.0",
+   "motif": "EXCEPTION traces.v04 {\"qualification\":false,\"index_memoire\":false,\"propositions_memoire\":false,\"conseil_decider\":false,\"eos_ouvert\":false,\"conserver_texte_synthetique\":false,\"aiguillage_seul\":false,\"releve_v04\""
+  },
+  {
+   "n": 4,
+   "causes": "L",
+   "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
+   "nom": "ENG-02 8/9 traces.v04.controle présente si allumé, absente si éteint ; drapeau non booléen → appel_invalide",
+   "motif": "EXCEPTION défaut faux"
+  },
+  {
+   "n": 5,
+   "causes": "N17",
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "T-12 selection_v04 non booléen → appel_invalide ; drapeau inconnu avec selection_v04 true : aucune correction, refus terminal inchangé",
+   "motif": "EXCEPTION défaut faux, liste fermée à 16 (ENG-08 : 9 + chiffres_v04 ; ENG-05 : + debrief_v04 ; ENG-09 : + 5), non réservé au banc"
+  },
+  {
+   "n": 6,
+   "causes": "P,L",
+   "groupe": "ENG-06 sélection (selection_v04)",
+   "nom": "ENG-06 éteint : 128 combinaisons des 7 autres drapeaux × { selection_v04 absent, explicite faux } : « Préparer la rédaction » et validation identiques à la v0.4.0 ; traces.v04 identique à la normalisation de version près, sans clé selection",
+   "motif": "EXCEPTION validation {\"qualification\":false,\"index_memoire\":false,\"propositions_memoire\":false,\"conseil_decider\":false,\"eos_ouvert\":false,\"conserver_texte_synthetique\":false,\"aiguillage_seul\":false,\"releve_v04\""
+  },
+  {
+   "n": 7,
+   "causes": "L",
+   "groupe": "ENG-08 chiffres citables (chiffres_v04)",
+   "nom": "ENG-08 T-1 V-0 : « v0.4 Validation et restitution », drapeau absent ou faux : sortie identique à V04_1 (715e4388…) sur 187 tours × 4 variantes (aux deux libellés de version près) ; aucune clé chiffres ; faux explicite = absent",
+   "motif": "EXCEPTION v04_v2_tous_faux banc-v0-u-01"
+  },
+  {
+   "n": 8,
+   "causes": "P,L",
+   "groupe": "ENG-08 chiffres citables (chiffres_v04)",
+   "nom": "ENG-08 T-1 bis : les autres nœuds v0.4 (Aiguillage, Comprendre et sélectionner, Préparer la rédaction), drapeaux éteints : sortie identique à V04_1 sur 187 tours × 4 variantes",
+   "motif": "EXCEPTION v0.4 Aiguillage v04_v2_explicites_faux"
+  },
+  {
+   "n": 9,
+   "causes": "L,N17",
+   "groupe": "ENG-08 chiffres citables (chiffres_v04)",
+   "nom": "ENG-08 T-3 drapeau : chiffres_v04 faux par défaut, réservé au banc (hors banc : drapeau_banc_seul, éteint) ; valeur non booléenne : appel_invalide ; liste fermée @4 : 11 drapeaux (les 9 de @3, chiffres_v04, puis debrief_v04 d'ENG-05 sans nouveau passage de version)",
+   "motif": "EXCEPTION défaut / banc seul / version"
+  },
+  {
+   "n": 10,
+   "causes": "L",
+   "groupe": "ENG-05 partie A debrief (debrief_v04)",
+   "nom": "ENG-05 TD-1 V-0 : debrief_v04 absent ou faux (seul, puis combiné à selection_v04 et chiffres_v04 faux) : sortie de « Comprendre et sélectionner » et de « v0.4 Validation et restitution » identique à V04_1 (715e4388…) sur 187 tours × 6 variantes (aux deux libellés de version près) ; aucune clé debrief",
+   "motif": "EXCEPTION Validation v2_vide banc-v0-u-01"
+  },
+  {
+   "n": 11,
+   "causes": "L,N17",
+   "groupe": "ENG-05 partie A debrief (debrief_v04)",
+   "nom": "ENG-05 TD-3 drapeau : debrief_v04 faux par défaut, non réservé au banc (accepté hors banc) ; valeur non booléenne : appel_invalide ; liste fermée @4 à 11 drapeaux, sans variante @5",
+   "motif": "EXCEPTION défaut / non banc seul / version"
+  },
+  {
+   "n": 12,
+   "causes": "L",
+   "groupe": "ENG-05 partie A debrief (debrief_v04)",
+   "nom": "ENG-05 E-3 (écart d'ENG-08) : les deux libellés de version du mode terminal (aiguillage_seul, appel_invalide) portent nils.conducteur@0.4.2-r-cand, comme « v0.4 Validation et restitution » ; rien d'autre ne change dans la sortie terminale par rapport à V04_1",
+   "motif": "EXCEPTION seuls les libellés de version diffèrent"
+  },
+  {
+   "n": 13,
+   "causes": "ID",
+   "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
+   "nom": "relation à V04_2 : mêmes 51 nœuds (aux 2 renommages près), mêmes paramètres hors jsCode, mêmes réglages ; les nœuds v0.4 ajoutés sont les 2 nœuds R-I",
+   "motif": "EXCEPTION réglages, nom, inactif"
+  },
+  {
+   "n": 14,
+   "causes": "L",
+   "groupe": "V-0 sortie identique à v0.4.2 (cinq nouveaux drapeaux éteints ou absents)",
+   "nom": "éteint : 2 048 combinaisons des 11 drapeaux existants × 2 chaînes (banc, recette) × 4 messages : « Comprendre et sélectionner », « v0.4 Aiguillage », « Préparer la rédaction », « v0.4 Validation et restitution » identiques à V04_2 (aux 2 libellés de version près) ; nœuds R-I : entrée rendue (même objet)",
+   "motif": "EXCEPTION Validation m=0 [\"banc\"]"
+  },
+  {
+   "n": 15,
+   "causes": "L,N17",
+   "groupe": "Drapeaux @5",
+   "nom": "version nils.v04.drapeaux@5 ; liste fermée de 16 dans l'ordre de L-1 ; les 11 de @4 inchangés et dans le même ordre",
+   "motif": "EXCEPTION condition fausse"
+  },
+  {
+   "n": 16,
+   "causes": "N17",
+   "groupe": "Drapeaux @5",
+   "nom": "réservés au banc : aiguillage_seul, conserver_texte_synthetique, chiffres_v04, effort_bas_banc ; redaction_v04, savoir_modele_v04, mesures_latence_v04 non réservés",
+   "motif": "EXCEPTION condition fausse"
+  },
+  {
+   "n": 17,
+   "causes": "L",
+   "groupe": "Drapeaux @5",
+   "nom": "savoir_modele_v04 sans redaction_v04 : refus, motif drapeau_sans_prerequis:savoir_modele_v04, drapeau éteint ; avec redaction_v04 : accepté",
+   "motif": "EXCEPTION terminal appel_invalide"
+  },
+  {
+   "n": 18,
+   "causes": "L",
+   "groupe": "Étape 2 — comprehension_v04 et effort_bas_banc éteints : comparaison à l'étape 1",
+   "nom": "drapeaux de l'étape 1 seuls (8 combinaisons valides ou non) × 8 tours avec résultats EOS : « Comprendre et sélectionner », « v0.4 Aiguillage », « Préparer la rédaction » identiques à l'étape 1 ; « v0.4 Validation » identique hors traces.v04.provenance et le motif eos_sans_passage",
+   "motif": "EXCEPTION Validation bonjour"
+  },
+  {
+   "n": 19,
+   "causes": "M",
+   "groupe": "Candidat v0.4.2-r-cand",
+   "nom": "les nœuds R-I embarquent exactement : drapeaux, sha256_pur, blocs_v04, redaction_v04 (et rien d'autre) ; « Validation » embarque aussi provenance_v04 et latence_v04",
+   "motif": "EXCEPTION R-I"
+  }
+ ]
+}

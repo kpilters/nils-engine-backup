@@ -1,0 +1,6 @@
+NILS HYB-S1 — tests hors ligne de l'écho du relevé (DEVOS) — 4/4 OK
+
+[OK] écho, scénario « premier » : sentinelle au seul emplacement de l'écho de reprise ; premier appel et complément sans écho  — 4 requêtes examinées
+[OK] écho, scénario « complement » : sentinelle au seul emplacement de l'écho de reprise ; premier appel et complément sans écho  — 8 requêtes examinées
+[OK] écho, scénario « reprise » : sentinelle au seul emplacement de l'écho de reprise ; premier appel et complément sans écho  — 8 requêtes examinées
+[OK] écho, scénario « complement_et_reprise » : sentinelle au seul emplacement de l'écho de reprise ; premier appel et complément sans écho  — 12 requêtes examinées

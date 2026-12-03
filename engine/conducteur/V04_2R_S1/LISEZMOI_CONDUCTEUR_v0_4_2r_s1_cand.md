@@ -69,11 +69,49 @@ Les échanges vont à l'historique, la question à `session.questions` (`q-<tour
 | `node tests\preparer_projection.js <dossier neuf hors dépôt>` puis les suites de la projection | 312/313 ; reste le n° 19 |
 | `node build\assembler_candidat.js ..\CONDUCTEUR_28-11\GEL_C5_v0_1_1\export_conducteur_crSYXfMwpLb9zhEN_ea0847e1.json` | candidat ci-dessus |
 
+## Cycle de correction 1 (revue HYB-S1-REV, D-304, D-305)
+Aucun fichier de `src/`, `build/`, `candidat/` ou `mesure/` changé : candidat inchangé (`7e546dcd…`), lignes E15 proposées inchangées. Ajouts de tests et de notice seulement.
+
+| Commande (Node épinglé, depuis ce dossier) | Résultat |
+|---|---|
+| `node tests\run_tests_hors_ligne.js` | **inchangé et non vert : 294/313, code 1** (19 divergences). C'est le résultat hérité à publier |
+| `node tests\tests_successeurs.js` | registre fermé 19/19 retrouvé ; successeurs 19/19 ; 294 autres tests au même résultat ; 22/22 contrôles (`tests/PREUVES_TESTS_SUCCESSEURS.txt`) |
+| `node tests\tests_echo.js` | 4/4 |
+| `node tests\tests_appariement.js` | 4/4 |
+| `tests_releve.js`, `mutations.js`, `tests_mesure.js` (rejoués) | 15/15 ; 12/12 détectées ; 7/7 (preuve réécrite à l'identique ou remise à l'état commité) |
+
+**Successeurs** (à valider par QUALYS). Les fichiers hérités sont intacts ; ils sont lus puis exécutés en mémoire, sans réécrire leurs preuves. Le successeur n est le corps hérité n, à des remplacements déclarés près (occurrences exigées, liste en fin de preuve), plus les épreuves de sa cause (L, N17, P, M). `tests/REGISTRE_DIVERGENCES_S1.json` ferme la liste : une divergence de plus, une disparue ou un motif changé est un échec. Plusieurs motifs hérités sont génériques (« condition fausse ») : à motif égal, un changement de cause sous le même message ne serait vu que par le successeur.
+
+Deux points à arbitrer :
+- n° 19 : la revue dit « les quatre hérités inchangés ». Trois le sont à l'octet (`sha256_pur`, `blocs_v04`, `redaction_v04`) ; `drapeaux.js` est la copie modifiée de A.2 : le successeur exige qu'il soit égal à `src/drapeaux.js` et différent de la base. Son comportement hors `releve_v04` est éprouvé sur les 65 536 combinaisons (n° 2).
+- Terminal `aiguillage_seul` avec `releve_v04` et ses prérequis : aucune trace de relevé, mais le drapeau figure dans `traces.v04.drapeaux.actifs` (seul écart constaté sur « v0.4 Aiguillage »). Les successeurs 3 et 6 admettent cet écart et lui seul.
+
+## Précisions de contrat reflétées ici (revue §2 et §3 ; HYB-S1 v1 non modifié)
+- **A.3** : les « différences admises » visent le comportement drapeau éteint. La composition des modules embarqués (cinquième module `releve_v04` dans les deux « Requête OpenAI ») est une différence de structure découlant de A.2.
+- **S1-5** : le périmètre est ce que le conducteur sert ou écrit (réponse servie, session, delta, historique, mémoire, autres traces). La réponse brute du modèle et l'écho de reprise en sont exclus.
+
+## Écho du relevé (déclaration, éprouvée par `tests/tests_echo.js`)
+- La requête de **reprise** renvoie au modèle sa sortie **immédiatement précédente** (arguments de l'outil, relevé compris), à ce seul emplacement (`input[n].arguments` de l'élément `function_call`). Après un complément, c'est la sortie du complément, non la première.
+- La requête de **complément** ne porte **aucun écho** ; la première requête non plus.
+- C'est le comportement de la base, conservé. Banc et cas synthétiques seulement ; SECURITY peut demander le retrait (précision d'A.3 et requalification).
+
+## Forme de l'appariement (A-9, pour QUALYS)
+Champ `question` d'une ligne de `sortie_s1.extraire` (A.5), éprouvé par `tests/tests_appariement.js` :
+```
+question: "non_mesure"                       // sortie absente, ou sans liste « delta »
+question: {
+  en_attente_avant: [ id ],                  // questions de la session convertie, sans réponse avant le tour (entrée : id fourni, sinon "q-<tour précédent>")
+  reponses_appariees: [ { question_id, valeur } ],   // opérations « repondre » du delta visant une question de en_attente_avant ; valeur reprise telle quelle, nulle si absente
+  questions_ouvertes_apres: [ { id, texte, cle } ],  // attentes ni répondues ni réémises, puis opérations « question » du delta sans réponse au même tour ; texte et cle nuls si absents
+  offre_en_session_apres: "non_mesure" }     // la base ne tient aucune offre en session
+```
+`reponses_appariees: []` est un constat (rien d'apparié), distinct de `"non_mesure"`. L'extraction ne dit pas si l'appariement vient du code ou du modèle, et ne le juge pas.
+
 ## Harnais
 `tests/harnais_multitours.js` reprend de `eng/v043` la fusion T3 et l'enchaînement des tours, mais **exécute les nœuds du candidat** avec des bouchons (l'original enchaînait le module exclu `approfondir_v04`). Horloge figée, postgres, « Appels » et modèle simulés : il n'imite pas le moteur n8n au-delà de ce que lisent les nœuds.
 
 ## Limites et points à examiner
-- **Reprise** : comme dans la base, la requête de reprise renvoie au modèle sa propre sortie précédente (arguments de l'outil), relevé compris. Il n'entre ni dans la réponse, la session, le delta, l'historique ni la mémoire. SECURITY ou ATHÉNA peut demander son retrait de cet écho.
+- **Reprise** : écho du relevé, voir la déclaration ci-dessus.
 - Le texte du relevé reste présent dans les données d'exécution des nœuds (réponse du modèle) : banc et cas synthétiques seulement.
 - Le relevé consomme des jetons de sortie dans le plafond inchangé de 4 000 ; risque de réponse incomplète non mesuré.
 - Schéma accepté par le fournisseur, ordre relevé puis texte, taux de remplissage : inconnus (distant, hors GO).
