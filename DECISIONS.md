@@ -2433,3 +2433,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D SECURITY] : commit des quatorze fichiers autorisé, fait par ZEUS sur `eng/v2-app4` ; ni fusion ni SQL. Écart de SECURITY : quelques caractères de tête du jeton de fixture affichés dans ses sorties d'outil.
 - **Ouvert pour Kris** : jetons du carnet V2 en constantes de fixture synthétiques (sans quoi aucun appelant ne lit le V2) ; acceptation de la proposition de permissions v2, appliquée par Kris seul.
 - **ZEUS** : la qualification du carnet et d'APP-4 attend la réponse sur le jeton, pour ne qualifier qu'une fois.
+
+## D-198. Contrôle anti-recopie qualifié ; conditions de levée 1 à 3 remplies ; fusion
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/QUAL-RECOPIE.md`.
+- [D QUALYS] : candidat `cbc6e6b7…`, module `8d4e5fab…`, fichier de chargement `477a9fae…` **acceptés sous réserves non bloquantes** ; 36/36, 238/238 base, 233/238 candidat (cinq divergences justifiées, la suite héritée restera rouge sur ce candidat) ; mutations toutes détectées ; banc indépendant de 8 000 cas : aucune suite de 8 mots servie.
+- **Première mesure de faux blocage** (rejeu local du tour A) : le contrôle aurait bloqué la réponse ; une suite de 10 mots (`ST136`) ; **blocage jugé justifié** (prose reformulable, ni chiffre ni consigne ; jugement sur traits calculés) ; coût : tour entier perdu pour 10 mots sur 111.
+- **Seuil de 8** : confirmé à titre initial ; à surveiller d'abord sur les consignes chiffrées. La trace permet de compter les blocages, pas de les classer : rejeu local mandaté par repli.
+- **Fusion** : décidée par ZEUS (D-189, D-196) ; ligne E15 sur `main` ensuite ; HÉPHAÏSTOS peut supprimer le fichier d'exécution du tour A.
