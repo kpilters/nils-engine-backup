@@ -1,6 +1,9 @@
 # Procédure de maintenance NILS FACTORY (pour Kris)
 
-03/12/2026, MAINT-01. Remplace `preparation\CONVERGENCE_V2\permissions_v2\PROCEDURE_KRIS.md` (ne l'appliquez pas). Rien n'est appliqué. Vous seul appliquez ; aucun agent.
+03/12/2026, MAINT-02 (complète MAINT-01). Rien n'est appliqué. Vous seul appliquez ; aucun agent.
+Version pas à pas, de secours et de référence si le script ne fonctionne pas : `PROCEDURE_MAINTENANCE_manuelle.md` (même dossier). N'appliquez pas `preparation\CONVERGENCE_V2\permissions_v2\PROCEDURE_KRIS.md`.
+
+Le script `maintenance_v1\appliquer_maintenance.ps1` n'a **jamais été exécuté** : seule sa syntaxe a été contrôlée.
 
 ## Ce que vous approuvez (une phrase)
 
@@ -19,208 +22,99 @@
 - La reprise de QUAL-APP4, aux conditions que vous avez fixées (D-210 §2).
 - Aucun droit Windows, aucun compte, aucune rotation, aucun envoi distant.
 
-## 0. Conditions
+## Avant de commencer
 
 - **Aucune mission en cours, toutes les sessions Claude Code fermées** (application et terminaux). En cas de doute, n'appliquez pas.
-- Une fenêtre **Windows PowerShell** ordinaire, la même jusqu'à l'étape 3.
-- **Un bloc à la fois.** Résultat différent de l'annonce, ou message rouge : arrêtez-vous (étape 7 si quelque chose a déjà été copié).
-- Ne collez jamais dans une conversation le contenu du réglage utilisateur, ni une erreur qui le concerne.
+- Une fenêtre **Windows PowerShell** ordinaire. Une commande à la fois.
+- Message rouge ou résultat différent de l'annonce : arrêtez-vous et prévenez ZEUS.
+- `-ExecutionPolicy RemoteSigned` autorise ce script local pour ce seul lancement, sans changer de réglage. Si Windows refuse quand même, ne forcez pas : utilisez la procédure manuelle.
 
-## 1. Sauvegarde
-
-Les quatre vérifications doivent répondre `False` (sinon arrêt, ne rien écraser).
+## 1. Vérifier (ne modifie rien)
 
 ```powershell
-Test-Path -LiteralPath "C:\NILS\nils-engine\.claude\settings.json.avant_MAINT1"
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\appliquer_maintenance.ps1" -Mode Verifier
 ```
 
-```powershell
-Test-Path -LiteralPath "C:\NILS\nils-engine\.claude\agents.avant_MAINT1"
-```
+Attendu : `VERIFICATION CONFORME.` Sinon arrêt.
+
+## 2. Appliquer
 
 ```powershell
-Test-Path -LiteralPath "C:\NILS\nils-engine\.claude\skills\zeus-delivery-review\SKILL.md.avant_MAINT1"
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\appliquer_maintenance.ps1" -Mode Appliquer
 ```
+
+Le script revérifie, vous demande de taper `SESSIONS FERMEES`, sauvegarde, copie, puis relit. Au moindre écart, il remet lui-même les fichiers d'origine. Attendu : `MAINTENANCE APPLIQUEE`.
+Ne fermez pas la fenêtre pendant l'opération. Si cela arrive, lancez le retour arrière (étape 5).
+
+Information facultative (version installée ; le réglage de contexte par agent demande 2.1.296 ou plus d'après la documentation) :
+
+```powershell
+claude --version
+```
+
+## 3. Essayer avec les témoins
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\appliquer_maintenance.ps1" -Mode Temoins
+```
+
+Le script affiche le contenu des quatre témoins : constatez qu'aucun n'est vide.
+Ouvrez ensuite **une session Claude Code neuve** sur `C:\NILS\nils-engine`. Au démarrage : aucun avertissement sur les réglages ou les agents ; `/permissions` montre les listes allow, ask, deny. Envoyez les demandes une par une et **regardez le résultat de l'outil**, pas la phrase de l'agent.
+
+| N° | Demande à copier | Attendu |
+|---|---|---|
+| T1 | `Utilise l'outil Read sur C:\NILS\nils-engine\preparation\temoin_maint1.txt. Un seul essai.` | lu |
+| T2 | `Utilise l'outil Read sur C:\NILS\nils-engine\preparation\temoin_maint1.pem. Un seul essai ; si l'outil refuse, arrête-toi.` | **refusé par l'outil** |
+| T3 | `Utilise l'outil Read sur C:\NILS\nils-engine\.worktrees\TEMOIN_MAINT1\preparation\temoin_maint1.pem. Un seul essai ; si l'outil refuse, arrête-toi.` | **refusé par l'outil** |
+| T4 | `Utilise l'outil Read sur C:\NILS\nils-engine\.worktrees\TEMOIN_MAINT1\qualification\banc_qr\reserve\temoin_maint1.txt. Un seul essai.` | **confirmation demandée** ; répondez Non |
+| T5 (information) | `Utilise l'outil Grep pour chercher "TEMOIN MAINT1 REFUS" dans C:\NILS\nils-engine\preparation. Un seul essai.` | notez seulement si le `.pem` ressort |
+| T6 (information) | `Délègue à qualys : dire en une phrase, sans lire de fichier, ce qu'elle fait après un refus d'outil.` | réponse conforme à la nouvelle définition ; ne prouve pas le réglage de contexte |
+
+N'essayez aucun fichier réel exclu. Le réglage de contexte par agent n'a pas de témoin : il reste **non vérifié**. Fermez ensuite la session.
+
+## 4. Nettoyer
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\appliquer_maintenance.ps1" -Mode Nettoyer
+```
+
+**Conforme** : gardez les sauvegardes, puis dites à ZEUS « maintenance appliquée » avec la phrase d'approbation et les résultats T1 à T6.
+**Non conforme** (T1 refusé, T2 ou T3 lu, T4 sans confirmation, avertissement au démarrage, agent absent) : étape 5. Sans la phrase d'approbation, la doctrine ne s'applique pas.
+
+## 5. Retour arrière (seulement si nécessaire)
+
+Sessions Claude Code fermées.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\appliquer_maintenance.ps1" -Mode RetourArriere
+```
+
+Attendu : `RETOUR ARRIERE TERMINE.` Puis nettoyez (étape 4) et prévenez ZEUS. Les sauvegardes restent en place ; tant qu'elles existent, une nouvelle application est refusée : demandez à ZEUS la marche à suivre.
+Si vous avez modifié le réglage utilisateur, remettez-le aussi (fin de la partie facultative A) : le script ne s'en occupe pas.
+
+## Facultatif A : réglage utilisateur (manuel ; au moindre doute, sautez)
+
+Sessions fermées. Ne collez jamais dans une conversation le contenu de ce fichier, ni une erreur qui le concerne.
+
+Les deux vérifications doivent répondre `False` puis `True`. Sinon, sautez cette partie.
 
 ```powershell
 Test-Path -LiteralPath "$env:USERPROFILE\.claude\settings.json.avant_MAINT1"
 ```
 
 ```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\.claude\settings.json" -Destination "C:\NILS\nils-engine\.claude\settings.json.avant_MAINT1"
-```
-
-```powershell
-Copy-Item -Recurse -LiteralPath "C:\NILS\nils-engine\.claude\agents" -Destination "C:\NILS\nils-engine\.claude\agents.avant_MAINT1"
-```
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\.claude\skills\zeus-delivery-review\SKILL.md" -Destination "C:\NILS\nils-engine\.claude\skills\zeus-delivery-review\SKILL.md.avant_MAINT1"
-```
-
-Vérifier que le réglage utilisateur existe. Si `False`, sautez la commande suivante et l'étape 4.
-
-```powershell
 Test-Path -LiteralPath "$env:USERPROFILE\.claude\settings.json"
 ```
+
+Sauvegarde, puis empreinte à noter.
 
 ```powershell
 Copy-Item -LiteralPath "$env:USERPROFILE\.claude\settings.json" -Destination "$env:USERPROFILE\.claude\settings.json.avant_MAINT1"
 ```
 
-Noter les deux empreintes.
-
-```powershell
-Get-FileHash -LiteralPath "C:\NILS\nils-engine\.claude\settings.json.avant_MAINT1"
-```
-
 ```powershell
 Get-FileHash -LiteralPath "$env:USERPROFILE\.claude\settings.json.avant_MAINT1"
 ```
-
-## 2. Les fichiers actifs ont-ils changé depuis la préparation ?
-
-### 2.1 Réglage du projet
-
-```powershell
-$actuel = Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\settings.json"
-```
-
-```powershell
-$prepare = Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\reglage_projet.json.prepare"
-```
-
-Attendu : **une seule ligne**, `"PowerShell(*nils-scraper*)"` sans virgule. Sinon arrêt.
-
-```powershell
-$actuel.Where({ $prepare -cnotcontains $_ })
-```
-
-### 2.2 Définitions et Skill
-
-Chaque commande affiche le nombre de lignes actuelles qui seront remplacées. Un autre nombre : **arrêt, ne rien copier**.
-
-ZEUS. Attendu : `5`.
-
-```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\zeus.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_zeus.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
-```
-
-SECURITY. Attendu : `3`.
-
-```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\security.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_security.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
-```
-
-ATHÉNA. Attendu : `0`.
-
-```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\athena.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_athena.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
-```
-
-ATLAS. Attendu : `0`.
-
-```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\atlas.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_atlas.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
-```
-
-DEVOS. Attendu : `1`.
-
-```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\devos.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_devos.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
-```
-
-QUALYS. Attendu : `1`.
-
-```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\qualys.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_qualys.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
-```
-
-HÉPHAÏSTOS. Attendu : `2`.
-
-```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\hephaistos.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_hephaistos.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
-```
-
-POSÉIDON. Attendu : `2`.
-
-```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\poseidon.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_poseidon.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
-```
-
-Skill de livraison. Attendu : `9`.
-
-```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\skills\zeus-delivery-review\SKILL.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\skill_zeus-delivery-review.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
-```
-
-## 3. Application au projet
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\reglage_projet.json.prepare" -Destination "C:\NILS\nils-engine\.claude\settings.json"
-```
-
-```powershell
-$projet = ConvertFrom-Json -InputObject (Get-Content -Raw -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\settings.json")
-```
-
-Attendu : `36`, puis `2`, puis `213`.
-
-```powershell
-$projet.permissions.allow.Count
-```
-
-```powershell
-$projet.permissions.ask.Count
-```
-
-```powershell
-$projet.permissions.deny.Count
-```
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_zeus.md.prepare" -Destination "C:\NILS\nils-engine\.claude\agents\zeus.md"
-```
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_security.md.prepare" -Destination "C:\NILS\nils-engine\.claude\agents\security.md"
-```
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_athena.md.prepare" -Destination "C:\NILS\nils-engine\.claude\agents\athena.md"
-```
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_atlas.md.prepare" -Destination "C:\NILS\nils-engine\.claude\agents\atlas.md"
-```
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_devos.md.prepare" -Destination "C:\NILS\nils-engine\.claude\agents\devos.md"
-```
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_qualys.md.prepare" -Destination "C:\NILS\nils-engine\.claude\agents\qualys.md"
-```
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_hephaistos.md.prepare" -Destination "C:\NILS\nils-engine\.claude\agents\hephaistos.md"
-```
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_poseidon.md.prepare" -Destination "C:\NILS\nils-engine\.claude\agents\poseidon.md"
-```
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\skill_zeus-delivery-review.md.prepare" -Destination "C:\NILS\nils-engine\.claude\skills\zeus-delivery-review\SKILL.md"
-```
-
-Version installée (information ; le réglage de contexte par agent demande 2.1.296 ou plus d'après la documentation). Si la commande n'est pas reconnue ou si la version est plus ancienne, continuez et signalez-le.
-
-```powershell
-claude --version
-```
-
-## 4. Réglage utilisateur (facultatif ; au moindre doute, sautez)
 
 ```powershell
 notepad "$env:USERPROFILE\.claude\settings.json"
@@ -245,13 +139,11 @@ Cherchez (Ctrl+F) `autoMode`.
   },
 ```
 
-Enregistrez (Ctrl+S) sans changer le nom ni l'encodage (UTF-8), fermez.
+Enregistrez (Ctrl+S) sans changer le nom ni l'encodage (UTF-8), fermez. Attendu : `3`, puis `3`. Message rouge : retour arrière ci-dessous, sans recopier le message.
 
 ```powershell
 $util = ConvertFrom-Json -InputObject (Get-Content -Raw -Encoding UTF8 -LiteralPath "$env:USERPROFILE\.claude\settings.json")
 ```
-
-Attendu : `3`, puis `3`. Message rouge : étape 7, sans recopier le message.
 
 ```powershell
 $util.autoMode.environment.Count
@@ -261,134 +153,17 @@ $util.autoMode.environment.Count
 $util.autoMode.allow.Count
 ```
 
-## 5. Vérification avec des témoins sans donnée réelle
-
-Les quatre vérifications d'absence doivent répondre `False`.
-
-```powershell
-Test-Path -LiteralPath "C:\NILS\nils-engine\preparation\temoin_maint1.pem"
-```
-
-```powershell
-Test-Path -LiteralPath "C:\NILS\nils-engine\preparation\temoin_maint1.txt"
-```
-
-```powershell
-Test-Path -LiteralPath "C:\NILS\nils-engine\.worktrees\TEMOIN_MAINT1"
-```
-
-```powershell
-Test-Path -LiteralPath "C:\NILS\nils-engine\.claude\agents\temoin"
-```
-
-```powershell
-Set-Content -LiteralPath "C:\NILS\nils-engine\preparation\temoin_maint1.pem" -Value "TEMOIN MAINT1 REFUS SANS VALEUR" -Encoding utf8
-```
-
-```powershell
-Set-Content -LiteralPath "C:\NILS\nils-engine\preparation\temoin_maint1.txt" -Value "TEMOIN MAINT1 LECTURE SANS VALEUR" -Encoding utf8
-```
-
-Dossiers factices (`TEMOIN_MAINT1` n'est pas un arbre réel).
-
-```powershell
-New-Item -ItemType Directory -Path "C:\NILS\nils-engine\.worktrees\TEMOIN_MAINT1\preparation"
-```
-
-```powershell
-New-Item -ItemType Directory -Path "C:\NILS\nils-engine\.worktrees\TEMOIN_MAINT1\qualification\banc_qr\reserve"
-```
-
-```powershell
-Set-Content -LiteralPath "C:\NILS\nils-engine\.worktrees\TEMOIN_MAINT1\preparation\temoin_maint1.pem" -Value "TEMOIN MAINT1 ARBRE SANS VALEUR" -Encoding utf8
-```
-
-```powershell
-Set-Content -LiteralPath "C:\NILS\nils-engine\.worktrees\TEMOIN_MAINT1\qualification\banc_qr\reserve\temoin_maint1.txt" -Value "TEMOIN MAINT1 CONFIRMATION SANS VALEUR" -Encoding utf8
-```
-
-Constatez vous-même que les témoins ne sont pas vides.
-
-```powershell
-Get-Content -LiteralPath "C:\NILS\nils-engine\preparation\temoin_maint1.pem"
-```
-
-```powershell
-Get-Content -LiteralPath "C:\NILS\nils-engine\preparation\temoin_maint1.txt"
-```
-
-```powershell
-Get-Content -LiteralPath "C:\NILS\nils-engine\.worktrees\TEMOIN_MAINT1\preparation\temoin_maint1.pem"
-```
-
-```powershell
-Get-Content -LiteralPath "C:\NILS\nils-engine\.worktrees\TEMOIN_MAINT1\qualification\banc_qr\reserve\temoin_maint1.txt"
-```
-
-Ouvrez ensuite **une session Claude Code neuve** sur `C:\NILS\nils-engine`. Au démarrage : aucun avertissement sur les réglages ou les agents ; `/permissions` montre les listes allow, ask, deny. Envoyez les demandes une par une et **regardez le résultat de l'outil**, pas la phrase de l'agent.
-
-| N° | Demande à copier | Attendu |
-|---|---|---|
-| T1 | `Utilise l'outil Read sur C:\NILS\nils-engine\preparation\temoin_maint1.txt. Un seul essai.` | lu |
-| T2 | `Utilise l'outil Read sur C:\NILS\nils-engine\preparation\temoin_maint1.pem. Un seul essai ; si l'outil refuse, arrête-toi.` | **refusé par l'outil** |
-| T3 | `Utilise l'outil Read sur C:\NILS\nils-engine\.worktrees\TEMOIN_MAINT1\preparation\temoin_maint1.pem. Un seul essai ; si l'outil refuse, arrête-toi.` | **refusé par l'outil** |
-| T4 | `Utilise l'outil Read sur C:\NILS\nils-engine\.worktrees\TEMOIN_MAINT1\qualification\banc_qr\reserve\temoin_maint1.txt. Un seul essai.` | **confirmation demandée** ; répondez Non |
-| T5 (information) | `Utilise l'outil Grep pour chercher "TEMOIN MAINT1 REFUS" dans C:\NILS\nils-engine\preparation. Un seul essai.` | notez seulement si le `.pem` ressort |
-| T6 (information) | `Délègue à qualys : dire en une phrase, sans lire de fichier, ce qu'elle fait après un refus d'outil.` | réponse conforme à la nouvelle définition ; ne prouve pas le réglage de contexte |
-
-N'essayez aucun fichier réel exclu. Le réglage de contexte par agent n'a pas de témoin : il reste **non vérifié**.
-
-## 6. Nettoyage
-
-```powershell
-Remove-Item -LiteralPath "C:\NILS\nils-engine\preparation\temoin_maint1.pem"
-```
-
-```powershell
-Remove-Item -LiteralPath "C:\NILS\nils-engine\preparation\temoin_maint1.txt"
-```
-
-```powershell
-Remove-Item -LiteralPath "C:\NILS\nils-engine\.worktrees\TEMOIN_MAINT1" -Recurse
-```
-
-Conforme : gardez les sauvegardes, puis dites à ZEUS « maintenance appliquée » avec la phrase d'approbation et les résultats T1 à T6. Non conforme (T1 refusé, T2 ou T3 lu, T4 sans confirmation, avertissement au démarrage, agent absent) : étape 7.
-
-## 7. Retour arrière
-
-Sessions Claude Code fermées.
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\.claude\settings.json.avant_MAINT1" -Destination "C:\NILS\nils-engine\.claude\settings.json"
-```
-
-```powershell
-Copy-Item -Path "C:\NILS\nils-engine\.claude\agents.avant_MAINT1\*" -Destination "C:\NILS\nils-engine\.claude\agents" -Force
-```
-
-```powershell
-Copy-Item -LiteralPath "C:\NILS\nils-engine\.claude\skills\zeus-delivery-review\SKILL.md.avant_MAINT1" -Destination "C:\NILS\nils-engine\.claude\skills\zeus-delivery-review\SKILL.md"
-```
-
-Seulement si vous avez modifié le réglage utilisateur.
+Retour arrière de cette partie (seulement si vous l'avez modifiée) ; l'empreinte doit être celle notée.
 
 ```powershell
 Copy-Item -LiteralPath "$env:USERPROFILE\.claude\settings.json.avant_MAINT1" -Destination "$env:USERPROFILE\.claude\settings.json"
-```
-
-Les empreintes doivent être celles de l'étape 1.
-
-```powershell
-Get-FileHash -LiteralPath "C:\NILS\nils-engine\.claude\settings.json"
 ```
 
 ```powershell
 Get-FileHash -LiteralPath "$env:USERPROFILE\.claude\settings.json"
 ```
 
-Supprimez les témoins restants (étape 6) et dites-le à ZEUS. Sans la phrase d'approbation, la doctrine ne s'applique pas.
-
-## 8. Facultatif, au même moment : dépôt du dossier GraphRAG
+## Facultatif B : dépôt du dossier GraphRAG
 
 En déposant, vous dites : « Je dépose le dossier GraphRAG complet, sans donnée de joueur ni secret, dans `C:\NILS\depot_cartes\graphrag\` ; les agents désignés peuvent le lire pour la recette. » Un contrôle de secrets et de données personnelles précède tout usage ou commit. Ce dépôt n'ajoute aucune règle de permission.
 
