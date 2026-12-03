@@ -2176,3 +2176,20 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS.
 - `V2_JEV_position.md` (ATHÉNA) : aucune capacité JEV établie ne couvre le raisonnement du relevé ; recouvrement sur la demande à EOS. **Retenus pour E0-D2 : AJ-1 à AJ-3** (pas de champ d'intention ni de liste lexicale ; `eos.attente` ; le relevé n'alimente ni qualification ni sélection ; aucun appel JEV). JEV mesuré avant le gel de l'entrée au lot A5. Arbitrages K-J1 (mesures JEV, environ 0,015 USD) et K-J2, et lecture ciblée L-1 sur G: : à regrouper quand EOS répondra. Contradiction à lever (statut de q1.7 c6 et c7).
 - **V2-ACCES** (DEVOS, `eng/v2-acces`, non qualifié) : garde A-1, `appels_lire.ps1`, outil d'écriture (emplacement à compléter) ; 479 PG, 1366 n8n, 94 Appels [D]. Écart : une commande contenant `<<<`, refusée par le contrôle de permissions, non rejouée.
+
+## D-164. Garde A-1 qualifiée, autorisée et fusionnée ; outils « Appels » refusés par QUALYS
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS, sur `QUAL-V2-ACCES.md` et `SEC-V2-ACCES_avis.md`.
+- **A** : accepté (hors ligne ; enveloppes stricte identiques à l'octet) et autorisé. **Fusion [V]** : cherry-pick de `c565efc` sur `main` (les outils « Appels » restent sur la branche) ; module `556704b8…` ; `pg_acces.ps1` et `autorises.json` inchangés ; fiche 06, ligne 53.
+- **C et D refusés** (QUALYS) : cas adverses non exécutés (une commande de QUALYS corrigeant son propre script a été refusée par l'outil : son script citait le dossier restreint ; non contournée) ; **D-R1** : `-Mode restaurer` accepte un fichier de sauvegarde mal vérifié et peut réécrire « Appels ». Risque de faux positif de secret (`sk-` sans borne) sur un lancement unique.
+- **GO de ZEUS** : POSÉIDON, quatre `verifier*` sous les conditions de SECURITY §3.
+- **Suite** : cycle de correction n° 1 des outils (D-R1, bornes des motifs de secret) ; nouvelle qualification, **avec un script de cas neuf qui ne cite jamais le dossier restreint** ; SECURITY ; fusion ; lancement unique du lecteur.
+
+## D-165. PG-A1 : accès PostgreSQL de recette rétabli ; premiers constats EOS et mémoire
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur `preparation/CONVERGENCE_V2/PG-A1.md` [D POSÉIDON, journal du script].
+- Quatre `verifier*` en **code 0** : la garde A-1 est prouvée en réel. Aucune écriture.
+- **EOS Recette** : la fonction `kg_consulter` (et les autres fonctions du graphe cherchées) est **absente** ; couverture non établie (`kg_noeud` : RLS sans politique, 0 ligne visible, sans preuve que la table soit vide) ; schéma `nils_m` absent. La source réellement lue par l'enveloppe EOS reste à établir par l'export d'« Appels » et de ses enveloppes.
+- **FanZone Recette** : objets de cartes B-1 et B-2 absents.
+- **Mémoire** : objets présents, RLS active ; fixtures SYNTH-E1 non visibles par les rôles NILS ; un carnet V2 serait refusé en l'état (aucune politique). `anon` et `authenticated` ont tous les droits sur `nils_orch_etat` (dont `TRUNCATE`) ; la vue `mnemo_v_tours` contournerait la RLS [I]. **À porter à SECURITY.**
+- Écart de périmètre signalé par POSÉIDON (un compte agrégé et une requête d'existence au-delà de « catalogue et noms »), sans contenu rendu.
