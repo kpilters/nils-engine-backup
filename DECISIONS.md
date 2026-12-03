@@ -2983,6 +2983,15 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Effet** : lecture de ce dossier autorisée aux agents désignés. Ni banc, ni appel, ni K-J1.
 - **Ordre** : contrôle SECURITY court (secrets, données personnelles, contenu réservé, manifeste), puis ATHÉNA. La demande d'autorisation sur les pièces q1.7 (D-269) est suspendue jusqu'au constat de ce que la passation couvre.
 
+## D-276. SEC-JEV-PASS arrêtée sur refus ; veto de lecture ; retour à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `HYBRIDE\SEC-JEV-PASS_avis.md`.
+- **Action refusée** : empreintes par `sha256sum` (Bash) sur les fichiers de la passation, 18 appels en un lot. **Motif affiché** : « Permission to use Bash with command sha256sum ... has been denied. » Seul le manifeste a été lu (18 noms conformes à l'inventaire).
+- **Non établi** : intégrité, secrets, données personnelles, contenu réservé. **SECURITY n'autorise aucune lecture des 18 pièces** ; veto en vigueur.
+- **Conduite** : contrôle demandé, ni superflu ni établi comme fautif : doute sur la doctrine §3, donc Kris. L'action refusée et son effet (calculer ces empreintes, par quelque outil que ce soit) restent exclus sans son accord.
+- **Manque de mandat (ZEUS)** : l'outil d'empreinte habituel du projet n'était pas nommé.
+- **Effet** : lecture par ATHÉNA et réexamen de K-J1 suspendus. SEC-GR-S2 et GR-D4 continuent.
+
 ## D-275. QUAL-GR-D1 : les deux nœuds de `C8…` acceptés hors ligne ; aucun outil pour les écrire
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D1.md`.

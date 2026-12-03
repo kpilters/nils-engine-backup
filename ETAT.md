@@ -21,6 +21,10 @@ APP-4 accepté, commité sur `eng/v2-app4`, **non fusionné** (D-227). Chantier 
 
 Kris veut la trajectoire JEV q1.6 → q1.7 et une recommandation d'intégration, sans banc relancé. SEC-JEV-LECT arrêtée sur refus (`PASSATION_JEV_Q17.md`, exclu). **En attente de Kris** : autoriser ou non un nouveau contrôle des pièces q1.7 sans ce fichier ; passation du responsable JEV (q1.6 notamment).
 
+## D-274, D-275 (le plus récent)
+
+Passation JEV déposée (`12_JEV_PASSATION_FACTORY\v1_0\`) : **SEC-JEV-PASS arrêtée sur refus (D-276), veto de lecture, en attente de Kris** ; ATHÉNA et réexamen de K-J1 suspendus. K-J1 non accordé ; question D-269 suspendue. GraphRAG : nœuds de `C8…` acceptés hors ligne et commités ; en cours SEC-GR-S2 et GR-D4 (outil d'écriture, arbre `.worktrees\c8-ecriture`). En attente de Kris : séance SQL.
+
 ## D-270, D-271 : retours
 
 HYB-PAT livré (patrimoine partiellement récupéré) ; HYB-PAT-2 en cours (ATHÉNA complète `DEMANDE_PASSATION_JEV.md`). GR-D1 livré, non commité (`GRAPHRAG\C8\`) ; QUAL-GR-D1 et GR-Q1 en cours (QUALYS).
