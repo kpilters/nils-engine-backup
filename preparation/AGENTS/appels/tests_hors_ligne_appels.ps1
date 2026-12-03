@@ -238,8 +238,9 @@ T 'C' 'aucun ecrasement : un fichier existant est refuse ; deux lectures donnent
 }
 T 'C' 'sortie dans le depot ou dans le dossier restreint : refus, aucune requete' {
     Reset-Sim; $a = Invoke-AppelsLire -ModeTest -RacineTest $Racine -SortieTest (Join-Path $Depot 'tmp_appels') -Transport $Transport
-    $b = Invoke-AppelsLire -ModeTest -RacineTest $Racine -SortieTest ('C:\NILS\rest' + 'reint\x') -Transport $Transport
-    ($a.Code -eq 2) -and ($b.Code -eq 2) -and ($script:Sim.Req.Count -eq 0) -and (-not (Test-Path (Join-Path $Depot 'tmp_appels')))
+    # Le dossier n'est pas cite ici : le cas reprend la constante du module charge (comparaison de chaines seulement dans l'outil).
+    $b = Invoke-AppelsLire -ModeTest -RacineTest $Racine -SortieTest (Join-Path $script:DossierRestreint 'x') -Transport $Transport
+    ($a.Code -eq 2) -and ($b.Code -eq 2) -and $b.Texte.Contains('REFUS L1 : la sortie ne peut pas etre dans le dossier restreint') -and ($script:Sim.Req.Count -eq 0) -and (-not (Test-Path (Join-Path $Depot 'tmp_appels')))
 }
 T 'C' 'sorties officielles constantes et hors depot' { $d = Resolve-AppelsDossiers; ($d.Sortie -ceq 'C:\NILS\apports\APPELS') -and ($d.Journal -ceq 'C:\NILS\journaux\appels') }
 T 'C' 'cle non fictive en -ModeTest : refus, aucune requete ; transport absent : refus' {
@@ -458,9 +459,11 @@ function Get-FichierJournal { param($E) return (Join-Path $E.Base 'journal\appel
 function Edit-Sauvegarde { param($E, [string]$De, [string]$Vers) $f = Get-FichierSauvegarde $E; $t = [System.IO.File]::ReadAllText($f, $U8); if (-not $t.Contains($De)) { throw 'motif de test absent' }; [System.IO.File]::WriteAllText($f, $t.Replace($De, $Vers), $U8); $E.P.EmpreinteSauvegarde = Get-AppelsShaFichier $f }
 function Add-TraceFausse {
     # Adversaire qui sait aussi ecrire le journal.
-    param($E, [string]$Etat = '')
+    param($E, [string]$Etat = '', [string]$Publie = '')
     if (-not $Etat) { $Etat = Get-AppelsEmpreinteEtat (ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText((Get-FichierSauvegarde $E), $U8))) }
-    $l = ConvertTo-Json -Compress -InputObject ([ordered]@{ outil = 'appels_ajouter_appelants'; mode = 'ecrire'; resultat = 'avant_ecriture'; etat_avant = $Etat; sauvegarde = $E.P.Sauvegarde; sauvegarde_sha256 = $E.P.EmpreinteSauvegarde })
+    $c = [ordered]@{ outil = 'appels_ajouter_appelants'; mode = 'ecrire'; resultat = 'avant_ecriture'; etat_avant = $Etat; sauvegarde = $E.P.Sauvegarde; sauvegarde_sha256 = $E.P.EmpreinteSauvegarde }
+    if ($Publie) { $c['publie_avant'] = $Publie }
+    $l = ConvertTo-Json -Compress -InputObject $c
     [System.IO.File]::AppendAllText((Get-FichierJournal $E), ($l + "`n"), $U8)
 }
 function Test-Refus { param($R, [string]$Code, $E, [string]$Verbes = '') return (($R.Code -eq 2) -and ($R.Texte -match ('REFUS ' + $Code)) -and ((Get-Verbes) -ceq $Verbes) -and (@(Get-Consommes $E.Base).Count -eq 1)) }
@@ -536,6 +539,45 @@ foreach ($cas in @('inactif', 'publie')) {
 T 'D' 'restaurer, publication retiree en direct, meme definition : PUT, republication, code 0' {
     $e = New-Ecrit; $script:Sim.Wf.actif = $false; $script:Sim.Wf.publiee = $null; $e.P.EtatAttendu = Get-Etat $script:Sim.Wf
     $r = Outil -P $e.P -Base $e.Base; ($r.Code -eq 0) -and ((Get-Verbes) -ceq 'GET,PUT,GET,POST,GET') -and $script:Sim.Wf.actif -and ($script:Sim.Wf.reglages -ceq $ReglagesDefaut)
+}
+
+# ================================================================== V2-ACCES-C2 : aucune activation en restauration sans publication reelle
+function New-ForgePublie {
+    # Cible jamais publiee, ecriture reussie, puis sauvegarde forgee "publiee" et ligne de journal coherente.
+    param([string]$Publie = '')
+    $e = New-Ecrit (New-Wf)
+    Edit-Sauvegarde $e '"active":false' '"active":true'; Edit-Sauvegarde $e '"activeVersionId":null' '"activeVersionId":"v-1"'
+    Add-TraceFausse $e '' $Publie
+    return $e
+}
+T 'D' 'ecrire consigne au journal la publication d avant ecriture' {
+    $ok = $true
+    foreach ($c in @(@((New-Wf), 'non'), @((New-WfPublie), 'oui'))) {
+        Reset-Sim $c[0]; $r = Ecrire
+        $l = @((Get-Journal $r.Base) -split "`n" | Where-Object { $_ -cmatch '"resultat":"avant_ecriture"' })
+        if ($l.Count -ne 1 -or (ConvertFrom-Json -InputObject $l[0]).publie_avant -cne $c[1]) { $ok = $false }
+    }
+    $ok
+}
+foreach ($p in @('', 'oui')) {
+    $script:Cas = $p
+    T 'D' ('restaurer, cible jamais publiee, sauvegarde et journal forges "publiee" (publie_avant=' + $(if ($p) { $p } else { 'absent' }) + ') : refus D13, aucune activation') {
+        $e = New-ForgePublie $script:Cas; $r = Outil -P $e.P -Base $e.Base
+        (Test-Refus $r 'D13' $e 'GET') -and (-not $script:Sim.Wf.actif) -and (-not $script:Sim.Wf.publiee)
+    }
+}
+T 'D' 'restaurer, publication en retard en direct sans publication consignee a l ecriture : refus D13, aucune ecriture' {
+    $e = New-ForgePublie; $script:Sim.Wf.actif = $true; $script:Sim.Wf.publiee = 'v-0'; $e.P.EtatAttendu = Get-Etat $script:Sim.Wf
+    $r = Outil -P $e.P -Base $e.Base; Test-Refus $r 'D13' $e 'GET'
+}
+T 'D' 'restaurer, publication retiree par le PUT sans publication consignee a l ecriture : aucune activation, code 4' {
+    $e = New-ForgePublie; $script:Sim.Wf.actif = $true; $script:Sim.Wf.publiee = $script:Sim.Wf.version; $e.P.EtatAttendu = Get-Etat $script:Sim.Wf
+    $script:Sim.Put = @('depublie'); $r = Outil -P $e.P -Base $e.Base
+    ($r.Code -eq 4) -and ((Get-Verbes) -ceq 'GET,PUT,GET') -and (-not $script:Sim.Wf.actif)
+}
+T 'D' 'restaurer, publication en retard et publication consignee a l ecriture : PUT, republication, code 0' {
+    $e = New-Ecrit; $script:Sim.Wf.version = 'v-7'; $script:Sim.Wf.publiee = 'v-0'; $e.P.EtatAttendu = Get-Etat $script:Sim.Wf; $script:Sim.Put = @('retard')
+    $r = Outil -P $e.P -Base $e.Base; ($r.Code -eq 0) -and ((Get-Verbes) -ceq 'GET,PUT,GET,POST,GET') -and ($script:Sim.Wf.reglages -ceq $ReglagesDefaut)
 }
 
 T 'P' 'aucune sortie de la serie ne contient la cle, l adresse ou l hote' {

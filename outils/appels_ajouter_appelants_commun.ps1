@@ -128,14 +128,15 @@ function Read-AppelsRelecture {
 }
 
 function Confirm-AppelsEtat {
-    # Relit et compare. Si le SEUL ecart est la publication (meme definition, publication en arriere ou retiree), republie une fois et relit.
+    # Relit et compare. Si le SEUL ecart est la publication (meme definition, publication en arriere ou retiree), republie une fois et relit,
+    # sauf si $ActivationAdmise est faux (restauration sans publication reelle a retablir).
     # Rend @{ Ok ; Ecarts ; Lu ; Republie }.
-    param($Ref, [string]$Appelants)
+    param($Ref, [string]$Appelants, [bool]$ActivationAdmise = $true)
     $lu = Read-AppelsRelecture
     if ($null -eq $lu) { return @{ Ok = $false; Ecarts = @('relecture'); Lu = $null; Republie = $false } }
     $e = Compare-AppelsEtat -Ref $Ref -Lu $lu.Wf -Appelants $Appelants
     $rep = $false
-    if ($e.Count -eq 1 -and $e[0] -ceq 'publication') {
+    if ($ActivationAdmise -and $e.Count -eq 1 -and $e[0] -ceq 'publication') {
         $st = Send-AppelsEcriture -Action 'republier'
         $rep = $true
         Write-N8nLigne ('republication de la meme definition : statut HTTP ' + $st + '.')
@@ -149,12 +150,12 @@ function Confirm-AppelsEtat {
 
 function Restore-AppelsEtat {
     # Un PUT de la definition de reference, puis confirmation (republication de la meme definition si necessaire). Rend le resultat de Confirm-AppelsEtat.
-    param([string]$TexteRef, $Ref)
+    param([string]$TexteRef, $Ref, [bool]$ActivationAdmise = $true)
     $corps = New-AppelsCorps -Texte $TexteRef
     $st = Send-AppelsEcriture -Action 'remplacer' -Corps $corps
     Write-N8nLigne ('restauration : PUT, statut HTTP ' + $st + '.')
     $a = Get-N8nChaine (Get-N8nBrut $Ref 'settings') 'callerIds'
-    return (Confirm-AppelsEtat -Ref $Ref -Appelants $a)
+    return (Confirm-AppelsEtat -Ref $Ref -Appelants $a -ActivationAdmise $ActivationAdmise)
 }
 
 function Save-AppelsEtat {
@@ -187,15 +188,15 @@ function Test-AppelsGoRefLibre {
 
 function Get-AppelsTracesSauvegarde {
     # Lignes que "ecrire" a consignees au journal de l'outil au moment de produire CETTE sauvegarde : meme nom de fichier, meme empreinte.
-    # Journal absent ou ligne illisible : aucune trace. Rend les etats d'avant ecriture consignes.
-    param([string]$Dossier, [string]$Nom, [string]$Sha)
+    # Journal absent ou ligne illisible : aucune trace. Rend, pour chacune de ces lignes, la valeur de $Champ (par defaut l'etat d'avant ecriture).
+    param([string]$Dossier, [string]$Nom, [string]$Sha, [string]$Champ = 'etat_avant')
     $res = New-Object System.Collections.ArrayList
     $f = Join-Path $Dossier $script:AppelsNomJournal
     if (Test-Path -LiteralPath $f -PathType Leaf) {
         foreach ($ligne in [System.IO.File]::ReadAllLines($f, $script:Utf8)) {
             try { $o = ConvertFrom-Json -InputObject $ligne } catch { continue }
             if ((Get-N8nChaine $o 'outil') -ceq 'appels_ajouter_appelants' -and (Get-N8nChaine $o 'mode') -ceq 'ecrire' -and (Get-N8nChaine $o 'resultat') -ceq 'avant_ecriture' -and
-                (Get-N8nChaine $o 'sauvegarde') -ceq $Nom -and (Get-N8nChaine $o 'sauvegarde_sha256') -ceq $Sha) { [void]$res.Add([string](Get-N8nChaine $o 'etat_avant')) }
+                (Get-N8nChaine $o 'sauvegarde') -ceq $Nom -and (Get-N8nChaine $o 'sauvegarde_sha256') -ceq $Sha) { [void]$res.Add([string](Get-N8nChaine $o $Champ)) }
         }
     }
     return , $res.ToArray()
@@ -241,7 +242,7 @@ function Invoke-AppelsEcrire {
     Write-N8nLigne ('sauvegarde=' + $sv.Chemin)
     Write-N8nLigne ('sauvegarde_sha256=' + $sv.Sha)
     # Le journal doit etre inscriptible avant d'ecrire : une erreur ici arrete avant le PUT.
-    Write-AppelsJournal -Dossier $Dossiers.Journal -Champs ([ordered]@{ outil = 'appels_ajouter_appelants'; mode = 'ecrire'; go_ref = $GoRef; resultat = 'avant_ecriture'; etat_avant = $Suivi.EtatAvant; sauvegarde = (Split-Path -Leaf $sv.Chemin); sauvegarde_sha256 = $sv.Sha; corps_sha256 = (Get-N8nSha256 -Texte $corps) })
+    Write-AppelsJournal -Dossier $Dossiers.Journal -Champs ([ordered]@{ outil = 'appels_ajouter_appelants'; mode = 'ecrire'; go_ref = $GoRef; resultat = 'avant_ecriture'; etat_avant = $Suivi.EtatAvant; publie_avant = (Get-AppelsPublication $avant.Wf).Publie; sauvegarde = (Split-Path -Leaf $sv.Chemin); sauvegarde_sha256 = $sv.Sha; corps_sha256 = (Get-N8nSha256 -Texte $corps) })
     Use-AppelsGoRef -Dossier $Dossiers.Journal -GoRef $GoRef
 
     # A partir d'ici, toute anomalie conduit a la restauration.
@@ -306,12 +307,17 @@ function Invoke-AppelsRestaurer {
     # Restaurer ne revient que sur la liste d'appelants et la publication : nom, noeuds, connexions et autres reglages lus en direct doivent etre ceux de la sauvegarde.
     $autres = @($e | Where-Object { @('callerIds', 'publication') -cnotcontains $_ })
     if ($autres.Count -gt 0) { Stop-N8nRefus 'D12' ('l etat lu differe de la sauvegarde au-dela de la liste d appelants et de la publication : ' + ($autres -join ',') + ' ; aucune ecriture.') }
+    # Activation en restauration : jamais sur une cible lue inactive et sans version active ; sinon seulement pour retablir une publication que
+    # "ecrire" a consignee au journal au moment de l'ecriture (publie_avant). La sauvegarde seule ne suffit pas.
+    $consignees = Get-AppelsTracesSauvegarde -Dossier $Dossiers.Journal -Nom $Sauvegarde -Sha $EmpreinteSauvegarde -Champ 'publie_avant'
+    $activation = (@($consignees | Where-Object { $_ -cne 'oui' }).Count -eq 0) -and ((Get-AppelsPublication $avant.Wf).Publie -cne 'non')
+    if (-not $activation -and $e -ccontains 'publication') { Stop-N8nRefus 'D13' 'retablir la publication demanderait une activation non admise (cible lue inactive sans version active, ou publication non consignee a l ecriture) ; aucune ecriture.' }
     $sv = Save-AppelsEtat -Dossier (Join-Path $Dossiers.Sortie 'sauvegardes') -Texte $avant.Texte -GoRef $GoRef -Genre 'restauration'
     if ($sv.Chemin) { Write-N8nLigne ('sauvegarde_etat_remplace=' + $sv.Chemin) } else { Write-N8nLigne 'etat remplace non sauvegarde : motif de secret.' }
     Write-AppelsJournal -Dossier $Dossiers.Journal -Champs ([ordered]@{ outil = 'appels_ajouter_appelants'; mode = 'restaurer'; go_ref = $GoRef; resultat = 'avant_ecriture'; etat_avant = $Suivi.EtatAvant; sauvegarde_sha256 = $EmpreinteSauvegarde })
     Use-AppelsGoRef -Dossier $Dossiers.Journal -GoRef $GoRef
     $Suivi.Sauvegarde = $f
-    try { $res = Restore-AppelsEtat -TexteRef $texte -Ref $ref }
+    try { $res = Restore-AppelsEtat -TexteRef $texte -Ref $ref -ActivationAdmise $activation }
     catch { $res = @{ Ok = $false; Ecarts = @('restauration_interrompue') } ; Write-N8nLigne ('restauration en echec : ' + (Get-AppelsMessage $_.Exception)) }
     if ($res.Ok) { $Suivi.EtatApres = Get-AppelsEmpreinteEtat $res.Lu.Wf; Write-N8nLigne ('apres : ' + (Format-AppelsEtat $script:AppelsCibleEcriture $res.Lu.Wf)) }
     return (Complete-AppelsRestauration -Resultat $res -CodeConfirme 0 -Sauvegarde $f)

@@ -39,7 +39,7 @@ L'outil ne reçoit aucun identifiant au lancement. Il refuse la constante non co
 
 ### Ce que `restaurer` accepte
 
-Il ne revient que sur la liste d'appelants et la publication. Refus, sans écriture ni référence consommée, si :
+Il ne revient que sur la liste d'appelants et le retard de publication d'une cible lue active. Il n'active jamais une cible lue inactive et sans version active, même si sa publication a été retirée après une écriture : retour à ZEUS et Kris. Toute autre activation exige que la ligne de journal de `ecrire` porte `publie_avant=oui` ; la sauvegarde seule ne suffit pas. Refus, sans écriture ni référence consommée, si :
 
 | Code | Condition |
 |---|---|
@@ -49,8 +49,11 @@ Il ne revient que sur la liste d'appelants et la publication. Refus, sans écrit
 | D11 | champ étranger dans la sauvegarde, ou état recalculé différent de l'état d'avant écriture consigné |
 | D5 | état lu différent de `-EtatAttendu` |
 | D12 | nom, nœuds, connexions, autres réglages, politique, archivage, données ou contenu publié lus en direct différents de la sauvegarde, ou workflow devenu actif |
+| D13 | l'état de la sauvegarde est publié et l'état lu s'en écarte sur la publication, alors que la cible est lue inactive et sans version active, ou que la publication d'avant écriture n'est pas consignée au journal (`publie_avant=oui`) |
 
-Conséquence : si l'instance a modifié autre chose que la liste ou la publication (par exemple un réglage ajouté par le `PUT`), `restaurer` refuse : retour à ZEUS et Kris, avec le chemin de sauvegarde. La restauration automatique pendant `ecrire` n'est pas changée. Limite : le journal et les sauvegardes sont de simples fichiers du même compte Windows ; une trace fabriquée n'est pas détectée en tant que telle, mais D12 interdit alors toute autre définition que celle lue en direct.
+Si seule la liste diffère mais que la publication d'avant écriture n'est pas consignée, le `PUT` a lieu sans aucune activation ; une publication non conforme à la relecture donne le code 4.
+
+Conséquence : si l'instance a modifié autre chose que la liste ou la publication (par exemple un réglage ajouté par le `PUT`), `restaurer` refuse : retour à ZEUS et Kris, avec le chemin de sauvegarde. La restauration automatique pendant `ecrire` n'est pas changée. Limite : le journal et les sauvegardes sont de simples fichiers du même compte Windows ; une trace fabriquée n'est pas détectée en tant que telle, mais D12 interdit alors toute autre définition que celle lue en direct, et D13 l'activation d'une cible lue inactive et sans version active. Sur une cible lue active en retard de publication, une trace fabriquée portant `publie_avant=oui` permettrait de publier la définition lue en direct.
 
 ### Appels
 
