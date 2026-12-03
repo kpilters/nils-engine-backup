@@ -4,7 +4,9 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 
 ## ▶▶▶▶▶▶ POINT DE REPRISE — 03/12/2026, après D-206 — À LIRE EN PREMIER (fait foi sur tout ce qui suit)
 
-Relire ce bloc puis D-173 à D-206.
+**▶ D-210 (le plus récent) : tour C abandonné ; SÉQUENCE DE MAINTENANCE en cours** (`preparation\MAINTENANCE\`). Aucune mission de développement avant sa fin. QUAL-APP4 autorisée, à lancer après la maintenance. En cours : étude du contexte et des permissions (documentation), stratégie de reformulation (ATHÉNA) ; puis proposition unique (SECURITY).
+
+Relire ce bloc puis D-173 à D-210.
 
 - **Git** : copie principale sur `main`. Arbre séparé `.worktrees\app4` (`eng/v2-app4`), 11 fichiers modifiés non commités. Non suivis à ne jamais commiter : `.claude`, `etudes\ATLAS-E02`, `.worktrees`.
 - **EOS** : « Appels » écrit ; fiches `ahNoCB9QJL9cEMRG` et mémoire `sTxAGrW9Zt5mpnQn` publiées en recette ; nos workflows inactifs hors fenêtre. Premier tour : recopie de 10 mots. Contrôle anti-recopie qualifié, fusionné, chargé inactif dans `7DOJzipKe6FNqAPJ`.

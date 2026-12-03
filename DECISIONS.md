@@ -2520,3 +2520,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - Cause non établie. Deux faits sans lien prouvé : la référence `GO_CAMP_V2RC_SIM` déjà utilisée au tour B ; une simulation limitée au seul scénario C. **Part de ZEUS** : mandat ambigu (« refais tous les préalables » sans référence de simulation neuve).
 - **Ouvert** : reprise à autoriser par Kris.
 - **Contrôle annoncé fait** [D SECURITY, `SEC-MOTIF_avis.md`] : `QUAL-V2-ACCES.md` répondait à un motif de secret ; **faux positif** (chaînes d'exemple), rien à faire.
+
+## D-210. Arbitrages EOS et maintenance de NILS FACTORY
+
+- **Date** : 03/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS. **Texte intégral** : `preparation/MAINTENANCE/MANDAT_KRIS_MAINTENANCE.md`.
+- **Tour C abandonné.** Accès technique à EOS démontré ; la perte d'une réponse entière et les quinze mêmes fiches ne sont pas une expérience acceptable. Stratégie de reformulation fidèle à préparer ; seuil de huit mots non définitif ; **priorité au GraphRAG** ; ne pas perfectionner la protection sur une alimentation qui n'est pas la cible.
+- **QUAL-APP4** : reprise autorisée, à exécuter **après la maintenance**, aux conditions actuelles.
+- **Doctrine** : autonomie forte en développement local ; autonomie encadrée en recette synthétique, autorisations durables ou par chantier ; protections fortes sur production, données personnelles, secrets, droits, irréversible, modification des protections. **Aucun contournement des contrôles automatiques de Claude Code.**
+- **Maintenance** : proposition unique de permissions et de règles internes avec fichiers prêts à appliquer (SECURITY et ZEUS) ; étude du compactage et du contexte par agent ; une seule procédure pour les gestes de Kris ; aucun réglage modifié sans son accord.
+- **Aucune nouvelle mission de développement avant la fin de la maintenance.**
