@@ -2150,3 +2150,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **À étudier** : exécution de l'outil validé par HÉPHAÏSTOS lui-même, sous autorisation explicite.
 - **Challenge de la fiche n° 7** : partie A (POSÉIDON, SECURITY), partie B (POSÉIDON), partie C (HÉPHAÏSTOS) : réaliser directement ce que les autorisations existantes couvrent ; aucun contournement, aucun droit élargi, aucune modification sans autorisation. Pour tout geste restant : ce qui est impossible, la raison, le geste minimal. Aucun nouvel audit général.
 - **Principe** : Kris est responsable des arbitrages et des autorisations, non l'opérateur technique.
+
+## D-161. Avis SECURITY sur les interventions : trois autorisations soumises à Kris, aucun geste manuel indispensable
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur `preparation/CONVERGENCE_V2/SEC-KRIS07_avis.md` (appuis : `KRIS07_AB_poseidon.md`, `KRIS07_C_hephaistos.md`).
+- Partie A : ni accès existant ; **A-1** (la garde constate elle-même l'absence d'`USAGE`) autorisé sous conditions, remplace la capture ; capture via n8n bloquée.
+- Partie B : aucun agent n'accède à la production ; relevé GJ-0.2 différable sans bloquer l'Alpha [inféré] ; il reste nécessaire au pilote driving.
+- Parties C et D : lecteur dédié et écriture par HÉPHAÏSTOS autorisés sous conditions, deux outils, une autorisation ; exécution de l'écriture bloquée jusqu'aux constats et à la validation.
+- P9 : l'« oui » à `P9_ALPHA.md` §6 vaut dérogation à E6 pour l'Alpha sur comptes synthétiques ; P1 et P2 levés pour eux seuls ; redevient bloquant avant toute donnée réelle.
+- **E0-Q2** (`MESURE_GEL.md`) : scènes, règle et seuils figés ; base v0.4.2-r : information décisive inconnue recherchée dans 69,7 % (public). Alignements A-1 à A-12 et second lecteur : à confirmer par ZEUS avant la mesure.
+- **Soumis à Kris** : phrases A, C+D, E ; GJ-0.2 différé ou fait par lui.
