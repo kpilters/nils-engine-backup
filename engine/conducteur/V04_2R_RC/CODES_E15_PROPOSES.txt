@@ -1,0 +1,8 @@
+# PROPOSITION (non appliquee) pour preparation/K2/n8n_acces/CODES_ADMIS_E15.txt -- candidat V2-RECOPIE, fichier cbc6e6b737a7d9fbc09974b78f4ca63b46efcd897b11cb4252a11e67edfcfab5.
+# A ajouter seulement apres qualification par QUALYS et presence du candidat sur main. Seule la ligne "v0.4 Validation et restitution" porte une empreinte nouvelle.
+7040bb3ca5d2bc92211eb6cdde1947ec3e8acab5971756d9dfef0ec698b47126  Requête OpenAI (rédaction) (base)  v0.4.2-r-rc:cbc6e6b737a7d9fbc09974b78f4ca63b46efcd897b11cb4252a11e67edfcfab5
+f6da820e7b5bb2495e9caa3d53adb8e43204b56a76a6f0385158fa2aee52ec41  Requête OpenAI (reprise) (base)  v0.4.2-r-rc:cbc6e6b737a7d9fbc09974b78f4ca63b46efcd897b11cb4252a11e67edfcfab5
+6d2f8ad544893ef9ec49a9acf8f0938df5945879d30860e0555adc248a2f7f22  Préparer la rédaction  v0.4.2-r-rc:cbc6e6b737a7d9fbc09974b78f4ca63b46efcd897b11cb4252a11e67edfcfab5
+add58332e2f2ae89fb475ffc72a1311c307e4016288062d503c7cbe70f6ef24d  v0.4 Validation et restitution  v0.4.2-r-rc:cbc6e6b737a7d9fbc09974b78f4ca63b46efcd897b11cb4252a11e67edfcfab5
+e703e34b005d2fd04ec4b31fbca1805d17b45d2576c2efae664a943f086fbaf7  Requête OpenAI (rédaction)  v0.4.2-r-rc:cbc6e6b737a7d9fbc09974b78f4ca63b46efcd897b11cb4252a11e67edfcfab5
+3c42d4597038dfab824c64e72452b24046a596495d3feb2811bd6926826936f2  Requête OpenAI (reprise)  v0.4.2-r-rc:cbc6e6b737a7d9fbc09974b78f4ca63b46efcd897b11cb4252a11e67edfcfab5

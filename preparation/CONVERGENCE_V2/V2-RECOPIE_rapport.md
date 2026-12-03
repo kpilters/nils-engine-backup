@@ -1,4 +1,65 @@
-# V2-RECOPIE : arrêt au premier livrable (condition du §8)
+# V2-RECOPIE : rapport DEVOS
+
+## Reprise V2-RECOPIE-D4 (D-195) : candidat livré hors ligne, non commité, à contrôler par SECURITY puis QUALYS
+
+DEVOS, 03/12/2026. Branche `eng/v2-recopie`, HEAD `5f96fc4`. Cette section prime sur la suite du document (historique des deux premiers arrêts ; l'arrêt D-193 est consigné dans `DECISIONS.md`). [V] vérifié par exécution ou lecture ; [D] déclaré ; [NV] non vérifié.
+
+**Statut : développé et testé localement. Aucune recette prononcée. Rien de commité.**
+
+### 1. Les trois échecs (25/28), jugés contre le contrat. Module non modifié
+
+| Échec | Cause | Correction |
+|---|---|---|
+| RC-15 | [V] test faux : la fixture ne portait qu'une suite de 7 (les autres : 5 mots), l'assertion en demandait au moins 2 | réponse fictive refaite avec trois suites (7, 6, 6) ; assertion resserrée : `suite_max` 7, `suites_6_7` = 3, `suites_au_seuil` 0 |
+| RC-12 | [V] la sentinelle n'était pas en cause : l'échec portait sur `codes` = `["F1"]`. La fixture donnait un `id` non conforme mais gardait le `fiche_id` conforme `F1`, que le §4 permet de publier | attendu `codes` vide conservé, sur une fixture dont aucun identifiant n'est un code ; cas ajouté avec `F1` publié. Preuve étendue (§2) |
+| graphe §1.1 | [V] test trop large : les deux seuls terminaux hors contrôle sont « Voie Claude refusée » (rédaction, reprise), gelés, qui ne rendent aucune sortie | l'attendu « aucun terminal » devient « exactement ces deux noms » (**attendu de test neuf modifié, à juger par QUALYS**), avec test ajouté : code réduit à un `throw` au message littéral, identique au gelé, sans poursuite sur erreur ni suite ; exécuté avec une sentinelle : aucune sortie, rien des entrées dans l'erreur. Ajoutés : aucune branche pendante, aucun workflow d'erreur |
+
+### 2. Sentinelle
+
+[V] RC-12 : absente (clés et chaînes, sans égard à la casse) de la sortie entière du nœud, puis de celle de « C5 ombre », dans six chemins : repli (deux formes d'identifiants), exception du module portant une autre sentinelle, `delta` seul porteur, passage introuvable, sortie réelle de « Sortie » gelée. Aucun appel à `console` dans le module ni dans la source du nœud. Portée : textes fictifs, ces chemins ; les clés de la sortie autres que `reponse_fanzone` et `delta` ne sont pas comparées par le module (§2.4) ; erreurs d'autres nœuds et exécutions n8n : [NV].
+
+### 3. Résultats
+
+| Suite | Résultat |
+|---|---|
+| `tests/run_tests_recopie.js` | [V] 36/36 (RC-01 à RC-16, D-190, graphe, candidat, divergences) |
+| suite existante V04_2R sur la base `0da0d185…` | [V] 238/238, dont V-0 et TP-01 à TP-05 |
+| suite existante sur le candidat `cbc6e6b7…` | [V] 233/238 ; 5 divergences ci-dessous ; aucun attendu existant modifié |
+
+Écritures détournées vers `V04_2R_RC/tests/non_regression/{base,rc}/` ; [V] `git status` : aucun changement sous `engine/conducteur/V04_2R`. En `rc`, seules les lectures du candidat, de ses codes et de la source `recopie_v04.js` sont redirigées.
+
+| Divergence sur le candidat neuf | Explication (établie dans le groupe « non-régression » des tests neufs) |
+|---|---|
+| « candidat distinct » ; « relation à V04_2 … réglages, nom, inactif » (2) | seul le nom diffère de la base hors nœuds ; sans id, inactif, aucun appelant |
+| « lignes de V04_2 absentes » | outre en-tête et libellé de version : 3 lignes remplacées par ce lot (retour anticipé, lecture de la sortie, repli sur la réponse brute) |
+| « les nœuds R-I embarquent exactement » | « v0.4 Validation » embarque en plus `recopie_v04` |
+| « trace latence : lecture seule et isolation » | fixture annonçant 3 passages absents du résultat EOS : repli technique `contenu_introuvable` (§3, échec fermé). Avec passages cohérents : seule `traces.recopie` s'ajoute à la sortie de la base, latence en exception comprise. Les assertions suivantes de ce test ne sont pas rejouées telles quelles |
+
+### 4. Livrables et empreintes
+
+Dossier `engine/conducteur/V04_2R_RC/` ; notice `LISEZMOI_V2_RECOPIE.md` ; empreintes de chaque fichier : `MANIFESTE_SHA256_V2_RECOPIE.txt`.
+
+- Candidat : `cbc6e6b737a7d9fbc09974b78f4ca63b46efcd897b11cb4252a11e67edfcfab5` [V] reconstruit à l'identique, inchangé depuis D-193.
+- Fichier de `modifier` : `477a9fae98a051829de886b3885f5aeb8a5380a80917a277d75b9c7877921d8d`.
+- E15 : `CODES_E15_PROPOSES.txt`, six lignes ; [V] cinq empreintes déjà admises pour la base, une neuve (« v0.4 Validation et restitution », `add58332…`). `CODES_ADMIS_E15.txt` non modifié.
+- Contrôle du fichier de `modifier` : [V] statique seulement, réécrit dans les tests (E9, E11, E15, E17, E20). **`n8n_acces` non exécuté** : aucune commande existante ne contrôle un fichier donné sans réseau ; le mode de test demande un harnais (racine, clé fictive, politique, simulateur) et la substitution de la liste E15 lue sur `main`, non construit. E10, E12 à E14 : nœuds concernés identiques à la base ; politique réelle [NV].
+
+### 5. Orientation D-190 et durée
+
+- Seuil : une constante (`SEUIL`, module), publiée dans la trace. Blocages comptés par action depuis `traces.recopie` et les motifs du journal, sans texte (test dédié ; mode d'emploi dans la notice). Reformulation : non développée (§3, réexamen).
+- RC-16 (30 000 caractères, 21 exécutions) : module, médiane 7,4 ms, maximum 14,1 ms sur ce poste.
+
+### 6. Écarts, limites, suite
+
+- [V] Aucun refus d'outil dans cette reprise ; un programme par appel. Deux modifications de fichier en échec sur un texte non retrouvé (sans effet, refaites).
+- Lus par la suite existante, non ouverts par DEVOS : `CONDUCTEUR_28-11/R3_RESULTATS/entrees_reference` (entrées) et `P2A_28-11/plan_87_tours.json`.
+- `codes` : un identifiant en forme de code court est publié ; un identifiant dérivé d'un texte avec tirets passerait (à apprécier par SECURITY).
+- Non exécutés : mutations QUALYS ; mesure de recopie indépendante ; tout n8n, base, modèle, envoi, fusion, chargement. Appelant chargé et remplacement de nœuds par `modifier` : [NV].
+- Suite : contrôle SECURITY, commit par fichiers nommés, puis QUALYS.
+
+---
+
+# Historique : arrêt au premier livrable (condition du §8)
 
 DEVOS, mandat ZEUS V2-RECOPIE-D, GO 3, D-187 à D-189. 03/12/2026. Branche `eng/v2-recopie`. Contrat : `CONTRAT_RECOPIE.md` (sha256 `c4ef00ae98da3ff7961917be4ac5b0655abf0545ae5cc3c1bf8b13531d4bb130`).
 [V] lu sur pièce ; [D] déclaré ; [I] inféré ; [NV] non vérifié.
