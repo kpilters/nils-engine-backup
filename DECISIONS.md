@@ -2325,3 +2325,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-V2-POST_avis.md`.
 - **SECURITY** [V SECURITY, recalcul hors ligne] : étape 1 conforme, seule la liste d'appelants changée. `GO_PUB_R1_E01`, `R2_E01`, `R1_R01`, `R2_R01` non consommées. Reprise des étapes 2 à 5 bloquée sans message de Kris ; « Appels » laissé élargi. Risque : un refus peut survenir après une écriture, Kris doit être joignable.
 - **ZEUS** : la mission M (D-173) avance en parallèle dans un arbre de travail séparé (`.worktrees/app4`, branche `eng/v2-app4`) ; la copie principale reste sur `main`, disponible pour la reprise.
+
+## D-183. Kris autorise la reprise des publications R1 et R2 ; GO de ZEUS
+
+- **Date** : 03/12/2026.
+- **Kris** (message dans la conversation, texte collé par lui) : « Le contrôle automatique a refusé la lecture des fiches. J'autorise HÉPHAÏSTOS à lancer, en recette, `outils\appels_publier.ps1` pour lire puis publier `ahNoCB9QJL9cEMRG` (`GO_PUB_R1_E01`) et `sTxAGrW9Zt5mpnQn` (`GO_PUB_R2_E01`), et au besoin à les restaurer (`GO_PUB_R1_R01`, `GO_PUB_R2_R01`), dans les conditions de SEC-V2-PUB §4 et §5 et de SEC-V2-POST. Tout nouveau refus arrête la séquence. Avant toute écriture, assure-toi que les moyens de restauration sont disponibles. Si une restauration est bloquée, informe-moi immédiatement. Poursuis en parallèle la préparation du carnet fictif. »
+- **GO de ZEUS** : HÉPHAÏSTOS seul ; §5.1 refait ; étapes 2 à 5 de `SEC-V2-PUB_avis.md` §5.2 (étape 1 jamais rejouée) ; restauration §5.3 ; arrêt `binaryMode` (D-180) ; contrôle des moyens de restauration avant chaque écriture. Pas de tour dans ce GO.
+- **Limite connue, déjà portée à Kris** (D-177, D-178) : le retour sur les fiches peut n'être que partiel (code 4 : non publiées, restrictions conservées, connecteur revenu à `true`).
