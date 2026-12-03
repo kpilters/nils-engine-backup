@@ -14,6 +14,9 @@ GO 3. Aucune production, aucune donnée réelle, aucun POC payant. Contrôles pr
 | V2-E0 | Contrat court de l'étape 0 : constat EOS, préalables identité et réservation du tour, essai de lecture mémoire, mesure du relevé, préparation de la version A | athena | `preparation/CONVERGENCE_V2/ETAPE0_CONTRAT.md` | missions DEVOS, HÉPHAÏSTOS, POSÉIDON, QUALYS directement mandatables | EN COURS |
 | V2-MES | Banc de mesure F01 à F03 (scènes) et explication des écarts de latence et de coût sur les traces existantes | qualys | `preparation/CONVERGENCE_V2/MESURE_QUALYS.md` | critères mesurables, leviers de latence | EN COURS |
 | SEC-TRACES | Vérification ciblée de l'incident de périmètre ATLAS | security | `preparation/CONVERGENCE_V2/SEC-TRACES_ATLAS.md` | confirmé ou infirmé sur traces | EN COURS |
+| V2-O1 | Accès EOS en recette (« Appels ») : options, avis, fiche de Kris | devos, security, ZEUS | `O1_APPELS_options.md`, `SEC-O1_avis.md` | un tour avec EOS admis | EN COURS (priorité 1, D-158) |
+| V2-TR | Traces EOS à six états | athena puis devos, qualys | contrat court | six états distingués et testés | EN COURS (contrat) |
+| V2-P9A | Arbitrage ciblé : ce que l'Alpha doit avoir en mémoire, ce qui attend les archives profondes | athena, security | `P9_ALPHA.md` | deux pages, un seul arbitrage | EN COURS |
 | V2-KRIS07 | Capture des droits (recette) et relevé GJ-0.2 (production, lecture seule) | Kris | `preparation/KRIS/INTERVENTION_KRIS_07.md` | fichiers déposés | EN ATTENTE DE KRIS |
 | V2-PG | Réouverture de l'accès recette après la capture | security, devos, poseidon | — | gardes franchies | BLOQUÉ (V2-KRIS07) |
 | V2-A | Version A « comprendre » | devos, qualys | — | après V2-E0 et mesure | À LANCER |
