@@ -2942,6 +2942,24 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Résultat** : aucune pièce de `04_JEV\JEV_q17_*` autorisée à la lecture ; une liste candidate existe sur les noms seulement (listages c2 à c5 tronqués). q1.5, q1.6 et la base T5 restent scellés (`EXCLUSIONS_G.md` §3).
 - **Se poursuivent** (indépendants) : HYB-PAT sur ses sources, GR-D1, GR-Q1.
 
+## D-270. GR-D1 livré, non qualifié : `cc2.sources` non conforme et défaut sur les causes vides
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; rien n'a tourné sur n8n ni en base.
+- **Constat sur la copie de lecture de `C8…`** (égalité avec l'état `6f677736…` non vérifiée) : `cc2.sources` sans identifiant de nœud, `publique`, `restitution_autorisee` ni `champs` (B-e non remplie) ; `causes: []` rendu NULL (G-5) ; texte du graphe hors des trois conteneurs ; motif en clair dans `manques` ; prescription à champs nuls avec statut `ok`.
+- **Écart minimal** : les nœuds « Lire l'appel (CC-1) » et « Sortie (CC-2) ». Livrables : `preparation\GRAPHRAG\C8\`. Tests de DEVOS : 23 sur 23 avec la copie [D].
+- **Écart de mandat** : DEVOS a calculé l'empreinte de la copie « Appels », non nommée ; contenu non ouvert.
+- **Ouverts** : G-1 (conducteur, environ 1,25 j [H]) ; G-2 (nœud gelé « Complément ? », attendu TD-2 : arbitrage avant tout dégel) ; outil d'écriture des nœuds de `C8…` non établi ; à soumettre à SECURITY : `trace.erreur` (160 caractères) et identifiants de nœuds dans `traces.recopie.codes`.
+- **Lancé** : QUALYS (QUAL-GR-D1). SECURITY ensuite.
+
+## D-271. HYB-PAT livré : le patrimoine JEV n'est pas entièrement récupéré ; K-J1 à recentrer sur la valeur ajoutée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `HYBRIDE\HYB-PAT_inventaire.md`, `DEMANDE_PASSATION_JEV.md` (remplace `DEMANDE_JEV.md` v2 pour l'envoi).
+- **Manquent** : rapports q1.x, rapport d'étape 1 et scripts FLASH/FOCUS, C5 et E2-0 détaillés, contrat q1.6 de production, construction de la requête. Le socle FLASH n'a pas de mesure lue sous la forme `ff-v0`.
+- **K-J1** : la valeur se mesure contre S1 (ENGINE avec relevé), dont le candidat n'est pas construit et dont le coût (1,6 à 3,5 USD [H]) n'est pas couvert. Coût des tirages JEV sous-estimé (environ 0,04 à 0,07 USD [I] ; plafond 0,10 et arrêt 0,08 inchangés). Règles gelées non modifiées.
+- **Avis de ZEUS, provisoire** : référence à mesurer FLASH et FOCUS `ff-v0` ; aucune version intégrée à ENGINE aujourd'hui ; q1.6 de production intouché ; c7 non repris avant lecture de sa trajectoire. Tirages à ne lancer qu'avec S1 disponible ou daté.
+- **Écarts ATHÉNA** : recherche de noms récursive sur `04_JEV` et recherches larges au dépôt, aucun contenu réservé ouvert ; `PASSATION_JEV_Q17.md` n'est pas cité parmi les pièces lues, aucun refus rapporté.
+- **Lancé** : ATHÉNA, complément de la demande de passation sur les points de D-268.
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
