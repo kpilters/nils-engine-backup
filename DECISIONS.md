@@ -2202,3 +2202,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **GO de ZEUS** : HÉPHAÏSTOS lance **une fois** `outils\appels_lire.ps1`, sans paramètre (cibles `QsgMYbHgIoSNeYG2`, `C8GrPyxjt2ZQcyGs`, `ahNoCB9QJL9cEMRG`, `sTxAGrW9Zt5mpnQn`), au titre de la phrase C+D de Kris (D-162). Aucune relance sans Kris.
 - **Mémoire** (SECURITY) : O-3 reste autorisé ; carnet V2 par un script transactionnel lancé par Kris (à regrouper avec une seule intervention si elle reste nécessaire) ; `REVOKE` facultatif sur `nils_orch_etat` : accord distinct ; vue `mnemo_v_tours` : lecture de lignes bloquée.
 - À ATHÉNA : un cas de test cite une chaîne du dossier restreint (suite `appels`, l. 241).
+
+## D-167. « Appels » lu une fois ; les trois workflows en aval ne sont pas publiés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur `preparation/CONVERGENCE_V2/APPELS-LECTURE.md` [D HÉPHAÏSTOS, journal de l'outil].
+- Lancement unique consommé, code 0, quatre copies sous `C:\NILS\apports\APPELS\lecture_20261203T010551466Z\`.
+- États : « Appels » **publié**, liste = `crSYXfMwpLb9zhEN` seul (conforme aux relevés) ; `C8GrPyxjt2ZQcyGs`, `ahNoCB9QJL9cEMRG` et `sTxAGrW9Zt5mpnQn` **non publiés**. Ouvrir « Appels » pourrait ne pas suffire [I : un sous-workflow non publié n'était pas appelable, D-129].
+- **Suite** : contrôle de secrets puis constat d'isolation et de destinations (SECURITY) ; cycle de correction n° 2 de l'outil d'écriture (DEVOS).
