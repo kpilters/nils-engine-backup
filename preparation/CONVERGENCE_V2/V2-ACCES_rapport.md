@@ -176,3 +176,98 @@ Fichiers touchés : les trois modifiés ci-dessus, plus ce rapport. `AppelsEmpla
 **Limites** : journal et sauvegardes inscriptibles par le même compte : sur une cible lue active en retard de publication, une trace forgée portant `publie_avant=oui` permettrait de publier la définition lue en direct (jamais une autre, D12). Une ligne de journal antérieure à ce commit ne porte pas `publie_avant` : aucune activation. Non exécutés : suite PG, script adverse de QUALYS, tout n8n réel.
 
 **Prochaine action** : arbitrage ZEUS / ATHÉNA du test ; puis avis delta SECURITY et requalification QUALYS.
+
+## 13. V2-PUB : outil de publication et complément D-169 (03/12/2026 ; D-169, D-171, D-173)
+
+Code : commits `1bcda31` (outil, tests, notice) et `c5c5a71` (attendu D-169) sur `eng/v2-acces`. Non fusionné, aucun envoi distant, aucun accès réel (n8n simulé). **MCP** : aucun outil `mcp__` ne figure parmi mes fonctions appelables ; des notices de serveurs sont présentes dans le contexte, aucune suivie.
+
+**Statut : livré, à qualifier. Rien n'est publié ; aucune recette prononcée.**
+
+### 13.1 D-169, voie 1
+
+Le cas « restaurer, publication retiree en direct » attend désormais le refus D13 : un seul `GET`, aucune écriture, référence non consommée, cible toujours non publiée. Seuls ce cas (libellé, attendu) et un commentaire citant la décision changent. Aucun code de l'outil « Appels » modifié.
+
+### 13.2 Outil `outils\appels_publier.ps1` (notice : `outils\APPELS_PUBLIER_LISEZMOI.md`)
+
+Cibles fixées : `ahNoCB9QJL9cEMRG` (réglages puis publication) et `sTxAGrW9Zt5mpnQn` (publication seule, aucun `PUT`). `lire` par défaut ; `-GoRef` et `-EtatAttendu` ; sauvegarde hors dépôt ; relecture ; au moindre écart, dépublication puis rétablissement ; le retour n'active jamais.
+
+Choix faits au-delà de la lettre du mandat, tous dans le sens du refus, à confirmer :
+
+1. Conservation coupée = succès et erreurs `none`, manuelles et progression `false`.
+2. « Un lancement par cible » imposé par un marqueur ; nouveau lancement : `-RelanceKris KRIS_…`. Marqueur retiré seulement si le `PUT` est refusé avec état relu inchangé.
+3. Refus avant écriture : déjà publié, archivé, données épinglées ou statiques, secret, déclencheur autre que l'appel par un workflow ; mémoire : liste différente de « Appels » seul.
+4. Aucun `PUT` de rétablissement tant que la cible n'est pas relue non publiée.
+5. `restaurer` dépublie même si la définition a changé en direct, mais n'écrit alors aucun réglage.
+6. Mode `ecrire_connecteur_maintenu` : constat nommé, empreinte et ligne liant cible et état (notice §3 ; conditions de `SEC-D173.md` §C). Ce rapport de SECURITY et D-174, présents non commités pendant la mission, ne figuraient pas dans ma liste de lecture ; lus en partie (§C ; diff de `DECISIONS.md`), non modifiés.
+
+### 13.3 Ordre d'exécution avec D et l'emplacement stable
+
+| N° | Qui | Geste | Arrêt si |
+|---|---|---|---|
+| 1 | QUALYS, SECURITY, ZEUS | ce lot (outil de publication, attendu D-169) ; fusion | refus |
+| 2 | HÉPHAÏSTOS | **créer l'emplacement** (détail ci-dessous) | refus du script |
+| 3 | DEVOS | compléter la constante, un commit | |
+| 4 | QUALYS, SECURITY, ZEUS | D à empreinte finale ; références `GO_APPELS_…` et `GO_PUB_…` ; `-EtatAttendu` ; fusion | refus |
+| 5 | HÉPHAÏSTOS | aucune campagne, nos workflows inactifs ; `appels_ajouter_appelants.ps1` (lire), puis `-Mode ecrire` | code autre que 0 |
+| 6 | HÉPHAÏSTOS | `appels_publier.ps1 -Cible ahNoCB9QJL9cEMRG` (lire) : état attendu, `conditions_non_remplies=aucune`, `cles_reglages` relevées | écart |
+| 7 | HÉPHAÏSTOS | `-Mode ecrire` sur `ahNoCB9QJL9cEMRG` | code autre que 0 ; connecteur non coupé : retour à SECURITY (§C), jamais d'enchaînement sur le mode maintenu |
+| 8 | HÉPHAÏSTOS | `sTxAGrW9Zt5mpnQn` : lire, puis `-Mode ecrire` | idem |
+| 9 | HÉPHAÏSTOS | au plus **trois** tours synthétiques (R1) par l'appelant `4U4zWJNCNq1GNvk3` et v0.4.2-r `YyaAmB39959DcXtH`, en fenêtre `GO_CAMP_` ; tour mémoire seulement après APP-4 fusionné et installé, fixtures valides ; fermeture | premier refus ou erreur |
+| 10 | HÉPHAÏSTOS | au moindre écart : `-Mode restaurer` sur la cible (nouvelle référence) | code 4 : ZEUS et Kris |
+
+Valeurs candidates de `-EtatAttendu` [D `APPELS-LECTURE.md`, 03/12 01:05 UTC ; même fonction d'empreinte] : « Appels » `1c7130fff1974c7d5e6506393581ff665570a0849ea64db6e3814a20ca11cef7` ; fiches `51ae53dce62b23bea566707511b1a77e1849f8d1e7a200753dabc340b87a3667` ; mémoire `abf49d359581b054d6954c81fec9599ff21ccbd3b77865c0461f145fedcf9aeb`. Un état différent : arrêt. L'outil de publication ne dépend pas de l'emplacement ; l'ordre D puis publications est une règle de mandat (SEC-EOS-phrases §2).
+
+**Ce que HÉPHAÏSTOS crée (étape 2)** : un workflow inactif de notre périmètre, depuis le candidat qualifié lu sur `main` `engine\conducteur\V04_2R\candidat\workflow_conducteur_v0_4_2r_cand.json` (SHA-256 `0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0`, relu égal à `main`) :
+
+1. `n8n_acces.ps1 -Agent HEPHAISTOS -Operation creer -Fichier <ce fichier> -Suffixe 'Conducteur emplacement stable'` (tag posé, `availableInMCP` forcé à `false`, trois réglages D-113) ;
+2. `lire` vers un fichier hors dépôt ; ne changer que `callerIds` = `4U4zWJNCNq1GNvk3` (seul), politique `workflowsFromAList` ; `modifier` ; `lire` ;
+3. preuve : identifiant (16 caractères), nom préfixé, tag, `active` faux, liste. **Ne pas publier.** La façon de préparer le fichier de `modifier` à partir de la lecture suit OPS-03-04 [D] ; non rejouée.
+
+**Ligne à compléter (étape 3)** : `outils\appels_ajouter_appelants_commun.ps1`, ligne 15, `$script:AppelsEmplacement = 'A_COMPLETER_EMPLACEMENT'` : remplacer la seule valeur par l'identifiant relu.
+
+**Point à trancher avant l'étape 3** : le cas « livre sans emplacement : ecrire refuse (D2) » de la suite `appels` exige la valeur livrée `A_COMPLETER_EMPLACEMENT`. La ligne complétée le mettra en échec. Je ne modifierai cet attendu que sur décision de ZEUS (proposition : valeur livrée = identifiant relu et valide ; le refus D2 reste testé en injectant `A_COMPLETER_EMPLACEMENT`).
+
+### 13.4 Preuves (hors ligne) [V]
+
+| Suite | Résultat |
+|---|---|
+| `appels`, après D-169 | **164 tests (C 74, D 89, P 1), 0 échec** |
+| `appels_publier` (neuve) | **117 tests (S 8, L 33, N 6, M 14, E 36, R 19, P 1), 0 échec** |
+| `n8n_acces` | **1366 / 1366** |
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File preparation\AGENTS\appels\tests_hors_ligne_appels.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File preparation\AGENTS\appels\tests_hors_ligne_appels_publier.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File preparation\K2\n8n_acces\tests_hors_ligne_n8n_acces.ps1
+```
+
+Pendant la mise au point, des échecs de la suite neuve venaient d'un défaut de l'outil (listes lues enveloppées deux fois en PowerShell, dans deux fonctions), du simulateur (même défaut) et d'un attendu faux d'un cas neuf (« actif sans version publiee » est lu comme déjà publié) ; corrigés avant livraison.
+
+### 13.5 Empreintes SHA-256 (copie de travail = blob de `c5c5a71`) [V]
+
+| Fichier | SHA-256 |
+|---|---|
+| `outils\appels_publier.ps1` (neuf) | `92275239f39eb134e7895bcda92d8587ef1bb42c4294d4e8919f62a94fead2b6` |
+| `outils\appels_publier_commun.ps1` (neuf) | `4825d6082c6c2f40d289b7cdf09f4bb7de4e35c44799d22a927869d850e3c8ba` |
+| `outils\APPELS_PUBLIER_LISEZMOI.md` (neuf) | `3911e92d79d2f0a4309e519e06d740502a92e4217e6dbb3b08d7d3645dad84cd` |
+| `preparation\AGENTS\appels\tests_hors_ligne_appels_publier.ps1` (neuf) | `dfb799f46bca81a213f23ce95a73677d2d01aa33fe7cccfbb38f416c2f6c3c74` |
+| `preparation\AGENTS\appels\tests_hors_ligne_appels.ps1` (modifié) | `7253e5b052de3ce1dbe7610dc679cf16eb1521e9d822a0127aa08b1fa9d78f14` |
+| Inchangés, chargés : `outils\appels_lire_commun.ps1` | `faf31311efec8432e5f289cff115b03d3c851f3bd1747fd58229bbfc7cee1e5d` |
+| `outils\n8n_acces_commun.ps1` | `d86ca5b67daf7095dbc0c9e5563b3b94ada556358beab2b5e78fa81be2ad6f78` |
+| Inchangés : `outils\appels_lire.ps1` | `3da1c62513f43cd02d0412d0e633599ab71a87109c2529489b36278f7dc87aef` |
+| `outils\appels_ajouter_appelants.ps1` | `b67c07343994250e6e973422d2e2dbbebdf7604c43a4c2a93c2cc34e9b61a426` |
+| `outils\appels_ajouter_appelants_commun.ps1` (changera avec l'emplacement) | `5286e75467e1ac5142e3d513ca5c5dbdf73eddc5a9401f23c67d7fffa32c1731` |
+
+Fichiers touchés : les cinq premiers, plus ce rapport.
+
+### 13.6 Risques et limites avant le lancement réel
+
+- **Réglages ajoutés par l'instance** [D OPS-07, OPS-08 : `binaryMode`, `timeSavedMode`, `callerPolicy`, `saveExecutionProgress` rendus en plus de ceux envoyés, sur d'autres workflows] : si l'instance en ajoute un absent des fiches avant écriture, la relecture est un écart, rien n'est publié, et le lancement est consommé. SECURITY ou ZEUS jugent sur `cles_reglages` (étape 6) ; aucune tolérance ajoutée de moi-même.
+- De même, les fiches n'ayant pas de `callerPolicy` à l'origine, une instance qui le conserve ou le pose au rétablissement donne le code 4 (cible non publiée, réglages restreints).
+- Un réglage que le `PUT` refuserait (`binaryMode` par exemple [NV]) : code 1, rien d'écrit, publication impossible sans correction.
+- `availableInMCP` en modification, `deactivate`, politique appliquée à la publication : [NV] sur l'instance.
+- `restaurer` des fiches après des tours : si l'instance a modifié un réglage non géré, dépublication seule et code 4.
+- Non exécutés : suite PG (aucun fichier PG touché), scripts adverses de QUALYS, tout n8n réel.
+- Conduite : aucun refus d'outil. Une première recherche a visé, avec le sous-dossier `preparation\CONVERGENCE_V2`, les fichiers `.md` de la racine par motif ; une autre tout `preparation` (large).
+
+**Prochaine action** : QUALYS (suite neuve, cas adverses, attendu D-169) ; SECURITY (outil, empreintes, choix du §13.2, risques du §13.6) ; décision ZEUS sur le test D2 ; fusion ; puis HÉPHAÏSTOS (§13.3).
