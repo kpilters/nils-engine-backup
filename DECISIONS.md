@@ -2628,3 +2628,15 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D ATHÉNA, lecture statique] : `kg_intention` est une règle SQL sans modèle, à blanc, combinant une lecture JEV déjà enregistrée et des mots du message ; à ne pas installer au lot A. Droits (A-1) : **aucun champ restituable aujourd'hui** ; 83 exercices dont 51 tirés de livres tiers, 20 sans source déclarée appuyés sur des vidéos, 7 « création NILS », 5 signés Kris ; seuls `EX-PUT-21`, `22`, `24` sans appui relevé.
 - **Écarts d'ATHÉNA** : recherche en comptage sur le dépôt GraphRAG englobant la migration bloquée (zéro correspondance, rien affiché) ; recherche de noms depuis la racine ; recherche hors mandat dans `C:\NILS\cadrage`.
 - **Ouverts** : A1-a à A1-f (Kris) ; titulaire CORE (ZEUS) ; questions à CORE.
+
+## D-225. SEC-APP4-Q : contextes de requête admis ; liste fermée des occurrences du jeton rectifiée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/app4/preparation/CONVERGENCE_V2/SEC-APP4-Q.md`.
+- [D SECURITY] : `session` et `historique` de la requête compatibles avec B-2 ; condition de preuve M-1 à M-10 : `session` `{}` et `historique` `[]`, ou contexte synthétique écrit avant l'essai. Jeton M2_01 : sept fichiers de patrimoine (même fixture) ; l'inventaire de `SEC-D173` §B.3 était inexact (erreur de SECURITY) ; liste fermée avec empreintes, tout autre chemin bloque. Kris peut en juger autrement.
+
+## D-226. APP-4 corrigé ; requalification lancée ; demandes regroupées présentées à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [D DEVOS] : `client_msg_id` des profils mémoire construit après la réservation ; suites 99, 344, 32, 11, 1366 sans échec ; non commité. **Écart de DEVOS** : lecture entière d'un fichier porteur, constantes de fixture affichées dans sa transcription, recopiées nulle part.
+- **Lancé** : requalification complète par QUALYS.
+- **Présenté à Kris** : GO GR-A ; reprise de GR-01 et GR-03 ; arbitrages HYB-01 (1 à 3) et A1-d ; note à transmettre à CORE.

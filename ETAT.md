@@ -15,7 +15,7 @@ Tenu par ZEUS. [V] vérifié ; [D] déclaré ; [I] inconnu. Historique complet :
 
 ## En cours
 
-SEC-GRAPHRAG-DEPOT (SECURITY) ; QUAL-APP4 (QUALYS, `.worktrees\app4`, `main` fusionné) ; HYB-01 (ATHÉNA). Après l'avis sur le dépôt : analyse GraphRAG (ATHÉNA, POSÉIDON), `kg_intention`.
+Requalification d'APP-4 (QUALYS, D-226). **En attente de Kris** : GO GR-A (`BACKLOG.md`) ; reprise de GR-01 (copie expurgée) et GR-03 (scripts), arrêtées sur refus (D-218, D-221) ; arbitrages HYB-01 §6 et A1-d ; transmission de `HYBRIDE\NOTE_CORE_graphrag.md`. Livrés : `GRAPHRAG\` (dépôt contrôlé, plan, avis de chantier), `HYBRIDE\` (HYB-01, HYB-02, GR-04).
 
 ## Chantiers
 
