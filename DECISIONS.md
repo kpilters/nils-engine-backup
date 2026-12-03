@@ -2463,3 +2463,9 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Dossier : `preparation/CONVERGENCE_V2/permissions_v2/` (réglage de projet complet, bloc utilisateur, `PROCEDURE_KRIS.md`, avis SECURITY).
 - [D SECURITY] : 36 `allow`, 2 `ask`, 244 `deny` (76 ajouts, rien retiré) ; aucune commande exécutée ; syntaxe et effet non essayés ; contrôle par l'auteur des fichiers, donc non indépendant.
 - **Remise à Kris** pour application **quand aucune mission ni session n'est en cours** ; ZEUS le signale. Tout changement du réglage de projet d'ici là oblige à refaire le fichier.
+
+## D-202. Candidat anti-recopie chargé dans l'emplacement stable, inactif ; fichier du premier tour supprimé
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-CHARGE_rapport.md`.
+- [D HÉPHAÏSTOS] : un seul `modifier` sur `7DOJzipKe6FNqAPJ` avec `477a9fae…`, relecture conforme à `SEC-RECOPIE` §3.3, rien publié, 0 exécution ; seul le nœud `v0.4 Validation et restitution` diffère de la base. `v2tours_exec_A_252891.json` supprimé.
+- **En cours** : contrôle après coup de SECURITY avant la première fenêtre. APP-4 et carnet V2 : E0-D1-C3 livré (deux constantes pour les sessions A, jeton de la session témoin généré), non commité ; SECURITY et QUALYS en cours.
