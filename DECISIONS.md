@@ -2312,3 +2312,16 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Contrôles avant fusion** [V ZEUS] : branche `eng/v2-acces` `2750c6b` ; `main` `777956f`, ancêtre de la branche ; fichiers suivis modifiés : `DECISIONS.md`, `ETAT.md` seuls (aucun sous `.claude`) ; sept empreintes d'outils égales à `SEC-V2-PUB_avis.md` §5.1 ; rapport SECURITY `9a977b53…4a33b`. Aucun fichier sous `.claude` lu.
 - **GO de ZEUS** (après fusion avec empreintes égales sur `main`) : HÉPHAÏSTOS exécute la séquence de `SEC-V2-PUB_avis.md` §5.2, au titre de D-162 (C+D) et D-173 (R1, R2), D-178 ; références `GO_APPELS_D162_E01`, `GO_PUB_R1_E01`, `GO_PUB_R2_E01` ; restauration §5.3 avec `GO_PUB_R1_R01`, `GO_PUB_R2_R01`. Arrêts du §5.2. Arrêt supplémentaire (QUALYS R-2) : `binaryMode` dans `cles_reglages` à la lecture des fiches.
 - **Pas dans ce GO** : les tours (après contrôle SECURITY après coup) ; l'emplacement stable ; le mode connecteur maintenu.
+
+## D-181. « Appels » écrit et confirmé ; séquence arrêtée à la lecture des fiches par un refus du contrôle automatique
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-EXEC_rapport.md`.
+- **Étape 1** [D HÉPHAÏSTOS, à contrôler par SECURITY] : un lancement (`GO_APPELS_D162_E01`, consommée), code 0, seule la liste d'appelants de `QsgMYbHgIoSNeYG2` a changé : `crSYXfMwpLb9zhEN`, `YyaAmB39959DcXtH`, `7DOJzipKe6FNqAPJ`. État après `3827ed9e…3beb`. Sauvegarde `sauvegarde_20261203T070818341Z_GO_APPELS_D162_E01_ecriture.json` (`b65c7db5…c874`).
+- **Étape 2** : la commande de **lecture** des fiches a été refusée (« auto mode classifier », motif « Destructive or Unwanted Actions »). Aucune relance, reformulation ni délégation. Étapes 3 à 5 non tentées. Fiches et mémoire non touchées.
+- **Reprise** : seulement sur autorisation de Kris. SECURITY contrôle l'étape 1 et donne son avis sur la reprise.
+
+## D-182. Étape 1 contrôlée conforme ; reprise soumise à Kris ; carnet fictif relancé à part
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-V2-POST_avis.md`.
+- **SECURITY** [V SECURITY, recalcul hors ligne] : étape 1 conforme, seule la liste d'appelants changée. `GO_PUB_R1_E01`, `R2_E01`, `R1_R01`, `R2_R01` non consommées. Reprise des étapes 2 à 5 bloquée sans message de Kris ; « Appels » laissé élargi. Risque : un refus peut survenir après une écriture, Kris doit être joignable.
+- **ZEUS** : la mission M (D-173) avance en parallèle dans un arbre de travail séparé (`.worktrees/app4`, branche `eng/v2-app4`) ; la copie principale reste sur `main`, disponible pour la reprise.
