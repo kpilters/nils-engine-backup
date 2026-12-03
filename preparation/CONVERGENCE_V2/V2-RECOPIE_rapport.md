@@ -3,9 +3,30 @@
 DEVOS, mandat ZEUS V2-RECOPIE-D, GO 3, D-187 à D-189. 03/12/2026. Branche `eng/v2-recopie`. Contrat : `CONTRAT_RECOPIE.md` (sha256 `c4ef00ae98da3ff7961917be4ac5b0655abf0545ae5cc3c1bf8b13531d4bb130`).
 [V] lu sur pièce ; [D] déclaré ; [I] inféré ; [NV] non vérifié.
 
+## Reprise V2-RECOPIE-D2 (D-191, voie B) : nouvel arrêt, préfixe absent de la copie autorisée
+
+DEVOS, 03/12/2026. Branche `eng/v2-recopie`, HEAD de départ `af30d7b`. Cette section prime sur la suite du document.
+
+**Statut : arrêté, retour à ZEUS.** Le nœud « Lire la réponse » n'existe pas dans la copie de `ahNoCB9QJL9cEMRG`. Aucune expression versée, aucun module, fixture, candidat, fichier de chargement ou test.
+
+| Contrôle | Résultat |
+|---|---|
+| SHA-256 de `ahNoCB9QJL9cEMRG.json` (dossier `lecture_20261203T010551466Z`) | [V] `eaae17d3a3fbc99a74148bbc3cc343081a438d1928ad81e123a8005307211533`, égal à `APPELS-LECTURE.md` l. 49 ; même chaîne présente une fois dans `appels_journal.jsonl`. `SEC-APPELS_constat.md` ne porte pas cette empreinte en clair : il déclare les empreintes recalculées égales à la console et au journal |
+| Nœuds de la copie (noms et types seuls affichés) | [V] « Appel de compétence », « Lire l'appel (CC-1) », « Appel valide ? », « Lire les fiches (lecture seule) », « Sortie (CC-2) », une note. **Pas de « Lire la réponse »** |
+| Code des nœuds, texte de fiche | aucun affiché ; le script de lecture charge le fichier en mémoire et n'a imprimé que les clés de tête, les noms et les types. Copie non modifiée, non recopiée |
+
+**Cause : erreur d'attribution de DEVOS** au mandat précédent (§1.2 ci-dessous : « enveloppe `ahNoCB9QJL9cEMRG`, nœud « Lire la réponse » »), reprise par la voie B. `EOS-P0_lecture.md` l. 32 et 36 : l'enveloppe rend des fiches entières (`resultat.fiches[… texte …]`) ; « **au retour**, « Lire la réponse » » les revérifie puis les convertit en `resultat.passages`. [I, fort] Ce nœud est dans « Appels » (`QsgMYbHgIoSNeYG2`), appelant de l'enveloppe. [NV] La copie de « Appels » n'a pas été ouverte : le mandat nomme la seule copie de `ahNoCB9QJL9cEMRG`. Les autres nœuds de celle-ci n'ont pas été lus.
+
+**Décision demandée à ZEUS** (même voie B, cible corrigée) : lecture par DEVOS du seul nœud « Lire la réponse » de `C:\NILS\apports\APPELS\lecture_20261203T010551466Z\QsgMYbHgIoSNeYG2.json`, SHA-256 attendu `b84cd50c9a5872e463d077bfd4c76dd12ad638cc0ec851319c6345b616e733d9` (`APPELS-LECTURE.md` l. 47) ; seule l'expression du préfixe versée au dépôt. Limite : copie du 03/12 01:05 UTC ; identité avec le nœud actuel d'« Appels » [NV]. Alternative : voie C (§2), avenant ATHÉNA.
+
+- Fichier touché : le présent rapport seul. [V] Candidat `0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0` inchangé ; contrat `c4ef00ae…b130` inchangé.
+- Hors dépôt : un script de lecture dans le dossier temporaire de session (`lire_noeud.js`, sans écriture, sans contenu), exécuté deux fois avec le Node épinglé.
+- Non exécutés : toute la mission 1 (module, appel, ligne 34, RC-01 à RC-16, durée, test de graphe, candidat neuf, codes E15, non-régression V-0, suites existantes, fichier de `modifier`).
+- Aucun refus d'outil. Deux erreurs d'outil sans effet : recherche sur un dossier `journal` inexistant ; lecture partielle de `DECISIONS.md` en échec sur la limite de taille de l'outil (pas une permission), remplacée par une recherche dans ce fichier. Aucun accès à n8n, base ou modèle, aucun envoi, aucune fusion.
+
 ## 0. Statut
 
-**Arrêté, retour à ZEUS.** La forme du préfixe de suite des morceaux n'est pas établie sur le dépôt (§2.1 et §8 du contrat). Aucun code, aucune fixture, aucun candidat, aucun test exécuté.
+**Premier arrêt (V2-RECOPIE-D), retour à ZEUS.** La forme du préfixe de suite des morceaux n'est pas établie sur le dépôt (§2.1 et §8 du contrat). Aucun code, aucune fixture, aucun candidat, aucun test exécuté.
 
 ## 1. Les trois points non vérifiés
 
