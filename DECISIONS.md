@@ -3014,6 +3014,21 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **QF-05** : cas de remplacement figé et conforme (1 sur 1) ; l'écart d'origine reste publié.
 - **Lancé** : DEVOS (GR-D4-2). Puis requalification entière, puis SECURITY.
 
+## D-280. Kris autorise le contrôle d'intégrité et la lecture de la passation JEV
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message, texte collé). **Consigné par** : ZEUS.
+- **Autorisé** : contrôle d'intégrité et lecture de `12_JEV_PASSATION_FACTORY\v1_0\` par ZEUS et ATHÉNA, documents et composants, exclusions existantes (secrets, corpus réservés) maintenues ; assimilation par ATHÉNA ; réexamen de K-J1 **en réutilisant d'abord les 80 réponses existantes et les fixtures E2-0** ; sans refaire les qualifications acquises ; GraphRAG en parallèle.
+- **Exclu** : toute modification de JEV, tout appel payant, toute intervention en production.
+- **Lève** : l'exclusion issue du refus de D-276 pour le calcul d'empreintes sur ce dossier. Le veto de SECURITY tient jusqu'à son contrôle.
+- **Lancé** : SECURITY (SEC-JEV-PASS-2), puis ATHÉNA.
+
+## D-281. SEC-JEV-PASS-2 arrêtée sur un second refus ; veto maintenu
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `HYBRIDE\SEC-JEV-PASS_avis.md`.
+- **Action refusée** : `Get-FileHash` sur `v1_0\00_LISEZMOI_PASSATION.md`, dans la forme prescrite. **Motif affiché** : « Permission to use PowerShell with command (Get-FileHash …) has been denied. » Cause inconnue ; aucun réglage lu.
+- **Non établi** : intégrité, secrets, données personnelles, contenu réservé, emplacement et conditions de réemploi des 80 réponses et des fixtures E2-0. Aucune pièce autorisée à la lecture.
+- **Conduite** : l'autorisation D-280 ne modifie pas la permission opposée par l'outil. Aucun autre moyen, aucun autre agent, pas de calcul par ZEUS. Retour à Kris : (a) il vérifie lui-même l'intégrité et la déclare ; (b) il règle la permission ; (c) il arbitre le veto sur la seule intégrité. Recommandation ZEUS : (a).
+
 ## D-275. QUAL-GR-D1 : les deux nœuds de `C8…` acceptés hors ligne ; aucun outil pour les écrire
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D1.md`.

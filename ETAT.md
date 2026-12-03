@@ -23,7 +23,7 @@ Kris veut la trajectoire JEV q1.6 → q1.7 et une recommandation d'intégration,
 
 ## D-274, D-275 (le plus récent)
 
-Passation JEV déposée (`12_JEV_PASSATION_FACTORY\v1_0\`) : **SEC-JEV-PASS arrêtée sur refus (D-276), veto de lecture, en attente de Kris** ; ATHÉNA et réexamen de K-J1 suspendus. K-J1 non accordé ; question D-269 suspendue. GraphRAG : nœuds de `C8…` acceptés hors ligne, écriture autorisée quant au contenu (D-277) ; outil d'écriture livré sur `eng/c8-ecriture` (D-278), qualification en cours, puis SECURITY. En attente de Kris : séance SQL.
+Passation JEV déposée (`12_JEV_PASSATION_FACTORY\v1_0\`) : lecture autorisée par Kris (D-280), mais **SEC-JEV-PASS-2 arrêtée sur un second refus (D-281) : veto maintenu, en attente de Kris** (vérification d'intégrité par lui, recommandée). Ensuite SECURITY puis ATHÉNA. Aucun appel payant. K-J1 non accordé ; question D-269 suspendue. GraphRAG : nœuds de `C8…` acceptés hors ligne, écriture autorisée quant au contenu (D-277) ; outil d'écriture livré sur `eng/c8-ecriture` (D-278), qualification en cours, puis SECURITY. En attente de Kris : séance SQL.
 
 ## D-270, D-271 : retours
 
