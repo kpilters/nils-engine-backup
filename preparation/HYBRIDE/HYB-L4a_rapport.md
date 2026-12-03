@@ -143,3 +143,54 @@ Portée et limites :
 - `jevhl\src\` non modifié ; les cinq copies JEV de `devos\p0` non recopiées ; rien supprimé ni recréé ; copies laissées en place, effacement non fait. Aucune empreinte ni comparaison, aucun chemin de G:, aucune modification de code.
 - Fichier du dépôt écrit : ce rapport seul, non commité. 0 USD, aucun appel, aucune action distante.
 - Suite proposée : DEVOS n'ayant rencontré aucun refus, QUALYS peut dérouler sa séquence selon le §4 de `SEC-JEV-B3-2_avis.md`, sur mandat de ZEUS.
+
+## 2026-12-03 : P0 et décodage hors ligne, HYB-L4e (DEVOS, D-310, D-313, D-320)
+
+- Avis appliqué : `SEC-JEV-B3-3_avis.md` §3 puis §4.1 à §4.3, outil PowerShell, une commande par appel, préfixe [B2] redéfini pour D-0 à D-8.
+- **Statut : P0 et décodage exécutés jusqu'à leur sortie. Aucun arrêt de notre code, aucun refus.**
+- **Mention obligatoire : copies non épinglées, intégrité non vérifiée.**
+- **Usage : intégration et non-régression, pas une mesure.**
+
+| Étape | Verdict |
+|---|---|
+| §3 exemption `model` : Read puis Write du fichier de paramètres hors dépôt, la seule ligne `exemption_modele` passée à `true` | faite |
+| §4.1 empreintes de nos cinq fichiers du dépôt | 5 sur 5 conformes aux attendus |
+| D-0 version de Node | conforme : `v22.22.3` |
+| D-1 copie de nos quatre fichiers vers `devos\p0` (écrasement en place) | passée |
+| D-2 P0 sous confinement, lecture seule | passée : 48/48 conformes, 0 `[KO]`, envois tentés 0, fichiers ignorés aucun, fichier de paramètres de composition absent |
+| D-3 dossier neuf `devos\dec` | créé |
+| D-4 à D-7 copies nommées vers `devos\dec` (quatre modules, décodeur et quatre contrats, deux fichiers de données, paramètres) | passées |
+| D-8 décodage sous confinement, lecture seule | exécuté : fichiers ignorés 0, réponses lues 80, envois tentés 0 |
+
+Aucun code de sortie numérique n'a été affiché ; aucune commande n'a été ajoutée pour le relever.
+
+Comptes agrégés du décodage, par famille (20 éléments chacune ; pour les quatre : ok 20, indisponible 0, absent 0, erreurs 0, exceptions 0, hors_enumeration 0, ok_sans_champ 0) :
+
+| Compteur | flash | intention | information | conversation |
+|---|---|---|---|---|
+| champs_nets | 111 | 85 | 86 | 12 |
+| champs_non_nets | 9 | 15 | 14 | 8 |
+| valeurs_derivees | 0 | 0 | 0 | 78 |
+| champs_absents | 160 | 0 | 0 | 2 |
+| hors_contrat | 0 | 0 | 0 | 40 |
+| non_decodes | 0 | 0 | 0 | 2 |
+
+Lectures de référence, statuts enregistrés : ok 28, indisponible 4, absent 0, autre 0.
+
+| Groupe | lues | identiques | différentes | source introuvable | source non décodable |
+|---|---|---|---|---|---|
+| type de référence (identité attendue du décodage) | 14 | 14 | 0 | 0 | 0 |
+| autres types (injectés : une différence n'est pas un défaut) | 18 | 6 | 12 | 0 | 0 |
+
+Portée, écarts et limites :
+
+- Établi pour ce jour et ce poste, sur les fichiers présents dans les dossiers d'exécution : P0 conforme, et les 14 lectures du type de référence redonnées à l'identique par le décodage.
+- Les compteurs de la famille conversation (valeurs dérivées, hors contrat, champs absents, non décodés) et les 160 champs absents de la famille flash sont rapportés sans jugement : DEVOS ne les a comparés à aucun attendu et n'en a pas cherché la cause.
+- L'exemption `model` posée vaut, dans le code, pour toutes les lectures du fichier de référence, quel que soit leur type, et leur nombre n'est pas publié (avis §3). La confirmation du périmètre de D-318 sur ce point reste à ZEUS.
+- Les empreintes ne portent que sur nos fichiers du dépôt ; aucune empreinte, taille ni comparaison sur les fichiers JEV ou leurs copies. Le compte d'envois est celui de la garde de nos scripts, non une preuve réseau ; aucune coupure réseau technique ; étendue du confinement (écriture, sous-processus) non éprouvée.
+- Ni mesure ni qualification ; le préalable J-a et T6 « sur copies épinglées » ne sont pas levés. DEVOS ne prononce pas sa recette.
+- Lecture hors des références nommées par le mandat : `SEC-JEV-HL_avis.md`, avec Read, pour vérifier que les deux noms de données des paramètres figurent parmi les douze fichiers de la copie de Kris (condition du §4). Ils y figurent.
+- Non exécutés : §4.4 et §6 (QUALYS), `invariants.mjs`, banc E2-0, `tests_unitaires.mjs`, essai avec paramètres de composition. État Git et branche non contrôlés.
+- Copies laissées en place, effacement non fait : `devos\p0`, `devos\dec` (neuf), et les dossiers des missions précédentes. `jevhl\src\` non modifié. Aucun chemin de G:.
+- Fichiers écrits : ce rapport (non commité) et le fichier de paramètres hors dépôt (une ligne). 0 USD, aucun appel, aucune action distante.
+- Suite proposée : DEVOS n'ayant rencontré aucun refus, QUALYS peut dérouler le §4.4 puis le §6 de l'avis, sur mandat de ZEUS.

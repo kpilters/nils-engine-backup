@@ -3305,6 +3305,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Bloqué** : fusion ou envoi de la branche avec son historique (noms de données JEV) : arbitrage de Kris plus tard ; recommandation SECURITY et ZEUS : branche neuve en un commit, l'ancienne restant locale.
 - **Lancé** : DEVOS (§3 et §4.1 à §4.3). Puis QUALYS.
 
+## D-321. HYB-L4e : banc P0 et décodage des 80 réponses exécutés sur copies
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `HYBRIDE\HYB-L4a_rapport.md`. Aucun refus, 0 envoi. Intégration et non-régression, pas une mesure ; copies non épinglées.
+- **Résultats** : P0 48/48 ; 80 réponses lues, 0 erreur ; lectures de référence de type référence 14/14 identiques ; 12 différences sur les lectures injectées, non tenues pour des défauts par le script.
+- **À examiner** : famille conversation, 40 valeurs hors contrat sur 78 dérivées ; famille flash, 160 champs absents.
+- **Lancé** : QUALYS (reprise et fin de la qualification, §4.4 et §6 de `SEC-JEV-B3-3`).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
