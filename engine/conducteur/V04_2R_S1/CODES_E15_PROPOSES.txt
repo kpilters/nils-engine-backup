@@ -1,0 +1,8 @@
+# HYB-S1 : lignes E15 PROPOSÉES pour le candidat v0.4.2-r-s1-cand. NON ajoutées à preparation/K2/n8n_acces/CODES_ADMIS_E15.txt. Contrôle E15 non exécuté. Avis SECURITY requis.
+# candidat v0.4.2-r-s1 : 7e546dcd5e277070dc9474e5eb8f9157cb83692945814b9551ebd9ccee7bdfd9
+# Empreintes SHA-256 du jsCode des nœuds v0.4 qui contiennent « require( » (méthode recoupée : les empreintes de la base sont celles du rapport d'étape 2).
+1125689dff59c7f836155eb54a691e557f211324529038cff562144f04a939d0  Préparer la rédaction
+3e3bf56bd6b224435f82fb2b16ae7ff8962bb74731ff237567b876daf7ba9f42  v0.4 Validation et restitution
+37ca99e95b561733cd46549a7bd6ff0c2928a3ea73ee0733a2bf909d30d444ad  Requête OpenAI (rédaction)
+d9a8dad14e1db0c848b2b5825f388d15c0c4c4c4374ff90e76ecc5b08ad36ac6  Requête OpenAI (reprise)
+# Les deux nœuds « (base) » sont inchangés : lignes à répéter pour ce candidat selon le format du fichier.
