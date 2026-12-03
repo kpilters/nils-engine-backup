@@ -3114,6 +3114,22 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Pour Kris à K-J1** : composition de l'entrée, source épinglée des contrats (copie et empreintes par lui), ratification JEV, GO S1.
 - **Lancé** : QUALYS (complément E-1, E-2, empreinte, scellé).
 
+## D-295. v3 complétée (E-1, E-2) ; A-7 arbitré ; scellé et A-8 demandés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS ; `HYBRIDE\QUAL-J_regles_v3.md`. Aucun tirage ni sortie S1 ou S2.
+- **Fait** : R-13 (`fil` de S1) et R-14 (`attente`, « accompagner »).
+- **Manque de mandat (ZEUS)** : la liste nominative des cas de R-6 n'avait pas été transmise ; scellé non fait.
+- **A-7, arbitrage ZEUS** : proposition de QUALYS retenue (S3 sur les deux passes de S1) ; QUALYS écrit le sort exact du troisième tirage.
+- **Lancé** : QUALYS (scellé, A-7 écrit, A-8, nouvelles empreintes). A-9 attend le format de DEVOS.
+
+## D-296. QUAL-J v3, révision 1, achevée avant tout résultat
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. `HYBRIDE\QUAL-J_regles_v3.md`, empreinte [V] `717AD2745D0FB3655BAE09B6C9E631BCABF738B3940F189D6F98D421D7421334` ; liste scellée hors dépôt, empreinte [D] `911D54D9…EAE0` ; v2 inchangée [D].
+- **Ajouts** : R-15 (A-7 : six paires passe et tirage), R-16 (A-8 : `revision` de S1).
+- **Confirmé par ZEUS** : les deux lectures prudentes de v2 §4 (même règle pour toutes les conditions, les deux en cas d'égalité ; gain positif au sens strict).
+- **Écarts** : registre des empreintes réécrit en entier, sections antérieures reprises à l'identique en texte, pas forcément à l'octet [D].
+- **Ouverts** : A-1 à A-6, A-9, essai à blanc, E-3.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
