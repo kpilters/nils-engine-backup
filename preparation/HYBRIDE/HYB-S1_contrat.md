@@ -1,6 +1,7 @@
 # HYB-S1 : contrat de la version de comparaison (S1) et de l'adaptateur JEV hors ligne
 
 - **Version** v1, 03/12/2026. **Auteur** ATHÉNA. **Mandant** ZEUS (D-291). **Statut** : proposé. Aucun code, aucune exécution, aucun appel, aucune empreinte calculée. Aucun contrat gelé modifié.
+- **Version 1.1**, 03/12/2026. ATHÉNA, mandat ZEUS HYB-S1-V11 (D-332 à D-334). Document seul, avant tout tirage ; non gelé par Kris. Les passages changés portent **[v1.1]** ; motifs en §G. Périmètre non élargi. La v1 reste la version sur laquelle S1 et l'adaptateur ont été qualifiés [D `QUAL-HYB-S1`, SHA-256 `0714c192…a5f9c7`].
 - **Marques** : [V] lu dans cette mission ; [D] déclaré par une pièce ; [H] proposition ; [I] inconnu.
 - **GO de Kris** (D-291) : « GO ENGINE/JEV étape 0, 0 USD : développement local de la version de comparaison avec relevé de situation ; après avis SECURITY, exécution hors ligne et sans réseau des composants JEV et de nos adaptateurs sur copies temporaires hors dépôt ; nouvelle version des règles de mesure par QUALYS, cas et attendus inchangés. Aucun appel payant, aucune copie au dépôt, aucune action distante. »
 - **Références** : `CONVERGENCE_V2\ETAPE0_CONTRAT.md` §D ; `V2_JEV_position.md` AJ-1 à AJ-3 ; `E0-S1_avis.md` R-2, B-8 à B-10 ; `HYBRIDE\HYB-03` v2 (gelé) ; `QUAL-J_cas.md` v2 (gelé) puis la v3 des règles de QUALYS ; passation JEV `04` §2 à §5.
@@ -45,8 +46,8 @@ Les parties A et B sont indépendantes. A ne dépend pas de JEV. B ne s'exécute
 | Sujet | Exigence |
 |---|---|
 | Liste | fermée ; réservé au banc (refus par le code hors `chaine[0] = banc`) ; exige `redaction_v04` **et** `comprehension_v04` (le mécanisme actuel n'admet qu'un prérequis par drapeau [V]) |
-| Éteint = témoin | à drapeaux égaux, requête au modèle identique à l'octet à celle de la base, y compris complément et reprise ; texte servi, session, delta et décisions identiques sur le harnais. Seules différences admises, listées : version de la liste des drapeaux, identité du candidat |
-| Allumé | trois ajouts seulement : propriété facultative `releve` dans l'outil `repondre` ; paragraphe constant (ETAPE0 §D.3, mot pour mot, O-2) à la suite du bloc de tour ; trace `traces.v04.releve` |
+| Éteint = témoin | à drapeaux égaux, requête au modèle identique à l'octet à celle de la base, y compris complément et reprise ; texte servi, session, delta et décisions identiques sur le harnais. Seules différences admises, listées : version de la liste des drapeaux, identité du candidat. **[v1.1]** Ces différences visent le comportement drapeau éteint ; le module neuf embarqué (A.2) est une différence de structure. « À drapeaux égaux » s'entend clé absente. Clé écrite à faux : acceptée par la nouvelle version seule (la base la refuse) ; au banc comme en chaîne de recette, seul écart avec la clé absente : sa présence dans l'appel rendu par le déclencheur (différence admise, D-318). Un appelant omet la clé pour éteindre et n'écrit jamais la clé vers la base |
+| Allumé | trois ajouts seulement : propriété facultative `releve` dans l'outil `repondre` ; paragraphe constant (ETAPE0 §D.3, mot pour mot, O-2) à la suite du bloc de tour ; trace `traces.v04.releve`. **[v1.1]** « Facultative » dans un schéma converti strict : `releve` inscrite dans `required` avec un type admettant nul ; un relevé nul ou manquant ne bloque jamais (A.4, S1-6) |
 | Interdits | nouvel appel, agent, base, droit, écriture durable ; `releve` lu par la sélection, `qualification` ou `traces.aiguillage` (`qualification_consommee = false`) ; texte du relevé dans la réponse servie, la session, le delta, l'historique ou la mémoire |
 | Ordre | `releve` placé avant le texte dans le schéma converti. L'ordre réel de production par le fournisseur reste [I] |
 
@@ -79,7 +80,7 @@ Aucun autre champ (AJ-1). La trace porte, **par appel au modèle** dans l'ordre 
 | Local, dans le GO | Distant, **hors GO** |
 |---|---|
 | développement, candidat, V-0, suites, mutations | import du candidat |
-| identité drapeau éteint contre témoin | appelant APP-4 sur `main` (`conv_releve` absent des nœuds de `main` [V]), campagne et enveloppe |
+| identité drapeau éteint contre témoin | **[v1.1]** moyen d'appel de banc selon `HYB-APPEL_contrat.md` (proposé ; choix AP-1 **ouvert**, Kris au GO ; APP-4 n'est pas repris, D-266), campagne et enveloppe |
 | conversion des cas, requêtes construites et non envoyées, écarts de contexte | appels au modèle : schéma accepté, ordre relevé puis texte, taux de remplissage |
 | S0 : rejeu de la sélection et de la trace | **S1 réel** : 54 cas, 2 passes, 108 tours, environ 1,3 USD, 2,9 au plus [H] |
 | extraction éprouvée sur réponses de modèle inventées | EOS réel, X0 et X1, T contre R, latence et coût |
@@ -109,7 +110,10 @@ Le dossier des composants est un paramètre obligatoire : chemin absent, situé 
 | Valeur | Contenu de `state` |
 |---|---|
 | `liste_avis` | `message`, `echanges_precedents`, `question_en_attente` (liste de `SEC-JEV-CHANTIER` §2) |
-| `convention_constantes` | la précédente, plus les constantes `onglet` et `theme_choisi`, et les mentions d'absence des autres clés pour les seuls cas sans échange antérieur ; ailleurs rien n'est inventé |
+| `convention_constantes` | la précédente, plus les constantes `onglet` et `theme_choisi`, seules constantes admises, et **[v1.1]** les mentions d'absence selon la règle ci-dessous ; ailleurs rien n'est inventé |
+
+**[v1.1] Mentions d'absence (R-19 de `QUAL-J_regles_v3.md`).** Elles ne portent que sur les clés de la convention dont le contenu viendrait des échanges antérieurs ou de la question en attente, pour les seuls cas où ces deux contenus sont vides, avec un libellé unique (R-19.2). Elles ne portent jamais sur `en_cours`, `options_en_attente` ni sur aucune clé de piste, d'offre, d'options ou d'état tenu par le code ; ces clés ne reçoivent rien, dans aucune composition : ni valeur, ni « aucun », ni mention, ni clé vide (R-19.1, qui vise aussi attendu, identifiant, graphe, carnet et mémoire). Un fichier de paramètres qui nomme une telle clé, avec quelque valeur que ce soit, est refusé. Le code refuse au minimum `en_cours`, `options_en_attente`, `piste_en_cours` et `offre_exercice_en_attente` ; les autres clés de ces catégories relèvent de la vérification écrite de la liste nominative (R-19.3), sans laquelle `convention_constantes` ne sert à aucun tirage.
+
 
 - Les libellés d'absence et les constantes JEV viennent d'un fichier de paramètres du dossier temporaire, pas du code. Valeur manquante : refus.
 - `echanges_precedents` est mis à la forme déclarée (`golfeur`, `nils`). `piste_en_cours` et `offre_exercice_en_attente` ne sont jamais envoyées. Contexte jamais injecté dans `message`. Entrée avec clé inconnue : refus du cas.
@@ -150,14 +154,14 @@ Lectures inventées par DEVOS, au dépôt, sans phrase JEV. Au minimum : juste ;
 | S1-2 | éteint : égalité à l'octet des requêtes et des sorties sur le harnais, tous types de tour |
 | S1-3 | refus hors banc, sans prérequis, ou drapeau inconnu |
 | S1-4 | allumé : seuls les trois ajouts ; schéma converti conforme à A.4, `releve` facultatif et en tête |
-| S1-5 | sentinelle placée dans chaque champ du relevé : présente dans `traces.v04.releve` seulement |
+| S1-5 | sentinelle placée dans chaque champ du relevé : **[v1.1]** parmi tout ce que le conducteur sert ou écrit (réponse servie, session, delta, historique, mémoire, traces), présente dans `traces.v04.releve` seulement. Hors de ce périmètre et déclarés : la réponse brute du modèle et son écho dans la requête de reprise. Dans les requêtes au modèle, la sentinelle n'apparaît qu'à cet emplacement d'écho ; banc et cas synthétiques seulement |
 | S1-6 | relevé absent, illisible, incohérent, trop long : réponse identique, statut tracé |
 | S1-7 | même nombre d'appels que le témoin à réponse de modèle égale ; `qualification_consommee = false` ; aucune écriture durable |
 | S1-8 | `mesure\` : contexte hors `message`, écarts listés, aucune valeur notée ni attendu dans le code |
 | S1-9 | mutations ciblées détectées : prérequis, banc seul, fuite du texte, drapeau éteint |
 | J-1 | P0 complet conforme, sur copie, hors ligne ; chaque valeur recalculable depuis les champs conservés |
 | J-2 | décodeur non modifié et seul décodeur appelé |
-| J-3 | aucun champ envoyé hors B.2 ; aucune requête sans `composition` |
+| J-3 | aucun champ envoyé hors B.2 ; aucune requête sans `composition`. **[v1.1]** Refus du fichier de paramètres éprouvé pour chaque clé nommée en B.2, avec plusieurs valeurs dont « aucun » et la chaîne vide ; aucune mention d'absence dès qu'un échange antérieur ou une question en attente existe. Tant que ce complément n'est pas qualifié, `convention_constantes` ne sert à aucun tirage ; `liste_avis` n'en dépend pas (R-19.5) |
 | J-4 | chemins : dépôt, absent, lien : refus ; fichier inattendu dans le dossier : ignoré et signalé ; contrat illisible : arrêt |
 | J-5 | contrôle des fichiers suivis et neufs : aucun contenu JEV interdit (B.1), vérifié par SECURITY |
 | J-6 | aucun réseau : imports de notre code limités aux modules locaux de fichiers et de test ; `fetch` piégé dans P0, jamais appelé |
@@ -188,7 +192,7 @@ Chaque lot est commité par fichiers nommés selon la décision de ZEUS ; aucune
 | O-1 | nom du dossier S1 | `V04_2R_S1\` | ZEUS |
 | O-2 | consigne D.3 (O-6 d'ETAPE0, confirmation non trouvée dans les pièces lues) | la reprendre mot pour mot, figée avant L5 | ZEUS ; Kris au gel |
 | O-3 | contrôle anti-recopie, construit sur l'étape 1 [D D-196, D-198], absent de la base | hors L1 ; avis SECURITY avant tout import, mêmes protections pour T et R | ZEUS, SECURITY |
-| O-4 | composition de `state` | ouvert ; `HYB-KJ1-REEX` recommande la convention avec constantes ; toute valeur autre que `liste_avis` pour un envoi demande une nouvelle version de `HYB-03` et de `QUAL-J_cas.md` | Kris, après SECURITY et QUALYS |
+| O-4 | composition de `state` | **ouvert** ; `HYB-KJ1-REEX` recommande la convention avec constantes. **[v1.1]** (accord avec R-12 A-1) Toute valeur autre que `liste_avis` pour un envoi demande, avant tirage : un nouvel avis SECURITY ; une version de `HYB-03` §4 **ou** un amendement de `QUAL-J_regles_v3.md` qui la remplace expressément, soumis à Kris avec ce choix ; les gestes de R-19.3 et R-19.5. Aucune nouvelle version de `QUAL-J_cas.md` : la v3 prime sur son objet. `HYB-03` v2 n'est pas modifié ici | Kris, après SECURITY et QUALYS |
 | O-5 | DEVOS lit-il `QUAL-J_cas.json` | non (entrée pivot) | ZEUS |
 | O-6 | campagne distante S1 | à présenter après L6, avec budget | Kris |
 
@@ -204,3 +208,14 @@ Chaque lot est commité par fichiers nommés selon la décision de ZEUS ; aucune
 ## F. Hors périmètre
 
 K-J1 et tout appel ; lanceur d'envoi ; G1, G2 ; consommation d'un signal JEV par ENGINE, liste des versions acceptées ; FOCUS Conversation hors P0 de forme ; mémoire, EOS modifié, appelant, production ; `valeurSure` et toute écriture.
+
+## G. [v1.1] Changements et motifs
+
+| Lieu | Changement | Motif | Effet sur le code qualifié |
+|---|---|---|---|
+| A.3, éteint | structure distinguée du comportement ; clé écrite à faux | `HYB-S1_revue` §2 ; `HYB-COMP` §5 ; D-318 ; constat `QUAL-HYB-S1` §2.2 [D] | aucun |
+| A.3, allumé | forme de « facultative » en schéma strict | `QUAL-HYB-S1` E-2 ; compatible avec A.4 | aucun |
+| S1-5 | périmètre écrit, emplacement unique de l'écho | ambiguïté : la lecture littérale incluait la réponse brute (`HYB-S1_revue` §3) ; les interdits d'A.3 sont inchangés. SECURITY peut demander le retrait de l'écho : nouvelle précision et requalification | aucun [D `QUAL-HYB-S1` S1-5] |
+| A.6 | APP-4 remplacé par le renvoi à `HYB-APPEL` | D-266 | aucun |
+| B.2, J-3 | mentions d'absence bornées, refus de paramètres | contradiction avec R-2.3 et R-12 A-1 (R-19) ; durcissement | adaptateur : à vérifier par DEVOS, modifier si absent, puis requalifier |
+| D, O-4 | formalité alignée sur R-12 A-1 | deux rédactions divergentes (R-19.5) ; avis SECURITY, arbitrage de Kris et écrit préalable maintenus | aucun |

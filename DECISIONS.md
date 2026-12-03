@@ -3405,6 +3405,30 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **ZEUS** : pas de script nouveau de comptage des champs FLASH sur les copies ; la règle d'arrêt avant premier appel couvre le risque. Copies `jevhl\` effacées à la clôture, après la révision des règles.
 - **Lancé** : DEVOS (HYB-APPEL P1, local) ; QUALYS (QUAL-J : trois points avant tout tirage).
 
+## D-333. HYB-APPEL P1 : banc S1 livré en local, à qualifier
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `eng/v2-releve` `5359222`, `preparation\HYBRIDE\banc_s1\`. 18/18 tests ; candidat S1 inchangé ; aucun refus, rien de distant.
+- **Sous GO** : liste d'appelants du candidat (vide, refus en l'état), identifiant d'entrée, accès à « Appels ».
+- **Ouverts** : membre de banc (AP-5, ZEUS et QUALYS, avis SECURITY) ; lanceur réseau non écrit ; compteur tenu par l'opérateur seul ; conservation des en-têtes d'entrée dans les exécutions (SECURITY, P3) ; appariement à deux entrées sur un cas inventé (QUALYS).
+- **Écart de DEVOS** : deux empreintes lancées avec un tube, lecture sans effet.
+- **Ensuite** : P2 (QUALYS) après la révision des règles ; puis P3 (SECURITY).
+
+## D-334. QUAL-J révision 3 : champ lu absent, composition et lecture de S3 réglés avant tout tirage
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `HYBRIDE\QUAL-J_regles_v3.md` (`F619C426…5657`, R-1 à R-19) ; script `qualys.t7@2`, non figé, fonctions neuves non exécutées. Cas et attendus inchangés ; aucun refus.
+- **R-18** : un champ lu manquant au constat arrête et revient à Kris ; plus de 25 % de manques sur un champ après un tirage arrête les tirages suivants (« non mesuré ») ; le « non net » n'arrête jamais.
+- **R-19** : aucune mention d'absence sur les états tenus par le code ; la composition `convention_constantes` reste inutilisable tant que `HYB-S1` B.2 et O-4 ne sont pas précisés.
+- **R-17.1** : S3 lit « refus ou report ».
+- **Ouvert** : arbitrage A-1 (Kris, au GO) ; ambiguïté sur A-6 ; liste des clés à nommer (accès à la passation).
+- **Lancé** : ATHÉNA (précisions de contrat, local) ; QUALYS (P2 du banc S1, hors ligne).
+
+## D-335. HYB-S1 contrat v1.1 ; complément de l'adaptateur différé
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `HYBRIDE\HYB-S1_contrat.md` v1.1. S1 inchangé (candidat accepté) ; aucun refus.
+- **Précisions** : B.2 (pas de mention d'absence sur les états tenus par le code), O-4, A.3, S1-5, A.6 ; lecture de `releve` confirmée.
+- **ZEUS** : le refus à ajouter à l'adaptateur ne sert qu'à la composition `convention_constantes` ; **différé jusqu'à l'arbitrage A-1** (`liste_avis` utilisable sans lui), pour ne pas rouvrir la qualification. Lanceur JEV non développé avant le GO de chantier. Exemption `model` (D-318) : exception d'intégration seulement, jamais pour un tirage.
+- **Pour le GO unique (Kris)** : A-1 ; si `convention_constantes`, avenant à `HYB-03` §4 (contrat gelé).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
