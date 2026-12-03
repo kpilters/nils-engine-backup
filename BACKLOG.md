@@ -195,7 +195,7 @@ GO 3. Commun à toutes les missions : pas de production, pas d'outil `mcp__`, au
 ## Maintenance de NILS FACTORY — à capitaliser, non planifiée (D-204, 03/12/2026)
 
 Aucune étude ni règle nouvelle maintenant (Kris). Matière à reprendre le moment venu :
-- Refus du contrôle automatique du 03/12 : D-170, D-172, D-179, D-181, D-186, D-193, D-203.
+- Refus du contrôle automatique du 03/12 : D-170, D-172, D-179, D-181, D-186, D-193, D-203, D-205 (commande sans effet lancée par habitude).
 - Plusieurs suivent une commande composée par un agent, avec une instruction ou une forme interdite par son mandat. La consigne écrite « un programme par commande » ne l'empêche pas à elle seule ; les règles de permissions proposées n'empêchent pas les tubes.
 - Pistes à examiner plus tard, non retenues : commande outillée unique pour les empreintes et les contrôles courants ; contrôle avant exécution.
 - Un refus peut aussi frapper une commande de lecture sans écart apparent (D-181).

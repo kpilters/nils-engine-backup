@@ -2483,3 +2483,17 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
 - **Texte** : « J'autorise SECURITY à reprendre SEC-CHARGE en local et en lecture seule : un programme par appel, sans tube ni enchaînement ; empreintes des fichiers du chargement recalculées un fichier par appel, sans reprendre la commande refusée ; puis à rendre ses avis sur les trois points. Arrêt au premier nouveau refus. » « Capitalise sur cet incident pour la future maintenance de NILS FACTORY. Je ne souhaite pas ajouter de nouvelles règles ou lancer une nouvelle étude maintenant. Poursuis les travaux engagés. »
 - **Effet** : incident noté au `BACKLOG.md` (maintenance de NILS FACTORY, non planifiée). La vérification annoncée du seul fichier `QUAL-V2-ACCES.md` (motif ressemblant à un secret) reste à faire, hors de cette reprise.
+
+## D-205. QUAL-APP4 arrêtée sur un refus d'outil ; aucun verdict
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur compte rendu QUALYS.
+- [D QUALYS] : commande sans effet `node.exe -e "1"` (évaluation en ligne, interdite par le mandat : écart de QUALYS) refusée (« Destructive or Unwanted Actions »). Arrêt, aucune relance. Cinq suites rejouées avant l'arrêt sans échec (95, 32, 344, 11, 1366) ; épreuves propres, jugements et intégrité après rejeu **non faits**. Quatre points à instruire à la reprise, dont `client_msg_id` face à B-2.
+- **Effet** : pas de commit ni de fusion d'APP-4. Reprise à autoriser par Kris.
+- Incident à ajouter à la maintenance de NILS FACTORY (D-204).
+
+## D-206. Chargement conforme ; GO des deux tours restants, avec mesure des blocages
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS, sur D-173 R1 (au plus trois tours, un joué), D-190 (K-1), D-200, D-204. Pièce : `SEC-CHARGE_avis.md`.
+- [D SECURITY] : chargement **conforme** ; fenêtres autorisées sous son §C ; extraction, rejeu et lecture par Kris sous son §D.
+- **GO** : les §C et §D de `SEC-CHARGE_avis.md` sont repris en entier. HÉPHAÏSTOS seul pour les opérations ; références `GO_CAMP_V2RC_SIM`, `_B`, `_C` ; `ENV-QUALYS` ; `conducteur_id` `7DOJzipKe6FNqAPJ` ; **deux tours au plus, échecs compris**.
+- **Ordre de ZEUS** : une fenêtre pour le tour B, extraction, fermeture ; **QUALYS**, mandatée nommément, mesure et classe (grille `QUAL-RECOPIE` §8, comptes et codes seulement) ; seconde fenêtre pour le tour C **seulement** si la première s'est fermée sans écart et si QUALYS ne trouve aucune suite de 8 mots servie ; même mesure ensuite ; puis suppression des fichiers extraits.
