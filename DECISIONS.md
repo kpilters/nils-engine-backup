@@ -2529,3 +2529,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Doctrine** : autonomie forte en développement local ; autonomie encadrée en recette synthétique, autorisations durables ou par chantier ; protections fortes sur production, données personnelles, secrets, droits, irréversible, modification des protections. **Aucun contournement des contrôles automatiques de Claude Code.**
 - **Maintenance** : proposition unique de permissions et de règles internes avec fichiers prêts à appliquer (SECURITY et ZEUS) ; étude du compactage et du contexte par agent ; une seule procédure pour les gestes de Kris ; aucun réglage modifié sans son accord.
 - **Aucune nouvelle mission de développement avant la fin de la maintenance.**
+
+## D-211. Maintenance : documentation relevée et stratégie de reformulation reçue
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/MAINTENANCE/DOC_CLAUDE_CODE.md`, `STRATEGIE_REFORMULATION_EOS.md` (ATHÉNA, proposée).
+- [D documentation] : réglage de contexte possible **par agent** (`autoCompactWindow` dans la définition, version 2.1.296 ou plus) ; en mode auto, les règles d'autorisation larges sont écartées, les étroites restent. Rien d'essayé sur ce poste.
+- [D ATHÉNA] : rien de plus sur les quinze fiches ; avec le GraphRAG, contenus typés, droits portés par la source, consignes et valeurs insérées par le code, prose reformulée, contrôle gardé en filet. Arbitrages A-1 à A-3 **ouverts**.
+- **En cours** : SECURITY (doctrine, fichiers prêts à appliquer, procédure unique).
