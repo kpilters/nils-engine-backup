@@ -17,6 +17,8 @@ GO 3. Aucune production, aucune donnée réelle, aucun POC payant. Contrôles pr
 | V2-O1 | Accès EOS en recette (« Appels ») : options, avis, fiche de Kris | devos, security, ZEUS | `O1_APPELS_options.md`, `SEC-O1_avis.md` | un tour avec EOS admis | EN COURS (priorité 1, D-158) |
 | V2-TR | Traces EOS à six états | athena puis devos, qualys | contrat court | six états distingués et testés | EN COURS (contrat) |
 | V2-P9A | Arbitrage ciblé : ce que l'Alpha doit avoir en mémoire, ce qui attend les archives profondes | athena, security | `P9_ALPHA.md` | deux pages, un seul arbitrage | EN COURS |
+| V2-ACCES | Garde A-1 ; `appels_lire` et outil d'écriture (D-162) | devos, qualys, security | branche `eng/v2-acces` | fusion, quatre `verifier`, lecture puis ouverture d'« Appels », un tour EOS | EN COURS (priorité 1) |
+| V2-JEV | Place de JEV avant le gel diagnostique ; non-duplication ; mesures discriminantes ENGINE, EOS, JEV | athena | `V2_JEV_position.md` | avant E0-D2 | EN COURS |
 | V2-KRIS07 | Capture des droits (recette) et relevé GJ-0.2 (production, lecture seule) | Kris | `preparation/KRIS/INTERVENTION_KRIS_07.md` | fichiers déposés | EN ATTENTE DE KRIS |
 | V2-PG | Réouverture de l'accès recette après la capture | security, devos, poseidon | — | gardes franchies | BLOQUÉ (V2-KRIS07) |
 | V2-A | Version A « comprendre » | devos, qualys | — | après V2-E0 et mesure | À LANCER |

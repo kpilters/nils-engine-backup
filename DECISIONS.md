@@ -2160,3 +2160,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - P9 : l'« oui » à `P9_ALPHA.md` §6 vaut dérogation à E6 pour l'Alpha sur comptes synthétiques ; P1 et P2 levés pour eux seuls ; redevient bloquant avant toute donnée réelle.
 - **E0-Q2** (`MESURE_GEL.md`) : scènes, règle et seuils figés ; base v0.4.2-r : information décisive inconnue recherchée dans 69,7 % (public). Alignements A-1 à A-12 et second lecteur : à confirmer par ZEUS avant la mesure.
 - **Soumis à Kris** : phrases A, C+D, E ; GJ-0.2 différé ou fait par lui.
+
+## D-162. Kris accorde A, C+D et E ; relevé du départ différé ; JEV à positionner avant le gel de l'architecture diagnostique
+
+- **Date** : 03/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS.
+- **Accordé** : « Oui A. Oui C+D. Oui E. Relevé du départ différé. », dans les périmètres et sous les conditions exactes de `SEC-KRIS07_avis.md` (phrases reprises en D-161 et dans la réponse de ZEUS). Exécution organisée par les agents, sans intervention manuelle sauf nécessité démontrée.
+- **E** : strictement limitée aux comptes synthétiques ; ne gèle pas l'avenant P9 ; n'autorise aucune donnée réelle.
+- **Intervention n° 7** : parties A et C remplacées ; partie B (GJ-0.2) différée ; partie D accordée (D-160, D-162).
+- **JEV** : pas d'intégration immédiate ; son **évaluation est placée avant le gel de l'architecture diagnostique et la qualification définitive de la version A** ; vérifier que le candidat diagnostique ne reconstruit pas ce que JEV possède ; une fois EOS rétabli, quelques **mesures discriminantes** de l'apport respectif et combiné d'ENGINE, d'EOS et de JEV ; travaux et bancs historiques ; aucun nouvel audit général.
+- **Poursuivre** les travaux engagés et l'intégration précoce de la mémoire active MNEMO.
+- **Doctrine** : faire converger les intelligences plutôt que perfectionner chaque brique isolément.
