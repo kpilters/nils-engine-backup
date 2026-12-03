@@ -3099,6 +3099,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Geste de Kris** : copie des douze fichiers par lui, hors Claude (avis §3). Pas de coupure réseau technique ; copies non épinglées, intégrité non vérifiée.
 - **Écart signalé** : SECURITY a lu `.claude\settings.json`, hors inventaire du mandat, pour établir les refus applicables à la copie (compte rendu marqué par l'outil sur ce motif). Aucune modification.
 
+## D-293. Contrat HYB-S1 adopté pour le développement local ; DEVOS lancé sur L1 à L3
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS, sur `HYBRIDE\HYB-S1_contrat.md` (ATHÉNA).
+- **Arbitrages ZEUS** : O-1, dossier `V04_2R_S1\` ; O-2, consigne D.3 reprise mot pour mot et figée avant qualification, confirmation de Kris au gel ; O-5, DEVOS ne lit pas `QUAL-J_cas.json`.
+- **Restent ouverts** : O-3 (anti-recopie avant tout import, SECURITY) ; O-4 (composition de l'entrée JEV, Kris) ; O-6 (campagne distante S1 et budget, Kris) ; E-1 et E-2 à couvrir par la v3 des règles ; E-3 (empreintes interdites contre exigence d'avant tirage, Kris à K-J1).
+- **Estimations** [H] : environ 4,25 jours-agent ; S1 réel environ 1,3 USD, 2,9 au plus, hors GO.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
