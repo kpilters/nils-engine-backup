@@ -2426,3 +2426,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D DEVOS] : tests neufs 36/36 ; suites existantes 238/238 sur la base, 233/238 sur le candidat `cbc6e6b7…` (cinq divergences expliquées, à juger) ; un attendu de test neuf modifié (graphe).
 - [D SECURITY] : commit autorisé par fichiers nommés ; trace `codes` acceptable en recette ; **levée acquise sans nouvel avis** si QUALYS est favorable sans réserve bloquante, mutations et mesure indépendante comprises, et si aucun octet ne change ; chargement et publication couverts par K-1 sous les conditions du §3.3 ; K-1 n'autorise ni tour ni dépense : au plus les deux tours restants de D-173, tout essai au-delà demande autorisation et enveloppe.
 - **Écart DEVOS** : deux Glob depuis la racine, contraires aux conditions de reprise ; aucun contenu lu.
+
+## D-197. Carnet fictif commité ; proposition de permissions v2 ; une question sur le jeton du carnet V2
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `SEC-CARNET_avis.md`, `PROPOSITION_PERMISSIONS_v2.md` (non appliquée).
+- [D SECURITY] : commit des quatorze fichiers autorisé, fait par ZEUS sur `eng/v2-app4` ; ni fusion ni SQL. Écart de SECURITY : quelques caractères de tête du jeton de fixture affichés dans ses sorties d'outil.
+- **Ouvert pour Kris** : jetons du carnet V2 en constantes de fixture synthétiques (sans quoi aucun appelant ne lit le V2) ; acceptation de la proposition de permissions v2, appliquée par Kris seul.
+- **ZEUS** : la qualification du carnet et d'APP-4 attend la réponse sur le jeton, pour ne qualifier qu'une fois.
