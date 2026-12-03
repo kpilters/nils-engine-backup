@@ -2905,6 +2905,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **J-e, à retenir pour tous les mandats** : le `node` du PATH résout vers un binaire d'Hermes ; **interdit** ; Node épinglé obligatoire.
 - [D SECURITY, annulation] : fusion de `8357175` autorisée sous C-1 à C-4 (verdict QUALYS) ; un test du carnet V2 échouera après fusion pour cette seule cause.
 
+## D-265. Table de correspondance et règle de FOCUS adoptées avant tout tirage
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/QUAL-J_relecture.md`, `QUAL-J_cas.md` v2.
+- [D QUALYS] : règle de FOCUS adoptée (Information si piste en cours, Intention sinon ; Conversation non éprouvé, ce qui sera publié) ; table adoptée avec huit amendements de déterminisme ; cas et attendus inchangés.
+- **`HYB-03` v2 gelé** : toute modification arrête la campagne avant tirage.
+- Préalables avant tirage : GO K-J1 et format de requête ; vérification des noms de champs ; ratification par les responsables JEV et CORE ; script de recalcul ; seconde annotation.
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
