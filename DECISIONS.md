@@ -2975,6 +2975,23 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Constat 1 nuancé** : la réponse est servie (`delta_traite`) ; mais au tour suivant, une réponse visant une option de 8 mots ou plus n'est pas appariée.
 - **Arbitrage ZEUS** : option A d'abord (le banc compte, sans texte, les options longues ; à joindre à la mission D3). Options B (avenant `CONTRAT_RECOPIE`), C (réécriture du graphe) et D (droits) seulement si A en trouve.
 
+## D-274. Passation JEV déposée ; Kris demande sa prise de connaissance et le réexamen de K-J1
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message avec texte collé et dossier joint). **Consigné par** : ZEUS.
+- **Dépôt** : `G:\Mon Drive\NILS SHARED\12_JEV_PASSATION_FACTORY\v1_0\` : huit documents (00 à 07), un manifeste, un dossier `composants_reutilisables` [V, listage des noms].
+- **Demande** : ATHÉNA lit les huit documents et les composants (architecture hybride, qualifications historiques, passage de q1.7 à FLASH/FOCUS) ; réexamen de K-J1 ; confirmation que le patrimoine nécessaire à la convergence est disponible ; GraphRAG poursuivi.
+- **Effet** : lecture de ce dossier autorisée aux agents désignés. Ni banc, ni appel, ni K-J1.
+- **Ordre** : contrôle SECURITY court (secrets, données personnelles, contenu réservé, manifeste), puis ATHÉNA. La demande d'autorisation sur les pièces q1.7 (D-269) est suspendue jusqu'au constat de ce que la passation couvre.
+
+## D-275. QUAL-GR-D1 : les deux nœuds de `C8…` acceptés hors ligne ; aucun outil pour les écrire
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D1.md`.
+- **Verdict** : ACCEPTÉ pour le code des deux nœuds seulement (ni recette, ni banc, ni écriture dans `C8…`). 40 cas indépendants et 23 tests de DEVOS réussis.
+- **Manque** : aucun outil validé n'écrit ces nœuds ; lot D4 nécessaire (deux `jsCode` seulement, empreintes « avant » contrôlées, sauvegarde).
+- **Constats** : C-1 `trace.erreur` (SECURITY) ; C-4 suite `run_tests_recopie.js` à 35/36 sur `main` (codes E15), à traiter par ATHÉNA sans affaiblir.
+- **Incidents QUALYS** : deux preuves suivies réécrites par le lancement de la suite, remises à l'état commité ; sous-dossier temporaire d'une autre mission utilisé par erreur, deux scripts étrangers chargés, aucun effet constaté. Désormais, chaque mandat désigne un sous-dossier temporaire propre à la mission.
+- **Lancé** : SECURITY (S2) ; DEVOS (D4, local, arbre `eng/c8-ecriture`).
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
