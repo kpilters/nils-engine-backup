@@ -2345,3 +2345,19 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Avis** [D SECURITY] : R1 et R2 conformes ; restauration possible au vu des préalables ; tours R1 autorisés ; tour mémoire, emplacement stable et connecteur maintenu bloqués.
 - **GO des tours** : conditions de `SEC-V2-PUB_avis.md` §6 (2 à 8) et de `SEC-V2-POST2_avis.md` §3 reprises en entier. HÉPHAÏSTOS seul, recette. Références `GO_CAMP_V2R1_SIM`, `_A`, `_B`, `_C` ; campagne temporaire hors dépôt `CAMP-QR-02`, `ENV-QUALYS`, candidat v0.4.2-r, une passe `redaction` ; **trois tours au plus, échecs compris**, un par lancement, lecture de l'exécution du conducteur entre deux ; fenêtre de 30 minutes au plus ; arrêt au premier refus ou à la première erreur.
 - **Messages** : synthétiques, de nature à déclencher `eos.rechercher` (pas `eos.consulter`, non publié).
+
+## D-186. Carnet fictif : travail écrit et testé, arrêté sur un refus d'outil, non commité
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur compte rendu DEVOS (mission M).
+- [D DEVOS] : table `memoire` complétée depuis M2_01 ; scripts du carnet V2 écrits, non exécutés ; remarque `g4` de D-118 instruite ; suites 344/0, 1366/1366, 72/0, 11/0, 25/0.
+- **Refus d'outil** : dernière commande Bash refusée ; elle contenait `git config --list`, **interdit par le mandat** (écart de DEVOS). Arrêt, aucune reprise.
+- **État** : `.worktrees/app4`, non commité ; trois fichiers portent le jeton de la fixture. Trois jetons synthétiques neufs dans les scripts V2 : à juger par SECURITY.
+- **Reprise** (empreintes, rapport, commits par fichiers nommés) : autorisation de Kris demandée, comme pour D-179.
+
+## D-187. Premier tour EOS de bout en bout en recette ; arrêt sur recopie d'un texte non restituable
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-TOURS_rapport.md`.
+- [V HÉPHAÏSTOS, à contrôler] : tour A (`GO_CAMP_V2R1_A`) : `eos.rechercher` demandé, « Appels » accepté, 15 fiches reçues, contenu exploité (déclaration du modèle). La réponse servie reprend 10 mots consécutifs de la fiche `ST136`, source non publique et non restituable. Arrêt ; tours B et C non joués. Fermeture réussie, nos cinq workflows inactifs. Fiches et mémoire laissées publiées, aucune restauration.
+- Coût 0,024778 USD ; `ENV-QUALYS` 5,903132 sur 15.
+- Hors dépôt, à décider : `C:\NILS\campagnes\n8n_travail\v2tours_exec_A_252891.json` contient les textes des fiches.
+- **ZEUS** : avis SECURITY demandé (écart au sens de R1 ou non, restauration, fichier de travail). Aucun nouveau tour d'ici là.
