@@ -21,6 +21,8 @@ const MUTATIONS = [
   ['fuite du texte dans la réponse servie', fuite('s.reponse_fanzone = { ...s.reponse_fanzone, reponse: s.reponse_fanzone.reponse + fu };'), ['S1-5']],
   ['drapeau éteint ignoré à la préparation et à la requête', [['if (D.d.releve_v04) j = ', 'if (D.d.redaction_v04) j = '], ['D.d.releve_v04 === true ? ', 'true ? ']], ['S1-2']],
   ['drapeau éteint ignoré à la trace', [['if (D.d.releve_v04) v04.releve = ', 'if (true) v04.releve = ']], ['S1-2']],
+  ['« releve_v04: false » ajouté à la liste des drapeaux tracée', [['drapeaux: { actifs: D.actifs, erreurs: D.erreurs, version: D.version }', 'drapeaux: { actifs: D.actifs, erreurs: D.erreurs, version: D.version, releve_v04: D.d.releve_v04 }']], ['S1-2']],
+  ['« releve_v04: false » écrit dans une sortie intermédiaire seulement', [['if (D.d.releve_v04) j = ', 'if (D.d.releve_v04 === false) j = { ...j, releve_v04: false };\nif (D.d.releve_v04) j = ']], ['S1-2']],
   ['« releve » placé après le texte', [["Object.assign({ releve: placeInitiale() }, p)", 'Object.assign({}, p, { releve: placeInitiale() })']], ['S1-4']],
   ['paragraphe altéré d\'un caractère', [['Avant d\'écrire, remplis le relevé.', 'Avant d\'écrire, remplis le relevé !']], ['S1-4']],
   ['schéma lu par l\'adaptateur contraint (un relevé non conforme ferait refuser la réponse)', [['const placeInitiale = () => ({});', "const placeInitiale = () => ({ type: 'string' });"]], ['S1-6']],

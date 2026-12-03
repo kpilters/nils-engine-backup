@@ -64,30 +64,66 @@ const releveDe = r => r.sortie.traces.v04.releve;
 const CONTROLES = [];
 const k = (id, nom, f) => CONTROLES.push({ id, nom, f });
 
-k('S1-2', 'releve_v04 éteint ou absent : à drapeaux égaux, requêtes au modèle identiques à l\'octet à la base, sorties de tous les nœuds, session et historique identiques (version de liste près)', cand => {
-  let tours = 0, requetes = 0; const types = new Set();
+// S1-2, liste FERMÉE de ce qui diffère entre la base (appel SANS la clé releve_v04, inconnue d'elle) et le candidat, drapeaux par ailleurs égaux :
+//   1. « version » : la chaîne de version de la liste des drapeaux, @5 → @6 (A.3) ;
+//   2. « identite » : le nom du workflow (A.3, identité du candidat) ;
+//   3. « echo », seulement si l'appelant ÉCRIT releve_v04:false : le déclencheur « Appel du conducteur » rend l'appel reçu, cette clé comprise. La base refuse un appel qui la porte (liste fermée, A.2) :
+//      la comparaison oppose donc deux appels qui ne diffèrent que par elle.
+// Tout autre écart, à tout autre emplacement, est un échec. Aucune clé n'est retirée ailleurs qu'à l'emplacement 3, et aucune quand la clé est absente de l'appel.
+const ECHO = /^Appel du conducteur\/\d+\/\d+\/v04\/drapeaux\/releve_v04$/;
+// écarts feuille à feuille, chemins en segments (des noms de nœuds contiennent des points)
+function ecarts(a, b, p, out) {
+  if (egal(a, b)) return out;
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') { out.push({ p, a, b }); return out; }
+  for (const c of new Set([...Object.keys(a), ...Object.keys(b)])) ecarts(a[c], b[c], p.concat(c), out);
+  return out;
+}
+function comparerEteint(x, y, faux, ou, compte) {
+  for (const zone of ['passages', 'sortie', 'session', 'historique', 'appelsCompetences']) {
+    if (x[zone] === undefined && y[zone] === undefined) continue;
+    const a = x[zone], b = y[zone], attendu = copie(b);
+    for (const { p, a: va, b: vb } of ecarts(a, b, [], [])) {
+      if (typeof va === 'string' && typeof vb === 'string' && version(vb) === va) { compte[vb.includes('nils.v04.drapeaux@6') ? 'version' : 'identite']++; continue; }
+      exige(faux && zone === 'passages' && ECHO.test(p.join('/')) && va === undefined && vb === false, 'écart hors liste, ' + zone + ' ' + ou + ' : ' + p.join(' / '));
+      delete attendu['Appel du conducteur'][p[1]][p[2]].v04.drapeaux.releve_v04; compte.echo++;
+    }
+    // égalité à l'octet (ordre des clés compris), une fois les seuls écarts listés ramenés à la base
+    exige(egal(a, version(attendu)), 'différence à l\'octet, ' + zone + ' ' + ou);
+    if (!faux) exige(!JSON.stringify(b).includes('releve_v04'), '« releve_v04 » présent alors que la clé est absente de l\'appel, ' + zone + ' ' + ou);
+  }
+  exige(egal(x.requetes, y.requetes), 'requête différente ' + ou);
+  exige(egal(x.trajet, y.trajet), 'trajet différent ' + ou);
+}
+k('S1-2', 'releve_v04 absent ou écrit faux : à drapeaux égaux, requêtes au modèle et trajet identiques à l\'octet à la base ; sorties des nœuds, sortie, session, historique et appels de compétence identiques aux seuls écarts listés (version de liste, identité du candidat ; clé écrite par l\'appelant rendue par le déclencheur)', cand => {
+  let tours = 0, requetes = 0, terminaux = 0, ecrits = 0; const types = new Set(), compte = { version: 0, identite: 0, echo: 0 };
   for (const [np, p] of Object.entries(PROFILS)) for (const sc of Object.keys(SCENARIOS)) for (const explicite of [false, true]) {
     const b = jouer(BASE, p, sc, {}), s = jouer(cand, explicite ? Object.assign({}, p, { releve_v04: false }) : p, sc, {});
     exige(b.journal.length === s.journal.length, np + '/' + sc);
     b.journal.forEach((x, i) => {
-      const y = s.journal[i], ou = np + '/' + sc + '/tour ' + (i + 1) + (explicite ? '/faux explicite' : '');
-      exige(egal(x.requetes, y.requetes), 'requête différente ' + ou);
-      exige(egal(x.trajet, y.trajet), 'trajet différent ' + ou);
-      // le déclencheur rend l'appel tel quel : la clé « releve_v04: false » écrite par l'appelant y est la seule différence attendue en variante explicite
-      const sansCle = o => JSON.parse(JSON.stringify(o, (c, v) => (c === 'releve_v04' && v === false ? undefined : v)));
-      exige(egal(version(x.passages), version(sansCle(y.passages))), 'sortie de nœud différente ' + ou + ' : ' + chemins(version(x.passages), version(sansCle(y.passages)), '', []).slice(0, 4));
-      exige(egal(version(x.sortie), version(y.sortie)), 'sortie différente ' + ou);
-      exige(egal(version(x.session), version(y.session)) && egal(x.historique, y.historique), 'session ou historique différent ' + ou);
+      const y = s.journal[i], avant = compte.echo;
+      comparerEteint(x, y, explicite, np + '/' + sc + '/tour ' + (i + 1) + (explicite ? '/faux explicite' : ''), compte);
+      exige(compte.echo - avant === (explicite ? 1 : 0), 'écho du déclencheur attendu ' + (explicite ? 'une fois' : 'jamais'));
+      if (explicite) ecrits++;
       tours++; requetes += x.requetes.length; x.requetes.forEach(r => types.add(r.etape));
       if (x.passages['Appels (complément)']) types.add('complement'); if (x.trajet.includes('Voie directe ?') && !x.requetes.length) types.add('directe');
     });
   }
   exige(['redaction', 'reprise', 'complement', 'directe'].every(t => types.has(t)), 'type de tour non couvert : ' + [...types]);
-  // terminal aiguillage_seul
-  const t = { aiguillage_seul: true };
-  const b = H.executer(BASE, Object.assign({ v: 1, tour_id: 1, message: SIMPLE }, H.appelBanc('banc-s1-test', t)), {}), s = H.executer(cand, Object.assign({ v: 1, tour_id: 1, message: SIMPLE }, H.appelBanc('banc-s1-test', t)), {});
-  exige(egal(version(b.sortie), version(s.sortie)), 'terminal');
-  return tours + ' tours comparés, ' + requetes + ' requêtes identiques, 1 terminal';
+  // terminal aiguillage_seul, mêmes deux variantes
+  const appel = d => Object.assign({ v: 1, tour_id: 1, message: SIMPLE }, H.appelBanc('banc-s1-test', d));
+  const t = { aiguillage_seul: true }, tf = { aiguillage_seul: true, releve_v04: false };
+  for (const explicite of [false, true]) {
+    const avant = compte.echo;
+    comparerEteint(H.executer(BASE, appel(t), {}), H.executer(cand, appel(explicite ? tf : t), {}), explicite, 'terminal' + (explicite ? '/faux explicite' : ''), compte);
+    exige(compte.echo - avant === (explicite ? 1 : 0), 'écho au terminal');
+    terminaux++; if (explicite) ecrits++;
+  }
+  // écart de comportement déclaré : la même clé écrite faux est refusée par la base (drapeau inconnu), acceptée par le candidat (liste fermée @6)
+  const refus = H.executer(BASE, appel(tf), {}).sortie;
+  exige(refus.statut === 'appel_invalide' && refus.erreurs.join() === 'v04:drapeau_inconnu:releve_v04', 'refus de la base : ' + JSON.stringify(refus.erreurs));
+  exige(H.executer(cand, appel(tf), {}).sortie.statut === 'aiguillage_seul', 'candidat : clé écrite faux refusée');
+  exige(compte.echo === ecrits && compte.version > 0 && compte.identite > 0, 'comptes : ' + JSON.stringify(compte));
+  return tours + ' tours et ' + terminaux + ' terminaux comparés, ' + requetes + ' requêtes identiques à l\'octet ; écarts, liste fermée : version de liste ' + compte.version + ', identité du candidat ' + compte.identite + ', clé écrite par l\'appelant rendue par le déclencheur ' + compte.echo + ' (variantes « faux explicite » seules) ; clé absente : aucun « releve_v04 » ; base avec la clé écrite faux : refus';
 });
 
 k('S1-3', 'refus par le code : hors banc, sans chacun des deux prérequis, drapeau inconnu ; aucun appel au modèle ni à une compétence', cand => {

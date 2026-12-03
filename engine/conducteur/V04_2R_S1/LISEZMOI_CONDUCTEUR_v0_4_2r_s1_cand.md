@@ -20,6 +20,19 @@ Livré par DEVOS sous D-291 et D-293. **Non qualifié**, non importé, aucun app
 
 Les autres `src/` sont des copies à l'octet. 47 nœuds sont identiques ; 8 codes de nœuds v0.4 changent (le module des drapeaux y est embarqué). `diff/` de la base non repris.
 
+## Option désactivée : différence de comportement avec la base
+Éprouvé par `tests/tests_releve.js`, S1-2 (liste fermée d'écarts ; 80 tours et 2 terminaux, 112 requêtes). « Base » : candidat `4ec00b87…`, liste de drapeaux `@5`.
+
+| Appel (v04.v = 2, mêmes autres drapeaux) | Base | Cette version |
+|---|---|---|
+| clé `releve_v04` **absente** | référence | requêtes au modèle et trajet identiques à l'octet ; sorties des nœuds, sortie, session, historique et appels de compétence identiques aux deux seuls écarts de **version de liste** (`@5` vers `@6`) et d'**identité** (nom du workflow) ; aucun « releve_v04 » nulle part |
+| `releve_v04: false` **écrit** | **refusé** : `appel_invalide`, `v04:drapeau_inconnu:releve_v04` | **accepté**, comportement d'option éteinte ; mêmes deux écarts, plus un **écho** : le déclencheur « Appel du conducteur » rend l'appel reçu, `v04.drapeaux.releve_v04: false` compris. Constaté nulle part ailleurs |
+
+- Lu dans `src/drapeaux.js`, non éprouvé à part : écrite `false`, la clé n'exige ni banc ni prérequis (les deux contrôles ne portent que sur un drapeau allumé).
+- **Effet pratique** : un même appel qui porte la clé écrite `false` passe ici et est rejeté en entier par la base (retour arrière, bras de comparaison joué sur la base, appelant resté sur l'ancien candidat). L'acceptation ici ne prouve donc pas que la base l'accepte.
+- **Conduite pour un appelant** : pour éteindre, **ne pas écrire la clé**. N'écrire que `releve_v04: true`, au banc, vers cette version, avec `redaction_v04` et `comprehension_v04`. Ne jamais envoyer la clé à la base, vraie ou fausse. `mesure/entree_cas.js` suit déjà cette règle : bras T sans la clé, et `releve_v04` refusé dans les drapeaux du témoin.
+- A.3 ne liste que la version de liste et l'identité : l'acceptation de la clé écrite `false` et son écho découlent de l'ajout du drapeau à la liste fermée ; écart déclaré, à acter.
+
 ## Drapeaux
 Témoin (bras T) : `redaction_v04`, `comprehension_v04`, plus ceux que fixera la mesure. Relevé (bras R) : T et `releve_v04`. `chaine[0] = banc` obligatoire. Aucun profil de l'appelant n'allume ces drapeaux (hors périmètre).
 
@@ -64,7 +77,7 @@ Les échanges vont à l'historique, la question à `session.questions` (`q-<tour
 | `node ..\V04_2R\tests\run_tests_hors_ligne.js` (base, avant modification) | 313/313 ; les deux preuves réécrites (date seule) ont été remises à l'état commité |
 | `node tests\tests_releve.js` (S1-2 à S1-7, structure) | 15/15 |
 | `node tests\tests_mesure.js` (S1-8) | 7/7 |
-| `node tests\mutations.js` (S1-9) | 12/12 détectées |
+| `node tests\mutations.js` (S1-9) | 14/14 détectées (12/12 avant la reprise) |
 | `node tests\run_tests_hors_ligne.js` (suites héritées non modifiées) | 294/313 ; 19 divergences nommées : `tests/DIFF_TESTS_S1.txt` ; sortie en code 1 |
 | `node tests\preparer_projection.js <dossier neuf hors dépôt>` puis les suites de la projection | 312/313 ; reste le n° 19 |
 | `node build\assembler_candidat.js ..\CONDUCTEUR_28-11\GEL_C5_v0_1_1\export_conducteur_crSYXfMwpLb9zhEN_ea0847e1.json` | candidat ci-dessus |
@@ -85,6 +98,11 @@ Aucun fichier de `src/`, `build/`, `candidat/` ou `mesure/` changé : candidat i
 Deux points à arbitrer :
 - n° 19 : la revue dit « les quatre hérités inchangés ». Trois le sont à l'octet (`sha256_pur`, `blocs_v04`, `redaction_v04`) ; `drapeaux.js` est la copie modifiée de A.2 : le successeur exige qu'il soit égal à `src/drapeaux.js` et différent de la base. Son comportement hors `releve_v04` est éprouvé sur les 65 536 combinaisons (n° 2).
 - Terminal `aiguillage_seul` avec `releve_v04` et ses prérequis : aucune trace de relevé, mais le drapeau figure dans `traces.v04.drapeaux.actifs` (seul écart constaté sur « v0.4 Aiguillage »). Les successeurs 3 et 6 admettent cet écart et lui seul.
+
+## Reprise (D-310, D-313)
+Seuls `tests/tests_releve.js` (S1-2 réécrit en liste fermée d'écarts, refus de la base sur la clé écrite `false` éprouvé), `tests/mutations.js` (deux mutations de plus sur la clé écrite `false`), leurs deux preuves, cette notice et le manifeste changent. Candidat inchangé (`7e546dcd…`).
+Rejoués à la reprise : `tests_releve.js` 15/15 ; `mutations.js` 14/14, témoin sans mutation 0 échec. **Non rejoués à la reprise** : les autres suites ; leurs résultats ci-dessus sont ceux des passages antérieurs. La preuve `PREUVES_TESTS_SUCCESSEURS.txt`, réécrite entre-temps sans contrôle d'identité, est rétablie à l'état commité.
+Le décodage des réponses historiques (B.5) est écrit dans `preparation/HYBRIDE/adaptateur_jev/` ; voir son `LISEZMOI`.
 
 ## Précisions de contrat reflétées ici (revue §2 et §3 ; HYB-S1 v1 non modifié)
 - **A.3** : les « différences admises » visent le comportement drapeau éteint. La composition des modules embarqués (cinquième module `releve_v04` dans les deux « Requête OpenAI ») est une différence de structure découlant de A.2.

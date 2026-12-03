@@ -1,4 +1,4 @@
-NILS HYB-S1 — mutations ciblées (DEVOS) — 12/12 détectées ; témoin sans mutation : 0 échec
+NILS HYB-S1 — mutations ciblées (DEVOS) — 14/14 détectées ; témoin sans mutation : 0 échec
 
 [DÉTECTÉE] prérequis comprehension_v04 retiré  — contrôle visé S1-3 ; en échec : S1-3
 [DÉTECTÉE] prérequis redaction_v04 retiré  — contrôle visé S1-3 ; en échec : S1-3
@@ -8,6 +8,8 @@ NILS HYB-S1 — mutations ciblées (DEVOS) — 12/12 détectées ; témoin sans 
 [DÉTECTÉE] fuite du texte dans la réponse servie  — contrôle visé S1-5 ; en échec : S1-4, S1-5, S1-6, S1-7
 [DÉTECTÉE] drapeau éteint ignoré à la préparation et à la requête  — contrôle visé S1-2 ; en échec : S1-2, S1-4
 [DÉTECTÉE] drapeau éteint ignoré à la trace  — contrôle visé S1-2 ; en échec : S1-2, S1-6, S1-7
+[DÉTECTÉE] « releve_v04: false » ajouté à la liste des drapeaux tracée  — contrôle visé S1-2 ; en échec : S1-2, S1-6, S1-7
+[DÉTECTÉE] « releve_v04: false » écrit dans une sortie intermédiaire seulement  — contrôle visé S1-2 ; en échec : S1-2
 [DÉTECTÉE] « releve » placé après le texte  — contrôle visé S1-4 ; en échec : S1-4, S1-4 bis, S1-5, S1-6, S1-7
 [DÉTECTÉE] paragraphe altéré d'un caractère  — contrôle visé S1-4 ; en échec : S1-4, S1-4 bis, S1-5, S1-6, S1-7
 [DÉTECTÉE] schéma lu par l'adaptateur contraint (un relevé non conforme ferait refuser la réponse)  — contrôle visé S1-6 ; en échec : S1-4 bis, S1-5, S1-6, S1-7
