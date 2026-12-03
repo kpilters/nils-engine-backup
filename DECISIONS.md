@@ -2828,4 +2828,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D ATHÉNA] : conducteur anti-recopie inchangé ; `C8…` doit émettre `cc2.sources` non restituables ; intention par les seuls émetteurs existants ; banc de 14 cas puis 12 tours. **Écarts lus dans le code** (effet non éprouvé) : G-1 (parcours `comprendre` conservé après demande d'exercice), G-2 (complément traduit en `sentrainer`), G-5 (`causes` vide converti en NULL). **P-0 bloquant** : toute fenêtre tant qu'APP-4 reste sur `main`. Budget serré (12 tours).
 - **Ouverts** : trois arbitrages de Kris.
 - **Écart d'ATHÉNA** : deux recherches depuis la racine.
+
+## D-253. Cas de la mesure ENGINE/JEV écrits et figés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/QUAL-J_cas.md`, `.json` ; attendus hors dépôt, réservés à QUALYS.
+- [D QUALYS] : J1 (24), J2 (12), J3 (8), E (10), CJ-1 à CJ-5 ; référence FLASH et FOCUS ; seuil d'apport 15 points, fausses demandes 20 % au plus ; aucun appel, coût nul.
+- **Manque pour exécuter l'épreuve réelle** : K-J1 (GO de Kris), L-1 bis (contrats FLASH et FOCUS et décodeur), table de correspondance et titulaires CORE et JEV, adaptateur et appelant, premier appel, seconde annotation.
 - **Écart de POSÉIDON** : deux recherches depuis la racine ; aucun contenu réservé.
