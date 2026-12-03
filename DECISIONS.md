@@ -3156,6 +3156,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Conduite** : DEVOS d'abord (C-0, C-4, C-5, puis adaptateurs après contrôle B-3), QUALYS ensuite et seulement sans refus. Au premier nouveau refus, arrêt de toute la chaîne.
 - **Lancé** : DEVOS (C-0, C-4, C-5).
 
+## D-301. HYB-L4b : tests du décodeur JEV passés sur les copies
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `HYBRIDE\HYB-L4a_rapport.md`. Aucun refus.
+- **Résultat** : 18 tests annoncés passés ; invariants sur les réponses : 0 violation de garde, 1 cas signalé incohérent (non instruit), 2 lectures de `nb_demandes` non nettes. Copies non épinglées, intégrité non vérifiée.
+- **Suite** : adaptateur après L3 et contrôle des imports (B-3) ; QUALYS rejouera et instruira le cas incohérent à la qualification (L5). Copies à effacer ensuite.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.

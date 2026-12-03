@@ -46,3 +46,36 @@
 
 - ZEUS : soumettre le refus à SECURITY, seul à pouvoir réviser les commandes du §5. QUALYS ne devrait pas lancer C-4 avant cette révision : sa commande a la même forme (conséquence probable, non vérifiée).
 - Puis nouveau mandat pour C-4 et C-5.
+
+## 2026-12-03 : relance HYB-L4b (DEVOS, D-299, D-300)
+
+- Avis appliqué : `SEC-JEV-HL-2_avis.md` §3.1, préfixe [B2] redéfini à chaque appel, outil PowerShell, une commande par appel, `<qui>` = `devos`.
+- **Statut : C-0, C-4 et C-5 exécutées, aucun refus.** La section ci-dessus reste le constat de la première tentative.
+- **Mention obligatoire : copies non épinglées, intégrité non vérifiée.**
+
+| Commande | Code de sortie | Verdict |
+|---|---|---|
+| C-0 version de Node | pas d'erreur signalée par l'outil | conforme : `v22.22.3` |
+| C-4 tests du décodeur sous confinement | pas d'erreur signalée par l'outil | passée : 18 tests annoncés passés, aucun échec affiché |
+| C-5 invariants sous confinement | pas d'erreur signalée par l'outil | exécutée jusqu'à sa sortie ; compteurs ci-dessous |
+
+Aucun code de sortie numérique n'a été affiché ; aucune commande n'a été ajoutée pour le relever.
+
+Comptes agrégés de C-5, tels qu'affichés par le script :
+
+- violations de gardes : 0 ;
+- cas signalés incohérents : 1 (une incohérence) ;
+- valeurs `nb_demandes` qui ne sont pas des chaînes : 0 ;
+- cas signalés avec `nb_demandes` absent (lecture non nette) : 2 ;
+- série d'extraction de valeur : 20 entrées, 2 avec une valeur retenue, 18 sans valeur.
+
+C-5 n'affiche pas de verdict global. L'incohérence signalée et la répartition de la série d'extraction sont rapportées sans jugement de conformité : DEVOS ne les a comparées à aucun attendu.
+
+Portée et limites :
+
+- Établi pour ce jour et ce poste : avec le chemin écrit en noms longs, les deux scripts se chargent et s'exécutent sous `--permission`. Cela concorde avec l'hypothèse du nom court sur le refus précédent, sans la démontrer à lui seul.
+- Non établi : identité, provenance et stabilité des copies ; étendue du confinement (écriture, sous-processus) ; aucune coupure réseau technique. Ni mesure ni qualification ; le préalable J-a et T6 « sur copies épinglées » ne sont pas levés.
+- Non exécutés : C-1 à C-3 (déjà faites, non refaites), C-6 à C-9, adaptateurs, banc. État Git non contrôlé.
+- Copies laissées en place sous `jevhl\` (`src\` non modifié par cette mission) ; effacement non fait.
+- Fichier du dépôt écrit : ce rapport seul, non commité. 0 USD, aucun appel, aucune action distante.
+- Suite proposée : QUALYS peut dérouler le §3.2 de l'avis, DEVOS n'ayant rencontré aucun refus.
