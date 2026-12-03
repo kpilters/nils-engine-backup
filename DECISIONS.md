@@ -2142,3 +2142,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - Sur pièces (27 et 28/11, déclaré), « Appels » `QsgMYbHgIoSNeYG2` est une **copie de recette** distincte de la production ; SECURITY corrige l'hypothèse de SEC-NE-21. État au 03/12 à constater par l'export.
 - **Voie retenue** : ajout à la liste d'appelants de v0.4.2-r et d'un emplacement stable, par un outil distinct (GET puis PUT) **lancé par Kris**. Autorisés : écriture et tests hors ligne de l'outil, emplacement stable. **Exécution bloquée** jusqu'à E1 (accord), E2 (export conforme), E3 (avis sur l'outil).
 - **Fiche n° 7** complétée : parties C (export) et D (accord, que Kris peut donner sous condition d'E2 et E3 ; sinon il tombe).
+
+## D-160. Autorisation conditionnelle d'ouverture d'« Appels » ; Kris arbitre et autorise, il n'est pas opérateur
+
+- **Date** : 03/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS.
+- **Autorisé sous condition** : ouverture d'« Appels » dans le périmètre exact présenté (`SEC-O1_avis.md` §4). **Prend effet seulement après** : confirmation de l'isolation effective de la recette ; vérification des destinations des appels ; validation de l'outil par SECURITY.
+- **À étudier** : exécution de l'outil validé par HÉPHAÏSTOS lui-même, sous autorisation explicite.
+- **Challenge de la fiche n° 7** : partie A (POSÉIDON, SECURITY), partie B (POSÉIDON), partie C (HÉPHAÏSTOS) : réaliser directement ce que les autorisations existantes couvrent ; aucun contournement, aucun droit élargi, aucune modification sans autorisation. Pour tout geste restant : ce qui est impossible, la raison, le geste minimal. Aucun nouvel audit général.
+- **Principe** : Kris est responsable des arbitrages et des autorisations, non l'opérateur technique.
