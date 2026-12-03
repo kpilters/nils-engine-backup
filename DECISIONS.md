@@ -2233,3 +2233,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - La délégation à ATHÉNA d'une lecture ciblée de G: (`02_GOLF_INTELLIGENCE`, `05_SKILLS`) pour chercher les sources du graphe EOS a été **refusée par le contrôle de permissions** (motif : accès non autorisé). L'autorisation de lecture de Kris du 03/12 (D-143) ne visait que le dossier MNEMO et la note sur l'oubli.
 - **Non contourné** : aucune reformulation, aucun autre agent ni outil. Aucune lecture de G: tant que Kris n'a pas autorisé ce périmètre.
 - Cycle n° 2 de l'outil d'écriture et question à Kris : en attente de la lecture des copies (EOS-P0, DEVOS).
+
+## D-171. Chemin EOS précisé ; question regroupée soumise à Kris (R1, R2, G)
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur `EOS-P0_lecture.md` et `SEC-EOS-phrases.md`.
+- « Appels » **remplace** la question par les **15 codes fixes** : après ouverture d'« Appels » et publication de `ahNoCB9QJL9cEMRG`, un tour obtiendrait les 15 fiches, quel que soit le sujet [sur le code lu, non démontré]. Ce n'est pas une recherche.
+- **R1, R2 et la lecture de G: BLOQUÉES** par SECURITY jusqu'à la phrase de Kris (et, pour R1 et R2, un outil qualifié). HÉPHAÏSTOS pourrait exécuter sans geste de Kris.
+- **R3** (export de production) : seulement si les sources manquent. **R4** (installation du graphe en recette) : sera nécessaire quelle que soit la source (aucun agent ne peut créer ces objets) ; à demander plus tard avec le script relu.
+- Le rapport de SECURITY a été signalé par le harnais pour une mention de fichier de configuration : c'est un constat de lecture, aucune configuration n'est modifiée.
