@@ -3092,6 +3092,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Maintenu** : aucun calcul d'empreinte par les agents sur les fichiers JEV de G: ni sur leurs copies (refus D-276, D-281, texte D-284) ; K-J1 non accordé.
 - **Lancé** : ATHÉNA (contrat de la version de comparaison et de l'adaptateur), SECURITY (avis d'exécution hors ligne), QUALYS (v3 des règles de QUAL-J). DEVOS après le contrat.
 
+## D-292. SEC-JEV-HL : exécution hors ligne autorisée sous conditions ; copie par Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS ; `HYBRIDE\SEC-JEV-HL_avis.md`.
+- **Autorisé** : développement des adaptateurs sur lectures inventées ; exécutions sur copies (DEVOS, QUALYS) sous B-1 à B-6, Node épinglé avec confinement. **Bloqué** : copie depuis G: par un agent, toute empreinte ou substitut, appel, copie au dépôt.
+- **Geste de Kris** : copie des douze fichiers par lui, hors Claude (avis §3). Pas de coupure réseau technique ; copies non épinglées, intégrité non vérifiée.
+- **Écart signalé** : SECURITY a lu `.claude\settings.json`, hors inventaire du mandat, pour établir les refus applicables à la copie (compte rendu marqué par l'outil sur ce motif). Aucune modification.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
