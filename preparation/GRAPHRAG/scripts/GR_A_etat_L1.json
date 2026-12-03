@@ -1,0 +1,45 @@
+{
+  "_lire": "Etat initial d'EOS Recette attendu par les gardes. Constats L-1 (D-235) et complement catalogue du 03/12/2026 (GR-03 ter : definitions exactes des contraintes et cles etrangeres referentes). role_c8 : etabli (B-b levee), piece citee dans source_role_c8 (D-241). S'il est vide, les scripts s'arretent a la garde G0b.",
+  "l1_integree": true,
+  "source_l1": "preparation/GRAPHRAG/L-1_catalogue.md (D-235) et complement catalogue GR-03 ter",
+  "role_c8": "n8n_recette_eos",
+  "source_role_c8": "SEC-GR-REVUE §1 ; D-088 ; INTERVENTION_KRIS_04 étape 2 (O-4)",
+  "schema_vector": "extensions",
+  "kg_noeud": {
+    "proprietaire": "postgres",
+    "rls": true,
+    "colonnes": [
+      "id:text:1", "type:text:1", "secteur:text:0", "libelle:text:1", "description:text:0", "attributs:jsonb:1",
+      "statut:text:1", "version:int4:1", "ontologie_version:int4:1", "propose_par:text:1", "origine:jsonb:0",
+      "valide_par:text:0", "valide_le:timestamptz:0", "doublon_de:text:0", "similarite_doublon:numeric:0",
+      "cree_le:timestamptz:1", "maj_le:timestamptz:1"
+    ],
+    "contraintes": [
+      { "nom": "kg_noeud_pkey", "definition": "PRIMARY KEY (id)" },
+      { "nom": "kg_noeud_check", "definition": "CHECK (((statut <> 'valide'::text) OR (valide_par IS NOT NULL)))" },
+      { "nom": "kg_noeud_statut_check", "definition": "CHECK ((statut = ANY (ARRAY['propose'::text, 'valide'::text, 'retire'::text])))" },
+      { "nom": "kg_noeud_type_check", "definition": "CHECK ((type = ANY (ARRAY['symptome'::text, 'cause'::text, 'question'::text, 'levier'::text, 'famille'::text, 'exercice'::text])))" },
+      { "nom": "kg_noeud_doublon_de_fkey", "definition": "FOREIGN KEY (doublon_de) REFERENCES kg_noeud(id)" },
+      { "nom": "kg_noeud_ontologie_version_fkey", "definition": "FOREIGN KEY (ontologie_version) REFERENCES kg_ontologie(version)" },
+      { "nom": "kg_noeud_secteur_fkey", "definition": "FOREIGN KEY (secteur) REFERENCES conseil_secteurs(secteur)" }
+    ],
+    "index": ["kg_noeud_type_secteur"],
+    "politiques": [],
+    "droits": ["nils_poseidon_lecture:SELECT"]
+  },
+  "kg_ontologie": {
+    "proprietaire": "postgres",
+    "rls": true,
+    "colonnes": ["version:int4:1"],
+    "contraintes": [
+      { "nom": "kg_ontologie_pkey", "definition": "PRIMARY KEY (version)" }
+    ],
+    "index": [],
+    "politiques": [],
+    "droits": ["nils_poseidon_lecture:SELECT"]
+  },
+  "conseil_secteurs": {
+    "colonnes": ["secteur:text:1"]
+  },
+  "cles_referentes": ["public.objectif_cellule|objectif_cellule_question_noeud_fkey|kg_noeud|aa"]
+}

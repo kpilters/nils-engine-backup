@@ -2747,4 +2747,28 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D SECURITY] : rôle de `C8…` établi (`n8n_recette_eos`, lecture de Kris du 30/11, D-088) ; scripts sans défaut bloquant au texte ; gel, fusion et geste SQL bloqués jusqu'à régénération, QUALYS (dont les cinq SHA-256 des JSON) et avis final. Condition ajoutée à O-5 : relire le credential de `C8…` avant publication.
 - **Écarts** : recherche de noms depuis la racine (SECURITY) ; recherche de POSÉIDON ayant probablement englobé le dossier des migrations, fichier bloqué compris.
 - **Lancé** : POSÉIDON (rôle, ajout des contrôles manquants, régénération).
+
+## D-242. Scripts du lot A régénérés avec le rôle établi ; qualification lancée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/GR-03_rapport.md`.
+- [D POSÉIDON] : rôle renseigné, contrôles ajoutés, script de fermeture des droits proposé ; 176 contrôles statiques sans échec ; aucun PostgreSQL. Aucun refus.
+- **Lancé** : QUALYS (qualification, dont les SHA-256 des cinq JSON et la grille L-2).
+
+## D-243. Scripts du lot A refusés par QUALYS sur un motif ; correction
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/QUAL-GR.md`.
+- [D QUALYS] : **refusé** (E-QG-1, cycle 1) : trois textes de la colonne `nils_reglages.note` sans source admise. Le reste conforme : empreintes, cinq JSON égaux à la référence, 176 contrôles rejoués, 163 contrôles indépendants, fidélité admise par l'outil de lecture ; 18 cas de comportement figés.
+- **Décision de ZEUS** : charger `note` à nul (rien d'inventé ni d'origine incertaine) ; le cas B03 n'est pas passé (couvert par le contrôle de fidélité de la fonction).
+
+## D-244. Scripts du lot A acceptés par QUALYS (cycle 2) ; avis final SECURITY lancé
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/QUAL-GR-2.md`.
+- [D QUALYS] : **accepté**, hors base : huit empreintes égales au rapport, cinq JSON égaux à la référence, 182 contrôles rejoués, 182 contrôles indépendants sans échec ; cas L-2 inchangés ; fidélité attendue `52f8fc25…`.
+- **Lancé** : avis final de SECURITY et fiche de la séance SQL.
+
+## D-245. Scripts du graphe gelés, commités ; séance SQL (partie graphe) autorisée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/GRAPHRAG/SEC-GR-FINAL.md`, `SEANCE_SQL_KRIS.md`.
+- [D SECURITY] : huit empreintes égales ; gel, commit et geste SQL de Kris **autorisés** (essai annulé d'abord) ; retrait autorisé sur anomalie ; fermeture non autorisée à l'exécution. B-c levée par le commit ci-joint. Restent B-d, B-e, B-f et O-5.
+- Partie MNÉMO de la séance : non autorisée à ce jour (revue arrêtée, D-239).
 - **Écart de POSÉIDON** : deux recherches depuis la racine ; aucun contenu réservé.
