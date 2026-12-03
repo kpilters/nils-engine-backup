@@ -2542,3 +2542,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MAINTENANCE/QUAL-MAINT.md`.
 - [D QUALYS] : remise à Kris **refusée** : deux copies de définitions affaiblissent la règle « un programme par commande » au-delà de la doctrine ; la conduite de ZEUS après refus omet deux conditions ; application et retour arrière du script non essayables (confirmation au clavier). Vérifié : réglage préparé valide (36/2/213), 168 refus actuels conservés, aucune règle `allow` de commande.
 - **En cours** : correction par SECURITY (MAINT-03), puis requalification.
+
+## D-213. Requalification du paquet de maintenance interrompue par un refus ; aucun verdict
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur compte rendu QUALYS (cycle 2 ; livrable non écrit).
+- **Refus** [D QUALYS] : commande de diagnostic de son propre outil, sur une arborescence factice, citant `.claude\agents` ; cause probable : notre règle `deny` sur ce motif. Arrêt, aucune autre voie. Écart de forme déclaré : une première commande avec un tube.
+- **Établi avant l'arrêt** [D QUALYS] : E1 et E2 levés ; aucune nouvelle différence affaiblissant au-delà de la doctrine ; nombres de lignes conformes ; réglage préparé 36/2/213, 168 refus actuels repris ; refus des paramètres d'essai sur le dépôt réel (lecture du code). **Non exécuté** : application, retours arrière, témoins, nettoyage sur arbre factice ; empreintes de fin.
+- **Reprise** : le motif touche une protection ; elle revient à Kris.
