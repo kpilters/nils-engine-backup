@@ -2361,3 +2361,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - Coût 0,024778 USD ; `ENV-QUALYS` 5,903132 sur 15.
 - Hors dépôt, à décider : `C:\NILS\campagnes\n8n_travail\v2tours_exec_A_252891.json` contient les textes des fiches.
 - **ZEUS** : avis SECURITY demandé (écart au sens de R1 ou non, restauration, fichier de travail). Aucun nouveau tour d'ici là.
+
+## D-188. SEC-V2-TOUR : défaut dans la rédaction du conducteur ; fiches laissées publiées ; nouveaux tours bloqués
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-V2-TOUR_avis.md`.
+- [D SECURITY] : écart de restitution réel ; retour des fiches (`GO_PUB_R1_R01`) non dû selon son interprétation, permis par précaution, non recommandé ; une lecture large de « au moindre écart » reste défendable : porté à Kris. **BLOQUÉS** : tout nouveau tour dont la rédaction est nourrie de fiches non restituables, et le service de nouveaux contenus non restituables du graphe.
+- **Levée** : contrôle déterministe dans le code, avant service, contre tous les passages non restituables reçus ; seuil proposé de 8 mots consécutifs ; trace sans texte ; qualifié par QUALYS puis vu par SECURITY.
+- Fichier d'exécution `v2tours_exec_A_252891.json` : conservé pour QUALYS, puis supprimé par HÉPHAÏSTOS au plus tard à la clôture du jalon EOS.
+- **ZEUS** : contrat du contrôle de recopie demandé à ATHÉNA (aucun développement avant contrat).
