@@ -185,6 +185,22 @@ function Test-AppelsGoRefLibre {
     if (Test-Path -LiteralPath (Join-Path (Join-Path $Dossier 'go') ($GoRef + '.consomme'))) { Stop-N8nRefus 'D3' 'reference -GoRef deja consommee (usage unique) ; aucune ecriture.' }
 }
 
+function Get-AppelsTracesSauvegarde {
+    # Lignes que "ecrire" a consignees au journal de l'outil au moment de produire CETTE sauvegarde : meme nom de fichier, meme empreinte.
+    # Journal absent ou ligne illisible : aucune trace. Rend les etats d'avant ecriture consignes.
+    param([string]$Dossier, [string]$Nom, [string]$Sha)
+    $res = New-Object System.Collections.ArrayList
+    $f = Join-Path $Dossier $script:AppelsNomJournal
+    if (Test-Path -LiteralPath $f -PathType Leaf) {
+        foreach ($ligne in [System.IO.File]::ReadAllLines($f, $script:Utf8)) {
+            try { $o = ConvertFrom-Json -InputObject $ligne } catch { continue }
+            if ((Get-N8nChaine $o 'outil') -ceq 'appels_ajouter_appelants' -and (Get-N8nChaine $o 'mode') -ceq 'ecrire' -and (Get-N8nChaine $o 'resultat') -ceq 'avant_ecriture' -and
+                (Get-N8nChaine $o 'sauvegarde') -ceq $Nom -and (Get-N8nChaine $o 'sauvegarde_sha256') -ceq $Sha) { [void]$res.Add([string](Get-N8nChaine $o 'etat_avant')) }
+        }
+    }
+    return , $res.ToArray()
+}
+
 function Complete-AppelsRestauration {
     # Conclusion d'une restauration : code attendu si confirmee, code 4 sinon (arret, Kris prevenu avec l'emplacement de la sauvegarde).
     param($Resultat, [int]$CodeConfirme, [string]$Sauvegarde)
@@ -225,7 +241,7 @@ function Invoke-AppelsEcrire {
     Write-N8nLigne ('sauvegarde=' + $sv.Chemin)
     Write-N8nLigne ('sauvegarde_sha256=' + $sv.Sha)
     # Le journal doit etre inscriptible avant d'ecrire : une erreur ici arrete avant le PUT.
-    Write-AppelsJournal -Dossier $Dossiers.Journal -Champs ([ordered]@{ outil = 'appels_ajouter_appelants'; mode = 'ecrire'; go_ref = $GoRef; resultat = 'avant_ecriture'; etat_avant = $Suivi.EtatAvant; sauvegarde_sha256 = $sv.Sha; corps_sha256 = (Get-N8nSha256 -Texte $corps) })
+    Write-AppelsJournal -Dossier $Dossiers.Journal -Champs ([ordered]@{ outil = 'appels_ajouter_appelants'; mode = 'ecrire'; go_ref = $GoRef; resultat = 'avant_ecriture'; etat_avant = $Suivi.EtatAvant; sauvegarde = (Split-Path -Leaf $sv.Chemin); sauvegarde_sha256 = $sv.Sha; corps_sha256 = (Get-N8nSha256 -Texte $corps) })
     Use-AppelsGoRef -Dossier $Dossiers.Journal -GoRef $GoRef
 
     # A partir d'ici, toute anomalie conduit a la restauration.
@@ -274,6 +290,11 @@ function Invoke-AppelsRestaurer {
     if ((Get-N8nChaine $ref 'id') -cne $script:AppelsCibleEcriture -or (Get-N8nChaine $s 'callerPolicy') -cne 'workflowsFromAList' -or ([string](Get-N8nChaine $s 'callerIds')).Trim() -cne $script:AppelsAppelantAttendu -or (Get-N8nBrut $ref 'active') -isnot [bool]) {
         Stop-N8nRefus 'D9' 'la sauvegarde n est pas un etat d origine de la cible (identifiant, politique, appelant unique).'
     }
+    # Authenticite : seule une sauvegarde consignee par "ecrire" au journal de l'outil (nom, empreinte, etat d'avant ecriture) est admise.
+    $traces = Get-AppelsTracesSauvegarde -Dossier $Dossiers.Journal -Nom $Sauvegarde -Sha $EmpreinteSauvegarde
+    if ($traces.Count -eq 0) { Stop-N8nRefus 'D10' 'sauvegarde non consignee par une ecriture au journal de l outil ; aucune ecriture.' }
+    $hors = @(Get-N8nNoms $ref | Where-Object { $script:AppelsChampsSauvegarde -cnotcontains $_ })
+    if ($hors.Count -gt 0 -or $traces -cnotcontains (Get-AppelsEmpreinteEtat $ref)) { Stop-N8nRefus 'D11' 'la sauvegarde ne correspond pas a l etat d avant ecriture consigne ; aucune ecriture.' }
     $avant = Get-AppelsWorkflow -Id $script:AppelsCibleEcriture
     Write-N8nLigne ('avant : ' + (Format-AppelsEtat $script:AppelsCibleEcriture $avant.Wf))
     $Suivi.EtatAvant = Get-AppelsEmpreinteEtat $avant.Wf
@@ -282,6 +303,9 @@ function Invoke-AppelsRestaurer {
     $e = Compare-AppelsEtat -Ref $ref -Lu $avant.Wf -Appelants $origine
     if ($e.Count -eq 0) { Write-N8nLigne 'RIEN A RESTAURER : l etat actuel correspond a la sauvegarde ; aucune ecriture, -GoRef non consommee.'; return 0 }
     Write-N8nLigne ('ecarts avec la sauvegarde : ' + ($e -join ',') + '.')
+    # Restaurer ne revient que sur la liste d'appelants et la publication : nom, noeuds, connexions et autres reglages lus en direct doivent etre ceux de la sauvegarde.
+    $autres = @($e | Where-Object { @('callerIds', 'publication') -cnotcontains $_ })
+    if ($autres.Count -gt 0) { Stop-N8nRefus 'D12' ('l etat lu differe de la sauvegarde au-dela de la liste d appelants et de la publication : ' + ($autres -join ',') + ' ; aucune ecriture.') }
     $sv = Save-AppelsEtat -Dossier (Join-Path $Dossiers.Sortie 'sauvegardes') -Texte $avant.Texte -GoRef $GoRef -Genre 'restauration'
     if ($sv.Chemin) { Write-N8nLigne ('sauvegarde_etat_remplace=' + $sv.Chemin) } else { Write-N8nLigne 'etat remplace non sauvegarde : motif de secret.' }
     Write-AppelsJournal -Dossier $Dossiers.Journal -Champs ([ordered]@{ outil = 'appels_ajouter_appelants'; mode = 'restaurer'; go_ref = $GoRef; resultat = 'avant_ecriture'; etat_avant = $Suivi.EtatAvant; sauvegarde_sha256 = $EmpreinteSauvegarde })

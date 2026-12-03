@@ -12,7 +12,9 @@ Deux outils distincts (SEC-KRIS07 : « une autorisation, oui ; un seul outil, no
 
 - Aucun paramètre. Quatre `GET` : `QsgMYbHgIoSNeYG2`, `C8GrPyxjt2ZQcyGs`, `ahNoCB9QJL9cEMRG`, `sTxAGrW9Zt5mpnQn`. Un seul lancement (mandat).
 - Copies réduites dans un dossier neuf `C:\NILS\apports\APPELS\lecture_<horodatage UTC>\<id>.json`, jamais écrasées. Champs conservés (liste blanche) : `id`, `name`, `active`, `isArchived`, `versionId`, `activeVersionId`, `createdAt`, `updatedAt`, `nodes`, `connections`, `settings`, valeurs recopiées à l'octet ; `activeVersion` (sans auteurs) seulement si le publié diffère ou reste inconnu. Tout le reste (`pinData`, `staticData`, `shared`, `meta`, `tags`…) est retiré.
-- Motifs de SEC-O1 §3, plus la clé en place, contrôlés avant écriture : un résultat, aucun fichier pour ce workflow ; seuls le code du motif et le nom du nœud sortent. Les motifs ne prouvent pas l'absence de secret : second contrôle par SECURITY avant lecture.
+- Motifs de SEC-O1 §3, plus la clé en place, contrôlés avant écriture : un résultat, aucun fichier pour ce workflow ; seuls sortent le code du motif, le nom du nœud et le type de champ (`champ=...`). Les motifs ne prouvent pas l'absence de secret : second contrôle par SECURITY avant lecture.
+- Bornes (règle commune au lecteur et à l'outil d'écriture) : `sk-` n'est pas pris au milieu d'un mot (`task-…`, `risk-…`, `disk-…`) ; `sbp_` et `sb_secret_` ne sont pas pris après une lettre, un chiffre ou `_` (`kb_sbp_…`). Une borne est admise après un échappement écrit en clair (`\n`, `\uXXXX`, `%XX`). Collé à un autre mot, un préfixe reste pris s'il est suivi d'une forme longue : `sk-` puis 32 lettres ou chiffres d'affilée, `sk-proj-`, `sk-svcacct-`, `sk-admin-` puis 80 caractères, `sk-ant-<type><nn>-` puis 40 ; `sbp_` (ou `sbp_oauth_`) puis 40 hexadécimaux ; `sb_secret_` puis 20 caractères avec une majuscule dans les 41 premiers. Limite : un secret collé à un mot et hors de ces formes (tronqué, format inconnu) n'est pas vu.
+- Types de champ (vocabulaire fixe, premier champ reconnu sur le chemin) : `code`, `invite_ou_texte`, `url`, `entete`, `requete`, `corps`, `valeur_affectee`, `reference_credential`, `notes`, `nom`, `reglages`, `connexions`, `nom_de_cle`, `texte_brut`, `autre`. Ni la valeur ni le nom de la clé ne sortent.
 - Console : `publie`, `brouillon_differe`, `callerPolicy`, `callerIds`, `etat` (empreinte d'état), `fichier_sha256`. Journal : `C:\NILS\journaux\appels\appels_journal.jsonl`.
 - Codes : 0 quatre copies ; 1 échec technique sur une cible au moins (les autres sont traitées) ; 2 refus (secret ou politique).
 - Les copies contiennent les adresses et chemins présents dans les nœuds : lecture par SECURITY puis DEVOS seuls, rien dans le dépôt.
@@ -34,6 +36,21 @@ Deux outils distincts (SEC-KRIS07 : « une autorisation, oui ; un seul outil, no
 4. SECURITY revoit ce diff et la nouvelle empreinte ; fusion.
 
 L'outil ne reçoit aucun identifiant au lancement. Il refuse la constante non complétée, mal formée (16 lettres ou chiffres) ou égale à un identifiant connu. Il ne lit pas l'emplacement : il n'émet rien hors de la cible (SEC-O1 E3) ; périmètre et inactivité sont établis par les étapes 2 et 4.
+
+### Ce que `restaurer` accepte
+
+Il ne revient que sur la liste d'appelants et la publication. Refus, sans écriture ni référence consommée, si :
+
+| Code | Condition |
+|---|---|
+| D8 | nom de fichier hors motif, fichier absent, empreinte différente |
+| D9 | pas un état d'origine (identifiant, politique, appelant `crSYXfMwpLb9zhEN` seul, publication lisible) |
+| D10 | aucune ligne `ecrire` / `avant_ecriture` du journal de l'outil ne porte ce nom de fichier et cette empreinte (journal absent compris) |
+| D11 | champ étranger dans la sauvegarde, ou état recalculé différent de l'état d'avant écriture consigné |
+| D5 | état lu différent de `-EtatAttendu` |
+| D12 | nom, nœuds, connexions, autres réglages, politique, archivage, données ou contenu publié lus en direct différents de la sauvegarde, ou workflow devenu actif |
+
+Conséquence : si l'instance a modifié autre chose que la liste ou la publication (par exemple un réglage ajouté par le `PUT`), `restaurer` refuse : retour à ZEUS et Kris, avec le chemin de sauvegarde. La restauration automatique pendant `ecrire` n'est pas changée. Limite : le journal et les sauvegardes sont de simples fichiers du même compte Windows ; une trace fabriquée n'est pas détectée en tant que telle, mais D12 interdit alors toute autre définition que celle lue en direct.
 
 ### Appels
 

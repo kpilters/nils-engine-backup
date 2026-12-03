@@ -397,6 +397,147 @@ T 'D' 'code : un seul point d ecriture, cible constante, ni suppression, ni depu
     ($srcEC -cnotmatch 'DELETE|PATCH|deactivate|Send-N8n\b') -and (([regex]::Matches($srcEC, '& \$script:Ctx\.Transport')).Count -eq 1) -and ($srcEC -match "function Send-AppelsEcriture \{[^}]*?param\(\[string\]\`$Action, \[string\]\`$Corps\)") -and ($srcEC -cnotmatch "'any'")
 }
 
+# ================================================================== V2-ACCES-C1 : bornes des motifs, type de champ, authenticite de la sauvegarde
+function Get-Codes { param([string]$Texte) New-AppelsContexte; $c = @{}; Add-AppelsCodesTexte $Texte $c; $script:Ctx = $null; return (@($c.Keys | Sort-Object) -join ',') }
+$Sk = 's' + 'k-'; $Sbp = 'sb' + 'p_'; $Sbs = 'sb_sec' + 'ret_'
+$Hex = 'a1' * 20
+$ordinaires = @(('ta' + $Sk + 'oriented_dialogue_policy_v2'), ('ri' + $Sk + 'assessment-and-mitigation-plan'), ('di' + $Sk + 'usage-monitoring-threshold-alert'),
+    ('Une ta' + $Sk + 'internationalization-of-the-agent ici'), ('kb_' + $Sbp + 'x'), ('kb_' + $Sbp + 'recherche_semantique'), ('kb_' + $Sbs + 'x'), ('u' + $Sbs + 'rotation_policy_document'))
+$i = 0
+foreach ($o in $ordinaires) {
+    $i++; $script:Cas = $o
+    T 'C' ('borne : texte ordinaire n ' + $i + ' non pris pour un secret') { (Get-Codes $script:Cas) -ceq '' }
+}
+$vrais = [ordered]@{
+    'sk seul' = @(($Sk + $Faux), 'CLE_SK'); 'sk apres espace' = @(('cle ' + $Sk + $Faux), 'CLE_SK'); 'sk apres egal' = @(('K=' + $Sk + $Faux), 'CLE_SK')
+    'sk apres souligne' = @(('K_' + $Sk + $Faux), 'CLE_SK'); 'sk apres tiret' = @(('K-' + $Sk + $Faux), 'CLE_SK'); 'sk apres saut de ligne ecrit' = @(('a\n' + $Sk + $Faux), 'CLE_SK')
+    'sk apres %3D' = @(('k%3D' + $Sk + $Faux), 'CLE_SK'); 'sk apres "' = @(('k"' + $Sk + $Faux), 'CLE_SK')
+    'sk colle, forme longue' = @(('x' + $Sk + ('Ab1' * 16)), 'CLE_SK'); 'sk de projet colle' = @(('x' + $Sk + 'proj-' + ('Ab1_' * 30)), 'CLE_SK')
+    'sk de service colle' = @(('x' + $Sk + 'svcacct-' + ('Ab1-' * 30)), 'CLE_SK'); 'sk ant colle' = @(('x' + $Sk + 'ant-api03-' + ('Ab1_' * 20)), 'CLE_SK')
+    'sbp seul' = @(($Sbp + $Hex), 'CLE_SUPABASE'); 'sbp prefixe seul a la borne' = @(('jeton ' + $Sbp + 'x'), 'CLE_SUPABASE'); 'sbp apres saut de ligne ecrit' = @(('a\n' + $Sbp + 'x'), 'CLE_SUPABASE')
+    'sbp colle apres souligne' = @(('kb_' + $Sbp + $Hex), 'CLE_SUPABASE'); 'sbp colle a une lettre' = @(('x' + $Sbp + $Hex), 'CLE_SUPABASE'); 'sbp oauth colle' = @(('x_' + $Sbp + 'oauth_' + $Hex), 'CLE_SUPABASE')
+    'sb secret seul' = @(($Sbs + $Faux), 'CLE_SUPABASE'); 'sb secret apres egal' = @(('K=' + $Sbs + 'x'), 'CLE_SUPABASE'); 'sb secret colle, forme longue' = @(('K_' + $Sbs + ('aB3_' * 8)), 'CLE_SUPABASE')
+}
+foreach ($k in $vrais.Keys) {
+    $script:Cas = $vrais[$k]
+    T 'C' ('borne : ' + $k + ' toujours detecte') { (Get-Codes $script:Cas[0]) -ceq $script:Cas[1] }
+}
+function New-NoeudTexte { param([string]$Params) return ('[{"name":"N","type":"x","parameters":{' + $Params + '}}]') }
+T 'C' 'textes ordinaires dans une definition : lecture complete et ecriture confirmee (regle partagee)' {
+    $n = New-NoeudTexte ('"options":{"systemMessage":"' + ($ordinaires -join ' ').Replace('\', '\\') + '"}')
+    Reset-Sim (New-Wf @{ noeuds = $n; liens = '{}' }); $a = Lire
+    Reset-Sim (New-Wf @{ noeuds = $n; liens = '{}' }); $b = Ecrire
+    ($a.Code -eq 0) -and (@(Get-Fichiers $a.Base).Count -eq 4) -and ($b.Code -eq 0)
+}
+T 'C' 'cle a la borne dans une definition : refus du lecteur et de l outil d ecriture' {
+    $n = New-NoeudTexte ('"v":"a\n' + $Sbp + $Hex + '"')
+    Reset-Sim (New-Wf @{ noeuds = $n; liens = '{}' }); $a = Lire
+    Reset-Sim (New-Wf @{ noeuds = $n; liens = '{}' }); $b = Ecrire
+    ($a.Code -eq 2) -and $a.Texte.Contains('CLE_SUPABASE | N | champ=autre') -and ($b.Code -eq 2) -and ($b.Texte -match 'REFUS D7') -and $b.Texte.Contains('CLE_SUPABASE | N | champ=autre') -and (-not ($a.Texte + $b.Texte).Contains($Hex))
+}
+$champs = [ordered]@{
+    'code' = ('"jsCode":"const k = ''' + $Sk + $Faux + ''';"'); 'invite_ou_texte' = ('"options":{"systemMessage":"voici ' + $Sk + $Faux + '"}')
+    'url' = ('"url":"https://hote.exemple.test/?k=' + $Sk + $Faux + '"'); 'entete' = ('"headerParameters":{"parameters":[{"name":"X-Perso","value":"' + $Sk + $Faux + '"}]}')
+    'valeur_affectee' = ('"assignments":{"assignments":[{"name":"k","value":"' + $Sk + $Faux + '"}]}'); 'nom_de_cle' = ('"' + $Sk + $Faux + '":1')
+    'autre' = ('"CLE_PERSO_DE_TEST":"' + $Sk + $Faux + '"')
+}
+foreach ($k in $champs.Keys) {
+    $script:Cas = @($k, $champs[$k])
+    T 'C' ('type de champ ' + $k + ' : motif et type seuls, ni valeur ni nom de cle') {
+        Reset-Sim (New-Wf @{ noeuds = (New-NoeudTexte $script:Cas[1]); liens = '{}' }); $r = Lire
+        ($r.Code -eq 2) -and ($r.Texte -cmatch ('motif \| noeud : CLE_SK \| N \| champ=' + $script:Cas[0] + '(\r?\n|$)')) -and ($r.Texte -cnotmatch 'AAAAAAAA|CLE_PERSO_DE_TEST|X-Perso')
+    }
+}
+T 'C' 'type de champ hors noeud : reglages' {
+    Reset-Sim (New-Wf @{ reglages = ('{"callerPolicy":"any","note":"' + $Sk + $Faux + '"}') }); $r = Lire
+    ($r.Code -eq 2) -and $r.Texte.Contains('CLE_SK | (hors noeud) | champ=reglages')
+}
+
+function Get-FichierSauvegarde { param($E) return (Join-Path $E.Base ('apports\sauvegardes\' + $E.P.Sauvegarde)) }
+function Get-FichierJournal { param($E) return (Join-Path $E.Base 'journal\appels_journal.jsonl') }
+function Edit-Sauvegarde { param($E, [string]$De, [string]$Vers) $f = Get-FichierSauvegarde $E; $t = [System.IO.File]::ReadAllText($f, $U8); if (-not $t.Contains($De)) { throw 'motif de test absent' }; [System.IO.File]::WriteAllText($f, $t.Replace($De, $Vers), $U8); $E.P.EmpreinteSauvegarde = Get-AppelsShaFichier $f }
+function Add-TraceFausse {
+    # Adversaire qui sait aussi ecrire le journal.
+    param($E, [string]$Etat = '')
+    if (-not $Etat) { $Etat = Get-AppelsEmpreinteEtat (ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText((Get-FichierSauvegarde $E), $U8))) }
+    $l = ConvertTo-Json -Compress -InputObject ([ordered]@{ outil = 'appels_ajouter_appelants'; mode = 'ecrire'; resultat = 'avant_ecriture'; etat_avant = $Etat; sauvegarde = $E.P.Sauvegarde; sauvegarde_sha256 = $E.P.EmpreinteSauvegarde })
+    [System.IO.File]::AppendAllText((Get-FichierJournal $E), ($l + "`n"), $U8)
+}
+function Test-Refus { param($R, [string]$Code, $E, [string]$Verbes = '') return (($R.Code -eq 2) -and ($R.Texte -match ('REFUS ' + $Code)) -and ((Get-Verbes) -ceq $Verbes) -and (@(Get-Consommes $E.Base).Count -eq 1)) }
+
+T 'D' 'ecrire consigne au journal le nom, l empreinte et l etat d avant ecriture de la sauvegarde' {
+    Reset-Sim (New-WfPublie); $etat = Get-Etat $script:Sim.Wf; $r = Ecrire; $s = @(Get-Sauvegardes $r.Base)[0]
+    $t = Get-AppelsTracesSauvegarde -Dossier (Join-Path $r.Base 'journal') -Nom $s.Name -Sha (Get-AppelsShaFichier $s.FullName)
+    ($t.Count -eq 1) -and ($t[0] -ceq $etat)
+}
+T 'D' 'restaurer, fichier depose a la main (autre nom, autre definition, empreinte fournie) : refus D10 sans requete' {
+    $e = New-Ecrit; $t = [System.IO.File]::ReadAllText((Get-FichierSauvegarde $e), $U8).Replace('"typeVersion":4', '"typeVersion":9')
+    $e.P.Sauvegarde = 'sauvegarde_20261203T000000000Z_GO_APPELS_MAIN_ecriture.json'
+    [System.IO.File]::WriteAllText((Get-FichierSauvegarde $e), $t, $U8); $e.P.EmpreinteSauvegarde = Get-AppelsShaFichier (Get-FichierSauvegarde $e)
+    $r = Outil -P $e.P -Base $e.Base; Test-Refus $r 'D10' $e
+}
+T 'D' 'restaurer, copie exacte sous un autre nom : refus D10' {
+    $e = New-Ecrit; $f = Get-FichierSauvegarde $e; $e.P.Sauvegarde = 'sauvegarde_20261203T000000000Z_GO_APPELS_COPIE_ecriture.json'
+    Copy-Item -LiteralPath $f -Destination (Get-FichierSauvegarde $e); $r = Outil -P $e.P -Base $e.Base; Test-Refus $r 'D10' $e
+}
+T 'D' 'restaurer, journal absent : refus D10 sans requete' { $e = New-Ecrit; Remove-Item -LiteralPath (Get-FichierJournal $e); $r = Outil -P $e.P -Base $e.Base; Test-Refus $r 'D10' $e }
+T 'D' 'restaurer, journal sans la ligne d ecriture ou ligne illisible : refus D10' {
+    $e = New-Ecrit; $f = Get-FichierJournal $e; $l = @([System.IO.File]::ReadAllLines($f, $U8) | Where-Object { $_ -cnotmatch 'avant_ecriture' }) + 'pas du json avant_ecriture'
+    [System.IO.File]::WriteAllLines($f, [string[]]$l, $U8); $r = Outil -P $e.P -Base $e.Base; Test-Refus $r 'D10' $e
+}
+T 'D' 'restaurer, sauvegarde modifiee : ancienne empreinte D8, nouvelle empreinte D10, sans requete' {
+    $e = New-Ecrit; $ancienne = $e.P.EmpreinteSauvegarde; Edit-Sauvegarde $e '"typeVersion":4' '"typeVersion":9'; $neuve = $e.P.EmpreinteSauvegarde
+    $e.P.EmpreinteSauvegarde = $ancienne; $a = Outil -P $e.P -Base $e.Base; $okA = Test-Refus $a 'D8' $e
+    $e.P.EmpreinteSauvegarde = $neuve; $b = Outil -P $e.P -Base $e.Base; $okA -and (Test-Refus $b 'D10' $e)
+}
+T 'D' 'restaurer, sauvegarde modifiee et trace refaite avec l etat d origine : refus D11' {
+    $e = New-Ecrit; $etat = Get-AppelsEmpreinteEtat (ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText((Get-FichierSauvegarde $e), $U8)))
+    Edit-Sauvegarde $e '"typeVersion":4' '"typeVersion":9'; Add-TraceFausse $e $etat; $r = Outil -P $e.P -Base $e.Base; Test-Refus $r 'D11' $e
+}
+T 'D' 'restaurer, champ ajoute a la sauvegarde, trace refaite : refus D11' { $e = New-Ecrit; Edit-Sauvegarde $e '{"id":' '{"pinData":{},"id":'; Add-TraceFausse $e; $r = Outil -P $e.P -Base $e.Base; Test-Refus $r 'D11' $e }
+$forges = [ordered]@{
+    'noeud' = @('"typeVersion":4', '"typeVersion":9'); 'nom' = @('Fictif (RECETTE)', 'Autre (RECETTE)'); 'connexion' = @('"index":0', '"index":1'); 'reglage' = @('"executionOrder":"v1"', '"executionOrder":"v0"')
+}
+foreach ($k in $forges.Keys) {
+    $script:Cas = $forges[$k]
+    T 'D' ('restaurer, sauvegarde et journal forges ensemble (' + $k + ') : refus D12 apres un seul GET, aucune ecriture') {
+        $e = New-Ecrit
+        Edit-Sauvegarde $e $script:Cas[0] $script:Cas[1]; Add-TraceFausse $e; $r = Outil -P $e.P -Base $e.Base; Test-Refus $r 'D12' $e 'GET'
+    }
+}
+$directs = [ordered]@{
+    'noeud modifie' = { param($w) $w.noeuds = $w.noeuds.Replace('"typeVersion":4', '"typeVersion":5') }
+    'nom modifie' = { param($w) $w.nom = '"Autre (RECETTE)"' }
+    'connexions modifiees' = { param($w) $w.liens = '{}' }
+    'reglage ajoute' = { param($w) $w.reglages = $w.reglages.TrimEnd('}') + ',"binaryMode":"x"}' }
+    'reglage retire' = { param($w) $w.reglages = $w.reglages.Replace(',"saveDataSuccessExecution":"none"', '') }
+    'politique changee' = { param($w) $w.reglages = $w.reglages.Replace('workflowsFromAList', 'any') }
+    'archive' = { param($w) $w.archive = $true }
+    'donnees epinglees' = { param($w) $w.extra = '"pinData":{"Trigger":[1]}' }
+    'version publiee d un autre contenu' = { param($w) $w.publiee = 'v-0'; $w.noeudsPublies = '[]' }
+}
+foreach ($k in $directs.Keys) {
+    $script:Cas = $directs[$k]
+    T 'D' ('restaurer, etat direct different (' + $k + ') : refus D12 apres un seul GET, aucune ecriture') {
+        $e = New-Ecrit; & $script:Cas $script:Sim.Wf; $e.P.EtatAttendu = Get-Etat $script:Sim.Wf; $r = Outil -P $e.P -Base $e.Base; Test-Refus $r 'D12' $e 'GET'
+    }
+}
+T 'D' 'restaurer, workflow inactif a la sauvegarde et actif en direct : refus D12' {
+    $e = New-Ecrit (New-Wf); $script:Sim.Wf.actif = $true; $script:Sim.Wf.publiee = $script:Sim.Wf.version; $e.P.EtatAttendu = Get-Etat $script:Sim.Wf
+    $r = Outil -P $e.P -Base $e.Base; Test-Refus $r 'D12' $e 'GET'
+}
+foreach ($cas in @('inactif', 'publie')) {
+    $script:Cas = $cas
+    T 'D' ('restaurer (' + $cas + '), liste d appelants elargie en direct : retour a la liste d origine, code 0') {
+        $e = New-Ecrit $(if ($script:Cas -eq 'publie') { New-WfPublie } else { New-Wf }); $script:Sim.Wf.reglages = $script:Sim.Wf.reglages.Replace($Empl, ($Empl + ',Autre00000000001')); $e.P.EtatAttendu = Get-Etat $script:Sim.Wf
+        $r = Outil -P $e.P -Base $e.Base; ($r.Code -eq 0) -and ((Get-Verbes) -ceq 'GET,PUT,GET') -and ($script:Sim.Wf.reglages -ceq $ReglagesDefaut)
+    }
+}
+T 'D' 'restaurer, publication retiree en direct, meme definition : PUT, republication, code 0' {
+    $e = New-Ecrit; $script:Sim.Wf.actif = $false; $script:Sim.Wf.publiee = $null; $e.P.EtatAttendu = Get-Etat $script:Sim.Wf
+    $r = Outil -P $e.P -Base $e.Base; ($r.Code -eq 0) -and ((Get-Verbes) -ceq 'GET,PUT,GET,POST,GET') -and $script:Sim.Wf.actif -and ($script:Sim.Wf.reglages -ceq $ReglagesDefaut)
+}
+
 T 'P' 'aucune sortie de la serie ne contient la cle, l adresse ou l hote' {
     $bad = @((($script:Toutes -join "`n") -split "`n") | Where-Object { $_ -match 'CLE-FICTIVE-appels|n8n-fictif|exemple\.test|AAAAAAAAAAAA' })
     if ($bad.Count) { Write-Host ('lignes fautives (valeurs fictives) : ' + ($bad | Select-Object -First 5 | Out-String)) }

@@ -17,11 +17,21 @@ $script:AppelsChampsVersion = @('versionId', 'workflowId', 'createdAt', 'updated
 $script:AppelsPolitiques = @('any', 'none', 'workflowsFromSameOwner', 'workflowsFromAList')
 $script:AppelsEntetes = '^(?i)(authorization|apikey|x-api-key|x-n8n-api-key)\z'
 # Motifs de SEC-O1 paragraphe 3 (controle d'absence de secret). Un motif ne prouve pas l'absence de tout secret.
+# Bornes de mot (V2-ACCES-C1) : "task-...", "risk-...", "disk-..." ou "kb_sbp_x" ne sont pas des cles. Une borne est admise aussi apres un echappement
+# ecrit en clair (\n, \uXXXX, %XX). Un prefixe colle a un autre mot reste pris s'il est suivi de la forme longue d'une vraie cle.
+$script:AppelsEchappe = '(?<=\\[bfnrt])|(?<=\\u[0-9A-Fa-f]{4})|(?<=%[0-9A-Fa-f]{2})'
+$script:AppelsMotifSk = '(?:(?<![A-Za-z0-9])|' + $script:AppelsEchappe + ')sk-[A-Za-z0-9_-]{20,}' +
+    '|sk-[A-Za-z0-9_-]{0,200}?[A-Za-z0-9]{32}' +
+    '|sk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{80,}' +
+    '|sk-ant-[a-z]+[0-9]{2}-[A-Za-z0-9_-]{40,}'
+$script:AppelsMotifSupabase = '(?:(?<![A-Za-z0-9_])|' + $script:AppelsEchappe + ')(?:sb_secret_|sbp_)' +
+    '|sbp_(?:oauth_)?[A-Fa-f0-9]{40}' +
+    '|sb_secret_(?=[a-z0-9_-]{0,40}[A-Z])[A-Za-z0-9_-]{20,}'
 $script:AppelsMotifs = @(
     @{ C = 'BEARER'; M = '(?i)Bearer\s+[A-Za-z0-9._-]{20,}' }
-    @{ C = 'CLE_SK'; M = 'sk-[A-Za-z0-9_-]{20,}' }
+    @{ C = 'CLE_SK'; M = $script:AppelsMotifSk }
     @{ C = 'JETON_JWT'; M = 'eyJ[A-Za-z0-9_-]{10,}\.eyJ' }
-    @{ C = 'CLE_SUPABASE'; M = 'sb_secret_|sbp_' }
+    @{ C = 'CLE_SUPABASE'; M = $script:AppelsMotifSupabase }
     @{ C = 'URL_BASE_AVEC_MOT_DE_PASSE'; M = '(?i)postgres(ql)?://[^\s"/]+:[^\s"@]+@' }
     @{ C = 'CLE_PRIVEE'; M = 'BEGIN [A-Z ]*PRIVATE KEY' }
     @{ C = 'ENTETE_LITTERAL'; M = '(?i)(?<![A-Za-z0-9_-])(authorization|apikey|x-api-key|x-n8n-api-key)["'']?\]?\s*[:=]\s*(["''])(?![^"''\r\n]*\{\{)[^"''\r\n]{8,}\2' }
@@ -247,12 +257,42 @@ function Format-AppelsEtat {
 
 # ---------------------------------------------------------------- controle d'absence de secret
 
+function Get-AppelsTypeChamp {
+    # Type de champ, dans un vocabulaire FIXE : le nom de la cle et la valeur ne sortent jamais. $null : cle sans type reconnu.
+    param([string]$Cle)
+    if ($Cle -match $script:AppelsEntetes -or $Cle -match '^(?i)header') { return 'entete' }
+    if ($Cle -match '^(?i)(jsCode|pythonCode|functionCode|code)\z') { return 'code' }
+    if ($Cle -match '^(?i)(systemMessage|system|prompt|messages|instructions|content|text)\z') { return 'invite_ou_texte' }
+    if ($Cle -match '^(?i)(url|uri|baseUrl|webhookUrl)\z') { return 'url' }
+    if ($Cle -match '^(?i)(query|queryParameters|sqlQuery)\z') { return 'requete' }
+    if ($Cle -match '^(?i)(body|jsonBody|bodyParameters)\z') { return 'corps' }
+    if ($Cle -match '^(?i)(assignments|values)\z') { return 'valeur_affectee' }
+    if ($Cle -match '^(?i)credentials\z') { return 'reference_credential' }
+    if ($Cle -match '^(?i)notes\z') { return 'notes' }
+    if ($Cle -match '^(?i)name\z') { return 'nom' }
+    if ($Cle -match '^(?i)settings\z') { return 'reglages' }
+    if ($Cle -match '^(?i)connections\z') { return 'connexions' }
+    return $null
+}
+
+function Add-AppelsCode {
+    param($Codes, [string]$Code, [string]$Champ)
+    if (-not $Codes.ContainsKey($Code)) { $Codes[$Code] = @{} }
+    $Codes[$Code][$(if ($Champ) { $Champ } else { 'autre' })] = $true
+}
+
 function Add-AppelsCodesTexte {
-    param([string]$Texte, $Codes)
+    param([string]$Texte, $Codes, [string]$Champ)
     if ([string]::IsNullOrEmpty($Texte)) { return }
-    foreach ($m in $script:AppelsMotifs) { if ([regex]::IsMatch($Texte, $m.M)) { $Codes[$m.C] = $true } }
+    foreach ($m in $script:AppelsMotifs) { if ([regex]::IsMatch($Texte, $m.M)) { Add-AppelsCode $Codes $m.C $Champ } }
     $k = [string]$script:Ctx.Cle
-    if ($k.Length -ge 4 -and $Texte.Contains($k)) { $Codes['CLE_API'] = $true }
+    if ($k.Length -ge 4 -and $Texte.Contains($k)) { Add-AppelsCode $Codes 'CLE_API' $Champ }
+}
+
+function Format-AppelsResultats {
+    # Une ligne par motif : "CODE | lieu | champ=type[+type]".
+    param($Codes, [string]$Lieu)
+    foreach ($code in @($Codes.Keys | Sort-Object)) { $code + ' | ' + $Lieu + ' | champ=' + (@($Codes[$code].Keys | Sort-Object) -join '+') }
 }
 
 function Test-AppelsLitteral {
@@ -263,19 +303,22 @@ function Test-AppelsLitteral {
 }
 
 function Add-AppelsCodesValeur {
-    param($V, $Codes, [int]$Profondeur = 0)
+    # $Champ : type du premier champ reconnu sur le chemin (vide tant qu'aucun ne l'est).
+    param($V, $Codes, [int]$Profondeur = 0, [string]$Champ)
     if ($Profondeur -gt 80) { Stop-N8nTech 'controle de secret : structure trop profonde.' }
     if ($null -eq $V) { return }
-    if ($V -is [string]) { Add-AppelsCodesTexte $V $Codes; return }
-    if ($V -is [System.Array]) { foreach ($x in $V) { Add-AppelsCodesValeur $x $Codes ($Profondeur + 1) }; return }
+    if ($V -is [string]) { Add-AppelsCodesTexte $V $Codes $Champ; return }
+    if ($V -is [System.Array]) { foreach ($x in $V) { Add-AppelsCodesValeur $x $Codes ($Profondeur + 1) $Champ }; return }
     if (-not (Test-N8nObjet $V)) { return }
     $nom = Get-N8nChaine $V 'name'
-    if ($null -ne $nom -and $nom -match $script:AppelsEntetes) { $val = Get-N8nBrut $V 'value'; if (Test-AppelsLitteral $val) { $Codes['ENTETE_LITTERAL'] = $true } }
+    if ($null -ne $nom -and $nom -match $script:AppelsEntetes) { $val = Get-N8nBrut $V 'value'; if (Test-AppelsLitteral $val) { Add-AppelsCode $Codes 'ENTETE_LITTERAL' 'entete' } }
     foreach ($k in (Get-N8nNoms $V)) {
         $x = Get-N8nBrut $V $k
-        Add-AppelsCodesTexte $k $Codes
-        if ($k -match $script:AppelsEntetes -and (Test-AppelsLitteral $x)) { $Codes['ENTETE_LITTERAL'] = $true }
-        Add-AppelsCodesValeur $x $Codes ($Profondeur + 1)
+        Add-AppelsCodesTexte $k $Codes 'nom_de_cle'
+        if ($k -match $script:AppelsEntetes -and (Test-AppelsLitteral $x)) { Add-AppelsCode $Codes 'ENTETE_LITTERAL' 'entete' }
+        $c = $Champ
+        if (-not $c) { $c = Get-AppelsTypeChamp $k }
+        Add-AppelsCodesValeur $x $Codes ($Profondeur + 1) $c
     }
 }
 
@@ -291,7 +334,7 @@ function Format-AppelsNomNoeud {
 }
 
 function Find-AppelsSecrets {
-    # $Texte : texte exact destine au fichier. Rend la liste "CODE | noeud" (jamais la valeur) ; vide si aucun motif.
+    # $Texte : texte exact destine au fichier. Rend la liste "CODE | noeud | champ=type" (jamais la valeur ni le nom de la cle) ; vide si aucun motif.
     param([string]$Texte)
     try { $o = ConvertFrom-Json -InputObject $Texte } catch { Stop-N8nTech 'copie reduite : JSON invalide.' }
     $res = New-Object System.Collections.ArrayList
@@ -303,21 +346,21 @@ function Find-AppelsSecrets {
         foreach ($n in @($nodes)) {
             $c = @{}
             Add-AppelsCodesValeur $n $c
-            foreach ($code in @($c.Keys | Sort-Object)) { [void]$res.Add($code + ' | ' + (Format-AppelsNomNoeud (Get-N8nBrut $n 'name'))) }
+            foreach ($l in @(Format-AppelsResultats $c (Format-AppelsNomNoeud (Get-N8nBrut $n 'name')))) { [void]$res.Add($l) }
         }
         foreach ($k in (Get-N8nNoms $p)) {
             if ($k -ceq 'nodes' -or $k -ceq 'activeVersion') { continue }
             $c = @{}
             $x = Get-N8nBrut $p $k
-            Add-AppelsCodesValeur $x $c
-            foreach ($code in @($c.Keys | Sort-Object)) { [void]$res.Add($code + ' | (hors noeud)') }
+            Add-AppelsCodesValeur $x $c 0 (Get-AppelsTypeChamp $k)
+            foreach ($l in @(Format-AppelsResultats $c '(hors noeud)')) { [void]$res.Add($l) }
         }
     }
     # Second passage sur le texte brut : couvre ce que l'objet lu ne montrerait pas.
     if ($res.Count -eq 0) {
         $c = @{}
-        Add-AppelsCodesTexte $Texte $c
-        foreach ($code in @($c.Keys | Sort-Object)) { [void]$res.Add($code + ' | (texte brut)') }
+        Add-AppelsCodesTexte $Texte $c 'texte_brut'
+        foreach ($l in @(Format-AppelsResultats $c '(texte brut)')) { [void]$res.Add($l) }
     }
     return , @($res.ToArray() | Select-Object -Unique)
 }
