@@ -3162,6 +3162,15 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Résultat** : 18 tests annoncés passés ; invariants sur les réponses : 0 violation de garde, 1 cas signalé incohérent (non instruit), 2 lectures de `nb_demandes` non nettes. Copies non épinglées, intégrité non vérifiée.
 - **Suite** : adaptateur après L3 et contrôle des imports (B-3) ; QUALYS rejouera et instruira le cas incohérent à la qualification (L5). Copies à effacer ensuite.
 
+## D-302. HYB-S1 : lots L1 à L3 livrés, non qualifiés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `eng/v2-releve`, commits `d1290a6` à `890927b`. 0 USD, aucun appel.
+- **S1** : candidat `7e546dcd…dfd9`, 55 nœuds ; relevé 15/15, mesure 7/7, mutations 12/12 ; drapeau éteint identique à la base (80 tours).
+- **À juger** : suites héritées 294/313 sur le candidat (19 divergences nommées, aucun attendu modifié ; 312/313 sur projection) ; sortie précédente du modèle, relevé compris, renvoyée en reprise ; différence touchant des protections (liste des drapeaux, adaptateur) : revue SECURITY avant fusion.
+- **Adaptateur** : 11/11 sans composant JEV ; P0 non exécuté sur copie ; trois lectures de la table à confirmer par ATHÉNA ; décodage des 80 réponses non écrit.
+- **Écart DEVOS** : commandes enchaînées au terminal, un essai `node -e` sans effet.
+- **Lancé** : SECURITY (contrôle B-3 des adaptateurs avant exécution) ; ATHÉNA (lectures de la table, divergences héritées).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
