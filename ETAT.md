@@ -19,7 +19,7 @@ APP-4 accepté, commité sur `eng/v2-app4`, **non fusionné** (D-227). Chantier 
 
 ## D-246 (le plus récent) : MNÉMO SUSPENDU (SQL et APP-4), clarification demandée
 
-PSYCHÉ construit MNÉMO ; ZEUS ne développe pas de mémoire concurrente. Aucune modification avant l'arbitrage de Kris. En cours : clarification (ATHÉNA, `preparation\MNEMO\CLARIFICATION_PERIMETRE.md`). GraphRAG maintenu : partie graphe de la séance SQL prête (`GRAPHRAG\SEANCE_SQL_KRIS.md`). Attention : APP-4 est déjà fusionné sur `main` (D-237), ce qui touche les fenêtres de GR-A.
+PSYCHÉ construit MNÉMO ; ZEUS ne développe pas de mémoire concurrente. Aucune modification avant l'arbitrage de Kris. Clarification livrée (`preparation\MNEMO\CLARIFICATION_PERIMETRE.md`, D-247) ; **en attente de Kris** : A-1 à A-4 et consommateurs de SYNTH-E1. Aucune délégation en cours. GraphRAG maintenu : partie graphe de la séance SQL prête (`GRAPHRAG\SEANCE_SQL_KRIS.md`). Attention : APP-4 est déjà fusionné sur `main` (D-237), ce qui touche les fenêtres de GR-A.
 
 ## D-230 : GO GR-A et MN-A ACCORDÉS
 

@@ -2780,4 +2780,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Maintenu** : chantier GraphRAG et son GO. L'échéance du jeton de longue durée reste un objectif de sécurité à traiter à part, après vérification de ses dépendances.
 - **Les deux reprises demandées (revue MNÉMO, installation d'APP-4) sont sans objet** tant que Kris n'a pas arbitré.
 - ZEUS et ses agents n'ouvrent ni `C:\NILS\mnemo-lab` ni `MNEMO_CONVERGENCE`.
+
+## D-247. Clarification du périmètre mémoire reçue ; quatre arbitrages soumis à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MNEMO/CLARIFICATION_PERIMETRE.md` (ATHÉNA, proposée).
+- [V ATHÉNA, pièces] : les carnets SYNTH-E1 et V2 sont des dispositifs de test ; APP-4 est un appelant de banc ; la séance SQL MNÉMO ne créait aucune fonction ; aucune consolidation, association, rappel ni sélection par pertinence trouvés chez ZEUS ; recouvrements surtout dans des règles et propositions (dont `propositions_memoire`, éteint).
+- **Réalisé au titre de MN-A** [V ZEUS] : fusion locale d'APP-4 sur `main` (D-237) ; campagnes et script d'échéance préparés dans `.worktrees/app4`, non commités. Rien installé en n8n (un `lister`), aucun SQL, aucune dépense.
+- **Conséquence** [D SECURITY, SEC-APP4 §3] : tant que `main` porte APP-4 sans installation, aucune fenêtre n'est possible, GraphRAG compris.
+- **Ouverts** : A-1 (annuler la fusion), A-2 (échéance seule), A-3 (mettre MN-A en sommeil), A-4 (aucune fonction mémorielle chez ZEUS) ; autre consommateur éventuel de SYNTH-E1.
+- **Écart d'ATHÉNA** : deux recherches depuis la racine.
 - **Écart de POSÉIDON** : deux recherches depuis la racine ; aucun contenu réservé.
