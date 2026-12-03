@@ -17,7 +17,7 @@ function autoriser(etat, requete) {
   if (etat.arret) return { ok: false, refus: 'campagne_arretee', motif: etat.arret };
   if (!requete || requete.campagne !== etat.campagne) return { ok: false, refus: 'campagne_differente' };
   if (etat.tours_emis >= G.PLAFOND_TOURS) return { ok: false, refus: 'compteur_tours' };
-  if (etat.cout_usd >= G.PLAFOND_USD) return { ok: false, refus: 'compteur_cout' };
+  if (etat.cout_usd >= G.ARRET_USD) return { ok: false, refus: 'compteur_cout' };
   const c = etat.couples[cle(requete)];
   if (c && c !== 'echec_technique') return { ok: false, refus: 'couple_deja_joue', motif: c };
   return { ok: true };
@@ -35,9 +35,9 @@ function emettre(etat, requete) {
 
 // garde_budget à joindre à l'appel au moment de l'envoi (le conducteur refuse une lecture de plus de 15 minutes).
 function budget(etat, o) {
-  const restant = arrondi(G.PLAFOND_USD - etat.cout_usd);
+  const restant = arrondi(G.ARRET_USD - etat.cout_usd);   // compté sur l'arrêt, jamais sur l'enveloppe
   if (!(restant > 0)) throw new Error('S1 opérateur : plafond de coût atteint');
-  const g = { go_ref: o.go_ref, enveloppe_usd: G.PLAFOND_USD, restant_usd: restant, plafond_passe_usd: restant, depense_passe_usd: 0, tarif: copie(o.tarif), mesure_a: o.mesure_a };
+  const g = { go_ref: o.go_ref, enveloppe_usd: G.ENVELOPPE_USD,restant_usd: restant, plafond_passe_usd: restant, depense_passe_usd: 0, tarif: copie(o.tarif), mesure_a: o.mesure_a };
   if (o.tarif_embedding_usd_par_million !== undefined) g.tarif_embedding_usd_par_million = o.tarif_embedding_usd_par_million;
   return g;
 }
@@ -73,7 +73,7 @@ function inscrire(etat, requete, resultat) {
   if (issue === 'refus') e.arret = erreur;
   else if (!coutConnu) e.arret = 'cout_inconnu';
   else if (e.erreurs_consecutives >= 2) e.arret = 'deux_erreurs_consecutives';
-  else if (e.cout_usd >= G.PLAFOND_USD) e.arret = 'plafond_cout';
+  else if (e.cout_usd >= G.ARRET_USD) e.arret = 'plafond_cout';
   return { etat: e, issue, erreur };
 }
 

@@ -123,9 +123,9 @@ t('BA-1 : chaque refus de 2.1 → code, aucun appel au candidat', () => {
   m('cout_inconnu', q => { delete q.appel.garde_budget.restant_usd; });
   m('cout_inconnu', q => { q.appel.garde_budget.tarif.sortie = 0; });
   m('cout_inconnu', q => { delete q.appel.garde_budget.mesure_a; });
-  m('compteur_cout', q => { q.appel.garde_budget.enveloppe_usd = 4; });
-  m('compteur_cout', q => { q.appel.garde_budget.restant_usd = 3.5; });
-  m('compteur_cout', q => { q.appel.garde_budget.depense_passe_usd = 3; });
+  m('compteur_cout', q => { q.appel.garde_budget.enveloppe_usd = 4.500001; });
+  m('compteur_cout', q => { q.appel.garde_budget.restant_usd = 4.000001; });
+  m('compteur_cout', q => { q.appel.garde_budget.depense_passe_usd = 4; });
   for (const k of ['date_ref', 'go_ref', 'motifs_id']) m('reglage_incomplet', () => {}, Object.assign({}, REGLAGE, { [k]: undefined }));
   m('reglage_incomplet', () => {}, Object.assign({}, REGLAGE, { membre: { forme: 'autre' } }));
   m('membre_non_banc', () => {}, Object.assign({}, REGLAGE_COMPTE, { membre: Object.assign({}, REGLAGE_COMPTE.membre, { membre_eos: 'pilote-x' }) }));
@@ -256,18 +256,98 @@ t('2.3 : garde budgétaire du candidat (lecture périmée) → « garde_budget_r
 const q_ = (n, passe) => requete({ id: 'syn-' + String(n).padStart(2, '0'), message: 'm' }, passe || 1);
 const rep = (o) => Object.assign({ ok: true, erreur: null, sortie: SORTIE_OK }, o || {});
 const envoi = (etat, q, res) => OP.inscrire(OP.emettre(etat, q), q, res);
-t('compteur : couple (id, passe) déjà joué refusé ; passe 2 admise ; 130 tours ; coût cumulé 3,00 USD ; campagne différente', () => {
+t('compteur : couple (id, passe) déjà joué refusé ; passe 2 admise ; 130 tours ; coût cumulé 4,00 USD ; campagne différente', () => {
   let e = envoi(OP.etatInitial(), q_(1), { reponse: rep(), cout_usd: 0.01 }).etat;
   exige(OP.autoriser(e, q_(1)).refus === 'couple_deja_joue' && OP.autoriser(e, q_(1, 2)).ok, 'couple');
   exige(OP.autoriser(e, Object.assign(q_(2), { campagne: 'x' })).refus === 'campagne_differente', 'campagne');
   const plein = Object.assign(copie(e), { tours_emis: 129 });
   exige(OP.autoriser(plein, q_(2)).ok && OP.autoriser(OP.emettre(plein, q_(2)), q_(3)).refus === 'compteur_tours', 'tours');
-  exige(OP.autoriser(Object.assign(copie(e), { cout_usd: 3 }), q_(2)).refus === 'compteur_cout', 'coût');
-  const f = envoi(e, q_(2), { reponse: rep(), cout_usd: 2.99 }).etat;
+  exige(OP.autoriser(Object.assign(copie(e), { cout_usd: 4 }), q_(2)).refus === 'compteur_cout', 'coût');
+  const f = envoi(e, q_(2), { reponse: rep(), cout_usd: 3.99 }).etat;
   exige(f.arret === 'plafond_cout' && OP.autoriser(f, q_(3)).refus === 'campagne_arretee', 'plafond');
-  exige(OP.budget(e, { go_ref: GO, tarif: {}, mesure_a: 'x' }).restant_usd === 2.99, 'restant');
+  exige(OP.budget(e, { go_ref: GO, tarif: {}, mesure_a: 'x' }).restant_usd === 3.99, 'restant');
   let lance = false; try { OP.budget(f, { go_ref: GO, tarif: {}, mesure_a: 'x' }); } catch (x) { lance = true; } exige(lance, 'budget épuisé');
   return 'ok';
+});
+// ---- 6.2 : dépense v1.1 (arrêt 4,00, enveloppe 4,50), valeurs inventées ----
+const aCumul = c => Object.assign(OP.etatInitial(), { cout_usd: c });
+const demande = { go_ref: GO, tarif: { entree: 1, sortie: 1, cache_lu: 1, cache_ecrit: 1 }, mesure_a: 'x' };
+t('V11-1 : ARRET_USD = 4 et ENVELOPPE_USD = 4.5, définis une fois dans la garde ; ancienne constante disparue', () => {
+  exige(G.ARRET_USD === 4 && G.ENVELOPPE_USD === 4.5, 'valeurs');
+  const ancienne = ['PLAFOND', 'USD'].join('_');
+  const garde = fs.readFileSync(path.join(BANC, 'src', 'garde_banc_s1.js'), 'utf8'), op = fs.readFileSync(path.join(BANC, 'src', 'operateur_banc_s1.js'), 'utf8');
+  exige(G[ancienne] === undefined && !garde.includes(ancienne) && !op.includes(ancienne) && !JSON.stringify(W).includes(ancienne), 'ancienne constante');
+  for (const n of ['ARRET_USD', 'ENVELOPPE_USD']) exige(garde.split('const ' + n + ' ').length === 2 && !op.includes('const ' + n) && op.includes('G.' + n), 'définition ' + n);
+  return 'ok';
+});
+t('V11-2 : autoriser admis à 0, 3, 3,5 et 3,999999 ; compteur_cout à 4, 4,000001, 4,2 et 4,5', () => {
+  for (const c of [0, 3, 3.5, 3.999999]) exige(OP.autoriser(aCumul(c), q_(1)).ok === true, 'admis ' + c);
+  for (const c of [4, 4.000001, 4.2, 4.5]) { const a = OP.autoriser(aCumul(c), q_(1)); exige(!a.ok && a.refus === 'compteur_cout', 'refus ' + c); }
+  return 'ok';
+});
+t('V11-3 : inscrire arrête à 4 et au-delà, pas à 3,999999 ; aucun envoi ensuite, même après levée d\'un arrêt prioritaire', async () => {
+  for (const [c, arret] of [[3.999999, null], [4, 'plafond_cout'], [4.2, 'plafond_cout']]) {
+    exige(envoi(OP.etatInitial(), q_(1), { reponse: rep(), cout_usd: c }).etat.arret === arret, 'arrêt à ' + c);
+    const vus = [];
+    const r = await OP.conduire(OP.etatInitial(), [q_(1), q_(2), q_(3)], async q => { vus.push(q.id); return { reponse: rep(), cout_usd: vus.length === 1 ? c : 0 }; });
+    exige(vus.length === (arret ? 1 : 3) && r.etat.arret === arret, 'conduire à ' + c + ' : ' + vus.join());
+  }
+  const ko = c => ({ reponse: rep({ erreur: 'execution_candidat', sortie: null }), cout_usd: c });
+  let e = envoi(envoi(OP.etatInitial(), q_(1), ko(0)).etat, q_(2), ko(4)).etat;
+  exige(e.arret === 'deux_erreurs_consecutives' && e.cout_usd === 4, 'priorité');
+  e = OP.qualifierEchec(OP.qualifierEchec(e, q_(1), 'panne_de_notre_fait'), q_(2), 'panne_de_notre_fait');
+  exige(e.arret === null, 'levée');
+  for (const q of [q_(1), q_(2), q_(3)]) exige(OP.autoriser(e, q).refus === 'compteur_cout', 'autoriser après levée');
+  let envois = 0;
+  const r = await OP.conduire(e, [q_(1), q_(3)], async () => { envois++; return { reponse: rep(), cout_usd: 0 }; });
+  exige(envois === 0 && r.lignes.length === 1 && r.lignes[0].erreur === 'compteur_cout', 'conduire après levée');
+  return 'ok';
+});
+t('V11-4 : budget à 0, 3,5 et 3,999999 ; exception à 4 et au-delà', () => {
+  for (const [c, restant] of [[0, 4], [3.5, 0.5], [3.999999, 0.000001]]) {
+    const g = OP.budget(aCumul(c), demande);
+    exige(g.enveloppe_usd === 4.5 && g.restant_usd === restant && g.plafond_passe_usd === restant && g.depense_passe_usd === 0, c + ' : ' + JSON.stringify(g));
+  }
+  for (const c of [4, 4.000001, 4.2, 4.5, 5]) { let lance = false; try { OP.budget(aCumul(c), demande); } catch (x) { lance = true; } exige(lance, 'exception à ' + c); }
+  return 'ok';
+});
+t('V11-5 : garde du banc, bornes d\'enveloppe, de restant, de plafond et de dépense de passe ; aucun appel après refus', () => {
+  const avec = (env, restant, plafond, depense) => { const q = q_(1); Object.assign(q.appel.garde_budget, { enveloppe_usd: env, restant_usd: restant, plafond_passe_usd: plafond, depense_passe_usd: depense }); return q; };
+  const admis = jouerBanc(avec(4.5, 4, 4, 0), REGLAGE, () => SORTIE_OK);
+  exige(admis.reponse.ok === true && admis.appels.length === 1 && admis.appels[0].garde_budget.enveloppe_usd === 4.5 && admis.appels[0].garde_budget.restant_usd === 4, 'admis');
+  const refus = [[4.500001, 4, 4, 0], [4.5, 4.000001, 4, 0], [4.5, 4.5, 4, 0], [2, 3, 2, 0], [4.5, 3, 3.5, 0], [4.5, 4, 4, 4], [4.5, 0, 0, 0]];
+  for (const v of refus) { const x = jouerBanc(avec(...v), REGLAGE, jamais); exige(x.reponse.ok === false && x.reponse.refus === 'compteur_cout' && x.appels.length === 0, v.join(' ; ') + ' : ' + JSON.stringify(x.reponse)); }
+  return '1 admis, ' + refus.length + ' refus compteur_cout, 0 appel après refus';
+});
+t('V11-6 : chaîne locale, garde budgétaire du candidat : budget à cumul 0 admis ; conduite à 3,5 et 3,999999 rapportée (admis, ou refus menant à l\'arrêt)', () => {
+  const detail = [];
+  // Deux tarifs INVENTÉS (USD par million de jetons) : la conduite près du seuil dépend du tarif.
+  for (const [nom, tarif] of [['tarif 1/1', { entree: 1, sortie: 1, cache_lu: 1, cache_ecrit: 1 }], ['tarif 20/100', { entree: 20, sortie: 100, cache_lu: 20, cache_ecrit: 20 }]]) {
+    for (const cumul of [0, 3.5, 3.999999]) {
+      const vues = {};                                          // conduite → nombre de cas, avec un motif en exemple
+      const voir = (conduite, exemple) => { (vues[conduite] = vues[conduite] || { n: 0, exemple }).n++; };
+      for (const c of CAS) {
+        const etat = aCumul(cumul), en = convertir(c.cas);
+        const g = OP.budget(etat, { go_ref: GO, tarif, mesure_a: new Date(H.HORLOGE).toISOString() });
+        const q = { campagne: G.CAMPAGNE, id: en.id, passe: en.passe, appel: Object.assign(copie(en.appel), { garde_budget: g }) };
+        const journal = []; let motif = null;
+        const candidat = candidatHarnais(H.argumentsRepondre({ releve: RELEVE }), journal);
+        const x = jouerBanc(q, REGLAGE, appel => { try { return candidat(appel); } catch (e) { motif = String(e.message); throw e; } });
+        exige(x.reponse.ok === true && x.appels.length === 1, nom + ' ' + cumul + ' ' + c.nom + ' : ' + JSON.stringify(x.reponse).slice(0, 200));
+        const i = envoi(etat, q, { reponse: x.reponse, cout_usd: 0 });
+        if (x.reponse.erreur === null) {
+          exige(x.reponse.sortie.statut === 'ok' && journal[0].requetes.length >= 1 && i.issue === 'reussi', 'admis incomplet ' + c.nom);
+          voir('admis', '');
+        } else {
+          exige(cumul !== 0, nom + ' : REFUS À CUMUL 0 (arrêt de mission) ' + motif);
+          exige(x.reponse.erreur === 'garde_budget_refus' && /GARDE_BUDGET/.test(motif) && i.issue === 'refus' && i.etat.arret === 'garde_budget_refus' && OP.autoriser(i.etat, q_(99)).refus === 'campagne_arretee', 'refus sans arrêt : ' + motif);
+          voir('refus puis arrêt', motif.replace(/^GARDE_BUDGET : /, '').slice(0, 170));
+        }
+      }
+      detail.push(nom + ', cumul ' + cumul + ' : ' + Object.entries(vues).map(([k, v]) => k + ' ×' + v.n + (v.exemple ? ' (ex. ' + v.exemple + ')' : '')).join(' / '));
+    }
+  }
+  return detail.join(' | ');
 });
 t('2.3 : refus du banc compté à part (ni tour ni coût, pas d\'arrêt)', () => {
   const i = envoi(OP.etatInitial(), q_(1), { reponse: { ok: false, refus: 'id_hors_motifs' } });

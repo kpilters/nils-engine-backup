@@ -9,7 +9,8 @@ const CHAINE_BANC = ['banc', 's1'];
 const DRAPEAUX_FIGES_AU_GEL = {};                          // AP-5 : drapeaux témoins en plus, fixés au gel (changer = réassembler et requalifier)
 const DRAPEAUX_R = Object.assign({ redaction_v04: true, comprehension_v04: true }, DRAPEAUX_FIGES_AU_GEL, { releve_v04: true });
 const PLAFOND_TOURS = 130;
-const PLAFOND_USD = 3;
+const ARRET_USD = 4;                                      // arrêt de dépense (§2.4) : borne aussi le restant déclaré
+const ENVELOPPE_USD = 4.5;                                // enveloppe (§2.4) : la marge au-delà de l'arrêt n'est pas un budget de reprise
 const POSES_PAR_LE_BANC = ['chaine', 'session_id', 'identite'];   // « identite » : seulement si le membre désigné a la forme compte_test
 
 const CLES_REQUETE = ['campagne', 'id', 'passe', 'appel'];
@@ -100,7 +101,7 @@ function controlerBudget(g, reglage) {
   if (CLES_TARIF.some(k => !nombre(g.tarif[k])) || !(g.tarif.entree > 0 && g.tarif.sortie > 0)) return non('cout_inconnu', 'garde_budget.tarif');
   if (!texte(g.mesure_a)) return non('cout_inconnu', 'garde_budget.mesure_a');
   if (g.tarif_embedding_usd_par_million !== undefined && g.tarif_embedding_usd_par_million !== null && !nombre(g.tarif_embedding_usd_par_million)) return non('budget_invalide', 'garde_budget.tarif_embedding_usd_par_million');
-  if (g.enveloppe_usd > PLAFOND_USD || g.restant_usd > g.enveloppe_usd || g.plafond_passe_usd > g.restant_usd || !(g.depense_passe_usd < g.plafond_passe_usd)) return non('compteur_cout');
+  if (g.enveloppe_usd > ENVELOPPE_USD || g.restant_usd > ARRET_USD || g.restant_usd > g.enveloppe_usd || g.plafond_passe_usd > g.restant_usd || !(g.depense_passe_usd < g.plafond_passe_usd)) return non('compteur_cout');
   return null;
 }
 
@@ -153,4 +154,4 @@ function relever(e) {
 }
 
 // ---- export ----
-module.exports = { VERSION_BANC, CAMPAGNE, PREFIXE_SESSION, CHAINE_BANC, DRAPEAUX_R, DRAPEAUX_FIGES_AU_GEL, PLAFOND_TOURS, PLAFOND_USD, POSES_PAR_LE_BANC, CLES_REQUETE, CLES_APPEL, CLES_QUESTION, CLES_ECHANGE, CLES_BUDGET, CLES_TARIF, controler, controlerReglage, relever };
+module.exports = { VERSION_BANC, CAMPAGNE, PREFIXE_SESSION, CHAINE_BANC, DRAPEAUX_R, DRAPEAUX_FIGES_AU_GEL, PLAFOND_TOURS, ARRET_USD, ENVELOPPE_USD, POSES_PAR_LE_BANC, CLES_REQUETE, CLES_APPEL, CLES_QUESTION, CLES_ECHANGE, CLES_BUDGET, CLES_TARIF, controler, controlerReglage, relever };

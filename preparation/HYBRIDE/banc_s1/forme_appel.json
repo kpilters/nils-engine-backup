@@ -22,8 +22,8 @@
     "v04": { "v": "entier, 2", "drapeaux": "objet : exactement drapeaux_bras_R" },
     "garde_budget": {
       "go_ref": "texte, égal à celui du réglage",
-      "enveloppe_usd": "nombre, 3 au plus",
-      "restant_usd": "nombre, au plus enveloppe_usd",
+      "enveloppe_usd": "nombre, 4,5 au plus",
+      "restant_usd": "nombre, 4 au plus et au plus enveloppe_usd",
       "plafond_passe_usd": "nombre, au plus restant_usd",
       "depense_passe_usd": "nombre, inférieur à plafond_passe_usd",
       "tarif": { "entree": "nombre > 0", "sortie": "nombre > 0", "cache_lu": "nombre", "cache_ecrit": "nombre" },

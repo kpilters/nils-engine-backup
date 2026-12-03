@@ -1,6 +1,8 @@
-# Banc S1 : moyen d'appel de recette (HYB-APPEL, lot P1)
+# Banc S1 : moyen d'appel de recette (HYB-APPEL, lots P1 et P1b)
 
-Livré par DEVOS, hors ligne. **Non qualifié, non importé, aucun appel réel.** Contrat : `preparation/HYBRIDE/HYB-APPEL_contrat.md`. Candidat visé : S1, `7e546dcd…dfd9`, inchangé.
+Livré par DEVOS, hors ligne. **Version P1b (contrat v1.1) non requalifiée, non importée, aucun appel réel.** Le verdict de qualification de la version précédente ne vaut pas pour celle-ci. Contrat : `preparation/HYBRIDE/HYB-APPEL_contrat.md` v1.1. Candidat visé : S1, `7e546dcd…dfd9`, inchangé.
+
+**GO de Kris requis avant tout appel réel : aucune valeur ci-dessous n'autorise une dépense.**
 
 ## Fichiers
 | Fichier | Rôle |
@@ -24,7 +26,32 @@ Forme : copie réduite du mécanisme de l'appelant de campagne (webhook authenti
 `conduire(etat, requetes, envoyer)` enchaîne les points 2 et 5 : un envoi par requête, aucune relance. **Aucun lanceur réseau n'est livré** : la fonction `envoyer` reste à écrire par celui qui lance.
 
 ## Compteur : tenu par l'opérateur
-Le banc n'a aucun nœud d'écriture : il **ne retient rien** d'un appel à l'autre. Les 130 tours, le coût cumulé, les couples déjà joués, les deux erreurs consécutives et les arrêts ne sont tenus que par `operateur_banc_s1.js`, dont l'état (JSON) est conservé hors dépôt et recoupé avec la liste des exécutions. Un envoi direct au webhook contourne ce compteur. Le banc contrôle seulement, par requête, que `garde_budget` tient sous 3,00 USD ; il ne vérifie pas que le cumul déclaré est exact.
+Le banc n'a aucun nœud d'écriture : il **ne retient rien** d'un appel à l'autre. Les 130 tours, le coût cumulé, les couples déjà joués, les deux erreurs consécutives et les arrêts ne sont tenus que par `operateur_banc_s1.js`, dont l'état (JSON) est conservé hors dépôt et recoupé avec la liste des exécutions. Un envoi direct au webhook contourne ce compteur. Le banc ne contrôle que des **bornes par requête** ; il ne vérifie pas que le cumul déclaré est exact.
+
+### Dépense (contrat v1.1, §2.4)
+Arrêt à **4,00 USD** de coût cumulé (`ARRET_USD = 4`), enveloppe S1 **4,50 USD** (`ENVELOPPE_USD = 4.5`) : deux constantes de la garde, lues ni de la requête ni du réglage.
+
+| Lieu | Règle |
+|---|---|
+| `autoriser` | refus `compteur_cout` si cumul >= 4,00 |
+| `inscrire` | arrêt `plafond_cout` si cumul >= 4,00 (priorité des arrêts inchangée) ; un arrêt prioritaire levé à cumul >= 4,00 n'ouvre aucun envoi |
+| `budget` | `enveloppe_usd` 4,50 ; `restant_usd` = `plafond_passe_usd` = 4,00 moins cumul ; `depense_passe_usd` 0 ; exception sans restant positif |
+| garde du banc, refus `compteur_cout` | `enveloppe_usd` > 4,50 ; `restant_usd` > 4,00 ; `restant_usd` > `enveloppe_usd` ; `plafond_passe_usd` > `restant_usd` ; `depense_passe_usd` >= `plafond_passe_usd` |
+
+- Le cumul est **tenu par l'opérateur seul**.
+- **Dépassement possible d'un tour** : le tour qui franchit 4,00 est déjà dépensé. La marge de 0,50 couvre ce dépassement et l'écart de relevé ; ce n'est pas un budget de reprise. Un cumul constaté au-delà de 4,50 est un écart à rapporter à Kris.
+- La « projection après le constat et 10 tours » (AP-7, non arbitrée) n'est pas codée.
+
+### Garde budgétaire du candidat près du seuil (V11-6, sous harnais, cinq cas inventés)
+Le candidat réserve le coût prévisionnel de l'appel et d'une reprise, et refuse s'il dépasse le restant. Son refus est inscrit `garde_budget_refus` : arrêt définitif, aucune requête au modèle. L'arrêt effectif peut donc survenir **avant** 4,00, d'autant plus tôt que le tarif est élevé. Tarifs ci-dessous **inventés** (USD par million de jetons), sans rapport établi avec le tarif réel.
+
+| Cumul | Tarif 1/1 (réserve d'environ 0,026) | Tarif 20/100 (réserve d'environ 1,16) |
+|---|---|---|
+| 0 | admis | admis |
+| 3,5 | admis | refus puis arrêt |
+| 3,999999 | refus puis arrêt | refus puis arrêt |
+
+Un tel refus est un arrêt conforme : ni contourné ni rejoué.
 
 | Résultat inscrit | Effet |
 |---|---|
@@ -80,8 +107,8 @@ Jamais 5 avant 2 à 4 : la base refuse la clé `releve_v04`, même à faux.
 ## Reproduction (Node `C:\NILS\outils-externes\node-v22.22.3\node.exe`, depuis ce dossier)
 | Commande | Résultat DEVOS |
 |---|---|
-| `node tests/tests_banc_s1.js` | 18/18 ; 75 refus de la garde éprouvés sans aucun appel |
-| `node build/assembler_banc.js empreinte` | `3a6c077d116b2ec2d7e824157d837b9741aff25327b5457713bb98d042c3a137` (avant renseignement des emplacements) |
+| `node tests/tests_banc_s1.js` | 24/24 ; 75 refus de la garde (BA-1) éprouvés sans aucun appel, plus les bornes V11-5 |
+| `node build/assembler_banc.js empreinte` | `22e2673140f8cbd26b705be941a33f28417752df0675e6750e0d3597720bd1c8` (avant renseignement des emplacements ; remplace `3a6c077d…a137`, caduque) |
 
 Constat pour QUALYS (A-9) : sur le cas inventé « question en attente », `reponses_appariees` porte **deux** entrées pour `q-1` quand la réponse de modèle simulée émet aussi l'opération `repondre`, et **une** sans elle. C'est la sortie du candidat, rendue telle quelle ; le premier jet du test de DEVOS supposait une seule entrée, supposition corrigée.
 
