@@ -3258,6 +3258,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Lancé** : ATHÉNA (contrat du moyen d'appel de banc) ; SECURITY (conditions du futur chantier).
 - **Écart de tenue (ZEUS), répété** : l'insertion de D-313 avait effacé le titre de D-290 ; rétabli.
 
+## D-315. Contrat du moyen d'appel de banc ; développement local autorisé
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS ; `HYBRIDE\HYB-APPEL_contrat.md` (ATHÉNA).
+- **Retenu** : workflow de banc neuf et étroit, visant le seul candidat S1, `releve_v04` en constante ; APP-4 non repris. AP-3 : lot local P1 autorisé avant GO ; lancé après le retour de la mission DEVOS en cours sur le même arbre.
+- **Au GO unique** : AP-1 ; ajouter « réglage des appelants du seul candidat S1 ». Précision : `HYB-S1` A.6 cite un appelant APP-4 caduc (D-266).
+- **À constater avant import** : admission du banc comme appelant, identifiants de recette, accès à « Appels » ; échec : arrêt sans repli.
+- **Effort** [H] : 1,75 jour-agent.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
