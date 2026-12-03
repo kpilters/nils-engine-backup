@@ -74,3 +74,13 @@ Voir `RAPPORT_APP-2.md`. Nœuds modifiés : « Garde campagne » (profil `eval`,
 - **Historique** : `historique_entree.reponse` garde la réponse complète (12 000 caractères au plus ; au-delà, anomalie `reponse_historique_tronquee`).
 - **APP-3 (K3-8)** : profil **`redaction`** = `demo_selection` + `redaction_v04`, `savoir_modele_v04`, `mesures_latence_v04` (aucun réservé au banc ; sans identité). `CAMP-QR-02` (mêmes cas publics que QR-01) déclare `nils.conducteur@0.4.2-r-cand` et `drapeaux@5`. Import de v0.4.2-r et changement de `conducteur_id` : étape 12 ter de la fiche 05. Nœuds modifiés : « Garde campagne », « Paramètres ». Voir `RAPPORT_APP-3.md`.
 - **Scripts** : réponse vide ou non-objet classée (`reponse_vide`, `reponse_non_objet`, `reponse_non_json`) et tracée (`diagnostic` du fichier de tour) ; `try/finally` ; `synthese.json` réécrite à chaque tour (`arret: en_cours`) et à la sortie anormale (`interrompu`) ; latence par palier dans `synthese.json` ; journal avec `url_empreinte` (plus d'hôte).
+
+## 7. APP-4 (03/12/2026, E0-D1) : convergence V2
+
+Non qualifié, non fusionné. Détail : `preparation/CONVERGENCE_V2/E0-D1-D3_rapport.md`.
+
+- **Profils** (table `PROFILS_CONV` de la garde, admis sur les seules campagnes `CAMP-CONV-*`) : `conv_temoin` (= `redaction` + `comprehension_v04`), `conv_releve` (= `conv_temoin` + `releve_v04`), `memoire` (drapeaux de `redaction`).
+- **`CAMP-CONV-*`** : rattachée à `ENV-BENCH` par le code ; inutile de l'ajouter à `campagne_enveloppe` ; l'ouvrir reste nécessaire (`campagnes_ouvertes`, échéance).
+- **Mémoire** : session, tour et jeton viennent d'une table fermée de « Préparer l'appel » et remplacent ceux de la requête. **Livrée sans tour ni jeton : tout tour mémoire est refusé** (`memoire_table_non_renseignee`). Ne rien saisir dans n8n (E19 refuse).
+- **Installation** : après fusion sur `main`, l'appelant APP-3 ne peut plus être modifié ni publié par le script (E19) ; remplacer son contenu par APP-4 (geste du type 12 bis.4).
+- Tests : `node tests_hors_ligne_app4.js` ; `tests_hors_ligne_app4_acces.ps1`.

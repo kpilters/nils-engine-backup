@@ -1,0 +1,145 @@
+// NILS APP-4 (mission E0-D1) — contrôles hors ligne des profils de convergence (conv_temoin, conv_releve, memoire), des campagnes CAMP-CONV-* et de la réservation mémoire à table fermée (E0-S1 B-1 à B-7).
+// Aucun réseau. « git show » lit l'appelant APP-3 au commit de départ pour la non-régression. Usage : node tests_hors_ligne_app4.js (Node de référence)
+// Le jeton, le tour et la session employés ici sont FICTIFS (injectés dans une copie en mémoire de la table) : aucune valeur de fixture n'est lue ni écrite.
+'use strict';
+const fs = require('fs'), path = require('path');
+const { execFileSync } = require('child_process');
+const D = __dirname, DEPOT = path.join(D, '..', '..', '..');
+const lireJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+const BASE = '63209ac'; // appelant APP-3 (sha256 132ea866...), départ de la branche
+const auCommit = f => execFileSync('git', ['--no-replace-objects', '-C', DEPOT, 'show', BASE + ':preparation/K2/campagnes/' + f], { encoding: 'utf8', maxBuffer: 1 << 26 });
+const codes = lireJson(path.join(D, 'codes_noeuds_campagne.json'));
+const avant = JSON.parse(auCommit('codes_noeuds_campagne.json'));
+const wf = lireJson(path.join(D, 'workflow_appelant_campagne.json'));
+let ok = 0, ko = 0;
+const attendu = (nom, cond, detail) => { if (cond) ok++; else ko++; console.log((cond ? 'OK     ' : 'ECHEC  ') + nom + (detail && !cond ? ' | ' + detail : '')); };
+
+const NW = 'Webhook campagne', NP = 'Paramètres (à renseigner par Kris)', NG = 'Garde campagne', NPR = "Préparer l'appel", NE = 'Entrée du conducteur', NM = 'Mesurer';
+const mk = v => { const a = Array.isArray(v) ? v : [v]; return { first: () => ({ json: a[0] }), all: () => a.map(j => ({ json: j })) }; };
+const runCode = (code, input, nodes) => new Function('$input', '$', code)(mk(input), n => { if (!(n in nodes)) throw new Error('nœud inconnu ' + n); return mk(nodes[n]); });
+const livre = new Function(codes[NP])()[0].json;
+const P = o => Object.assign({}, livre, { conducteur_id: 'cAnDiDaTfAkE0001', table_registre_id: 'tAbReGiStReTest01', ouvert_jusqu_au: new Date(Date.now() + 3600 * 1000).toISOString(),
+  campagnes_ouvertes: ['CAMP-CONV-01', 'CAMP-CONV-KRIS', 'CAMP-CONV-MEM', 'CAMP-QR-02', 'CAMP-INT-01', 'CAMP-EVAL-01', 'CAMP-DIALOGUE-KRIS', 'CAMP-AUTRE'] }, o || {});
+const corps = o => Object.assign({ campagne: 'CAMP-CONV-MEM', enveloppe: 'ENV-BENCH', go_ref: 'GO_CAMP_test1', profil: 'memoire', session_id: 'camp-sess-01', tour_id: 7, message: 'Bonjour', session: {}, historique: [] }, o || {});
+const garde = (b, p, c) => runCode((c || codes)[NG], [{}], { [NW]: { body: b }, [NP]: P(p) })[0].json;
+const TARIF = { motif: 'gpt-6.2-sol', entree: '2.00', sortie: '10.00', cache_lecture: '0.10', cache_ecriture: '2.50', depuis: '2026-03-01' };
+
+// Table fictive injectée dans une copie en mémoire du code livré.
+const LIGNE_LIVREE = "memoire: { session_id: 's-e1-a-f1', tour_id: null, jeton: null }";
+const FJ = 'abcdef01-2345-4678-9abc-def012345678', FT = 4242, FS = 's-e1-fictif-01';
+const avecTable = (s, t, j) => Object.assign({}, codes, { [NPR]: codes[NPR].replace(LIGNE_LIVREE, 'memoire: { session_id: ' + JSON.stringify(s) + ', tour_id: ' + JSON.stringify(t) + ', jeton: ' + JSON.stringify(j) + ' }') });
+const rempli = avecTable(FS, FT, FJ);
+const prepAppel = (appel, c, reg, p) => runCode((c || codes)[NPR], [TARIF], { [NP]: P(p), [NG]: { ok: true, appel }, 'Lire registre': reg || [{}] })[0].json;
+const prep = (b, c, reg, p) => { const g = garde(b, p, c); if (!g.ok) throw new Error('garde ' + g.reponse.refus); return prepAppel(g.appel, c, reg, p); };
+
+// ---- Table livrée
+attendu('table fermée : une seule ligne « memoire » dans « Préparer l\'appel », session s-e1-*, tour et jeton non renseignés', codes[NPR].split(LIGNE_LIVREE).length === 2 && rempli[NPR] !== codes[NPR]);
+const pl = prep(corps());
+attendu('table livrée : tour mémoire refusé sans coût (memoire_table_non_renseignee), aucune entrée de conducteur, aucune ligne de registre', pl.ok === false && pl.reponse.refus === 'memoire_table_non_renseignee' && !('entree' in pl) && !('ligne' in pl));
+for (const [nom, s, t, j] of [['session hors s-e1-', 'camp-x', FT, FJ], ['tour nul', FS, 0, FJ], ['tour en chaîne', FS, '4', FJ], ['jeton absent', FS, FT, null], ['jeton non UUID', FS, FT, 'abc']])
+  attendu('table incomplète ou invalide (' + nom + ') = refus', prep(corps(), avecTable(s, t, j)).reponse.refus === 'memoire_table_non_renseignee');
+const uuidRe = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+attendu('aucune valeur de jeton écrite : aucun UUID dans le code des nœuds hors Paramètres ; « jeton: null » seul dans la table', !uuidRe.test(codes[NG] + codes[NPR] + codes[NM] + codes[NE]));
+
+// ---- B-2 : la requête n'apporte aucun champ mémoire, jeton, identité ou v04
+const EXTERNES = ['jeton', 'jeton_tour', 'memoire_e1', 'memoire', 'memoire_actif', 'identite', 'compte', 'compte_test', 'data_autorisee', 'sceau', 'joueur_id', 'membre_id', 'fiche_id', 'data', 'v04', 'drapeaux', 'chaine', 'client_msg_id', 'version', 'reservation'];
+for (const pf of ['memoire', 'conv_temoin', 'conv_releve'])
+  attendu('B-2 : profil ' + pf + ' : chacun des ' + EXTERNES.length + ' champs externes est refusé (champ_non_admis)', EXTERNES.every(k => ['x', true, FJ, {}, null].every(v => garde(corps({ profil: pf, [k]: v })).reponse.refus === 'champ_non_admis')));
+const g0 = garde(corps());
+attendu('B-1 : la garde ne porte ni jeton ni mémoire dans son appel', g0.ok === true && !('jeton' in g0.appel) && !('memoire_e1' in g0.appel));
+const forge = prepAppel(Object.assign({}, g0.appel, { jeton: '11111111-1111-4111-8111-111111111111', memoire_e1: false }), rempli, null, { reservations: { memoire: { jeton: 'x' } }, RESERVATIONS: { memoire: { jeton: 'x' } } });
+attendu('B-1 : origine « table » : ni Paramètres ni un appel forgé ne changent session, tour ou jeton', forge.ok && forge.entree.session_id === FS && forge.entree.tour_id === FT && forge.entree.jeton === FJ && forge.entree.memoire_e1 === true);
+const pm = prep(corps(), rempli), pm2 = prep(corps({ session_id: 's-e1-b-f1', tour_id: 199 }), rempli);
+attendu('B-2 : session_id et tour_id de la requête (même en s-e1-*) ne sont jamais transmis : ceux de la table les remplacent', [pm, pm2].every(x => x.entree.session_id === FS && x.entree.tour_id === FT && x.entree.jeton === FJ) && pm.meta.session_id === 'camp-sess-01' && pm.meta.tour_id === 7 && pm2.meta.tour_id === 199);
+const CLES = ['v', 'session_id', 'tour_id', 'jeton', 'version', 'client_msg_id', 'moteur_cognitif', 'message', 'session', 'historique', 'chaine', 'budget', 'date_ref', 'garde_budget', 'c5_ombre', 'contexte_c5', 'v04'];
+attendu('B-2 : entrée mémoire = contrat d\'appel + memoire_e1 ; chaîne banc ; aucune identité, aucun data', Object.keys(pm.entree).sort().join() === CLES.concat('memoire_e1').sort().join() && JSON.stringify(pm.entree.chaine) === '["banc"]');
+attendu('B-6 : la méta ne porte pas le jeton', pm.meta.memoire === true && !JSON.stringify(pm.meta).includes(FJ));
+attendu('entrée du conducteur : transmise telle quelle', JSON.stringify(runCode(codes[NE], [{}], { [NPR]: pm })[0].json) === JSON.stringify(pm.entree));
+
+// ---- Nœud de décision de lecture du candidat v0.4.2-r (lu dans le candidat, non modifié)
+const cand = lireJson(path.join(DEPOT, 'engine', 'conducteur', 'V04_2R', 'candidat', 'workflow_conducteur_v0_4_2r_cand.json'));
+const dec = cand.nodes.filter(n => n.parameters && typeof n.parameters.jsCode === 'string' && n.parameters.jsCode.includes('memoire_e1 = true'));
+attendu('candidat v0.4.2-r : un seul nœud de décision de lecture mémorielle', dec.length === 1);
+const decider = e => runCode(dec[0].parameters.jsCode, [e], { 'Appel du conducteur': e })[0].json;
+const d1 = decider(pm.entree);
+attendu('profil memoire : le candidat décide de lire (memoire_actif, aucun motif)', d1.memoire_actif === true && d1.memoire_motif === null);
+
+// ---- B-3 : profils existants identiques à APP-3
+const net = x => { const y = JSON.parse(JSON.stringify(x)); if (y.entree) delete y.entree.garde_budget.mesure_a; if (y.meta) delete y.meta.t0; return JSON.stringify(y); };
+const SORTIE = { statut: 'ok', jeton: null, reponse_fanzone: { reponse: 'Voici.', type: 'texte' }, delta: [], journal: { appels: [{ type: 'etape', etape: 'redaction', mesure: true, jetons: { entree: 3000, sortie: 400 } }] }, traces: { v04: { version: 'x' } } };
+const netM = x => { const y = JSON.parse(JSON.stringify(x)); delete y[0].json.reponse.latence_ms.appelant; delete y[0].json.ligne.horodatage; return JSON.stringify(y); };
+const ANCIENS = [['eteint', 'CAMP-INT-01', 'ENV-DEVOS'], ['demo', 'CAMP-INT-01', 'ENV-DEVOS'], ['demo_selection', 'CAMP-QR-02', 'ENV-QUALYS'], ['eval', 'CAMP-EVAL-01', 'ENV-QUALYS'], ['redaction', 'CAMP-QR-02', 'ENV-QUALYS'], ['redaction', 'CAMP-DIALOGUE-KRIS', 'ENV-KRIS']];
+for (const [pf, c, e] of ANCIENS) {
+  const b = corps({ profil: pf, campagne: c, enveloppe: e });
+  const a = prep(b, avant), n = prep(b, codes);
+  const mes = (x, cd) => runCode(cd[NM], [SORTIE], { [NPR]: x, [NG]: garde(b, null, cd) });
+  attendu('B-3 : ' + pf + ' / ' + c + ' : garde, préparation et mesure identiques à APP-3 ; jeton null, aucune clé memoire_e1', JSON.stringify(garde(b, null, avant)) === JSON.stringify(garde(b, null, codes)) && net(a) === net(n) && n.entree.jeton === null && !('memoire_e1' in n.entree) && !('memoire' in n.meta) && netM(mes(a, avant)) === netM(mes(n, codes)));
+  attendu('B-3 : ' + pf + ' : le candidat ne lit pas (non_demandee)', decider(n.entree).memoire_actif === false && decider(n.entree).memoire_motif === 'non_demandee');
+}
+for (const [nom, o] of [['campagne inconnue', { campagne: 'CAMP-ZZ' }], ['champ identite', { identite: 1 }], ['profil inconnu', { profil: 'banc', campagne: 'CAMP-QR-02', enveloppe: 'ENV-QUALYS' }], ['non ouverte', { campagne: 'CAMP-QR-01', profil: 'demo', enveloppe: 'ENV-QUALYS' }]])
+  attendu('B-3 : refus identique à APP-3 : ' + nom, JSON.stringify(garde(corps(Object.assign({ profil: 'demo' }, o)), null, avant)) === JSON.stringify(garde(corps(Object.assign({ profil: 'demo' }, o)), null, codes)));
+attendu('Paramètres inchangés (code identique à APP-3) : table campagne -> enveloppe à 7 entrées, aucune CAMP-CONV-* ajoutée', codes[NP] === avant[NP] && codes[NE] === avant[NE]);
+
+// ---- Profils de mesure
+const T = garde(corps({ profil: 'conv_temoin', campagne: 'CAMP-CONV-01' })), R = garde(corps({ profil: 'conv_releve', campagne: 'CAMP-CONV-KRIS' })), RD = garde(corps({ profil: 'redaction', campagne: 'CAMP-QR-02', enveloppe: 'ENV-QUALYS' }));
+const cles = x => Object.keys(x.appel.drapeaux).sort().join();
+attendu('conv_temoin = redaction + comprehension_v04', cles(T) === Object.keys(RD.appel.drapeaux).concat('comprehension_v04').sort().join() && Object.values(T.appel.drapeaux).every(v => v === true));
+attendu('conv_releve = conv_temoin + releve_v04, rien d\'autre', cles(R) === Object.keys(T.appel.drapeaux).concat('releve_v04').sort().join() && Object.values(R.appel.drapeaux).every(v => v === true));
+attendu('memoire = drapeaux de redaction (dont controle_contexte)', cles(g0) === cles(RD) && g0.appel.drapeaux.controle_contexte === true);
+for (const [pf, c] of [['conv_temoin', 'CAMP-CONV-01'], ['conv_releve', 'CAMP-CONV-01']]) {
+  const x = prep(corps({ profil: pf, campagne: c }), rempli);
+  attendu(pf + ' : chaîne banc, jeton null, aucune mémoire même table renseignée, session et tour de la requête', x.ok && x.entree.jeton === null && !('memoire_e1' in x.entree) && x.entree.session_id === 'camp-sess-01' && x.entree.tour_id === 7 && JSON.stringify(x.entree.chaine) === '["banc"]' && Object.keys(x.entree).sort().join() === CLES.slice().sort().join());
+}
+for (const pf of ['memoire', 'conv_temoin', 'conv_releve'])
+  attendu(pf + ' : refusé hors CAMP-CONV-* (profil_reserve_campagne_conv)', ['CAMP-QR-02', 'CAMP-INT-01', 'CAMP-DIALOGUE-KRIS'].every(c => garde(corps({ profil: pf, campagne: c, enveloppe: livre.campagne_enveloppe[c] })).reponse.refus === 'profil_reserve_campagne_conv'));
+
+// ---- B-4 : CAMP-CONV-* -> ENV-BENCH par le code ; autres contrôles inchangés
+attendu('B-4 : CAMP-CONV-* absente de la table de Paramètres = ENV-BENCH imposé', ['CAMP-CONV-01', 'CAMP-CONV-KRIS', 'CAMP-CONV-MEM'].every(c => { const g = garde(corps({ campagne: c })); return g.ok && g.appel.enveloppe === 'ENV-BENCH'; }));
+attendu('B-4 : la requête ne choisit pas l\'enveloppe (ENV-QUALYS = enveloppe_incoherente)', garde(corps({ enveloppe: 'ENV-QUALYS' })).reponse.refus === 'enveloppe_incoherente');
+attendu('B-4 : Paramètres qui rattacheraient CAMP-CONV-* ailleurs = refus, quel que soit le profil', ['memoire', 'conv_temoin', 'redaction'].every(pf => garde(corps({ profil: pf, enveloppe: 'ENV-QUALYS' }), { campagne_enveloppe: { 'CAMP-CONV-MEM': 'ENV-QUALYS' } }).reponse.refus === 'campagne_conv_hors_env_bench'));
+attendu('B-4 : inscription explicite vers ENV-BENCH admise', garde(corps(), { campagne_enveloppe: { 'CAMP-CONV-MEM': 'ENV-BENCH' } }).ok === true);
+attendu('B-4 : ENV-BENCH sans plafond = refus', garde(corps(), { enveloppes_usd: { 'ENV-BENCH': 0 } }).reponse.refus === 'enveloppe_sans_plafond');
+attendu('B-4 : échéance, ouverture, GO_CAMP_ restent exigés', garde(corps(), { ouvert_jusqu_au: null }).reponse.refus === 'canal_sans_echeance' && garde(corps(), { ouvert_jusqu_au: '2020-01-01T00:00:00Z' }).reponse.refus === 'canal_expire' && garde(corps(), { campagnes_ouvertes: [] }).reponse.refus === 'campagne_non_ouverte' && garde(corps({ go_ref: 'GO_x' })).reponse.refus === 'go_ref_invalide');
+const bench = usd => [{ evenement: 'tour', enveloppe: 'ENV-BENCH', cout_usd: usd }];
+attendu('B-4 : plafond et coût prévisionnel inchangés sur ENV-BENCH (15 USD)', prep(corps(), rempli, bench(15)).reponse.refus === 'plafond_enveloppe_atteint' && prep(corps(), rempli, bench(14.7)).reponse.refus === 'cout_previsionnel_depasse' && prep(corps(), rempli, bench(10)).ok === true);
+attendu('B-4 : seconde barrière : campagne ou enveloppe forgée = memoire_hors_campagne_conv', [{ campagne: 'CAMP-QR-02' }, { enveloppe: 'ENV-QUALYS' }].every(o => prepAppel(Object.assign({}, g0.appel, o), rempli).reponse.refus === 'memoire_hors_campagne_conv'));
+
+// ---- B-5
+const profils = ['PROFILS', 'PROFILS_CONV'];
+attendu('B-5 : seconde barrière : mémoire avec chiffres_v04 ou releve_v04 = refus, aucune entrée', ['chiffres_v04', 'releve_v04'].every(k => { const x = prepAppel(Object.assign({}, g0.appel, { drapeaux: Object.assign({}, g0.appel.drapeaux, { [k]: true }) }), rempli); return x.reponse.refus === 'profil_memoire_incompatible' && !('entree' in x); }));
+for (const k of ['chiffres_v04', 'releve_v04']) {
+  const mutant = Object.assign({}, codes, { [NG]: codes[NG].replace('memoire: Object.assign({}, PROFILS.redaction) };', 'memoire: Object.assign({}, PROFILS.redaction, { ' + k + ': true }) };') });
+  attendu('B-5 : la garde refuse un profil memoire qui allumerait ' + k + ' (mutation de la table)', mutant[NG] !== codes[NG] && garde(corps(), null, mutant).reponse.refus === 'profil_memoire_incompatible');
+}
+attendu('B-5 : les deux tables de profils existent dans la garde', profils.every(n => codes[NG].includes('const ' + n + ' = {')));
+
+// ---- B-6 : le jeton ne sort ni par la réponse ni par le registre
+const mesurer = (o, x) => runCode(codes[NM], [o], { [NPR]: x || pm, [NG]: garde(corps()) })[0].json;
+const echo = Object.assign({}, SORTIE, { jeton: FJ, session_id: FS, tour_id: FT });
+const m1 = mesurer(echo);
+attendu('B-6 : jeton rendu par le conducteur au premier niveau : absent de la sortie, pas d\'anomalie (champ attendu en voie terminale)', m1.reponse.ok && !JSON.stringify(m1).toLowerCase().includes(FJ) && !m1.reponse.anomalies.includes('jeton_expurge'));
+const MAJ = FJ.toUpperCase(), NU = FJ.replace(/-/g, '');
+const partout = Object.assign({}, echo, { reponse_fanzone: { reponse: 'a ' + FJ + ' b ' + MAJ + ' c ' + NU, type: FJ, choix: [FJ], chiffres_utilises: [{ jeton: FJ, v: FJ }] },
+  delta: [{ op: 'preference', cle: 'k', valeur: FJ }], traces: { v04: { version: FJ, [FJ]: 1, x: { jeton_tour: FJ, y: 'x'.repeat(10) + FJ } }, memoire: { jeton: FJ, note: MAJ }, registre: FJ },
+  journal: { motifs: [FJ], plan: { p: FJ }, lecture: { versions: { v: FJ } }, appels: [{ type: 'etape', etape: 'redaction', mesure: true, jetons: { entree: 3000, sortie: 400 } }, { type: 'competence', competence: 'x', statut: 'ok', motif: FJ, parametres: 'y'.repeat(580) + FJ, jeton: FJ }] } });
+const m2 = mesurer(partout), s2 = JSON.stringify(m2).toLowerCase();
+attendu('B-6 : jeton semé partout (texte, traces, journal, delta, session, clés, majuscules, sans tirets, près d\'une coupe) : aucune trace, même partielle', !s2.includes(FJ) && !s2.includes(NU) && !s2.includes(FJ.slice(0, 13)) && !s2.includes(NU.slice(0, 12)));
+attendu('B-6 : valeur trouvée hors du champ « jeton » = anomalie jeton_expurge ; les comptes de « jetons » du coût sont conservés', m2.reponse.anomalies.includes('jeton_expurge') && m2.reponse.cout.jetons.entree === 3000 && m2.reponse.journal.appels[0].jetons.sortie === 400);
+const m3 = mesurer({ error: { message: 'x'.repeat(285) + ' ' + FJ }, jeton: FJ });
+attendu('B-6 : jeton dans une erreur du conducteur (près de la coupe à 300) : absent', !JSON.stringify(m3).toLowerCase().includes(FJ.slice(0, 13)) && m3.reponse.ok === false);
+attendu('B-6 : ligne de registre : colonnes inchangées, sans jeton ni session de la table', Object.keys(m2.ligne).sort().join() === 'campagne,cout_calcule_usd,cout_estime_usd,cout_inconnu_n,cout_mesure_usd,cout_usd,enveloppe,evenement,go_ref,horodatage,session_id,statut,tour_id' && m2.ligne.session_id === 'camp-sess-01' && m2.ligne.tour_id === 7);
+attendu('B-6 : les refus de préparation ne portent pas le jeton', !JSON.stringify(prep(corps(), rempli, bench(15))).includes(FJ));
+
+// ---- Structure et empreintes
+const wfA = JSON.parse(auCommit('workflow_appelant_campagne.json'));
+const sans = w => JSON.stringify(Object.assign({}, w, { nodes: w.nodes.map(n => { const c = JSON.parse(JSON.stringify(n)); if (c.parameters.jsCode !== undefined) c.parameters.jsCode = ''; return c; }) }));
+attendu('structure : workflow identique à APP-3 hors code des nœuds (14 nœuds, connexions, réglages, nom)', sans(wf) === sans(wfA));
+const changes = wf.nodes.filter(n => n.parameters.jsCode !== undefined && n.parameters.jsCode !== wfA.nodes.find(x => x.name === n.name).parameters.jsCode).map(n => n.name).sort();
+attendu('structure : trois nœuds de code modifiés : Garde campagne, Mesurer, Préparer l\'appel', changes.join('|') === [NG, NM, NPR].sort().join('|'), changes.join('|'));
+const sha = s => require('crypto').createHash('sha256').update(s, 'utf8').digest('hex');
+const ref = fs.readFileSync(path.join(D, 'EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt'), 'utf8').trim().split(/\r?\n/);
+attendu('référence proposée : empreintes = code du workflow = sources noeuds/*.js', ref.length === 5 && ref.every(l => { const [h, n] = [l.slice(0, 64), l.slice(66)]; return sha(codes[n]) === h && wf.nodes.find(x => x.name === n).parameters.jsCode === codes[n]; })
+  && [['garde.js', NG], ['preparer.js', NPR], ['mesurer.js', NM]].every(([f, n]) => fs.readFileSync(path.join(D, 'noeuds', f), 'utf8').replace(/\r\n/g, '\n').replace(/\n$/, '') === codes[n]));
+
+console.log('\n' + ok + ' OK, ' + ko + ' échec(s)');
+process.exit(ko ? 1 : 0);
