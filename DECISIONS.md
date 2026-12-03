@@ -3042,6 +3042,17 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **État** : les contrôles restants sont terminés ; leurs conclusions n'existent que dans le compte rendu de SECURITY. Elles ne sont pas transcrites au dépôt : ni la section, ni son effet, par un autre agent, un autre outil ou ZEUS. Le fichier affiche encore le veto de D-281.
 - **Conduite** : doute sur la doctrine §3 et mandat plus strict (« au premier nouveau refus : arrêt ») : Kris. ATHÉNA n'est pas lancée.
 
+## D-284. Kris autorise l'inscription de l'avis, les lectures et quatre fichiers de réemploi
+
+- **Date** : 03/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS. Texte : « J'autorise SECURITY à inscrire son avis avec l'outil d'écriture de fichiers ; ATHÉNA à lire la passation selon cet avis ; QUALYS et DEVOS à lire les pièces qu'il leur désigne. J'autorise aussi, après contrôle de SECURITY et sans calcul d'empreinte par les agents, la lecture par ATHÉNA, QUALYS et DEVOS de resultats_246644.json et cas_mini_ff.json (04_JEV\JEV_C5\), de fixtures_lectures_e2_0.json et banc_e2_0.mjs (04_JEV\JEV_E2_0\). Aucune exécution, aucune copie au dépôt, aucun appel payant. Au premier nouveau refus, arrêt. »
+- **Lancé** : SECURITY (SEC-JEV-PASS-4 : avis inscrit dans un fichier neuf, puis contrôle des quatre fichiers).
+
+## D-285. SEC-JEV-PASS-4 : avis inscrit, lectures autorisées ; assimilation et réexamen de K-J1 lancés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS ; `HYBRIDE\SEC-JEV-PASS-3_avis.md` (inscrit par SECURITY). Aucun refus ; un rejet de taille à la lecture, relu par l'option prévue de l'outil.
+- **Autorisé en lecture** : la passation (ATHÉNA ; QUALYS et DEVOS selon leurs listes) et les quatre fichiers de réemploi (ATHÉNA, QUALYS, DEVOS). Corpus consommé : fixtures, intégration, non-régression, jamais une mesure. Aucune exécution (`banc_e2_0.mjs` écraserait les fixtures), aucune copie au dépôt, aucun appel payant ; intégrité des quatre fichiers non vérifiée.
+- **Lancé** : ATHÉNA (assimilation, trajectoire, recommandation, réexamen de K-J1) et QUALYS (ce que le réemploi permet de conclure), indépendamment. DEVOS non lancé.
+
 ## D-275. QUAL-GR-D1 : les deux nœuds de `C8…` acceptés hors ligne ; aucun outil pour les écrire
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D1.md`.
