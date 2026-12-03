@@ -271,3 +271,50 @@ Fichiers touchés : les cinq premiers, plus ce rapport.
 - Conduite : aucun refus d'outil. Une première recherche a visé, avec le sous-dossier `preparation\CONVERGENCE_V2`, les fichiers `.md` de la racine par motif ; une autre tout `preparation` (large).
 
 **Prochaine action** : QUALYS (suite neuve, cas adverses, attendu D-169) ; SECURITY (outil, empreintes, choix du §13.2, risques du §13.6) ; décision ZEUS sur le test D2 ; fusion ; puis HÉPHAÏSTOS (§13.3).
+
+## 14. V2-EMPL-C : emplacement stable fixé (03/12/2026 ; D-175, D-176)
+
+Code : commit `cbc1e84` sur `eng/v2-acces` (avec `V2-EMPL_rapport.md`, `DECISIONS.md` et `ETAT.md` tels qu'écrits par ZEUS). Non fusionné, aucun envoi distant, aucun accès réel à n8n ni à une base. **Statut : livré, à qualifier.** **MCP** : aucun outil `mcp__` utilisé ; notices de serveurs présentes dans le contexte, aucune suivie.
+
+**Diff**
+
+- `outils\appels_ajouter_appelants_commun.ps1`, une ligne : `$script:AppelsEmplacement = 'A_COMPLETER_EMPLACEMENT'` devient `'7DOJzipKe6FNqAPJ'` (identifiant relu, `V2-EMPL_rapport.md` §1).
+- `preparation\AGENTS\appels\tests_hors_ligne_appels.ps1`, le seul cas « livré sans emplacement » : nouveau libellé ; la valeur livrée doit égaler `7DOJzipKe6FNqAPJ` ; le refus D2 sans requête est éprouvé en injectant `A_COMPLETER_EMPLACEMENT`. Aucun autre attendu modifié.
+- `outils\APPELS_LISEZMOI.md` : ligne « Emplacement » du tableau et sous-section correspondante du §2.
+
+**Preuves (hors ligne, n8n simulé) [V]**
+
+| Suite | Résultat |
+|---|---|
+| `appels` | 164 tests (C 74, D 89, P 1), 0 échec, code 0 |
+| `appels_publier` | 117 tests (S 8, L 33, N 6, M 14, E 36, R 19, P 1), 0 échec, code 0 |
+
+Reproduction : les deux premières commandes du §13.4. Non exécutés : suites `n8n_acces` et PG (aucun de leurs fichiers touché), scripts adverses de QUALYS, tout n8n réel.
+
+**Empreintes SHA-256 du lot V2-ACCES et V2-PUB tel qu'il sera qualifié (copie de travail = blob de `cbc1e84`) [V]**
+
+| Fichier | SHA-256 | Face à `main` (`777956f`) |
+|---|---|---|
+| `outils\pg_acces_commun.ps1` | `556704b8e223ed4b088c14ce26d9498486ac5883fbfd4e68aaa0a7fe813d3d22` | égal |
+| `outils\PG_ACCES_LISEZMOI.md` | `22f80cd8bf8dc46ddd54180c3c802f371c47f2524fbd54f9dad6efc32525d2c2` | égal |
+| `preparation\AGENTS\pg_acces\tests_hors_ligne_pg_acces.ps1` | `32758f37cdf5390f557ad2b2725ce0e2c8ada2c249cdaca0cda8b47534c2e842` | égal |
+| `outils\pg_acces.ps1` | `50f769fac10f1a0ea74d006a832e87b6e4a4ecf6bcc91265ef23a89396f46afd` | égal |
+| `outils\pg_acces\autorises.json` | `c6dfcdec4b17ef90eae468f52b9ea1ad93c0e0df5763efb92d44c88f68fe6719` | égal |
+| `outils\appels_lire.ps1` | `3da1c62513f43cd02d0412d0e633599ab71a87109c2529489b36278f7dc87aef` | égal |
+| `outils\appels_lire_commun.ps1` | `faf31311efec8432e5f289cff115b03d3c851f3bd1747fd58229bbfc7cee1e5d` | égal |
+| `outils\appels_ajouter_appelants.ps1` | `b67c07343994250e6e973422d2e2dbbebdf7604c43a4c2a93c2cc34e9b61a426` | absent |
+| `outils\appels_ajouter_appelants_commun.ps1` (modifié ici) | `0dfc82fa60927eac68031a87fe9a1aaaeb00bfc93be723b95ac403325315dc74` | absent |
+| `outils\APPELS_LISEZMOI.md` (modifié ici) | `bd2c78c3ecbcb30bf071053e4f5f885ac283b7c5d22d3af53ba2b80573ade024` | absent |
+| `preparation\AGENTS\appels\tests_hors_ligne_appels.ps1` (modifié ici) | `941abe4bab3382aeaa41514c9f632441777a16ecc4f5100c357ce1dd0d32dd0c` | absent |
+| `outils\appels_publier.ps1` | `92275239f39eb134e7895bcda92d8587ef1bb42c4294d4e8919f62a94fead2b6` | absent |
+| `outils\appels_publier_commun.ps1` | `4825d6082c6c2f40d289b7cdf09f4bb7de4e35c44799d22a927869d850e3c8ba` | absent |
+| `outils\APPELS_PUBLIER_LISEZMOI.md` | `3911e92d79d2f0a4309e519e06d740502a92e4217e6dbb3b08d7d3645dad84cd` | absent |
+| `preparation\AGENTS\appels\tests_hors_ligne_appels_publier.ps1` | `dfb799f46bca81a213f23ce95a73677d2d01aa33fe7cccfbb38f416c2f6c3c74` | absent |
+| Chargés, inchangés : `outils\n8n_acces.ps1` | `ea5a8b9bd2169cc7c2e39b62c8d760a51e1c47ec357e5d8cb10f16097f5f1714` | égal |
+| `outils\n8n_acces_commun.ps1` | `d86ca5b67daf7095dbc0c9e5563b3b94ada556358beab2b5e78fa81be2ad6f78` | égal |
+
+Ces empreintes remplacent, pour les trois fichiers modifiés ici, celles des §12 et §13.5.
+
+**Limites** : le commentaire au-dessus de la constante (lignes 12 à 14 du module) décrit encore la procédure de complétion ; non modifié, le mandat limitant le changement à la valeur. L'état réel de l'emplacement n'est pas relu par cette mission [D `V2-EMPL_rapport.md`] ; le point `binaryMode` (même rapport, §6.1) reste à juger par ZEUS et SECURITY.
+
+**Prochaine action** : QUALYS rejoue les deux suites ; SECURITY relit le diff, la preuve et ces empreintes ; fusion par ZEUS (§13.3, étape 4).
