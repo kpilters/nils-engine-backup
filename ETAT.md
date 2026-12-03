@@ -23,7 +23,7 @@ Kris veut la trajectoire JEV q1.6 → q1.7 et une recommandation d'intégration,
 
 ## D-291 (le plus récent)
 
-GO ENGINE/JEV étape 0, 0 USD, accordé. En cours : ATHÉNA (`HYBRIDE\HYB-S1_contrat.md`), SECURITY (`SEC-JEV-HL_avis.md`), QUALYS (`QUAL-J_regles_v3.md`). Ensuite DEVOS (développement local, puis exécution hors ligne selon l'avis). K-J1 non accordé ; aucune action distante au titre de ce GO.
+GO ENGINE/JEV étape 0, 0 USD, accordé. Livrés : contrat `HYB-S1_contrat.md` (D-293), avis `SEC-JEV-HL_avis.md` (D-292). En cours : DEVOS (L1 à L3, arbre `.worktrees\v2-releve`), QUALYS (`QUAL-J_regles_v3.md`). Copie faite par Kris (D-297) ; QUAL-J v3 achevée (D-296). **L4a arrêté sur refus du confinement de Node (D-298) : en attente de Kris** avant toute relance ; copies à effacer à la clôture. K-J1 non accordé ; aucune action distante.
 
 ## D-274, D-275
 

@@ -3130,6 +3130,20 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Écarts** : registre des empreintes réécrit en entier, sections antérieures reprises à l'identique en texte, pas forcément à l'octet [D].
 - **Ouverts** : A-1 à A-6, A-9, essai à blanc, E-3.
 
+## D-297. Copie des douze fichiers JEV faite par Kris ; premiers contrôles lancés
+
+- **Date** : 03/12/2026. **Source** : Kris, « Copie faite, 12 fichiers » [D]. Copies non épinglées, intégrité non vérifiée.
+- **Lancé** : DEVOS, commandes C-0 à C-5 de `SEC-JEV-HL` (tests du décodeur et invariants), sous `scratchpad\jevhl\devos\`, sans attendre l'adaptateur (L3 en cours).
+- **Effacement** des copies à prévoir à la clôture de l'étape 0 (avis §8).
+
+## D-298. HYB-L4a arrêté sur un refus du confinement de Node ; retour à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `HYBRIDE\HYB-L4a_rapport.md`.
+- **Action refusée** : C-4 (`test_ff.mjs`). **Motif affiché** : `ERR_ACCESS_DENIED`, « Access to this API has been restricted. Use --allow-fs-read to manage permissions. » (`FileSystemRead`). C-0 à C-3 passées ; C-5 et suivantes non lancées. Aucun résultat sur le décodeur.
+- **Hypothèse non vérifiée** : le §5 ouvre le chemin par son nom court (`KTSERV~1`), Node nomme le nom long.
+- **Conduite** : l'avis impose l'arrêt sans élargir ni changer de moyen ; l'action touche un confinement : Kris. Aucune relance, ni par DEVOS, QUALYS ou ZEUS.
+- **État** : copies en place sous `scratchpad\jevhl\` (à effacer à la clôture). Développement L1 à L3 non concerné.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
