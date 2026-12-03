@@ -2705,3 +2705,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **B-b non établi par le seul catalogue** : faisceau en faveur de `n8n_recette_eos` ; à juger par SECURITY, sinon geste K-b de Kris.
 - **ZEUS** : aucun chargement `s_npe` pendant le chantier.
 - **Signalés** : un identifiant de compte en littéral dans une contrainte de `kg_reglage` de la recette (non recopié) ; recherches de noms ayant couvert la migration bloquée, non ouverte.
+
+## D-236. Scripts du lot A assemblés (GR-03 bis) ; intégration de L-1 lancée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [D POSÉIDON] : sous `preparation/GRAPHRAG/scripts/` : essai, installation, retrait, fidélité, générateur ; 113 contrôles statiques sans échec ; **aucun PostgreSQL n'a rien exécuté** ; non gelés (état initial L-1 à intégrer).
+- **Décision de ZEUS** : les SHA-256 des cinq JSON, non revérifiés par l'assembleur, le seront par QUALYS à la qualification (objet distinct de la commande refusée). Droits de `C8…` sur `kg_ontologie` et `kg_historique` : à juger par SECURITY.
+- **Écart de POSÉIDON** : deux recherches depuis la racine ; aucun contenu réservé.
