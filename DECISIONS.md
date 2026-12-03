@@ -2640,3 +2640,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D DEVOS] : `client_msg_id` des profils mémoire construit après la réservation ; suites 99, 344, 32, 11, 1366 sans échec ; non commité. **Écart de DEVOS** : lecture entière d'un fichier porteur, constantes de fixture affichées dans sa transcription, recopiées nulle part.
 - **Lancé** : requalification complète par QUALYS.
 - **Présenté à Kris** : GO GR-A ; reprise de GR-01 et GR-03 ; arbitrages HYB-01 (1 à 3) et A1-d ; note à transmettre à CORE.
+
+## D-227. APP-4 accepté et commité sur sa branche ; fusion différée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/app4/preparation/CONVERGENCE_V2/QUAL-APP4-2.md`.
+- [D QUALYS] : APP-4 **accepté** hors ligne (73 épreuves, 15 mutations détectées, cinq suites sans échec) ; carnet V2 accepté en statique ; F-5 conforme à la liste fermée.
+- [V ZEUS] : onze fichiers et quatre rapports commités sur `eng/v2-app4` ; empreintes des trois fichiers porteurs égales à celles qualifiées ; arbre propre.
+- **Conditions d'emploi** : jamais ces profils par la réception de l'orchestrateur (même `client_msg_id`) ; ne pas distinguer des tours par ce champ ; `session` `{}` et `historique` `[]` pour une preuve ; effet d'un `tour_id` constant à examiner avant une preuve sur plusieurs tours ; réserve 1 de SEC-CARNET avant toute capture.
+- **Fusion différée** : après fusion, APP-4 devrait être installé avant toute fenêtre, ce que le GO GR-A ne couvre pas. Fusion et installation avec le chantier MNÉMO, ou après les fenêtres de GR-A. SECURITY saisi pour l'avis de début du chantier MNÉMO.
