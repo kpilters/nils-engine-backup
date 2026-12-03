@@ -2391,3 +2391,9 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D DEVOS] : le préfixe de suite des morceaux n'est pas établi sur le dépôt ; aucun module produit. L'appelant du dépôt est compatible avec le repli ; `n8n_acces modifier` peut charger l'emplacement (remplacement de nœuds non encore constaté).
 - **Retenu** : voie B, lecture par DEVOS du seul nœud de découpage dans la copie déjà lue de `ahNoCB9QJL9cEMRG` (lecture des copies déjà autorisée à DEVOS et SECURITY, D-160, D-162) ; seule l'expression qui construit le préfixe est versée au dépôt, sans texte de fiche.
 - **Écart** [D DEVOS] : deux recherches de motifs sur `etudes` et `qualification/banc_qr` avec filtres d'exclusion non vérifiés ; rien d'affiché. À apprécier par SECURITY à son contrôle.
+
+## D-192. Cible de lecture corrigée : le nœud de découpage est dans « Appels »
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS.
+- [D DEVOS] : la copie de `ahNoCB9QJL9cEMRG` (empreinte conforme) ne porte pas le nœud « Lire la réponse » ; erreur d'attribution du rapport précédent, reprise par D-191. Nœud probable : « Appels » `QsgMYbHgIoSNeYG2`.
+- **Retenu** : lecture du seul nœud « Lire la réponse » de la copie déjà autorisée de `QsgMYbHgIoSNeYG2` (SHA-256 `b84cd50c…33d9`). Les nœuds d'« Appels » sont inchangés depuis cette copie, seule la liste d'appelants ayant été modifiée [V SECURITY, D-182].
