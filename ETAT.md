@@ -17,7 +17,15 @@ Tenu par ZEUS. [V] vérifié ; [D] déclaré ; [I] inconnu. Historique complet :
 
 APP-4 accepté, commité sur `eng/v2-app4`, **non fusionné** (D-227). Chantier MNÉMO : avis rendu (D-228), **GO MN-A à accorder** ; en cours : script d'échéance (DEVOS), campagnes et grilles (QUALYS), dans `.worktrees\app4`. **En attente de Kris** : GO GR-A (`BACKLOG.md`) ; reprise de GR-01 (copie expurgée) et GR-03 (scripts), arrêtées sur refus (D-218, D-221) ; arbitrages HYB-01 §6 et A1-d ; transmission de `HYBRIDE\NOTE_CORE_graphrag.md`. Livrés : `GRAPHRAG\` (dépôt contrôlé, plan, avis de chantier), `HYBRIDE\` (HYB-01, HYB-02, GR-04).
 
-## D-266 (le plus récent)
+## D-268, D-269 (le plus récent)
+
+Kris veut la trajectoire JEV q1.6 → q1.7 et une recommandation d'intégration, sans banc relancé. SEC-JEV-LECT arrêtée sur refus (`PASSATION_JEV_Q17.md`, exclu). **En attente de Kris** : autoriser ou non un nouveau contrôle des pièces q1.7 sans ce fichier ; passation du responsable JEV (q1.6 notamment).
+
+## D-267
+
+Kris demande l'inventaire du patrimoine JEV hybride avant K-J1 ; K-J1 ni accordé ni lancé. En cours, résultats non reçus : HYB-PAT (ATHÉNA : `HYBRIDE\HYB-PAT_inventaire.md`, `DEMANDE_PASSATION_JEV.md`), GR-D1 (DEVOS : `GRAPHRAG\C8\`), GR-Q1 (QUALYS : `GRAPHRAG\GR-Q1_epreuves.md`). GraphRAG non suspendu.
+
+## D-266
 
 APP-4 annulé sur `main` (D-266) ; constat de l'appelant en cours (C-4). Séance SQL de Kris prête (`GRAPHRAG\SEANCE_SQL_KRIS.md` : graphe, échéance SYNTH-E1). Outil de publication `C8` fusionné ; publication après installation et L-2. ENGINE/JEV : cas et règles figés ; **GO K-J1 à accorder** (`HYBRIDE\SEC-JEV-CHANTIER_avis.md`) ; format de requête à obtenir (`HYBRIDE\DEMANDE_JEV.md`). MNÉMO : PSYCHÉ ; MN-A en sommeil.
 

@@ -2926,6 +2926,22 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Effet** : K-J1 n'est ni accordé ni lancé.
 - **Lancé** : ATHÉNA (inventaire et demande de passation élargie) ; sur GraphRAG, DEVOS (écarts de `C8…`, local) et QUALYS (fixtures et attendus de la conversation sur le graphe).
 
+## D-268. Kris : la passation JEV doit retracer la trajectoire jusqu'à q1.7 et recommander ce qu'il faut intégrer
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message en cours de tour, texte collé). **Consigné par** : ZEUS.
+- **Demande** : dernier état exact de q1.6 et q1.7 ; différences ; dernières campagnes ; corrections et régressions éliminées ; reste à faire pour finaliser q1.7 ; relations avec FLASH, FOCUS, R4, AIG et l'architecture hybride ; réutilisable immédiatement ; version ou combinaison recommandée pour ENGINE et pourquoi. **Aucun banc relancé** ; corpus réservés confidentiels. But : reprendre JEV là où il a été laissé, puis mesurer sa contribution.
+- **Constat au dépôt, à rapprocher de la demande** [D `docs\reference\REPONSES_CORE_JEV_2026-11-30.md` QR-J2 ; E2-0] : q1.6 est la version en production ; q1.7 c7, dernier état, non qualifié (registre 72 % pour 85 %) ; développements autonomes de JEV clos par Kris le 26/11 ; le 27/11, références à q1.7 abandonnées au profit de FLASH et FOCUS ; la réponse du 30/11 cite encore c6 et c7. Contradiction déjà signalée (`V2_JEV_position.md` §5), non tranchée.
+- **Lancé** : SECURITY, pour désigner les pièces q1.7 lisibles sur G: (le fichier `PASSATION_JEV_Q17.md` porte un motif de secret signalé, AL-4, jamais lu).
+
+## D-269. SEC-JEV-LECT arrêtée sur refus ; aucune pièce q1.7 autorisée ; retour à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après le compte rendu de SECURITY [D]. Le livrable `HYBRIDE\SEC-JEV-LECT_avis.md` n'est pas écrit.
+- **Action refusée** : recherche en comptage du motif `API_KEY` sur `04_JEV\PASSATION_JEV_Q17.md`. **Motif affiché** : « Permission to read […]\PASSATION_JEV_Q17.md has been denied. » Aucun contenu vu. L'agent s'est arrêté.
+- **Fautes** : mon mandat demandait ce contrôle alors que `F01-R\EXCLUSIONS_G.md` (AL-4) exclut ce fichier de toute lecture et recherche. De plus, le mandat HYB-PAT (ATHÉNA, en cours) ouvre les `*.md` de premier niveau de `04_JEV` sans exclure ce fichier par son nom : à vérifier à son retour.
+- **Conduite** : l'action touche un secret présumé et une protection : la condition (c) de la doctrine §3 n'est pas remplie. **Aucune relance sans Kris** ; l'action refusée et son effet (lire ou contrôler ce fichier) restent exclus.
+- **Résultat** : aucune pièce de `04_JEV\JEV_q17_*` autorisée à la lecture ; une liste candidate existe sur les noms seulement (listages c2 à c5 tronqués). q1.5, q1.6 et la base T5 restent scellés (`EXCLUSIONS_G.md` §3).
+- **Se poursuivent** (indépendants) : HYB-PAT sur ses sources, GR-D1, GR-Q1.
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
