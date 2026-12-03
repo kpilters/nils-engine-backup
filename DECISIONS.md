@@ -3219,6 +3219,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **À confirmer** : le test S1-2 de DEVOS retirerait la clé `releve_v04:false` de toutes les sorties ; la trace drapeau éteint pourrait donc différer du témoin sur ce point.
 - **Non faits** : J-1 (décodage des 80 réponses non écrit), cas incohérent des invariants, règles Q-1 à Q-3 à inscrire en révision 2 de la v3, S1-2 et S1-4 à S1-9, J-3, J-4, J-6.
 
+## D-310. Kris autorise la reprise de l'étape 0 hors ligne
+
+- **Date** : 03/12/2026. **Décideur** : Kris : « J'autorise la reprise de l'étape 0 hors ligne : DEVOS écrit le décodage des 80 réponses et traite le point sur l'option éteinte ; SECURITY contrôle les scripts avant leur exécution sur les copies et dit comment instruire le cas incohérent ; QUALYS reprend et termine la qualification et inscrit ses trois règles avant tout résultat. Les fichiers sont écrits avec l'outil d'écriture, jamais par une commande. Aucun appel payant, aucune action distante. Au premier nouveau refus, arrêt. »
+- **Lecture de ZEUS** : « jamais par une commande » vise la création et la modification de fichiers par les agents ; les preuves qu'une suite écrit d'elle-même et les copies prévues par un avis restent admises.
+- **Lancé** : DEVOS (HYB-S1-COR2) et QUALYS (inscription des trois règles, sans exécution sur copies). Puis SECURITY, puis QUALYS (reprise).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
