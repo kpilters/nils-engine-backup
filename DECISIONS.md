@@ -2603,3 +2603,21 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D POSÉIDON] : charger les JSON validés et les fonctions exportées, sans rejouer les 26 migrations (le rejeu ne rend pas l'état déployé) ; écart : 707 liens dont **704 valides et 3 retirés** ; 224 nœuds et 83 exercices confirmés ; empreintes des 19 fonctions recalculées à l'identique ; lot A (`kg_consulter`) sans `SECURITY DEFINER` ni embedding ; un seul rendez-vous de Kris.
 - **Écart de POSÉIDON** : une recherche de noms depuis la racine du dépôt (même type que D-219) ; aucun contenu réservé.
 - **Lancé** (étapes indépendantes de GR-01) : POSÉIDON (scripts du lot A, locaux) ; SECURITY (avis de début de chantier de recette) ; ATHÉNA (`kg_intention`, droits par notion, note à CORE).
+
+## D-221. Assemblage des scripts (GR-03) arrêté sur un refus
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [D POSÉIDON] : refus d'une commande PowerShell qui groupait le recalcul d'empreintes des fonctions et une lecture de réglage Git (`git config --get`) ; aucun script produit. Autres écarts : recherche de contenu depuis la racine ; un `Get-Command node` a affiché un chemin sous un dossier Hermes, non lu.
+- **Conduite** : la commande touchait la configuration Git : **au doute, Kris** (doctrine §3). Reprise de GR-01 et GR-03 à regrouper en une demande.
+- **Part de ZEUS** : en raccourcissant les mandats sous la nouvelle doctrine, ZEUS a omis de rappeler que `git config` reste refusé ; deux missions s'y sont heurtées. Les mandats suivants le rappellent.
+
+## D-222. QUAL-APP4 : carnet V2 accepté ; APP-4 refusé sur un point ; correction retenue
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/app4/preparation/CONVERGENCE_V2/QUAL-APP4.md`.
+- [D QUALYS] : carnet V2 **accepté** (hors ligne, statique) ; APP-4 **refusé en l'état** : session et tour de la requête parviennent au conducteur dans `client_msg_id` (condition B-2). Suites rejouées sur l'arbre fusionné sans échec ; 10 mutations détectées. Aucun refus d'outil. Remarque `g4` (D-118) instruite et non corrigée.
+- **Décision de ZEUS** : corriger la ligne plutôt qu'interpréter B-2 (conduite la plus stricte, peu coûteuse), puis requalifier. SECURITY répond sur les objets `session` et `historique` de la requête et sur les occurrences du jeton de fixture dans cinq documents de `main`.
+
+## D-223. Avis SECURITY de début du chantier GraphRAG : autorisé sous conditions ; GO GR-A à soumettre
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-GR-CHANTIER_avis.md` (GO au §2 ; écrit au `BACKLOG.md`).
+- [D SECURITY] : autorisé sous conditions ; rien à distance avant le GO de Kris. Bloquantes : L-1 et rôle du credential de `C8…` avant gel des scripts ; QUALYS et SECURITY avant le geste SQL ; contrôles après installation avant publication ; anti-recopie actif et `cc2.sources` avant tout tour sur le graphe ; migration bloquée jamais reprise. K-J1 (JEV) et carnet MNÉMO : autres chantiers.
