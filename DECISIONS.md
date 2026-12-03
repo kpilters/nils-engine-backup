@@ -3438,6 +3438,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Restent** : P3 SECURITY, lanceur (au GO), import et constats.
 - **Lancé** : ATHÉNA (les 11 cas, puis la page du GO unique de comparaison). P3 attend sa réponse, le banc pouvant en dépendre.
 
+## D-337. HYB-GO : page du GO de comparaison proposée ; deux choix anticipés demandés à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `HYBRIDE\HYB-GO_comparaison.md`. Ni autorisation ni avis de sécurité ; aucun refus.
+- **11 cas** : comparaison utile, mais gain non attribuable à JEV seul sur la piste en cours (J3) ; recommandation ATHÉNA et ZEUS : S1 inchangé, publication à part, règle écrite par QUALYS avant toute sortie. Kris arbitre.
+- **Enveloppe S1** : le banc arrête à 3,00 USD, SECURITY recommande 4,00 (enveloppe 4,50) ; changer demande `HYB-APPEL` v1.1, DEVOS et requalification. Kris arbitre.
+- **À régler ensuite** : avis SECURITY par étapes (le lanceur JEV ne s'écrit qu'après GO) ; conduite d'un tour S1 vers une cible fermée (X-3) ; date de S2 ; écarts X-4 à X-7.
+- **Aucune délégation en cours.**
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.

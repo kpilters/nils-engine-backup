@@ -9,8 +9,9 @@ Tenu par ZEUS. [V] vérifié ; [D] déclaré ; [I] inconnu. Historique : `prepar
 - **Séance SQL GraphRAG** : faite par Kris, essai et installation conformes [D Kris] ; **fidélité et L-2 non faites** (verrou d'accès, D-325).
 - **Fait** : S1 et adaptateur acceptés par QUALYS (D-332) ; banc graphe corrigé, non qualifié (D-331) ; chemin vers l'essai (D-330, `GRAPHRAG\GR-ESSAIS_chemin.md`, visé 07/12) ; HYB-SIG (D-326) ; SYNTH-E1 : aucun usage actif trouvé, non démontré (D-327, D-328).
 - **Depuis** : banc S1 livré (D-333) et accepté hors ligne (D-336) ; règles QUAL-J révision 3 (D-334) ; contrat HYB-S1 v1.1 (D-335) ; 11 cas sur 54 non transmis fidèlement à S1.
-- **En cours** : HYB-GO (athena : les 11 cas et la page du GO de comparaison). Ensuite : P3 SECURITY.
-- **En attente de Kris** : reprise de GR-L2 (D-325) ; comptage du banc graphe et fin de QUAL-GR-D3 (D-329). Puis historique de `eng/v2-releve` avant fusion.
+- **Page du GO de comparaison** proposée (D-337, `HYBRIDE\HYB-GO_comparaison.md`). **Aucune délégation en cours.**
+- **En attente de Kris** : reprise de GR-L2 (D-325) ; comptage du banc graphe et fin de QUAL-GR-D3 (D-329) ; les 11 cas et l'arrêt de dépense S1 (D-337). Puis historique de `eng/v2-releve` avant fusion.
+- **Après réponse** : GR-L2 puis P-6 ; QUALYS (banc graphe ; règle des 11 cas) ; DEVOS (arrêt de dépense) ; P3 SECURITY.
 - **Ensuite** : avis P-6 si GR-L2 conforme, GO ZEUS, publication de `C8…` au plus tard le 10/12, revue des réglages avant premier appel. Copies `scratchpad\jevhl\` et temporaires `echdep_heph\` à effacer à la clôture.
 
 ## Git [V avant D-323]
