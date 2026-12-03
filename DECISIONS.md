@@ -3000,6 +3000,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **`trace.erreur`** : admis pour GR-A sous conditions ; codes fermés obligatoires avant tout utilisateur ou donnée réelle. Identifiants de nœuds en trace : admis, à rouvrir alors.
 - **Écart** : l'empreinte longue de la copie dans `QUAL-GR-D1` §1 diffère d'un caractère ; valeur recalculée par SECURITY `41540bbcbf622d5b139e9ee07665e6c9413e3bbd7cc400b8daa1e97ada1550c6`. Ne pas reprendre l'autre.
 
+## D-278. GR-D4 : outil d'écriture des deux nœuds livré, à qualifier
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; commit `398440d` sur `eng/c8-ecriture`, cinq fichiers neufs, aucun outil existant modifié ; 64 tests hors ligne réussis, rien sur l'instance.
+- **Choix de DEVOS à juger en revue** : aucun retour automatique après écart ; `restaurer` refuse si autre chose que les deux codes diffère ; workflow trouvé actif après écriture signalé, non dépublié.
+- **Lancé** : QUALYS (qualification contre W-1 à W-10, copie de lecture désignée, cas de remplacement de QF-05). SECURITY ensuite.
+
 ## D-275. QUAL-GR-D1 : les deux nœuds de `C8…` acceptés hors ligne ; aucun outil pour les écrire
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D1.md`.
