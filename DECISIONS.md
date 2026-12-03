@@ -2798,4 +2798,19 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Répartition des responsabilités d'ATHÉNA validée.** Les travaux et décisions anciens sur Hindsight et l'architecture mémorielle seront réexaminés à la convergence (`MNEMO_CONVERGENCE`).
 - ZEUS ne prépare que interfaces, transport, contrôles et capacités d'intégration, sans figer le contrat de MNÉMO. **Priorité : GraphRAG, puis ENGINE/JEV ; rien ne dépend de la disponibilité de MNÉMO.**
 - **Lancé** : annulation de la fusion préparée dans un arbre séparé (DEVOS) ; vérification des dépendances de SYNTH-E1, en lecture seule (POSÉIDON, recette comprise au titre de la demande de Kris).
+
+## D-249. Annulation de la fusion d'APP-4 arrêtée sur un refus dès le début
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [D DEVOS] : commande composée d'inventaire contenant `git config --list`, refusée ; rien écrit, rien annulé. Point utile : un commit d'APP-4 porte aussi le carnet V2 ; l'annulation devra se faire par fichiers.
+- **Doctrine §3** : configuration Git et inventaire nécessaire à la suite : **Kris**.
+- [V ZEUS] : l'interdit `git config` figure dans les définitions d'HÉPHAÏSTOS et de POSÉIDON, pas dans celles de DEVOS, QUALYS et SECURITY ; les mandats le rappelaient pourtant.
+- **Mesure de ZEUS** : ZEUS fournira désormais lui-même, dans le mandat, la liste des fichiers et commits nécessaires, pour qu'aucun agent n'ait à composer cet inventaire.
+
+## D-250. Dépendances de SYNTH-E1 : aucune connue dans le périmètre vérifié ; priorités poursuivies
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MNEMO/A2_dependances_SYNTH-E1.md`.
+- [V POSÉIDON, dépôt et catalogue] : seul lecteur dépendant du bail `carnet_lire_pour_tour` ; nuit Mnémo et pilote excluent les sessions SYNTH-E1 ; ni `pg_cron` ni `pg_net` ; `cron.job` non lisible. **Après l'échéance, ne réserver aucun tour sur ces sessions** (le retour arrière s'arrêterait). Non vérifiés : Hermes, PSYCHÉ, n8n hors périmètre, tâches du poste.
+- **Écarts de POSÉIDON** : listage depuis la racine ; début tronqué d'une constante de jeton d'un cas de banc ouvert affiché dans sa session, recopié nulle part.
+- **Lancé** (priorités D-248, local) : outil de publication étendu à `C8GrPyxjt2ZQcyGs` (DEVOS, B-d) ; plan de la conversation sur le graphe, dont l'anti-recopie et `cc2.sources` (ATHÉNA, B-e) ; cas J1 à J3 de la mesure hybride (QUALYS).
 - **Écart de POSÉIDON** : deux recherches depuis la racine ; aucun contenu réservé.

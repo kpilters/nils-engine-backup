@@ -19,7 +19,7 @@ APP-4 accepté, commité sur `eng/v2-app4`, **non fusionné** (D-227). Chantier 
 
 ## D-248 (le plus récent) : A-1 à A-4 acceptés
 
-MN-A en sommeil (travaux conservés). En cours : annulation de la fusion d'APP-4 (DEVOS, `.worktrees\revert-app4`, `eng/v2-revert-app4`) puis QUALYS et SECURITY ; dépendances de SYNTH-E1 (POSÉIDON) avant l'échéance. Priorité : GraphRAG (partie graphe de la séance SQL prête), puis ENGINE/JEV.
+MN-A en sommeil (travaux conservés). Annulation de la fusion d'APP-4 arrêtée sur refus (D-249), **reprise à autoriser par Kris**. SYNTH-E1 sans dépendance connue (D-250). En cours : publication `C8` (DEVOS, `.worktrees\pub-c8`), plan conversation sur le graphe (ATHÉNA), cas J1 à J3 (QUALYS). Priorité : GraphRAG (partie graphe de la séance SQL prête), puis ENGINE/JEV.
 
 ## D-246 : MNÉMO SUSPENDU (SQL et APP-4), clarification demandée
 
