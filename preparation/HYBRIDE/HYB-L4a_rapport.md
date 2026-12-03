@@ -79,3 +79,35 @@ Portée et limites :
 - Copies laissées en place sous `jevhl\` (`src\` non modifié par cette mission) ; effacement non fait.
 - Fichier du dépôt écrit : ce rapport seul, non commité. 0 USD, aucun appel, aucune action distante.
 - Suite proposée : QUALYS peut dérouler le §3.2 de l'avis, DEVOS n'ayant rencontré aucun refus.
+
+## 2026-12-03 : adaptateur et banc P0, HYB-L4c (DEVOS, D-299, D-303)
+
+- Avis appliqué : `SEC-JEV-B3_avis.md` §4 et §5 (avec `SEC-JEV-HL-2_avis.md` et `SEC-JEV-HL_avis.md`), outil PowerShell, une commande par appel, préfixe [B2] redéfini pour C-0, C-6 et C-7.
+- **Statut : C-7 arrêtée par notre adaptateur, `ARRÊT contrat`, avant le premier cas de P0. Aucun refus (ni `ERR_ACCESS_DENIED`, ni refus d'outil ou du contrôle automatique).**
+- **Mention obligatoire : copies non épinglées, intégrité non vérifiée.**
+
+| Commande | Code de sortie | Verdict |
+|---|---|---|
+| Préalable 1, état Git des fichiers de l'adaptateur | pas d'erreur signalée par l'outil | conforme : aucune sortie |
+| Préalable 1, dernier commit sur ces fichiers | pas d'erreur signalée par l'outil | conforme : `6ceaeda` |
+| C-0 version de Node | pas d'erreur signalée par l'outil | conforme : `v22.22.3` |
+| C-6 copie vers `devos\p0` (9 fichiers nommés) | pas d'erreur signalée par l'outil | passée |
+| C-7 `p0.mjs` sous confinement, lecture seule | 1 | **`ARRÊT contrat : section « questions » non reconnue`** |
+
+Comptes P0 : aucun cas exécuté, aucun `[OK]` ni `[KO]`, aucune ligne de synthèse ; compteur d'envois non affiché.
+
+Motif, en termes de notre code (lu dans `assemblage.mjs` et `p0.mjs` du dépôt) :
+
+- L'arrêt vient de `enumerations`, appelée par `verifierIdentite`, elle-même appelée au chargement de `p0.mjs`, avant `verifierNoms` et avant les cas.
+- La condition est : la section `questions` d'un contrat n'est ni une liste non vide ni un objet non vide. C'est la « forme supposée » annoncée en commentaire comme non constatée. L'arrêt sans adaptation est le comportement écrit.
+- Le message ne nomme pas le contrat en cause (limite de notre diagnostic). Les contrats sont contrôlés dans l'ordre flash, intention, information, conversation.
+- Déduit du déroulement, non affiché : les imports se sont chargés, le dossier a été admis, les quatre contrats ont été lus comme objets JSON, la révision du décodeur et la révision et le modèle d'au moins le premier contrat ont passé leur contrôle.
+- Non établi : la forme réelle de la section `questions` ; si l'écart vient de notre supposition ou des copies. Aucun contrat n'a été ouvert pour le chercher.
+
+Portée et état :
+
+- Aucune correction, aucun rejeu, aucune modification de code. Ni mesure ni qualification ; T6 et le préalable J-a ne sont pas levés.
+- Non exécutés : tous les cas de P0 (dont constructions de requêtes et table), `tests_unitaires.mjs` sous `jevhl\` (exclu), banc E2-0, essai avec paramètres de composition (fichier ni créé ni copié).
+- `jevhl\src\` non modifié ; `devos\p0` contient les 9 fichiers copiés ; autres copies laissées en place, effacement non fait. Aucune écriture demandée à Node, aucune coupure réseau technique.
+- Fichier du dépôt écrit : ce rapport seul, non commité. Aucune empreinte, aucun chemin de G:, 0 USD, aucun appel ni action distante.
+- Suite proposée : QUALYS ne s'arrête pas pour cause de refus, mais sa C-7 aurait la même issue sur les mêmes fichiers (conséquence probable, non vérifiée). ZEUS : mandater, s'il le souhaite, la mise en conformité de la lecture des contrats (constat de la forme par une voie à fixer avec SECURITY) ; toute correction annule B-3 pour les fichiers modifiés.

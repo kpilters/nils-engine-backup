@@ -3186,6 +3186,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **À faire par DEVOS, après L4c** (même adaptateur) : T-1, notice, tests successeurs, forme de l'appariement (A-9), test et déclaration de l'écho, `eos_diagnostic`.
 - **80 réponses** : décodage seulement sous avis SECURITY.
 
+## D-305. Banc P0 arrêté par notre adaptateur ; correction mandatée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D]. Aucun refus : arrêt voulu de notre code, la forme supposée de la section `questions` d'un contrat n'étant pas reconnue ; aucun cas exécuté.
+- **Correction** : DEVOS lit les contrats dans la passation (lecture déjà autorisée, D-284 et `SEC-JEV-PASS-3`), corrige, applique D-304. Puis SECURITY refait B-3, puis nouvel essai.
+- **Lancé** : DEVOS (HYB-S1-COR).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
