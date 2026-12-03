@@ -2441,3 +2441,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Première mesure de faux blocage** (rejeu local du tour A) : le contrôle aurait bloqué la réponse ; une suite de 10 mots (`ST136`) ; **blocage jugé justifié** (prose reformulable, ni chiffre ni consigne ; jugement sur traits calculés) ; coût : tour entier perdu pour 10 mots sur 111.
 - **Seuil de 8** : confirmé à titre initial ; à surveiller d'abord sur les consignes chiffrées. La trace permet de compter les blocages, pas de les classer : rejeu local mandaté par repli.
 - **Fusion** : décidée par ZEUS (D-189, D-196) ; ligne E15 sur `main` ensuite ; HÉPHAÏSTOS peut supprimer le fichier d'exécution du tour A.
+
+## D-199. Fusion faite ; levée du blocage constatée sur pièce
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [V] `main` avancé en avance rapide de `a908664`-lignée à `d3c0886` ; candidat `cbc6e6b7…fab5`, module `8d4e5fab…56c3`, fichier de chargement `477a9fae…1d8d` inchangés après qualification.
+- **Levée du blocage `SEC-V2-TOUR`** : conditions 1 à 3 remplies (QUAL-RECOPIE), condition 4 constatée. Portée : ce candidat, en recette, par l'emplacement, messages synthétiques et essais EOS (`SEC-RECOPIE_avis.md` §3.1).
+- **Suite** : ligne E15 (DEVOS) ; un chargement par HÉPHAÏSTOS et suppression du fichier d'exécution du tour A ; contrôle après coup de SECURITY ; au plus les deux tours restants de D-173.
