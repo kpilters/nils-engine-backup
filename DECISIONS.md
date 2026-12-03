@@ -2697,3 +2697,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D ATHÉNA] : 541 champs de texte des 83 exercices : 0 `nils`, 58 `tiers`, 3 `mixte`, 480 `non_etabli` ; lot prioritaire `EX-PUT-21`, `22`, `24` (18 champs) puis 11 questions du putting et 23 réponses. **Contradiction** : GR-A n'ouvre que `creation_nils` (tous appuyés sur des sources) et exclut le lot prioritaire sans avis SECURITY complémentaire et accord. Rien n'est ouvert.
 - **JEV** : l'arbitrage « geler sans lui » ne s'applique plus automatiquement (D-230) ; conditions d'épreuve proposées [H] ; K-J2 à reformuler, **ouvert**.
 - **Écart d'ATHÉNA** : une recherche depuis la racine ; aucun contenu réservé.
+
+## D-235. Lecture L-1 d'EOS Recette faite (GR-A, O-2)
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/L-1_catalogue.md`.
+- [V POSÉIDON, six lectures, rôle de lecture] : `kg_noeud.embedding` absente (à ajouter) ; objets à créer absents ; PostgreSQL 17.12, `vector` 0.8.2 ; droits par défaut larges sur les objets neufs ; `objectif_cellule` référence `kg_noeud` ; des fonctions `s_npe` y écrivent des données de test. **Aucune ligne de table lue, aucune écriture.**
+- **B-b non établi par le seul catalogue** : faisceau en faveur de `n8n_recette_eos` ; à juger par SECURITY, sinon geste K-b de Kris.
+- **ZEUS** : aucun chargement `s_npe` pendant le chantier.
+- **Signalés** : un identifiant de compte en littéral dans une contrainte de `kg_reglage` de la recette (non recopié) ; recherches de noms ayant couvert la migration bloquée, non ouverte.
