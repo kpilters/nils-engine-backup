@@ -3289,6 +3289,15 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **À trancher avant fusion ou publication** : des noms de fichiers de données JEV, dont un numéro d'exécution, restent dans l'historique de la branche (`520ddc1`, `b145bd6`) ; aucune réécriture sans Kris.
 - **Lancé** : SECURITY (contrôle des scripts, cas incohérent, commandes).
 
+## D-319. QUAL-GR-D3 arrêtée sur refus ; aucun verdict sur le banc graphe ; retour à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D]. Livrable non écrit.
+- **Action refusée** : rejeu du comptage des options longues (`comptage_options_sources.js` sur `depot_cartes\graphrag\graphes_valides_eos`), avec un second programme `node -e` en tube. **Motif affiché** : « [Unauthorized Access] ». Non exécutée, non rejouée.
+- **Fautes** : deux programmes en un appel (QUALYS) ; mon mandat ne désignait pas les deux fichiers de `depot_cartes`.
+- **Conduite** : le motif évoque un droit d'accès (doctrine §3, condition c) : aucune relance du banc graphe sans Kris. Le comptage indépendant reste « non fait ».
+- **Étape 0 ENGINE/JEV** : non concernée (« Au premier nouveau refus, arrêt » figure dans son autorisation, D-313, et GraphRAG est poursuivi indépendamment) : elle continue.
+- **Provisoire** [D] : 17 tests rejoués ; écarts de traduction sur BC-06, BC-10, BC-11 et le membre de banc ; BC-14 invérifiable avec le relevé actuel.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
