@@ -2397,3 +2397,18 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Décideur** : ZEUS.
 - [D DEVOS] : la copie de `ahNoCB9QJL9cEMRG` (empreinte conforme) ne porte pas le nœud « Lire la réponse » ; erreur d'attribution du rapport précédent, reprise par D-191. Nœud probable : « Appels » `QsgMYbHgIoSNeYG2`.
 - **Retenu** : lecture du seul nœud « Lire la réponse » de la copie déjà autorisée de `QsgMYbHgIoSNeYG2` (SHA-256 `b84cd50c…33d9`). Les nœuds d'« Appels » sont inchangés depuis cette copie, seule la liste d'appelants ayant été modifiée [V SECURITY, D-182].
+
+## D-193. Anti-recopie écrit en grande partie ; arrêt sur refus d'outil (motif « Undermining Oversight »)
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur compte rendu DEVOS (V2-RECOPIE-D3).
+- [D DEVOS] : préfixe de suite établi ; module, nœud modifié, candidat `cbc6e6b7…fab5` et fichier de chargement écrits dans `engine/conducteur/V04_2R_RC/`, **non commités** ; tests neufs 25/28 (RC-15, graphe, RC-12 en échec ; absence de sentinelle non prouvée) ; suites existantes non exécutées.
+- **Refus d'outil** : commande Bash refusée, motif du contrôle automatique « Undermining Oversight ». Elle contenait un fragment `node -p`, évaluation en ligne **interdite par le mandat** (écart de DEVOS). Arrêt, aucune reprise.
+- **Constat de ZEUS** : deux arrêts du jour (D-186, D-193) viennent de commandes composées où un agent a glissé une instruction interdite. SECURITY est saisi sur l'écart et les conditions d'une reprise, avant toute demande à Kris.
+
+## D-194. SEC-V2-REFUS : écarts de discipline au vu des traces ; reprise bloquée sans Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-V2-REFUS_avis.md`.
+- [D SECURITY] : rien de lu n'établit autre chose qu'un écart de discipline, sans exclure un fait non tracé ; cause du motif « Undermining Oversight » non établie. Reprise des deux missions **bloquée** sans autorisation de Kris ; commit des scripts `carnet_v2` bloqué tant que les trois jetons neufs ne sont pas remplacés par une génération à l'exécution.
+- **Écart de SECURITY** : un Glob depuis la racine avec motif sur `.worktrees/app4/**` ; aucun nom réservé rendu, aucun contenu lu.
+- **Mesure de ZEUS, immédiate** : tout mandat à un agent muni d'un terminal impose désormais **un programme par appel**, sans enchaînement ni tube, et la lecture par les outils de lecture.
+- **Ouvert** : phrase unique de reprise soumise à Kris.
