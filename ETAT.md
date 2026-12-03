@@ -6,9 +6,11 @@ Tenu par ZEUS. [V] vérifié ; [D] déclaré ; [I] inconnu. Historique : `prepar
 
 - **Cadre** : doctrine `preparation\MAINTENANCE\DOCTRINE_NILS_FACTORY.md` en vigueur. Local : autonomie. Recette : GO de chantier (GR-A jusqu'au 10/12, 0,50 USD ; MN-A en sommeil). Production et sensible : rien sans accord. K-J1 non accordé.
 - **Priorités (Kris)** : (1) premiers essais conversationnels GraphRAG ; (2) comparaison ENGINE avec et sans JEV FLASH/FOCUS. SYNTH-E1 : indépendant, non bloquant. MNÉMO : PSYCHÉ.
-- **Séance SQL GraphRAG** : faite par Kris, essai et installation conformes [D Kris] ; fidélité et L-2 en cours.
-- **En cours** : GR-L2 (poseidon), GR-ESS (athena), QUAL-GR-D3 (qualys), QUAL-HYB-S1 (qualys), HYB-SIG (athena), ECH-DEP2 (poseidon, hephaistos). Mandats : `BACKLOG.md`, section « Reprise D-323 ».
-- **Ensuite** : avis P-6 (security) si GR-L2 conforme, GO ZEUS, publication de `C8…` au plus tard le 10/12, revue des réglages avant premier appel.
+- **Séance SQL GraphRAG** : faite par Kris, essai et installation conformes [D Kris] ; **fidélité et L-2 non faites** (verrou d'accès, D-325).
+- **Fait** : S1 et adaptateur acceptés par QUALYS (D-332) ; banc graphe corrigé, non qualifié (D-331) ; chemin vers l'essai (D-330, `GRAPHRAG\GR-ESSAIS_chemin.md`, visé 07/12) ; HYB-SIG (D-326) ; SYNTH-E1 : aucun usage actif trouvé, non démontré (D-327, D-328).
+- **En cours** : HYB-APPEL P1 (devos, `v2-releve`), QUAL-J-R3 (qualys).
+- **En attente de Kris** : reprise de GR-L2 (D-325) ; comptage du banc graphe et fin de QUAL-GR-D3 (D-329). Puis historique de `eng/v2-releve` avant fusion.
+- **Ensuite** : avis P-6 si GR-L2 conforme, GO ZEUS, publication de `C8…` au plus tard le 10/12, revue des réglages avant premier appel. Copies `scratchpad\jevhl\` et temporaires `echdep_heph\` à effacer à la clôture.
 
 ## Git [V avant D-323]
 

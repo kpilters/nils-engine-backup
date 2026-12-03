@@ -3338,6 +3338,73 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Exclus désormais** : la commande et son effet (relire ces anciens mandats dans la transcription), par tout outil et tout agent. Deux recherches par motif sur la transcription, faites juste avant, n'ont rendu que des numéros de lignes ; aucune suite.
 - **Reste** : listes de fichiers établies depuis les manifestes et rapports du dépôt.
 
+## D-325. GR-L2 arrêtée sur le verrou d'accès PostgreSQL ; faute de ZEUS ; retour à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après POSÉIDON [D] ; `GRAPHRAG\GR-L2_rapport.md`. Aucune ligne lue, aucune écriture.
+- **Action refusée** : `pg_acces.ps1 -Agent POSEIDON -Operation verifier -Cible EOS`. **Motif** : code 2, « REFUS P17 : un autre processus d acces PostgreSQL est en cours (un seul a la fois). »
+- **Faute (ZEUS)** : GR-L2 et ECH-DEP2-B lancées en même temps sur le même accès, qui n'admet qu'un processus [V code : verrou exclusif, `pg_acces_commun.ps1`]. Cause probable [I], non constatée au journal.
+- **Conduite** : pas de relance sans Kris. La vérification refusée est nécessaire à GR-L2 (doctrine §3.3 b non remplie). La doctrine vise les refus du réglage et du contrôle automatique ; qu'un verrou d'attente en relève n'est pas tranché : au moindre doute, Kris.
+- **En attente de Kris** : autoriser la reprise de GR-L2 une fois l'autre mission terminée.
+- **Bloqué** : P-3, donc avis P-6 et publication de `C8…` (au plus tard le 10/12). Les autres missions continuent.
+
+## D-326. HYB-SIG : le report de la famille Conversation ne compromet aucun signal comparé ; garde de présence à instruire
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `HYBRIDE\HYB-SIGNAUX_conversation.md`. Lecture statique ; aucun refus.
+- **Non compromis** : aucun FOCUS Conversation appelé ; la table ne lit que FLASH, Intention et Information ; 0 valeur dérivée ou hors contrat sur ces trois familles au décodage historique.
+- **Correction de formulation** : 78 valeurs dérivées et 40 hors contrat sont deux comptes disjoints, non « 40 sur 78 » (D-321 reprenait la formule de ZEUS).
+- **Point ouvert** : les 80 réponses historiques ne portent aucun champ du socle FLASH ; le FLASH complet envoyé par le code n'a aucune exécution connue ; un champ lu qui manquerait passe sans arrêt.
+- **Suite (ZEUS)** : après `QUAL-HYB-S1`, QUALYS instruit une règle d'arrêt au constat si un champ lu manque, avant le premier appel ; cas et attendus inchangés.
+
+## D-327. ECH-DEP2-B : aucune trace visible sur SYNTH-E1, mais la lecture est aveugle sur les deux tables utiles
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après POSÉIDON [D] ; `MNEMO\A2_dependances_SYNTH-E1_v2_base.md`. Lecture seule, aucun refus.
+- **Inconnu** : tours, dates, statuts et bail des sept sessions (`nils_orch_etat`, `nils_orch_tours` : la sécurité par ligne ne montre rien à ce rôle).
+- **Constaté** : aucun appel d'IA rattaché à ces sessions dans la vue de supervision (portée partielle) ; aucune session ouverte à l'instant pour les deux rôles concernés. **L'absence d'usage récent n'est pas établie.**
+- **Option** : requête de lecture seule pour Kris (§3 du livrable), non exécutée sous cette forme. Hermes et PSYCHÉ non examinés.
+
+## D-328. ECH-DEP2-N : aucun usage actif de SYNTH-E1 dans les cinq workflows NILS ENGINE
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après HÉPHAÏSTOS [D] ; `MNEMO\A2_dependances_SYNTH-E1_v2_n8n.md`. Lecture seule, aucun refus.
+- **Constaté** : cinq workflows, tous inactifs, aucun planifié, aucun ne réserve de tour ; aucun des sept noms dans les définitions.
+- **Non vérifié** : workflows hors périmètre, « Appels » et le workflow mémoire (non lus par cette mission), rôles derrière les identifiants, ancien conducteur ; Hermes et PSYCHÉ.
+- **À la clôture** : temporaires de la mission (`scratchpad\echdep_heph\`) à effacer ; ils portent un chemin de webhook, à ne pas diffuser.
+- **Aucune échéance demandée à Kris** à ce stade.
+
+## D-329. QUAL-GR-D3 de nouveau arrêtée : comptage refusé par le contrôle automatique ; retour à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D]. Livrable non écrit ; aucun appel.
+- **Action refusée** : la commande de comptage `comptage_options_sources.js` sur `depot_cartes\graphrag\graphes_valides_eos`, un seul programme, autorisée par Kris (D-323). **Motif** : « [Destructive or Unwanted Actions] » (contrôle du mode auto). Script lu avant : deux fichiers de données ouverts, aucune écriture [D].
+- **Conduite** : motif non lié à la forme : retour vers Kris (D-323). Ni rejeu, ni variante, ni autre agent. L'autorisation de Kris ne lève pas ce contrôle. Comptage indépendant **non fait**.
+- **Acquis** [D] : 17 tests réussis ; écarts de traduction (membre de banc, BC-06, BC-10, BC-11) ; BC-14 invérifiable avec le relevé actuel ; BC-10 demande un accord écrit de SECURITY.
+
+## D-330. GR-ESS : chemin vers le premier essai conversationnel proposé ; DEVOS lancé en local
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `GRAPHRAG\GR-ESSAIS_chemin.md`.
+- **Premier essai** : conversation fictive de trois messages au plus (GC-01 à GC-03) ; date visée 07/12, réaliste 07 au 08/12 [H] ; aucun geste de Kris sur le chemin nominal. P-0 levé depuis D-266 ; B-e non remplie.
+- **Principal risque** [NV] : la réponse d'un banc peut ne pas passer par l'appelant ou l'outil de campagne.
+- **BC-10, BC-14** (ZEUS) : non exécutés en ligne sans accords écrits QUALYS et SECURITY ; attendus inchangés.
+- **Ordre avec JEV** : fenêtres GraphRAG avant les fenêtres S1.
+- **Lancé** : DEVOS (GR-D3-COR, local), comptage refusé à QUALYS expressément exclu.
+
+## D-331. GR-D3-COR livré en développement ; réserves des faits 1 et 5 admises provisoirement
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `GRAPHRAG\D3\` (non commité, branche `main` : à placer sur une branche avant commit). 34 tests ; aucun refus, rien de distant.
+- **Acquis** [D] : `chaine[0] = banc` arrive à `C8…` ; `cc2.sources` revient par « Appels » ; aucun code admis E15 à ajouter ; candidat de banc inactif.
+- **ZEUS** : faits 1 (cible vraie pendant la seule fenêtre) et 5 (conservation par l'emplacement du retour complet, textes du graphe compris, non coupable avec l'outil actuel) admis pour le développement seulement ; **SECURITY tranche à l'avis du banc**.
+- **À constater avant fenêtre** : `callerIds` d'« Appels » (copie probablement antérieure).
+- **Reste bloqué** : qualification du lot par QUALYS (QUAL-GR-D3 arrêtée, D-329).
+
+## D-332. QUAL-HYB-S1 : version de comparaison S1 et adaptateur JEV ACCEPTÉS
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `HYBRIDE\QUAL-HYB-S1.md`. Aucun refus, 0 USD, rien de distant.
+- **Portée** : étape 0, hors ligne, intégration et non-régression ; copies non épinglées, intégrité non vérifiée ; aucune mesure ; ni fusion ni recette.
+- **Comptes** [D] : base 313/313 ; suite héritée 294/313 (19 divergences du registre) ; successeurs 19/19 ; épreuves propres 10/10 ; P0 48/48 ; 80 réponses, 14/14 références identiques.
+- **Limite** : les réponses historiques n'exercent la table que partiellement (champs FLASH absents).
+- **Non instruits** : cas incohérent ; famille Conversation. **Non exécutés** : `tests_unitaires.mjs` par QUALYS, contrôle E15, suites `V04_2` et `V04_1`, S0 sur 54 cas.
+- **Ouvert** : lecture de `releve` obligatoire à type nul admis, à confirmer par ATHÉNA au regard de A.3 ; historique de branche avant fusion (Kris).
+- **ZEUS** : pas de script nouveau de comptage des champs FLASH sur les copies ; la règle d'arrêt avant premier appel couvre le risque. Copies `jevhl\` effacées à la clôture, après la révision des règles.
+- **Lancé** : DEVOS (HYB-APPEL P1, local) ; QUALYS (QUAL-J : trois points avant tout tirage).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
