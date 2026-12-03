@@ -2879,6 +2879,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Écarts d'ATHÉNA** : recherche récursive de noms sur `NILS SHARED` ; recherche de contenu depuis la racine du dépôt.
 - **Lancé** : ATHÉNA (décodeur), QUALYS (relecture de la table et de la règle de FOCUS), SECURITY (avis de début du chantier JEV).
 
+## D-261. Annulation d'APP-4 réalisée sur sa branche ; tests et avis lancés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [D DEVOS] : commit `8357175` sur `eng/v2-revert-app4` : sept fichiers restaurés à `5128fd9`, deux tests retirés ; appelant égal à la référence APP-3 `132ea866…` ; suites 344 et 1366 sans échec. Aucun refus. Non fusionné.
+- **Lancé** : QUALYS (rejeu) et SECURITY (avis), conditions de D-248 avant fusion.
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
