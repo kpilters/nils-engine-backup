@@ -3210,6 +3210,15 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `HYBRIDE\HYB-L4a_rapport.md`. 0 envoi tenté. Lectures inventées : ni mesure ni qualification ; copies non épinglées.
 - **Lancé** : QUALYS (L5 : version de comparaison et adaptateur, successeurs, cas incohérent des invariants, recalcul à blanc).
 
+## D-309. QUAL-HYB-S1 arrêtée sur refus ; aucun verdict ; retour à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D]. Livrable non écrit.
+- **Action refusée** : un appel PowerShell réécrivant le script temporaire de QUALYS `epreuves_s1.js`. **Motif affiché** : « Permission to use PowerShell with command … has been denied. » Aucun rejeu.
+- **Conduite** : les épreuves restantes ont besoin du script corrigé ; l'autorisation D-299 et le mandat imposent l'arrêt au premier refus : Kris. Ni la correction par un autre outil, ni la séquence JEV, ni la rédaction du verdict ne sont relancées.
+- **Établi avant l'arrêt** [D] : base 313/313 ; S1 héritée 294/313, successeurs 19/19 ; suites S1 conformes ; drapeaux comparés exhaustivement ; recalcul T7 à blanc 41/41 et 300 000 lectures sans écart avec la table (indépendance limitée : table lue avant).
+- **À confirmer** : le test S1-2 de DEVOS retirerait la clé `releve_v04:false` de toutes les sorties ; la trace drapeau éteint pourrait donc différer du témoin sur ce point.
+- **Non faits** : J-1 (décodage des 80 réponses non écrit), cas incohérent des invariants, règles Q-1 à Q-3 à inscrire en révision 2 de la v3, S1-2 et S1-4 à S1-9, J-3, J-4, J-6.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
