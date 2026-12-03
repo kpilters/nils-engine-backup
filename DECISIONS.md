@@ -2621,3 +2621,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-GR-CHANTIER_avis.md` (GO au §2 ; écrit au `BACKLOG.md`).
 - [D SECURITY] : autorisé sous conditions ; rien à distance avant le GO de Kris. Bloquantes : L-1 et rôle du credential de `C8…` avant gel des scripts ; QUALYS et SECURITY avant le geste SQL ; contrôles après installation avant publication ; anti-recopie actif et `cc2.sources` avant tout tour sur le graphe ; migration bloquée jamais reprise. K-J1 (JEV) et carnet MNÉMO : autres chantiers.
+
+## D-224. HYB-02 reçu : `kg_intention`, droits de restitution, note pour CORE
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/HYB-02_intention.md`, `GR-04_droits_A1.md`, `NOTE_CORE_graphrag.md` (non transmise).
+- [D ATHÉNA, lecture statique] : `kg_intention` est une règle SQL sans modèle, à blanc, combinant une lecture JEV déjà enregistrée et des mots du message ; à ne pas installer au lot A. Droits (A-1) : **aucun champ restituable aujourd'hui** ; 83 exercices dont 51 tirés de livres tiers, 20 sans source déclarée appuyés sur des vidéos, 7 « création NILS », 5 signés Kris ; seuls `EX-PUT-21`, `22`, `24` sans appui relevé.
+- **Écarts d'ATHÉNA** : recherche en comptage sur le dépôt GraphRAG englobant la migration bloquée (zéro correspondance, rien affiché) ; recherche de noms depuis la racine ; recherche hors mandat dans `C:\NILS\cadrage`.
+- **Ouverts** : A1-a à A1-f (Kris) ; titulaire CORE (ZEUS) ; questions à CORE.
