@@ -1,6 +1,7 @@
 // NILS APP-4 (mission E0-D1) — contrôles hors ligne des profils de convergence (conv_temoin, conv_releve, memoire), des campagnes CAMP-CONV-* et de la réservation mémoire à table fermée (E0-S1 B-1 à B-7).
 // Aucun réseau. « git show » lit l'appelant APP-3 au commit de départ pour la non-régression. Usage : node tests_hors_ligne_app4.js (Node de référence)
-// Le jeton, le tour et la session employés ici sont FICTIFS (injectés dans une copie en mémoire de la table) : aucune valeur de fixture n'est lue ni écrite.
+// Les contrôles de comportement emploient un jeton, un tour et une session FICTIFS (injectés dans une copie en mémoire de la table). La table livrée est comparée à la source M2_01 lue à l'exécution (D-173, SEC-D173 §B.3) :
+// aucune valeur de fixture n'est écrite dans ce fichier ni affichée (aucun détail d'échec sur ces contrôles).
 'use strict';
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
@@ -25,21 +26,42 @@ const garde = (b, p, c) => runCode((c || codes)[NG], [{}], { [NW]: { body: b }, 
 const TARIF = { motif: 'gpt-6.2-sol', entree: '2.00', sortie: '10.00', cache_lecture: '0.10', cache_ecriture: '2.50', depuis: '2026-03-01' };
 
 // Table fictive injectée dans une copie en mémoire du code livré.
-const LIGNE_LIVREE = "memoire: { session_id: 's-e1-a-f1', tour_id: null, jeton: null }";
+const MOTIF_LIGNE = /memoire: \{ session_id: '([^'\n]*)', tour_id: ([0-9]+|null), jeton: (?:'([^'\n]*)'|null) \}/g;
+const lignesTable = [...codes[NPR].matchAll(MOTIF_LIGNE)];
+const LIGNE_LIVREE = lignesTable.length === 1 ? lignesTable[0][0] : '(table introuvable)';
+const [, LS, LT, LJ] = lignesTable[0] || [];
 const FJ = 'abcdef01-2345-4678-9abc-def012345678', FT = 4242, FS = 's-e1-fictif-01';
-const avecTable = (s, t, j) => Object.assign({}, codes, { [NPR]: codes[NPR].replace(LIGNE_LIVREE, 'memoire: { session_id: ' + JSON.stringify(s) + ', tour_id: ' + JSON.stringify(t) + ', jeton: ' + JSON.stringify(j) + ' }') });
+const avecTable = (s, t, j) => Object.assign({}, codes, { [NPR]: codes[NPR].replace(LIGNE_LIVREE, () => 'memoire: { session_id: ' + JSON.stringify(s) + ', tour_id: ' + JSON.stringify(t) + ', jeton: ' + JSON.stringify(j) + ' }') });
 const rempli = avecTable(FS, FT, FJ);
 const prepAppel = (appel, c, reg, p) => runCode((c || codes)[NPR], [TARIF], { [NP]: P(p), [NG]: { ok: true, appel }, 'Lire registre': reg || [{}] })[0].json;
 const prep = (b, c, reg, p) => { const g = garde(b, p, c); if (!g.ok) throw new Error('garde ' + g.reponse.refus); return prepAppel(g.appel, c, reg, p); };
 
-// ---- Table livrée
-attendu('table fermée : une seule ligne « memoire » dans « Préparer l\'appel », session s-e1-*, tour et jeton non renseignés', codes[NPR].split(LIGNE_LIVREE).length === 2 && rempli[NPR] !== codes[NPR]);
+// ---- Table livrée, comparée à la source M2_01 (proposition et version d'exécution), sans littéral
+attendu('table fermée : une seule ligne « memoire » dans « Préparer l\'appel », session s-e1-*', lignesTable.length === 1 && /^s-e1-/.test(LS || '') && rempli[NPR] !== codes[NPR]);
+const E1 = path.join(DEPOT, 'docs', 'reference', 'patrimoine', 'integration_mnemo_e1');
+const SOURCES = [path.join(E1, 'M2_01_fixtures_SYNTH-E1_PROPOSITION_NON_EXECUTEE.sql'), path.join(E1, 'v2', 'installation_M2_01', 'M2_01_fixtures_SYNTH-E1_EXECUTION_v_test_false.sql')];
+const echapper = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const source = f => {
+  const t = fs.readFileSync(f, 'utf8');
+  const etats = [...t.matchAll(new RegExp("^\\s*\\('" + echapper(LS) + "',\\s*\\w+,\\s*(\\d+),\\s*'([0-9a-f-]{36})',\\s*timestamptz", 'gm'))];
+  const tours = [...t.matchAll(new RegExp("^\\s*\\((\\d+),\\s*'" + echapper(LS) + "',\\s*\\w+,\\s*'[^\\n]*?',\\s*'en_cours',\\s*'([0-9a-f-]{36})'", 'gm'))];
+  return { t, etats, tours };
+};
+for (const [i, f] of SOURCES.entries()) {
+  const s = source(f), nom = i === 0 ? 'proposition' : 'version d\'exécution';
+  attendu('table livrée = M2_01 (' + nom + ') : ligne de session et tour en cours de la même fixture (session, tour, jeton)', s.etats.length === 1 && s.tours.length === 1 && s.etats[0][1] === LT && s.tours[0][1] === LT && s.etats[0][2] === LJ && s.tours[0][2] === LJ);
+  attendu('M2_01 (' + nom + ') : le jeton de la table n\'y sert qu\'à cette fixture (deux occurrences : session et tour)', !!LJ && s.t.split(LJ).length === 3);
+}
+const uuidRe = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+attendu('aucune autre valeur écrite : un seul UUID dans le code des nœuds hors Paramètres, celui de la table', (codes[NG] + codes[NM] + codes[NE]).match(uuidRe) === null && (codes[NPR].match(uuidRe) || []).length === 1 && codes[NPR].match(uuidRe)[0] === LJ);
 const pl = prep(corps());
-attendu('table livrée : tour mémoire refusé sans coût (memoire_table_non_renseignee), aucune entrée de conducteur, aucune ligne de registre', pl.ok === false && pl.reponse.refus === 'memoire_table_non_renseignee' && !('entree' in pl) && !('ligne' in pl));
-for (const [nom, s, t, j] of [['session hors s-e1-', 'camp-x', FT, FJ], ['tour nul', FS, 0, FJ], ['tour en chaîne', FS, '4', FJ], ['jeton absent', FS, FT, null], ['jeton non UUID', FS, FT, 'abc']])
-  attendu('table incomplète ou invalide (' + nom + ') = refus', prep(corps(), avecTable(s, t, j)).reponse.refus === 'memoire_table_non_renseignee');
-const uuidRe = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-attendu('aucune valeur de jeton écrite : aucun UUID dans le code des nœuds hors Paramètres ; « jeton: null » seul dans la table', !uuidRe.test(codes[NG] + codes[NPR] + codes[NM] + codes[NE]));
+attendu('table livrée : tour mémoire préparé avec les trois valeurs de la table, memoire_e1, chaîne banc', pl.ok === true && pl.entree.session_id === LS && String(pl.entree.tour_id) === LT && pl.entree.jeton === LJ && pl.entree.memoire_e1 === true && JSON.stringify(pl.entree.chaine) === '["banc"]');
+attendu('table livrée : le jeton n\'est ni dans la méta, ni dans la réponse ou la ligne de registre d\'un tour rendu en écho', (() => { const x = runCode(codes[NM], [{ statut: 'ok', jeton: LJ, reponse_fanzone: { reponse: 'x ' + LJ }, journal: { appels: [] }, traces: { v04: {} } }], { [NPR]: pl, [NG]: garde(corps()) })[0].json; return !JSON.stringify(pl.meta).includes(LJ) && !JSON.stringify(x).includes(LJ); })());
+for (const [nom, s, t, j] of [['tour et jeton nuls', FS, null, null], ['session hors s-e1-', 'camp-x', FT, FJ], ['tour nul', FS, 0, FJ], ['tour en chaîne', FS, '4', FJ], ['jeton absent', FS, FT, null], ['jeton non UUID', FS, FT, 'abc']]) {
+  const x = prep(corps(), avecTable(s, t, j));
+  attendu('table incomplète ou invalide (' + nom + ') = refus sans coût, aucune entrée de conducteur, aucune ligne de registre', x.ok === false && x.reponse.refus === 'memoire_table_non_renseignee' && !('entree' in x) && !('ligne' in x));
+}
+const decisionLivree = () => decider(pl.entree);
 
 // ---- B-2 : la requête n'apporte aucun champ mémoire, jeton, identité ou v04
 const EXTERNES = ['jeton', 'jeton_tour', 'memoire_e1', 'memoire', 'memoire_actif', 'identite', 'compte', 'compte_test', 'data_autorisee', 'sceau', 'joueur_id', 'membre_id', 'fiche_id', 'data', 'v04', 'drapeaux', 'chaine', 'client_msg_id', 'version', 'reservation'];
@@ -63,6 +85,8 @@ attendu('candidat v0.4.2-r : un seul nœud de décision de lecture mémorielle',
 const decider = e => runCode(dec[0].parameters.jsCode, [e], { 'Appel du conducteur': e })[0].json;
 const d1 = decider(pm.entree);
 attendu('profil memoire : le candidat décide de lire (memoire_actif, aucun motif)', d1.memoire_actif === true && d1.memoire_motif === null);
+const d2 = decisionLivree();
+attendu('profil memoire, table livrée : le candidat décide de lire (memoire_actif, aucun motif)', d2.memoire_actif === true && d2.memoire_motif === null);
 
 // ---- B-3 : profils existants identiques à APP-3
 const net = x => { const y = JSON.parse(JSON.stringify(x)); if (y.entree) delete y.entree.garde_budget.mesure_a; if (y.meta) delete y.meta.t0; return JSON.stringify(y); };

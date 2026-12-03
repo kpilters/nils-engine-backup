@@ -38,9 +38,9 @@ const gb = { go_ref: a.go_ref, enveloppe_usd: 5, restant_usd: +fenetre.toFixed(6
 const entree = { v: 1, session_id: a.session_id, tour_id: a.tour_id, jeton: null, version: 0, client_msg_id: 'camp-' + a.campagne + '-' + a.session_id + '-' + a.tour_id, moteur_cognitif: 'openai', message: a.message,
   session: a.session, historique: a.historique, chaine: ['banc'], budget: { ms: 25000 }, date_ref: dref, garde_budget: gb, c5_ombre: true, contexte_c5: {}, v04: { v: 2, drapeaux: Object.assign({}, a.drapeaux) } };
 // APP-4 (E0-S1 B-1, B-2) : table FERMÉE des réservations de lecture mémorielle (profil -> session, tour, jeton). Ni Paramètres ni la requête ne la fournissent ; ses trois valeurs remplacent celles de la requête. Fixtures synthétiques SYNTH-E1, sessions s-e1-* seulement ; un autre carnet demande une nouvelle version et un avis SECURITY.
-// ÉTAT LIVRÉ : tour_id et jeton NON RENSEIGNÉS (null) : tout tour mémoire est refusé sans coût (memoire_table_non_renseignee) tant qu'ils n'ont pas été portés ici depuis la source des fixtures, sur mandat.
+// Source (D-173, SEC-D173 §B) : une seule fixture, recopiée de docs/reference/patrimoine/integration_mnemo_e1/M2_01_fixtures_SYNTH-E1_PROPOSITION_NON_EXECUTEE.sql (ligne de session 45, ligne du tour en cours 61). Constante de test d'un carnet synthétique : ne la recopier nulle part ailleurs (ni rapport, ni journal, ni requête). Une table incomplète ou invalide refuse le tour sans coût (memoire_table_non_renseignee).
 const RESERVATIONS = {
-  memoire: { session_id: 's-e1-a-f1', tour_id: null, jeton: null }
+  memoire: { session_id: 's-e1-a-f1', tour_id: 9100010, jeton: 'e1e10000-0000-4000-8000-0000000000a1' }
 };
 const memoire = Object.prototype.hasOwnProperty.call(RESERVATIONS, a.profil);
 let meta0 = {};

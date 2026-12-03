@@ -100,7 +100,9 @@ try {
     $p = New-Appelant $script:Txt.N4 '[]' 'null' @{ "'ENV-BENCH': 15" = "'ENV-BENCH': 16" }
     Verifier 'E18 : plafond ENV-BENCH au-dessus de la politique : refus' (Get-Code $p (New-Appelant $script:Txt.N4) 'modifier') 'E18'
     $t = New-Appelant $script:Txt.N4
-    foreach ($n in $t.nodes) { if ($n.name -ceq ('Pr' + [char]0x00E9 + "parer l'appel")) { $n.parameters.jsCode = $n.parameters.jsCode.Replace('tour_id: null, jeton: null', "tour_id: 1, jeton: 'abcdef01-2345-4678-9abc-def012345678'") } }
+    $modifie = 'non'
+    foreach ($n in $t.nodes) { if ($n.name -ceq ('Pr' + [char]0x00E9 + "parer l'appel")) { $avant = [string]$n.parameters.jsCode; $n.parameters.jsCode = [regex]::Replace($avant, "tour_id: [0-9]+, jeton: '[^'\r\n]*'", "tour_id: 1, jeton: 'abcdef01-2345-4678-9abc-def012345678'"); if ($n.parameters.jsCode -cne $avant) { $modifie = 'oui' } } }
+    Verifier 'E19 : la mutation de la table de reservation a bien pris' $modifie 'oui'
     Verifier 'E19 : table de reservation modifiee hors reference (saisie dans n8n) : refus' (Get-Code $t $t 'publier') 'E19'
 
     # Avant fusion : la reference de depart (APP-3) refuse APP-4.
