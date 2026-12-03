@@ -198,6 +198,12 @@ GO 3. Commun à toutes les missions : pas de production, pas d'outil `mcp__`, au
 - Plan : `preparation/GRAPHRAG/GR-02_plan_installation.md`.
 - Missions : GR-01 copie expurgée (arrêtée, D-218) ; GR-03 scripts (arrêtée, D-221) ; L-1 (POSÉIDON, sous GO) ; QUALYS ; application SQL par Kris ; L-2 ; publication `C8GrPyxjt2ZQcyGs` ; essais.
 
+## GO de chantier MN-A : carnet synthétique MNÉMO en recette — À ACCORDER PAR KRIS (D-228)
+
+- Périmètre, essais, gestes, arrêts : `preparation/MNEMO/SEC-MN-CHANTIER_avis.md` §2. Échéance 17/12/2026. 60 tours au plus, 2,50 USD `ENV-BENCH`.
+- Lot : `eng/v2-app4` (APP-4, carnet V2), non fusionné.
+- En préparation locale : script d'échéance du bail SYNTH-E1 (DEVOS) ; campagnes et grilles (QUALYS).
+
 ## Maintenance de NILS FACTORY — à capitaliser, non planifiée (D-204, 03/12/2026)
 
 Aucune étude ni règle nouvelle maintenant (Kris). Matière à reprendre le moment venu :

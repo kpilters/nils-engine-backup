@@ -2648,3 +2648,9 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [V ZEUS] : onze fichiers et quatre rapports commités sur `eng/v2-app4` ; empreintes des trois fichiers porteurs égales à celles qualifiées ; arbre propre.
 - **Conditions d'emploi** : jamais ces profils par la réception de l'orchestrateur (même `client_msg_id`) ; ne pas distinguer des tours par ce champ ; `session` `{}` et `historique` `[]` pour une preuve ; effet d'un `tour_id` constant à examiner avant une preuve sur plusieurs tours ; réserve 1 de SEC-CARNET avant toute capture.
 - **Fusion différée** : après fusion, APP-4 devrait être installé avant toute fenêtre, ce que le GO GR-A ne couvre pas. Fusion et installation avec le chantier MNÉMO, ou après les fenêtres de GR-A. SECURITY saisi pour l'avis de début du chantier MNÉMO.
+
+## D-228. Avis SECURITY de début du chantier MNÉMO : autorisé sous conditions ; GO MN-A à soumettre
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MNEMO/SEC-MN-CHANTIER_avis.md` (GO écrit au `BACKLOG.md`).
+- [D SECURITY] : 60 tours au plus, `ENV-BENCH` 2,50 USD, jusqu'au 17/12 ; bloquantes : conditions F, APP-4 installé avant toute fenêtre (GR-A compris), conditions SQL, campagnes et grilles figées, `tour_id` constant avant preuve multi-tours, aucune capture, script d'échéance du bail à écrire. Ordre recommandé : les deux GO ensemble ; APP-4 d'abord, tours SYNTH-E1, un seul passage SQL, tours V2 avant publication de `C8…`. Si GR-A seul : ne pas fusionner APP-4.
+- **Lancé** (local) : script d'échéance du bail (DEVOS) ; campagnes et grilles (QUALYS).
