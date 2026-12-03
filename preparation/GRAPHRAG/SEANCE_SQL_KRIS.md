@@ -103,14 +103,143 @@ Si le retrait refuse : arrêt. N'exécutez **pas** `GR_A_fermeture.sql`, non aut
 
 Pas de capture d'écran, pas de ligne de table, pas de lignes « DETAIL » d'une erreur, pas d'adresse ni de clé du projet.
 
-## Partie 2 : MNÉMO (à venir, NE RIEN EXÉCUTER)
-
-Place réservée. Chaque script sera ajouté ici seulement après autorisation de SECURITY.
+## Partie 2 : MNÉMO (une seule opération : l'échéance SYNTH-E1)
 
 ### 2.1 Carnet V2
 
-Pas encore autorisé.
+**Abandonné pour cette séance** : le chantier MNÉMO est en sommeil. N'exécutez aucun script « V2_CARNET ».
 
-### 2.2 Échéance
+### 2.2 Échéance des comptes d'essai SYNTH-E1
 
-Pas encore autorisé.
+Préparée par SECURITY le 03/12/2026. Valable jusqu'au 17/12/2026 inclus. Avis : `preparation\MNEMO\SEC-ECH_avis.md`.
+
+**Ce que cela fait** : sept comptes d'essai fictifs de la recette peuvent aujourd'hui être lus jusqu'en 2099. Cette opération ramène leur date de fin à 2020 : ils sont alors expirés. Rien d'autre n'est modifié ni supprimé. Leur jeton n'est ni changé ni affiché.
+
+Cette opération peut se faire à la suite de la partie 1 réussie, ou seule un autre jour. Si la partie 1 s'est arrêtée sur un écart, ne faites pas la partie 2 le même jour.
+
+#### Avant de commencer : trois conditions
+
+1. ZEUS vous a confirmé que les fichiers de l'échéance sont enregistrés dans le dépôt principal.
+2. À votre connaissance, plus rien n'a besoin de lire ces comptes d'essai : traitement de nuit (Hermes, PSYCHÉ), évaluation ou pilote de PSYCHÉ, automatisation n8n, tâche de votre poste, requête enregistrée, contrôle de supervision. Au moindre doute, ne lancez rien et dites-le à ZEUS.
+3. Aucun essai n'est en cours sur ces comptes. **Après l'échéance, plus aucun tour ne doit être réservé ni lancé sur eux**, y compris les deux tours de vérification prévus autrefois. Un seul tour réservé peut rendre le retour en arrière impossible.
+
+Les sept comptes : `s-e1-a-f1`, `s-e1-a-f2`, `s-e1-a-nofiche`, `s-e1-a-compte`, `s-e1-a-maj`, `s-e1-b-f1`, `s-e1-mism`.
+
+#### Méthode pour chaque fichier
+
+Vérifiez d'abord le projet comme à l'étape 0 de la partie 1 (**EOS**, **Recette**, rôle `postgres`). Puis, pour chaque étape : lancez la commande de vérification ; si l'empreinte est identique, lancez la commande de copie ; collez dans une **nouvelle requête vide** ; sans rien sélectionner, exécutez **une fois**. Les règles des fenêtres de l'éditeur (partie 1) s'appliquent.
+
+#### Étape A : essai (tout est annulé à la fin)
+
+```powershell
+(Get-FileHash -Algorithm SHA256 -LiteralPath "C:\NILS\nils-engine\preparation\CONVERGENCE_V2\echeance_synth_e1\ECH_E1_01_echeance_PROPOSITION_ESSAI_ANNULE.sql").Hash.ToLower()
+```
+
+Attendu :
+`89a36c327550d9bb3a858b4871b1742989be8b9022386870bb0c9fadc0ba69e2`
+
+```powershell
+Get-Content -Raw -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\CONVERGENCE_V2\echeance_synth_e1\ECH_E1_01_echeance_PROPOSITION_ESSAI_ANNULE.sql" | Set-Clipboard
+```
+
+Vers la ligne 11 vous devez lire `v_test boolean := true;`. Dernière ligne (vers la ligne 80) : `end $q$;`
+
+**Résultat attendu : un message d'erreur, et c'est normal.** Il contient :
+`TEST_ANNULE : 7 baux SYNTH-E1 mis a echeance puis annules ; ancienne valeur 2099-01-01 00:00:00+00 sur les 7 ; autres lignes et tables identiques`
+
+Un autre message (commençant par `STOP`, `ECHEC` ou autre), ou une réussite sans erreur : arrêt.
+
+#### Étape B : contrôle après l'essai (lecture seule)
+
+```powershell
+(Get-FileHash -Algorithm SHA256 -LiteralPath "C:\NILS\nils-engine\preparation\CONVERGENCE_V2\echeance_synth_e1\ECH_E1_03_controle_LECTURE_SEULE.sql").Hash.ToLower()
+```
+
+Attendu :
+`5847498573a493c781098cadc22551db0a37d23e3a935bef3c673d05057cedf5`
+
+```powershell
+Get-Content -Raw -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\CONVERGENCE_V2\echeance_synth_e1\ECH_E1_03_controle_LECTURE_SEULE.sql" | Set-Clipboard
+```
+
+Dernière ligne (vers la ligne 39) : `order by s.cible desc nulls last, s.session_id;`
+
+**Résultat attendu** : un tableau. Colonne `verdict` : `BAIL_2099_EN_PLACE` sur chaque ligne. Sept lignes ont `cible` à vrai ; `echues` = 0, `en_2099` = 7, `en_cours` = 7. D'autres lignes avec `cible` à faux peuvent apparaître.
+
+Tout autre verdict : arrêt, pas d'échéance.
+
+#### Étape C : échéance réelle (seulement après A et B conformes)
+
+```powershell
+(Get-FileHash -Algorithm SHA256 -LiteralPath "C:\NILS\nils-engine\preparation\CONVERGENCE_V2\echeance_synth_e1\ECH_E1_01_echeance_EXECUTION_v_test_false.sql").Hash.ToLower()
+```
+
+Attendu :
+`f169098db6ba37890978393bd41bc9cfe83c08536643de1f61cf7a6fbb4acc12`
+
+```powershell
+Get-Content -Raw -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\CONVERGENCE_V2\echeance_synth_e1\ECH_E1_01_echeance_EXECUTION_v_test_false.sql" | Set-Clipboard
+```
+
+Vers la ligne 11 vous devez lire `v_test boolean := false;`. Dernière ligne (vers la ligne 80) : `end $q$;`
+
+**Résultat attendu** : réussite sans erreur (par exemple « Success. No rows returned »). Un message `ECHEANCE_APPLIQUEE` peut s'afficher ou non. La preuve est l'étape D.
+
+Toute erreur : arrêt.
+
+#### Étape D : contrôle final (lecture seule)
+
+Même fichier et même empreinte qu'à l'étape B.
+
+**Résultat attendu** : `verdict` = `ECHEANCE_CONFORME` sur chaque ligne ; sept lignes avec `cible` à vrai ; `echues` = 7, `en_2099` = 0, `en_cours` = 0.
+
+Tout autre verdict : arrêt.
+
+#### En cas d'écart
+
+| Ce que vous voyez | Ce que vous faites |
+|---|---|
+| Empreinte différente, fichier introuvable, mauvais projet | n'exécutez rien |
+| `STOP : …` | arrêt ; le script n'a rien écrit ; notez la première ligne |
+| `ECHEC : …` ou autre erreur | arrêt ; notez la première ligne seulement |
+| Page figée, délai dépassé, connexion coupée | arrêt ; **ne relancez pas** |
+| `HORS_RECETTE` ou `NON_CONFORME` | arrêt ; ne réparez rien |
+
+#### Retour en arrière (seulement sur anomalie après une étape C réussie)
+
+Il rouvre les sept comptes jusqu'en 2099. Ne l'utilisez que si quelque chose a réellement besoin d'eux, ou si SECURITY vous le demande. D'abord l'essai :
+
+```powershell
+(Get-FileHash -Algorithm SHA256 -LiteralPath "C:\NILS\nils-engine\preparation\CONVERGENCE_V2\echeance_synth_e1\ECH_E1_02_retour_PROPOSITION_ESSAI_ANNULE.sql").Hash.ToLower()
+```
+
+Attendu :
+`9d1db4d5cddfb16ed90e460ddea38848f5b7be340ab0bca56be3c9c27d90d1dd`
+
+```powershell
+Get-Content -Raw -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\CONVERGENCE_V2\echeance_synth_e1\ECH_E1_02_retour_PROPOSITION_ESSAI_ANNULE.sql" | Set-Clipboard
+```
+
+Message attendu (erreur normale) :
+`TEST_ANNULE : 7 baux SYNTH-E1 restaures puis annules ; autres lignes et tables identiques`
+
+Puis, seulement après ce message, le retour réel :
+
+```powershell
+(Get-FileHash -Algorithm SHA256 -LiteralPath "C:\NILS\nils-engine\preparation\CONVERGENCE_V2\echeance_synth_e1\ECH_E1_02_retour_EXECUTION_v_test_false.sql").Hash.ToLower()
+```
+
+Attendu :
+`5be1f6a29ba16af1d09ffd2ad01f5c3acfda148286e98a4ed9a55c0c40f24b11`
+
+```powershell
+Get-Content -Raw -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\CONVERGENCE_V2\echeance_synth_e1\ECH_E1_02_retour_EXECUTION_v_test_false.sql" | Set-Clipboard
+```
+
+Attendu : réussite sans erreur. Relancez ensuite le contrôle (étape B) : `BAIL_2099_EN_PLACE`.
+
+Si le retour affiche `STOP` : arrêt, n'insistez pas.
+
+#### Ce que vous rapportez pour la partie 2
+
+Comme pour la partie 1. Pour les contrôles : le `verdict` et les trois nombres `echues`, `en_2099`, `en_cours`, sans recopier le tableau.

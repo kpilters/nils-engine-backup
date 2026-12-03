@@ -2847,6 +2847,22 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D QUALYS] : **accepté** hors ligne (suites 117 et 77 sans échec ; 49/50 épreuves, E14 attente de l'épreuve ; mutations détectées).
 - **Lancé** : revue SECURITY de l'outil (avant fusion) ; revue SECURITY de l'échéance SYNTH-E1 seule (A-2, D-248) et ajout à la fiche de séance.
 
+## D-257. Échéance SYNTH-E1 revue ; fichiers versés sur `main`
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MNEMO/SEC-ECH_avis.md`.
+- [D SECURITY] : autorisé sous conditions (K-1 à K-4), jusqu'au 17/12 ; copie des seuls fichiers, sans fusion de `eng/v2-app4`. [V ZEUS] : sept scripts et rapport copiés, empreintes égales à l'avis.
+- **Fiche de séance** : partie 2 ouverte à l'échéance ; carnet V2 abandonné de la séance.
+
+## D-258. Kris : reprise de l'annulation d'APP-4 ; arbitrages graphe ; lecture des contrats JEV ; rôles CORE et JEV
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- « J'autorise la reprise de l'annulation de la fusion d'APP-4 : ZEUS établit lui-même la liste des fichiers avec `git log` et `git diff --name-only`, DEVOS fait l'annulation sans `git config` et sans rejouer la commande refusée, arrêt au premier nouveau refus. »
+- « J'accepte les trois recommandations du plan de conversation sur le graphe. La limite de deux questions diagnostiques constitue un réglage expérimental pour les premiers tours, pas une règle fonctionnelle définitive. Nous l'évaluerons en fonction de la qualité conversationnelle. »
+- « J'autorise ATHÉNA à lire, en lecture seule, les contrats FLASH et FOCUS et le décodeur dans `G:\Mon Drive\NILS SHARED\04_JEV\JEV_etape1_ff_v0\`, sans cas, attendus ni résultats. »
+- **CORE et JEV** : leurs responsables historiques pour la transmission du patrimoine ; au sein de NILS FACTORY, ATHÉNA prend l'architecture et l'intégration transversale, dont la convergence ENGINE/JEV hybride, sous pilotage de ZEUS ; aucun nouvel agent, rien redéveloppé ; si clarification ou passation JEV nécessaire, demande ciblée à préparer pour le responsable historique.
+- **Objectif** : éprouver l'intelligence combinée ENGINE/JEV/GraphRAG avant le gel de la version A. **MNÉMO** : exclusivement PSYCHÉ ; MN-A en sommeil jusqu'à la convergence.
+- **Séance SQL** : à finaliser, avec l'échéance SYNTH-E1 si qualifiée et sans dépendance active.
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
