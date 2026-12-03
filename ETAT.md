@@ -4,7 +4,7 @@ Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vér
 
 ## ▶▶▶▶▶▶ POINT DE REPRISE — 03/12/2026, après D-206 — À LIRE EN PREMIER (fait foi sur tout ce qui suit)
 
-**▶ D-210 (le plus récent) : tour C abandonné ; SÉQUENCE DE MAINTENANCE en cours** (`preparation\MAINTENANCE\`). Aucune mission de développement avant sa fin. QUAL-APP4 autorisée, à lancer après la maintenance. Livrés : documentation (`DOC_CLAUDE_CODE.md`), stratégie de reformulation (arbitrages A-1 à A-3 ouverts), doctrine, fichiers préparés, script et procédure. QUALYS : cycle 1 refusé (D-212), corrections faites, **cycle 2 interrompu par un refus (D-213) : en attente de Kris**. Rien n'est appliqué.
+**▶ D-210 (le plus récent) : tour C abandonné ; SÉQUENCE DE MAINTENANCE en cours** (`preparation\MAINTENANCE\`). Aucune mission de développement avant sa fin. QUAL-APP4 autorisée, à lancer après la maintenance. Livrés : documentation (`DOC_CLAUDE_CODE.md`), stratégie de reformulation (arbitrages A-1 à A-3 ouverts), doctrine, fichiers préparés, script et procédure. QUALYS : cycle 1 refusé (D-212), corrections faites, **cycle 2 interrompu par un refus (D-213)**. **D-214 : reprise autorisée, en cours (QUALYS)** ; doctrine validée sur le principe ; A-1 à A-3 et ordre C validés ; demande de passation GraphRAG prête (`CONVERGENCE_V2\PASSATION_GRAPHRAG_demande.md`). Rien n'est appliqué.
 
 Relire ce bloc puis D-173 à D-210.
 

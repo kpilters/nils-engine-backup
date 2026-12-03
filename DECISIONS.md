@@ -2549,3 +2549,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Refus** [D QUALYS] : commande de diagnostic de son propre outil, sur une arborescence factice, citant `.claude\agents` ; cause probable : notre règle `deny` sur ce motif. Arrêt, aucune autre voie. Écart de forme déclaré : une première commande avec un tube.
 - **Établi avant l'arrêt** [D QUALYS] : E1 et E2 levés ; aucune nouvelle différence affaiblissant au-delà de la doctrine ; nombres de lignes conformes ; réglage préparé 36/2/213, 168 refus actuels repris ; refus des paramètres d'essai sur le dépôt réel (lecture du code). **Non exécuté** : application, retours arrière, témoins, nettoyage sur arbre factice ; empreintes de fin.
 - **Reprise** : le motif touche une protection ; elle revient à Kris.
+
+## D-214. Kris autorise la reprise de QUAL-MAINT-2, valide la doctrine sur le principe et les trois arbitrages EOS
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **QUAL-MAINT-2** : « J'autorise QUALYS à reprendre QUAL-MAINT-2 en local, sur des arborescences factices du dossier temporaire : toute la série, en ne manipulant le contenu factice qu'à travers le script livré lancé tel quel ; la commande refusée n'est ni rejouée ni remplacée ; aucune écriture sous le `.claude` réel. Arrêt au premier nouveau refus. »
+- **Doctrine** : « Je valide sur le principe la nouvelle doctrine organisationnelle et les orientations de gestion du contexte. » L'application reste soumise à la vérification et à la phrase d'approbation. Kris demande la justification, par famille, des 45 interdictions ajoutées ; ni audit ni suppression systématique.
+- **EOS** (document V2-REFORM v1 lu et validé) : A-1 « restitution fidèle des contenus dont NILS détient les droits et qui ont été validés » ; A-2 « aucune nouvelle modification des quinze fiches actuelles » ; A-3 « une seule tentative de réécriture exceptionnelle, dans le chantier GraphRAG, si les mesures le justifient » ; ordre de priorité C1 à C8 d'ATHÉNA validé (C7 et C8 écartées par elle).
+- **Exigence de Kris** : « Veille à préserver l'intelligence conversationnelle et diagnostique : la restitution déterministe d'un exercice ne doit pas conduire à proposer systématiquement un exercice au joueur. » Critère d'acceptation du chantier GraphRAG.
+- **GraphRAG** : préciser fichiers, emplacement historique et recherches faites ; **réutiliser, ne pas reconstruire** ; passation ciblée du responsable historique de NILS GOLF INTELLIGENCE si nécessaire.
+- « Termine la maintenance sans ouvrir de chantier supplémentaire. »
