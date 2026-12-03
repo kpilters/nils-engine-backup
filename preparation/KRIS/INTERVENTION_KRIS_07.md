@@ -1,6 +1,6 @@
-# Intervention n° 7 de Kris : droits de la recette et fiches du départ
+# Intervention n° 7 de Kris : droits de la recette, fiches du départ, export d'« Appels »
 
-Établie par ZEUS le 03/12/2026 (D-148). Une seule séance, environ 20 à 30 minutes. Rien n'est modifié dans aucune base. En cas d'écart : ne rien corriger, noter le numéro d'étape, et le signaler à ZEUS sans valeur, secret ni adresse.
+Établie par ZEUS le 03/12/2026 (D-148, complétée D-159). Une seule séance, environ 30 à 40 minutes. Rien n'est modifié dans aucune base ni dans n8n. En cas d'écart : ne rien corriger, noter le numéro d'étape, et le signaler à ZEUS sans valeur, secret ni adresse.
 
 ## Partie A : capture des droits (EOS Recette puis FanZone Recette)
 
@@ -77,10 +77,37 @@ Get-FileHash -Algorithm SHA256 C:\NILS\depot_cartes\GJ02_conseil_fiches_agregats
 
 En cas d'erreur SQL : transmettre le seul code d'erreur, et le message seulement s'il ne contient aucune donnée.
 
+## Partie C : export du workflow « Appels » et des trois enveloppes (n8n, aucune modification)
+
+Source : `preparation\CONVERGENCE_V2\SEC-O1_avis.md` §3 et §4. Rien à enregistrer, publier ni exécuter dans n8n.
+
+1. Créer le dossier :
+
+```powershell
+New-Item -ItemType Directory -Force C:\NILS\apports\APPELS
+```
+
+2. Dans n8n, ouvrir tour à tour ces quatre workflows, en vérifiant l'identifiant dans l'adresse de la page : `QsgMYbHgIoSNeYG2` (« Appels »), `C8GrPyxjt2ZQcyGs`, `ahNoCB9QJL9cEMRG`, `sTxAGrW9Zt5mpnQn`.
+3. Pour chacun : noter s'il est **publié** et s'il a des **modifications non publiées**, puis « Download ».
+4. Déplacer les quatre fichiers dans `C:\NILS\apports\APPELS\`, sans laisser de copie dans Téléchargements.
+
+SECURITY contrôle l'absence de secret avant toute lecture.
+
+## Partie D : accord à donner pour ouvrir « Appels » (écriture faite plus tard, par toi)
+
+> J'autorise l'ajout, sans rien retirer, de `YyaAmB39959DcXtH` et d'un emplacement stable inactif à la liste d'appelants d'« Appels » `QsgMYbHgIoSNeYG2`, sur l'instance partagée.
+> Je lance moi-même l'outil relu par SECURITY, avec la clé déjà en place : sauvegarde, écriture, relecture, restauration au moindre écart.
+> J'accepte que les candidats que les agents chargeront ensuite dans cet emplacement aient le même accès (EOS, `data`, `debrief`, mémoire de recette) sans nouveau geste.
+> Rien d'autre : ni « tous les workflows », ni autre workflow, ni publication, ni production.
+
+Tu peux le donner maintenant **sous condition** : il ne prend effet que si l'export confirme une copie de recette conforme et si SECURITY valide l'outil. Sinon il tombe, et ZEUS revient vers toi. Le lancement de l'outil (quelques minutes) fera l'objet d'une consigne courte, une fois l'outil prêt.
+
 ## À renvoyer à ZEUS (sans aucune valeur de données)
 
 - Partie A : « captures déposées », ou le texte d'erreur seul.
 - Partie B : empreinte du CSV, nombre de lignes, contrôles conformes ou non.
+- Partie C : « déposé », avec pour chaque workflow : publié ou non, modifications non publiées ou non.
+- Partie D : « j'autorise l'ouverture d'Appels sous condition », ou « non ».
 
 Quand un agent demandera à lire `C:\NILS\depot_cartes\`, une demande d'autorisation pourra s'afficher : l'accepter pour ce seul fichier.
 

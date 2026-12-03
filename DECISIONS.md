@@ -2135,3 +2135,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Précision de fait** : l'avenant v2 avait été relu et signé par SECURITY (D-156) ; son en-tête, non actualisé, disait le contraire. Sans effet sur le refus, qui porte sur le fond.
 - **Priorités** : (1) accès EOS en recette ; (2) valeur réelle des connaissances existantes ; (3) mesure de l'intelligence diagnostique ; (4) lecture puis écriture de la mémoire active ; (5) convergence en une version testable. P9 ne devient pas un chantier bloquant.
 - **Interventions de Kris** : à regrouper (intervention n° 7 et éventuelle autorisation « Appels »).
+
+## D-159. Voie « Appels » arrêtée ; fiche unique complétée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur `O1_APPELS_options.md` et `SEC-O1_avis.md`.
+- Sur pièces (27 et 28/11, déclaré), « Appels » `QsgMYbHgIoSNeYG2` est une **copie de recette** distincte de la production ; SECURITY corrige l'hypothèse de SEC-NE-21. État au 03/12 à constater par l'export.
+- **Voie retenue** : ajout à la liste d'appelants de v0.4.2-r et d'un emplacement stable, par un outil distinct (GET puis PUT) **lancé par Kris**. Autorisés : écriture et tests hors ligne de l'outil, emplacement stable. **Exécution bloquée** jusqu'à E1 (accord), E2 (export conforme), E3 (avis sur l'outil).
+- **Fiche n° 7** complétée : parties C (export) et D (accord, que Kris peut donner sous condition d'E2 et E3 ; sinon il tombe).
