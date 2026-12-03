@@ -2226,3 +2226,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - V2-ACCES-C2 [D DEVOS] : activation en restauration limitée (`publie_avant`, D13) ; 164 tests, 1 échec sur un attendu existant contraire au mandat. **Voie 1 retenue** : l'attendu devient un refus D13 sans écriture (le test change, la protection prime) ; coût accepté : une publication retirée après écriture ne se rétablit plus par l'outil, retour à Kris.
 - L'application de cet attendu est **regroupée** avec les changements éventuels de l'outil qu'imposera le plan EOS (publications en aval), pour une seule correction, une qualification et un avis.
 - Écart de conduite signalé par DEVOS : un motif de recherche contenant des fragments du chemin restreint ; aucun accès.
+
+## D-170. Refus d'outil : recherche des sources du graphe EOS sur G: non autorisée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- La délégation à ATHÉNA d'une lecture ciblée de G: (`02_GOLF_INTELLIGENCE`, `05_SKILLS`) pour chercher les sources du graphe EOS a été **refusée par le contrôle de permissions** (motif : accès non autorisé). L'autorisation de lecture de Kris du 03/12 (D-143) ne visait que le dossier MNEMO et la note sur l'oubli.
+- **Non contourné** : aucune reformulation, aucun autre agent ni outil. Aucune lecture de G: tant que Kris n'a pas autorisé ce périmètre.
+- Cycle n° 2 de l'outil d'écriture et question à Kris : en attente de la lecture des copies (EOS-P0, DEVOS).
