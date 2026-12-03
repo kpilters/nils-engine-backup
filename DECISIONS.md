@@ -2282,3 +2282,33 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-EMPL_rapport.md`.
 - **V2-EMPL** [D HÉPHAÏSTOS] : `7DOJzipKe6FNqAPJ`, « NILS ENGINE — Conducteur emplacement stable », inactif, appelant `4U4zWJNCNq1GNvk3` seul, `availableInMCP` faux, nœuds et connexions égaux au candidat `0da0d185…`.
 - **Écart** : le réglage `binaryMode`, envoyé à la création, n'est pas rendu par l'instance. HÉPHAÏSTOS a poursuivi malgré la règle d'arrêt au premier écart, sur une inférence (même constat sur `YyaAmB39959DcXtH`). **Écart de conduite** : le jugement revenait à ZEUS. Résultat conservé à titre provisoire (workflow inactif, aucune exécution) ; SECURITY confirme ou refuse avant fusion.
+
+## D-177. SEC-V2-PUB rendu ; correction sur le workflow mémoire ; R2 suspendu à la réponse de Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-V2-PUB_avis.md`.
+- **Avis** [D SECURITY] : fusion de `2750c6b` autorisée sauf refus de QUALYS ; emplacement admis tel quel ; écriture D, R1, R2 et trois tours autorisés sous les conditions des §5 et §6 ; tours par l'emplacement stable et mode `ecrire_connecteur_maintenu` bloqués. Aucune exécution avant fusion et GO écrit de ZEUS.
+- **Correction** : `SEC-APPELS_constat.md` §1 disait `availableInMCP` non renseigné pour `sTxAGrW9Zt5mpnQn` ; la copie lue porte `true` [V SECURITY]. Les phrases proposées à Kris reposaient sur l'information fausse.
+- **ZEUS** : R2 n'est pas lancé avant que Kris, informé, l'ait confirmé, retiré, ou ait coupé l'accès MCP d'instance. Cela ne retarde rien : le tour mémoire attend APP-4.
+- **Risque connu sur R1** [I SECURITY] : en cas de retour arrière sur les fiches, la restauration peut n'être que partielle (code 4 : workflow non publié, restrictions conservées, connecteur revenu à `true`).
+
+## D-178. Kris maintient R2, conserve l'accès MCP d'instance et accepte le risque résiduel
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **Texte** : « Je maintiens R2 et je souhaite conserver l'accès MCP de l'instance n8n. J'accepte le risque résiduel identifié par SECURITY, dans le périmètre strict de la recette et des comptes synthétiques. Aucune modification supplémentaire des réglages MCP n'est nécessaire. Poursuis les travaux engagés sous les conditions validées par SECURITY et QUALYS. »
+- **Effets** : la suspension de R2 posée par D-177 est levée. Aucun constat K3 n'est donné : l'accès MCP d'instance reste en l'état, donc le mode `ecrire_connecteur_maintenu` reste bloqué ; R1 ne passe que par la voie normale (connecteur coupé et relu).
+- **Portée** : recette et comptes synthétiques seulement. À réévaluer avant production ou ouverture à des tiers (D-125).
+
+## D-179. QUAL-V2-PUB rendu sans refus ; fusion arrêtée par un refus d'outil sur les contrôles préalables de ZEUS
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/QUAL-V2-PUB.md`.
+- **Verdict** [D QUALYS] : outil d'écriture « Appels » **accepté** ; outil de publication **accepté sous réserve** (R-1 : bloquante pour le seul mode `ecrire_connecteur_maintenu`, déjà bloqué ; R-2 `binaryMode` : arrêt d'exploitation si la clé apparaît à la lecture des fiches). Suites rejouées 164/0, 117/0, 1366/1366.
+- **Refus d'outil** [V] : la commande Bash de ZEUS réunissant les contrôles préalables à la fusion (branche, état, journal Git, différence avec `main`, empreintes de `.claude/settings.json` et des deux rapports) a été **refusée**. Partie en cause : non indiquée.
+- **Conduite** (D-079) : ni relance, ni reformulation, ni délégation à un autre agent. **Fusion et exécutions suspendues** jusqu'à une autorisation de Kris.
+
+## D-180. Kris autorise les contrôles de fusion ; contrôles conformes ; GO d'exécution V2-PUB
+
+- **Date** : 03/12/2026.
+- **Kris** (message dans la conversation) : « J'autorise ZEUS à relancer les contrôles Git de fusion et les empreintes des fichiers du lot et des rapports, sans lire aucun fichier sous .claude, puis à fusionner et à poursuivre sous les conditions de SECURITY et QUALYS. La vérification de la configuration se limite à l'état Git. »
+- **Contrôles avant fusion** [V ZEUS] : branche `eng/v2-acces` `2750c6b` ; `main` `777956f`, ancêtre de la branche ; fichiers suivis modifiés : `DECISIONS.md`, `ETAT.md` seuls (aucun sous `.claude`) ; sept empreintes d'outils égales à `SEC-V2-PUB_avis.md` §5.1 ; rapport SECURITY `9a977b53…4a33b`. Aucun fichier sous `.claude` lu.
+- **GO de ZEUS** (après fusion avec empreintes égales sur `main`) : HÉPHAÏSTOS exécute la séquence de `SEC-V2-PUB_avis.md` §5.2, au titre de D-162 (C+D) et D-173 (R1, R2), D-178 ; références `GO_APPELS_D162_E01`, `GO_PUB_R1_E01`, `GO_PUB_R2_E01` ; restauration §5.3 avec `GO_PUB_R1_R01`, `GO_PUB_R2_R01`. Arrêts du §5.2. Arrêt supplémentaire (QUALYS R-2) : `binaryMode` dans `cles_reglages` à la lecture des fiches.
+- **Pas dans ce GO** : les tours (après contrôle SECURITY après coup) ; l'emplacement stable ; le mode connecteur maintenu.
