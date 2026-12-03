@@ -13,6 +13,10 @@ Tenu par ZEUS. [V] vérifié ; [D] déclaré ; [I] inconnu. Historique complet :
 - Arbre `.worktrees\app4` (`eng/v2-app4`) : 11 fichiers modifiés non commités (APP-4, carnet V2).
 - Ne pas commiter : `.claude\*`, `etudes\ATLAS-E02`, `.worktrees`.
 
+## En cours
+
+SEC-GRAPHRAG-DEPOT (SECURITY) ; QUAL-APP4 (QUALYS, `.worktrees\app4`, `main` fusionné) ; HYB-01 (ATHÉNA). Après l'avis sur le dépôt : analyse GraphRAG (ATHÉNA, POSÉIDON), `kg_intention`.
+
 ## Chantiers
 
 | Chantier | État | Suite |

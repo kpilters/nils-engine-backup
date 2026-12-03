@@ -2576,3 +2576,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **ENGINE/JEV** : au cœur de la convergence ; ATHÉNA examine les travaux hybrides existants et `kg_intention` avant tout nouveau développement significatif de compréhension, diagnostic, intentions ou décision ; pas de nouvelle étude générale.
 - **Priorités** : GraphRAG en recette ; carnet MNÉMO ; ENGINE/JEV ; F01 à F03 ; version A. Travaux parallèles ; GO de recette regroupés ; **aucune intervention en production**.
 - **QUAL-APP4** : reprise aux conditions de D-210 §2. Tour C abandonné.
+
+## D-217. Dépôt GraphRAG contrôlé : 59 fichiers sur 60 lisibles ; une migration bloquée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-DEPOT.md`.
+- [D SECURITY] : lecture autorisée pour la recette de 59 fichiers par les agents désignés ; **bloquée** : `20261116203031_kg_reglage_branchement.sql` (ligne 14, identifiant de compte de test de production en clair ; la passation les déclare retirés). Aucun secret ni donnée de joueur trouvé par ailleurs. 53 fichiers commitables tels quels, 6 documents à expurger de préférence. À protéger en recette : 6 fonctions `SECURITY DEFINER`, droits `PUBLIC`, deux vues, un déclencheur sur `nils_comprehension_obs`, une migration qui ouvre le graphe à tous.
+- **Désignés par ZEUS** : ATHÉNA, ATLAS, DEVOS, QUALYS, HÉPHAÏSTOS, POSÉIDON ; l'original bloqué réservé à DEVOS (expurgation) et SECURITY.
+- **Lancé** : DEVOS (copie expurgée au dépôt, sans commit avant relecture) ; POSÉIDON (plan d'installation en recette, hors ligne).
+- **À signaler à l'auteur de la passation** : sa déclaration d'expurgation est à corriger.
