@@ -50,7 +50,7 @@ Compare chaque valeur à cette table, **en ignorant la casse**. Ce sont les seul
 | `workflow_appelant_campagne.json` | `132ea86652c3b80f31d66c76fd55e7760ae3c9a2c4cb1ae022ec95fe186e768d` | SEC-NE-26f (réglages D-113) |
 | `EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt` | `698fa5d20f168ff945fa233c4115931a3eff928042c6cebcbd886c0f2eebb1e8` | SEC-NE-26d |
 | `outils\pg_acces.ps1` | `50f769fac10f1a0ea74d006a832e87b6e4a4ecf6bcc91265ef23a89396f46afd` | SEC-NE-27d |
-| `outils\pg_acces_commun.ps1` | `a15a2e125fd40b5c00ae2b17901cba2d70ec40e013fb5699dd9897cc293fe177` | SEC-PG-DIAG (D-118, après la séance ; avant : `e4ee3254…`, `62f76d9d…`) |
+| `outils\pg_acces_commun.ps1` | `556704b8e223ed4b088c14ce26d9498486ac5883fbfd4e68aaa0a7fe813d3d22` | SEC-V2-ACCES (D-162, après la séance ; avant : `a15a2e12…`, `e4ee3254…`, `62f76d9d…`) |
 | `outils\pg_acces_preparer.ps1` | `c3d947fdd6c196c1dbb48effc95518de519173804c57301990fd9321eb0830c1` | SEC-NE-27d |
 | `outils\pg_acces_preparer_commun.ps1` | `9e98b0eab98735416f044e3287e683ced180175961ca1d9b9f7f5e995e309e89` | SEC-NE-27d |
 | `outils\pg_acces\autorises.json` | `c6dfcdec4b17ef90eae468f52b9ea1ad93c0e0df5763efb92d44c88f68fe6719` | SEC-NE-27d |
