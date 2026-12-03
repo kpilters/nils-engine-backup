@@ -3006,6 +3006,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Choix de DEVOS à juger en revue** : aucun retour automatique après écart ; `restaurer` refuse si autre chose que les deux codes diffère ; workflow trouvé actif après écriture signalé, non dépublié.
 - **Lancé** : QUALYS (qualification contre W-1 à W-10, copie de lecture désignée, cas de remplacement de QF-05). SECURITY ensuite.
 
+## D-279. QUAL-GR-D4 : outil REFUSÉ, trois écarts ; correction lancée (cycle 1 sur 3)
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `QUAL-GR-D4.md` (arbre `c8-ecriture`).
+- **Écarts** : D-1 `restaurer` accepte n'importe quel code en ligne (W-7) ; D-2 identifiants des deux nœuds non contrôlés (W-2) ; D-3 code de sortie 1 après une écriture confirmée si le journal final échoue.
+- **Arbitrage ZEUS** : les trois sont corrigés, dans le sens le plus strict, sans demander d'amendement à SECURITY. Dossier de sauvegarde désigné : `C:\NILS\apports\APPELS\sauvegardes\`.
+- **QF-05** : cas de remplacement figé et conforme (1 sur 1) ; l'écart d'origine reste publié.
+- **Lancé** : DEVOS (GR-D4-2). Puis requalification entière, puis SECURITY.
+
 ## D-275. QUAL-GR-D1 : les deux nœuds de `C8…` acceptés hors ligne ; aucun outil pour les écrire
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D1.md`.
