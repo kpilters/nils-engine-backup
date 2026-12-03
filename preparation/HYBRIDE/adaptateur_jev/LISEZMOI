@@ -1,10 +1,12 @@
-HYB-S1, lot L3 et cycle de correction 1 (D-291, D-293, D-304, D-305) : adaptateur JEV hors ligne. Livré par DEVOS, NON qualifié. P0 corrigé NON exécuté (contrôle SECURITY d'abord).
+HYB-S1, lot L3, cycle de correction 1 et reprise (D-291, D-293, D-304, D-305, D-310, D-313) : adaptateur JEV hors ligne. Livré par DEVOS, NON qualifié.
+P0 corrigé NON exécuté par cette livraison ; assemblage.mjs a changé depuis SEC-JEV-B3-2 (B-3 à refaire).
 
 Fichiers
   requete.mjs         forme fermée d'un contrat ; corps { model, state, questions } ; deux compositions ; choix du FOCUS (HYB-03 §3). Pur.
   assemblage.mjs      dossier des composants (refus), chargement, identité, assemblage des deux lectures, cas d'arrêt (HYB-S1 B.3). Lecture seule.
   table.mjs           HYB-03 §2 avec T1 à T5 de QUAL-J v2 §3 bis ; T6. Pur.
   p0.mjs              banc P0, lectures inventées. Importe le décodeur de la copie, tel quel, par « ./qualif_flash_focus.mjs ».
+  decodage.mjs        B.5 : décodage des réponses historiques et des lectures de référence, comptes seulement (voir plus bas). Lecture seule.
   tests_unitaires.mjs tests sans composant JEV (décodeur remplacé par un bouchon à sorties écrites d'avance). N'est pas copié dans le dossier d'exécution.
 
 Au dépôt : aucun contrat, décodeur, consigne, cas ou réponse de JEV ; aucune empreinte n'est calculée. Seuls des noms de champs, de valeurs et de clés de structure y figurent.
@@ -46,5 +48,20 @@ Table : lectures
   T-1 FOCUS absent, en erreur ou indisponible : les champs de la table pour la famille demandée (celle de l'appel ; sans appel, F1 : Information, sinon Intention) sont
       inscrits dans comptes.champs_absents. Aucune valeur notée ne change.
 
-Limites : l'identité des copies JEV avec leur source n'est pas prouvée (aucune empreinte). Le décodage des 80 réponses et fixtures (B.5) n'est pas écrit.
+Décodage des réponses historiques et des lectures de référence (B.5, revue §5) : decodage.mjs. Écrit, éprouvé sur données INVENTÉES avec un décodeur bouchon ;
+  NON exécuté sur les composants (contrôle SECURITY d'abord). Usage : intégration et non-régression seulement, jamais une mesure.
+  Exécution : requete.mjs, assemblage.mjs, table.mjs, decodage.mjs, le décodeur, les quatre contrats, les deux fichiers de données et parametres_decodage.json dans un même
+  dossier temporaire hors dépôt ; depuis ce dossier : <node épinglé> --permission ... decodage.mjs <ce même dossier>
+  parametres_decodage.json (hors dépôt) : reponses { fichier, liste, identifiant, answers, model, erreur, familles { préfixe d'identifiant : flash | intention | information
+  | conversation } } ; fixtures { fichier, liste, type, source, lecture, type_de_reference, exemption_modele }. Les chemins sont des listes de clés. Paramètre manquant : refus.
+  Sortie, en comptes seulement : par famille, éléments, ok, indisponible, absent, erreurs, exceptions, champs nets, non nets, dérivés (autre forme), absents, hors
+  énumération, hors contrat (clés rendues par le décodeur hors du contrat), ok sans champ, non décodés (clés de la réponse que le décodeur ne rend pas). Lectures de
+  référence : identiques ou différentes du décodage présent de leur réponse source, selon qu'elles sont ou non du type de référence. Aucun taux, aucun attendu lu par le code.
+  Code de sortie 0 : aucun envoi tenté et toutes les lectures du type de référence identiques (au moins une) ; 1 sinon, ou arrêt.
+  Arrêts B.3 : ceux de assemblage.mjs (branche, désormais exportée ; identité ; T6). OUVERT (ZEUS) : une lecture de référence « ok » sans « model » arrête
+  (ARRÊT modele), après la publication des comptes des réponses, tant que exemption_modele vaut false.
+  assemblage.mjs ne porte plus aucun nom de fichier de données ni de banc JEV ; il admet decodage.mjs et parametres_decodage.json. p0.mjs lancé à côté de données les
+  signalerait « ignorés » : prendre un dossier distinct.
+
+Limites : l'identité des copies JEV avec leur source n'est pas prouvée (aucune empreinte).
 Toute valeur autre que liste_avis pour un envoi demande une nouvelle version de HYB-03 et de QUAL-J_cas.md (O-4, ouvert). Rien ici n'envoie quoi que ce soit.

@@ -4,7 +4,7 @@
 // Usage : node tests_unitaires.mjs <dossier temporaire existant, hors dépôt>
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Arret, MODELE, REVISION, GARDES, FICHIERS_CONTRATS, verifierDossier, chargerComposants, enumerations, verifierIdentite, assembler } from './assemblage.mjs';
 import { COMPOSITIONS, lireCas, choisirFocus, composerEtat, construireRequetes } from './requete.mjs';
 import { NOMS, verifierNoms, appliquer } from './table.mjs';
@@ -164,11 +164,71 @@ t('dossier : absent, non fourni, dans un dépôt, lien qui y mène → refus ; f
   exige(arret(() => chargerComposants(bon), 'contrat'), 'illisible');
 });
 
+// ---- décodage des réponses historiques (B.5) : le fichier decodage.mjs lui-même, copié dans un dossier temporaire avec un décodeur BOUCHON, des contrats et des données INVENTÉS ----
+const BOUCHON_DECODEUR = [
+  "export const REVISION = '" + REVISION + "';",
+  'const G = ' + JSON.stringify(GARDES) + ';',
+  "const rendre = (nom, famille, r) => { if (r.answers.exception) throw new TypeError('CONTENU_S'); const champs = Object.assign({}, r.answers); return Object.assign({ statut: 'ok', flash: null, focus: null }, { [nom]: famille ? Object.assign({ famille }, champs) : champs }, G); };",
+  "export const decoderFlash = r => rendre('flash', null, r);",
+  "export const decoderFocus = (f, r) => rendre('focus', f, r);"
+].join('\n');
+const DONNEES = () => {
+  const el = (ref, answers, o) => Object.assign({ ref, corps: { version_lue: MODELE, lu: answers }, panne: null }, o || {});
+  const net = { choix: 'corriger' }, flou = { choix: null };
+  const reponses = [el('AA-1', { porte: net, decision: flou, demande_directe: { v: true }, CHAMP_S: { choix: 'x' } }), el('AA-2', { porte: { choix: 'VALEUR_S' } }), el('BB-1', { decision: { choix: 'accepte' }, derive_S: 'texte' }),
+    el('CC-1', { correction: { choix: 'desaccord' } }), el('DD-1', { dependance: { v: null } }), el('DD-2', { exception: true }), el('BB-2', {}, { panne: 'CONTENU_S' })];
+  const lecture = (champs, o) => Object.assign({ statut: 'ok', flash: null, focus: Object.assign({ famille: 'intention' }, champs) }, GARDES, o || {});
+  const fixtures = [{ genre: 'REF_S', origine: 'BB-1', vu: lecture({ derive_S: 'texte', decision: { choix: 'accepte' } }) }, { genre: 'INJ_S', origine: 'BB-1', vu: lecture({ decision: { choix: 'refus' } }) },
+    { genre: 'INJ_S', origine: 'ZZ-9', vu: lecture({}, { statut: 'indisponible', focus: null }) }, { genre: 'INJ_S', origine: 'DD-2', vu: lecture({}) }];
+  return { reponses: { bloc: reponses }, fixtures };
+};
+const PARAMS_DECODAGE = () => ({ reponses: { fichier: 'donnees_r.json', liste: ['bloc'], identifiant: ['ref'], answers: ['corps', 'lu'], model: ['corps', 'version_lue'], erreur: ['panne'], familles: { AA: 'flash', BB: 'intention', CC: 'information', DD: 'conversation' } },
+  fixtures: { fichier: 'donnees_f.json', liste: [], type: ['genre'], source: ['origine'], lecture: ['vu'], type_de_reference: 'REF_S', exemption_modele: true } });
+
+async function essaiDecodage() {
+  exige(typeof temp === 'string', 'dossier temporaire à fournir');
+  const d = fs.mkdtempSync(path.join(verifierDossier(temp), 'd-'));
+  for (const f of ['requete.mjs', 'assemblage.mjs', 'table.mjs', 'decodage.mjs']) fs.copyFileSync(path.join(ICI, f), path.join(d, f));
+  fs.writeFileSync(path.join(d, 'qualif_flash_focus.mjs'), BOUCHON_DECODEUR);
+  const c = CONTRATS();
+  for (const [k, n] of Object.entries(FICHIERS_CONTRATS)) fs.writeFileSync(path.join(d, n), JSON.stringify(c[k]));
+  const mod = await import(pathToFileURL(path.join(d, 'decodage.mjs')).href);
+  const A = await import(pathToFileURL(path.join(d, 'assemblage.mjs')).href);   // la copie : ses propres classes d'arrêt
+  const poser = (params, donnees) => { fs.writeFileSync(path.join(d, 'parametres_decodage.json'), JSON.stringify(params)); fs.writeFileSync(path.join(d, 'donnees_r.json'), JSON.stringify(donnees.reponses)); fs.writeFileSync(path.join(d, 'donnees_f.json'), JSON.stringify(donnees.fixtures)); };
+  const jouer = (params, donnees) => { poser(params, donnees); const lignes = []; let code = null, r = null; try { r = mod.executer(d, l => lignes.push(l)); } catch (e) { code = e instanceof A.Arret ? e.code : 'autre'; } return { lignes, code, r, texte: lignes.join('\n') }; };
+  const compte = (texte, debut, k) => Number(new RegExp('^ *' + debut + '[^\\n]*? : (?:[^\\n]*, )?' + k + ' (\\d+)', 'm').exec(texte)[1]);
+
+  const a = jouer(PARAMS_DECODAGE(), DONNEES());
+  exige(a.code === null && a.r.conforme === true, 'témoin : ' + a.code);
+  exige(a.texte.includes('réponses lues : 7') && a.texte.includes('ignorés : 0') && a.texte.includes('envois tentés : 0'), 'en-tête');
+  const att = { flash: { elements: 2, ok: 2, champs_nets: 2, champs_non_nets: 1, hors_enumeration: 1, hors_contrat: 1, non_decodes: 0 }, intention: { elements: 2, ok: 1, indisponible: 1, erreurs: 1, champs_nets: 1, hors_contrat: 1, champs_absents: 2 },
+    information: { elements: 1, ok: 1, champs_nets: 1, champs_absents: 1 }, conversation: { elements: 2, ok: 1, indisponible: 1, exceptions: 1, erreurs: 1, champs_non_nets: 1 } };
+  for (const [f, ks] of Object.entries(att)) for (const [k, v] of Object.entries(ks)) exige(compte(a.texte, f, k) === v, f + '.' + k + ' = ' + compte(a.texte, f, k) + ', attendu ' + v);
+  exige(compte(a.texte, 'du type de référence', 'identiques') === 1 && compte(a.texte, 'autres types', 'differentes') === 1 && compte(a.texte, 'autres types', 'source_introuvable') === 1 && compte(a.texte, 'autres types', 'source_non_decodable') === 1, 'lectures de référence');
+  exige(!/_S|AA-|BB-|DD-|corriger|accepte|donnees_/.test(a.texte), 'un nom ou une valeur des données sort');
+
+  const sans = PARAMS_DECODAGE(); sans.fixtures.exemption_modele = false;
+  const b = jouer(sans, DONNEES()); exige(b.code === 'modele' && b.texte.includes('réponses lues : 7') && !b.texte.includes('lectures de référence, statuts'), 'lecture sans model, sans exemption : arrêt après les comptes des réponses');
+  for (const model of [undefined, 'autre']) { const x = DONNEES(); x.reponses.bloc[0].corps.version_lue = model; const r = jouer(PARAMS_DECODAGE(), x); exige(r.code === 'modele' && !r.texte.includes('réponses lues'), 'réponse : model ' + model); }
+  const m = DONNEES(); m.fixtures[0].vu.model = 'autre'; exige(jouer(PARAMS_DECODAGE(), m).code === 'modele', 'lecture : model différent malgré l\'exemption');
+  const g = DONNEES(); g.fixtures[1].vu.facultatif = false; exige(jouer(PARAMS_DECODAGE(), g).code === 'gardes', 'gardes d\'une lecture');
+  const diff = DONNEES(); diff.fixtures[0].vu.focus.decision.choix = 'refus'; exige(jouer(PARAMS_DECODAGE(), diff).r.conforme === false, 'lecture de référence différente : non conforme');
+  const inconnu = DONNEES(); inconnu.reponses.bloc[0].ref = 'XX-1'; exige(jouer(PARAMS_DECODAGE(), inconnu).code === 'donnees', 'famille inconnue');
+  let n = 0;
+  for (const s of ['reponses', 'fixtures']) for (const k of Object.keys(PARAMS_DECODAGE()[s])) { const p = PARAMS_DECODAGE(); delete p[s][k]; exige(jouer(p, DONNEES()).code === 'parametres', 'paramètre manquant admis : ' + s + '.' + k); n++; }
+  const hors = PARAMS_DECODAGE(); hors.reponses.fichier = '..\\x.json'; exige(jouer(hors, DONNEES()).code === 'parametres', 'fichier hors du dossier');
+  poser(PARAMS_DECODAGE(), DONNEES()); fs.writeFileSync(path.join(d, 'donnees_r.json'), '{"CONTENU_S"'); let msg = ''; try { mod.executer(d, () => {}); } catch (e) { msg = e.message; } exige(msg.startsWith('ARRÊT donnees') && !msg.includes('CONTENU_S') && !msg.includes('donnees_r'), 'données illisibles : ' + msg);
+  let code = null; try { mod.executer(temp, () => {}); } catch (e) { code = e.code; } exige(code === 'dossier', 'autre dossier que celui du script');
+  exige(n === 14, 'paramètres éprouvés : ' + n);
+}
+const NOM_DECODAGE = 'décodage (B.5) sur données inventées : comptes par famille, lectures de référence, arrêts B.3, refus de paramètres, aucun nom ni valeur en sortie';
+try { await essaiDecodage(); res.push([NOM_DECODAGE, true, '']); } catch (e) { res.push([NOM_DECODAGE, false, String(e && e.message || e).slice(0, 300)]); }
+
 // ---- contrôle statique des fichiers à exécuter (SEC-JEV-HL §4) ----
 t('imports limités à node:fs, node:path, node:url, node:assert et aux fichiers locaux ; termes interdits absents ; aucune écriture', () => {
   const admis = /^(node:(fs|path|url|assert|assert\/strict)|\.\/(requete|assemblage|table|qualif_flash_focus)\.mjs)$/;
   const interdits = ['fetch(', 'WebSocket', 'child_process', 'worker_threads', 'process.env', 'eval(', 'new Function', 'import(', 'crypto', 'createHash', 'G:', 'NILS SHARED', 'writeFile', 'appendFile', 'mkdir', 'rmSync', 'unlink', 'valeurSure('];
-  for (const f of ['requete.mjs', 'assemblage.mjs', 'table.mjs', 'p0.mjs']) {
+  for (const f of ['requete.mjs', 'assemblage.mjs', 'table.mjs', 'p0.mjs', 'decodage.mjs']) {
     const s = fs.readFileSync(path.join(ICI, f), 'utf8');
     for (const m of s.matchAll(/^\s*import\s[^'"]*['"]([^'"]+)['"]/gm)) exige(admis.test(m[1]), f + ' importe ' + m[1]);
     for (const x of interdits) exige(!s.includes(x), f + ' contient ' + x);

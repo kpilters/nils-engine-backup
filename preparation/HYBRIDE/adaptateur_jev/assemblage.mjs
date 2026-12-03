@@ -10,8 +10,9 @@ export const REVISION = 'ff-v0-2026-11-26';
 export const GARDES = { ecriture_autorisee: false, fait_officiel: false, contraignant: false, facultatif: true };
 export const FICHIERS_CONTRATS = { flash: 'contrat_flash.json', intention: 'contrat_focus_intention.json', information: 'contrat_focus_information.json', conversation: 'contrat_focus_conversation.json' };
 export const FICHIER_PARAMETRES = 'parametres_composition.json';
-export const FICHIERS_ADMIS = ['qualif_flash_focus.mjs', 'oracle_qualification.mjs', 'test_ff.mjs', 'invariants.mjs', 'banc_e2_0.mjs', 'fixtures_lectures_e2_0.json', 'cas_mini_ff.json', 'resultats_246644.json',
-  ...Object.values(FICHIERS_CONTRATS), FICHIER_PARAMETRES, 'requete.mjs', 'assemblage.mjs', 'table.mjs', 'p0.mjs', 'LISEZMOI'];
+// Les noms des fichiers de données ne figurent pas au dépôt : decodage.mjs les reçoit de ses paramètres et les passe à chargerComposants.
+export const FICHIERS_ADMIS = ['qualif_flash_focus.mjs', 'oracle_qualification.mjs', 'test_ff.mjs', 'invariants.mjs',
+  ...Object.values(FICHIERS_CONTRATS), FICHIER_PARAMETRES, 'parametres_decodage.json', 'requete.mjs', 'assemblage.mjs', 'table.mjs', 'p0.mjs', 'decodage.mjs', 'LISEZMOI'];
 
 // Cas d'arrêt de B.3 : jamais rattrapés, aucune bascule.
 export class Arret extends Error { constructor(code, detail) { super('ARRÊT ' + code + (detail ? ' : ' + detail : '')); this.name = 'Arret'; this.code = code; } }
@@ -37,10 +38,10 @@ export function verifierDossier(chemin) {
   return demande;
 }
 
-export function chargerComposants(chemin) {
+export function chargerComposants(chemin, autresAdmis = []) {
   const dossier = verifierDossier(chemin);
   const entrees = fs.readdirSync(dossier, { withFileTypes: true });
-  const ignores = entrees.filter(e => !e.isFile() || !FICHIERS_ADMIS.includes(e.name)).map(e => e.name).sort();
+  const ignores = entrees.filter(e => !e.isFile() || !(FICHIERS_ADMIS.includes(e.name) || autresAdmis.includes(e.name))).map(e => e.name).sort();
   const lire = (nom, code) => {
     const f = path.join(dossier, nom);
     try { if (!fs.lstatSync(f).isFile()) throw new Error('pas un fichier'); const o = JSON.parse(fs.readFileSync(f, 'utf8')); if (!estObjet(o)) throw new Error('non objet'); return o; }
@@ -71,7 +72,8 @@ export function verifierIdentite(decodeur, contrats) {
   return r;
 }
 
-function branche(appel, decoder, enums, comptes, nom) {
+// Une branche : exportée pour decodage.mjs, qui lit aussi la famille que assembler refuse (HYB-03 §3).
+export function branche(appel, decoder, enums, comptes, nom) {
   if (appel === null || appel === undefined) return { statut: 'absent', champs: null, model: null, motif: 'aucun_appel' };
   const indisponible = motif => { comptes.erreurs++; return { statut: 'indisponible', champs: null, model: null, motif }; };
   const brute = appel.brute;
