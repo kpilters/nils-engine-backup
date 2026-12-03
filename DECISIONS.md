@@ -2871,6 +2871,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Échéance SYNTH-E1** : qualifiée, revue, sans dépendance connue ; K-1 remplie (commit `main`) ; K-2 à confirmer par Kris au moment du geste.
 - **Lancé** : DEVOS (annulation) ; ATHÉNA (contrats FLASH et FOCUS, intégration ENGINE/JEV/GraphRAG, demande ciblée au responsable historique si nécessaire).
 
+## D-260. Contrats FLASH et FOCUS lus ; chemin d'épreuve ENGINE/JEV/GraphRAG proposé
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/HYB-03_integration_ENGINE_JEV_GRAPHRAG.md`, `DEMANDE_JEV.md` (à transmettre par Kris).
+- [D ATHÉNA] : les contrats sont des questionnaires, sans format de requête ni règle « non net » ; ils renvoient la lecture à `qualif_flash_focus.mjs` (non ouvert) ; aucun champ ne sépare sûrement difficulté, explication et demande d'exercice ; règle de choix du FOCUS à revoir avant tirage ; avant le gel : S2, S3, puis G1 (intention seule variable sur `kg_consulter`), puis G2 sous GO distinct ; K-J1 chiffré (324 appels au plus, 0,10 USD).
+- **ZEUS** : le fichier désigné par les contrats comme lecteur est « le décodeur » autorisé par D-258 ; lecture mandatée nommément, sans cas, attendus ni résultats.
+- **Écarts d'ATHÉNA** : recherche récursive de noms sur `NILS SHARED` ; recherche de contenu depuis la racine du dépôt.
+- **Lancé** : ATHÉNA (décodeur), QUALYS (relecture de la table et de la règle de FOCUS), SECURITY (avis de début du chantier JEV).
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
