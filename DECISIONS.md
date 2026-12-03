@@ -2193,3 +2193,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **FanZone Recette** : objets de cartes B-1 et B-2 absents.
 - **Mémoire** : objets présents, RLS active ; fixtures SYNTH-E1 non visibles par les rôles NILS ; un carnet V2 serait refusé en l'état (aucune politique). `anon` et `authenticated` ont tous les droits sur `nils_orch_etat` (dont `TRUNCATE`) ; la vue `mnemo_v_tours` contournerait la RLS [I]. **À porter à SECURITY.**
 - Écart de périmètre signalé par POSÉIDON (un compte agrégé et une requête d'existence au-delà de « catalogue et noms »), sans contenu rendu.
+
+## D-166. Lecteur « Appels » accepté et lancé une fois ; outil d'écriture refusé (activation possible par restauration)
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS, sur `QUAL-V2-ACCES-C1.md` et `SEC-V2-C1_avis.md`.
+- **C (lecteur)** accepté hors ligne, autorisé ; garde PG conforme en exploitation (`verifier` QUALYS). Seuls `appels_lire.ps1` et `appels_lire_commun.ps1` sont repris sur `main`.
+- **D (écriture)** refusé : `restaurer` peut activer « Appels » s'il n'a jamais été publié. Cycle de correction n° 2 sur la restauration.
+- **GO de ZEUS** : HÉPHAÏSTOS lance **une fois** `outils\appels_lire.ps1`, sans paramètre (cibles `QsgMYbHgIoSNeYG2`, `C8GrPyxjt2ZQcyGs`, `ahNoCB9QJL9cEMRG`, `sTxAGrW9Zt5mpnQn`), au titre de la phrase C+D de Kris (D-162). Aucune relance sans Kris.
+- **Mémoire** (SECURITY) : O-3 reste autorisé ; carnet V2 par un script transactionnel lancé par Kris (à regrouper avec une seule intervention si elle reste nécessaire) ; `REVOKE` facultatif sur `nils_orch_etat` : accord distinct ; vue `mnemo_v_tours` : lecture de lignes bloquée.
+- À ATHÉNA : un cas de test cite une chaîne du dossier restreint (suite `appels`, l. 241).
