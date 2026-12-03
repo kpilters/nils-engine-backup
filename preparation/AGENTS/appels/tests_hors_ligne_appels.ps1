@@ -536,9 +536,10 @@ foreach ($cas in @('inactif', 'publie')) {
         $r = Outil -P $e.P -Base $e.Base; ($r.Code -eq 0) -and ((Get-Verbes) -ceq 'GET,PUT,GET') -and ($script:Sim.Wf.reglages -ceq $ReglagesDefaut)
     }
 }
-T 'D' 'restaurer, publication retiree en direct, meme definition : PUT, republication, code 0' {
+# Attendu remplace par la decision D-169 (voie 1) : une publication retiree ne se retablit pas par l'outil.
+T 'D' 'restaurer, publication retiree en direct, meme definition : refus D13, aucune ecriture' {
     $e = New-Ecrit; $script:Sim.Wf.actif = $false; $script:Sim.Wf.publiee = $null; $e.P.EtatAttendu = Get-Etat $script:Sim.Wf
-    $r = Outil -P $e.P -Base $e.Base; ($r.Code -eq 0) -and ((Get-Verbes) -ceq 'GET,PUT,GET,POST,GET') -and $script:Sim.Wf.actif -and ($script:Sim.Wf.reglages -ceq $ReglagesDefaut)
+    $r = Outil -P $e.P -Base $e.Base; (Test-Refus $r 'D13' $e 'GET') -and (-not $script:Sim.Wf.actif) -and (-not $script:Sim.Wf.publiee)
 }
 
 # ================================================================== V2-ACCES-C2 : aucune activation en restauration sans publication reelle
