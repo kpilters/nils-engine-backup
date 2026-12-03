@@ -2512,3 +2512,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Réserve sur le livrable** : sa grille a été réécrite après la lecture ; la phrase disant le §1 inchangé **n'est pas vérifiable** et ne doit pas être retenue (l'ordre initial repose sur une empreinte relevée par QUALYS).
 - **Défaut d'outil** (DEF-06) : `mesurer.js` marque `type_tour` « complement » à tort ; à corriger avec l'appelant, hors de ces essais.
 - **Tour C** : conditions de D-206 remplies ; fichier extrait B à supprimer par HÉPHAÏSTOS.
+
+## D-209. Tour C non joué : simulation refusée par le contrôle automatique
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-TOUR-C_rapport.md`.
+- [D HÉPHAÏSTOS] : fichier extrait B supprimé ; préalables conformes ; la **simulation** `campagne.ps1 … -SimulationSeule` a été refusée (« Destructive or Unwanted Actions »). Aucune relance ; aucune fenêtre ; `GO_CAMP_V2RC_C` non utilisée ; tours de D-173 joués : 2 sur 3.
+- Cause non établie. Deux faits sans lien prouvé : la référence `GO_CAMP_V2RC_SIM` déjà utilisée au tour B ; une simulation limitée au seul scénario C. **Part de ZEUS** : mandat ambigu (« refais tous les préalables » sans référence de simulation neuve).
+- **Ouvert** : reprise à autoriser par Kris.
