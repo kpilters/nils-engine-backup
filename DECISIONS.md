@@ -2789,4 +2789,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Conséquence** [D SECURITY, SEC-APP4 §3] : tant que `main` porte APP-4 sans installation, aucune fenêtre n'est possible, GraphRAG compris.
 - **Ouverts** : A-1 (annuler la fusion), A-2 (échéance seule), A-3 (mettre MN-A en sommeil), A-4 (aucune fonction mémorielle chez ZEUS) ; autre consommateur éventuel de SYNTH-E1.
 - **Écart d'ATHÉNA** : deux recherches depuis la racine.
+
+## D-248. Kris accepte A-1 à A-4 ; MN-A en sommeil ; priorité au GraphRAG puis à ENGINE/JEV
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **Texte** : « J'accepte A-1 à A-4 : annulation de la fusion d'APP-4 sur `main`, après avis SECURITY et tests rejoués par QUALYS ; échéance du jeton SYNTH-E1 préparée seule, avec revue SECURITY, pour ma séance SQL ; MN-A en sommeil ; aucune fonction d'intelligence mémorielle développée par ZEUS. »
+- « Conserve l'intégralité des travaux réalisés sur MN-A. » « À ma connaissance, PSYCHÉ et MNÉMO n'utilisent pas SYNTH-E1. Vérifie néanmoins les éventuelles dépendances techniques, traitements nocturnes et pilotes avant de préparer son échéance définitive. »
+- **Répartition des responsabilités d'ATHÉNA validée.** Les travaux et décisions anciens sur Hindsight et l'architecture mémorielle seront réexaminés à la convergence (`MNEMO_CONVERGENCE`).
+- ZEUS ne prépare que interfaces, transport, contrôles et capacités d'intégration, sans figer le contrat de MNÉMO. **Priorité : GraphRAG, puis ENGINE/JEV ; rien ne dépend de la disponibilité de MNÉMO.**
+- **Lancé** : annulation de la fusion préparée dans un arbre séparé (DEVOS) ; vérification des dépendances de SYNTH-E1, en lecture seule (POSÉIDON, recette comprise au titre de la demande de Kris).
 - **Écart de POSÉIDON** : deux recherches depuis la racine ; aucun contenu réservé.

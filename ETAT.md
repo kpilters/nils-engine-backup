@@ -17,7 +17,11 @@ Tenu par ZEUS. [V] vérifié ; [D] déclaré ; [I] inconnu. Historique complet :
 
 APP-4 accepté, commité sur `eng/v2-app4`, **non fusionné** (D-227). Chantier MNÉMO : avis rendu (D-228), **GO MN-A à accorder** ; en cours : script d'échéance (DEVOS), campagnes et grilles (QUALYS), dans `.worktrees\app4`. **En attente de Kris** : GO GR-A (`BACKLOG.md`) ; reprise de GR-01 (copie expurgée) et GR-03 (scripts), arrêtées sur refus (D-218, D-221) ; arbitrages HYB-01 §6 et A1-d ; transmission de `HYBRIDE\NOTE_CORE_graphrag.md`. Livrés : `GRAPHRAG\` (dépôt contrôlé, plan, avis de chantier), `HYBRIDE\` (HYB-01, HYB-02, GR-04).
 
-## D-246 (le plus récent) : MNÉMO SUSPENDU (SQL et APP-4), clarification demandée
+## D-248 (le plus récent) : A-1 à A-4 acceptés
+
+MN-A en sommeil (travaux conservés). En cours : annulation de la fusion d'APP-4 (DEVOS, `.worktrees\revert-app4`, `eng/v2-revert-app4`) puis QUALYS et SECURITY ; dépendances de SYNTH-E1 (POSÉIDON) avant l'échéance. Priorité : GraphRAG (partie graphe de la séance SQL prête), puis ENGINE/JEV.
+
+## D-246 : MNÉMO SUSPENDU (SQL et APP-4), clarification demandée
 
 PSYCHÉ construit MNÉMO ; ZEUS ne développe pas de mémoire concurrente. Aucune modification avant l'arbitrage de Kris. Clarification livrée (`preparation\MNEMO\CLARIFICATION_PERIMETRE.md`, D-247) ; **en attente de Kris** : A-1 à A-4 et consommateurs de SYNTH-E1. Aucune délégation en cours. GraphRAG maintenu : partie graphe de la séance SQL prête (`GRAPHRAG\SEANCE_SQL_KRIS.md`). Attention : APP-4 est déjà fusionné sur `main` (D-237), ce qui touche les fenêtres de GR-A.
 
