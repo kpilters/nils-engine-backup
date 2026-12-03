@@ -2863,6 +2863,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Objectif** : éprouver l'intelligence combinée ENGINE/JEV/GraphRAG avant le gel de la version A. **MNÉMO** : exclusivement PSYCHÉ ; MN-A en sommeil jusqu'à la convergence.
 - **Séance SQL** : à finaliser, avec l'échéance SYNTH-E1 si qualifiée et sans dépendance active.
 
+## D-259. Annulation d'APP-4 relancée avec la liste de ZEUS ; lecture de `C8…` ; contrats JEV
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [V ZEUS, `git diff --name-status 5128fd9 HEAD -- preparation/K2 outils`] : APP-4 a changé sept fichiers et ajouté deux tests sous `preparation/K2/campagnes` ; les changements sous `outils` viennent de `C8` (GR-PUB-C8), non d'APP-4. Arbre `revert-app4` mis à jour avec `main`.
+- [D HÉPHAÏSTOS] : `-Mode lire` de `C8GrPyxjt2ZQcyGs` : code 0, non publié, état `6f677736…f146`, aucune condition non remplie. Publication toujours non autorisée (P-3 à P-6).
+- **Échéance SYNTH-E1** : qualifiée, revue, sans dépendance connue ; K-1 remplie (commit `main`) ; K-2 à confirmer par Kris au moment du geste.
+- **Lancé** : DEVOS (annulation) ; ATHÉNA (contrats FLASH et FOCUS, intégration ENGINE/JEV/GraphRAG, demande ciblée au responsable historique si nécessaire).
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
