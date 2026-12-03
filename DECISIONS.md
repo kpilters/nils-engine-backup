@@ -2576,3 +2576,132 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **ENGINE/JEV** : au cœur de la convergence ; ATHÉNA examine les travaux hybrides existants et `kg_intention` avant tout nouveau développement significatif de compréhension, diagnostic, intentions ou décision ; pas de nouvelle étude générale.
 - **Priorités** : GraphRAG en recette ; carnet MNÉMO ; ENGINE/JEV ; F01 à F03 ; version A. Travaux parallèles ; GO de recette regroupés ; **aucune intervention en production**.
 - **QUAL-APP4** : reprise aux conditions de D-210 §2. Tour C abandonné.
+
+## D-217. Dépôt GraphRAG contrôlé : 59 fichiers sur 60 lisibles ; une migration bloquée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-DEPOT.md`.
+- [D SECURITY] : lecture autorisée pour la recette de 59 fichiers par les agents désignés ; **bloquée** : `20261116203031_kg_reglage_branchement.sql` (ligne 14, identifiant de compte de test de production en clair ; la passation les déclare retirés). Aucun secret ni donnée de joueur trouvé par ailleurs. 53 fichiers commitables tels quels, 6 documents à expurger de préférence. À protéger en recette : 6 fonctions `SECURITY DEFINER`, droits `PUBLIC`, deux vues, un déclencheur sur `nils_comprehension_obs`, une migration qui ouvre le graphe à tous.
+- **Désignés par ZEUS** : ATHÉNA, ATLAS, DEVOS, QUALYS, HÉPHAÏSTOS, POSÉIDON ; l'original bloqué réservé à DEVOS (expurgation) et SECURITY.
+- **Lancé** : DEVOS (copie expurgée au dépôt, sans commit avant relecture) ; POSÉIDON (plan d'installation en recette, hors ligne).
+- **À signaler à l'auteur de la passation** : sa déclaration d'expurgation est à corriger.
+
+## D-218. Copie expurgée (GR-01) arrêtée sur un refus ; reprise soumise à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [D DEVOS] : refus, à sa deuxième action, d'une commande composée de lecture qui comprenait la lecture d'un réglage Git (`git config --get`). Aucun fichier source ouvert, rien écrit.
+- **Conduite après refus (doctrine §3)** : la condition (c) n'est pas remplie à coup sûr (la configuration Git est une protection) et l'inventaire des fichiers sert à la suite : **au doute, Kris**. Ni rejeu, ni reformulation. La copie au dépôt n'est pas nécessaire au plan d'installation (POSÉIDON), qui continue.
+
+## D-219. HYB-01 reçu : examen de l'hybride ENGINE/JEV existant ; écarts de lecture consignés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/HYBRIDE/HYB-01_existant.md` (ATHÉNA, proposé).
+- [D ATHÉNA] : hybride construit en pièces non reliées (aucun consommateur) ; référence à mesurer FLASH/FOCUS `ff-v0-2026-11-26` ; V2-JEV à corriger ; écart d'interface avec `aiguillage.js` ; doublon principal sur l'intention ; trois arbitrages **ouverts**.
+- **Écarts d'ATHÉNA** : une lecture dans un sous-dossier de `04_JEV` hors mandat (non refusée par l'outil ; aucun secret ni donnée de joueur vu ; aucun constat n'en dépend) ; recherches de contenu depuis la racine et sur `.worktrees`, contraires à la doctrine §2 ; aucun nom réservé restitué.
+
+## D-220. Plan d'installation du graphe reçu ; chantier GraphRAG préparé
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/GR-02_plan_installation.md` (POSÉIDON, proposé).
+- [D POSÉIDON] : charger les JSON validés et les fonctions exportées, sans rejouer les 26 migrations (le rejeu ne rend pas l'état déployé) ; écart : 707 liens dont **704 valides et 3 retirés** ; 224 nœuds et 83 exercices confirmés ; empreintes des 19 fonctions recalculées à l'identique ; lot A (`kg_consulter`) sans `SECURITY DEFINER` ni embedding ; un seul rendez-vous de Kris.
+- **Écart de POSÉIDON** : une recherche de noms depuis la racine du dépôt (même type que D-219) ; aucun contenu réservé.
+- **Lancé** (étapes indépendantes de GR-01) : POSÉIDON (scripts du lot A, locaux) ; SECURITY (avis de début de chantier de recette) ; ATHÉNA (`kg_intention`, droits par notion, note à CORE).
+
+## D-221. Assemblage des scripts (GR-03) arrêté sur un refus
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [D POSÉIDON] : refus d'une commande PowerShell qui groupait le recalcul d'empreintes des fonctions et une lecture de réglage Git (`git config --get`) ; aucun script produit. Autres écarts : recherche de contenu depuis la racine ; un `Get-Command node` a affiché un chemin sous un dossier Hermes, non lu.
+- **Conduite** : la commande touchait la configuration Git : **au doute, Kris** (doctrine §3). Reprise de GR-01 et GR-03 à regrouper en une demande.
+- **Part de ZEUS** : en raccourcissant les mandats sous la nouvelle doctrine, ZEUS a omis de rappeler que `git config` reste refusé ; deux missions s'y sont heurtées. Les mandats suivants le rappellent.
+
+## D-222. QUAL-APP4 : carnet V2 accepté ; APP-4 refusé sur un point ; correction retenue
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/app4/preparation/CONVERGENCE_V2/QUAL-APP4.md`.
+- [D QUALYS] : carnet V2 **accepté** (hors ligne, statique) ; APP-4 **refusé en l'état** : session et tour de la requête parviennent au conducteur dans `client_msg_id` (condition B-2). Suites rejouées sur l'arbre fusionné sans échec ; 10 mutations détectées. Aucun refus d'outil. Remarque `g4` (D-118) instruite et non corrigée.
+- **Décision de ZEUS** : corriger la ligne plutôt qu'interpréter B-2 (conduite la plus stricte, peu coûteuse), puis requalifier. SECURITY répond sur les objets `session` et `historique` de la requête et sur les occurrences du jeton de fixture dans cinq documents de `main`.
+
+## D-223. Avis SECURITY de début du chantier GraphRAG : autorisé sous conditions ; GO GR-A à soumettre
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-GR-CHANTIER_avis.md` (GO au §2 ; écrit au `BACKLOG.md`).
+- [D SECURITY] : autorisé sous conditions ; rien à distance avant le GO de Kris. Bloquantes : L-1 et rôle du credential de `C8…` avant gel des scripts ; QUALYS et SECURITY avant le geste SQL ; contrôles après installation avant publication ; anti-recopie actif et `cc2.sources` avant tout tour sur le graphe ; migration bloquée jamais reprise. K-J1 (JEV) et carnet MNÉMO : autres chantiers.
+
+## D-224. HYB-02 reçu : `kg_intention`, droits de restitution, note pour CORE
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/HYB-02_intention.md`, `GR-04_droits_A1.md`, `NOTE_CORE_graphrag.md` (non transmise).
+- [D ATHÉNA, lecture statique] : `kg_intention` est une règle SQL sans modèle, à blanc, combinant une lecture JEV déjà enregistrée et des mots du message ; à ne pas installer au lot A. Droits (A-1) : **aucun champ restituable aujourd'hui** ; 83 exercices dont 51 tirés de livres tiers, 20 sans source déclarée appuyés sur des vidéos, 7 « création NILS », 5 signés Kris ; seuls `EX-PUT-21`, `22`, `24` sans appui relevé.
+- **Écarts d'ATHÉNA** : recherche en comptage sur le dépôt GraphRAG englobant la migration bloquée (zéro correspondance, rien affiché) ; recherche de noms depuis la racine ; recherche hors mandat dans `C:\NILS\cadrage`.
+- **Ouverts** : A1-a à A1-f (Kris) ; titulaire CORE (ZEUS) ; questions à CORE.
+
+## D-225. SEC-APP4-Q : contextes de requête admis ; liste fermée des occurrences du jeton rectifiée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/app4/preparation/CONVERGENCE_V2/SEC-APP4-Q.md`.
+- [D SECURITY] : `session` et `historique` de la requête compatibles avec B-2 ; condition de preuve M-1 à M-10 : `session` `{}` et `historique` `[]`, ou contexte synthétique écrit avant l'essai. Jeton M2_01 : sept fichiers de patrimoine (même fixture) ; l'inventaire de `SEC-D173` §B.3 était inexact (erreur de SECURITY) ; liste fermée avec empreintes, tout autre chemin bloque. Kris peut en juger autrement.
+
+## D-226. APP-4 corrigé ; requalification lancée ; demandes regroupées présentées à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [D DEVOS] : `client_msg_id` des profils mémoire construit après la réservation ; suites 99, 344, 32, 11, 1366 sans échec ; non commité. **Écart de DEVOS** : lecture entière d'un fichier porteur, constantes de fixture affichées dans sa transcription, recopiées nulle part.
+- **Lancé** : requalification complète par QUALYS.
+- **Présenté à Kris** : GO GR-A ; reprise de GR-01 et GR-03 ; arbitrages HYB-01 (1 à 3) et A1-d ; note à transmettre à CORE.
+
+## D-227. APP-4 accepté et commité sur sa branche ; fusion différée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/app4/preparation/CONVERGENCE_V2/QUAL-APP4-2.md`.
+- [D QUALYS] : APP-4 **accepté** hors ligne (73 épreuves, 15 mutations détectées, cinq suites sans échec) ; carnet V2 accepté en statique ; F-5 conforme à la liste fermée.
+- [V ZEUS] : onze fichiers et quatre rapports commités sur `eng/v2-app4` ; empreintes des trois fichiers porteurs égales à celles qualifiées ; arbre propre.
+- **Conditions d'emploi** : jamais ces profils par la réception de l'orchestrateur (même `client_msg_id`) ; ne pas distinguer des tours par ce champ ; `session` `{}` et `historique` `[]` pour une preuve ; effet d'un `tour_id` constant à examiner avant une preuve sur plusieurs tours ; réserve 1 de SEC-CARNET avant toute capture.
+- **Fusion différée** : après fusion, APP-4 devrait être installé avant toute fenêtre, ce que le GO GR-A ne couvre pas. Fusion et installation avec le chantier MNÉMO, ou après les fenêtres de GR-A. SECURITY saisi pour l'avis de début du chantier MNÉMO.
+
+## D-228. Avis SECURITY de début du chantier MNÉMO : autorisé sous conditions ; GO MN-A à soumettre
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MNEMO/SEC-MN-CHANTIER_avis.md` (GO écrit au `BACKLOG.md`).
+- [D SECURITY] : 60 tours au plus, `ENV-BENCH` 2,50 USD, jusqu'au 17/12 ; bloquantes : conditions F, APP-4 installé avant toute fenêtre (GR-A compris), conditions SQL, campagnes et grilles figées, `tour_id` constant avant preuve multi-tours, aucune capture, script d'échéance du bail à écrire. Ordre recommandé : les deux GO ensemble ; APP-4 d'abord, tours SYNTH-E1, un seul passage SQL, tours V2 avant publication de `C8…`. Si GR-A seul : ne pas fusionner APP-4.
+- **Lancé** (local) : script d'échéance du bail (DEVOS) ; campagnes et grilles (QUALYS).
+
+## D-229. Refus superflu en MN-02 : première application de la conduite §3 de la doctrine
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS (doctrine MAINT-01 §3).
+- **Action refusée** : appel PowerShell de QUALYS corrigeant une coquille dans un commentaire de son propre script. **Motif affiché** : « Permission to use PowerShell with command … has been denied ».
+- **Justification** : (a) action superflue ; (b) aucune étape ne dépend de la correction (le fichier fonctionne tel quel) ; (c) ni secret, droit, donnée, production, protection ou espace réservé ; (d) aucune écriture distante ; (e) premier refus de la mission.
+- **Exclu des mandats suivants** : cette correction, et tout moyen d'en obtenir l'effet. La coquille reste.
+- **Relancé** : les étapes restantes de MN-02. **MN-01** : 155 contrôles statiques [D DEVOS], non commité, à qualifier puis revoir par SECURITY.
+- **Pour Kris**, au prochain compte rendu.
+
+## D-230. Kris accorde les GO GR-A et MN-A ; arbitrages JEV et exercices ; reprise de GR-01 et GR-03
+
+- **Date** : 03/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS. **Texte intégral** : `preparation/CONVERGENCE_V2/MANDAT_KRIS_GRA_MNA.md`.
+- **GR-A** accordé : recette, jusqu'au 10/12 inclus, périmètre de `SEC-GR-CHANTIER`, 0,50 USD ; SQL appliqué par Kris. **MN-A** accordé : recette, carnets synthétiques, jusqu'au 17/12 inclus, périmètre de `SEC-MN-CHANTIER`, 60 tours et 2,50 USD ; SQL par Kris. **Aucune production.**
+- **Reprise** : GR-01 (DEVOS) et GR-03 (POSÉIDON), locales, sans `git config`, sans rejouer ni reformuler les commandes refusées, arrêt au premier nouveau refus.
+- **Vérification par ZEUS des périmètres** : les résumés de Kris renvoient aux périmètres des deux avis ; ZEUS applique **tous leurs arrêts et conditions** (plus stricts que les résumés), y compris les réserves bloquantes B-a à B-f et B-1 à B-8.
+- **JEV** : FLASH et FOCUS référence ; JEV comprend et qualifie, le programme arbitre, ENGINE juge et rédige, EOS le savoir golfique, MNÉMO la connaissance du joueur ; évaluation combinée avant gel ; **ne pas renoncer trop vite à JEV** : l'hybride doit être réellement éprouvé avant tout gel sans lui ; ne pas reconstruire dans ENGINE ou EOS ce que JEV sait faire.
+- **Exercices** : proposé après diagnostic, donné après accord ; demande explicite : donné sans nouvelle confirmation ; fluidité et droits respectés.
+- **Autres** : une seule séance SQL pour Kris ; relevé des droits à poursuivre, aucun mot pour mot de tiers non autorisé ; note CORE à préparer, transmise par Kris ; fichier de la passation signalé (`GRAPHRAG/SIGNALEMENT_PASSATION.md`), exclusion maintenue. La conduite de D-229 est celle attendue.
+
+## D-231. Campagnes et grilles MNÉMO figées ; M-5 non prouvable en l'état
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/app4/preparation/MNEMO/QUAL-MN_campagnes.md`.
+- [D QUALYS] : 8 campagnes, 53 tours, 1,90 USD de plafonds, simulations en code 0, dix empreintes figées ; **B-5 ouverte** : avec un `tour_id` constant, la fusion de référence ignorerait le delta du second tour (contredit le constat de la première passe) : les 6 tours `-M5` ne valent pas preuve.
+- **Accès à reporter** (MN-02) : QUALYS a lu M2_01 hors des deux lignes autorisées par son habitude ; des constantes de fixture d'autres sessions sont entrées dans son contexte, recopiées nulle part.
+- **ZEUS** : les campagnes `-M5` ne seront pas jouées avant levée de B-5. SECURITY revoit empreintes et points avant le premier tour.
+
+## D-232. Script d'échéance du bail refusé par QUALYS ; correction lancée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/app4/preparation/MNEMO/QUAL-MN-01.md`.
+- [D QUALYS] : **refusé** (R-1) : la famille `s-e1-%` englobe les sessions du carnet V2 ; le script s'arrêterait après installation du V2 (échec sûr, aucune écriture erronée). Correction : borner aux membres SYNTH-E1, ordre dit, test couvrant la garde. Cycle 1.
+
+## D-233. Copie expurgée de la passation versée au dépôt
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-GR-COPIE_avis.md`.
+- [D DEVOS puis SECURITY] : 62 fichiers sous `docs/reference/graphrag/passation_v1_0/` (53 identiques à la source, 7 expurgés, notice, manifeste `4839a54a…5266`) ; **commit autorisé** ; blocage B1 levé pour cette copie. Réserves : la passation affirme encore « sans donnée personnelle » (à corriger à la source) ; droits des contenus de tiers non vérifiés.
+
+## D-234. Relevé des droits (GR-05) et note de consolidation pour CORE
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/GR-05_releve_droits.md`, `NOTE_CORE_consolidation.md` (remplace la v1, à transmettre par Kris).
+- [D ATHÉNA] : 541 champs de texte des 83 exercices : 0 `nils`, 58 `tiers`, 3 `mixte`, 480 `non_etabli` ; lot prioritaire `EX-PUT-21`, `22`, `24` (18 champs) puis 11 questions du putting et 23 réponses. **Contradiction** : GR-A n'ouvre que `creation_nils` (tous appuyés sur des sources) et exclut le lot prioritaire sans avis SECURITY complémentaire et accord. Rien n'est ouvert.
+- **JEV** : l'arbitrage « geler sans lui » ne s'applique plus automatiquement (D-230) ; conditions d'épreuve proposées [H] ; K-J2 à reformuler, **ouvert**.
+- **Écart d'ATHÉNA** : une recherche depuis la racine ; aucun contenu réservé.
+
+## D-235. Lecture L-1 d'EOS Recette faite (GR-A, O-2)
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/L-1_catalogue.md`.
+- [V POSÉIDON, six lectures, rôle de lecture] : `kg_noeud.embedding` absente (à ajouter) ; objets à créer absents ; PostgreSQL 17.12, `vector` 0.8.2 ; droits par défaut larges sur les objets neufs ; `objectif_cellule` référence `kg_noeud` ; des fonctions `s_npe` y écrivent des données de test. **Aucune ligne de table lue, aucune écriture.**
+- **B-b non établi par le seul catalogue** : faisceau en faveur de `n8n_recette_eos` ; à juger par SECURITY, sinon geste K-b de Kris.
+- **ZEUS** : aucun chargement `s_npe` pendant le chantier.
+- **Signalés** : un identifiant de compte en littéral dans une contrainte de `kg_reglage` de la recette (non recopié) ; recherches de noms ayant couvert la migration bloquée, non ouverte.

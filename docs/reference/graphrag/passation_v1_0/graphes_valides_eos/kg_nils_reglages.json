@@ -1,0 +1,21 @@
+[
+ {
+  "cle": "graphe_apprentissage",
+  "valeur": {
+   "actif": false,
+   "borne_max": 1.5,
+   "borne_min": 0.5,
+   "seuil_joueurs": 10
+  }
+ },
+ {
+  "cle": "graphe_secteurs_actifs",
+  "valeur": []
+ },
+ {
+  "cle": "graphe_dialogue",
+  "valeur": {
+   "questions_max": 2
+  }
+ }
+]

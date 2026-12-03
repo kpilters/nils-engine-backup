@@ -192,6 +192,18 @@ GO 3. Commun à toutes les missions : pas de production, pas d'outil `mcp__`, au
 - **Démontre** : les points 1 à 7 et 9 de F3. Le point 8 relève du volet réel.
 - **Mandat de lancement (ZEUS, 29/11)** : GO 0 ; lecture de L et S par ATLAS (Glob, Read ciblé, Grep sur fichiers nommés) ; écriture dans `etudes/ATLAS-E01/` seulement ; aucun Skill trouvé dans G:, aucun Skill distant ni connecteur (A4-ter) ; corpus non classés et `06_SECURITY/rapports_detailles/` : chemin seul. Limite d'effort : une passe documentaire, puis position écrite (`ETUDE.md`) et demandes de consultation (`consultations/DEMANDES.md`) ; ATLAS ne lance aucune consultation. Critère de sortie de la passe 1 : position remise, avec existant classé (fonctionne, inexploité, à adapter, à développer, irréalisable, à vérifier).
 
+## GO de chantier GR-A : graphe EOS en recette — ACCORDÉ (D-230)
+
+- Périmètre, opérations, essais, retours, arrêts : `preparation/GRAPHRAG/SEC-GR-CHANTIER_avis.md` §2 (fait partie du GO). Échéance 10/12/2026. Enveloppe 0,50 USD sur `ENV-QUALYS`.
+- Plan : `preparation/GRAPHRAG/GR-02_plan_installation.md`.
+- Missions : GR-01 copie expurgée (arrêtée, D-218) ; GR-03 scripts (arrêtée, D-221) ; L-1 (POSÉIDON, sous GO) ; QUALYS ; application SQL par Kris ; L-2 ; publication `C8GrPyxjt2ZQcyGs` ; essais.
+
+## GO de chantier MN-A : carnet synthétique MNÉMO en recette — ACCORDÉ (D-230)
+
+- Périmètre, essais, gestes, arrêts : `preparation/MNEMO/SEC-MN-CHANTIER_avis.md` §2. Échéance 17/12/2026. 60 tours au plus, 2,50 USD `ENV-BENCH`.
+- Lot : `eng/v2-app4` (APP-4, carnet V2), non fusionné.
+- En préparation locale : script d'échéance du bail SYNTH-E1 (DEVOS) ; campagnes et grilles (QUALYS).
+
 ## Maintenance de NILS FACTORY — à capitaliser, non planifiée (D-204, 03/12/2026)
 
 Aucune étude ni règle nouvelle maintenant (Kris). Matière à reprendre le moment venu :

@@ -1,0 +1,72 @@
+[
+ {
+  "secteur": "depart",
+  "principal": true,
+  "branch_code": "driving"
+ },
+ {
+  "secteur": "depart",
+  "principal": false,
+  "branch_code": "bois_hybrides"
+ },
+ {
+  "secteur": "fers",
+  "principal": true,
+  "branch_code": "jeu_de_fers"
+ },
+ {
+  "secteur": "fers",
+  "principal": true,
+  "branch_code": "bois_hybrides"
+ },
+ {
+  "secteur": "petit_jeu",
+  "principal": true,
+  "branch_code": "chipping"
+ },
+ {
+  "secteur": "petit_jeu",
+  "principal": true,
+  "branch_code": "pitching"
+ },
+ {
+  "secteur": "petit_jeu",
+  "principal": true,
+  "branch_code": "bunker_de_green"
+ },
+ {
+  "secteur": "petit_jeu",
+  "principal": true,
+  "branch_code": "bunker_de_fairway"
+ },
+ {
+  "secteur": "putting",
+  "principal": true,
+  "branch_code": "putting"
+ },
+ {
+  "secteur": "strategie",
+  "principal": true,
+  "branch_code": "strategie_mental"
+ },
+ {
+  "secteur": "mental",
+  "principal": true,
+  "branch_code": "strategie_mental"
+ },
+ {
+  "secteur": "conditions",
+  "principal": false,
+  "branch_code": "strategie_mental"
+ },
+ {
+  "secteur": "conditions",
+  "principal": false,
+  "branch_code": "jeu_de_fers"
+ },
+ {
+  "secteur": "materiel_physique",
+  "principal": true,
+  "branch_code": "physique_echauffement"
+ }
+]

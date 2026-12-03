@@ -10,8 +10,16 @@ Tenu par ZEUS. [V] vérifié ; [D] déclaré ; [I] inconnu. Historique complet :
 ## Git [V]
 
 - Copie principale sur `main`. Réglage et définitions `.claude` appliqués par Kris, **non commités** (laissés à Kris) ; sauvegardes `.avant_*`.
-- Arbre `.worktrees\app4` (`eng/v2-app4`) : 11 fichiers modifiés non commités (APP-4, carnet V2).
+- Arbre `.worktrees\app4` (`eng/v2-app4`) : APP-4 et carnet V2 commités, non fusionnés.
 - Ne pas commiter : `.claude\*`, `etudes\ATLAS-E02`, `.worktrees`.
+
+## En cours
+
+APP-4 accepté, commité sur `eng/v2-app4`, **non fusionné** (D-227). Chantier MNÉMO : avis rendu (D-228), **GO MN-A à accorder** ; en cours : script d'échéance (DEVOS), campagnes et grilles (QUALYS), dans `.worktrees\app4`. **En attente de Kris** : GO GR-A (`BACKLOG.md`) ; reprise de GR-01 (copie expurgée) et GR-03 (scripts), arrêtées sur refus (D-218, D-221) ; arbitrages HYB-01 §6 et A1-d ; transmission de `HYBRIDE\NOTE_CORE_graphrag.md`. Livrés : `GRAPHRAG\` (dépôt contrôlé, plan, avis de chantier), `HYBRIDE\` (HYB-01, HYB-02, GR-04).
+
+## D-230 (le plus récent) : GO GR-A et MN-A ACCORDÉS
+
+Texte : `preparation\CONVERGENCE_V2\MANDAT_KRIS_GRA_MNA.md`. En cours : GR-01 (DEVOS), GR-03 (POSÉIDON, scripts), L-1 (POSÉIDON, lecture recette), relevé des droits et note CORE (ATHÉNA), MN-02 bis et QUAL-MN-01 (QUALYS). Ensuite : fusion et installation d'APP-4 (HÉPHAÏSTOS), tours SYNTH-E1, qualification et revue des scripts, **une seule séance SQL de Kris**, tours V2, puis publication de `C8GrPyxjt2ZQcyGs`.
 
 ## Chantiers
 

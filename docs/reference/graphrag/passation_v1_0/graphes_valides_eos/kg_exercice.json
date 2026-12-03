@@ -1,0 +1,1823 @@
+[
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Au practice, pose une ligne de repère au sol face au milieu de ton stance (un club ou un tee). Joue dix pitchs d'environ 25 m. Après chaque coup, regarde où commence et où finit ton divot : le fond du divot est ton point bas. Vérifie s'il tombe environ 5 cm devant le milieu du stance.",
+  "materiel": [
+   "club",
+   "plusieurs_balles",
+   "tees"
+  ],
+  "noeud_id": "EX-PJ-01",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "un wedge, un seau de balles, un club ou deux tees comme repère au sol",
+  "variante_facile": "Sur un sol dur, utiliser un spray de craie ou une bande de sable fin pour lire la marque du club.",
+  "critere_reussite": "8 divots sur 10 démarrent en avant du repère placé au milieu du stance",
+  "variante_difficile": "Alterner les longueurs de swing et vérifier que le point bas reste au même endroit."
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Place un repère au sol pour le centre de ton stance. Joue cinq chips balle au centre, cinq avec la balle un diamètre en arrière, cinq avec deux diamètres en arrière. Observe la hauteur de vol et le roulement de chaque série. Garde la combinaison club et position avec laquelle tes balles finissent le plus groupées.",
+  "materiel": [
+   "club",
+   "plusieurs_balles",
+   "tees"
+  ],
+  "noeud_id": "EX-PJ-02",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "une quinzaine de balles, deux ou trois clubs, deux tees comme repères de stance",
+  "variante_facile": "Ne comparer que deux positions : centre et un diamètre en arrière.",
+  "critere_reussite": "Sur une série de cinq, les balles finissent dans un cercle d'un pas de rayon",
+  "variante_difficile": "Refaire les trois séries avec deux clubs d'ouverture différente et comparer les groupements."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire"
+  ],
+  "consigne": "Mets-toi en position de chip, pieds rapprochés, environ deux tiers du poids sur le pied avant. Soulève légèrement le talon arrière pour le sentir. Joue dix chips sans reporter le poids en arrière : bras et épaules bougent ensemble, comme pour un putt. Le but : finir chaque coup encore appuyé sur le pied avant.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-03",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge et une dizaine de balles",
+  "variante_facile": "Sans balle, dix mouvements de chip en gardant le talon arrière décollé.",
+  "critere_reussite": "8 chips sur 10 finis avec le poids sur le pied avant et un contact balle puis sol",
+  "variante_difficile": "Alterne trois distances de chip sans changer la répartition du poids."
+ },
+ {
+  "lieu": [
+   "maison"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Place-toi devant un miroir, mains sur les hanches, épaules ramenées en arrière. Ouvre la pointe du pied avant d'environ 30 degrés vers la cible. Tourne lentement en arrière puis en avant, épaules et hanches ensemble, jusqu'au finish complet : presque tout le poids sur le pied avant, pied arrière dressé sur le gros orteil. Observe chaque position.",
+  "materiel": [
+   "miroir"
+  ],
+  "noeud_id": "EX-PJ-04",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "un miroir en pied, ou une vitre",
+  "variante_facile": "Faire le mouvement sans miroir, en se contentant de sentir le finish complet.",
+  "critere_reussite": "À chaque passage, le finish est atteint avec le poids sur le pied avant et le pied arrière sur le gros orteil",
+  "variante_difficile": "Reprendre la même rotation en tenant un wedge, en gardant les positions de finish identiques."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Glisse un second club le long de ton avant-bras avant, manche vers l'épaule, et tiens-le avec ta main du bas. Joue dix chips. Garde ce manche parallèle à ton avant-bras. Le but : qu'il ne vienne jamais toucher ton flanc pendant la traversée.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-05",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "deux clubs et une dizaine de balles",
+  "variante_facile": "Faire d'abord des mouvements d'essai sans balle, au ralenti.",
+  "critere_reussite": "8 chips sur 10 sans que le manche vienne toucher le flanc avant",
+  "variante_difficile": "Enchaîner dix chips vers un drapeau à distances variées en gardant le repère en place."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Prépare-toi comme pour un chip, puis pose ta main droite sur ta cuisse droite. Garde le coude gauche collé au haut du ventre. Fais dix chips en balançant l'épaule gauche en arrière puis en avant, sans rien faire avec la main gauche. Le but : sentir le club suivre la poitrine et les hanches.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-06",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge et une dizaine de balles",
+  "variante_facile": "Réduire la longueur du mouvement et viser une cible à 5 m.",
+  "critere_reussite": "7 chips sur 10 frappés proprement avec la seule main gauche sur le club",
+  "variante_difficile": "Alterner un chip bras gauche seul et un chip à deux mains en gardant la même sensation."
+ },
+ {
+  "lieu": [
+   "maison",
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Prends un objet lourd mais confortable (un ballon lesté, un sac rempli). Tiens-le par en dessous, coudes collés au ventre, en position d'adresse, genoux légèrement fléchis. Tourne d'environ 30 degrés en arrière, puis lance l'objet vers l'avant avec la seule rotation du corps, sans forcer des bras. Répète 25 fois, une fois sur deux les yeux fermés.",
+  "materiel": [],
+  "noeud_id": "EX-PJ-07",
+  "duree_min": 10,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "un objet lourd tenu à deux mains (ballon lesté ou sac rempli), un partenaire si possible",
+  "variante_facile": "Utiliser un objet plus léger et lancer à courte distance contre un mur ou un filet.",
+  "critere_reussite": "Les coudes restent collés au ventre sur les 25 répétitions et l'objet part le long de la ligne de jeu",
+  "variante_difficile": "Enchaîner le lancer puis un swing de petit jeu de 25 mètres en gardant la même sensation de rotation."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Plante un tee à 30 cm devant ta balle, vers la cible. Imagine une seconde balle posée dessus. Place la vraie balle vers l'arrière de ton stance. Joue dix pitchs en gardant une montée plus courte que ta traversée, comme si tu accélérais vers la balle imaginaire. Le but : sentir la vitesse arriver après l'impact.",
+  "materiel": [
+   "club",
+   "plusieurs_balles",
+   "tees"
+  ],
+  "noeud_id": "EX-PJ-08",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge, un tee, une dizaine de balles",
+  "variante_facile": "Faire d'abord cinq swings d'essai sans balle, en frôlant l'herbe au niveau du tee.",
+  "critere_reussite": "8 balles sur 10 jouées sans ralentissement, avec une traversée plus longue que la montée",
+  "variante_difficile": "Alterner les longueurs de coup en gardant à chaque fois la montée plus courte que la traversée."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Prends ton wedge et dix balles. Fais des swings où tes mains montent à peine au-dessus des cuisses. Dis à voix basse un son long pendant la montée, un son bref pendant la descente. Garde les hanches et le buste synchronisés. Le but : que la montée dure nettement plus longtemps que la descente, sur chaque balle.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-09",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge et une dizaine de balles",
+  "variante_facile": "Faire d'abord dix swings d'essai sans balle, en répétant seulement les deux sons",
+  "critere_reussite": "8 balles sur 10 jouées avec une montée visiblement plus lente que la descente, sans à-coup des mains",
+  "variante_difficile": "Alterner un swing court et un swing moyen en gardant le même rapport de durée entre montée et descente"
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Pose un sac de golf debout ou une planche verticale à 15 cm au-delà de ta balle, côté extérieur. Joue dix petits coups sans toucher l'obstacle. Dès qu'un coup part du talon, replace-toi contre l'obstacle pour deux balles. Puis éloigne-toi et joue cinq balles libres en gardant la même sensation.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-10",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un sac de golf ou une planche posée debout, plusieurs balles",
+  "variante_facile": "Éloigner l'obstacle à 25 cm et jouer des coups très courts.",
+  "critere_reussite": "8 balles sur 10 frappées sans toucher l'obstacle et avec un contact au centre de la face",
+  "variante_difficile": "Rapprocher l'obstacle à 10 cm et alterner une balle contre le mur, une balle libre."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Au practice, choisis une cible repérée. Joue dix balles avec un backswing s'arrêtant à hauteur de hanches, puis dix autres à mi-hauteur. Garde le même rythme et laisse les mains passives. Note la distance de chaque balle avant de jouer la suivante.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-11",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "un wedge et un panier de balles",
+  "variante_facile": "Jouer seulement la longueur la plus courte jusqu'à obtenir une distance régulière",
+  "critere_reussite": "8 balles sur 10 de chaque série arrivent dans un couloir de 5 mètres autour de la distance moyenne",
+  "variante_difficile": "Alterner pitching wedge et sand wedge sur les mêmes longueurs et annoncer la distance avant chaque balle"
+ },
+ {
+  "lieu": [
+   "maison"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Place-toi devant un miroir, sans balle. Monte le bras jusqu'à 7h30 et regarde la position. Ferme les yeux, fais ta routine, monte à 7h30, rouvre les yeux et vérifie. Traverse chaque fois jusqu'à un finish complet et équilibré. Enchaîne jusqu'à retrouver la position sans regarder.",
+  "materiel": [
+   "club",
+   "miroir"
+  ],
+  "noeud_id": "EX-PJ-12",
+  "duree_min": 10,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "un club et un miroir",
+  "variante_facile": "Commencer par la longueur 9h00, plus facile à sentir, avant de passer à 7h30.",
+  "critere_reussite": "Sur 10 montées les yeux fermés, 7 arrivent à la hauteur 7h30 vérifiée au miroir",
+  "variante_difficile": "Alterner une montée à 9h00 et une montée à 7h30 sans regarder entre les deux."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Prends tes wedges. Avec chacun, joue cinq balles en backswing 7h30, cinq en 9h00, cinq en 10h30. Note la distance de vol moyenne de chaque série. Construis ainsi ton tableau de distances. Le but : connaître chaque distance avant de la jouer sur le parcours.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-13",
+  "duree_min": 30,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "plusieurs wedges et un panier de balles",
+  "variante_facile": "Travailler un seul wedge avec les trois longueurs de backswing",
+  "critere_reussite": "Pour chaque combinaison club/longueur, 4 balles sur 5 atterrissent dans un couloir de 5 m de profondeur",
+  "variante_difficile": "Annoncer la distance visée avant chaque balle et la valider sur trois clubs d'affilée"
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Pose une serviette sur une légère montée au practice. Marche la distance ou mesure-la au télémètre. Joue dix balles au wedge vers cette serviette. Après chaque balle, juge seulement la longueur de vol : court, long ou bon. Ignore la direction.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-14",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "une serviette comme cible, plusieurs balles, un wedge",
+  "variante_facile": "Élargir la cible à une zone de 5 m de large et jouer un seul wedge.",
+  "critere_reussite": "7 balles sur 10 touchent le sol à moins de 3 m de la serviette.",
+  "variante_difficile": "Alterner trois distances connues différentes à chaque balle."
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Prends trois balles et un fer 7 ou 8. Joue trois chips vers un drapeau à 9 m, puis trois à 13 m, puis trois à 18 m. Ramasse tes balles et recommence la série. Le but : connaître la longueur de swing de chacune de ces trois distances.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-15",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un fer 7 ou 8 et trois balles",
+  "variante_facile": "Ne travailler que la distance la plus courte jusqu'à ce que les trois balles restent groupées.",
+  "critere_reussite": "Les trois balles d'une même série finissent dans un rayon de 2 m du drapeau.",
+  "variante_difficile": "Changer de distance à chaque série, sans répéter deux fois la même longueur."
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Pose une serviette comme point de chute à quelques mètres du bord du green. Joue cinq balles avec ton fer 8, puis cinq avec ton fer 9, puis cinq avec ton wedge. Fais atterrir chaque balle sur la serviette. Note où chaque club finit de rouler.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-16",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "trois clubs, une dizaine de balles, une serviette comme point de chute",
+  "variante_facile": "Travailler avec un seul club et une seule distance de chute.",
+  "critere_reussite": "Pour chaque club, au moins 3 balles sur 5 atterrissent sur la serviette et le roulement obtenu est noté.",
+  "variante_difficile": "Varier la longueur du swing avec chaque club et noter les roulements obtenus."
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Prends trois balles seulement. Pose un mouchoir ou une serviette sur le green comme zone de chute. Joue tes trois pitchs d'environ 14 mètres : 9 à 11 mètres de portée, puis la roule jusqu'au drapeau. Ramasse, change d'endroit autour du green et recommence avec un nouveau repère.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-17",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge, trois balles, un mouchoir ou une serviette comme repère de chute",
+  "variante_facile": "Rester sur un lie régulier et plat en fairway tondu court",
+  "critere_reussite": "La balle touche le green dans la zone marquée sur au moins 2 séries de 3 sur 5",
+  "variante_difficile": "Choisir à chaque série un lie plus difficile : herbe longue, pente, rough"
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Choisis un point de chute sur le green et marque-le avec une serviette. Joue cinq pitchs avec ton premier wedge, puis cinq avec chacun des autres. À chaque coup, note où la balle rebondit et où elle finit. But : connaître la roule de chaque wedge depuis le même point de chute.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-18",
+  "duree_min": 25,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "les wedges du sac, une dizaine de balles, une serviette comme repère de chute",
+  "variante_facile": "N'utiliser que deux wedges et une seule distance.",
+  "critere_reussite": "Pour chaque wedge, au moins 3 balles sur 5 touchent la zone de chute visée et la roule observée est annoncée avant le coup.",
+  "variante_difficile": "Changer de point de chute à chaque série et annoncer la distance de roule avant de jouer."
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Avant chaque pitch, choisis un point de chute précis et annonce la roule attendue. Après le coup, note deux choses : l'écart entre la chute réelle et ton point visé, puis la distance réellement roulée. Compare à ta prévision. Fais-le sur chaque balle, sans exception.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-19",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge et quelques balles",
+  "variante_facile": "N'observer que le point de chute pendant la première série",
+  "critere_reussite": "Les deux observations sont formulées à voix haute ou notées sur 10 balles consécutives",
+  "variante_difficile": "Annoncer la roule en nombre de pas avant le coup et vérifier l'écart"
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Place-toi à environ 65 mètres d'un green. Joue dix balles au sand wedge, puis dix balles au fer moyen en chip roulé à mi-amplitude. Repère le point d'arrêt de chaque balle. Le but : voir quel club regroupe le mieux tes balles autour du drapeau.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-20",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un sand wedge, un fer moyen, une vingtaine de balles",
+  "variante_facile": "Réduire la distance à 40 mètres et viser une large zone du green.",
+  "critere_reussite": "Le groupe du fer moyen tient dans une zone plus petite que celui du wedge",
+  "variante_difficile": "Refaire la comparaison par vent de face ou depuis une pente latérale."
+ },
+ {
+  "lieu": [
+   "parcours"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "En approchant de chaque green, sors une balle de ta poche et pose-la entre 27 et 45 mètres avant la surface. Visualise d'abord la zone de chute, plate et rase. Joue un chip roulé vers le drapeau avec ton fer 5 ou 6. Fais-le sur les dix-huit trous.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-21",
+  "duree_min": 30,
+  "difficulte": 2,
+  "dispositif": "Partie d'entraînement uniquement : jouer une seconde balle est interdit en compétition.",
+  "materiel_texte": "une balle supplémentaire dans la poche, un fer 5 ou 6",
+  "variante_facile": "Partir de 20 mètres du green et viser simplement la surface.",
+  "critere_reussite": "Sur 18 trous, au moins 12 balles touchent d'abord la zone de chute visée",
+  "variante_difficile": "Annoncer à l'avance la zone de chute et la distance de roulement attendue."
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire"
+  ],
+  "consigne": "Place-toi à cinq mètres du bord du green. Joue trois balles avec ton fer 7, puis trois avec ton fer 9, puis trois avec ton pitching wedge, vers le même drapeau. Garde le même point de chute à un mètre dans le green. Observe le roulement obtenu avec chaque club.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-22",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "plusieurs fers du 4 au pitching wedge, une dizaine de balles",
+  "variante_facile": "Travailler avec deux clubs seulement, un fer moyen et un wedge.",
+  "critere_reussite": "Chaque club touche le point de chute visé au moins 2 fois sur 3 et tu sais dire lequel roule le plus.",
+  "variante_difficile": "Ajouter le fer 4 et annoncer à l'avance le club adapté à chaque distance de drapeau."
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Choisis un emplacement autour du green. Joue cinq balles avec trois coups différents : chip roulé bas, chip moyen, chip lofté. Note pour chaque série combien de balles finissent à moins de deux mètres du trou. Garde le coup qui te donne le meilleur score : c'est ton coup de base depuis ce type de lie.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-23",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "deux ou trois wedges et une quinzaine de balles",
+  "variante_facile": "Ne comparer que deux coups, depuis un bon lie et une seule distance.",
+  "critere_reussite": "Les trois séries sont jouées et le joueur peut nommer son coup le plus fiable depuis ce lie",
+  "variante_difficile": "Refaire la comparaison depuis le rough, en pente et en descente."
+ },
+ {
+  "lieu": [
+   "parcours",
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Place-toi à côté de ta balle, sur la même pente et la même herbe. Fais trois swings d'essai en regardant et en sentant le club traverser l'herbe. Note la résistance rencontrée. Puis joue le coup en reproduisant ce swing d'essai. Répète sur dix balles depuis des lies variés.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-24",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge et une dizaine de balles",
+  "variante_facile": "Travailler seulement depuis un lie plat et une herbe courte.",
+  "critere_reussite": "Sur 10 coups, 8 swings d'essai sont faits dans un lie identique à celui de la balle",
+  "variante_difficile": "Varier pente et hauteur d'herbe à chaque balle, sans swing d'essai supplémentaire."
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Laisse tomber six balles dans l'herbe haute autour d'un green d'entraînement. Écrase chacune du pied pour former un petit cratère. Joue-les vers le drapeau en changeant de club : putter, fer court, wedge. Note à chaque fois la hauteur de sortie et la longueur de roule. Le but : savoir quel club sort le mieux ces balles enfoncées.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-25",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "plusieurs balles, plusieurs clubs (putter, fers courts, wedges), une serviette comme cible",
+  "variante_facile": "Écraser les balles à moitié seulement, pour un lie moins sévère.",
+  "critere_reussite": "À la fin de la série, un club est identifié comme sortant la balle le plus bas et la faisant rouler le plus loin.",
+  "variante_difficile": "Jouer depuis un lie enfoncé avec un obstacle d'herbe devant la balle et viser une serviette posée sur le green."
+ },
+ {
+  "lieu": [
+   "green",
+   "parcours",
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Trouve une zone de rough long entre 25 et 90 mètres d'un green d'entraînement. Avant chaque coup, regarde dans quel sens l'herbe pousse. Joue dix balles vers le green, depuis les deux orientations de grain. Le but : annoncer avant chaque coup si la balle ira plus court ou plus loin, puis vérifier.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-26",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "un wedge et une dizaine de balles",
+  "variante_facile": "Jouer toutes les balles depuis la même orientation de grain, à une seule distance",
+  "critere_reussite": "L'effet annoncé avant le coup (plus court ou plus long) se vérifie sur 7 balles sur 10",
+  "variante_difficile": "Changer de distance et de lie à chaque balle, et viser un drapeau avec une zone d'arrêt de 3 mètres"
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Choisis un endroit où le sol est ras et dur. Joue d'abord dix pitchs les yeux ouverts, en vérifiant la position de balle dans ton stance. Puis joue dix pitchs les yeux fermés, mains passives, vers un drapeau à 20 mètres. Rouvre les yeux après l'impact et observe le contact.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-27",
+  "duree_min": 15,
+  "difficulte": 3,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge à faible rebond et une dizaine de balles",
+  "variante_facile": "Fermer les yeux seulement au moment du backswing, après avoir pris ses repères.",
+  "critere_reussite": "8 pitchs sur 10 les yeux fermés touchent la balle avant le sol, sans coup lamé",
+  "variante_difficile": "Alterner les distances de cible à chaque balle, toujours les yeux fermés."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Trouve une zone de sol dur ou d'herbe rase près du green. Ouvre la face, resserre ton stance, balle entre les chevilles. Joue dix lobs coupés vers un drapeau à une quinzaine de mètres. Garde les mains et les bras souples : laisse le club faire le travail.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-28",
+  "duree_min": 20,
+  "difficulte": 3,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge très ouvert, une dizaine de balles",
+  "variante_facile": "Rejouer la même série depuis un bon lie d'herbe fournie.",
+  "critere_reussite": "7 balles sur 10 frappées sans toucher le sol avant la balle et qui montent haut",
+  "variante_difficile": "Alterner un lob depuis le sol dur et un lob depuis le rough sans coup d'essai supplémentaire."
+ },
+ {
+  "lieu": [
+   "parcours",
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Trouve un talus ou une pente. Pose un panier à 20 mètres. Joue cinq balles balle au-dessus des pieds, cinq en dessous, cinq en montée, cinq en descente. But : poser chaque balle dans le panier ou juste à côté.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-29",
+  "duree_min": 20,
+  "difficulte": 3,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un panier à linge, un seau de balles, un terrain en pente",
+  "variante_facile": "Travaille une seule pente par séance, avec une pente douce.",
+  "critere_reussite": "Au moins 2 balles sur 5 dans un rayon de 2 mètres du panier pour chacune des quatre pentes.",
+  "variante_difficile": "Alterne les quatre pentes au hasard et change la distance du panier."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Trace une ligne dans le sable. Pose le talon de ton pied avant sur la ligne et imagine une balle dessus. Fais un swing de wedge à 9 heures et entre dans le sable 10 à 12 cm derrière cette balle. Recule de 15 cm et recommence trois fois. Compare ensuite tes quatre traces.",
+  "materiel": [
+   "club"
+  ],
+  "noeud_id": "EX-PJ-30",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": "Lieu : bunker d'entraînement.",
+  "materiel_texte": "un wedge, un râteau pour lisser le sable",
+  "variante_facile": "Ne faire que deux traces et viser d'abord la régularité du point d'entrée.",
+  "critere_reussite": "Les quatre traces mesurent environ 20 à 25 cm de long et démarrent au même endroit par rapport à la balle imaginaire.",
+  "variante_difficile": "Enchaîner six traces sans relever la tête entre chaque et exiger une longueur identique."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Lisse le sable et trace une ligne. Pose six balles dessus, espacées de 15 cm. Garde le talon de ton pied avant sur la ligne. Joue six swings de wedge à 9 heures d'affilée. Ne regarde pas où partent les balles : cherche juste une sortie propre à chaque coup.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-31",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": "Lieu : bunker d'entraînement.",
+  "materiel_texte": "un wedge, six balles, un râteau",
+  "variante_facile": "Jouer trois balles seulement, en reprenant son installation entre chaque.",
+  "critere_reussite": "Les six balles sortent du bunker sur un coup explosé correct.",
+  "variante_difficile": "Exiger que les six balles finissent sur le green après la sortie."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Dans un bunker d'entraînement, trace avec ton club une ligne qui vise le drapeau. Trace une seconde ligne perpendiculaire à la première. Lisse le sable au croisement et pose la balle là. Installe-toi : balle juste à l'intérieur du talon avant, pieds, hanches et épaules parallèles à la ligne. Pied avant ouvert, face ouverte. Répète dix mises en place.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-32",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": "Lieu : bunker d'entraînement.",
+  "materiel_texte": "un wedge pour tracer les lignes, quelques balles",
+  "variante_facile": "Faire seulement les mises en place, sans frapper de balle.",
+  "critere_reussite": "Sur 10 mises en place, la balle se trouve à chaque fois juste à l'intérieur du talon avant sur la ligne perpendiculaire.",
+  "variante_difficile": "Jouer la sortie après chaque mise en place et viser une zone de 3 m autour du drapeau."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Dans un bunker de green, vise un drapeau. Ratisse, puis joue six sorties avec la face ouverte à 45 degrés et la balle au talon du pied avant. Ratisse et recommence six fois. Mesure l'écart moyen à droite du drapeau : c'est l'angle dont tu viseras à gauche la prochaine fois.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-33",
+  "duree_min": 20,
+  "difficulte": 3,
+  "dispositif": "Lieu : bunker d'entraînement.",
+  "materiel_texte": "un wedge de sable, une douzaine de balles, un râteau",
+  "variante_facile": "Fais six balles seulement et vise une large zone plutôt qu'un drapeau.",
+  "critere_reussite": "Les douze balles sortent du bunker et l'écart à droite reste régulier d'une balle à l'autre",
+  "variante_difficile": "Rejoue douze balles en appliquant l'angle trouvé : cherche la balle à moins de 3 m du drapeau."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Place dix balles dans le bunker, sur bon lie. Pose ton téléphone sur un sac, à hauteur de taille, de face. Filme chaque sortie au ralenti. Au visionnage, compare l'avance de la tête de club et celle de la balle juste après l'impact : la tête doit aller au moins deux fois plus loin.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-34",
+  "duree_min": 20,
+  "difficulte": 3,
+  "dispositif": "Lieu : bunker d'entraînement.",
+  "materiel_texte": "un wedge, dix balles, un téléphone pour filmer",
+  "variante_facile": "Sans vidéo, faire dix swings d'essai dans le sable et vérifier que la traversée est toujours plus longue que le backswing",
+  "critere_reussite": "Sur 7 sorties sur 10, la tête de club parcourt au moins le double de la distance de la balle juste après l'impact",
+  "variante_difficile": "Alterner balle courte et balle longue en gardant à chaque fois une traversée complète"
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Dans le bunker, pose une balle et fais-la tourner en petit cercle pour repousser le sable vers l'extérieur : tu obtiens un cratère réaliste. Refais-le pour dix balles. Avance chaque balle de 5 cm devant le milieu du stance, ouvre la face seulement de moitié, et joue vers le drapeau en acceptant du roulement.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-35",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "Lieu : bunker d'entraînement.",
+  "materiel_texte": "un wedge de sable et une dizaine de balles",
+  "variante_facile": "Creuse un cratère moins marqué et vise seulement la sortie du bunker.",
+  "critere_reussite": "7 balles sur 10 sortent du bunker et finissent sur le green",
+  "variante_difficile": "Enfonce davantage la balle et vise une zone de 3 m autour du drapeau."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Va dans un bunker d'entraînement. Joue d'abord dix balles depuis de bons lies, jusqu'à sortir régulièrement. Enterre ensuite cinq balles à moitié et joue-les. Change la hauteur de ton finish et la vitesse du club pour voir la trajectoire changer. Garde ces repères pour le parcours.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-36",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "Lieu : bunker d'entraînement.",
+  "materiel_texte": "un wedge de sable et une dizaine de balles",
+  "variante_facile": "Ne jouer que des bons lies et viser simplement la sortie du bunker",
+  "critere_reussite": "8 balles sur 10 sortent du bunker depuis un bon lie, puis 3 sur 5 depuis un lie dégradé",
+  "variante_difficile": "Ajouter des lies en pente et des lèvres hautes"
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Dans un bunker plat, trace une ligne dans le sable et pose la balle juste devant. Prends un club de plus que la distance, descends un peu ta prise, balle au centre du stance. Garde la poitrine haute et joue dix balles. Le but : que le sable ne soit touché qu'après la ligne, jamais avant.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-37",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": "Lieu : bunker d'entraînement.",
+  "materiel_texte": "deux clubs (fer moyen et fer plus ouvert), une dizaine de balles",
+  "variante_facile": "Joue des demi-swings, balle un peu plus en arrière dans le stance.",
+  "critere_reussite": "7 balles sur 10 sans trace de sable avant la ligne",
+  "variante_difficile": "Choisis un bunker avec une lèvre et un club assez ouvert pour la passer, sans perdre le contact."
+ },
+ {
+  "lieu": [
+   "parcours",
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Place dix balles autour du green. Avant chaque coup, fais deux swings d'essai mains passives, copie exacte du coup voulu. Attends de sentir le bon mouvement, puis joue la balle sans rien modifier. Garde les mains et les poignets hors du mouvement : c'est le rythme du corps qui mène.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-38",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge et une dizaine de balles",
+  "variante_facile": "Enchaîner un seul swing d'essai puis la balle, sur des chips courts à 5 m",
+  "critere_reussite": "8 coups sur 10 joués après des swings d'essai identiques au coup réel, sans coup de mains à l'impact",
+  "variante_difficile": "Jouer les dix balles en comptant un score, en se donnant une seule tentative par cible"
+ },
+ {
+  "lieu": [
+   "parcours",
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Avant chaque coup de petit jeu sur le parcours, fais deux ou trois swings d'essai. Ne regarde ni le club ni tes mains : ferme à demi les yeux et ressens la longueur et la vitesse du mouvement. Répète jusqu'à ce que le swing te paraisse juste pour la distance visée, puis joue sans rien changer.",
+  "materiel": [
+   "club"
+  ],
+  "noeud_id": "EX-PJ-39",
+  "duree_min": 10,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un club",
+  "variante_facile": "Faire les swings d'essai sur la zone de petit jeu, sans enjeu de score",
+  "critere_reussite": "Sur 9 trous, la routine de swings d'essai ressentis est menée avant chaque coup de petit jeu",
+  "variante_difficile": "Appliquer la routine sur un coup décisif en compétition ou en match"
+ },
+ {
+  "lieu": [
+   "parcours",
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Choisis une suite fixe de trois gestes avant le coup : un regard sur la cible, un mouvement d'essai, un pas dans la balle. Compte « un, deux, trois, go ». Joue dix balles d'affilée avec exactement le même ordre et le même tempo. Regarde où part chaque balle avant la suivante.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-40",
+  "duree_min": 15,
+  "difficulte": 1,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un club et une dizaine de balles",
+  "variante_facile": "Répéter le rituel sans balle, cinq fois de suite, pour fixer l'ordre et le tempo.",
+  "critere_reussite": "Les dix coups sont précédés du même ordre de gestes, avec une durée très proche d'un coup à l'autre",
+  "variante_difficile": "Appliquer le rituel sur chaque coup d'un parcours de neuf trous, sans jamais l'abréger."
+ },
+ {
+  "lieu": [
+   "maison"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire"
+  ],
+  "consigne": "Chez toi, prends une balle en plastique ajourée. Fais un swing d'essai, puis installe-toi à l'adresse. Un seul regard le long de la ligne, puis chippe. Ne vise rien, le résultat n'a aucune importance. Répète dix minutes par jour pendant deux semaines.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-41",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "un wedge et des balles en plastique ajourées, puis une balle réelle",
+  "variante_facile": "Réduire à cinq minutes par jour en gardant le même enchaînement",
+  "critere_reussite": "L'enchaînement swing d'essai, mise en place, un regard, coup se déroule sans arrêt ni hésitation sur dix répétitions",
+  "variante_difficile": "Ajouter une vraie balle après la balle plastique, avec le même rythme d'enchaînement"
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Place-toi de façon à avoir un bunker entre toi et le drapeau, avec le drapeau juste derrière le sable. Joue des lobs hauts avec dix balles. Vise une portée courte après le bunker. Ne quitte pas la zone avant d'avoir réussi trois lobs de suite sur le green.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-42",
+  "duree_min": 20,
+  "difficulte": 3,
+  "dispositif": "Lieu : zone de petit jeu, bunker d'entraînement.",
+  "materiel_texte": "un wedge très ouvert et dix balles",
+  "variante_facile": "Reculer le drapeau visé pour laisser plus de green après le sable.",
+  "critere_reussite": "trois lobs consécutifs franchissent le sable et s'arrêtent sur le green",
+  "variante_difficile": "Rapprocher encore la cible du bord du bunker."
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Trouve une zone de petit jeu autorisée près d'un green. Joue dix balles vers un drapeau. Compte : zéro point au-delà d'1,80 m, un point entre 90 cm et 1,80 m, deux points à moins de 90 cm, quatre points si la balle rentre. Note ton total et refais le test régulièrement pour suivre tes progrès.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-43",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge, dix balles, un drapeau ou une cible au sol",
+  "variante_facile": "Réduire la distance du coup pour rentrer plus souvent dans les zones à points.",
+  "critere_reussite": "Le total des dix balles est noté à chaque séance et progresse d'une session à l'autre",
+  "variante_difficile": "Changer de lie et de distance à chaque balle de la série."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Prends dix balles seulement. Avant chaque coup, choisis une cible précise. Après l'impact, garde les yeux sur la balle jusqu'à l'arrêt complet. Dis à voix haute la hauteur et la distance obtenues avant de replacer une balle. Si tu ne sais pas répondre, la balle ne compte pas.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-44",
+  "duree_min": 20,
+  "difficulte": 1,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge et une dizaine de balles",
+  "variante_facile": "Travailler sur 5 balles vers une seule cible unique.",
+  "critere_reussite": "Sur 10 balles, être capable de décrire hauteur et distance de chacune sans regarder à nouveau",
+  "variante_difficile": "Jouer vers un green entretenu et décrire en plus le rebond et le roulé, surtout en dessous de 27 mètres."
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Garde cinq minutes à la fin de ta séance. Choisis une distance déjà travaillée. Enchaîne des chips jusqu'à en réussir trois d'affilée à moins d'un mètre du drapeau. Recommence autant de fois qu'il le faut. Passe ensuite à la distance suivante.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-45",
+  "duree_min": 10,
+  "difficulte": 3,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un fer et quelques balles",
+  "variante_facile": "Viser trois balles d'affilée à moins de deux mètres du drapeau.",
+  "critere_reussite": "Trois chips consécutifs s'arrêtent à moins d'un mètre du drapeau.",
+  "variante_difficile": "Choisir trois nouvelles situations à chaque séance : montée, descente, pente latérale."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Prends ton sand wedge et ton wedge le moins ouvert. Joue cinq petits pitchs avec chacun depuis une herbe épaisse, puis cinq avec chacun depuis un sol ras ou dur. Observe le contact : où le club glisse, où il rebondit avant la balle. Le but : savoir quel wedge prendre selon le sol.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-46",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "deux wedges, une vingtaine de balles",
+  "variante_facile": "Commence par l'herbe épaisse seulement.",
+  "critere_reussite": "Pour chaque sol, le wedge au contact le plus net est identifié sur au moins 4 balles sur 5",
+  "variante_difficile": "Refais la série face ouverte et observe ce que ça change sur chaque sol."
+ },
+ {
+  "lieu": [
+   "maison"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Pose chaque wedge sur une table, face square, et regarde la semelle de profil, à hauteur d'yeux. Repère de combien l'arrière descend sous le bord d'attaque. Ouvre ensuite la face et regarde à nouveau. Classe tes wedges du plus rebondi au moins rebondi.",
+  "materiel": [
+   "club"
+  ],
+  "noeud_id": "EX-PJ-47",
+  "duree_min": 5,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "tes wedges et une table",
+  "variante_facile": "Compare seulement deux wedges.",
+  "critere_reussite": "Les wedges sont classés et le joueur sait dire lequel prendre sur sol dur et lequel dans le sable",
+  "variante_difficile": "Note pour chaque wedge les lies où tu le préfères, puis vérifie-le au practice."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Avant ta séance, brosse les rainures de tes wedges. Passe l'ongle en travers de la face : il doit accrocher dans chaque rainure. Joue cinq pitchs face propre, puis cinq après avoir frotté de la terre humide sur la face. Compare la façon dont la balle s'arrête.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-48",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": "Lieu : zone de petit jeu.",
+  "materiel_texte": "un wedge, une brosse, une dizaine de balles",
+  "variante_facile": "Contente-toi du test de l'ongle et du nettoyage avant chaque séance.",
+  "critere_reussite": "La différence d'arrêt est constatée et le joueur sait si ses rainures accrochent encore",
+  "variante_difficile": "Refais la comparaison entre un wedge ancien et un wedge récent."
+ },
+ {
+  "lieu": [
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Sur un sol dur ou une herbe très rase, prends un fer 8 ou 9. Balle au centre, mains légèrement devant, poids sur le pied avant. Pose une serviette à une largeur de main derrière la balle. Joue dix chips roulés sans toucher la serviette. Le but : la semelle frôle le sol sans rebondir avant la balle.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-49",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": "Lieu : zone de petit jeu, sol dur ou herbe rase.",
+  "materiel_texte": "un fer 8 ou 9, une serviette, une dizaine de balles",
+  "variante_facile": "Commence sur une herbe courte mais souple, avant de passer au sol dur.",
+  "critere_reussite": "8 chips sur 10 sans toucher la serviette, la balle prise avant le sol",
+  "variante_difficile": "Alterne fer 9 et sand wedge sur le même sol et compare le contact."
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Pose cinq balles sur l'avant-green, à deux ou trois mètres du bord. Joue chaque balle deux fois : une au putter, comme un putt un peu plus appuyé, une en chip. Note laquelle finit le plus près du trou. Le but : savoir quand le putter est le coup le plus simple.",
+  "materiel": [
+   "club",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PJ-50",
+  "duree_min": 15,
+  "difficulte": 1,
+  "dispositif": "Lieu : avant-green d'un green d'entraînement.",
+  "materiel_texte": "un putter, un wedge, cinq balles",
+  "variante_facile": "Commence à un mètre du bord, sur une herbe rase et plate.",
+  "critere_reussite": "Sur les cinq paires, le joueur sait dire de quelles positions le putter finit plus près que le chip",
+  "variante_difficile": "Recule à cinq mètres du bord ou choisis un avant-green en pente."
+ },
+ {
+  "lieu": [
+   "green",
+   "maison"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Plante deux tees à 50 cm devant ta balle, à peine plus écartés qu'une balle ; à la maison, pose deux pièces. Joue dix putts de 2 m : la balle doit passer la porte sans toucher. À 8 sur 10, resserre la porte.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-01",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "deux tees, ou deux pièces à la maison",
+  "variante_facile": "Porte plus large et putts d'un mètre.",
+  "critere_reussite": "8 balles sur 10 passent la porte",
+  "variante_difficile": "Porte à peine plus large que la balle, putts de 3 m."
+ },
+ {
+  "lieu": [
+   "green",
+   "maison"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire"
+  ],
+  "consigne": "Plante un tee contre le talon et un contre la pointe de ton putter, à peine plus larges que la tête. Putte sans toucher les tees. Si tu en touches un, ton putter semble dévier pendant le geste.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-02",
+  "duree_min": 5,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "deux tees, ou deux petits objets",
+  "variante_facile": "Tees un peu plus écartés.",
+  "critere_reussite": "10 putts sans toucher un tee",
+  "variante_difficile": "Tees serrés à un demi-centimètre de chaque côté de la tête."
+ },
+ {
+  "lieu": [
+   "green",
+   "parcours"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Choisis ta ligne, puis pose une pièce à 30 cm devant la balle, dessus. Oublie le trou : ton seul but est de faire rouler la balle sur la pièce. Sur le parcours, choisis une tache d'herbe.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-03",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "une pièce",
+  "variante_facile": "Pièce à 20 cm, putts droits.",
+  "critere_reussite": "la balle passe sur la pièce 8 fois sur 10",
+  "variante_difficile": "Pièce à 50 cm sur un putt en dévers."
+ },
+ {
+  "lieu": [
+   "green",
+   "practice"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire"
+  ],
+  "consigne": "Pose un club au sol pointé vers le trou, à côté de ta balle. Place ton putter perpendiculaire au club et tes pieds parallèles. Puis regarde de derrière : tu sais enfin où tu vises vraiment.",
+  "materiel": [
+   "club"
+  ],
+  "noeud_id": "EX-PUT-04",
+  "duree_min": 5,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "club",
+  "variante_facile": "Vérifie seulement la face.",
+  "critere_reussite": "face et pieds parallèles au club à chaque mise en place",
+  "variante_difficile": "Mets-toi en place sans le club, puis pose-le pour contrôler."
+ },
+ {
+  "lieu": [
+   "maison"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Pose un miroir au sol, la balle dessus. À l'adresse, note où sont tes yeux par rapport à la balle et vérifie que tes épaules suivent la ligne. Le but : retrouver exactement la même position à chaque putt.",
+  "materiel": [
+   "miroir"
+  ],
+  "noeud_id": "EX-PUT-05",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "miroir",
+  "variante_facile": "Cinq minutes, sans balle.",
+  "critere_reussite": "même position des yeux et des épaules sur 10 mises en place",
+  "variante_difficile": "Avec balle et une porte de tees sur le miroir."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Plante des tees à 3, 6 et 9 m. Joue deux balles vers chaque tee, en montant puis en redescendant. Le but n'est pas le trou : chaque balle doit s'arrêter à moins d'une longueur de putter du tee.",
+  "materiel": [
+   "tees",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PUT-06",
+  "duree_min": 15,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "balles, tees",
+  "variante_facile": "Tees à 2, 4 et 6 m.",
+  "critere_reussite": "5 balles sur 6 à moins d'une longueur de putter",
+  "variante_difficile": "Tees à 5, 10 et 15 m, une seule balle par tee."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Trace autour du trou un cercle d'une longueur de putter avec quelques tees. Joue des putts de 8 à 15 m : chaque balle doit finir dans le cercle, devant ou derrière le trou, peu importe.",
+  "materiel": [
+   "tees",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PUT-07",
+  "duree_min": 15,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "balles, club",
+  "variante_facile": "Cercle de deux longueurs de putter.",
+  "critere_reussite": "7 balles sur 10 dans le cercle",
+  "variante_difficile": "Cercle d'une longueur de putter, putts de 15 à 20 m."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire"
+  ],
+  "consigne": "Plante un tee 40 cm derrière le trou. Joue des putts de 2 à 5 m : la balle doit passer le trou sans atteindre le tee. Tu apprends la bonne vitesse d'arrivée, ni courte ni trop forte.",
+  "materiel": [
+   "tees"
+  ],
+  "noeud_id": "EX-PUT-08",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "tees",
+  "variante_facile": "Tee à 60 cm, putts de 2 m.",
+  "critere_reussite": "8 balles sur 10 entre le trou et le tee",
+  "variante_difficile": "Tee à 30 cm, putts de 5 m en descente."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Sur des putts de 6 à 10 m, mets-toi en place, puis regarde le trou pendant tout le putt. Compare avec tes putts habituels : beaucoup de joueurs dosent mieux comme ça. Vois si c'est ton cas.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-09",
+  "duree_min": 10,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "aucun",
+  "variante_facile": "Putts de 4 à 6 m.",
+  "critere_reussite": "la distance moyenne restante baisse sur 3 séries de 5 putts",
+  "variante_difficile": "Putts de 10 à 15 m, en alternant montée et descente."
+ },
+ {
+  "lieu": [
+   "green",
+   "maison"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Règle un métronome vers 75 battements. Le recul part sur un battement, l'impact tombe sur le suivant, quelle que soit la distance. Seule l'amplitude change, jamais le rythme.",
+  "materiel": [
+   "metronome"
+  ],
+  "noeud_id": "EX-PUT-10",
+  "duree_min": 10,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "métronome (téléphone)",
+  "variante_facile": "Sans balle, juste le rythme.",
+  "critere_reussite": "impact sur le battement 8 fois sur 10",
+  "variante_difficile": "Trois distances d'affilée au même rythme."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Avant de partir, choisis un repère à dix pas (une tache d'herbe ou la frange), sans trou. Joue trois balles avec ton geste habituel pour cette distance. Courtes ou longues : tu connais la vitesse du jour. Ajuste, puis refais-le en montée et en descente.",
+  "materiel": [
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PUT-11",
+  "duree_min": 5,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "balles",
+  "variante_facile": "Repère à cinq pas, sur le plat.",
+  "critere_reussite": "après réglage, les trois balles à moins d'un mètre du repère",
+  "variante_difficile": "Repères à dix et vingt pas, en montée et en descente."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Choisis un trou sur une pente. Joue trois balles de 5 m en montée, puis trois de 5 m en descente. Remarque combien ton geste change pour la même distance : c'est ce qui te manque sur le parcours.",
+  "materiel": [
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PUT-12",
+  "duree_min": 10,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "balles",
+  "variante_facile": "Putts de 3 m.",
+  "critere_reussite": "toutes les balles à moins d'un mètre",
+  "variante_difficile": "Putts de 8 m, une seule balle de chaque côté."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Place huit balles autour du trou, à un mètre, comme les heures d'une horloge. Rentre-les une par une avec ta routine complète. Chaque balle a sa pente : tu travailles la ligne et la décision.",
+  "materiel": [
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PUT-13",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "balles, tees",
+  "variante_facile": "Six balles à 60 cm.",
+  "critere_reussite": "faire le tour sans rater",
+  "variante_difficile": "Huit balles à 1,20 m sur un trou en pente."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Rentre dix putts d'un mètre d'affilée. Au premier raté, tu repars à zéro. Les derniers putts deviennent difficiles : c'est voulu, tu t'entraînes à jouer avec l'enjeu.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-14",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "aucun",
+  "variante_facile": "Cinq d'affilée.",
+  "critere_reussite": "10 d'affilée (confirmé : 20 à 1,20 m)",
+  "variante_difficile": "Vingt d'affilée à 1,20 m."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Six balles à 2 m autour du trou. Putt rentré : +1 point. Putt raté : −1 point. Il faut finir à +2 ou plus (4 réussis sur 6) pour gagner, sinon tu recommences. Joue chaque putt comme en partie.",
+  "materiel": [
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PUT-15",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "balles",
+  "variante_facile": "Finir à 0 (3 sur 6).",
+  "critere_reussite": "finir à +2 ou plus",
+  "variante_difficile": "Balles à 3 m, finir à +4 (5 sur 6)."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire"
+  ],
+  "consigne": "Fais le tour du trou à 2 m et cherche l'endroit d'où le putt est droit : il est en dessous ou au-dessus du trou. Une fois trouvé, tu sais de quel côté tout le reste penche.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-16",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "aucun",
+  "variante_facile": "Sur un green presque plat.",
+  "critere_reussite": "le putt droit rentre 3 fois sur 3",
+  "variante_difficile": "À 4 m du trou, sur un green très pentu."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Sur un putt en dévers, plante deux tees côté bas du trou. La balle doit entrer par le haut, sans jamais passer côté bas. Tu apprends à jouer assez de pente.",
+  "materiel": [
+   "tees"
+  ],
+  "noeud_id": "EX-PUT-17",
+  "duree_min": 10,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "tees",
+  "variante_facile": "Pente légère, putts de 2 m.",
+  "critere_reussite": "aucune balle côté bas sur 10",
+  "variante_difficile": "Forte pente, putts de 4 m."
+ },
+ {
+  "lieu": [
+   "green",
+   "parcours"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Avant chaque putt : la pente (montée, plat, descente), puis la vitesse, puis la ligne. Une fois au-dessus de la balle, c'est décidé, tu ne relis plus. Fais-le sur chaque putt d'entraînement.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-18",
+  "duree_min": null,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "aucun",
+  "variante_facile": "Seulement la pente et la vitesse.",
+  "critere_reussite": "décision prise avant de se placer, à chaque putt",
+  "variante_difficile": "Les trois temps en moins de 20 secondes."
+ },
+ {
+  "lieu": [
+   "green",
+   "maison"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Joue des putts d'un à deux mètres avec ta main du bas seule (la droite pour un droitier), sans serrer. Observe si la balle part droit quand ta main reste relâchée. Puis reprends le grip à deux mains en gardant cette sensation.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-19",
+  "duree_min": 5,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "aucun",
+  "variante_facile": "Putts de 50 cm.",
+  "critere_reussite": "la balle part droit 8 fois sur 10",
+  "variante_difficile": "Putts de 3 m, main du bas seule."
+ },
+ {
+  "lieu": [
+   "green",
+   "maison"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Sur des putts d'un mètre, mets-toi en place, puis ferme les yeux avant de lancer le geste. Sans le regard sur la balle, la crispation à l'impact peut diminuer. Ouvre les yeux pour voir le résultat.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-20",
+  "duree_min": 5,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "aucun",
+  "variante_facile": "Putts de 50 cm.",
+  "critere_reussite": "geste fluide, balle rentrée 7 fois sur 10",
+  "variante_difficile": "Putts d'1,50 m, yeux fermés dès la mise en place."
+ },
+ {
+  "lieu": [
+   "green",
+   "maison"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Marque la face du putter, puis joue dix putts de 2 m sans changer ton geste entre les balles. Regarde où la marque s'efface : le centre est la zone visée. Si l'empreinte est souvent vers le talon ou la pointe, ton contact est décentré.",
+  "materiel": [
+   "marqueur_face"
+  ],
+  "noeud_id": "EX-PUT-21",
+  "duree_min": null,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "spray ou poudre pour pieds, ou ruban adhésif de peintre sur la face",
+  "variante_facile": "Putts de 1 m.",
+  "critere_reussite": "8 impacts sur 10 dans la zone centrale (environ un centimètre autour du centre)",
+  "variante_difficile": "Putts de 4 m, impact au centre 9 fois sur 10."
+ },
+ {
+  "lieu": [
+   "parcours"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Pendant une partie, note pour chaque trou la distance de ton premier putt : moins de 3 m, 3 à 8 m, 8 à 10 m, plus de 10 m. Après 9 ou 18 trous, regarde la répartition. Si la plupart partent de plus de 10 m, le levier est aussi dans tes approches, pas seulement dans ton putting.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-22",
+  "duree_min": null,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "carte de score et crayon",
+  "variante_facile": "Noter seulement « court / long » (plus ou moins de 5 m).",
+  "critere_reussite": "la distance du premier putt est notée sur au moins 9 trous",
+  "variante_difficile": "Noter aussi si le premier putt a fini à moins d'un mètre."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Joue 10 putts de 4 m et note combien rentrent. Garde ce chiffre et compare-le à tes prochaines séries, jamais à une seule. Pour situer tes attentes : sur le parcours, les amateurs en rentrent environ deux sur dix à cette distance, quel que soit leur index. Ton repère, ce n'est pas la télévision.",
+  "materiel": [
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PUT-23",
+  "duree_min": null,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "balles, tees",
+  "variante_facile": "10 putts à 2 m (sur le parcours : environ quatre sur dix).",
+  "critere_reussite": "ta série est notée et tu la compares à tes séries précédentes, sans jugement",
+  "variante_difficile": "Refaire à 4 m et 6 m, puis comparer les trois distances."
+ },
+ {
+  "lieu": [
+   "maison"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Joue dix putts d'un mètre avec ta routine complète. Mise une petite récompense ou un petit gage : tout raté coûte un point. Termine avec 8 points ou plus, sinon recommence : chaque putt compte, comme en partie. Observe si ton geste, ta respiration ou ton attention changent lorsque l'enjeu augmente.",
+  "materiel": [
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PUT-24",
+  "duree_min": null,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "tapis de putting ou moquette, un verre ou une pièce comme trou, 10 balles",
+  "variante_facile": "Putts de 50 cm.",
+  "critere_reussite": "8 réussis sur 10, avec une routine identique à chaque putt",
+  "variante_difficile": "20 d'affilée, ou 10 d'affilée sans raté."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Sur un green lent ou humide, joue trois balles de 6 m avec ton geste habituel : elles restent sans doute courtes. Allonge un peu le recul et rejoue trois balles, jusqu'à ce qu'elles s'arrêtent entre le trou et 50 cm derrière. Retiens ce recul, puis teste-le sur 3 m et 9 m.",
+  "materiel": [
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PUT-25",
+  "duree_min": null,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "balles, tees",
+  "variante_facile": "4 m.",
+  "critere_reussite": "trois balles de 6 m passent le trou, sans dépasser 50 cm",
+  "variante_difficile": "10 m en montée."
+ },
+ {
+  "lieu": [
+   "maison"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Pose une règle d'environ 90 cm à plat sur une surface bien plane, la balle à un bout. Putte pour que la balle roule jusqu'à l'autre bout sans tomber. Vise dix balles d'affilée ; si une tombe, tu repars de zéro. Quelques minutes chaque jour, pendant cinq semaines.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-26",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": "Lieu : maison, sur une surface bien plane.",
+  "materiel_texte": "une règle d'environ 90 cm (recouverte de feutrine si possible), quelques balles, ton putter",
+  "variante_facile": "Commencer sur une règle plus large ou deux règles côte à côte.",
+  "critere_reussite": "Dix balles d'affilée roulent jusqu'au bout de la règle sans tomber.",
+  "variante_difficile": "Placer la règle sur le green d'entraînement, avec un trou au bout."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Sur un putt de un mètre, plante un tee à 30 cm derrière ta balle, dans le prolongement de la ligne. Putte sans toucher le tee au backswing. Joue dix putts ainsi, puis dix avec ton backswing habituel, et compare le nombre de putts rentrés.",
+  "materiel": [
+   "tees",
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PUT-27",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "un tee, dix balles, ton putter",
+  "variante_facile": "Commencer à 60 cm.",
+  "critere_reussite": "Sur deux séries de dix putts, tu compares le nombre rentré avec le tee et sans le tee.",
+  "variante_difficile": "Reculer à 1,5 m en gardant le tee à 30 cm."
+ },
+ {
+  "lieu": [
+   "green",
+   "parcours"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Avant un long putt, fais trois swings d'essai en regardant le trou. Le premier trop court : « ça finirait court ». Le deuxième trop long : « ça passerait loin ». Le troisième entre les deux : « c'est juste ». Puis place-toi et putte sans chercher à recopier ce dernier swing.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-28",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": "Sur le parcours, avant chaque long putt ; à répéter d'abord au green d'entraînement.",
+  "materiel_texte": "quelques balles, ton putter",
+  "variante_facile": "Faire seulement le swing trop court et le juste.",
+  "critere_reussite": "Sur 10 longs putts, tu fais les trois swings d'essai à chaque fois, sans en ajouter.",
+  "variante_difficile": "Jouer la routine sur des putts de 15 m en descente."
+ },
+ {
+  "lieu": [
+   "green",
+   "parcours"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Sur le green d'entraînement, chronomètre ta routine : lecture, point de visée, deux swings d'essai, placement, deux regards au trou, frappe. Garde la même durée sur chaque putt, court ou long. Au moment de frapper, dis-toi : « regarde, regarde, va ».",
+  "materiel": [],
+  "noeud_id": "EX-PUT-29",
+  "duree_min": 15,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "un chronomètre (téléphone), dix balles, ton putter",
+  "variante_facile": "Chronométrer seulement le temps passé au-dessus de la balle.",
+  "critere_reussite": "Sur 10 putts, l'écart entre ta routine la plus courte et la plus longue reste sous 5 secondes.",
+  "variante_difficile": "Faire chronométrer ta routine par un partenaire pendant une partie."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "À deux, choisis un putt entre 2 et 3 m et joue-le. S'il rentre, ton partenaire doit le rentrer aussi ; s'il le rate, il prend une lettre. Celui qui a rentré le dernier putt choisit le suivant. Le premier à épeler H-O-R-S-E perd. Joue ta routine complète sur chaque putt.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-30",
+  "duree_min": 20,
+  "difficulte": 2,
+  "dispositif": "À deux joueurs.",
+  "materiel_texte": "deux balles, ton putter, un partenaire",
+  "variante_facile": "Jouer à un putt entre 1,5 et 2 m.",
+  "critere_reussite": "Une partie complète est jouée avec ta routine sur chaque putt.",
+  "variante_difficile": "Jouer uniquement des putts en pente."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Sur le green d'entraînement, place-toi du côté bas d'un trou. Imagine qu'il se remplit d'eau : par où déborde-t-elle en premier ? C'est l'entrée de ton putt. Note ta lecture, puis vérifie la pente avec un niveau ou une appli. Recommence sur cinq trous.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-31",
+  "duree_min": 15,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "un niveau à bulle ou une appli de pente sur téléphone",
+  "variante_facile": "Choisir des trous à pente évidente.",
+  "critere_reussite": "Sur 5 trous, le sens de pente que tu as lu est confirmé par le niveau au moins 4 fois.",
+  "variante_difficile": "Lire aussi la quantité de pente et la vérifier en jouant le putt."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Trace une ligne sur une balle et pointe-la vers le trou, sur un putt droit de 3 m. Place-toi et tourne la tête vers le trou. Si la ligne paraît décalée, rapproche ou éloigne ta tête, ou incline-la un peu, jusqu'à ce qu'elle paraisse droite. Puis joue dix putts depuis cette position.",
+  "materiel": [],
+  "noeud_id": "EX-PUT-32",
+  "duree_min": 15,
+  "difficulte": 2,
+  "dispositif": null,
+  "materiel_texte": "un marqueur pour tracer une ligne sur la balle, dix balles, un miroir de putting (variante)",
+  "variante_facile": "Faire la vérification sur un putt droit de 1,5 m.",
+  "critere_reussite": "Depuis l'adresse, la ligne paraît pointer le trou et 8 putts sur 10 rentrent.",
+  "variante_difficile": "Vérifier ensuite avec un miroir de putting posé au sol."
+ },
+ {
+  "lieu": [
+   "green"
+  ],
+  "niveau": [
+   "debutant",
+   "intermediaire",
+   "confirme"
+  ],
+  "consigne": "Place huit balles en cercle à 60 cm autour d'un trou. Rentre-les toutes en changeant de vitesse : certaines fermes et droit dans le trou, d'autres très lentes par le côté haut, d'autres à vitesse moyenne. Note la vitesse où tu te sens le plus à l'aise.",
+  "materiel": [
+   "plusieurs_balles"
+  ],
+  "noeud_id": "EX-PUT-33",
+  "duree_min": 10,
+  "difficulte": 1,
+  "dispositif": null,
+  "materiel_texte": "huit balles, ton putter",
+  "variante_facile": "Rester sur un green plat, avec seulement deux vitesses.",
+  "critere_reussite": "Les huit putts rentrent, et tu sais dire quelle vitesse te met le plus en confiance.",
+  "variante_difficile": "Refaire le cercle sur une pente, en gardant les trois vitesses."
+ }
+]
