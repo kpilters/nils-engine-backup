@@ -2241,3 +2241,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **R1, R2 et la lecture de G: BLOQUÉES** par SECURITY jusqu'à la phrase de Kris (et, pour R1 et R2, un outil qualifié). HÉPHAÏSTOS pourrait exécuter sans geste de Kris.
 - **R3** (export de production) : seulement si les sources manquent. **R4** (installation du graphe en recette) : sera nécessaire quelle que soit la source (aucun agent ne peut créer ces objets) ; à demander plus tard avec le script relu.
 - Le rapport de SECURITY a été signalé par le harnais pour une mention de fichier de configuration : c'est un constat de lecture, aucune configuration n'est modifiée.
+
+## D-172. APP-4 livré en partie ; refus d'outil sur la recherche des scripts de fixtures
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- **E0-D1** (DEVOS, `eng/v2-app4` `d28490e`, `66f1cf7`, non qualifié) : profils de mesure et `memoire`, `CAMP-CONV-*` sur `ENV-BENCH` ; 344/344, 1366/1366, 65 et 10 neufs. Table mémoire **incomplète** (tour et jeton absents) : MEM-L1 non jouable.
+- **Refus d'outil** (classificateur, « accès non autorisé ») : une recherche de DEVOS sur tout le dépôt visant les scripts de fixtures, de rôles et d'accès PG (écart aussi à la règle des chemins). **Non contourné** ; ZEUS n'autorise pas de lui-même la même lecture par un autre chemin. **E0-D3 non livré.** Soumis à Kris (phrase M).
+- Conséquence de fusion à prévoir : après fusion d'APP-4, l'appelant APP-4 devra être installé avant toute fenêtre.
