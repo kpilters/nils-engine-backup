@@ -2711,4 +2711,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS.
 - [D POSÉIDON] : sous `preparation/GRAPHRAG/scripts/` : essai, installation, retrait, fidélité, générateur ; 113 contrôles statiques sans échec ; **aucun PostgreSQL n'a rien exécuté** ; non gelés (état initial L-1 à intégrer).
 - **Décision de ZEUS** : les SHA-256 des cinq JSON, non revérifiés par l'assembleur, le seront par QUALYS à la qualification (objet distinct de la commande refusée). Droits de `C8…` sur `kg_ontologie` et `kg_historique` : à juger par SECURITY.
+
+## D-237. APP-4 fusionné ; script d'échéance accepté par QUALYS
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MNEMO/QUAL-MN-01-bis.md` (arbre `app4`).
+- [D QUALYS] : script d'échéance **accepté** hors ligne et statique (cycle 2) ; F-2, F-4, F-5 conformes.
+- [V ZEUS] : empreintes des scripts d'échéance égales à celles annoncées ; `main` avancé en avance rapide jusqu'à `eng/v2-app4` ; appelant, `preparer.js` et codes sur `main` égaux aux empreintes qualifiées. Sans affichage de diff (F-6).
+- **Suite (GO MN-A)** : installation d'APP-4 sur l'appelant (HÉPHAÏSTOS) ; avis SECURITY sur le script (B-8) et les campagnes ; puis tours SYNTH-E1.
 - **Écart de POSÉIDON** : deux recherches depuis la racine ; aucun contenu réservé.
