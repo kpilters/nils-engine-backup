@@ -2567,3 +2567,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - ZEUS a mis à jour les seules lignes d'état de `PROCEDURE_MAINTENANCE.md` ; script et fichiers préparés inchangés.
 - **En attente de Kris** : application toutes sessions fermées, phrase d'approbation de la doctrine, résultats T1 à T6. La doctrine ne vaut qu'après.
 - **Après la maintenance** : QUAL-APP4 (autorisée, D-210 §2) ; GraphRAG ; puis les priorités de D-210 §6.
+
+## D-216. Doctrine MAINT-01 approuvée et appliquée ; reprise opérationnelle
+
+- **Date** : 03/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS. **Texte** : `preparation/MAINTENANCE/MANDAT_KRIS_REPRISE.md`.
+- **Doctrine** approuvée par la phrase prévue et appliquée par Kris. [D Kris] vérification conforme ; T1 à T6 conformes ; témoins supprimés ; sauvegardes conservées ; réglage utilisateur non modifié ; effet du contexte par agent non vérifié. [V ZEUS] `git status` : huit fichiers `.claude` modifiés non commités et sauvegardes `.avant_MAINT1`.
+- **GraphRAG** : dépôt `C:\NILS\depot_cartes\graphrag\` présent [V Glob] ; lecture par les agents désignés pour la recette, **contrôle des secrets et données personnelles avant tout usage ou commit** ; patrimoine déployé préféré aux anciennes documentations ; `kg_consulter` distinct de `match_coach_chunks_hybrid` ; ne pas reconstruire ; consolidation à coordonner avec CORE ; A-1 à A-3 intégrés.
+- **ENGINE/JEV** : au cœur de la convergence ; ATHÉNA examine les travaux hybrides existants et `kg_intention` avant tout nouveau développement significatif de compréhension, diagnostic, intentions ou décision ; pas de nouvelle étude générale.
+- **Priorités** : GraphRAG en recette ; carnet MNÉMO ; ENGINE/JEV ; F01 à F03 ; version A. Travaux parallèles ; GO de recette regroupés ; **aucune intervention en production**.
+- **QUAL-APP4** : reprise aux conditions de D-210 §2. Tour C abandonné.
