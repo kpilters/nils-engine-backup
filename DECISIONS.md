@@ -3085,6 +3085,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Reste** : nouvelle lecture, P-4, P-6, puis publication aux conditions de `SEC-PUB-C8` ; séance SQL de Kris et L-2 avant publication. Second `ecrire` bloqué.
 - **Lancé** : HÉPHAÏSTOS, lecture de la définition écrite.
 
+## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
+- **P-4 satisfaite** pour l'état `1b13e9c8…faa3` seulement ; aucune nouvelle copie. P-1, P-2, P-5 satisfaites ; P-3 et P-6 manquent : **publication non autorisée**.
+- **Ordre avant publication** : séance SQL de Kris (essai, installation) ; fidélité puis L-2 par HÉPHAÏSTOS ; avis P-6 ; GO de ZEUS ; lancement au plus tard le 10/12 ; revue des réglages avant premier appel. B-e et l'appelant restent à traiter avant les tours.
+
 ## D-275. QUAL-GR-D1 : les deux nœuds de `C8…` acceptés hors ligne ; aucun outil pour les écrire
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D1.md`.
