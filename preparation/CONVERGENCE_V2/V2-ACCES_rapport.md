@@ -101,3 +101,34 @@ J'ai lancé une commande de test à vide, inutile à la mission, qui contenait `
 3. Fusion par ZEUS ; POSÉIDON : quatre `verifier*`, un par couple, arrêts P-4.
 4. HÉPHAÏSTOS : un lancement de `appels_lire.ps1` ; second contrôle de motifs par SECURITY ; constat écrit d'isolation et de destinations.
 5. HÉPHAÏSTOS crée l'emplacement ; DEVOS le fixe ; SECURITY relit ; fusion ; `-Mode lire` puis `-Mode ecrire` ; un tour de contrôle.
+
+## 11. V2-ACCES-C1 : cycle de correction n° 1 des outils « Appels » (03/12/2026, après QUAL-V2-ACCES et SEC-V2-ACCES)
+
+Code : commit `639d737` sur `eng/v2-acces`. Non fusionné, aucun envoi distant, aucun accès réel. **MCP** : aucun outil `mcp__` n'est proposé parmi mes fonctions appelables ; des notices de serveurs sont présentes dans le contexte, aucune suivie.
+
+**D-R1, cause** : `restaurer` ne contrôlait que le nom, l'empreinte fournie par l'appelant et quatre champs ; un fichier déposé à la main pouvait publier une autre définition. **Correction** : (a) le journal de `ecrire` consigne désormais le nom de la sauvegarde, en plus de son empreinte et de l'état d'avant écriture ; `restaurer` exige cette ligne (D10) ; (b) aucun champ étranger et état recalculé égal à l'état consigné (D11) ; (c) nom, nœuds, connexions, autres réglages, politique, archivage, données et contenu publié lus en direct identiques à la sauvegarde : seuls la liste d'appelants et le retrait ou le retard de publication peuvent différer (D12). D9 inchangé. La restauration automatique de `ecrire` n'est pas changée.
+
+**Faux positifs de secret** : motifs `sk-`, `sbp_`, `sb_secret_` bornés, avec formes longues reconnues même collées à un mot ; règle dans `appels_lire_commun.ps1`, partagée. Détail et limite : notice §1. Changement par rapport à SEC-O1 §3 : **avis delta de SECURITY requis**. Les cas synthétiques `task-`, `risk-`, `disk-` et `kb_sbp_` ne sont plus détectés.
+
+**Type de champ** : chaque ligne de refus porte `CODE | noeud | champ=<type>`, vocabulaire fixe ; ni valeur ni nom de clé.
+
+**Preuves (hors ligne) [V]** : `appels` avant : 94 tests, 0 échec ; après : **158 tests (C 74, D 83, P 1), 0 échec** ; `n8n_acces` : **1366 / 1366**. Fichier de tests : 141 lignes ajoutées, 0 retirée, aucun attendu modifié ; chaînes synthétiques composées dans le test. Non exécutés : suite PG (aucun fichier PG touché) ; nouveaux tests contre l'ancien code ; tout n8n ou PostgreSQL réel. Aucun refus d'outil.
+
+| Fichier (copie de travail = blob de `639d737`) | SHA-256 |
+|---|---|
+| `outils\appels_lire_commun.ps1` (modifié) | `faf31311efec8432e5f289cff115b03d3c851f3bd1747fd58229bbfc7cee1e5d` |
+| `outils\appels_ajouter_appelants_commun.ps1` (modifié ; changera avec l'emplacement) | `0a68d11b76bfc1153f92476716f15c5d47dd63fdeab9f48f793c06c356fecdab` |
+| `outils\APPELS_LISEZMOI.md` (modifié) | `004952f338ab6cf2d121b5da55113008dcc8f0832471d6282d8b5fcae4261a9d` |
+| `preparation\AGENTS\appels\tests_hors_ligne_appels.ps1` (modifié) | `95a60f2bde53168c0a0f906d790e5e3e9c5c144fd9760b938d33e4a236eb39c7` |
+| Inchangés : `outils\appels_lire.ps1` | `3da1c62513f43cd02d0412d0e633599ab71a87109c2529489b36278f7dc87aef` |
+| `outils\appels_ajouter_appelants.ps1` | `b67c07343994250e6e973422d2e2dbbebdf7604c43a4c2a93c2cc34e9b61a426` |
+| `outils\n8n_acces.ps1` | `ea5a8b9bd2169cc7c2e39b62c8d760a51e1c47ec357e5d8cb10f16097f5f1714` |
+| `outils\n8n_acces_commun.ps1` | `d86ca5b67daf7095dbc0c9e5563b3b94ada556358beab2b5e78fa81be2ad6f78` |
+| `outils\pg_acces_commun.ps1` | `556704b8e223ed4b088c14ce26d9498486ac5883fbfd4e68aaa0a7fe813d3d22` |
+| `outils\pg_acces.ps1` | `50f769fac10f1a0ea74d006a832e87b6e4a4ecf6bcc91265ef23a89396f46afd` |
+
+Ces empreintes remplacent, pour les fichiers modifiés, celles du §7. `AppelsEmplacement` reste `A_COMPLETER_EMPLACEMENT`.
+
+**Limites** : si l'instance modifie autre chose que la liste ou la publication, `restaurer` refuse (retour à ZEUS et Kris) ; le journal et les sauvegardes restent inscriptibles par le même compte Windows (une trace fabriquée ne permet toutefois que la définition lue en direct) ; un secret collé à un mot et hors des formes longues n'est pas vu.
+
+**Prochaine action** : QUALYS rejoue `appels` et ses cas adverses C et D ; SECURITY rend un avis delta (motifs, D10 à D12, nouvelles empreintes, dont celle de `appels_lire_commun.ps1` à comparer avant le lancement unique) ; fusion par ZEUS.
