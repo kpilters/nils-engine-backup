@@ -2863,6 +2863,55 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Objectif** : éprouver l'intelligence combinée ENGINE/JEV/GraphRAG avant le gel de la version A. **MNÉMO** : exclusivement PSYCHÉ ; MN-A en sommeil jusqu'à la convergence.
 - **Séance SQL** : à finaliser, avec l'échéance SYNTH-E1 si qualifiée et sans dépendance active.
 
+## D-259. Annulation d'APP-4 relancée avec la liste de ZEUS ; lecture de `C8…` ; contrats JEV
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [V ZEUS, `git diff --name-status 5128fd9 HEAD -- preparation/K2 outils`] : APP-4 a changé sept fichiers et ajouté deux tests sous `preparation/K2/campagnes` ; les changements sous `outils` viennent de `C8` (GR-PUB-C8), non d'APP-4. Arbre `revert-app4` mis à jour avec `main`.
+- [D HÉPHAÏSTOS] : `-Mode lire` de `C8GrPyxjt2ZQcyGs` : code 0, non publié, état `6f677736…f146`, aucune condition non remplie. Publication toujours non autorisée (P-3 à P-6).
+- **Échéance SYNTH-E1** : qualifiée, revue, sans dépendance connue ; K-1 remplie (commit `main`) ; K-2 à confirmer par Kris au moment du geste.
+- **Lancé** : DEVOS (annulation) ; ATHÉNA (contrats FLASH et FOCUS, intégration ENGINE/JEV/GraphRAG, demande ciblée au responsable historique si nécessaire).
+
+## D-260. Contrats FLASH et FOCUS lus ; chemin d'épreuve ENGINE/JEV/GraphRAG proposé
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/HYB-03_integration_ENGINE_JEV_GRAPHRAG.md`, `DEMANDE_JEV.md` (à transmettre par Kris).
+- [D ATHÉNA] : les contrats sont des questionnaires, sans format de requête ni règle « non net » ; ils renvoient la lecture à `qualif_flash_focus.mjs` (non ouvert) ; aucun champ ne sépare sûrement difficulté, explication et demande d'exercice ; règle de choix du FOCUS à revoir avant tirage ; avant le gel : S2, S3, puis G1 (intention seule variable sur `kg_consulter`), puis G2 sous GO distinct ; K-J1 chiffré (324 appels au plus, 0,10 USD).
+- **ZEUS** : le fichier désigné par les contrats comme lecteur est « le décodeur » autorisé par D-258 ; lecture mandatée nommément, sans cas, attendus ni résultats.
+- **Écarts d'ATHÉNA** : recherche récursive de noms sur `NILS SHARED` ; recherche de contenu depuis la racine du dépôt.
+- **Lancé** : ATHÉNA (décodeur), QUALYS (relecture de la table et de la règle de FOCUS), SECURITY (avis de début du chantier JEV).
+
+## D-261. Annulation d'APP-4 réalisée sur sa branche ; tests et avis lancés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [D DEVOS] : commit `8357175` sur `eng/v2-revert-app4` : sept fichiers restaurés à `5128fd9`, deux tests retirés ; appelant égal à la référence APP-3 `132ea866…` ; suites 344 et 1366 sans échec. Aucun refus. Non fusionné.
+- **Lancé** : QUALYS (rejeu) et SECURITY (avis), conditions de D-248 avant fusion.
+
+## D-262. Refus superflu en QUAL-A1 : relance sans l'action (doctrine §3)
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS.
+- **Action refusée** : `git ls-tree` sur le commit de référence, second moyen de contrôle ajouté par QUALYS. **Motif affiché** : contrôle automatique, « Destructive or Unwanted Actions ».
+- **Justification** : (a) superflue : l'égalité demandée était déjà établie (`git diff --quiet` en code 0) ; (b) aucun critère de sortie n'en dépend ; (c) lecture sans secret, droit, donnée, production ni protection ; (d) aucune écriture distante ; (e) premier refus de la mission.
+- **Exclu** : `git ls-tree` et tout autre contrôle croisé de ces contenus. La notice `A1_annulation.md` sera commitée avec les rapports.
+- À signaler à Kris au prochain compte rendu.
+
+## D-263. Décodeur JEV lu ; format de requête manquant
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `HYB-03` v2, `DEMANDE_JEV.md` v2.
+- [D ATHÉNA] : décodeur `qualif_flash_focus.mjs` sans cas ni attendus ; révision `ff-v0-2026-11-26`, seuils (choix net à 0,70 avec écart 0,25), « non net » nul ; **le format de la requête n'est donné par aucune pièce lue** : préalable technique de l'épreuve réelle. Demande ciblée à transmettre au responsable historique de JEV.
+
+## D-264. Avis SECURITY de début du chantier JEV : autorisé sous conditions ; annulation autorisée sous conditions
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/SEC-JEV-CHANTIER_avis.md`, `.worktrees/revert-app4/preparation/MNEMO/SEC-A1_avis.md`.
+- [D SECURITY, JEV] : un seul moyen d'appel admis : un lanceur local que Kris exécute avec sa clé, hors de Claude ; 325 requêtes prévues, plafond 350 et 0,10 USD ; S2 jusqu'au 17/12, G1 jusqu'au 10/12 ; réserves J-a à J-g.
+- **J-e, à retenir pour tous les mandats** : le `node` du PATH résout vers un binaire d'Hermes ; **interdit** ; Node épinglé obligatoire.
+- [D SECURITY, annulation] : fusion de `8357175` autorisée sous C-1 à C-4 (verdict QUALYS) ; un test du carnet V2 échouera après fusion pour cette seule cause.
+
+## D-265. Table de correspondance et règle de FOCUS adoptées avant tout tirage
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/QUAL-J_relecture.md`, `QUAL-J_cas.md` v2.
+- [D QUALYS] : règle de FOCUS adoptée (Information si piste en cours, Intention sinon ; Conversation non éprouvé, ce qui sera publié) ; table adoptée avec huit amendements de déterminisme ; cas et attendus inchangés.
+- **`HYB-03` v2 gelé** : toute modification arrête la campagne avant tirage.
+- Préalables avant tirage : GO K-J1 et format de requête ; vérification des noms de champs ; ratification par les responsables JEV et CORE ; script de recalcul ; seconde annotation.
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
