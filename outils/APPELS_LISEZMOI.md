@@ -26,16 +26,16 @@ Deux outils distincts (SEC-KRIS07 : « une autorisation, oui ; un seul outil, no
 | Cible unique | `QsgMYbHgIoSNeYG2` |
 | Appelant attendu avant écriture (seul) | `crSYXfMwpLb9zhEN` |
 | Ajouts | `YyaAmB39959DcXtH` et l'emplacement de recette |
-| Emplacement | `A_COMPLETER_EMPLACEMENT` : **non fixé à la livraison, écriture refusée (D2)** |
+| Emplacement | `7DOJzipKe6FNqAPJ` (`NILS ENGINE — Conducteur emplacement stable`, relu inactif le 03/12/2026) |
 
-### Fixer l'emplacement sans élargir
+### Emplacement fixé sans élargir
 
-1. HÉPHAÏSTOS crée l'emplacement dans notre périmètre (`n8n_acces creer` : préfixe `NILS ENGINE`, tag, inactif).
-2. Il le relit (`n8n_acces lire`) : nom, tag, `active` faux ; preuve jointe au mandat.
-3. DEVOS remplace la seule constante `AppelsEmplacement` dans `appels_ajouter_appelants_commun.ps1`, par un commit d'une ligne.
-4. SECURITY revoit ce diff et la nouvelle empreinte ; fusion.
+1. HÉPHAÏSTOS a créé l'emplacement dans notre périmètre (`n8n_acces creer` : préfixe `NILS ENGINE`, tag, inactif).
+2. Il l'a relu (`n8n_acces lire`) : nom, tag, `active` faux, appelant `4U4zWJNCNq1GNvk3` seul ; preuve : `preparation\CONVERGENCE_V2\V2-EMPL_rapport.md`.
+3. DEVOS a remplacé la seule valeur de la constante `AppelsEmplacement` dans `appels_ajouter_appelants_commun.ps1`.
+4. Reste à faire avant tout lancement : QUALYS rejoue la suite ; SECURITY revoit ce diff et la nouvelle empreinte ; fusion.
 
-L'outil ne reçoit aucun identifiant au lancement. Il refuse la constante non complétée, mal formée (16 lettres ou chiffres) ou égale à un identifiant connu. Il ne lit pas l'emplacement : il n'émet rien hors de la cible (SEC-O1 E3) ; périmètre et inactivité sont établis par les étapes 2 et 4.
+L'outil ne reçoit aucun identifiant au lancement. Il refuse (D2) une constante non complétée, mal formée (16 lettres ou chiffres) ou égale à un identifiant connu. Il ne lit pas l'emplacement : il n'émet rien hors de la cible (SEC-O1 E3) ; périmètre et inactivité sont établis par la preuve de l'étape 2, à sa date, et par la revue de l'étape 4.
 
 ### Ce que `restaurer` accepte
 

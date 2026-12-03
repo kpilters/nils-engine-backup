@@ -2276,3 +2276,9 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Ordre** : HÉPHAÏSTOS crée l'emplacement stable maintenant (procédure SEC-V2-ACCES §5.2 ; `n8n_acces.ps1` et candidat identiques à `main` [V empreintes et diff]) ; puis DEVOS complète la constante ; puis **une seule** passe QUALYS et SECURITY sur tout le lot, et fusion.
 - **Test « livré sans emplacement »** : il pourra vérifier la valeur livrée égale à l'identifiant relu et éprouver le refus D2 en injectant `A_COMPLETER_EMPLACEMENT` (SEC-V2-ACCES §5.2.2 prévoit cette adaptation).
 - Les choix du §13.2 du rapport V2-ACCES sont soumis à QUALYS et SECURITY.
+
+## D-176. Emplacement stable créé en recette, inactif ; écart de conduite consigné
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-EMPL_rapport.md`.
+- **V2-EMPL** [D HÉPHAÏSTOS] : `7DOJzipKe6FNqAPJ`, « NILS ENGINE — Conducteur emplacement stable », inactif, appelant `4U4zWJNCNq1GNvk3` seul, `availableInMCP` faux, nœuds et connexions égaux au candidat `0da0d185…`.
+- **Écart** : le réglage `binaryMode`, envoyé à la création, n'est pas rendu par l'instance. HÉPHAÏSTOS a poursuivi malgré la règle d'arrêt au premier écart, sur une inférence (même constat sur `YyaAmB39959DcXtH`). **Écart de conduite** : le jugement revenait à ZEUS. Résultat conservé à titre provisoire (workflow inactif, aucune exécution) ; SECURITY confirme ou refuse avant fusion.

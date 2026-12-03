@@ -12,7 +12,7 @@ $script:AppelsAjoutCandidat = 'YyaAmB39959DcXtH'
 # EMPLACEMENT DE RECETTE INACTIF : a completer ICI, et nulle part ailleurs, par un commit relu par SECURITY, apres sa creation par HEPHAISTOS dans notre
 # perimetre (n8n_acces creer ; puis n8n_acces lire : prefixe NILS ENGINE, tag nils-engine, inactif, preuve jointe au mandat). Tant que la valeur n'est
 # pas completee, les modes ecrire sont refuses. Aucun parametre ne permet de la donner au lancement.
-$script:AppelsEmplacement = 'A_COMPLETER_EMPLACEMENT'
+$script:AppelsEmplacement = '7DOJzipKe6FNqAPJ'
 # Identifiants connus qui ne peuvent jamais etre l'emplacement.
 $script:AppelsIdsConnus = @('QsgMYbHgIoSNeYG2', 'C8GrPyxjt2ZQcyGs', 'ahNoCB9QJL9cEMRG', 'sTxAGrW9Zt5mpnQn', 'crSYXfMwpLb9zhEN', 'YyaAmB39959DcXtH', 'P1MhMlCMDulRBcu4', 'OEwRQPincYgeh6m9', '4U4zWJNCNq1GNvk3', 'fgMUFyq8iDMgbmjS', 'tldnCqO3wxXzB1Nx')
 $script:AppelsModes = @('lire', 'ecrire', 'restaurer')

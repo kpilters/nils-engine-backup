@@ -258,9 +258,9 @@ T 'C' 'le transport reel reutilise ne suit aucune redirection ; module n8n charg
 
 # ================================================================== D : outil d'ecriture
 T 'D' 'parametres de l outil : Mode, GoRef, EtatAttendu, Sauvegarde, EmpreinteSauvegarde ; aucun parametre de cible' { (@(Get-Params 'outils\appels_ajouter_appelants.ps1') -join ',') -ceq 'Mode,GoRef,EtatAttendu,Sauvegarde,EmpreinteSauvegarde' }
-T 'D' 'livre sans emplacement : ecrire refuse (D2) sans aucune requete' {
-    $script:AppelsEmplacement = $EmplLivre; Reset-Sim; $r = Ecrire; $script:AppelsEmplacement = $Empl
-    ($EmplLivre -ceq 'A_COMPLETER_EMPLACEMENT') -and ($r.Code -eq 2) -and ($r.Texte -match 'REFUS D2') -and ($script:Sim.Req.Count -eq 0)
+T 'D' 'emplacement livre = 7DOJzipKe6FNqAPJ ; non complete : ecrire refuse (D2) sans aucune requete' {
+    $script:AppelsEmplacement = 'A_COMPLETER_EMPLACEMENT'; Reset-Sim; $r = Ecrire; $script:AppelsEmplacement = $Empl
+    ($EmplLivre -ceq '7DOJzipKe6FNqAPJ') -and ($r.Code -eq 2) -and ($r.Texte -match 'REFUS D2') -and ($script:Sim.Req.Count -eq 0)
 }
 T 'D' 'emplacement egal a un identifiant connu ou mal forme : refus D2' {
     $ok = $true
