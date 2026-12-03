@@ -192,6 +192,14 @@ GO 3. Commun à toutes les missions : pas de production, pas d'outil `mcp__`, au
 - **Démontre** : les points 1 à 7 et 9 de F3. Le point 8 relève du volet réel.
 - **Mandat de lancement (ZEUS, 29/11)** : GO 0 ; lecture de L et S par ATLAS (Glob, Read ciblé, Grep sur fichiers nommés) ; écriture dans `etudes/ATLAS-E01/` seulement ; aucun Skill trouvé dans G:, aucun Skill distant ni connecteur (A4-ter) ; corpus non classés et `06_SECURITY/rapports_detailles/` : chemin seul. Limite d'effort : une passe documentaire, puis position écrite (`ETUDE.md`) et demandes de consultation (`consultations/DEMANDES.md`) ; ATLAS ne lance aucune consultation. Critère de sortie de la passe 1 : position remise, avec existant classé (fonctionne, inexploité, à adapter, à développer, irréalisable, à vérifier).
 
+## Maintenance de NILS FACTORY — à capitaliser, non planifiée (D-204, 03/12/2026)
+
+Aucune étude ni règle nouvelle maintenant (Kris). Matière à reprendre le moment venu :
+- Refus du contrôle automatique du 03/12 : D-170, D-172, D-179, D-181, D-186, D-193, D-203.
+- Plusieurs suivent une commande composée par un agent, avec une instruction ou une forme interdite par son mandat. La consigne écrite « un programme par commande » ne l'empêche pas à elle seule ; les règles de permissions proposées n'empêchent pas les tubes.
+- Pistes à examiner plus tard, non retenues : commande outillée unique pour les empreintes et les contrôles courants ; contrôle avant exécution.
+- Un refus peut aussi frapper une commande de lecture sans écart apparent (D-181).
+
 ## Missions indépendantes des blocages de sécurité
 
 Elles sont toutes documentaires, sous GO 0.

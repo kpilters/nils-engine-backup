@@ -2477,3 +2477,9 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Effet** : contrôle après coup non acquis, donc **aucune fenêtre**. Ce n'est pas un veto de fond. ZEUS ne recalcule pas à la place de SECURITY et ne le confie à personne.
 - **Mesure de ZEUS** : les mandats donnent désormais la forme exacte à employer pour une empreinte : un fichier par appel, sans mise en forme.
 - **Ouvert** : autorisation de reprise demandée à Kris.
+
+## D-204. Kris autorise la reprise de SEC-CHARGE ; incident à capitaliser, sans nouvelle règle
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **Texte** : « J'autorise SECURITY à reprendre SEC-CHARGE en local et en lecture seule : un programme par appel, sans tube ni enchaînement ; empreintes des fichiers du chargement recalculées un fichier par appel, sans reprendre la commande refusée ; puis à rendre ses avis sur les trois points. Arrêt au premier nouveau refus. » « Capitalise sur cet incident pour la future maintenance de NILS FACTORY. Je ne souhaite pas ajouter de nouvelles règles ou lancer une nouvelle étude maintenant. Poursuis les travaux engagés. »
+- **Effet** : incident noté au `BACKLOG.md` (maintenance de NILS FACTORY, non planifiée). La vérification annoncée du seul fichier `QUAL-V2-ACCES.md` (motif ressemblant à un secret) reste à faire, hors de cette reprise.
