@@ -3,6 +3,7 @@
 // Lecture de fichiers seulement ; aucune écriture, aucun réseau, aucune empreinte.
 import fs from 'node:fs';
 import path from 'node:path';
+import { lireSection } from './requete.mjs';
 
 export const MODELE = 'jev-1.14.0';
 export const REVISION = 'ff-v0-2026-11-26';
@@ -50,24 +51,11 @@ export function chargerComposants(chemin) {
   return { dossier, contrats, parametres, ignores };
 }
 
-// FORME SUPPOSÉE de la section « questions » d'un contrat (non constatée : les contrats ne sont pas lus par DEVOS avant l'exécution sur copie) :
-//   objet { <champ>: définition } ou liste [ { champ | id | name, … } ] ; définition.type = 'choice' | 'noul' ;
-//   valeurs d'un choix sous « options », « choices », « criteria », « values » ou « valeurs » : liste de textes (ou d'objets { value | id | name | valeur }) ou objet dont les clés sont les valeurs.
-// Toute forme non reconnue : arrêt « contrat illisible », sans adaptation silencieuse.
-export function enumerations(contrat) {
-  const q = contrat && contrat.questions;
-  const paires = Array.isArray(q) ? q.map(d => [d && (d.champ ?? d.id ?? d.name), d]) : estObjet(q) ? Object.entries(q) : [];
-  if (!paires.length) throw new Arret('contrat', 'section « questions » non reconnue');
-  const r = {};
-  for (const [champ, d] of paires) {
-    if (typeof champ !== 'string' || !estObjet(d) || (d.type !== 'choice' && d.type !== 'noul')) throw new Arret('contrat', 'définition de champ non reconnue');
-    if (d.type === 'noul') { r[champ] = { type: 'noul', valeurs: null }; continue; }
-    const v = d.options ?? d.choices ?? d.criteria ?? d.values ?? d.valeurs;
-    const valeurs = Array.isArray(v) ? v.map(z => (typeof z === 'string' ? z : z && (z.value ?? z.id ?? z.name ?? z.valeur))) : estObjet(v) ? Object.keys(v) : [];
-    if (!valeurs.length || valeurs.some(z => typeof z !== 'string')) throw new Arret('contrat', 'énumération non reconnue');
-    r[champ] = { type: 'choice', valeurs };
-  }
-  return r;
+// Types et valeurs des champs d'un contrat. La forme (fermée) est celle de requete.mjs, lireSection ; tout écart : arrêt nommant le contrat, sans adaptation.
+export function enumerations(contrat, nom) {
+  const lu = lireSection(contrat);
+  if (lu.ecart) throw new Arret('contrat', (FICHIERS_CONTRATS[nom] || 'sans nom') + ' : ' + lu.ecart);
+  return Object.fromEntries(Object.entries(lu.section).map(([champ, d]) => [champ, d.type === 'noul' ? { type: 'noul', valeurs: null } : { type: 'choice', valeurs: Object.keys(d.criteria) }]));
 }
 
 // Avant tout cas : révision du décodeur, révision et modèle des quatre contrats. Retourne les énumérations par contrat.
@@ -78,7 +66,7 @@ export function verifierIdentite(decodeur, contrats) {
     const c = contrats[k];
     if (!c || c.revision !== REVISION) throw new Arret('revision', 'contrat ' + k);
     if (c.modele !== MODELE) throw new Arret('modele', 'contrat ' + k);
-    r[k] = enumerations(c);
+    r[k] = enumerations(c, k);
   }
   return r;
 }

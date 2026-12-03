@@ -2,7 +2,7 @@
 // Seuls les noms de champs et de valeurs écrits dans HYB-03 figurent ici. Les seuils sont ceux du décodeur : ce module ne lit jamais « candidat » ni une probabilité.
 // Hors périmètre : S3, notation, appel au graphe.
 import { Arret } from './assemblage.mjs';
-import { present } from './requete.mjs';
+import { present, choisirFocus } from './requete.mjs';
 
 export const VERSION_TABLE = 'nils.hl.table@1';
 const REPONSES = ['question_en_attente', 'option_1', 'option_2', 'option_3', 'option_4', 'oui_non', 'ne_sait_pas', 'autre_precision'];
@@ -41,11 +41,14 @@ export function appliquer(lecture, contexte) {
   const focus = ok('focus') && lecture.focus ? lecture.focus : {};
   const famille = ok('focus') ? focus.famille : null;
   const intn = famille === 'intention' ? focus : {}, info = famille === 'information' ? focus : {};
+  // T1 et QUAL-J §3 (revue HYB-S1, T-1) : FOCUS absent, en erreur ou indisponible : les champs de la famille DEMANDÉE sont absents et comptés.
+  // La famille demandée est celle de l'appel ; sans appel, celle du contexte (HYB-03 §3, F1 : Information ; sinon Intention).
+  const demandee = famille || (lecture.appels && lecture.appels.focus && lecture.appels.focus.famille) || choisirFocus({ piste, offre }).famille;
   const choix = (o, branche, k) => { const v = o[k] && typeof o[k].choix === 'string' ? o[k].choix : null; if (v === null) absents.push(branche + '.' + k); return v; };
   const noul = (o, branche, k) => { const v = o[k] ? o[k].v : null; if (v !== true && v !== false) { absents.push(branche + '.' + k); return null; } return v; };
   const f = {}; for (const k of Object.keys(NOMS.flash)) f[k] = k === 'demande_directe' ? noul(flash, 'flash', k) : choix(flash, 'flash', k);
-  const i = famille === 'intention' ? { decision: choix(intn, 'focus', 'decision'), refus_portee: choix(intn, 'focus', 'refus_portee'), report: noul(intn, 'focus', 'report') } : { decision: null, refus_portee: null, report: null };
-  const n = famille === 'information' ? { correction: choix(info, 'focus', 'correction'), invalidation: choix(info, 'focus', 'invalidation') } : { correction: null, invalidation: null };
+  const i = demandee === 'intention' ? { decision: choix(intn, 'focus', 'decision'), refus_portee: choix(intn, 'focus', 'refus_portee'), report: noul(intn, 'focus', 'report') } : { decision: null, refus_portee: null, report: null };
+  const n = demandee === 'information' ? { correction: choix(info, 'focus', 'correction'), invalidation: choix(info, 'focus', 'invalidation') } : { correction: null, invalidation: null };
 
   // decision de FLASH et de FOCUS Intention : un refus ou un report prime ; accord retenu seulement sans valeur nette contraire (T2).
   const decisions = [f.decision, i.decision].filter(v => v !== null);

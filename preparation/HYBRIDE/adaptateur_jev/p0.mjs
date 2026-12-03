@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as JEV from './qualif_flash_focus.mjs';
 import { Arret, MODELE, GARDES, chargerComposants, verifierIdentite, assembler } from './assemblage.mjs';
-import { COMPOSITIONS, lireCas, choisirFocus, construireRequetes } from './requete.mjs';
+import { COMPOSITIONS, lireCas, choisirFocus, construireRequetes, lireSection } from './requete.mjs';
 import { NOMS, verifierNoms, appliquer } from './table.mjs';
 
 let envois = 0;
@@ -76,7 +76,10 @@ cas('flash_seul_en_panne', () => { const { lecture, r } = lire(OFFRE, { erreur: 
 cas('focus_seul_en_panne', () => { const { lecture, r } = lire(undefined, { porte: 'corriger' }, { erreur: 'inventee' }); exige(lecture.statut === 'ok' && lecture.focus === null && r.intention.ligne === 'K8', 'FLASH reste'); });
 cas('modele_different', () => { for (const model of ['modele-invente', undefined]) { let code = null; try { lire(undefined, { brute: { model, answers: reponses('flash', { porte: 'corriger' }) } }, null); } catch (e) { code = e instanceof Arret ? e.code : 'autre'; } exige(code === 'modele', 'arrêt attendu, aucune bascule'); } });
 
-cas('T2_accord_contredit', () => { const { r } = lire(OFFRE, { decision: 'accepte' }, { decision: 'aucune' }); exige(r.comptes.conflits.includes('decision:accord_contre_autre_valeur') && r.attente === null && r.offre.categorie === 'indeterminee', 'signal absent, compté'); });
+for (const [famille, contexte, champs] of [['information', PISTE, ['focus.correction', 'focus.invalidation']], ['intention', OFFRE, ['focus.decision', 'focus.refus_portee', 'focus.report']]])
+  cas('T1_focus_absent_ou_en_panne_' + famille, () => { for (const G of [null, { erreur: 'inventee' }, { brute: { model: MODELE } }]) { const { r, famille: f } = lire(contexte, { porte: 'corriger' }, G); exige(f === famille && memes(r.comptes.champs_absents.filter(z => z.startsWith('focus.')), champs) && r.intention.ligne === 'K8', 'champs de la famille demandée comptés'); } });
+
+cas('T2_accord_contredit',() => { const { r } = lire(OFFRE, { decision: 'accepte' }, { decision: 'aucune' }); exige(r.comptes.conflits.includes('decision:accord_contre_autre_valeur') && r.attente === null && r.offre.categorie === 'indeterminee', 'signal absent, compté'); });
 cas('T2_refus_prime', () => { const { r } = lire(OFFRE, { decision: 'accepte' }, { decision: 'refus' }); exige(!r.comptes.conflits.length && r.signaux.R && r.offre.categorie === 'refusee' && r.exercice_interdit && r.attente === null, 'refus prime'); });
 cas('T3_reponse_contre_nouveau', () => { const { r } = lire(QUESTION, { repond_a: 'option_1', fil: 'nouveau' }, null); exige(r.signaux.rupture_ou_reponse === null && r.comptes.conflits.includes('repond_a_contre_fil'), 'contradiction'); });
 cas('T3_autre_sujet_contre_reponse', () => { const { r } = lire(QUESTION, { repond_a: 'autre_sujet', fil: 'reponse' }, null); exige(r.signaux.rupture_ou_reponse === null && r.comptes.conflits.includes('repond_a_contre_fil'), 'contradiction'); });
@@ -104,7 +107,7 @@ for (const composition of COMPOSITIONS) cas('composition_' + composition, () => 
   const entree = { id: 'p0-c', message: 'Message inventé.', contexte: Object.assign({}, QUESTION, OFFRE, PISTE) };
   const q = construireRequetes(entree, composition, INVENTES, composants.contrats);
   for (const corps of [q.flash, q.focus.corps]) { exige(memes(Object.keys(corps), ['model', 'state', 'questions']) && corps.model === MODELE && corps.state.message === entree.message, 'forme du corps'); exige(!JSON.stringify(corps.state).includes('offre inventée') && !JSON.stringify(corps.state).includes('piste inventée'), 'offre ou piste envoyée'); }
-  exige(memes(q.flash.questions, composants.contrats.flash.questions) && memes(q.focus.corps.questions, composants.contrats[q.focus.famille].questions), 'questions réécrites');
+  exige(memes(q.flash.questions, lireSection(composants.contrats.flash).section) && memes(q.focus.corps.questions, lireSection(composants.contrats[q.focus.famille]).section), 'questions réécrites');
   exige(refuse(() => construireRequetes(entree, composition, { absences: {}, constantes: {} }, composants.contrats)), 'paramètre manquant admis');
 });
 cas('refus_de_construction', () => { exige(refuse(() => construireRequetes({ id: 'a', message: 'm' }, undefined, INVENTES, composants.contrats)), 'sans composition'); exige(refuse(() => construireRequetes({ id: 'a', message: 'm', contexte: { autre: 1 } }, 'liste_avis', INVENTES, composants.contrats)), 'clé inconnue'); });

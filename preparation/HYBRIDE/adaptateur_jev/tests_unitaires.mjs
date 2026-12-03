@@ -18,17 +18,21 @@ const t = (nom, f) => { try { f(); res.push([nom, true, '']); } catch (e) { res.
 const arret = (f, code) => { try { f(); return false; } catch (e) { return e instanceof Arret && (!code || e.code === code); } };
 const refus = f => { try { f(); return false; } catch (e) { return /^refus/.test(e.message); } };
 
-const contrat = champs => ({ revision: REVISION, modele: MODELE, seuils: { invente: 1 }, questions: Object.fromEntries(Object.entries(champs).map(([k, v]) => [k, v ? { type: 'choice', options: v } : { type: 'noul' }])) });
+// contrats INVENTÉS à la forme constatée (requete.mjs, lireSection) ; consignes et définitions de remplissage
+const champ = v => (v ? { type: 'choice', instructions: 'consigne inventée', criteria: Object.fromEntries(v.map(z => [z, 'définition inventée'])) } : { type: 'noul', instructions: 'consigne inventée' });
+const contrat = champs => ({ version: 'invente-v0', revision: REVISION, modele: MODELE, note: 'note inventée', variantes: { fr: Object.fromEntries(Object.entries(champs).map(([k, v]) => [k, champ(v)])) }, seuils: { invente: 1 } });
 const CONTRATS = () => ({ flash: contrat(NOMS.flash), intention: contrat(NOMS.intention), information: contrat(NOMS.information), conversation: contrat({ dependance: null }) });
 const DEC = { REVISION };
 const ENUMS = verifierIdentite(DEC, CONTRATS());
 
 // ---- constructions ----
 const PARAMS = { absences: { echanges_precedents: [], question_en_attente: 'absence_inventee', derniere_reponse_type: 'a1', en_cours: 'a2', options_en_attente: 'a3' }, constantes: { onglet: 'c1', theme_choisi: 'c2' } };
+// « eos_diagnostic » est un vocabulaire d'ENGINE, non de JEV : clé de session.questions lue par le conducteur (V04_2R/src/comprehension_v04.js, filtres des questions ouvertes,
+// entré au dépôt avec ENG-09 étape 2) et seule « cle » admise par mesure/entree_cas.js. Ici : texte synthétique dont on vérifie qu'il n'est jamais envoyé.
 const CAS = { id: 'u-1', message: 'Message inventé.', contexte: { echanges_precedents: [{ golfeur: 'g', nils: 'n' }], question_en_attente: { texte: 'Question inventée ?', cle: 'eos_diagnostic', reponses: ['x'] }, offre_exercice_en_attente: 'OFFRE_S', piste_en_cours: 'PISTE_S' } };
 t('requête : corps { model, state, questions } ; section transmise sans réécriture, sans seuils ; offre et piste jamais envoyées ; contexte hors message', () => {
   const c = CONTRATS(), q = construireRequetes(CAS, 'liste_avis', PARAMS, c);
-  exige(memes(Object.keys(q.flash), ['model', 'state', 'questions']) && q.flash.model === MODELE && memes(q.flash.questions, c.flash.questions) && memes(q.focus.corps.questions, c.information.questions) && q.focus.famille === 'information' && q.focus.ligne === 'F1', 'corps');
+  exige(memes(Object.keys(q.flash), ['model', 'state', 'questions']) && q.flash.model === MODELE && memes(q.flash.questions, c.flash.variantes.fr) && memes(q.focus.corps.questions, c.information.variantes.fr) && q.focus.famille === 'information' && q.focus.ligne === 'F1', 'corps');
   exige(memes(Object.keys(q.flash.state), ['message', 'echanges_precedents', 'question_en_attente']) && q.flash.state.message === CAS.message && q.flash.state.question_en_attente === 'Question inventée ?' && memes(q.flash.state.echanges_precedents, [{ golfeur: 'g', nils: 'n' }]), 'état');
   const s = JSON.stringify(q); exige(!s.includes('OFFRE_S') && !s.includes('PISTE_S') && !s.includes('eos_diagnostic') && !s.includes('seuils'), 'champ hors B.2');
 });
@@ -102,11 +106,46 @@ t('assemblage : arrêts (modèle absent ou différent, gardes différentes, fami
 t('identité et T6 : révision du décodeur, révision ou modèle d\'un contrat, forme non reconnue, nom de la table absent → arrêt', () => {
   exige(arret(() => verifierIdentite({ REVISION: 'autre' }, CONTRATS()), 'revision'), 'décodeur');
   for (const k of Object.keys(FICHIERS_CONTRATS)) { const a = CONTRATS(); a[k].revision = 'x'; const b = CONTRATS(); b[k].modele = 'x'; exige(arret(() => verifierIdentite(DEC, a), 'revision') && arret(() => verifierIdentite(DEC, b), 'modele'), k); }
-  exige(arret(() => enumerations({}), 'contrat') && arret(() => enumerations({ questions: { a: { type: 'autre' } } }), 'contrat') && arret(() => enumerations({ questions: { a: { type: 'choice' } } }), 'contrat'), 'forme');
-  exige(memes(enumerations({ questions: [{ champ: 'a', type: 'choice', values: [{ value: 'v' }] }, { id: 'b', type: 'choice', criteria: { w: 'x' } }] }), { a: { type: 'choice', valeurs: ['v'] }, b: { type: 'choice', valeurs: ['w'] } }), 'formes admises');
   exige(verifierNoms(ENUMS), 'témoin');
-  const sans = CONTRATS(); delete sans.flash.questions.porte; const val = CONTRATS(); val.intention.questions.refus_portee.options = ['proposition_en_attente'];
+  const sans = CONTRATS(); delete sans.flash.variantes.fr.porte; const val = CONTRATS(); val.intention.variantes.fr.refus_portee = champ(['proposition_en_attente']);
   exige(arret(() => verifierNoms(verifierIdentite(DEC, sans)), 'T6') && arret(() => verifierNoms(verifierIdentite(DEC, val)), 'T6'), 'T6');
+});
+
+// ---- forme des contrats : constatée et fermée ----
+t('forme des contrats : « variantes.fr » admise ; tout écart → arrêt « contrat » qui nomme le fichier, sans citer son contenu ; construction de requête refusée de même', () => {
+  const base = () => contrat({ a: ['v', 'w'], b: null });
+  exige(memes(enumerations(base(), 'flash'), { a: { type: 'choice', valeurs: ['v', 'w'] }, b: { type: 'noul', valeurs: null } }), 'témoin');
+  const f = c => c.variantes.fr;
+  const ECARTS = [
+    ['section à la racine sous « questions »', c => { c.questions = f(c); delete c.variantes; }], ['« questions » en plus', c => { c.questions = f(c); }], ['clé de premier niveau en plus', c => { c.autre = 1; }],
+    ...['version', 'revision', 'modele', 'note', 'variantes', 'seuils'].map(k => ['sans ' + k, c => { delete c[k]; }]), ['seuils non objet', c => { c.seuils = 1; }],
+    ['autre variante en plus', c => { c.variantes.en = f(c); }], ['autre variante seule', c => { c.variantes = { en: f(c) }; }], ['section vide', c => { c.variantes.fr = {}; }], ['section en liste', c => { c.variantes.fr = Object.values(f(c)); }],
+    ['type inconnu', c => { f(c).a.type = 'autre'; }], ['définition non objet', c => { f(c).a = 'x'; }], ['clé en plus dans une définition', c => { f(c).a.autre = 1; }], ['sans instructions', c => { delete f(c).b.instructions; }],
+    ['choix sans criteria', c => { delete f(c).a.criteria; }], ['valeurs sous « options »', c => { f(c).a.options = Object.keys(f(c).a.criteria); delete f(c).a.criteria; }], ['criteria en liste', c => { f(c).a.criteria = ['v']; }], ['criteria vide', c => { f(c).a.criteria = {}; }],
+    ['définition de valeur non texte', c => { f(c).a.criteria.v = 1; }], ['noul avec criteria', c => { f(c).b.criteria = { v: 'x' }; }]];
+  for (const [nom, alterer] of ECARTS) {
+    const c = base(); alterer(c);
+    let m = null; try { enumerations(c, 'flash'); } catch (e) { if (e instanceof Arret && e.code === 'contrat') m = e.message; }
+    exige(m !== null && m.includes(FICHIERS_CONTRATS.flash) && !m.includes('inventée'), nom + ' : ' + m);
+  }
+  for (const k of Object.keys(FICHIERS_CONTRATS)) { const c = CONTRATS(); c[k].variantes.autre = {}; let m = ''; try { verifierIdentite(DEC, c); } catch (e) { m = e.message; } exige(m.startsWith('ARRÊT contrat : ' + FICHIERS_CONTRATS[k] + ' : '), k + ' : ' + m); }
+  for (const k of ['flash', 'information']) { const c = CONTRATS(); delete c[k].variantes; let m = ''; try { construireRequetes(CAS, 'liste_avis', PARAMS, c); } catch (e) { m = e.message; } exige(m.startsWith('refus : contrat ' + k + ' : '), k + ' : ' + m); }
+});
+t('table, T1 : FOCUS absent, en erreur ou indisponible : champs de la famille demandée absents ET comptés (F1 Information ; F2, F3 Intention) ; aucune valeur notée ne change', () => {
+  const FAMILLES = [['information', Object.assign({}, P, O), ['focus.correction', 'focus.invalidation']], ['intention', O, ['focus.decision', 'focus.refus_portee', 'focus.report']], ['intention', Q, ['focus.decision', 'focus.refus_portee', 'focus.report']], ['intention', {}, ['focus.decision', 'focus.refus_portee', 'focus.report']]];
+  const sansComptes = r => { const o = Object.assign({}, r); delete o.comptes; delete o.conserves; return o; };
+  for (const [famille, ctx, champs] of FAMILLES) {
+    exige(choisirFocus(lireCas({ id: 'u', message: 'm', contexte: ctx })).famille === famille, 'famille demandée');
+    const temoin = appliquer(L({ porte: 'corriger' }, {}, famille), ctx);
+    for (const [etat, appel] of [['absent', null], ['en erreur', { famille, erreur: 'x' }], ['indisponible', { famille, brute: { model: MODELE } }]]) {
+      const lecture = assembler({ flash: br({ canned: { porte: { choix: 'corriger' } } }), focus: appel }, bouchon, ENUMS), r = appliquer(lecture, ctx);
+      exige(lecture.appels.focus.statut === (etat === 'absent' ? 'absent' : 'indisponible'), etat);
+      exige(memes(r.comptes.champs_absents.filter(z => z.startsWith('focus.')), champs), famille + ' ' + etat + ' : ' + r.comptes.champs_absents.filter(z => z.startsWith('focus.')));
+      exige(memes(sansComptes(r), sansComptes(temoin)), famille + ' ' + etat + ' : valeur modifiée');
+      exige(memes(appliquer(r.conserves, ctx), r), 'T7');
+    }
+    exige(memes(temoin.comptes.champs_absents.filter(z => z.startsWith('focus.')), champs), 'FOCUS ok sans champ : même comptage');
+  }
 });
 
 // ---- dossier des composants (J-4) : faux dépôt et lien fabriqués dans le dossier temporaire ----

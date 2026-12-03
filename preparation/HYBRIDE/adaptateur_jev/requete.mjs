@@ -1,6 +1,6 @@
 // NILS — HYB-S1 B.2 : construction des corps de requête JEV, hors ligne. Module pur : aucun fichier, aucun réseau, aucune horloge.
 // Format déclaré, jamais constaté : { model, state, questions }. Ni adresse d'envoi, ni en-tête, ni authentification. Rien n'est envoyé.
-// « questions » est la section de même nom du contrat chargé, transmise sans réécriture.
+// « questions » de la requête est la section des questions du contrat chargé (« variantes.fr »), transmise sans réécriture ; ni « seuils » ni métadonnée.
 // Les libellés d'absence et les constantes de composition viennent d'un fichier de paramètres du dossier temporaire, jamais de ce code. Valeur manquante : refus.
 
 export const MODELE = 'jev-1.14.0';
@@ -65,9 +65,32 @@ export function composerEtat(lu, composition, parametres) {
   return state;
 }
 
-function corps(state, contrat) {
-  if (!estObjet(contrat) || contrat.questions === undefined || contrat.questions === null) throw new Error('refus : contrat sans section « questions »');
-  return { model: MODELE, state: copie(state), questions: copie(contrat.questions) };
+// Forme d'un contrat FLASH ou FOCUS, constatée par lecture (HYB-S1, cycle de correction 1) et FERMÉE : tout écart est rendu, rien n'est adapté.
+//   premier niveau : exactement version, revision, modele, note, variantes, seuils ; variantes : exactement « fr » ; fr : { <champ> : définition }, non vide ;
+//   définition : { type: 'choice', instructions, criteria: { <valeur> : texte } } ou { type: 'noul', instructions }, sans autre clé.
+export const CLES_CONTRAT = ['version', 'revision', 'modele', 'note', 'variantes', 'seuils'];
+export const VARIANTE = 'fr';
+const exactes = (o, cles) => estObjet(o) && Object.keys(o).length === cles.length && cles.every(k => Object.prototype.hasOwnProperty.call(o, k));
+const texte = v => typeof v === 'string' && v.trim() !== '';
+// Rend { section } ou { ecart } ; « ecart » ne cite aucun contenu du contrat (au plus le rang du champ).
+export function lireSection(contrat) {
+  if (!exactes(contrat, CLES_CONTRAT)) return { ecart: 'clés de premier niveau non reconnues' };
+  if (!texte(contrat.version) || !texte(contrat.note) || !estObjet(contrat.seuils)) return { ecart: 'métadonnées non reconnues' };
+  if (!exactes(contrat.variantes, [VARIANTE])) return { ecart: 'section « variantes » non reconnue' };
+  const section = contrat.variantes[VARIANTE];
+  if (!estObjet(section) || !Object.keys(section).length) return { ecart: 'section « variantes.fr » non reconnue' };
+  for (const [i, d] of Object.values(section).entries()) {
+    const ou = ' (champ de rang ' + (i + 1) + ')';
+    if (!estObjet(d) || (d.type !== 'choice' && d.type !== 'noul') || !exactes(d, d.type === 'choice' ? ['type', 'instructions', 'criteria'] : ['type', 'instructions']) || !texte(d.instructions)) return { ecart: 'définition de champ non reconnue' + ou };
+    if (d.type === 'choice' && !(estObjet(d.criteria) && Object.keys(d.criteria).length && Object.values(d.criteria).every(texte))) return { ecart: 'énumération non reconnue' + ou };
+  }
+  return { section };
+}
+
+function corps(state, contrat, nom) {
+  const lu = lireSection(contrat);
+  if (lu.ecart) throw new Error('refus : contrat ' + nom + ' : ' + lu.ecart);
+  return { model: MODELE, state: copie(state), questions: copie(lu.section) };
 }
 
 // contrats : { flash, intention, information } chargés. Un FLASH et un FOCUS par cas.
@@ -75,5 +98,5 @@ export function construireRequetes(cas, composition, parametres, contrats) {
   const lu = lireCas(cas);
   const state = composerEtat(lu, composition, parametres);
   const f = choisirFocus(lu);
-  return { id: lu.id, composition, flash: corps(state, contrats.flash), focus: { famille: f.famille, ligne: f.ligne, corps: corps(state, contrats[f.famille]) } };
+  return { id: lu.id, composition, flash: corps(state, contrats.flash, 'flash'), focus: { famille: f.famille, ligne: f.ligne, corps: corps(state, contrats[f.famille], f.famille) } };
 }
