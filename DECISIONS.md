@@ -2536,3 +2536,9 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D documentation] : réglage de contexte possible **par agent** (`autoCompactWindow` dans la définition, version 2.1.296 ou plus) ; en mode auto, les règles d'autorisation larges sont écartées, les étroites restent. Rien d'essayé sur ce poste.
 - [D ATHÉNA] : rien de plus sur les quinze fiches ; avec le GraphRAG, contenus typés, droits portés par la source, consignes et valeurs insérées par le code, prose reformulée, contrôle gardé en filet. Arbitrages A-1 à A-3 **ouverts**.
 - **En cours** : SECURITY (doctrine, fichiers prêts à appliquer, procédure unique).
+
+## D-212. Paquet de maintenance refusé par QUALYS (cycle 1) ; correction en cours
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MAINTENANCE/QUAL-MAINT.md`.
+- [D QUALYS] : remise à Kris **refusée** : deux copies de définitions affaiblissent la règle « un programme par commande » au-delà de la doctrine ; la conduite de ZEUS après refus omet deux conditions ; application et retour arrière du script non essayables (confirmation au clavier). Vérifié : réglage préparé valide (36/2/213), 168 refus actuels conservés, aucune règle `allow` de commande.
+- **En cours** : correction par SECURITY (MAINT-03), puis requalification.

@@ -1,16 +1,28 @@
-# appliquer_maintenance.ps1 - Maintenance NILS FACTORY (MAINT-01 / MAINT-02)
-# A LANCER PAR KRIS SEUL, avec Windows PowerShell 5.1. Aucun agent ne doit le lancer.
+# appliquer_maintenance.ps1 - Maintenance NILS FACTORY (MAINT-01 / MAINT-02 / MAINT-03)
+# SUR LE DEPOT REEL : A LANCER PAR KRIS SEUL, avec Windows PowerShell 5.1. Aucun agent ne doit l'y lancer.
+# Un agent ne peut l'essayer que sur une arborescence factice, sur mandat.
 # Texte volontairement sans accents, pour un affichage correct sous Windows PowerShell 5.1.
 #
 # Le script ne touche jamais le reglage utilisateur, n'utilise pas le reseau,
 # ne fait aucun commit et ne supprime que les fichiers temoins qu'il reconnait.
+#
+# Parametres d'essai, REFUSES sur le depot reel :
+#   -ConfirmationEssai : remplace la confirmation tapee au clavier ;
+#   -SimulerEcart      : avec -Mode Appliquer, provoque un ecart apres la copie
+#                        pour essayer le retour arriere automatique.
+# Ils exigent une arborescence situee hors du depot reel et portant le fichier
+# ARBORESCENCE_FACTICE.txt avec le texte exact ARBORESCENCE FACTICE MAINT SANS VALEUR.
 
 [CmdletBinding()]
 param(
     [ValidateSet('Verifier', 'Appliquer', 'RetourArriere', 'Temoins', 'Nettoyer')]
     [string]$Mode = 'Verifier',
 
-    [string]$Racine = 'C:\NILS\nils-engine'
+    [string]$Racine = 'C:\NILS\nils-engine',
+
+    [switch]$ConfirmationEssai,
+
+    [switch]$SimulerEcart
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,6 +36,53 @@ if (-not (Test-Path -LiteralPath $Racine -PathType Container)) {
     exit 1
 }
 $Racine = (Resolve-Path -LiteralPath $Racine).ProviderPath.TrimEnd('\')
+
+# Renvoie $null si l'arborescence peut servir a un essai, sinon le motif du refus.
+# Au moindre doute (erreur de controle), c'est un refus.
+function Get-MotifRefusEssai([string]$Chemin) {
+    try {
+        if ($Chemin -notmatch '^[A-Za-z]:\\.') { return "chemin non local ou racine de disque" }
+        $essai = [System.IO.Path]::GetFullPath($Chemin).TrimEnd('\') + '\'
+        $reel = 'C:\NILS\nils-engine\'
+        $casse = [System.StringComparison]::OrdinalIgnoreCase
+        if ($essai.StartsWith($reel, $casse) -or $reel.StartsWith($essai, $casse)) {
+            return "-Racine designe le depot reel, un de ses dossiers ou un dossier qui le contient"
+        }
+        # Marqueur absent du depot reel : couvre les autres noms du meme dossier (lecteur substitue, nom court).
+        $marqueur = Join-Path $Chemin 'ARBORESCENCE_FACTICE.txt'
+        if (-not (Test-Path -LiteralPath $marqueur -PathType Leaf)) { return "marqueur ARBORESCENCE_FACTICE.txt absent" }
+        if ("$(Get-Content -Raw -LiteralPath $marqueur)".Trim() -cne 'ARBORESCENCE FACTICE MAINT SANS VALEUR') { return "marqueur au texte inattendu" }
+        # Aucun lien ni jonction : ni au-dessus de l'arborescence, ni dans ses dossiers vises.
+        $aControler = @()
+        $courant = Get-Item -Force -LiteralPath $Chemin
+        while ($null -ne $courant) { $aControler += $courant; $courant = $courant.Parent }
+        foreach ($relatif in @('.claude', 'preparation', '.worktrees')) {
+            $dossier = Join-Path $Chemin $relatif
+            if (Test-Path -LiteralPath $dossier) {
+                $element = Get-Item -Force -LiteralPath $dossier
+                if ($element.Attributes -band [System.IO.FileAttributes]::ReparsePoint) { return "lien ou jonction : $dossier" }
+                $aControler += @(Get-ChildItem -Recurse -Force -LiteralPath $dossier)
+            }
+        }
+        foreach ($element in $aControler) {
+            if ($element.Attributes -band [System.IO.FileAttributes]::ReparsePoint) { return "lien ou jonction : $($element.FullName)" }
+        }
+        return $null
+    } catch {
+        return "controle impossible ($($_.Exception.Message))"
+    }
+}
+
+if ($ConfirmationEssai -or $SimulerEcart) {
+    $motif = Get-MotifRefusEssai $Racine
+    if ($null -ne $motif) {
+        Write-Alerte "Parametre d'essai refuse : $motif."
+        Write-Alerte "Rien n'a ete modifie."
+        exit 1
+    }
+    Write-Host "MODE D'ESSAI sur arborescence factice : $Racine" -ForegroundColor Yellow
+}
+
 $DossierClaude = Join-Path $Racine '.claude'
 $DossierPrepare = Join-Path $Racine 'preparation\MAINTENANCE\maintenance_v1'
 
@@ -96,7 +155,7 @@ function Test-Preparation {
                     Write-Ecart "$($e.Nom) : a change depuis la preparation ($($manquantes.Count) ligne(s) actuelle(s) absente(s) de la copie)"; $ecarts++
                 }
             } else {
-                $perdues = @(Compare-Object -ReferenceObject $actuel -DifferenceObject $prepare | Where-Object { $_.SideIndicator -eq '<=' })
+                $perdues = @(Compare-Object -CaseSensitive -ReferenceObject $actuel -DifferenceObject $prepare | Where-Object { $_.SideIndicator -eq '<=' })
                 if ($perdues.Count -eq $e.Remplacees) {
                     Write-Bon "$($e.Nom) : $($perdues.Count) ligne(s) remplacee(s), comme prevu"
                 } else {
@@ -140,6 +199,11 @@ function Test-Preparation {
 function Confirm-SessionsFermees {
     Write-Host ""
     Write-Host "Projet concerne : $Racine"
+    # Le parametre d'essai a deja ete refuse plus haut pour tout ce qui n'est pas une arborescence factice.
+    if ($ConfirmationEssai) {
+        Write-Host "ESSAI : confirmation fournie par parametre." -ForegroundColor Yellow
+        return $true
+    }
     Write-Host "Toutes les sessions Claude Code doivent etre fermees (application et terminaux), sans mission en cours."
     try {
         $reponse = Read-Host "Pour confirmer, tapez exactement SESSIONS FERMEES"
@@ -231,6 +295,7 @@ function Invoke-Application {
         foreach ($e in $Elements) {
             Copy-Item -LiteralPath $e.Prepare -Destination $e.Actif
         }
+        if ($SimulerEcart) { throw "Ecart simule (essai sur arborescence factice)" }
         foreach ($e in $Elements) {
             if ((Get-Empreinte $e.Actif) -ne (Get-Empreinte $e.Prepare)) { throw "Fichier different de la copie preparee : $($e.Nom)" }
             Write-Bon "$($e.Nom) : identique a la copie preparee"

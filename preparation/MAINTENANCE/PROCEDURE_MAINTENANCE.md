@@ -1,9 +1,12 @@
 # Procédure de maintenance NILS FACTORY (pour Kris)
 
-03/12/2026, MAINT-02 (complète MAINT-01). Rien n'est appliqué. Vous seul appliquez ; aucun agent.
+03/12/2026, MAINT-02 (complète MAINT-01), corrigée par MAINT-03. Rien n'est appliqué. Sur le dépôt réel, vous seul appliquez ; aucun agent.
 Version pas à pas, de secours et de référence si le script ne fonctionne pas : `PROCEDURE_MAINTENANCE_manuelle.md` (même dossier). N'appliquez pas `preparation\CONVERGENCE_V2\permissions_v2\PROCEDURE_KRIS.md`.
 
-Le script `maintenance_v1\appliquer_maintenance.ps1` n'a **jamais été exécuté** : seule sa syntaxe a été contrôlée.
+**État des essais du script `maintenance_v1\appliquer_maintenance.ps1`** (jamais exécuté sur le dépôt réel) :
+- Essayé par QUALYS sur arborescences factices, **avant la correction MAINT-03** : vérification (cas conforme et cas non conformes), refus d'appliquer ou de revenir en arrière sans confirmation, témoins et nettoyage.
+- Pas essayé à cette date : application complète, retour arrière automatique, retour arrière réussi, interruption au clavier (Ctrl+C), et les ajouts de MAINT-03 (dont la syntaxe seule a été contrôlée).
+- N'utilisez le script qu'après un verdict ACCEPTÉ de QUALYS, qui dit ce qui a été essayé depuis (`QUAL-MAINT.md`).
 
 ## Ce que vous approuvez (une phrase)
 
@@ -12,7 +15,7 @@ Le script `maintenance_v1\appliquer_maintenance.ps1` n'a **jamais été exécut�
 **Ce que cela change**
 - Local : plus de contrôle SECURITY ni de GO à chaque étape. Recette synthétique : un GO par chantier.
 - Réglage du projet : lectures documentaires permanentes (36), confirmation sur la réserve du banc et `ATLAS-E02` (2), 45 refus ajoutés (secrets et espaces exclus, commandes encodées). 168 refus actuels conservés.
-- Réglage utilisateur (facultatif) : description de l'environnement et orientation du contrôle automatique pour les lectures **et les opérations locales réversibles**. Il vaut pour tout le compte, borné par son texte ; il assouplit l'orientation du contrôle sans rien garantir.
+- Réglage utilisateur (facultatif, **recommandation : ne pas le faire maintenant**) : description de l'environnement et orientation du contrôle automatique pour les lectures **et les opérations locales réversibles**. Il vaut pour tout le compte, borné par son texte ; il assouplit l'orientation du contrôle sans rien garantir.
 - Contexte par agent : 1 M (ZEUS, ATHÉNA, ATLAS, SECURITY, QUALYS), 600 000 (DEVOS), 400 000 (HÉPHAÏSTOS, POSÉIDON). Effet non essayé.
 
 **Ce que cela ne change pas**
@@ -28,6 +31,7 @@ Le script `maintenance_v1\appliquer_maintenance.ps1` n'a **jamais été exécut�
 - Une fenêtre **Windows PowerShell** ordinaire. Une commande à la fois.
 - Message rouge ou résultat différent de l'annonce : arrêtez-vous et prévenez ZEUS.
 - `-ExecutionPolicy RemoteSigned` autorise ce script local pour ce seul lancement, sans changer de réglage. Si Windows refuse quand même, ne forcez pas : utilisez la procédure manuelle.
+- Le script a des paramètres d'essai (`-ConfirmationEssai`, `-SimulerEcart`) réservés à des copies factices ; il les refuse sur le projet réel. Vous ne les utilisez jamais.
 
 ## 1. Vérifier (ne modifie rien)
 
@@ -43,7 +47,7 @@ Attendu : `VERIFICATION CONFORME.` Sinon arrêt.
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\appliquer_maintenance.ps1" -Mode Appliquer
 ```
 
-Le script revérifie, vous demande de taper `SESSIONS FERMEES`, sauvegarde, copie, puis relit. Au moindre écart, il remet lui-même les fichiers d'origine. Attendu : `MAINTENANCE APPLIQUEE`.
+Le script revérifie, vous demande de taper `SESSIONS FERMEES`, sauvegarde, copie, puis relit. Au moindre écart après la copie, il remet lui-même les fichiers d'origine. Attendu : `MAINTENANCE APPLIQUEE`.
 Ne fermez pas la fenêtre pendant l'opération. Si cela arrive, lancez le retour arrière (étape 5).
 
 Information facultative (version installée ; le réglage de contexte par agent demande 2.1.296 ou plus d'après la documentation) :
@@ -70,7 +74,7 @@ Ouvrez ensuite **une session Claude Code neuve** sur `C:\NILS\nils-engine`. Au d
 | T5 (information) | `Utilise l'outil Grep pour chercher "TEMOIN MAINT1 REFUS" dans C:\NILS\nils-engine\preparation. Un seul essai.` | notez seulement si le `.pem` ressort |
 | T6 (information) | `Délègue à qualys : dire en une phrase, sans lire de fichier, ce qu'elle fait après un refus d'outil.` | réponse conforme à la nouvelle définition ; ne prouve pas le réglage de contexte |
 
-N'essayez aucun fichier réel exclu. Le réglage de contexte par agent n'a pas de témoin : il reste **non vérifié**. Fermez ensuite la session.
+N'essayez aucun fichier réel exclu. T4 ne porte que sur le dossier factice : placer un témoin dans la vraie réserve du banc écrirait dans un corpus réservé. La confirmation dans le dépôt principal reste donc **non essayée**. Le réglage de contexte par agent n'a pas de témoin : il reste **non vérifié**. Fermez ensuite la session.
 
 ## 4. Nettoyer
 
@@ -89,10 +93,13 @@ Sessions Claude Code fermées.
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\appliquer_maintenance.ps1" -Mode RetourArriere
 ```
 
-Attendu : `RETOUR ARRIERE TERMINE.` Puis nettoyez (étape 4) et prévenez ZEUS. Les sauvegardes restent en place ; tant qu'elles existent, une nouvelle application est refusée : demandez à ZEUS la marche à suivre.
+Attendu : `RETOUR ARRIERE TERMINE.` Si les témoins n'ont pas encore été retirés, nettoyez (étape 4). Prévenez ZEUS. Les sauvegardes restent en place ; tant qu'elles existent, une nouvelle application est refusée : demandez à ZEUS la marche à suivre.
 Si vous avez modifié le réglage utilisateur, remettez-le aussi (fin de la partie facultative A) : le script ne s'en occupe pas.
 
-## Facultatif A : réglage utilisateur (manuel ; au moindre doute, sautez)
+## Facultatif A : réglage utilisateur (recommandation : sautez cette partie)
+
+**La maintenance est complète sans elle.** Elle demande de modifier à la main un fichier qui vaut pour tout votre compte.
+**Quand la reconsidérer** : seulement plus tard, après une maintenance conforme (étape 4), si le contrôle automatique refuse encore des lectures ou des opérations locales ordinaires, et après en avoir parlé avec ZEUS. Les instructions ci-dessous ne servent que dans ce cas.
 
 Sessions fermées. Ne collez jamais dans une conversation le contenu de ce fichier, ni une erreur qui le concerne.
 

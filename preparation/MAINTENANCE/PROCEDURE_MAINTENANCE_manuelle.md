@@ -98,60 +98,60 @@ $actuel.Where({ $prepare -cnotcontains $_ })
 
 ### 2.2 Définitions et Skill
 
-Chaque commande affiche le nombre de lignes actuelles qui seront remplacées. Un autre nombre : **arrêt, ne rien copier**.
+Chaque commande affiche le nombre de lignes actuelles qui seront remplacées (majuscules et minuscules distinguées). Un autre nombre : **arrêt, ne rien copier**.
 
 ZEUS. Attendu : `5`.
 
 ```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\zeus.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_zeus.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
+@(Compare-Object -CaseSensitive (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\zeus.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_zeus.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
 ```
 
 SECURITY. Attendu : `3`.
 
 ```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\security.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_security.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
+@(Compare-Object -CaseSensitive (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\security.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_security.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
 ```
 
 ATHÉNA. Attendu : `0`.
 
 ```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\athena.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_athena.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
+@(Compare-Object -CaseSensitive (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\athena.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_athena.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
 ```
 
 ATLAS. Attendu : `0`.
 
 ```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\atlas.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_atlas.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
+@(Compare-Object -CaseSensitive (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\atlas.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_atlas.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
 ```
 
 DEVOS. Attendu : `1`.
 
 ```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\devos.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_devos.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
+@(Compare-Object -CaseSensitive (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\devos.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_devos.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
 ```
 
 QUALYS. Attendu : `1`.
 
 ```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\qualys.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_qualys.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
+@(Compare-Object -CaseSensitive (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\qualys.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_qualys.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
 ```
 
 HÉPHAÏSTOS. Attendu : `2`.
 
 ```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\hephaistos.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_hephaistos.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
+@(Compare-Object -CaseSensitive (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\hephaistos.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_hephaistos.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
 ```
 
 POSÉIDON. Attendu : `2`.
 
 ```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\poseidon.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_poseidon.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
+@(Compare-Object -CaseSensitive (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\agents\poseidon.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\agent_poseidon.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
 ```
 
 Skill de livraison. Attendu : `9`.
 
 ```powershell
-@(Compare-Object (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\skills\zeus-delivery-review\SKILL.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\skill_zeus-delivery-review.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
+@(Compare-Object -CaseSensitive (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\.claude\skills\zeus-delivery-review\SKILL.md") (Get-Content -Encoding UTF8 -LiteralPath "C:\NILS\nils-engine\preparation\MAINTENANCE\maintenance_v1\skill_zeus-delivery-review.md.prepare")).Where({ $_.SideIndicator -eq "<=" }).Count
 ```
 
 ## 3. Application au projet
@@ -220,7 +220,7 @@ Version installée (information ; le réglage de contexte par agent demande 2.1.
 claude --version
 ```
 
-## 4. Réglage utilisateur (facultatif ; au moindre doute, sautez)
+## 4. Réglage utilisateur (facultatif ; recommandation : sautez cette étape, la maintenance est complète sans elle)
 
 ```powershell
 notepad "$env:USERPROFILE\.claude\settings.json"
