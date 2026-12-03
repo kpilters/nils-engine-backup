@@ -2369,3 +2369,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Levée** : contrôle déterministe dans le code, avant service, contre tous les passages non restituables reçus ; seuil proposé de 8 mots consécutifs ; trace sans texte ; qualifié par QUALYS puis vu par SECURITY.
 - Fichier d'exécution `v2tours_exec_A_252891.json` : conservé pour QUALYS, puis supprimé par HÉPHAÏSTOS au plus tard à la clôture du jalon EOS.
 - **ZEUS** : contrat du contrôle de recopie demandé à ATHÉNA (aucun développement avant contrat).
+
+## D-189. Contrat anti-recopie reçu ; développement lancé
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/CONTRAT_RECOPIE.md` (ATHÉNA).
+- **Retenu** : candidat neuf sur la base v0.4.2-r étape 1 (qualification fonctionnelle refusée, D-146 : sert aux tours techniques, ne la lève pas) ; seuil de 8 mots consécutifs, à confirmer par QUALYS et SECURITY ; repli sans second appel, avec le seuil de réexamen du §3 ; ligne d'avenant AV-1 (§1.3) ratifiée : contrôle actif sans drapeau, sortie identique à l'octet sans contenu non restituable.
+- **D-148** : ce candidat est un **lot de sécurité**, non une version corrective de comportement.
+- **Risque produit noté par ZEUS** : la consigne gelée demande de garder valeurs et étapes ; les replis peuvent être fréquents. À mesurer dès les premiers tours.
+- **Ouvert pour Kris** : K-1 (chargement et publication dans l'emplacement `7DOJzipKe6FNqAPJ`). Nécessaire seulement après qualification.
