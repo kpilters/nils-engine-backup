@@ -3029,6 +3029,19 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Non établi** : intégrité, secrets, données personnelles, contenu réservé, emplacement et conditions de réemploi des 80 réponses et des fixtures E2-0. Aucune pièce autorisée à la lecture.
 - **Conduite** : l'autorisation D-280 ne modifie pas la permission opposée par l'outil. Aucun autre moyen, aucun autre agent, pas de calcul par ZEUS. Retour à Kris : (a) il vérifie lui-même l'intégrité et la déclare ; (b) il règle la permission ; (c) il arbitre le veto sur la seule intégrité. Recommandation ZEUS : (a).
 
+## D-282. Intégrité de la passation JEV déclarée vérifiée par Kris ; reprise des contrôles sans empreinte
+
+- **Date** : 03/12/2026. **Décideur** : Kris, message : « Intégrité vérifiée par moi : 18 OK. SECURITY poursuit les contrôles restants sans calcul d'empreinte, puis ATHÉNA lit les pièces autorisées. » **Consigné par** : ZEUS.
+- **Statut de l'intégrité** : déclarée par Kris [D] ; aucun agent ne la recalcule.
+- **Lancé** : SECURITY (SEC-JEV-PASS-3 : secrets, données personnelles, contenus réservés, liste de lecture, réemploi des 80 réponses et fixtures E2-0). Puis ATHÉNA.
+
+## D-283. SEC-JEV-PASS-3 : contrôles terminés, écriture de l'avis refusée ; retour à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après le compte rendu de SECURITY [D].
+- **Action refusée** : ajout de la section datée à `HYBRIDE\SEC-JEV-PASS_avis.md` par l'outil Bash (`cat >>`). **Motif affiché** : « Permission for this action was denied by the Claude Code auto mode classifier […] judged this action dangerous (it gave no explanation). » Aucun rejeu.
+- **État** : les contrôles restants sont terminés ; leurs conclusions n'existent que dans le compte rendu de SECURITY. Elles ne sont pas transcrites au dépôt : ni la section, ni son effet, par un autre agent, un autre outil ou ZEUS. Le fichier affiche encore le veto de D-281.
+- **Conduite** : doute sur la doctrine §3 et mandat plus strict (« au premier nouveau refus : arrêt ») : Kris. ATHÉNA n'est pas lancée.
+
 ## D-275. QUAL-GR-D1 : les deux nœuds de `C8…` acceptés hors ligne ; aucun outil pour les écrire
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D1.md`.
