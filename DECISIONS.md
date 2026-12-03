@@ -3085,6 +3085,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Reste** : nouvelle lecture, P-4, P-6, puis publication aux conditions de `SEC-PUB-C8` ; séance SQL de Kris et L-2 avant publication. Second `ecrire` bloqué.
 - **Lancé** : HÉPHAÏSTOS, lecture de la définition écrite.
 
+## D-291. GO ENGINE/JEV étape 0, 0 USD, accordé par Kris
+
+- **Date** : 03/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS. Texte : « GO ENGINE/JEV étape 0, 0 USD : développement local de la version de comparaison avec relevé de situation ; après avis SECURITY, exécution hors ligne et sans réseau des composants JEV et de nos adaptateurs sur copies temporaires hors dépôt ; nouvelle version des règles de mesure par QUALYS, cas et attendus inchangés. Aucun appel payant, aucune copie au dépôt, aucune action distante. »
+- **Lève** : la différation d'E0-D2 pour son développement local seulement ; la copie temporaire hors dépôt, après avis SECURITY.
+- **Maintenu** : aucun calcul d'empreinte par les agents sur les fichiers JEV de G: ni sur leurs copies (refus D-276, D-281, texte D-284) ; K-J1 non accordé.
+- **Lancé** : ATHÉNA (contrat de la version de comparaison et de l'adaptateur), SECURITY (avis d'exécution hors ligne), QUALYS (v3 des règles de QUAL-J). DEVOS après le contrat.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.

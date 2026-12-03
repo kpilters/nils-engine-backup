@@ -21,7 +21,11 @@ APP-4 accepté, commité sur `eng/v2-app4`, **non fusionné** (D-227). Chantier 
 
 Kris veut la trajectoire JEV q1.6 → q1.7 et une recommandation d'intégration, sans banc relancé. SEC-JEV-LECT arrêtée sur refus (`PASSATION_JEV_Q17.md`, exclu). **En attente de Kris** : autoriser ou non un nouveau contrôle des pièces q1.7 sans ce fichier ; passation du responsable JEV (q1.6 notamment).
 
-## D-274, D-275 (le plus récent)
+## D-291 (le plus récent)
+
+GO ENGINE/JEV étape 0, 0 USD, accordé. En cours : ATHÉNA (`HYBRIDE\HYB-S1_contrat.md`), SECURITY (`SEC-JEV-HL_avis.md`), QUALYS (`QUAL-J_regles_v3.md`). Ensuite DEVOS (développement local, puis exécution hors ligne selon l'avis). K-J1 non accordé ; aucune action distante au titre de ce GO.
+
+## D-274, D-275
 
 Passation JEV déposée (`12_JEV_PASSATION_FACTORY\v1_0\`) : assimilée (D-286 : `HYBRIDE\HYB-ASSIM_patrimoine.md`, `HYB-KJ1-REEX.md`, `QUAL-J-REEMPLOI.md`). **En attente de Kris** : GO ENGINE/JEV étape 0 (0 USD) ; K-J1 non accordé. K-J1 non accordé ; question D-269 suspendue. GraphRAG : nœuds de `C8…` acceptés hors ligne, écriture autorisée quant au contenu (D-277) ; outil d'écriture fusionné (D-288) ; **deux nœuds écrits dans `C8…`, non publié (D-289)**, revue P-4 satisfaite (D-290). Publication bloquée jusqu'à la séance SQL, fidélité, L-2 et avis P-6. En attente de Kris : séance SQL.
 
