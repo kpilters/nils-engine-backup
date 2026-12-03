@@ -3,6 +3,20 @@
 Tenu par ZEUS. Statuts : PROPOSÉ, PRÉPARÉ, À LANCER, EN COURS, EN ATTENTE, FAIT, TERMINÉE, SUSPENDUE.
 Priorité du programme (Kris, 29/11) : reprise effective des chantiers et première version opérationnelle de NILS ENGINE.
 
+## ▶▶▶ Reprise D-323 (03/12/2026) — fait foi sur les sections plus anciennes
+
+Niveaux : local autonome ; recette sous GO GR-A (jusqu'au 10/12). Aucune production, aucun appel payant dans ces missions. Arrêt à tout refus.
+
+| Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|
+| GR-L2 | Fidélité `52f8fc25…` et L-2 `195090bd…` en lecture après la séance SQL | poseidon | `preparation/GRAPHRAG/GR-L2_rapport.md` | 100 % conforme, sinon arrêt | EN COURS |
+| GR-ESS | Plus court chemin vers les premiers essais conversationnels sur le graphe | athena | `preparation/GRAPHRAG/GR-ESSAIS_chemin.md` | étapes mandatables, gestes de Kris isolés | EN COURS |
+| QUAL-GR-D3 | Relecture du banc graphe, comptage compris | qualys | `preparation/GRAPHRAG/QUAL-GR-D3.md` | verdict motivé | EN COURS |
+| QUAL-HYB-S1 | Qualification étape 0 : S1 et adaptateur ; cas incohérent et famille Conversation non instruits | qualys | `preparation/HYBRIDE/QUAL-HYB-S1.md` | verdict motivé | EN COURS |
+| HYB-SIG | Le report de la famille Conversation touche-t-il un signal utilisé par la comparaison | athena | `preparation/HYBRIDE/HYB-SIGNAUX_conversation.md` | réponse oui ou non, avec preuve | EN COURS |
+| ECH-DEP2 | Usages restants des comptes SYNTH-E1 : traces en base et workflows lisibles (indépendant, non bloquant) | poseidon, hephaistos | `preparation/MNEMO/A2_dependances_SYNTH-E1_v2*.md` | constat ou limite dite ; aucune écriture | EN COURS |
+| GR-P6 | Avis avant publication de `C8…` | security | avis daté | après GR-L2 conforme | À LANCER |
+
 ## ▶▶ ÉTAPE 0 V2 (D-148, 03/12/2026) — fait foi sur les sections plus anciennes
 
 GO 3. Aucune production, aucune donnée réelle, aucun POC payant. Contrôles proportionnés (D-125).
