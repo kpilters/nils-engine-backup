@@ -3312,6 +3312,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **À examiner** : famille conversation, 40 valeurs hors contrat sur 78 dérivées ; famille flash, 160 champs absents.
 - **Lancé** : QUALYS (reprise et fin de la qualification, §4.4 et §6 de `SEC-JEV-B3-3`).
 
+## D-322. QUAL-HYB-S1-REPRISE arrêtée sur refus ; aucun verdict ; retour à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D]. Livrable non écrit, rien exécuté.
+- **Action refusée** : un `Get-FileHash` sur 35 fichiers nommés du dépôt, avec tube vers `ForEach-Object`. **Motif affiché** : « Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Destructive or Unwanted Actions] ».
+- **Faute** : tube contraire au mandat.
+- **Conduite** : « Au premier nouveau refus, arrêt » (D-313). Ni relance, ni calcul des empreintes par ZEUS ou un autre agent.
+- **Restent** : qualification S1 et adaptateur entière, §4.4 et §6 de `SEC-JEV-B3-3`, examen des écarts du décodage.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
