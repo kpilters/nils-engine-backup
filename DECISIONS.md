@@ -3144,6 +3144,18 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Conduite** : l'avis impose l'arrêt sans élargir ni changer de moyen ; l'action touche un confinement : Kris. Aucune relance, ni par DEVOS, QUALYS ou ZEUS.
 - **État** : copies en place sous `scratchpad\jevhl\` (à effacer à la clôture). Développement L1 à L3 non concerné.
 
+## D-299. Kris autorise la correction de la commande de confinement et la relance
+
+- **Date** : 03/12/2026. **Décideur** : Kris : « J'autorise SECURITY à corriger la commande de confinement, sans élargir les dossiers ouverts ni retirer aucune protection, puis DEVOS et QUALYS à relancer les exécutions hors ligne selon le nouvel avis. Au premier nouveau refus, arrêt. »
+- **Lancé** : SECURITY (avis correctif). Puis DEVOS, puis QUALYS.
+
+## D-300. SEC-JEV-HL-2 : commande de confinement corrigée ; relance mandatée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS ; `HYBRIDE\SEC-JEV-HL-2_avis.md`.
+- **Correction unique** : chemin en noms longs ; mêmes dossiers ouverts, aucune protection retirée ; repli expérimental fermé. Cause du refus non démontrée.
+- **Conduite** : DEVOS d'abord (C-0, C-4, C-5, puis adaptateurs après contrôle B-3), QUALYS ensuite et seulement sans refus. Au premier nouveau refus, arrêt de toute la chaîne.
+- **Lancé** : DEVOS (C-0, C-4, C-5).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
