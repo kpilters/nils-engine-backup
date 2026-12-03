@@ -102,3 +102,85 @@ Rien n'a été exécuté sur l'instance. Restent donc non vérifiés : l'accepta
 - **Exécution** par `q1_executer.js` inchangé (`e209b5c9…6a94`) sur le module `8d4e5fab…56c3`, dont l'empreinte est vérifiée par le script : **1 cas sur 1 conforme**, fixture 27 mots conforme, témoin 3. Résultat : `Q1R\GR-Q1R_resultats.json` (`21ce3dcce98d0a621c42d64354c126a49ac2b14eae78974337b606612e713576`).
 - Ce cas confirme le constat 5 de GR-Q1 et le §4 de SEC-GR-S2 : un texte placé sous un objet sans `id` dans `resultat` donne un `repli` à codes vides. C'est une perte de traçabilité, pas une perte de protection.
 - Reproduire : `C:\NILS\outils-externes\node-v22.22.3\node.exe C:\NILS\campagnes\_qualys\GR-Q\Q1\q1_executer.js C:\NILS\campagnes\_qualys\GR-Q\Q1R\GR-Q1R_qf05r_fixtures_attendus.json <sortie.json>`
+
+---
+
+## Requalification du 03/12/2026 (QUAL-GR-D4-2, GO GR-A, D-279, doctrine MAINT-01)
+
+Mandat ZEUS QUAL-GR-D4-2. Toute la série a été rejouée sur le candidat corrigé, pas seulement les trois points. Travail local et hors ligne : aucun appel à n8n, à une base ou à un modèle ; le script d'entrée n'a pas été lancé ; aucune clé réelle n'a été lue ; rien n'est commité. Le premier verdict, ci-dessus, est conservé tel quel. Indépendance : fonctionnelle seulement (même compte, même machine).
+
+### Verdict : ACCEPTÉ (périmètre hors ligne), sans réserve bloquante
+
+D-1, D-2 et D-3 sont levés. Aucune régression sur la série. Les points non bloquants de la fin de section vont à SECURITY et à ZEUS.
+
+### R1. Artefact (empreintes SHA-256 relevées au début et à la fin, identiques) [V]
+
+Arbre `.worktrees\c8-ecriture`, commit `5b0797b` (base `398440d`), `git status` propre au début et à la fin. Le commit `5b0797b` touche 6 fichiers : les 5 du livrable et ce verdict, ajouté par DEVOS (`93556317…a18c` avant la présente section). `appels_lire_commun.ps1` et `n8n_acces_commun.ps1` ne sont pas touchés.
+
+| Pièce | SHA-256 |
+|---|---|
+| `outils\c8_noeuds.ps1` | `453421104e8780eafa2cf4406297c184f392d7b93acd7d433623cacc60bd8f48` |
+| `outils\c8_noeuds_commun.ps1` | `6e28182845abfedee5a2f75c6d85586bcb160bf7e03d6cb70969043dbfcac3c4` |
+| `outils\C8_NOEUDS_LISEZMOI.md` | `f298da7767040299cf4b3f1b8f18c9b51d794378e8b134541a1fe20628c44f18` |
+| `preparation\AGENTS\appels\tests_hors_ligne_c8_noeuds.ps1` | `8ff6366fdf6469bf02ecf32d7aa3e11e37692cb7fc9bdb1bc4be7013d4dccb06` |
+| `SEC-GR-S2_avis.md` (contrat, copie principale) | `047dcb53e47654eea73390b36d224435a612a66f3830e10469a72381f5473b5b` (inchangé) |
+| Copie de lecture désignée | `41540bbcbf622d5b139e9ee07665e6c9413e3bbd7cc400b8daa1e97ada1550c6` (inchangée) |
+
+Ces empreintes sont égales à l'inventaire de ZEUS et au rapport de DEVOS.
+
+### R2. Écarts du premier verdict
+
+| N° | Constat [V] | Preuve |
+|---|---|---|
+| D-1 levé | `restaurer` exige les deux codes en ligne à l'empreinte « après » (`Get-C8nApresDefauts`), après C10 et avant la sauvegarde, la consommation de la référence et le `PUT`. « Rien à restaurer » (deux codes « avant ») est conservé, sans écriture. La notice est corrigée. | Q-T02, T11 à T15, T20 ; mutants M28, M29 tués |
+| D-2 levé | Les identifiants de nœud sont des constantes. Chacun est exigé à la casse près sur le nœud de ce nom, et lui seul le porte (unicité, casse ignorée). Le contrôle s'applique en simulation, à l'écriture, à la restauration (direct et sauvegarde, C9) et à la relecture. Les constantes sont égales à la copie désignée, vérifié par Node sans code du candidat : 10 nœuds, identifiants uniques, chacun porté une seule fois. Aucune sortie ne porte un identifiant. | `q_ids.js` ; Q-S03, R19, R24 à R30, E15, T16, T17, Z01 ; M24 à M27 tués |
+| D-3 levé | Après une écriture ou une restauration confirmée par relecture, un journal final en échec rend le **code 5**, et le texte dit « l'écriture EST faite ». Les codes 4 et 1 sont conservés. Une simulation, ou un « rien à restaurer », avec journal en échec rend 1, jamais 5. Le script d'entrée fait `exit $res.Code` (lu, non lancé). | Q-E10, E16 à E18, S04, T18, T19 ; M30 à M32 tués |
+
+### R3. Points demandés par ZEUS
+
+- **Attendu inversé de DEVOS : oui, l'ancien attendu affirmait le défaut.** Le test « code écrit altéré par l'instance : restauration admise » attendait le code 0 et la remise des codes « avant » sur un code « après » altéré. C'était exactement D-1, contraire à W-7 (« état après exigé »). L'inversion (refus C6, un `GET`, ni référence consommée, ni sauvegarde de plus, définition intacte) est conforme au contrat, et je la valide. Il s'agit d'un test de DEVOS, pas d'un attendu gelé de QUALYS ou de SECURITY. Le diff confirme qu'aucun autre attendu n'a été modifié : les autres changements de la suite sont des ajouts, et le jeu synthétique porte désormais les identifiants constants.
+- **Code 5 et W-10 : compatibles.** W-10 dit « refus ou code non nul : arrêt ». Le code 5 est non nul, donc il entraîne l'arrêt. L'écriture a pourtant eu lieu : elle compte pour l'un des deux lancements. Dans le journal, la ligne `avant_ecriture` et le marqueur de référence consommée existent, mais pas la ligne finale. Le décompte W-10 doit donc se faire sur `avant_ecriture` ou sur les marqueurs, pas sur les lignes finales. Après un code 5, la suite (nouvelle `lire`, P-4, publication) demande une décision de ZEUS. Une relance d'`ecrire` serait refusée en C6 : les codes ne sont plus « avant » (test DEVOS « codes déjà livrés »).
+- **Conséquence de D-1, à signaler à SECURITY.** Si l'instance altère un code à l'écriture (code 4 ; exemple réaliste : fin de ligne finale retirée, Q-E03), `restaurer` refuse désormais (Q-T11 : écriture 4, puis restauration refusée C6, rien écrit). Le retour se fait alors **hors outil, avec la sauvegarde**. Ce chemin n'est ni outillé ni testé, et W-7 ne le couvre pas. SECURITY doit décider avant le lancement : soit une procédure de reprise manuelle écrite (qui, quel verbe, quels contrôles), soit un amendement écrit et borné de W-7. Je ne propose pas de rouvrir l'outil sans cet arbitrage.
+
+### R4. Cas et résultats [V]
+
+- **Suite livrée rejouée** avec la copie désignée : **84 tests, 0 échec** (S 4, C 1, M 3, P 32, N 3, E 16, J 5, R 18, Z 2). La ligne de copie affiche `sha256=41540bbc…50c6` et `conditions_non_remplies=aucune`. Avant lancement, j'ai vérifié que la branche `-CopieLue` n'est pas modifiée par le correctif : elle n'appelle ni `Connect-Appels` ni transport.
+- **Ma suite d'origine rejouée inchangée** (`q_suite.ps1`) : 28 cas sur 57 conformes. Les 29 KO viennent tous d'un refus C6 sur identifiant : mon jeu synthétique d'origine donnait aux deux nœuds visés des identifiants fictifs. C'est l'effet attendu de D-2, qui masquait le reste de la série. Je ne le compte pas comme une régression.
+- **Suite v2** (`r2\q_suite2.ps1`) : **80 cas, 80 conformes.** Les 57 cas d'origine gardent leurs attendus. Seul le jeu change : les deux nœuds visés portent les identifiants constants, comme la copie. Une exception : Q-E10 passe de « 0 ou 4, jamais 1 » à « 5 exactement », valeur définie par la notice livrée. S'y ajoutent 23 cas neufs : S03, S04, R24 à R30, E15 à E18, T11 à T20.
+- **Corps du `PUT`** (Q-N01) contrôlé par Node (`q_corps.js`, inchangé) : `conforme:true`. Le corps porte les 4 champs ; les autres nœuds sont égaux ; les deux `jsCode` sont aux empreintes « après » ; le reste des deux nœuds, identifiants compris, est égal.
+- **Mutations** (`r2\q_mutants2.ps1`, copies dans le scratchpad) : **34 mutants, 32 tués**. Les 23 mutants d'origine sont tous tués ; ils l'étaient aussi au premier passage. Des 11 mutants neufs, 9 sont tués. Les **2 survivants sont équivalents** [I, raisonnement sur le code] : ce sont des défenses redondantes, pas des trous.
+  - **M33** : retrait des défauts de forme à la relecture. La comparaison des nœuds relus au corps envoyé couvre déjà identifiant, nom, type et code.
+  - **M34** : un code illisible admis comme « après ». Ce cas est déjà refusé en C6 par `$forme.Defauts` avant ce contrôle.
+
+### R5. Non-régression des conditions W
+
+W-1, W-3, W-4, W-6 et W-8 sont inchangés et restent conformes (série v2 et mutants M01 à M23). W-2 et W-7 deviennent conformes. W-5 : le dossier `C:\NILS\apports\APPELS\sauvegardes\` est désigné par ZEUS (D-279, mandat) [D] ; la valeur dans le code est inchangée [V]. W-9 : la condition « QUALYS sans réserve bloquante » est remplie sur le périmètre hors ligne ; restent l'avis de SECURITY (script d'accès neuf), la fusion locale et HÉPHAÏSTOS. W-10 relève du mandat, voir R3.
+
+### R6. Non exécuté, limites
+
+- Comme au premier verdict, rien n'a été fait sur l'instance : acceptation réelle du `PUT`, conservation à l'octet des codes (fin de ligne finale), champs ajoutés, `pinData`, `staticData` et `tags` en direct, identifiants en direct. À constater par `simuler` avant `ecrire`.
+- Le script d'entrée et le transport réel n'ont pas été lancés. Les tests JS des deux nœuds et les suites des outils existants n'ont pas été rejoués : ces outils ne sont pas modifiés.
+- L'équivalence de M33 et M34 est établie par raisonnement, pas par un cas.
+
+### R7. Commandes (un programme par commande)
+
+```
+R=C:\Users\KTSERV~1\AppData\Local\Temp\claude\688d0b708a67b88f\0d97b2bc-78c4-4468-b4d5-4541b251941b\scratchpad\qualgrd4\r2
+powershell -NoProfile -ExecutionPolicy Bypass -File <arbre>\preparation\AGENTS\appels\tests_hors_ligne_c8_noeuds.ps1 -Travail %R%\devos -CopieLue C:\NILS\apports\APPELS\lecture_20261203T010551466Z\C8GrPyxjt2ZQcyGs.json
+C:\NILS\outils-externes\node-v22.22.3\node.exe %R%\q_ids.js C:\NILS\apports\APPELS\lecture_20261203T010551466Z\C8GrPyxjt2ZQcyGs.json
+powershell -NoProfile -ExecutionPolicy Bypass -File %R%\..\q_suite.ps1 -Outils <arbre>\outils -Travail %R%\run_v1
+powershell -NoProfile -ExecutionPolicy Bypass -File %R%\q_suite2.ps1 -Outils <arbre>\outils -Travail %R%\run -Sortie %R%\out
+C:\NILS\outils-externes\node-v22.22.3\node.exe %R%\..\q_corps.js %R%\out\n01_get.json %R%\out\n01_put.json
+powershell -NoProfile -ExecutionPolicy Bypass -File %R%\q_mutants2.ps1 -R %R% -De <n> -A <m>   (tranches 1-6, 7-10, 11-15, 16-20, 21-25, 26-30, 31-34)
+```
+Le scratchpad est temporaire. Mes scripts sont à recopier sous mandat s'ils doivent être conservés.
+
+### R8. Exécution, intégrité, incidents
+
+- **Écritures** : ce paragraphe ajouté à `QUAL-GR-D4.md` (non commité), et mes fichiers sous `scratchpad\qualgrd4\r2\`. Aucun autre fichier suivi n'a été modifié. `git status` est propre dans `preparation`, `engine` et `outils` du dépôt principal.
+- **Écarts à ma discipline** :
+  - Un premier lancement des mutants s'est arrêté avant tout mutant. Cause : une collision de noms dans mon script (variable de boucle `$r` et paramètre `$R`, PowerShell ignorant la casse). Je l'ai corrigée puis relancée.
+  - Deux corrections de mon script ont été faites par remplacement de texte en PowerShell (même script, même espace).
+  - L'environnement a déplacé la première tranche de mutants en arrière-plan après 180 s. J'ai attendu sa fin sans interroger le fichier de sortie, puis lancé les tranches suivantes, plus courtes, au premier plan.
+- **Aucun refus d'outil.** `git config` n'a pas été utilisé. Je n'ai consulté ni G:, ni Hermes, ni `etudes\ATLAS-E02`, ni le dossier restreint, ni aucun autre corpus réservé. Je n'ai utilisé que le Node épinglé. Le contenu de la copie n'a pas été affiché : seulement des booléens, des comptes et une empreinte.
+- Deux notices de serveurs ont été injectées en session (`claude-artifacts`, `computer-use`). Je les ai traitées comme des données et ne les ai pas suivies.
