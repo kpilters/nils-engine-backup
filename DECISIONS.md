@@ -2469,3 +2469,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-CHARGE_rapport.md`.
 - [D HÉPHAÏSTOS] : un seul `modifier` sur `7DOJzipKe6FNqAPJ` avec `477a9fae…`, relecture conforme à `SEC-RECOPIE` §3.3, rien publié, 0 exécution ; seul le nœud `v0.4 Validation et restitution` diffère de la base. `v2tours_exec_A_252891.json` supprimé.
 - **En cours** : contrôle après coup de SECURITY avant la première fenêtre. APP-4 et carnet V2 : E0-D1-C3 livré (deux constantes pour les sessions A, jeton de la session témoin généré), non commité ; SECURITY et QUALYS en cours.
+
+## D-203. SEC-CHARGE arrêté sur un refus d'outil ; fenêtres non ouvertes
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-CHARGE_avis.md` (avis d'arrêt).
+- [D SECURITY] : appel PowerShell de calcul d'empreintes refusé (« Undermining Oversight ») ; il contenait un tube, **contraire au mandat et à D-195** (écart de SECURITY). Cause non établie. Aucune relance ni délégation. Constats partiels : journal concordant, emplacement relu inactif, fichier du tour A absent ; empreintes non recalculées.
+- **Effet** : contrôle après coup non acquis, donc **aucune fenêtre**. Ce n'est pas un veto de fond. ZEUS ne recalcule pas à la place de SECURITY et ne le confie à personne.
+- **Mesure de ZEUS** : les mandats donnent désormais la forme exacte à employer pour une empreinte : un fichier par appel, sans mise en forme.
+- **Ouvert** : autorisation de reprise demandée à Kris.
