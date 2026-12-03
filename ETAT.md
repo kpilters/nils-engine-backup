@@ -2,7 +2,15 @@
 
 Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vérifié avec preuve, [D] déclaré avec source, [I] inconnu.
 
-## ▶▶▶▶▶▶ POINT DE REPRISE — 03/12/2026, après D-206 — À LIRE EN PREMIER (fait foi sur tout ce qui suit)
+## ▶▶▶▶▶▶▶ REPRISE APRÈS MAINTENANCE — 03/12/2026, après D-215 — À LIRE EN PREMIER
+
+- **Session suivante** : demander à Kris s'il a appliqué `preparation\MAINTENANCE\PROCEDURE_MAINTENANCE.md` (phrase d'approbation, T1 à T6). **Sans la phrase, la doctrine `DOCTRINE_NILS_FACTORY.md` ne s'applique pas** et les règles antérieures demeurent. Si appliqué : constater l'effet, enregistrer le réglage, SECURITY non requis pour le local selon la doctrine.
+- **Puis** : (1) QUAL-APP4 (`.worktrees\app4`, 11 fichiers modifiés non commités ; commit autorisé par `SEC-APP4_avis.md`, après verdict ; conditions D-210 §2 : arrêt au premier refus) ; (2) GraphRAG : attendre le dépôt `C:\NILS\depot_cartes\graphrag\` (K-A), sinon envoyer `CONVERGENCE_V2\PASSATION_GRAPHRAG_demande.md` ; (3) F01-F03 ; (4) JEV ; (5) version A.
+- **EOS** : A-1 à A-3 et ordre C validés (D-214) ; exercice restitué seulement si demandé ou justifié par le diagnostic. Tour C abandonné. Fiches et mémoire publiées en recette ; nos workflows inactifs ; candidat anti-recopie inactif dans `7DOJzipKe6FNqAPJ`.
+- **Maintenance à faire au niveau 1** (doctrine §5) : raccourcir `ETAT.md`, archiver, découper `DECISIONS.md`.
+- **Git** : copie principale sur `main` ; non suivis à ne pas commiter : `.claude\*`, `etudes\ATLAS-E02`, `.worktrees`.
+
+## ▶▶▶▶▶▶ POINT DE REPRISE — 03/12/2026, après D-206 (détail antérieur)
 
 **▶ D-210 (le plus récent) : tour C abandonné ; SÉQUENCE DE MAINTENANCE en cours** (`preparation\MAINTENANCE\`). Aucune mission de développement avant sa fin. QUAL-APP4 autorisée, à lancer après la maintenance. Livrés : documentation (`DOC_CLAUDE_CODE.md`), stratégie de reformulation (arbitrages A-1 à A-3 ouverts), doctrine, fichiers préparés, script et procédure. QUALYS : cycle 1 refusé (D-212), corrections faites, **cycle 2 interrompu par un refus (D-213)**. **D-214 : reprise autorisée, en cours (QUALYS)** ; doctrine validée sur le principe ; A-1 à A-3 et ordre C validés ; demande de passation GraphRAG prête (`CONVERGENCE_V2\PASSATION_GRAPHRAG_demande.md`). Rien n'est appliqué.
 

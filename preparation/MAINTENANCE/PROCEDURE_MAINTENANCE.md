@@ -3,10 +3,10 @@
 03/12/2026, MAINT-02 (complète MAINT-01), corrigée par MAINT-03. Rien n'est appliqué. Sur le dépôt réel, vous seul appliquez ; aucun agent.
 Version pas à pas, de secours et de référence si le script ne fonctionne pas : `PROCEDURE_MAINTENANCE_manuelle.md` (même dossier). N'appliquez pas `preparation\CONVERGENCE_V2\permissions_v2\PROCEDURE_KRIS.md`.
 
-**État des essais du script `maintenance_v1\appliquer_maintenance.ps1`** (jamais exécuté sur le dépôt réel) :
-- Essayé par QUALYS sur arborescences factices, **avant la correction MAINT-03** : vérification (cas conforme et cas non conformes), refus d'appliquer ou de revenir en arrière sans confirmation, témoins et nettoyage.
-- Pas essayé à cette date : application complète, retour arrière automatique, retour arrière réussi, interruption au clavier (Ctrl+C), et les ajouts de MAINT-03 (dont la syntaxe seule a été contrôlée).
-- N'utilisez le script qu'après un verdict ACCEPTÉ de QUALYS, qui dit ce qui a été essayé depuis (`QUAL-MAINT.md`).
+**État des essais du script `maintenance_v1\appliquer_maintenance.ps1`** (jamais appliqué sur le dépôt réel) ; verdict de QUALYS : **accepté, avec une réserve non bloquante** (`QUAL-MAINT-2.md`).
+- Essayé sur arborescences factices : vérification, application complète, retour arrière automatique sur écart, retour arrière, témoins, nettoyage, refus des paramètres d'essai sur le projet réel.
+- Pas essayé : le refus d'une racine contenant une jonction (paramètres d'essai seulement, que vous n'utilisez pas), l'interruption au clavier (Ctrl+C), la confirmation tapée par vous, et les essais T1 à T6, qui demandent de vraies sessions.
+(Lignes d'état mises à jour par ZEUS le 03/12/2026 ; le script et les fichiers préparés sont inchangés depuis la vérification.)
 
 ## Ce que vous approuvez (une phrase)
 

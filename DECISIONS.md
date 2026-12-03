@@ -2559,3 +2559,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Exigence de Kris** : « Veille à préserver l'intelligence conversationnelle et diagnostique : la restitution déterministe d'un exercice ne doit pas conduire à proposer systématiquement un exercice au joueur. » Critère d'acceptation du chantier GraphRAG.
 - **GraphRAG** : préciser fichiers, emplacement historique et recherches faites ; **réutiliser, ne pas reconstruire** ; passation ciblée du responsable historique de NILS GOLF INTELLIGENCE si nécessaire.
 - « Termine la maintenance sans ouvrir de chantier supplémentaire. »
+
+## D-215. Paquet de maintenance accepté par QUALYS sous réserve non bloquante ; remis à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MAINTENANCE/QUAL-MAINT-2.md`.
+- [D QUALYS] : application, retours arrière, témoins, nettoyage et refus des paramètres d'essai éprouvés sur arborescences factices ; non éprouvés : jonction (relue), Ctrl+C, confirmation tapée, essais T1 à T6, contexte par agent. Aucun refus d'outil.
+- ZEUS a mis à jour les seules lignes d'état de `PROCEDURE_MAINTENANCE.md` ; script et fichiers préparés inchangés.
+- **En attente de Kris** : application toutes sessions fermées, phrase d'approbation de la doctrine, résultats T1 à T6. La doctrine ne vaut qu'après.
+- **Après la maintenance** : QUAL-APP4 (autorisée, D-210 §2) ; GraphRAG ; puis les priorités de D-210 §6.
