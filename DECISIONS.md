@@ -3063,6 +3063,15 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Avis de ZEUS** : cible à intégrer en recette et en ombre FLASH complet et trois FOCUS `ff-v0`, `jev-1.14.0`, décodeur JEV tel quel, adaptateur neuf ; q1.6 intouché ; q1.7 non repris. Aucun appel payant avant S1 autorisé et daté ; G1 au 10/12 à risque.
 - **Proposé à Kris** : GO d'étape 0 à 0 USD (S1 local, exécution hors ligne isolée après avis SECURITY, v3 des règles de QUAL-J). Non accordé.
 
+## D-287. QUAL-GR-D4-2 : outil d'écriture des deux nœuds ACCEPTÉ hors ligne
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `eng/c8-ecriture`, code au commit `5b0797b`. D-1, D-2, D-3 levés ; 84 tests livrés et 80 cas propres conformes.
+- **À trancher par SECURITY avant lancement** : si l'instance altère un code à l'écriture, l'outil ne restaure plus ; procédure manuelle écrite ou amendement de W-7. Code 5 : écriture faite, journal incomplet ; il compte dans les deux lancements de W-10.
+- **Lancé** : SECURITY (avis W-9). Fusion ensuite, puis `simuler` par HÉPHAÏSTOS.
+- **Écart de tenue (ZEUS)** : l'insertion de D-286 avait effacé le titre de D-275 ; titre rétabli ci-dessous, contenu intact.
+
+## D-275. QUAL-GR-D1 : les deux nœuds de `C8…` acceptés hors ligne ; aucun outil pour les écrire
+
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D1.md`.
 - **Verdict** : ACCEPTÉ pour le code des deux nœuds seulement (ni recette, ni banc, ni écriture dans `C8…`). 40 cas indépendants et 23 tests de DEVOS réussis.
 - **Manque** : aucun outil validé n'écrit ces nœuds ; lot D4 nécessaire (deux `jsCode` seulement, empreintes « avant » contrôlées, sauvegarde).
