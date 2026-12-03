@@ -2898,6 +2898,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `HYB-03` v2, `DEMANDE_JEV.md` v2.
 - [D ATHÉNA] : décodeur `qualif_flash_focus.mjs` sans cas ni attendus ; révision `ff-v0-2026-11-26`, seuils (choix net à 0,70 avec écart 0,25), « non net » nul ; **le format de la requête n'est donné par aucune pièce lue** : préalable technique de l'épreuve réelle. Demande ciblée à transmettre au responsable historique de JEV.
 
+## D-264. Avis SECURITY de début du chantier JEV : autorisé sous conditions ; annulation autorisée sous conditions
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/SEC-JEV-CHANTIER_avis.md`, `.worktrees/revert-app4/preparation/MNEMO/SEC-A1_avis.md`.
+- [D SECURITY, JEV] : un seul moyen d'appel admis : un lanceur local que Kris exécute avec sa clé, hors de Claude ; 325 requêtes prévues, plafond 350 et 0,10 USD ; S2 jusqu'au 17/12, G1 jusqu'au 10/12 ; réserves J-a à J-g.
+- **J-e, à retenir pour tous les mandats** : le `node` du PATH résout vers un binaire d'Hermes ; **interdit** ; Node épinglé obligatoire.
+- [D SECURITY, annulation] : fusion de `8357175` autorisée sous C-1 à C-4 (verdict QUALYS) ; un test du carnet V2 échouera après fusion pour cette seule cause.
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
