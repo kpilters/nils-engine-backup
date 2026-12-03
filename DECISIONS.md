@@ -2834,4 +2834,21 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/QUAL-J_cas.md`, `.json` ; attendus hors dépôt, réservés à QUALYS.
 - [D QUALYS] : J1 (24), J2 (12), J3 (8), E (10), CJ-1 à CJ-5 ; référence FLASH et FOCUS ; seuil d'apport 15 points, fausses demandes 20 % au plus ; aucun appel, coût nul.
 - **Manque pour exécuter l'épreuve réelle** : K-J1 (GO de Kris), L-1 bis (contrats FLASH et FOCUS et décodeur), table de correspondance et titulaires CORE et JEV, adaptateur et appelant, premier appel, seconde annotation.
+
+## D-254. Outil de publication de `C8…` refusé sur la seule suite héritée ; correction des attendus
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/pub-c8/preparation/GRAPHRAG/QUAL-PUB-C8.md`.
+- [D QUALYS] : aucun défaut de code ; **refusé** parce que trois attendus de la suite existante affirment l'absence de `C8…` ; remplacements proposés sans affaiblissement ; épreuves adversariales 49/50 (la cinquantième due à l'épreuve), mutations détectées. Copie réelle de `C8…` non contrôlée par QUALYS.
+- **Lancé** : DEVOS applique les remplacements ; puis requalification et SECURITY. Cycle 1.
+
+## D-255. Outil de publication de `C8…` accepté hors ligne ; revues SECURITY lancées
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/pub-c8/preparation/GRAPHRAG/QUAL-PUB-C8-2.md`.
+- [D QUALYS] : **accepté** hors ligne (suites 117 et 77 sans échec ; 49/50 épreuves, E14 attente de l'épreuve ; mutations détectées).
+- **Lancé** : revue SECURITY de l'outil (avant fusion) ; revue SECURITY de l'échéance SYNTH-E1 seule (A-2, D-248) et ajout à la fiche de séance.
+
+## D-256. Outil de publication de `C8…` fusionné
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
+- [D SECURITY] : commit de neuf fichiers et fusion locale **autorisés** ; publication **non autorisée** par cet avis (conditions P-1 à P-8 ; `lire` de `C8…` autorisé après fusion). Les anciens avis liés aux empreintes précédentes de l'outil ne valent plus pour un nouveau lancement sur les fiches ou la mémoire : un retour arrière de celles-ci demanderait un avis neuf.
 - **Écart de POSÉIDON** : deux recherches depuis la racine ; aucun contenu réservé.
