@@ -3200,6 +3200,11 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **À arbitrer avant tout envoi** : composition de l'entrée (passation : deux derniers échanges et `options_en_attente` ; notre construction diffère), ATHÉNA et QUALYS puis Kris (O-4).
 - **Lancé** : SECURITY (nouveau B-3 et J-5).
 
+## D-307. SEC-JEV-B3-2 favorable ; banc P0 relancé
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS ; `HYBRIDE\SEC-JEV-B3-2_avis.md`. B-3 rempli pour les quatre fichiers, J-5 admis. SECURITY corrige son avis précédent : des bornes numériques sont présentes dans `p0.mjs` (non bloquant).
+- **Lancé** : DEVOS (préalables, C-0, C-6, C-7).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
