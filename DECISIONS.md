@@ -2184,3 +2184,12 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **C et D refusés** (QUALYS) : cas adverses non exécutés (une commande de QUALYS corrigeant son propre script a été refusée par l'outil : son script citait le dossier restreint ; non contournée) ; **D-R1** : `-Mode restaurer` accepte un fichier de sauvegarde mal vérifié et peut réécrire « Appels ». Risque de faux positif de secret (`sk-` sans borne) sur un lancement unique.
 - **GO de ZEUS** : POSÉIDON, quatre `verifier*` sous les conditions de SECURITY §3.
 - **Suite** : cycle de correction n° 1 des outils (D-R1, bornes des motifs de secret) ; nouvelle qualification, **avec un script de cas neuf qui ne cite jamais le dossier restreint** ; SECURITY ; fusion ; lancement unique du lecteur.
+
+## D-165. PG-A1 : accès PostgreSQL de recette rétabli ; premiers constats EOS et mémoire
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur `preparation/CONVERGENCE_V2/PG-A1.md` [D POSÉIDON, journal du script].
+- Quatre `verifier*` en **code 0** : la garde A-1 est prouvée en réel. Aucune écriture.
+- **EOS Recette** : la fonction `kg_consulter` (et les autres fonctions du graphe cherchées) est **absente** ; couverture non établie (`kg_noeud` : RLS sans politique, 0 ligne visible, sans preuve que la table soit vide) ; schéma `nils_m` absent. La source réellement lue par l'enveloppe EOS reste à établir par l'export d'« Appels » et de ses enveloppes.
+- **FanZone Recette** : objets de cartes B-1 et B-2 absents.
+- **Mémoire** : objets présents, RLS active ; fixtures SYNTH-E1 non visibles par les rôles NILS ; un carnet V2 serait refusé en l'état (aucune politique). `anon` et `authenticated` ont tous les droits sur `nils_orch_etat` (dont `TRUNCATE`) ; la vue `mnemo_v_tours` contournerait la RLS [I]. **À porter à SECURITY.**
+- Écart de périmètre signalé par POSÉIDON (un compte agrégé et une requête d'existence au-delà de « catalogue et noms »), sans contenu rendu.
