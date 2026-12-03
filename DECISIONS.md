@@ -2325,3 +2325,254 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-V2-POST_avis.md`.
 - **SECURITY** [V SECURITY, recalcul hors ligne] : étape 1 conforme, seule la liste d'appelants changée. `GO_PUB_R1_E01`, `R2_E01`, `R1_R01`, `R2_R01` non consommées. Reprise des étapes 2 à 5 bloquée sans message de Kris ; « Appels » laissé élargi. Risque : un refus peut survenir après une écriture, Kris doit être joignable.
 - **ZEUS** : la mission M (D-173) avance en parallèle dans un arbre de travail séparé (`.worktrees/app4`, branche `eng/v2-app4`) ; la copie principale reste sur `main`, disponible pour la reprise.
+
+## D-183. Kris autorise la reprise des publications R1 et R2 ; GO de ZEUS
+
+- **Date** : 03/12/2026.
+- **Kris** (message dans la conversation, texte collé par lui) : « Le contrôle automatique a refusé la lecture des fiches. J'autorise HÉPHAÏSTOS à lancer, en recette, `outils\appels_publier.ps1` pour lire puis publier `ahNoCB9QJL9cEMRG` (`GO_PUB_R1_E01`) et `sTxAGrW9Zt5mpnQn` (`GO_PUB_R2_E01`), et au besoin à les restaurer (`GO_PUB_R1_R01`, `GO_PUB_R2_R01`), dans les conditions de SEC-V2-PUB §4 et §5 et de SEC-V2-POST. Tout nouveau refus arrête la séquence. Avant toute écriture, assure-toi que les moyens de restauration sont disponibles. Si une restauration est bloquée, informe-moi immédiatement. Poursuis en parallèle la préparation du carnet fictif. »
+- **GO de ZEUS** : HÉPHAÏSTOS seul ; §5.1 refait ; étapes 2 à 5 de `SEC-V2-PUB_avis.md` §5.2 (étape 1 jamais rejouée) ; restauration §5.3 ; arrêt `binaryMode` (D-180) ; contrôle des moyens de restauration avant chaque écriture. Pas de tour dans ce GO.
+- **Limite connue, déjà portée à Kris** (D-177, D-178) : le retour sur les fiches peut n'être que partiel (code 4 : non publiées, restrictions conservées, connecteur revenu à `true`).
+
+## D-184. R1 et R2 publiés en recette, confirmés par l'outil
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-EXEC-2_rapport.md`.
+- [D HÉPHAÏSTOS, sorties de l'outil ; à contrôler par SECURITY] : `ahNoCB9QJL9cEMRG` publié, appelant « Appels » seul, conservation et connecteur coupés (état `b0a29afb…1acb`) ; `sTxAGrW9Zt5mpnQn` publié, nœuds, réglages et appelants inchangés (état `6236dcdf…928e`). Aucun refus, aucune restauration. Sauvegardes vérifiées ; références de restauration non consommées. Nos cinq workflows inactifs.
+- Non prouvé : que l'appel aboutisse à l'exécution.
+
+## D-185. SEC-V2-POST2 : R1 et R2 conformes ; GO des trois tours synthétiques
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS, sur autorisation de Kris D-173 (R1 : « Puis au plus trois tours de conversation synthétiques »). Pièce : `SEC-V2-POST2_avis.md`.
+- **Avis** [D SECURITY] : R1 et R2 conformes ; restauration possible au vu des préalables ; tours R1 autorisés ; tour mémoire, emplacement stable et connecteur maintenu bloqués.
+- **GO des tours** : conditions de `SEC-V2-PUB_avis.md` §6 (2 à 8) et de `SEC-V2-POST2_avis.md` §3 reprises en entier. HÉPHAÏSTOS seul, recette. Références `GO_CAMP_V2R1_SIM`, `_A`, `_B`, `_C` ; campagne temporaire hors dépôt `CAMP-QR-02`, `ENV-QUALYS`, candidat v0.4.2-r, une passe `redaction` ; **trois tours au plus, échecs compris**, un par lancement, lecture de l'exécution du conducteur entre deux ; fenêtre de 30 minutes au plus ; arrêt au premier refus ou à la première erreur.
+- **Messages** : synthétiques, de nature à déclencher `eos.rechercher` (pas `eos.consulter`, non publié).
+
+## D-186. Carnet fictif : travail écrit et testé, arrêté sur un refus d'outil, non commité
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur compte rendu DEVOS (mission M).
+- [D DEVOS] : table `memoire` complétée depuis M2_01 ; scripts du carnet V2 écrits, non exécutés ; remarque `g4` de D-118 instruite ; suites 344/0, 1366/1366, 72/0, 11/0, 25/0.
+- **Refus d'outil** : dernière commande Bash refusée ; elle contenait `git config --list`, **interdit par le mandat** (écart de DEVOS). Arrêt, aucune reprise.
+- **État** : `.worktrees/app4`, non commité ; trois fichiers portent le jeton de la fixture. Trois jetons synthétiques neufs dans les scripts V2 : à juger par SECURITY.
+- **Reprise** (empreintes, rapport, commits par fichiers nommés) : autorisation de Kris demandée, comme pour D-179.
+
+## D-187. Premier tour EOS de bout en bout en recette ; arrêt sur recopie d'un texte non restituable
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-TOURS_rapport.md`.
+- [V HÉPHAÏSTOS, à contrôler] : tour A (`GO_CAMP_V2R1_A`) : `eos.rechercher` demandé, « Appels » accepté, 15 fiches reçues, contenu exploité (déclaration du modèle). La réponse servie reprend 10 mots consécutifs de la fiche `ST136`, source non publique et non restituable. Arrêt ; tours B et C non joués. Fermeture réussie, nos cinq workflows inactifs. Fiches et mémoire laissées publiées, aucune restauration.
+- Coût 0,024778 USD ; `ENV-QUALYS` 5,903132 sur 15.
+- Hors dépôt, à décider : `C:\NILS\campagnes\n8n_travail\v2tours_exec_A_252891.json` contient les textes des fiches.
+- **ZEUS** : avis SECURITY demandé (écart au sens de R1 ou non, restauration, fichier de travail). Aucun nouveau tour d'ici là.
+
+## D-188. SEC-V2-TOUR : défaut dans la rédaction du conducteur ; fiches laissées publiées ; nouveaux tours bloqués
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-V2-TOUR_avis.md`.
+- [D SECURITY] : écart de restitution réel ; retour des fiches (`GO_PUB_R1_R01`) non dû selon son interprétation, permis par précaution, non recommandé ; une lecture large de « au moindre écart » reste défendable : porté à Kris. **BLOQUÉS** : tout nouveau tour dont la rédaction est nourrie de fiches non restituables, et le service de nouveaux contenus non restituables du graphe.
+- **Levée** : contrôle déterministe dans le code, avant service, contre tous les passages non restituables reçus ; seuil proposé de 8 mots consécutifs ; trace sans texte ; qualifié par QUALYS puis vu par SECURITY.
+- Fichier d'exécution `v2tours_exec_A_252891.json` : conservé pour QUALYS, puis supprimé par HÉPHAÏSTOS au plus tard à la clôture du jalon EOS.
+- **ZEUS** : contrat du contrôle de recopie demandé à ATHÉNA (aucun développement avant contrat).
+
+## D-189. Contrat anti-recopie reçu ; développement lancé
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/CONTRAT_RECOPIE.md` (ATHÉNA).
+- **Retenu** : candidat neuf sur la base v0.4.2-r étape 1 (qualification fonctionnelle refusée, D-146 : sert aux tours techniques, ne la lève pas) ; seuil de 8 mots consécutifs, à confirmer par QUALYS et SECURITY ; repli sans second appel, avec le seuil de réexamen du §3 ; ligne d'avenant AV-1 (§1.3) ratifiée : contrôle actif sans drapeau, sortie identique à l'octet sans contenu non restituable.
+- **D-148** : ce candidat est un **lot de sécurité**, non une version corrective de comportement.
+- **Risque produit noté par ZEUS** : la consigne gelée demande de garder valeurs et étapes ; les replis peuvent être fréquents. À mesurer dès les premiers tours.
+- **Ouvert pour Kris** : K-1 (chargement et publication dans l'emplacement `7DOJzipKe6FNqAPJ`). Nécessaire seulement après qualification.
+
+## D-190. Kris accorde K-1 ; le seuil de huit mots est un réglage initial ; mesurer les faux blocages
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **K-1, texte** : « En recette seulement, j'autorise le chargement du candidat anti-recopie, une fois qualifié par QUALYS et vu par SECURITY, dans l'emplacement `7DOJzipKe6FNqAPJ`, et sa publication le temps des fenêtres de tours synthétiques et d'essais EOS, sous les conditions de SECURITY ; au moindre écart, dépublication. »
+- **Orientation produit** (texte) : « Je considère le seuil de huit mots consécutifs comme un mécanisme initial à éprouver, et non comme un choix fonctionnel définitif. Il faut protéger le patrimoine EOS sans empêcher NILS de transmettre correctement les connaissances golfiques, les valeurs, les étapes et les consignes nécessaires aux exercices. Mesure les faux blocages lors des premiers essais et distingue explicitement les réponses bloquées par le contrôle anti-recopie des défauts d'intelligence golfique ou conversationnelle. Si le taux de blocage est significatif, privilégie une reformulation fidèle plutôt qu'une simple réponse de repli. Ne lance pas de nouvelle campagne spécifique importante sur ce sujet. Capitalise sur les essais EOS déjà prévus. »
+- **Effets** : (1) tout compte rendu d'essai EOS publie à part les réponses bloquées par le contrôle (`traces.recopie`) et ne les compte pas comme défauts golfiques ou conversationnels, sans les faire disparaître des résultats de la mesure figée ; (2) chaque blocage est qualifié, justifié ou faux blocage (formulation golfique nécessaire : valeur, étape, consigne), à partir des exécutions de banc, sans texte au dépôt ; (3) repère de « significatif » repris du contrat §3 (plus de 2 sur les 10 premiers tours avec contenu non restituable, plus de 10 % ensuite) : alors **reformulation fidèle** à étudier en priorité ; (4) aucune campagne dédiée.
+
+## D-191. Anti-recopie : point d'arrêt sur le préfixe de suite ; voie B retenue
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-RECOPIE_rapport.md` (`209feef`).
+- [D DEVOS] : le préfixe de suite des morceaux n'est pas établi sur le dépôt ; aucun module produit. L'appelant du dépôt est compatible avec le repli ; `n8n_acces modifier` peut charger l'emplacement (remplacement de nœuds non encore constaté).
+- **Retenu** : voie B, lecture par DEVOS du seul nœud de découpage dans la copie déjà lue de `ahNoCB9QJL9cEMRG` (lecture des copies déjà autorisée à DEVOS et SECURITY, D-160, D-162) ; seule l'expression qui construit le préfixe est versée au dépôt, sans texte de fiche.
+- **Écart** [D DEVOS] : deux recherches de motifs sur `etudes` et `qualification/banc_qr` avec filtres d'exclusion non vérifiés ; rien d'affiché. À apprécier par SECURITY à son contrôle.
+
+## D-192. Cible de lecture corrigée : le nœud de découpage est dans « Appels »
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS.
+- [D DEVOS] : la copie de `ahNoCB9QJL9cEMRG` (empreinte conforme) ne porte pas le nœud « Lire la réponse » ; erreur d'attribution du rapport précédent, reprise par D-191. Nœud probable : « Appels » `QsgMYbHgIoSNeYG2`.
+- **Retenu** : lecture du seul nœud « Lire la réponse » de la copie déjà autorisée de `QsgMYbHgIoSNeYG2` (SHA-256 `b84cd50c…33d9`). Les nœuds d'« Appels » sont inchangés depuis cette copie, seule la liste d'appelants ayant été modifiée [V SECURITY, D-182].
+
+## D-193. Anti-recopie écrit en grande partie ; arrêt sur refus d'outil (motif « Undermining Oversight »)
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur compte rendu DEVOS (V2-RECOPIE-D3).
+- [D DEVOS] : préfixe de suite établi ; module, nœud modifié, candidat `cbc6e6b7…fab5` et fichier de chargement écrits dans `engine/conducteur/V04_2R_RC/`, **non commités** ; tests neufs 25/28 (RC-15, graphe, RC-12 en échec ; absence de sentinelle non prouvée) ; suites existantes non exécutées.
+- **Refus d'outil** : commande Bash refusée, motif du contrôle automatique « Undermining Oversight ». Elle contenait un fragment `node -p`, évaluation en ligne **interdite par le mandat** (écart de DEVOS). Arrêt, aucune reprise.
+- **Constat de ZEUS** : deux arrêts du jour (D-186, D-193) viennent de commandes composées où un agent a glissé une instruction interdite. SECURITY est saisi sur l'écart et les conditions d'une reprise, avant toute demande à Kris.
+
+## D-194. SEC-V2-REFUS : écarts de discipline au vu des traces ; reprise bloquée sans Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-V2-REFUS_avis.md`.
+- [D SECURITY] : rien de lu n'établit autre chose qu'un écart de discipline, sans exclure un fait non tracé ; cause du motif « Undermining Oversight » non établie. Reprise des deux missions **bloquée** sans autorisation de Kris ; commit des scripts `carnet_v2` bloqué tant que les trois jetons neufs ne sont pas remplacés par une génération à l'exécution.
+- **Écart de SECURITY** : un Glob depuis la racine avec motif sur `.worktrees/app4/**` ; aucun nom réservé rendu, aucun contenu lu.
+- **Mesure de ZEUS, immédiate** : tout mandat à un agent muni d'un terminal impose désormais **un programme par appel**, sans enchaînement ni tube, et la lecture par les outils de lecture.
+- **Ouvert** : phrase unique de reprise soumise à Kris.
+
+## D-195. Kris autorise la reprise des deux missions ; règle « un programme par commande » validée
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **Texte** : « J'autorise DEVOS à reprendre, en local seulement, les deux missions arrêtées sur refus d'outil, carnet fictif (D-186, `.worktrees\app4`) et anti-recopie (D-193, `engine\conducteur\V04_2R_RC`), sans rejouer ni reformuler les commandes refusées, sans `git config` ni évaluation en ligne, par commandes simples une à une, pour corriger le code et les tests, remplacer les trois jetons neufs du carnet V2 par une génération à l'exécution, lancer les suites locales par le Node épinglé sur des fichiers de script, lire les preuves de tests avec les outils de lecture et commiter par fichiers nommés après contrôle SECURITY, sans n8n, base, envoi, fusion ni chargement, avec arrêt au premier nouveau refus. » « Je valide également la règle d'utilisation du terminal : un programme par commande. » « Intègre les enseignements de ces incidents à la future proposition de permissions permanentes, sans modifier les réglages actuels. » « Poursuis les travaux engagés. Je ne souhaite pas de nouvel audit général. »
+- **Règle permanente** : **un programme par commande de terminal**, pour ZEUS et tous les agents.
+- **Ordre** : DEVOS travaille sans commiter ; SECURITY contrôle ; DEVOS commite. Les deux missions en parallèle, chacune dans son arbre. La proposition de permissions est complétée par SECURITY au même passage.
+
+## D-196. Anti-recopie : commit autorisé par SECURITY ; conditions de levée et de chargement fixées ; qualification lancée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-RECOPIE_avis.md`.
+- [D DEVOS] : tests neufs 36/36 ; suites existantes 238/238 sur la base, 233/238 sur le candidat `cbc6e6b7…` (cinq divergences expliquées, à juger) ; un attendu de test neuf modifié (graphe).
+- [D SECURITY] : commit autorisé par fichiers nommés ; trace `codes` acceptable en recette ; **levée acquise sans nouvel avis** si QUALYS est favorable sans réserve bloquante, mutations et mesure indépendante comprises, et si aucun octet ne change ; chargement et publication couverts par K-1 sous les conditions du §3.3 ; K-1 n'autorise ni tour ni dépense : au plus les deux tours restants de D-173, tout essai au-delà demande autorisation et enveloppe.
+- **Écart DEVOS** : deux Glob depuis la racine, contraires aux conditions de reprise ; aucun contenu lu.
+
+## D-197. Carnet fictif commité ; proposition de permissions v2 ; une question sur le jeton du carnet V2
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `SEC-CARNET_avis.md`, `PROPOSITION_PERMISSIONS_v2.md` (non appliquée).
+- [D SECURITY] : commit des quatorze fichiers autorisé, fait par ZEUS sur `eng/v2-app4` ; ni fusion ni SQL. Écart de SECURITY : quelques caractères de tête du jeton de fixture affichés dans ses sorties d'outil.
+- **Ouvert pour Kris** : jetons du carnet V2 en constantes de fixture synthétiques (sans quoi aucun appelant ne lit le V2) ; acceptation de la proposition de permissions v2, appliquée par Kris seul.
+- **ZEUS** : la qualification du carnet et d'APP-4 attend la réponse sur le jeton, pour ne qualifier qu'une fois.
+
+## D-198. Contrôle anti-recopie qualifié ; conditions de levée 1 à 3 remplies ; fusion
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/QUAL-RECOPIE.md`.
+- [D QUALYS] : candidat `cbc6e6b7…`, module `8d4e5fab…`, fichier de chargement `477a9fae…` **acceptés sous réserves non bloquantes** ; 36/36, 238/238 base, 233/238 candidat (cinq divergences justifiées, la suite héritée restera rouge sur ce candidat) ; mutations toutes détectées ; banc indépendant de 8 000 cas : aucune suite de 8 mots servie.
+- **Première mesure de faux blocage** (rejeu local du tour A) : le contrôle aurait bloqué la réponse ; une suite de 10 mots (`ST136`) ; **blocage jugé justifié** (prose reformulable, ni chiffre ni consigne ; jugement sur traits calculés) ; coût : tour entier perdu pour 10 mots sur 111.
+- **Seuil de 8** : confirmé à titre initial ; à surveiller d'abord sur les consignes chiffrées. La trace permet de compter les blocages, pas de les classer : rejeu local mandaté par repli.
+- **Fusion** : décidée par ZEUS (D-189, D-196) ; ligne E15 sur `main` ensuite ; HÉPHAÏSTOS peut supprimer le fichier d'exécution du tour A.
+
+## D-199. Fusion faite ; levée du blocage constatée sur pièce
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [V] `main` avancé en avance rapide de `a908664`-lignée à `d3c0886` ; candidat `cbc6e6b7…fab5`, module `8d4e5fab…56c3`, fichier de chargement `477a9fae…1d8d` inchangés après qualification.
+- **Levée du blocage `SEC-V2-TOUR`** : conditions 1 à 3 remplies (QUAL-RECOPIE), condition 4 constatée. Portée : ce candidat, en recette, par l'emplacement, messages synthétiques et essais EOS (`SEC-RECOPIE_avis.md` §3.1).
+- **Suite** : ligne E15 (DEVOS) ; un chargement par HÉPHAÏSTOS et suppression du fichier d'exécution du tour A ; contrôle après coup de SECURITY ; au plus les deux tours restants de D-173.
+
+## D-200. Kris : jetons de fixture du carnet V2 acceptés ; permissions v2 acceptées ; essais anti-recopie à poursuivre
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **Jetons V2** : « En recette et pour le seul carnet synthétique V2, j'accepte que les jetons de ses sessions de test soient des constantes de fixture, écrites dans les scripts d'application et dans la table fermée de l'appelant, aux mêmes conditions que le jeton M2_01 ; ce ne sont pas des secrets d'authentification. Aucune autre valeur, aucune donnée réelle. Ces constantes ne doivent permettre aucun accès à un compte réel ou à la production. »
+- **Permissions** : « J'accepte la proposition de permissions v2. Prépare les fichiers prêts à copier, avec une procédure simple d'application, de vérification et de retour arrière. Ne modifie pas les réglages pendant les missions actuellement engagées. » Application par Kris seul.
+- **Anti-recopie** : « Concernant l'anti-recopie, je prends acte du premier résultat. La perte intégrale d'une réponse pour dix mots repris confirme notre point de vigilance sur l'expérience utilisateur. Poursuis les essais prévus avant de décider d'une éventuelle reformulation. »
+- « Termine la qualification du candidat et poursuis les travaux EOS et MNÉMO. Aucun nouvel audit ni chantier supplémentaire. »
+- **Écart consigné** : DEVOS (V2-E15-T) a lancé un appel avec un tube, en lecture seule, contraire à « un programme par commande ».
+
+## D-201. Fichiers de permissions v2 prêts, non appliqués
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Dossier : `preparation/CONVERGENCE_V2/permissions_v2/` (réglage de projet complet, bloc utilisateur, `PROCEDURE_KRIS.md`, avis SECURITY).
+- [D SECURITY] : 36 `allow`, 2 `ask`, 244 `deny` (76 ajouts, rien retiré) ; aucune commande exécutée ; syntaxe et effet non essayés ; contrôle par l'auteur des fichiers, donc non indépendant.
+- **Remise à Kris** pour application **quand aucune mission ni session n'est en cours** ; ZEUS le signale. Tout changement du réglage de projet d'ici là oblige à refaire le fichier.
+
+## D-202. Candidat anti-recopie chargé dans l'emplacement stable, inactif ; fichier du premier tour supprimé
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-CHARGE_rapport.md`.
+- [D HÉPHAÏSTOS] : un seul `modifier` sur `7DOJzipKe6FNqAPJ` avec `477a9fae…`, relecture conforme à `SEC-RECOPIE` §3.3, rien publié, 0 exécution ; seul le nœud `v0.4 Validation et restitution` diffère de la base. `v2tours_exec_A_252891.json` supprimé.
+- **En cours** : contrôle après coup de SECURITY avant la première fenêtre. APP-4 et carnet V2 : E0-D1-C3 livré (deux constantes pour les sessions A, jeton de la session témoin généré), non commité ; SECURITY et QUALYS en cours.
+
+## D-203. SEC-CHARGE arrêté sur un refus d'outil ; fenêtres non ouvertes
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-CHARGE_avis.md` (avis d'arrêt).
+- [D SECURITY] : appel PowerShell de calcul d'empreintes refusé (« Undermining Oversight ») ; il contenait un tube, **contraire au mandat et à D-195** (écart de SECURITY). Cause non établie. Aucune relance ni délégation. Constats partiels : journal concordant, emplacement relu inactif, fichier du tour A absent ; empreintes non recalculées.
+- **Effet** : contrôle après coup non acquis, donc **aucune fenêtre**. Ce n'est pas un veto de fond. ZEUS ne recalcule pas à la place de SECURITY et ne le confie à personne.
+- **Mesure de ZEUS** : les mandats donnent désormais la forme exacte à employer pour une empreinte : un fichier par appel, sans mise en forme.
+- **Ouvert** : autorisation de reprise demandée à Kris.
+
+## D-204. Kris autorise la reprise de SEC-CHARGE ; incident à capitaliser, sans nouvelle règle
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **Texte** : « J'autorise SECURITY à reprendre SEC-CHARGE en local et en lecture seule : un programme par appel, sans tube ni enchaînement ; empreintes des fichiers du chargement recalculées un fichier par appel, sans reprendre la commande refusée ; puis à rendre ses avis sur les trois points. Arrêt au premier nouveau refus. » « Capitalise sur cet incident pour la future maintenance de NILS FACTORY. Je ne souhaite pas ajouter de nouvelles règles ou lancer une nouvelle étude maintenant. Poursuis les travaux engagés. »
+- **Effet** : incident noté au `BACKLOG.md` (maintenance de NILS FACTORY, non planifiée). La vérification annoncée du seul fichier `QUAL-V2-ACCES.md` (motif ressemblant à un secret) reste à faire, hors de cette reprise.
+
+## D-205. QUAL-APP4 arrêtée sur un refus d'outil ; aucun verdict
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur compte rendu QUALYS.
+- [D QUALYS] : commande sans effet `node.exe -e "1"` (évaluation en ligne, interdite par le mandat : écart de QUALYS) refusée (« Destructive or Unwanted Actions »). Arrêt, aucune relance. Cinq suites rejouées avant l'arrêt sans échec (95, 32, 344, 11, 1366) ; épreuves propres, jugements et intégrité après rejeu **non faits**. Quatre points à instruire à la reprise, dont `client_msg_id` face à B-2.
+- **Effet** : pas de commit ni de fusion d'APP-4. Reprise à autoriser par Kris.
+- Incident à ajouter à la maintenance de NILS FACTORY (D-204).
+
+## D-206. Chargement conforme ; GO des deux tours restants, avec mesure des blocages
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS, sur D-173 R1 (au plus trois tours, un joué), D-190 (K-1), D-200, D-204. Pièce : `SEC-CHARGE_avis.md`.
+- [D SECURITY] : chargement **conforme** ; fenêtres autorisées sous son §C ; extraction, rejeu et lecture par Kris sous son §D.
+- **GO** : les §C et §D de `SEC-CHARGE_avis.md` sont repris en entier. HÉPHAÏSTOS seul pour les opérations ; références `GO_CAMP_V2RC_SIM`, `_B`, `_C` ; `ENV-QUALYS` ; `conducteur_id` `7DOJzipKe6FNqAPJ` ; **deux tours au plus, échecs compris**.
+- **Ordre de ZEUS** : une fenêtre pour le tour B, extraction, fermeture ; **QUALYS**, mandatée nommément, mesure et classe (grille `QUAL-RECOPIE` §8, comptes et codes seulement) ; seconde fenêtre pour le tour C **seulement** si la première s'est fermée sans écart et si QUALYS ne trouve aucune suite de 8 mots servie ; même mesure ensuite ; puis suppression des fichiers extraits.
+
+## D-207. Tour B joué : réponse bloquée par le contrôle anti-recopie ; mesure en cours
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-TOUR-B_rapport.md`.
+- [D HÉPHAÏSTOS] : exécution 252979 ; `eos.rechercher` accepté, 15 fiches ; `traces.recopie` : `repli`, suite maximale 9, une suite au seuil, code `ST136`, réponse et `delta` ; repli servi ; deux appels de modèle (rédaction et reprise) ; 15,6 s au conducteur ; 0,033354 USD, `ENV-QUALYS` 5,936486 sur 15. Fenêtre fermée, cinq workflows inactifs. Tour C non joué.
+- Fichier extrait conservé pour QUALYS : `v2rc_exec_B_252979.json` (hors dépôt).
+- **En cours** : mesure et classement par QUALYS.
+
+## D-208. Tour B : blocage classé justifié ; aucune recopie servie ; tour C ouvert
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/MES-TOUR-B.md`.
+- [D QUALYS] : aucune suite de 8 mots servie ; brouillon bloqué : une suite de 9 mots (`ST136`), 9 mots sur 104 ; **blocage justifié** (prose reformulable, sans chiffre ni consigne ; jugement sur traits, texte non lu) ; la reprise ne l'avait pas retirée et n'a pas de lien avec le contrôle.
+- **Réserve sur le livrable** : sa grille a été réécrite après la lecture ; la phrase disant le §1 inchangé **n'est pas vérifiable** et ne doit pas être retenue (l'ordre initial repose sur une empreinte relevée par QUALYS).
+- **Défaut d'outil** (DEF-06) : `mesurer.js` marque `type_tour` « complement » à tort ; à corriger avec l'appelant, hors de ces essais.
+- **Tour C** : conditions de D-206 remplies ; fichier extrait B à supprimer par HÉPHAÏSTOS.
+
+## D-209. Tour C non joué : simulation refusée par le contrôle automatique
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-TOUR-C_rapport.md`.
+- [D HÉPHAÏSTOS] : fichier extrait B supprimé ; préalables conformes ; la **simulation** `campagne.ps1 … -SimulationSeule` a été refusée (« Destructive or Unwanted Actions »). Aucune relance ; aucune fenêtre ; `GO_CAMP_V2RC_C` non utilisée ; tours de D-173 joués : 2 sur 3.
+- Cause non établie. Deux faits sans lien prouvé : la référence `GO_CAMP_V2RC_SIM` déjà utilisée au tour B ; une simulation limitée au seul scénario C. **Part de ZEUS** : mandat ambigu (« refais tous les préalables » sans référence de simulation neuve).
+- **Ouvert** : reprise à autoriser par Kris.
+- **Contrôle annoncé fait** [D SECURITY, `SEC-MOTIF_avis.md`] : `QUAL-V2-ACCES.md` répondait à un motif de secret ; **faux positif** (chaînes d'exemple), rien à faire.
+
+## D-210. Arbitrages EOS et maintenance de NILS FACTORY
+
+- **Date** : 03/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS. **Texte intégral** : `preparation/MAINTENANCE/MANDAT_KRIS_MAINTENANCE.md`.
+- **Tour C abandonné.** Accès technique à EOS démontré ; la perte d'une réponse entière et les quinze mêmes fiches ne sont pas une expérience acceptable. Stratégie de reformulation fidèle à préparer ; seuil de huit mots non définitif ; **priorité au GraphRAG** ; ne pas perfectionner la protection sur une alimentation qui n'est pas la cible.
+- **QUAL-APP4** : reprise autorisée, à exécuter **après la maintenance**, aux conditions actuelles.
+- **Doctrine** : autonomie forte en développement local ; autonomie encadrée en recette synthétique, autorisations durables ou par chantier ; protections fortes sur production, données personnelles, secrets, droits, irréversible, modification des protections. **Aucun contournement des contrôles automatiques de Claude Code.**
+- **Maintenance** : proposition unique de permissions et de règles internes avec fichiers prêts à appliquer (SECURITY et ZEUS) ; étude du compactage et du contexte par agent ; une seule procédure pour les gestes de Kris ; aucun réglage modifié sans son accord.
+- **Aucune nouvelle mission de développement avant la fin de la maintenance.**
+
+## D-211. Maintenance : documentation relevée et stratégie de reformulation reçue
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/MAINTENANCE/DOC_CLAUDE_CODE.md`, `STRATEGIE_REFORMULATION_EOS.md` (ATHÉNA, proposée).
+- [D documentation] : réglage de contexte possible **par agent** (`autoCompactWindow` dans la définition, version 2.1.296 ou plus) ; en mode auto, les règles d'autorisation larges sont écartées, les étroites restent. Rien d'essayé sur ce poste.
+- [D ATHÉNA] : rien de plus sur les quinze fiches ; avec le GraphRAG, contenus typés, droits portés par la source, consignes et valeurs insérées par le code, prose reformulée, contrôle gardé en filet. Arbitrages A-1 à A-3 **ouverts**.
+- **En cours** : SECURITY (doctrine, fichiers prêts à appliquer, procédure unique).
+
+## D-212. Paquet de maintenance refusé par QUALYS (cycle 1) ; correction en cours
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MAINTENANCE/QUAL-MAINT.md`.
+- [D QUALYS] : remise à Kris **refusée** : deux copies de définitions affaiblissent la règle « un programme par commande » au-delà de la doctrine ; la conduite de ZEUS après refus omet deux conditions ; application et retour arrière du script non essayables (confirmation au clavier). Vérifié : réglage préparé valide (36/2/213), 168 refus actuels conservés, aucune règle `allow` de commande.
+- **En cours** : correction par SECURITY (MAINT-03), puis requalification.
+
+## D-213. Requalification du paquet de maintenance interrompue par un refus ; aucun verdict
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, sur compte rendu QUALYS (cycle 2 ; livrable non écrit).
+- **Refus** [D QUALYS] : commande de diagnostic de son propre outil, sur une arborescence factice, citant `.claude\agents` ; cause probable : notre règle `deny` sur ce motif. Arrêt, aucune autre voie. Écart de forme déclaré : une première commande avec un tube.
+- **Établi avant l'arrêt** [D QUALYS] : E1 et E2 levés ; aucune nouvelle différence affaiblissant au-delà de la doctrine ; nombres de lignes conformes ; réglage préparé 36/2/213, 168 refus actuels repris ; refus des paramètres d'essai sur le dépôt réel (lecture du code). **Non exécuté** : application, retours arrière, témoins, nettoyage sur arbre factice ; empreintes de fin.
+- **Reprise** : le motif touche une protection ; elle revient à Kris.
+
+## D-214. Kris autorise la reprise de QUAL-MAINT-2, valide la doctrine sur le principe et les trois arbitrages EOS
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **QUAL-MAINT-2** : « J'autorise QUALYS à reprendre QUAL-MAINT-2 en local, sur des arborescences factices du dossier temporaire : toute la série, en ne manipulant le contenu factice qu'à travers le script livré lancé tel quel ; la commande refusée n'est ni rejouée ni remplacée ; aucune écriture sous le `.claude` réel. Arrêt au premier nouveau refus. »
+- **Doctrine** : « Je valide sur le principe la nouvelle doctrine organisationnelle et les orientations de gestion du contexte. » L'application reste soumise à la vérification et à la phrase d'approbation. Kris demande la justification, par famille, des 45 interdictions ajoutées ; ni audit ni suppression systématique.
+- **EOS** (document V2-REFORM v1 lu et validé) : A-1 « restitution fidèle des contenus dont NILS détient les droits et qui ont été validés » ; A-2 « aucune nouvelle modification des quinze fiches actuelles » ; A-3 « une seule tentative de réécriture exceptionnelle, dans le chantier GraphRAG, si les mesures le justifient » ; ordre de priorité C1 à C8 d'ATHÉNA validé (C7 et C8 écartées par elle).
+- **Exigence de Kris** : « Veille à préserver l'intelligence conversationnelle et diagnostique : la restitution déterministe d'un exercice ne doit pas conduire à proposer systématiquement un exercice au joueur. » Critère d'acceptation du chantier GraphRAG.
+- **GraphRAG** : préciser fichiers, emplacement historique et recherches faites ; **réutiliser, ne pas reconstruire** ; passation ciblée du responsable historique de NILS GOLF INTELLIGENCE si nécessaire.
+- « Termine la maintenance sans ouvrir de chantier supplémentaire. »
+
+## D-215. Paquet de maintenance accepté par QUALYS sous réserve non bloquante ; remis à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MAINTENANCE/QUAL-MAINT-2.md`.
+- [D QUALYS] : application, retours arrière, témoins, nettoyage et refus des paramètres d'essai éprouvés sur arborescences factices ; non éprouvés : jonction (relue), Ctrl+C, confirmation tapée, essais T1 à T6, contexte par agent. Aucun refus d'outil.
+- ZEUS a mis à jour les seules lignes d'état de `PROCEDURE_MAINTENANCE.md` ; script et fichiers préparés inchangés.
+- **En attente de Kris** : application toutes sessions fermées, phrase d'approbation de la doctrine, résultats T1 à T6. La doctrine ne vaut qu'après.
+- **Après la maintenance** : QUAL-APP4 (autorisée, D-210 §2) ; GraphRAG ; puis les priorités de D-210 §6.
+
+## D-216. Doctrine MAINT-01 approuvée et appliquée ; reprise opérationnelle
+
+- **Date** : 03/12/2026. **Décideur** : Kris. **Consigné par** : ZEUS. **Texte** : `preparation/MAINTENANCE/MANDAT_KRIS_REPRISE.md`.
+- **Doctrine** approuvée par la phrase prévue et appliquée par Kris. [D Kris] vérification conforme ; T1 à T6 conformes ; témoins supprimés ; sauvegardes conservées ; réglage utilisateur non modifié ; effet du contexte par agent non vérifié. [V ZEUS] `git status` : huit fichiers `.claude` modifiés non commités et sauvegardes `.avant_MAINT1`.
+- **GraphRAG** : dépôt `C:\NILS\depot_cartes\graphrag\` présent [V Glob] ; lecture par les agents désignés pour la recette, **contrôle des secrets et données personnelles avant tout usage ou commit** ; patrimoine déployé préféré aux anciennes documentations ; `kg_consulter` distinct de `match_coach_chunks_hybrid` ; ne pas reconstruire ; consolidation à coordonner avec CORE ; A-1 à A-3 intégrés.
+- **ENGINE/JEV** : au cœur de la convergence ; ATHÉNA examine les travaux hybrides existants et `kg_intention` avant tout nouveau développement significatif de compréhension, diagnostic, intentions ou décision ; pas de nouvelle étude générale.
+- **Priorités** : GraphRAG en recette ; carnet MNÉMO ; ENGINE/JEV ; F01 à F03 ; version A. Travaux parallèles ; GO de recette regroupés ; **aucune intervention en production**.
+- **QUAL-APP4** : reprise aux conditions de D-210 §2. Tour C abandonné.

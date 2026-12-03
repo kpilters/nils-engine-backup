@@ -24,3 +24,5 @@ f6da820e7b5bb2495e9caa3d53adb8e43204b56a76a6f0385158fa2aee52ec41  Requête OpenA
 c0060e519f1b366e867281a16d3d2f4bbdd5595ae87eb0422e39e9ef65cbf5a6  v0.4 Validation et restitution  v0.4.2-r:0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0
 e703e34b005d2fd04ec4b31fbca1805d17b45d2576c2efae664a943f086fbaf7  Requête OpenAI (rédaction)  v0.4.2-r:0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0
 3c42d4597038dfab824c64e72452b24046a596495d3feb2811bd6926826936f2  Requête OpenAI (reprise)  v0.4.2-r:0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0
+# Candidat v0.4.2-r-rc, controle anti-recopie (engine/conducteur/V04_2R_RC/candidat/workflow_conducteur_v0_4_2r_rc_cand.json, fichier cbc6e6b737a7d9fbc09974b78f4ca63b46efcd897b11cb4252a11e67edfcfab5), qualifie par QUALYS (QUAL-RECOPIE) ; ses autres noeuds a require( sont couverts par les lignes ci-dessus.
+add58332e2f2ae89fb475ffc72a1311c307e4016288062d503c7cbe70f6ef24d  v0.4 Validation et restitution  v0.4.2-r-rc:cbc6e6b737a7d9fbc09974b78f4ca63b46efcd897b11cb4252a11e67edfcfab5

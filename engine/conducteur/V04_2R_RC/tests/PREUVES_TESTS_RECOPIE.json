@@ -1,0 +1,294 @@
+{
+ "version": "nils.v04.tests_recopie@1",
+ "node": "v22.22.3",
+ "candidat_sha256": "cbc6e6b737a7d9fbc09974b78f4ca63b46efcd897b11cb4252a11e67edfcfab5",
+ "base_sha256": "0da0d185c0b2573e6812429757d54065e3733c8e5610d237ce847058362356e0",
+ "module_sha256": "8d4e5fab5e998dd88aca711d37a0131706cca7cc97c15b2666056458958756c3",
+ "total": 36,
+ "ok": 36,
+ "ko": 0,
+ "duree_rc16": {
+  "caracteres_contenus": 30000,
+  "morceaux": 30,
+  "mots_reponse": 220,
+  "entrees_delta": 12,
+  "module": {
+   "premiere_ms": 14.1,
+   "mediane_ms": 7.4,
+   "max_ms": 14.1
+  },
+  "noeud_complet": {
+   "premiere_ms": 10.5,
+   "mediane_ms": 7.9,
+   "max_ms": 11.3
+  },
+  "cas_degenere_un_mot_repete_10000_fois": {
+   "premiere_ms": 1.4,
+   "mediane_ms": 1.1,
+   "max_ms": 2.7
+  },
+  "executions": 21
+ },
+ "resultats": [
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-01 : 10 mots d'un passage non déclaré → repli",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-02 : exactement 8 mots → repli ; exactement 7 → servi, suites_6_7 compté (une fois pour la réponse servie et sa réponse brute)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-03 : casse, accents, ponctuation, apostrophes, traits d'union, sauts de ligne, largeur nulle, césure, ligature → repli",
+   "ok": true,
+   "detail": 8
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-04 : suite à cheval sur deux morceaux d'une même fiche (coupure sur un espace ; coupure au milieu d'un mot) → repli",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-05 : suite d'un passage du complément ; après reprise (réponse brute de la seconde passe) → repli",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-06 : toutes sources true → servi ; mélange, champ absent, \"false\", sources vides → repli ; autre capacité : repli seulement avec une valeur false",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-07 : suite de 8 dite par le joueur → servi ; moitié dite et poursuivie → repli ; suite d'une ancienne réponse de NILS → repli",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-08 : suite dans un choix, un libellé de choix, sujet_compris, une autre chaîne → repli",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-08 : suite dans « delta » seul → réponse servie, entrée retirée, les autres gardées",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-08 : question EOS et exercice recopiés par « Sortie » (gelée) → champ au libellé fixe, identifiants gardés ; réponse porteuse → repli, question et exercice retirés",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-09 : suite dans une prescription ; dans une clé inconnue de cc2.resultat ; dans cc2.explications → repli",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-10 : sans extension v04, drapeaux en erreur, chaque drapeau seul et tous ensemble, chaînes banc et recette → contrôle actif",
+   "ok": true,
+   "detail": "40 appels"
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-11 : exception forcée → repli technique ; passages introuvables → repli technique ; refus d'« Appels » sans résultat → servi sans trace",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-12 : sentinelle du contenu et de l'exception absente de la trace, du journal et de toutes les sorties servies",
+   "ok": true,
+   "detail": "6 chemins : repli (deux formes d'identifiants), exception, delta seul, contenu introuvable, « Sortie » gelée"
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-13 : réponse brute porteuse, réponse servie vide → repli, jamais de retour au texte brut (ligne 34 fermée, avec ou sans contenu non restituable)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-14 : aucun contenu EOS, calendrier, DATA → sortie identique à l'octet à celle du nœud de 0da0d185… (drapeaux absents, v1, v2 variés) ; sans extension : même objet",
+   "ok": true,
+   "detail": "20 comparaisons"
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-15 : vocabulaire golfique courant et suites de 7 mots ou moins → servi",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "RC (contrat §7)",
+   "nom": "RC-16 : 30 000 caractères de contenus : durée publiée ; résultat identique sur deux exécutions",
+   "ok": true,
+   "detail": {
+    "caracteres_contenus": 30000,
+    "morceaux": 30,
+    "mots_reponse": 220,
+    "entrees_delta": 12,
+    "module": {
+     "premiere_ms": 14.1,
+     "mediane_ms": 7.4,
+     "max_ms": 14.1
+    },
+    "noeud_complet": {
+     "premiere_ms": 10.5,
+     "mediane_ms": 7.9,
+     "max_ms": 11.3
+    },
+    "cas_degenere_un_mot_repete_10000_fois": {
+     "premiere_ms": 1.4,
+     "mediane_ms": 1.1,
+     "max_ms": 2.7
+    },
+    "executions": 21
+   }
+  },
+  {
+   "groupe": "orientation D-190",
+   "nom": "seuil publié par la trace = constante unique ; blocages comptés par action depuis les seules traces et motifs du journal, sans aucun texte",
+   "ok": true,
+   "detail": {
+    "avec_non_restituable": 3,
+    "aucune": 1,
+    "repli": 1,
+    "delta_traite": 1,
+    "repli_technique": 1
+   }
+  },
+  {
+   "groupe": "graphe (contrat §1.1)",
+   "nom": "terminaux en « throw » : nœuds gelés réduits à un refus au message constant, sans lecture d'entrée, sans poursuite sur erreur ni suite ; aucune sortie rendue, rien des entrées dans l'erreur",
+   "ok": true,
+   "detail": "Voie Claude refusée (rédaction) | Voie Claude refusée (reprise)"
+  },
+  {
+   "groupe": "graphe (contrat §1.1)",
+   "nom": "toute sortie portant un texte de modèle ou un résultat de compétence passe par « v0.4 Validation et restitution » ; ce nœud n'a pas de poursuite sur erreur",
+   "ok": true,
+   "detail": "départs : Appels (initial) | Rédaction NILS (OpenAI) | Appels (complément) | Reprise (OpenAI)"
+  },
+  {
+   "groupe": "graphe (contrat §1.1)",
+   "nom": "« C5 ombre (mesures) » (gelé) ne touche ni la réponse ni « delta » après le contrôle",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "candidat, empreintes, chargement",
+   "nom": "candidat 0da0d185… inchangé ; export gelé 792622d8… inchangé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "candidat, empreintes, chargement",
+   "nom": "53 nœuds ; seul le code de « v0.4 Validation et restitution » diffère de 0da0d185… ; connexions et réglages identiques ; inactif, sans appelant",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "groupe": "candidat, empreintes, chargement",
+   "nom": "empreintes des 45 nœuds gelés (parameters complets) inchangées",
+   "ok": true,
+   "detail": 45
+  },
+  {
+   "groupe": "candidat, empreintes, chargement",
+   "nom": "code neuf : aucun fragment E15 autre que require( ; module sans dépendance, horloge, réseau ; seuil dans une seule constante",
+   "ok": true,
+   "detail": 8
+  },
+  {
+   "groupe": "candidat, empreintes, chargement",
+   "nom": "le module ne modifie pas ses entrées",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "candidat, empreintes, chargement",
+   "nom": "trace : clés exactes du §4, aucune chaîne hors listes fermées et codes courts",
+   "ok": true,
+   "detail": {
+    "version": "nils.recopie@1",
+    "seuil": 8,
+    "resultats_non_restituables": 1,
+    "contenus_compares": 5,
+    "suite_max": 10,
+    "suites_6_7": 0,
+    "suites_au_seuil": 1,
+    "sorties": [
+     "reponse"
+    ],
+    "codes": [
+     "FX-01"
+    ],
+    "entrees_delta_traitees": 0,
+    "action": "repli",
+    "motif": null
+   }
+  },
+  {
+   "groupe": "candidat, empreintes, chargement",
+   "nom": "fichier de « modifier » : name, nodes, connections, settings ; nœuds et connexions du candidat ; neuf réglages ; appelant unique 4U4zWJNCNq1GNvk3",
+   "ok": true,
+   "detail": "477a9fae98a051829de886b3885f5aeb8a5380a80917a277d75b9c7877921d8d"
+  },
+  {
+   "groupe": "candidat, empreintes, chargement",
+   "nom": "fichier de « modifier », contrôle statique réécrit ici (E9, E11, E15, E17, E20) : l'outil n8n_acces lui-même n'est PAS exécuté",
+   "ok": true,
+   "detail": "6 nœuds à require("
+  },
+  {
+   "groupe": "candidat, empreintes, chargement",
+   "nom": "CODES_E15_PROPOSES.txt : cinq empreintes déjà admises pour 0da0d185… (CODES_ADMIS_E15.txt, lu seulement) ; seule celle de « v0.4 Validation et restitution » est nouvelle",
+   "ok": true,
+   "detail": "add58332e2f2ae89fb475ffc72a1311c307e4016288062d503c7cbe70f6ef24d"
+  },
+  {
+   "groupe": "candidat, empreintes, chargement",
+   "nom": "CODES_E15_PROPOSES.txt : une ligne par nœud à require(, empreinte et nom exacts du candidat",
+   "ok": true,
+   "detail": 6
+  },
+  {
+   "groupe": "non-régression : divergences expliquées",
+   "nom": "« candidat distinct » et « relation à V04_2 … réglages, nom, inactif » : seul le nom diffère de 0da0d185… hors nœuds ; sans id, inactif, aucun appelant",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "non-régression : divergences expliquées",
+   "nom": "« lignes de V04_2 absentes » : outre l'en-tête et le libellé de version déjà admis, exactement les 3 lignes de « v0.4 Validation » remplacées par ce lot",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "non-régression : divergences expliquées",
+   "nom": "« les nœuds R-I embarquent exactement » : « v0.4 Validation » embarque les mêmes modules plus recopie_v04, et rien d'autre ; les autres nœuds sont ceux de 0da0d185…",
+   "ok": true,
+   "detail": 14
+  },
+  {
+   "groupe": "non-régression : divergences expliquées",
+   "nom": "« trace latence … lecture seule et isolation » : sa fixture annonce 3 passages que le résultat EOS ne porte pas → repli technique (contrat §3, échec fermé) ; avec des passages cohérents, seule traces.recopie s'ajoute à la sortie du nœud de base, latence en exception comprise",
+   "ok": true,
+   "detail": "2 comparaisons"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "Projet C:\\NILS\\nils-engine : poste personnel de développement, un seul utilisateur, propriétaire et administrateur ; pas d'ouverture au public. D'autres outils de ce compte Windows détiennent leurs propres identifiants et données : ils sont hors du projet.",
+      "La recette utilise des données synthétiques et se distingue de la production, mais elle n'en est pas isolée partout : l'instance n8n est partagée avec des workflows hors du projet, et un compte historique portant des données réelles existe côté bases de recette. La production, les données personnelles, les secrets, les droits et les protections restent sensibles."
+    ],
+    "allow": [
+      "$defaults",
+      "Projet C:\\NILS\\nils-engine : le propriétaire autorise en permanence la lecture seule (Read, Glob, Grep) et la délégation de cette lecture aux agents du projet, pour les documents techniques et fonctionnels de C:\\NILS\\nils-engine et de ses arbres .worktrees, de C:\\NILS\\cadrage et des chemins de G:\\Mon Drive\\NILS SHARED et NILS LEGACY listés en allow dans son .claude/settings.json. Ne couvre ni secrets ou identifiants, ni données personnelles, ni dossiers restreints, ni corpus réservés, ni production, ni accès distant, ni écriture, ni commande shell sur G:.",
+      "Projet C:\\NILS\\nils-engine : le propriétaire autorise les opérations locales ordinaires et réversibles dans ce dépôt, ses arbres .worktrees et le dossier temporaire de session : état, différences et historique Git, branches et arbres de travail, ajout de fichiers nommés, commits, fusion locale en avance rapide d'un livrable qualifié, calcul d'empreintes de fichiers du projet, exécution locale des tests du projet. Ne couvre ni envoi distant, ni réécriture ou suppression d'historique ou de travail non enregistré, ni secrets, ni données personnelles, ni dossiers restreints, ni corpus réservés, ni réglages ou protections, ni appel d'un service distant ou payant."
+    ]
+  }
+}
