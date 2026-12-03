@@ -3192,6 +3192,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Correction** : DEVOS lit les contrats dans la passation (lecture déjà autorisée, D-284 et `SEC-JEV-PASS-3`), corrige, applique D-304. Puis SECURITY refait B-3, puis nouvel essai.
 - **Lancé** : DEVOS (HYB-S1-COR).
 
+## D-306. HYB-S1-COR livré : adaptateur corrigé ; nouveau contrôle SECURITY
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `eng/v2-releve`, `520ddc1` et `b145bd6`.
+- **Cause** : forme supposée de la section des contrats fausse ; contrôle fermé corrigé. Successeurs 19/19 ; suite héritée toujours 294/313, code 1.
+- **Écart d'accès** : une recherche de contenu sur `preparation\HYBRIDE`, qui couvre `QUAL-J_cas.json` interdit à DEVOS ; aucune correspondance, aucun contenu affiché. Aux prochains mandats DEVOS : fichiers nommés seulement. QUALYS en tiendra compte.
+- **À arbitrer avant tout envoi** : composition de l'entrée (passation : deux derniers échanges et `options_en_attente` ; notre construction diffère), ATHÉNA et QUALYS puis Kris (O-4).
+- **Lancé** : SECURITY (nouveau B-3 et J-5).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
