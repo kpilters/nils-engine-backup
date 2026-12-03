@@ -2377,3 +2377,17 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **D-148** : ce candidat est un **lot de sécurité**, non une version corrective de comportement.
 - **Risque produit noté par ZEUS** : la consigne gelée demande de garder valeurs et étapes ; les replis peuvent être fréquents. À mesurer dès les premiers tours.
 - **Ouvert pour Kris** : K-1 (chargement et publication dans l'emplacement `7DOJzipKe6FNqAPJ`). Nécessaire seulement après qualification.
+
+## D-190. Kris accorde K-1 ; le seuil de huit mots est un réglage initial ; mesurer les faux blocages
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **K-1, texte** : « En recette seulement, j'autorise le chargement du candidat anti-recopie, une fois qualifié par QUALYS et vu par SECURITY, dans l'emplacement `7DOJzipKe6FNqAPJ`, et sa publication le temps des fenêtres de tours synthétiques et d'essais EOS, sous les conditions de SECURITY ; au moindre écart, dépublication. »
+- **Orientation produit** (texte) : « Je considère le seuil de huit mots consécutifs comme un mécanisme initial à éprouver, et non comme un choix fonctionnel définitif. Il faut protéger le patrimoine EOS sans empêcher NILS de transmettre correctement les connaissances golfiques, les valeurs, les étapes et les consignes nécessaires aux exercices. Mesure les faux blocages lors des premiers essais et distingue explicitement les réponses bloquées par le contrôle anti-recopie des défauts d'intelligence golfique ou conversationnelle. Si le taux de blocage est significatif, privilégie une reformulation fidèle plutôt qu'une simple réponse de repli. Ne lance pas de nouvelle campagne spécifique importante sur ce sujet. Capitalise sur les essais EOS déjà prévus. »
+- **Effets** : (1) tout compte rendu d'essai EOS publie à part les réponses bloquées par le contrôle (`traces.recopie`) et ne les compte pas comme défauts golfiques ou conversationnels, sans les faire disparaître des résultats de la mesure figée ; (2) chaque blocage est qualifié, justifié ou faux blocage (formulation golfique nécessaire : valeur, étape, consigne), à partir des exécutions de banc, sans texte au dépôt ; (3) repère de « significatif » repris du contrat §3 (plus de 2 sur les 10 premiers tours avec contenu non restituable, plus de 10 % ensuite) : alors **reformulation fidèle** à étudier en priorité ; (4) aucune campagne dédiée.
+
+## D-191. Anti-recopie : point d'arrêt sur le préfixe de suite ; voie B retenue
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-RECOPIE_rapport.md` (`209feef`).
+- [D DEVOS] : le préfixe de suite des morceaux n'est pas établi sur le dépôt ; aucun module produit. L'appelant du dépôt est compatible avec le repli ; `n8n_acces modifier` peut charger l'emplacement (remplacement de nœuds non encore constaté).
+- **Retenu** : voie B, lecture par DEVOS du seul nœud de découpage dans la copie déjà lue de `ahNoCB9QJL9cEMRG` (lecture des copies déjà autorisée à DEVOS et SECURITY, D-160, D-162) ; seule l'expression qui construit le préfixe est versée au dépôt, sans texte de fiche.
+- **Écart** [D DEVOS] : deux recherches de motifs sur `etudes` et `qualification/banc_qr` avec filtres d'exclusion non vérifiés ; rien d'affiché. À apprécier par SECURITY à son contrôle.
