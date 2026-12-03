@@ -2170,3 +2170,9 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **JEV** : pas d'intégration immédiate ; son **évaluation est placée avant le gel de l'architecture diagnostique et la qualification définitive de la version A** ; vérifier que le candidat diagnostique ne reconstruit pas ce que JEV possède ; une fois EOS rétabli, quelques **mesures discriminantes** de l'apport respectif et combiné d'ENGINE, d'EOS et de JEV ; travaux et bancs historiques ; aucun nouvel audit général.
 - **Poursuivre** les travaux engagés et l'intégration précoce de la mémoire active MNEMO.
 - **Doctrine** : faire converger les intelligences plutôt que perfectionner chaque brique isolément.
+
+## D-163. Position JEV reçue ; V2-ACCES livré, à vérifier
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- `V2_JEV_position.md` (ATHÉNA) : aucune capacité JEV établie ne couvre le raisonnement du relevé ; recouvrement sur la demande à EOS. **Retenus pour E0-D2 : AJ-1 à AJ-3** (pas de champ d'intention ni de liste lexicale ; `eos.attente` ; le relevé n'alimente ni qualification ni sélection ; aucun appel JEV). JEV mesuré avant le gel de l'entrée au lot A5. Arbitrages K-J1 (mesures JEV, environ 0,015 USD) et K-J2, et lecture ciblée L-1 sur G: : à regrouper quand EOS répondra. Contradiction à lever (statut de q1.7 c6 et c7).
+- **V2-ACCES** (DEVOS, `eng/v2-acces`, non qualifié) : garde A-1, `appels_lire.ps1`, outil d'écriture (emplacement à compléter) ; 479 PG, 1366 n8n, 94 Appels [D]. Écart : une commande contenant `<<<`, refusée par le contrôle de permissions, non rejouée.
