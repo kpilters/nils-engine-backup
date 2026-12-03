@@ -3078,6 +3078,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **GO** : `GO_C8N_GRA_ECR1` désigné par SECURITY, dans le GO GR-A. Aucune publication.
 - **Lancé** : HÉPHAÏSTOS (six empreintes, `simuler`, puis `ecrire` si les conditions sont exactes).
 
+## D-289. Les deux nœuds corrigés sont écrits dans `C8…` en recette, non publié
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après HÉPHAÏSTOS [D] ; `GRAPHRAG\GR-ECR1_rapport.md`.
+- **Fait** : simulation conforme, un seul `ecrire` (`GO_C8N_GRA_ECR1`), code 0, seuls les deux `jsCode` changés ; état après `1b13e9c83697b0a56751c7b353d00da6cb1f45de92a0cf4404182b60ee00faa3` ; inactif, non publié. Sauvegarde `c8_noeuds_20261203T150418715Z_GO_C8N_GRA_ECR1_ecriture.json` sous le dossier désigné.
+- **Reste** : nouvelle lecture, P-4, P-6, puis publication aux conditions de `SEC-PUB-C8` ; séance SQL de Kris et L-2 avant publication. Second `ecrire` bloqué.
+- **Lancé** : HÉPHAÏSTOS, lecture de la définition écrite.
+
 ## D-275. QUAL-GR-D1 : les deux nœuds de `C8…` acceptés hors ligne ; aucun outil pour les écrire
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D1.md`.
