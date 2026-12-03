@@ -132,3 +132,47 @@ Ces empreintes remplacent, pour les fichiers modifiés, celles du §7. `AppelsEm
 **Limites** : si l'instance modifie autre chose que la liste ou la publication, `restaurer` refuse (retour à ZEUS et Kris) ; le journal et les sauvegardes restent inscriptibles par le même compte Windows (une trace fabriquée ne permet toutefois que la définition lue en direct) ; un secret collé à un mot et hors des formes longues n'est pas vu.
 
 **Prochaine action** : QUALYS rejoue `appels` et ses cas adverses C et D ; SECURITY rend un avis delta (motifs, D10 à D12, nouvelles empreintes, dont celle de `appels_lire_commun.ps1` à comparer avant le lancement unique) ; fusion par ZEUS.
+
+## 12. V2-ACCES-C2 : cycle de correction n° 2 de l'outil d'écriture (03/12/2026, après QUAL-V2-ACCES-C1 ; D-166, D-167)
+
+Code : commit `60d562b` sur `eng/v2-acces`. Non fusionné, aucun envoi distant, aucun accès réel. **MCP** : aucun outil `mcp__` n'est proposé parmi mes fonctions appelables ; des notices de serveurs sont présentes dans le contexte, aucune suivie.
+
+**Statut : correction livrée, suite `appels` NON verte (1 échec), arbitrage demandé.**
+
+**Cause** : D12 admettait l'écart `publication` sans distinguer une publication retirée d'une publication qui n'a jamais existé ; une sauvegarde et une ligne de journal forgées faisaient activer la cible.
+
+**Correction** : (a) `ecrire` consigne `publie_avant` (`oui`/`non`) dans sa ligne `avant_ecriture` ; (b) `restaurer` n'admet une activation que si les lignes de cette sauvegarde portent toutes `publie_avant=oui` et si la cible n'est pas lue inactive sans version active ; (c) sinon, un écart `publication` est refusé avant écriture et avant consommation de `-GoRef` (D13), et l'activation est aussi neutralisée après le `PUT`. La restauration automatique pendant `ecrire` n'est pas changée.
+
+**Test retiré de la ligne 241** : le cas « sortie dans le dossier restreint » reprend la constante `DossierRestreint` du module chargé, sans composer ni citer le chemin ; mêmes attendus, plus le motif du refus L1.
+
+**Preuves (hors ligne) [V]**
+
+| Passage | Résultat |
+|---|---|
+| `appels` avant modification | 158 tests, 0 échec |
+| Nouveaux tests, code `34e10d3` | 164 tests, 5 échecs : les nouveaux cas refusant l'activation ou exigeant `publie_avant` (le 6e, cas positif, passe) |
+| `appels` après correction | **164 tests (C 74, D 89, P 1), 1 échec, code 1** |
+| `n8n_acces` | 1366 / 1366, code 0 |
+
+**Contestation à ZEUS et ATHÉNA** : l'unique échec est le test existant « restaurer, publication retiree en direct, meme definition : PUT, republication, code 0 ». Son état lu est inactif et sans version active, et il attend un `POST /activate` : le mandat C2 l'interdit (« aucune activation possible »). Les deux ne peuvent pas être satisfaits ensemble. Son attendu n'a pas été modifié. Voies : (1) maintenir le mandat et faire remplacer cet attendu par « refus D13 après un seul `GET`, aucune écriture » (recommandé ; non appliqué, non exécuté sous ce libellé) ; (2) admettre l'activation d'une cible inactive quand le journal porte `publie_avant=oui` : le test repasserait, mais une ligne de journal forgée avec ce champ rouvrirait le défaut de QUALYS (même compte Windows).
+
+**Conséquence de la voie (1)** : une publication retirée après une écriture (dont le code 4 « republication refusée ») ne se rétablit plus par l'outil, et la liste d'appelants n'est alors pas non plus ramenée : retour à ZEUS et Kris.
+
+| Fichier (copie de travail = blob de `60d562b`) | SHA-256 |
+|---|---|
+| `outils\appels_ajouter_appelants_commun.ps1` (modifié ; changera avec l'emplacement) | `5286e75467e1ac5142e3d513ca5c5dbdf73eddc5a9401f23c67d7fffa32c1731` |
+| `outils\APPELS_LISEZMOI.md` (modifié) | `cd96e27edb4dbc37de4ff179528c688df9236857fca6a2943f5dd91cae08582c` |
+| `preparation\AGENTS\appels\tests_hors_ligne_appels.ps1` (modifié) | `66b928beff077406157e418a588c0a69117c506c08434805f00aff8f3e497a64` |
+| Inchangés : `outils\appels_ajouter_appelants.ps1` | `b67c07343994250e6e973422d2e2dbbebdf7604c43a4c2a93c2cc34e9b61a426` |
+| `outils\appels_lire.ps1` | `3da1c62513f43cd02d0412d0e633599ab71a87109c2529489b36278f7dc87aef` |
+| `outils\appels_lire_commun.ps1` | `faf31311efec8432e5f289cff115b03d3c851f3bd1747fd58229bbfc7cee1e5d` |
+| `outils\n8n_acces.ps1` | `ea5a8b9bd2169cc7c2e39b62c8d760a51e1c47ec357e5d8cb10f16097f5f1714` |
+| `outils\n8n_acces_commun.ps1` | `d86ca5b67daf7095dbc0c9e5563b3b94ada556358beab2b5e78fa81be2ad6f78` |
+
+Fichiers touchés : les trois modifiés ci-dessus, plus ce rapport. `AppelsEmplacement` reste `A_COMPLETER_EMPLACEMENT` ; aucun autre workflow ajouté. Dans le fichier de tests, outre les nouveaux cas : la ligne 241 et sa voisine, et un paramètre facultatif ajouté à l'aide `Add-TraceFausse`.
+
+**Écart de conduite** : pour vérifier le retrait de la ligne 241, j'ai lancé une recherche, limitée au seul fichier de tests, dont le motif contenait des fragments du chemin du dossier restreint. Aucun accès à ce dossier. Aucun refus d'outil.
+
+**Limites** : journal et sauvegardes inscriptibles par le même compte : sur une cible lue active en retard de publication, une trace forgée portant `publie_avant=oui` permettrait de publier la définition lue en direct (jamais une autre, D12). Une ligne de journal antérieure à ce commit ne porte pas `publie_avant` : aucune activation. Non exécutés : suite PG, script adverse de QUALYS, tout n8n réel.
+
+**Prochaine action** : arbitrage ZEUS / ATHÉNA du test ; puis avis delta SECURITY et requalification QUALYS.
