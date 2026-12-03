@@ -2,7 +2,23 @@
 
 Tenu par ZEUS. [V] vérifié ; [D] déclaré ; [I] inconnu. Historique : `preparation\ARCHIVES\ETAT_historique_jusqu_au_2026-12-03.md` et `ETAT_2026-12-03_avant_D-323.md` (non relus au démarrage).
 
-## Reprise (03/12/2026, D-338 à D-353) — aucune délégation en cours
+## Reprise (03/12/2026, D-338 à D-354)
+
+- **D-354 (Kris)** : K-1 à K-4 accordés ; lecteur d'exécutions à développer hors ligne ; comptage du graphe déposé. Les mentions « en attente » ci-dessous antérieures à D-354 sont caduques sauf la ligne tarifaire et le GO.
+- **Graphe (D-360 à D-364)** : contrôle complémentaire accepté, avenant ajouté, séance AUTORISÉE par SECURITY ; manque la confirmation du plafond de sortie (Kris), puis GO ZEUS à POSÉIDON. Banc : corrigé (48/48 DEVOS), requalification arrêtée sur refus (D-364) ; K-LEC ouvert.
+- **D-367 (Kris)** : requalification du banc reprise ; seize clés admises ; enregistrement des exécutions à l'import admis, sous avis SECURITY. Aucun GO de comparaison.
+- **04/12** : banc graphe accepté hors ligne (D-369) ; plafond confirmé, **GR-L2c en cours** (POSÉIDON, seul accès base, D-370).
+- **GR-L2c CONFORME** (D-372, dérogation CRLF, B03 non passé) ; P-3 satisfaite (D-375).
+- **D-376 (Kris)** : option A (C-b) ; restriction d'usage des conducteurs admis par « Appels » après publication ; fichiers de clé inventée admis pour le lecteur.
+- **`C8…` publié en recette** (D-378, état `d7c01f4a…8499`) ; restriction D-376 en vigueur ; aucun appel.
+- **Chemin vers le premier essai** (D-380, `GRAPHRAG\GR-ESSAIS_suite.md`) : visé 08/12, GR-A finit le 10/12.
+- **GR-ETAT** : appelants lus inactifs ; `crSYX…` hors outils (D-382). Notice du banc à jour (`49FD0743…A97C`).
+- **Lecteur** : non qualifié ; passage bloqué jusqu'à accord de Kris et confirmation QUALYS (D-381, D-383). Même constat sur le mode test de `n8n_acces` (ouvert).
+- Garde du lecteur écrite, non exécutée (D-384). Campagne du banc prête ; Q1 et conversation arbitrés (D-385, D-386). **En cours** : GR-Q1-QUAL (QUALYS).
+- Conditions de coût du banc : lancement cas par cas, tarif lu (P ≤ 0,122), cumul `ENV-QUALYS` relevé.
+- **GR-S4** (D-388) : fenêtre du banc prête sous S-1 et S-2 (Kris) ; S-3 décidée. Aucune délégation en cours.
+- **En attente de Kris** : état à l'écran de `crSYX…` (urgent) ; S-2 ; K-A ; arrêt de coût de l'essai ; complément à D-376 (D-383) ; ligne tarifaire avant le GO de comparaison.
+- **En attente de Kris** : ligne tarifaire avant le GO de comparaison.
 
 - **Cadre** : doctrine `preparation\MAINTENANCE\DOCTRINE_NILS_FACTORY.md`. Local : autonomie. Recette : GO GR-A jusqu'au 10/12, 0,50 USD ; MN-A en sommeil. Aucun GO de comparaison, K-J1 non accordé. Production et sensible : rien sans accord.
 - **Priorités (Kris)** : (1) premiers essais conversationnels GraphRAG ; (2) comparaison ENGINE avec et sans JEV FLASH/FOCUS.

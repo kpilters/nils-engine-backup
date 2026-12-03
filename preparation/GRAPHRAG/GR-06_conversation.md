@@ -38,6 +38,11 @@ Invariants : tout texte du graphe reste dans `resultat`, `explications` ou `pres
 
 **Règle de modification (O-4)** : `C8…` n'est modifié que sur un écart établi à ce tableau, par un candidat qualifié et relu, avec sauvegarde dans un dossier **désigné par ZEUS** et relecture. L'existence d'un outil validé pour écrire des nœuds de `C8…` est [NV] ; s'il manque, c'est un lot à qualifier.
 
+> **Note datée du 04/12/2026 (ATHÉNA, d'après D-376 ; précise ce §1 sans en réécrire le texte).** Kris, verbatim : « Pour le banc GraphRAG, je choisis l'option A : la liste classée des exercices donne aussi le détail de chaque exercice ; le contrôle C-b est sans objet pour BC-12 et BC-13 seulement et le reste est inchangé. »
+> - En `eos.exercices`, aucune `action` n'est rendue ; la liste classée est accompagnée du détail des exercices dans `cc2.prescriptions` (comportement actuel : une prescription par entrée dotée d'une fiche avec consigne [V `QUAL-GR-Cb_statut` §1]). La clause « non vide si et seulement si `action = exercice` » de la ligne `cc2.prescriptions` ne s'applique pas à cette liste.
+> - Le contrôle C-b est sans objet pour BC-12 et BC-13 seulement. Le détail, s'il est présent, est jugé par la liste fermée de seize clés admise par Kris (K-LEC, D-367).
+> - Inchangés : la clause en `consulter`, tous les autres contrôles et attendus, `cc2.sources` non vide dès qu'un contenu est rendu et non restituable, les conteneurs et les autres invariants. Aucun changement de code.
+
 ## 2. Candidat conducteur
 
 ### 2.1 Anti-recopie : réutilisé sans changement

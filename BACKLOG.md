@@ -3,7 +3,48 @@
 Tenu par ZEUS. Statuts : PROPOSÉ, PRÉPARÉ, À LANCER, EN COURS, EN ATTENTE, FAIT, TERMINÉE, SUSPENDUE.
 Priorité du programme (Kris, 29/11) : reprise effective des chantiers et première version opérationnelle de NILS ENGINE.
 
-## ▶▶▶ Reprise D-338 (03/12/2026) — fait foi sur les sections plus anciennes
+## ▶▶▶ Reprise D-376 (04/12/2026) — fait foi sur les sections plus anciennes
+
+| Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|
+| GR-PUB | Publier `C8…` en recette (D-377) | hephaistos | `preparation/GRAPHRAG/GR-PUB-C8-E01_rapport.md` | `PUBLICATION CONFIRMEE`, relecture ; sinon arrêt | FAIT (D-378) |
+| D-OUT-1c | Destruction de la racine d'épreuve par la suite du lecteur | devos | `preparation/HYBRIDE/LECTEUR/tests/` | `try`/`finally`, absence rendue | modifiée, passage à faire (D-379) |
+| D-OUT-Q2 | Condition 5 puis qualification du lecteur sous D-376 | qualys | `preparation/HYBRIDE/QUAL-D-OUT-1.md` | verdict | ARRÊTÉE : condition 5 (D-381) ; accord Kris sur la garde (D-383) |
+| D-OUT-1d | Garde de racine en mode test et ses épreuves, sans exécution | devos | `preparation/HYBRIDE/LECTEUR/` | spécification `SEC-LEC-C5_avis.md` §2 et §3 | EN COURS |
+| SUITE-N8N-TEST | Même constat sur le mode test de `n8n_acces` | à instruire | — | décision de Kris | OUVERT |
+| GR-SUITE | Contrat précisé et chemin à jour (`GR-ESSAIS_suite.md`) | athena | — | — | LIVRÉ (D-380) |
+| GR-Q3 (M1) | Campagnes du banc et de conversation hors dépôt, simulations, BC-10, BC-14, coûts | qualys | hors dépôt + `preparation/GRAPHRAG/QUAL-GR-Q3.md` | aucun envoi ; arrêt 0,40 tenu | PARTIEL (D-385) |
+| GR-Q1-D | Suite de recopie 35/36, choix D-1 et D-2, valeurs du conducteur | athena | `preparation/GRAPHRAG/GR-Q1_decisions.md` | mandats émettables sans affaiblir | LIVRÉ (D-386) |
+| GR-Q1-DEV | Contrôle complémentaire d'admission E15 | devos | `engine/conducteur/V04_2R_RC/tests/controle_admission_e15.js` | A-1 à A-5 | LIVRÉ `7E433C85…C8B3` |
+| GR-Q1-QUAL | Preuve de la cause, verdict Q1, campagne de conversation v1 | qualys | `preparation/GRAPHRAG/QUAL-GR-Q1V.md` | §5.2 | ACCEPTÉ, Q1 vert (D-387) |
+| GR-S4 (M4) bis | Avis unique avant la fenêtre de banc | security | `preparation/GRAPHRAG/SEC-GR-S4_avis.md` | autorisation du banc, mandat de fenêtre, conditions | LIVRÉ (D-388) |
+| GR-BANC (M5) | Fenêtre du seul banc, mandat `SEC-GR-S4` §10 | hephaistos, qualys | rapport de fenêtre | après S-1, S-2, relecture du jour, GO ZEUS | ATTEND KRIS |
+| GR-D3-NOT (M2) | Notice du banc à jour | devos | `preparation/GRAPHRAG/D3/NOTICE_D3.md` | note datée, empreinte | EN COURS |
+| GR-ETAT (M3) | État en lecture de `C8…`, « Appels », appelants, emplacement | hephaistos | `preparation/GRAPHRAG/GR-ETAT_rapport.md` | aucune modification | FAIT ; `crSYX…` à lire par Kris (D-382) |
+| GR-D3-NOT (M2) bis | — | devos | `NOTICE_D3.md` `49FD0743…A97C` | note datée | FAIT |
+| GR-S4 (M4) | Avis unique avant fenêtre de banc | security | avis daté | après M1 à M3 | À LANCER |
+
+## Reprise D-354 (03/12/2026)
+
+Arrêt à tout refus. Un seul accès base à la fois. Aucune production, aucun appel payant.
+
+| Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|
+| GR-FID2-Q | Qualifier le contrôle complémentaire, recalcul indépendant, note d'avenant | qualys | `preparation/GRAPHRAG/QUAL-GR-FID2.md` | verdict ; conditions de `GR-FID2_regle.md` | ACCEPTÉ en statique (D-360) |
+| GR-AVENANT | Note d'avenant ajoutée à `QUAL-GR` §6 | athena | `QUAL-GR.md` | note à l'identique | FAIT `B19FE07C…D3B3` (D-361) |
+| SEC-GR-FID2 | Avis sur écart | security | `preparation/GRAPHRAG/SEC-GR-FID2_avis.md` | avis daté | AUTORISÉ (D-363) ; GR-L2c CONFORME (D-372) ; GR-P6 EN COURS |
+| GR-L2c | Fidélité figée, complément, L-2, EOS Recette en lecture | poseidon | `preparation/GRAPHRAG/GR-L2c_rapport.md` | règle D-344, option A ; autre écart = arrêt | après avis |
+| QUAL-GR-D3b | Fin de qualification du banc graphe avec le comptage de Kris | qualys | `preparation/GRAPHRAG/QUAL-GR-D3.md` | verdict motivé | REFUSÉ, cycle 1 (D-356) |
+| GR-D3-LEC | Lecture de BC-04 ; mandat de correction du relevé | athena | `preparation/GRAPHRAG/GR-D3_lecture_BC04.md` | mandatable | LIVRÉ (D-357) |
+| GR-D3-STAT | Statuer sur BC-04 et le contrôle du membre | qualys | `preparation/GRAPHRAG/QUAL-GR-D3_statut.md` | fichier figé neuf | LIVRÉ ; K-LEC à Kris (D-358) |
+| GR-D3-COR2 | Corriger le relevé (É-1, É-2) puis requalifier | devos, qualys | `preparation/GRAPHRAG/D3/` | verdict | ACCEPTÉ hors ligne (D-369) ; contrôle C-b à figer (EN COURS), puis avis SECURITY du banc |
+| D-OUT-1-C | Contrat du lecteur d'exécutions ; texte B.6 complété | athena | `preparation/HYBRIDE/D-OUT-1_contrat.md` | mandatable | LIVRÉ (D-355) |
+| D-OUT-1 | Lecteur d'exécutions, hors ligne | devos, qualys, security | `preparation/HYBRIDE/LECTEUR/` | LX-1 à LX-11 ; emploi après GO | LIVRÉ (D-365) ; à qualifier après arbitrages |
+| D-OUT-1-A | Exécutions du candidat non conservées, forme supposée, S-3, S-4 | athena | `preparation/HYBRIDE/D-OUT-1_arbitrages.md` | options et recommandation | LIVRÉ ; K-1, K-2 à Kris (D-366) |
+| D-OUT-1b | Corrections du lecteur (§4, LX-12 à LX-17) | devos puis qualys, security | `preparation/HYBRIDE/LECTEUR/` | critères du §4 | LIVRÉ (D-368) |
+| D-OUT-Q | Qualifier le lecteur ; règle d'empreinte à l'import | qualys | `preparation/HYBRIDE/QUAL-D-OUT-1.md` | verdict | ARRÊTÉE sur refus (D-371) ; BLOQUÉE sans accord de Kris (D-374) |
+
+## Reprise D-338 (03/12/2026) — remplacée
 
 Niveaux : local autonome ; recette sous GO GR-A (jusqu'au 10/12). Aucune production, aucun appel payant. Arrêt à tout refus. Un seul accès base à la fois.
 

@@ -3570,6 +3570,274 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Reste local** : Q-LAN (L-11 et relevé par tour) ; texte B.6 à compléter (D-352) ; confirmation de R-1 amendé.
 - **Aucune délégation en cours.** En attente de Kris : D-344 (K-1 à K-4), fichier du comptage, ligne tarifaire, lecteur d'exécutions (développement hors ligne).
 
+## D-354. Kris : K-1 à K-4 accordés ; lecteur d'exécutions à développer hors ligne
+
+- **Date** : 03/12/2026. **Source** : message de Kris (texte collé). **Consigné par** : ZEUS.
+- **Verbatim** : « J'autorise l'usage du calcul local des empreintes de fonctions fait par DEVOS et son recalcul indépendant par QUALYS ; aucun agent ne rejoue la commande refusée ni ne lance git config. J'admets le remplacement des six lignes en écart par le contrôle complémentaire qualifié. Si les corps ne diffèrent que par les fins de ligne, je l'admets aux conditions de la règle écrite (option A). J'autorise POSÉIDON à faire la nouvelle séance de lecture, fidélité, complément puis L-2, après qualification par QUALYS et avis favorable de SECURITY ; tout autre écart arrête et me revient. J'autorise aussi le développement hors ligne du lecteur des exécutions ; son emploi attendra le GO de comparaison. Poursuis les deux chantiers en parallèle. »
+- **Comptage du graphe** [V ZEUS, lecture] : `GRAPHRAG\D3\comptage_kris.txt` présent ; codes et comptes seulement (34 questions, 81 options). La commande refusée aux agents reste non rejouée par eux.
+- **Non accordé** : outil de fermeture des cibles ; modification d'un outil d'accès ou d'une politique existants ; GO de comparaison ; dépense ; lecture du tarif par un agent.
+- **Lancé** : QUALYS (GR-FID2-Q ; QUAL-GR-D3b) ; ATHÉNA (contrat du lecteur ; texte B.6 complété).
+
+## D-355. Contrat du lecteur d'exécutions ; condition (c) de remplacement inscrite ; DEVOS lancé hors ligne
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `HYBRIDE\D-OUT-1_contrat.md` v1, `HYB-GO_comparaison.md` v3 (arbitrages 16 à 21, B.6 complété). Aucun GO ; aucun refus.
+- **Condition (c) inscrite** (ZEUS, X-8) : celle de `QUAL-X3_cible_fermee.md` §7 (`0A845054…BC05`), avec les précisions de `SEC-HYB-PREP_avis.md` : un statut « vide » ne prouve pas la fermeture ; statuts admis en liste fermée ; passages EOS vérifiés nuls ; pour F5 ou F6, preuve écrite de la cause, sinon échec. Vaut pour le texte proposé, sans effet avant le GO.
+- **Ouverts avant le gel** : C-4 (la seule clé de `n8n_acces` sert aussi à écrire ; toute autre clé revient à Kris) ; C-1 à C-3, C-5 ; X-15 à X-17.
+- **Risque** : la forme réelle des exécutions ne sera vue qu'au constat.
+- **Lancé** : DEVOS (D-OUT-1, hors ligne).
+
+## D-356. QUAL-GR-D3 : banc graphe REFUSÉ pour une exécution en ligne (deux défauts du relevé)
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D3.md`. 34 tests livrés et 58 cas indépendants réussis ; comptage de Kris non reproduit ; aucun refus d'outil.
+- **Verdict** : traduction conforme, aucun texte ne sort ; **refusé** : le contrôle du membre `banc-…` n'est pas observable (É-1) ; les clés des prescriptions ne sont pas rendues (É-2, bloquant pour BC-04). Limite publiée É-3.
+- **Reste** : BC-10 non exécutable en ligne sans accord, B-e non remplie sans lui ; BC-14 dépend de la forme réelle de l'erreur ; faits 1 et 5 à SECURITY.
+- **Lancé** : ATHÉNA (GR-D3-LEC : lecture de BC-04 et mandat de correction du relevé).
+
+## D-357. GR-D3-LEC : lecture proposée de BC-04 (seize clés) ; statut demandé à QUALYS
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `GRAPHRAG\GR-D3_lecture_BC04.md`, proposé. Aucun refus.
+- **Ouvert** : lecture ou modification d'un attendu figé (QUALYS) ; K-LEC revient à Kris si le texte est exclusif ; contrôle commun du membre avec la classe « absent ».
+- **Signalé par ATHÉNA** : lectures au-delà de la liste ; une recherche dans le script d'installation a affiché des lignes de contenu d'exercices du graphe, non recopiées (dépôt GraphRAG lisible en recette par les agents désignés ; aucune donnée de joueur signalée).
+- **Lancé** : QUALYS (GR-D3-STAT).
+
+## D-358. QUALYS : la liste à seize clés modifie un attendu figé (K-LEC à Kris) ; correction du relevé lancée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D3_statut.md` ; fichier figé neuf hors dépôt `GR-Q2-L1…` (`F17D9AC6…AA7D8D` ; GR-Q2 inchangé). Aucun refus.
+- **K-LEC (Kris)** : admettre ou non seize clés de prescription au lieu de huit (formes contrôlées, condition sur `id`, extension à BC-12 et BC-13), selon `GR-D3_lecture_BC04.md` §1.2. Sous le texte actuel, BC-04 serait non conforme avec le code accepté. QUALYS ne recommande aucune voie ; ATHÉNA et ZEUS recommandent d'admettre (règle écrite avant tout tour, tirée du code, toute autre clé reste un échec).
+- **Membre** : la classe « absent » remplit le contrôle (lecture) ; limite à publier.
+- **Lancé** : DEVOS (GR-D3-REL), indépendant de K-LEC.
+
+## D-359. GR-D3-REL : relevé corrigé, un test antérieur en conflit ; arbitrage demandé à QUALYS
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; 46 réussis, 1 échec (W-02 : le candidat ne doit contenir « pilote » nulle part, alors que le relevé doit détecter ce jeton). DEVOS n'a ni changé ni contourné l'assertion. Cycle de correction 2 non clos.
+- **ZEUS** : pas de masquage du mot ; restriction visible de l'assertion si QUALYS l'accepte sans affaiblir le contrôle.
+- **Écart de DEVOS** : recherche affichant des lignes hors pièces citées (scripts SQL du lot), non utilisées.
+- **Lancé** : QUALYS (GR-D3-W02).
+
+## D-360. GR-FID2-Q : contrôle complémentaire ACCEPTÉ en statique ; cause de l'écart expliquée localement
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-FID2.md` (`C29BE310…D156`, empreinte de la séance). Attendus refaits indépendamment ; aucun refus.
+- **Fait nouveau** : les six empreintes lues en recette sont exactement celles de la définition source dont le corps passe de LF à CRLF (calcul local, non preuve en base). Issue attendue : `CRLF_UNIFORME`, admise sous option A ; un résultat strictement conforme serait au contraire un arrêt.
+- **Avant la séance** : avis SECURITY (S-5) ; note d'avenant dans `QUAL-GR` ; plafond de sortie de la politique (`plafond_sortie` : au moins 60 000 octets et 50 lignes) ; GO de ZEUS nommant POSÉIDON. B03 reste non passé.
+- **Écarts** : une ligne d'un cas du banc D3 affichée par une recherche ; défaut de couverture des tests de DEVOS (E-1).
+- **Lancé** : ATHÉNA (note d'avenant) ; SECURITY (SEC-GR-FID2).
+
+## D-361. Note d'avenant ajoutée à `QUAL-GR` §6 ; nouvelle empreinte
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. ATHÉNA a ajouté la note du §10 de `QUAL-GR-FID2` à `QUAL-GR.md` [D] ; texte L-2 et grilles inchangés [D].
+- **[V ZEUS]** : `QUAL-GR.md` = `B19FE07C28567AB22B3BC87D79DBD8DD46F8DE4D853B303C1E82CB3D98E4D3B3` (avant ajout : `5B00ECC0…2F01` [D]).
+
+## D-362. Banc graphe : restriction de W-02 acceptée ; correction de la casse des jetons
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS sur avis QUALYS ; `GRAPHRAG\QUAL-GR-D3_W02.md`.
+- **Décision** : l'assertion W-02 est remplacée par le code de l'avis (plus stricte hors de la copie du relevé, quatre vérifications dans la copie) ; masquage du mot refusé.
+- **Défaut trouvé par QUALYS** : un jeton en majuscules pouvait sortir en clair avec la classe « absent » ; correction exigée avant requalification.
+- **Lancé** : DEVOS (GR-D3-REL2).
+
+## D-363. SEC-GR-FID2 : séance de lecture AUTORISÉE ; reste la confirmation du plafond
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-FID2_avis.md` (`70D6F0C6…6405`). Jusqu'au 10/12 ; aucune réserve bloquante ; écriture, retrait, réinstallation, B03, publication et production non couverts.
+- **Correction** : le calcul de QUALYS établit la nature probable de l'écart (fins de ligne), non sa cause, et ne vaut pas preuve en base (D-360 à lire ainsi).
+- **GO de ZEUS** : **non encore émis**. Il le sera pour POSÉIDON, seule mission base, dès confirmation du plafond par Kris (préalable écrit de la qualification). Aucun geste SQL ni chargement sur le graphe d'ici là.
+- **À prévoir** : avant tout futur geste SQL, un collage qui préserve les octets, ou un contrôle après coup.
+- **À la clôture** : effacer `scratchpad\devos_fid2\t1` à `t4` et le miroir de mutations de QUALYS.
+
+## D-364. QUAL-GR-D3c arrêtée sur un refus ; retour à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D]. Aucun verdict, rien écrit ni exécuté.
+- **Action refusée** : une commande PowerShell de recherche récursive de fichiers `GR-Q2*` sur toute la racine `C:\NILS`, avec exclusion appliquée après le parcours. **Motif affiché** : refus de permission, sans autre explication.
+- **Analyse** : action fautive (le parcours couvrait le dossier restreint et `etudes\ATLAS-E02`). **Part de ZEUS** : mandat donné sans le chemin des fichiers figés, pourtant connu par la passe précédente.
+- **Conduite** : l'action couvrait un espace restreint : doute sur la condition (c) de la doctrine §3, donc **Kris**. La recherche récursive et toute variante sont exclues ; une reprise fournirait les chemins dans le mandat.
+- **Bloqué** : requalification du banc graphe. La séance de lecture du graphe n'en dépend pas.
+
+## D-365. D-OUT-1 : lecteur d'exécutions livré hors ligne ; un point probablement bloquant sur la version de comparaison
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `HYBRIDE\LECTEUR\` (non commité). 232 vérifications, 0 échec ; `outils\` inchangé ; mode réel jamais lancé ; aucun refus.
+- **Probablement bloquant** : le candidat S1 ne conserve aucune de ses exécutions (réglages de sauvegarde à « none »). En l'état : ni jetons, ni coût, ni états EOS lisibles ; un coût inconnu arrête la campagne.
+- **Non établi** : forme réelle des exécutions supposée d'après la plateforme ; motifs de cible fermée jamais produits ; exercices EOS non comptés (S-3) ; deux statuts de tour hors liste.
+- **Écart de DEVOS** : un appel à l'outil de recherche de fichiers, contre la règle ENGINE/JEV (motif inexistant, rien rendu).
+- **Lancé** : ATHÉNA (D-OUT-1-A : traiter ces points avant qualification).
+
+## D-366. D-OUT-1-A : enregistrement des exécutions du candidat à activer à l'import (K-1, K-2 à Kris)
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `HYBRIDE\D-OUT-1_arbitrages.md`. Aucun refus.
+- **Bloquant confirmé** : le candidat ne conserve aucune exécution, contrairement à la règle permanente de Kris (D-113) ; l'outil d'accès refuserait la définition telle quelle (lecture du code).
+- **Recommandation** (ATHÉNA, ZEUS) : activer l'enregistrement à l'import, réglages seuls, nœuds et connexions intacts ; règle de comparaison d'empreinte par QUALYS avant le gel ; avis SECURITY sur la conservation (des identifiants de comptes de test y figureraient).
+- **Ouvert (Kris)** : K-1 (cela laisse-t-il la version « inchangée ») ; K-2 (conserver les exécutions, sans purge) ; K-3 (contrôle de forme facultatif).
+- **Lancé** : DEVOS (D-OUT-1b, corrections du lecteur, hors ligne).
+
+## D-367. Kris : requalification du banc reprise ; seize clés admises (K-LEC) ; enregistrement des exécutions à l'import admis (K-1, K-2)
+
+- **Date** : 03/12/2026. **Source** : message de Kris. **Consigné par** : ZEUS.
+- **Verbatim** : « J'autorise QUALYS à reprendre la requalification du banc GraphRAG avec les chemins fournis par ZEUS, sans aucune recherche récursive et sans rejouer la commande refusée. J'admets pour ce banc la liste fermée de seize clés de prescription, avec les contrôles et l'extension décrits par ATHÉNA ; toute autre clé reste un échec. Pour la comparaison, j'admets d'activer à l'installation l'enregistrement des exécutions de la version de comparaison, sans modifier ses étapes, et je la considère toujours inchangée ; ces exécutions sont conservées, sans purge dans ce GO, sous réserve de l'avis de SECURITY. Cela n'est pas un GO de comparaison. »
+- **K-LEC admis**, à l'identique de `GR-D3_lecture_BC04.md` §1.2 : huit clés de `GR-06` §1 (`nom`, `consigne`, `dispositif`, `critere_reussite`, `variante_facile`, `variante_difficile` : chaîne ; `lieu` : liste prise dans `green`, `practice`, `maison`, `parcours` ; `duree_min` : entier) et huit ajouts (`id` : identifiant ; `rang` : entier ; `variante_choisie` : `facile`, `standard`, `difficile` ; `historique` : une des cinq chaînes constantes de `kg_classer_exercices` ; `materiel` : chaîne, ou liste prise dans `tees`, `club`, `miroir`, `metronome`, `plusieurs_balles`, `marqueur_face` ; `niveau` : liste prise dans `debutant`, `intermediaire`, `confirme` ; `liberte` : exactement `fond_garde` ; `source` : exactement `kg_exercice`). Absent ou nul admis sauf `liberte` et `source`. Le texte du §1.2 et les conditions du §1.3 (dont `id` non `non_conforme`, aucun objet imbriqué, même lecture pour BC-12 et BC-13) font foi. Jugement selon la règle figée par QUALYS (`GR-Q2-L1`).
+- **K-1, K-2 admis** : enregistrement activé à l'import, étapes inchangées ; exécutions conservées, sans purge dans le GO ; **sous réserve de l'avis de SECURITY**. Texte B.6 à compléter ; règle d'empreinte d'import à QUALYS avant le gel.
+- **Non accordé** : GO de comparaison.
+- **Lancé** : QUALYS (QUAL-GR-D3c, reprise).
+
+## D-368. D-OUT-1b livré ; qualification du lecteur lancée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D]. Lecteur et profil `@2` ; 387 vérifications, 0 échec, données inventées ; `outils\` inchangé ; aucun refus.
+- **Non établi** : forme réelle des exécutions ; S-4 ; enregistrement du candidat à constater après import.
+- **Lancé** : QUALYS (D-OUT-Q, dont la règle d'empreinte à l'import).
+
+## D-369. QUAL-GR-D3c : banc graphe ACCEPTÉ hors ligne ; un contrôle commun à trancher avant tout tour
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D3c.md` (`6A9AE3D5…B1FB`). 48/48 livrés, 82 cas indépendants, 21 mutations détectées ; aucun refus. N'autorise aucune exécution en ligne.
+- **Limites publiées** : trois, aucun défaut. BC-14 : forme réelle de l'erreur à constater. BC-10 sans accord.
+- **Point neuf** : lu à la lettre, le contrôle commun C-b rend BC-12 et BC-13 toujours non conformes avec le code accepté. Statut à figer par QUALYS ; Kris décide si c'est une modification d'attendu.
+- **Reste avant tours** : ce statut ; avis SECURITY du banc ; notice à mettre à jour.
+- **Lancé** : QUALYS (GR-CB-STAT).
+
+## D-370. Plafond de sortie confirmé ; GO de lecture GR-L2c émis à POSÉIDON
+
+- **Date** : 04/12/2026. **Source** : Kris, verbatim : « plafond confirme ». **Décideur du GO** : ZEUS.
+- **Préalables réunis** : D-354 ; `QUAL-GR-FID2` (`C29BE310…D156`) ; avis SECURITY (D-363) ; avenant (`QUAL-GR` `B19FE07C…D3B3`) ; plafond.
+- **GO GR-L2c** (sous GO GR-A, jusqu'au 10/12) : POSÉIDON, seule mission base ; `verifier`, fidélité figée `52F8FC25…E3A2`, complément `9CDE1E89…95BE`, L-2, selon `QUAL-GR-FID2` §11 et les empreintes de `SEC-GR-FID2_avis.md` §3. Lecture seule. Aucun chargement ni geste SQL sur le graphe avant et pendant. Un `BILAN` vrai, une troncature ou tout écart arrête, sans relance, et revient à Kris.
+
+## D-371. D-OUT-Q arrêtée sur un refus du réglage ; instruction SECURITY puis Kris
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D]. Aucun verdict, livrable non écrit.
+- **Action refusée** : création par l'outil d'écriture, dans le dossier temporaire de QUALYS, de deux fichiers de clé **inventée** `cle_api.txt` pour une racine d'épreuve. **Motif affiché** : « File is covered by a Read deny rule in your permission settings and cannot be written. » Non rejouée, non contournée.
+- **Analyse** : action nécessaire aux épreuves et couverte par une protection des fichiers de clé : conditions (b) et (c) de la doctrine §3 non remplies. **Retour à Kris** ; aucune étape relancée.
+- **À noter** : la suite livrée par DEVOS crée par programme ses propres fichiers de clé fictive dans son dossier temporaire ; QUALYS l'a rejouée (code 0) sans en lire la sortie.
+- **Lancé** : SECURITY (instruction du refus, avis ; aucune épreuve).
+
+## D-372. GR-L2c : graphe CONFORME en lecture ; avis avant publication lancé
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après POSÉIDON [D] ; `GRAPHRAG\GR-L2c_rapport.md` (`3D1E1F15…93AD`). Lecture seule, aucun refus, aucune relance.
+- **Résultat** : « fidélité conforme par substitution avec dérogation CRLF (avenant GR-FID2) ; L-2 conforme (17 cas) ; B03 non passé ».
+- **Réserve (SECURITY)** : six fonctions stockées en CRLF, cause hypothétique ; octets exécutés différents du fichier qualifié ; les six écarts ne sont pas une tolérance ; déclencheurs sans épreuve ; avant tout autre geste SQL collé, moyen préservant les octets ou contrôle après coup ; vaut pour EOS Recette à l'instant de la lecture.
+- **Signalé par POSÉIDON** : une instruction PowerShell a repris dans le rapport la sortie longue depuis le fichier de résultat de l'outil.
+- **Lancé** : SECURITY (GR-P6 : appréciation de P-3 et avis de publication de `C8…`).
+
+## D-373. GR-CB-STAT : contrôle C-b sur la liste d'exercices ; choix A, B ou C à Kris avant tout tour
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-Cb_statut.md` (`070064C1…6447`) ; fichier figé neuf hors dépôt (`68CBD9C2…A74A`). Aucun refus.
+- **Constat** : lu à la lettre, le contrôle rend BC-12 et BC-13 non conformes ; les exempter modifie un attendu figé. L'écart vient d'une imprécision du contrat ; `QUAL-GR-D1` n'avait pas jugé ce point.
+- **Options** : A, liste avec détail (aucun code ; contrat à préciser) ; B, liste sans détail (candidat `C8` neuf, requalifications, outil d'écriture manquant) ; C, ou sans réponse : banc non conforme, donc pas de tours de conversation. **ZEUS recommande A.** QUALYS sans recommandation.
+- **Effet** : la réponse prend effet quand elle est consignée avec le texte exact de l'option.
+
+## D-374. SEC-LEC-REFUS : BLOQUÉ sans accord de Kris ; voie A recommandée
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `HYBRIDE\SEC-LEC-REFUS_avis.md`.
+- **Veto** : aucun passage de la suite du lecteur, ni d'un programme créant `cle_api.txt`, avant accord explicite de Kris.
+- **Constat** : la règle protège la lecture de la clé, sur le nom seul ; la suite de DEVOS crée des fichiers inventés de ce nom par programme, hors de l'objet de la règle mais couvert par sa lettre.
+- **Chronologie** : le compte rendu de QUALYS indique un rejeu de la suite en arrière-plan dont la sortie n'a pas été lue après le refus ; qu'il ait précédé le refus n'est **pas établi** (à dire à Kris).
+- **Recommandation** : voie A (racine créée et détruite par le programme d'épreuve), accord borné et écrit ; D (Kris lance) en repli.
+
+## D-375. GR-P6 : P-3 satisfaite, publication de `C8…` AUTORISÉE par SECURITY ; GO de ZEUS différé au choix C-b
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P6_avis.md` (`66A32E72…D363A`).
+- **P-3 satisfaite** (réserve permanente). **P-6** : un seul lancement `ecrire` par HÉPHAÏSTOS, `-GoRef GO_PUB_GRA_C8_E01`, `-EtatAttendu 1b13e9c8…faa3`, au plus tard le 10/12.
+- **Après publication, bloquant** : tant que B-e n'est pas levée, aucune exécution, publication, fenêtre ni dialogue (de Kris compris) d'un conducteur admis par « Appels », sauf avis écrit. État actuel de `crSYXfMwpLb9zhEN` non vérifié.
+- **Appelant** : `modifier` couvert par O-6 dans les seules clés de fenêtre (interprétation de SECURITY).
+- **GO de ZEUS non encore émis** : SECURITY recommande d'obtenir d'abord le choix C-b (l'option B consommerait le second lancement). Demandé à Kris ce jour.
+- **Écart de SECURITY** : recherches trop larges, dont une depuis la racine sans exclure `etudes\ATLAS-E02` (rien affiché ; parcours non exclu).
+
+## D-376. Kris : option A pour le contrôle C-b ; restriction après publication acceptée ; fichiers de clé inventée admis pour le lecteur
+
+- **Date** : 04/12/2026. **Source** : message de Kris (texte collé). **Consigné par** : ZEUS.
+- **Verbatim 1** : « Pour le banc GraphRAG, je choisis l'option A : la liste classée des exercices donne aussi le détail de chaque exercice ; le contrôle C-b est sans objet pour BC-12 et BC-13 seulement et le reste est inchangé. J'accepte qu'après la publication du graphe, et tant que B-e n'est pas levée, aucun conducteur admis par « Appels » ne soit exécuté, publié ou utilisé, par moi compris, sauf avis écrit. »
+- **Texte exact de l'option** (`QUAL-GR-Cb_statut.md` §3 et §4), consigné avant tout tour : « A. Liste avec détail (comportement actuel) » ; « A : C-b est sans objet pour ces deux cas seulement. Le détail, s'il est présent, est jugé par K-LEC. Tout le reste est inchangé. »
+- **Verbatim 2** : « J'autorise, pour la seule qualification et correction du lecteur S1 (preparation\HYBRIDE\LECTEUR\), que ses programmes d'épreuve créent, lisent et suppriment eux-mêmes des fichiers nommés cle_api.txt à contenu inventé, dans une racine temporaire neuve hors dépôt, détruite en fin de passage. Aucun outil Write, Edit ou Read ni commande manuelle sur ces fichiers ; aucune clé réelle, aucun mode réel, aucune connexion ; réglage inchangé ; conditions de SEC-LEC-REFUS_avis.md §3. L'accord cesse au gel de l'empreinte du lecteur ; tout nouveau refus arrête et me revient. »
+
+## D-377. GO de publication de `C8…` en recette, émis à HÉPHAÏSTOS
+
+- **Date** : 04/12/2026. **Décideur** : ZEUS, sous GO GR-A (O-5), après P-3 et P-6 (D-375) et D-376.
+- **GO** : HÉPHAÏSTOS seul ; opérations de `SEC-GR-P6_avis.md` §6 ; `-GoRef GO_PUB_GRA_C8_E01` ; `-EtatAttendu 1b13e9c83697b0a56751c7b353d00da6cb1f45de92a0cf4404182b60ee00faa3` ; scripts : `appels_publier.ps1` `FAEA36FC…28A6`, `appels_publier_commun.ps1` `10477854…D550`, `appels_lire_commun.ps1` `FAF31311…1E5D`, `n8n_acces_commun.ps1` `D86CA5B6…6F78`. Un seul lancement `ecrire`. Aucun appel ni exécution de `C8…`.
+- **[V ZEUS]** : copie principale sur `main`. Aucune autre mission n8n ou base en cours.
+- **Restriction en vigueur dès la publication** (D-376) : aucun conducteur admis par « Appels » exécuté, publié ou utilisé, Kris compris, sauf avis écrit, tant que B-e n'est pas levée. MN-A : condition B-6 applicable.
+- **Lancé aussi** : DEVOS (D-OUT-1c : destruction de la racine d'épreuve, avant tout passage).
+
+## D-378. `C8…` PUBLIÉ en recette, publication confirmée et relue
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après HÉPHAÏSTOS [D] ; `GRAPHRAG\GR-PUB-C8-E01_rapport.md`. Un seul lancement `ecrire` ; référence `GO_PUB_GRA_C8_E01` consommée ; aucun arrêt, aucun appel.
+- **État** : `d7c01f4adc0994be70563d36bc495b86b63470581f509cbb5754e2be85258499` ; appelant unique `QsgMYbHgIoSNeYG2`, conservation et connecteur coupés. Sauvegarde `ba5770fc…2cc7` (empreinte affichée, non recalculée).
+- **Non vérifié** : comportement à l'exécution ; état d'« Appels » et de ses appelants, dont `crSYXfMwpLb9zhEN`.
+- **Restriction D-376 en vigueur** depuis la publication.
+
+## D-379. D-OUT-1c : suite modifiée, passage non exécuté (condition préalable) ; QUALYS saisie
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D]. Suite `69FAAA8C…8E15` (destruction en `try`/`finally`) ; lecteur, profil et module inchangés ; aucun fichier de clé touché ; aucun refus.
+- **Arrêt justifié** : la condition 5 de `SEC-LEC-REFUS` (QUALYS confirme que le mode test ne peut pas désigner la racine réelle) précède tout passage. **Part de ZEUS** : mandat donné sans ce préalable.
+- **Lancé** : QUALYS (D-OUT-Q2 : condition 5 d'abord, puis qualification).
+
+## D-380. Chemin vers le premier essai conversationnel à jour ; K-A à Kris ; M1 à M3 lancés
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `GRAPHRAG\GR-ESSAIS_suite.md` ; note datée sous `GR-06` §1 (option A).
+- **Date visée** [H] : 08/12, réaliste 08 au 09/12 ; GR-A finit le 10/12 ; un seul écart consomme la marge.
+- **K-A (Kris, ouvert)** : critère de B-e (BC-10 publié non exécuté ; BC-14 « non établi » sous condition) ; levée par avis écrit de SECURITY. **K-B** : seulement si l'essai n'est pas joué le 09/12 au soir.
+- **À porter** : la restriction D-376 touche le banc (avis S4) et la campagne S1 ; `HYB-GO` à compléter avant signature.
+- **Références de campagne désignées par ZEUS** : `GO_CAMP_GRA_BANC_E01`, `GO_CAMP_GRA_CONV_E01`.
+- **Lancé** : M1 QUALYS (GR-Q3, local) ; M2 DEVOS (GR-D3-NOT) ; M3 HÉPHAÏSTOS (GR-ETAT, lecture seule).
+
+## D-381. D-OUT-Q2 arrêtée à l'étape 1 : la condition 5 n'est pas remplie
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `HYBRIDE\QUAL-D-OUT-1.md`. Aucun passage, aucun fichier de clé touché, aucun refus d'outil. Lecteur **non qualifié**.
+- **Constat** (lecture) : en mode test, le module refuse le chemin réel par comparaison de texte ; il ne suit ni liens, ni lecteurs substitués, ni partages locaux. Le lecteur lit alors le fichier de clé avant de refuser une clé non fictive. La suite livrée ne crée aucun lien : le risque tient à la façon dont les programmes sont écrits, non au module.
+- **À noter** : le mode test de `n8n_acces` s'appuie sur le même contrôle (outil existant, non instruit).
+- **Lancé** : SECURITY (instruction des voies pour la condition 5), puis Kris.
+
+## D-382. GR-ETAT : appelants lus inactifs ; le conducteur gelé n'est couvert par aucun outil
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après HÉPHAÏSTOS [D] ; `GRAPHRAG\GR-ETAT_rapport.md`. Lecture seule, aucun refus.
+- **Constaté** : `C8…` publié à l'état attendu ; `7DOJ…`, `YyaA…`, `4U4z…` inactifs ; « Appels » publié, appelants `crSYX…`, `YyaA…`, `7DOJ…`.
+- **Non établi** : état de `crSYXfMwpLb9zhEN` (hors outils) ; conservation d'« Appels ».
+- **À obtenir de Kris** : lecture à l'écran, datée, de l'état de `crSYX…` et de la conservation d'« Appels ». S'il est actif : arrêt.
+- **À corriger plus tard** : notice `N8N_ACCES_LISEZMOI` (ligne E17) en retard sur le code.
+
+## D-383. SEC-LEC-C5 : garde à ajouter dans le lecteur ; nouvelle condition 5 ; accord à demander à Kris
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `HYBRIDE\SEC-LEC-C5_avis.md`.
+- **Veto maintenu** : aucun passage de la suite ni d'un lancement en mode test avant l'accord de Kris et la confirmation de la nouvelle condition 5 par QUALYS. Écrire la garde et ses épreuves sans les exécuter est autorisé.
+- **Précision de ZEUS** [D comptes rendus] : aucun passage n'a eu lieu depuis D-376.
+- **Suite ouverte** : le mode test de `n8n_acces` lit politique et clé avant de refuser une clé non fictive ; non couvert par D-376 ; à instruire plus tard (backlog), Kris informé.
+- **Lancé** : DEVOS (D-OUT-1d : garde et épreuves, aucune exécution).
+
+## D-384. D-OUT-1d : garde et épreuves écrites, rien exécuté
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D]. Commun `568F7A4B…57C2`, suite `7D55D167…7F62`, notice `E5476994…6751` ; point d'entrée, profil, simulateur et `outils\` inchangés. Aucune exécution ; aucun refus.
+- **À soumettre à SECURITY avant fusion** : traitement ajouté autour de la résolution de racine. **Mandat futur** : donner le dossier temporaire en forme longue.
+- **Attend** : accord de Kris sur le texte de D-383, puis confirmation de la condition 5 réécrite par QUALYS.
+
+## D-385. GR-Q3 : campagne du banc prête ; conversation en projet ; module anti-recopie non démontré « vert »
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-Q3.md` (`233D874C…5BC8`). Aucun envoi, aucun refus.
+- **Coût** : sous 0,40 USD seulement si banc lancé cas par cas avec arrêt au premier tour en erreur, tarif lu avant la fenêtre (P ≤ 0,122), cumul `ENV-QUALYS` relevé.
+- **Bloquant pour B-e** : « Q1 vert » non démontré (suite de recopie à 35/36, D-275 ; cas de remplacement non produit).
+- **Conversation** : l'outil ne peut ni choisir entre GC-03a et GC-03b ni placer GC-12 (D-1, D-2) ; valeurs du conducteur `477a9fae…` à confirmer.
+- **BC-10** : refus établi hors ligne ; « aucune lecture » non établi. **BC-14** : règle inapplicable sans K-A.
+- **Lancé** : ATHÉNA (GR-Q1-D : suite 35/36, D-1, D-2, valeurs du conducteur).
+
+## D-386. Q1 : suite 35/36 périmée par l'admission ; GC-03 et GC-12 arbitrés ; correction de D-385
+
+- **Date** : 04/12/2026. **Décideur** : ZEUS, d'après ATHÉNA [D] ; `GRAPHRAG\GR-Q1_decisions.md`. Aucun refus.
+- **Correction de D-385** : le cas de remplacement de QF-05 **est produit** (QF-05R, 1/1, D-279).
+- **Suite à 35/36** : attendu lié à un état antérieur à l'admission E15, pas un défaut du module. Suite inchangée, publiée 35/36 et jamais « verte » ; contrôle complémentaire neuf plus strict.
+- **Q1** (ZEUS) : définie par les fixtures (`GR-06` §6). O-1 : si QUALYS ou SECURITY exigent la suite entière verte, retour à Kris.
+- **D-1** : liste fixe GC-01, GC-02, GC-03a ; règle QUALYS datée avant tout tour (« hors grille » si la condition manque ; GC-03b non exécuté).
+- **D-2** : GC-12 non inclus, publié non exécuté ; G-1 reste non constaté (Kris informé).
+- **Lancé** : DEVOS (GR-Q1-DEV).
+
+## D-387. GR-Q1-QUAL : Q1 VERT ; contrôle complémentaire accepté ; campagne de conversation v1 figée ; avis S4 lancé
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-Q1V.md` (`9C5D83B1…45FD`). Aucun refus.
+- **Q1 vert** au sens de `GR-06` §6 ; O-1 non déclenché par QUALYS. Suite de recopie publiée 35/36, cause prouvée sur copie (36/36 avant admission), jamais « verte ».
+- **Conversation v1** figée (`EBBE07AC…2B3C`), règle GC-03 écrite avant tout tour ; simulation : trois tours 0,033 à 0,081 USD ; les douze : jusqu'à 0,297.
+- **Lancé** : SECURITY (M4, GR-S4).
+
+## D-388. GR-S4 : fenêtre du banc autorisée sous trois conditions suspensives ; S-3 décidée par ZEUS
+
+- **Date** : 04/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-S4_avis.md` (`F9DD762A…D25E`). Aucun refus.
+- **Avis** : publication relue conforme ; fenêtre du seul banc **bloquée tant que S-1 à S-3 ne sont pas remplies** ; ensuite sans nouvel avis, jusqu'au 10/12 (mandat au §10). Q1 : suite entière non exigée. B-e non levée. La restriction D-376 ne s'éteint ni au 10/12 ni par dépublication ; S1 tombe sous elle.
+- **S-1 (Kris, urgent)** : lecture à l'écran de `crSYXfMwpLb9zhEN` ; publié : arrêt (il pourrait atteindre le graphe sans anti-recopie [inféré]).
+- **S-2 (Kris)** : ajout des noms de campagne dans la table de l'appelant ; hors O-6.
+- **S-3 (ZEUS, décidée)** : le banc peut être joué sous C1 strict (cas par cas, arrêt au premier tour en erreur) et C3 (cumul relevé, arrêt à 0,40). Pire coût 0,36 USD en coût estimé, au tarif relevé le 03/12 (2 et 10 USD par million), tarif du jour non vérifié. **Aucun dépassement de 0,40 ou de 0,50 n'est accepté par cette décision.** Condition `GO` de ZEUS à HÉPHAÏSTOS : après S-1, S-2 et relecture du jour.
+- **À Kris aussi** : coût de l'essai (arrêt 0,40) ; K-A ; K-B plus tard.
+- **Recommandation SECURITY retenue** : dépublier `C8…` le 10/12 si B-e n'est pas levée.
+- **Écarts de SECURITY** : une recherche de nom hors du bornage ; une commande d'empreinte avec un tube.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.

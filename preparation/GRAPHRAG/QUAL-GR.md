@@ -149,6 +149,8 @@ order by cas;
 
 La L-2 comprend aussi `GR_A_fidelite.sql`, qui doit être conforme sur toutes ses lignes, à son empreinte requalifiée.
 
+> **Avenant GR-FID2, 03/12/2026 (QUALYS ; D-354 ; `QUAL-GR-FID2`).** Pour l'installation GR-A sur EOS Recette **seulement**, les six lignes `definition kg_*` de `GR_A_fidelite.sql` (`52f8fc25…e3a2`) peuvent être remplacées par le contrôle complémentaire `FID2\GR_FID2_fonctions.sql` (`9cde1e89…95be`), aux conditions S-1 à S-6 de `GR-FID2_regle.md` et selon la grille de `QUAL-GR-FID2` §11. Les six lignes d'origine restent « en écart ». Les 26 autres lignes sont rejouées dans la même séance par le script figé entier. L'option A de la règle §2.4 (D-354) n'admet que le cas `CRLF_UNIFORME` strict de la règle §2.1. Le verdict s'écrit alors « fidélité conforme par substitution avec dérogation CRLF (avenant GR-FID2) », jamais « fidélité conforme ». Il ne vaut ni pour la production ni pour une autre installation ; toute réinstallation se fait en LF. Aucun cas, attendu ni script figé n'est réécrit : L-2 reste `195090bd…8af` (B01, B02, B04 à B18), B03 n'est pas passé. Tout autre résultat est un arrêt qui revient à Kris.
+
 ## 7. Ce qu'aucun PostgreSQL n'a exécuté, et ce que seul l'essai annulé prouvera
 
 **Rien n'a été exécuté sur une base** [NE] : ni essai, ni installation, ni retrait, ni fermeture, ni fidélité, ni requêtes L-2.
