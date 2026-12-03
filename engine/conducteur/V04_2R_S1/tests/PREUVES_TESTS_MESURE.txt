@@ -1,0 +1,9 @@
+NILS HYB-S1 — tests hors ligne de mesure (DEVOS) — 7/7 OK
+
+[OK] contexte hors « message » ; historique et session par les structures existantes ; écarts publiés par cas, sans valeur  — question_en_attente:parcours_eos_sans_causes_ni_questions_posees ; offre_exercice_en_attente:sans_structure_d_accueil ; piste_en_cours:sans_structure_d_accueil
+[OK] bras : T = drapeaux du témoin ; R = témoin et releve_v04 ; appel de banc, sans identité ni mémoire ; entrée non mutée  — ok
+[OK] entrée fermée : clé inconnue (cas, contexte, échange, question), témoin incomplet, bras, passe ou date absents → refus du cas  — 10 refus
+[OK] chaîne complète hors ligne : appel converti accepté, contexte transmis au modèle par l'historique et l'état ; ligne extraite ; hors ligne : jetons, latence, coût « non_mesure »  — appels EOS : [{"capacite":"eos.consulter","intention":"sentrainer","etat":"vide","complement":false}]
+[OK] appels EOS : capacité, intention et état, au premier appel et au complément  — ok
+[OK] origine « reelle » : jetons et latence repris de la sortie ; coût seulement s'il est fourni ; sortie absente : tout « non_mesure »  — ok
+[OK] mesure/ : modules purs, sans notation ni réponse de référence  — ok
