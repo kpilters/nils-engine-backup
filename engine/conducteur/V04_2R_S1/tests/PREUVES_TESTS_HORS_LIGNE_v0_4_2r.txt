@@ -1,11 +1,11 @@
-NILS v0.4.2-r-cand — tests hors ligne — 2026-12-02 — 313/313 OK (186 hérités de v0.4.2 sur 188 d'origine, dont 2 retirés et remplacés ; 52 de l'étape 1, 75 de l'étape 2)
+NILS v0.4.2-r-cand — tests hors ligne — 2026-12-03 — 294/313 OK (186 hérités de v0.4.2 sur 188 d'origine, dont 2 retirés et remplacés ; 52 de l'étape 1, 75 de l'étape 2)
 export gelé 792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394
-candidat    4ec00b871a04a27e7968b2a207d57c073fea34c3ae3ad6b65287e79585f5873c
+candidat    7e546dcd5e277070dc9474e5eb8f9157cb83692945814b9551ebd9ccee7bdfd9
 retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-05 TD-2 structure : 45 codes gelés identiques (dont « Li
 
 ## V-0 structure
 [OK] export gelé inchangé (SHA-256 792622d8…)  — 792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394
-[OK] candidat distinct : nom, sans id, inactif, aucun appelant
+[KO] candidat distinct : nom, sans id, inactif, aucun appelant  — EXCEPTION condition fausse
 [OK] réglages identiques hors callerIds  — availableInMCP,binaryMode,callerPolicy,executionOrder,executionTimeout,saveDataErrorExecution,saveDataSuccessExecution,saveExecutionProgress,saveManualExecutions
 [OK] 45 nœuds gelés présents, paramètres/type/version/identifiants identiques (renommage seul pour 4)  — 45 nœuds
 [OK] empreinte de chaque code gelé identique dans le candidat  — 30 codes
@@ -30,7 +30,7 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] valeur non booléenne → erreur
 [OK] aiguillage_seul hors banc → refusé et éteint
 [OK] conserver_texte_synthetique hors banc → refusé
-[OK] chaque drapeau livré s'allume seul (indépendance) ; ENG-09 : « savoir_modele_v04 » (exige redaction_v04) et les deux drapeaux de l'étape 2 (non livrés) sont testés à part dans run_tests_etape1.js  — 16
+[KO] chaque drapeau livré s'allume seul (indépendance) ; ENG-09 : « savoir_modele_v04 » (exige redaction_v04) et les deux drapeaux de l'étape 2 (non livrés) sont testés à part dans run_tests_etape1.js  — EXCEPTION releve_v04
 ## V-1 aiguillage
 [OK] terminal aiguillage_seul (banc) : 0 compétence, 0 rédaction, 0 écriture
 [OK] terminal drapeaux invalides → appel_invalide tracé, aucune trace d'aiguillage
@@ -112,14 +112,14 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] TRAJECTOIRE vide : bloc vide motivé
 [OK] réversibilité : rallumer puis éteindre propositions_memoire rend la sortie gelée à l'identique
 ## ENG-02 contrôle du contexte (AV-1 §3.2)
-[OK] ENG-02 1/9 controle_contexte éteint (explicite ou absent), 128 combinaisons des 7 autres drapeaux : « Préparer la rédaction » et validation identiques à la v0.4.0  — 1024 comparaisons
+[KO] ENG-02 1/9 controle_contexte éteint (explicite ou absent), 128 combinaisons des 7 autres drapeaux : « Préparer la rédaction » et validation identiques à la v0.4.0  — EXCEPTION traces.v04 {"qualification":false,"index_memoire":false,"propositions_memoire":false,"conseil_decider":false,"eos_ouvert":false,"conserver_texte_synthetique":false,"aiguillage_seul":false,"releve_v04"
 [OK] ENG-02 2/9 allumé, carnet conforme : requête identique octet pour octet à la sortie gelée « (carnet) » ; conforme  — ["session:null","carnet:false","rappel:true","trajectoire:true"]
 [OK] ENG-02 3/9 allumé, une référence servie est dans exclus (oubli de session) : carnet retiré, C2, aucun texte du carnet dans les traces  — C2
 [OK] ENG-02 4/9 allumé : transmis alors que memoire_actif faux, contrat ≠ carnet_lire_v1 ou statut hors {ok, vide} → C1 et retrait  — 3 cas
 [OK] ENG-02 5/9 allumé, mémoire non demandée, refusée, indisponible, en erreur ou vide : aucun retrait, bloc carnet vide avec motif, conforme  — memoire_non_demandee,lecture_refus,lecture_indisponible,lecture_erreur,aucun_element_servi
 [OK] ENG-02 6/9 retrait : « Requête OpenAI (rédaction) » et « Mémoire (delta et mesures) » gelés n'échouent pas ; résultat = lecture « refus » du nœud gelé  — memoire:lecture_refus:controle_contexte
 [OK] ENG-02 7/9 topologie V-1 (i) : un seul memoire.lire ; aucun chemin vers « Requête OpenAI (rédaction) » ni « (reprise) » hors « (carnet) » puis « Préparer la rédaction »  — ok
-[OK] ENG-02 8/9 traces.v04.controle présente si allumé, absente si éteint ; drapeau non booléen → appel_invalide  — ok
+[KO] ENG-02 8/9 traces.v04.controle présente si allumé, absente si éteint ; drapeau non booléen → appel_invalide  — EXCEPTION défaut faux
 [OK] ENG-02 9/9 réversibilité : allumer puis éteindre controle_contexte rend la sortie précédente (conforme et retrait)  — ok
 ## ENG-06 sélection (selection_v04)
 [OK] T-2 structure : 55 nœuds ; « (base) » → « Comprendre et sélectionner » → « v0.4 Aiguillage » ; code gelé identique sous le nom « (base) »  — ok
@@ -151,17 +151,17 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] T-24 S-2 / R-5.1-a autocorrection : seul le dernier jour compte (habitude, disponibilité, « plutôt »)  — 3 cas
 [OK] T-25 R-5.1-a non-régression : « Et le jeudi aussi, plutôt en fin de journée » inchangé (aucun jour après « plutôt ») ; VERSION_SELECTION = @2
 [OK] T-11 non-régression, drapeau allumé, 187 tours : toute différence est expliquée par une correction rapportée et ne porte que sur appels ou ops_code (publié par règle)  — {"tours":187,"modifies_par_regle":{"S-1":0,"S-2":5,"S-3":0,"S-4":0},"tours_modifies":["U-27:S-2","M2-03:S-2","M2-28:S-2","R3-020:S-2","R3-073:S-2"]}
-[OK] T-12 selection_v04 non booléen → appel_invalide ; drapeau inconnu avec selection_v04 true : aucune correction, refus terminal inchangé  — ok
+[KO] T-12 selection_v04 non booléen → appel_invalide ; drapeau inconnu avec selection_v04 true : aucune correction, refus terminal inchangé  — EXCEPTION défaut faux, liste fermée à 16 (ENG-08 : 9 + chiffres_v04 ; ENG-05 : + debrief_v04 ; ENG-09 : + 5), non réservé au banc
 [OK] T-13 traces.v04.selection : présente si et seulement si le drapeau est allumé ; ni extrait du message, ni nom de jour, ni valeur de préférence, ni identifiant de question  — {"version":"nils.v04.selection@2","corrections":[{"regle":"S-4","avant":{"capacite":"eos.consulter","symptome":"PUT-00"},"apres":{"capacite":"eos.consulter","symptome":"PJ-11"},"question_ouverte":true},{"regle":"S-2","cles":["indisponibilites"],"retire_base":true}]}
 [OK] T-14 réversibilité : allumé puis éteint, sortie de « (base) »
 [OK] T-15 « selection_v04.js » et « Comprendre et sélectionner » (code assemblé) : ni $env, ni $now, ni données statiques, ni horloge, ni hasard ; le nœud est couvert par le test réseau V-0 (tous les codes v0.4)
 [OK] T-23 principe 4 : aucune correction n'ajoute d'opération question, ni ne change registre, lecture_code, refuses, sujet, thème ni la compétence des appels  — 7 fixtures
 [OK] CA-8 recopies de CS : la normalisation n de selection_v04.js égale celle de « (base) » sur les 187 messages gelés (égalité stricte) ; chaque expression régulière recopiée a la source du code gelé  — 191 messages, 7 expressions
-[OK] ENG-06 éteint : 128 combinaisons des 7 autres drapeaux × { selection_v04 absent, explicite faux } : « Préparer la rédaction » et validation identiques à la v0.4.0 ; traces.v04 identique à la normalisation de version près, sans clé selection  — 256 comparaisons
+[KO] ENG-06 éteint : 128 combinaisons des 7 autres drapeaux × { selection_v04 absent, explicite faux } : « Préparer la rédaction » et validation identiques à la v0.4.0 ; traces.v04 identique à la normalisation de version près, sans clé selection  — EXCEPTION validation {"qualification":false,"index_memoire":false,"propositions_memoire":false,"conseil_decider":false,"eos_ouvert":false,"conserver_texte_synthetique":false,"aiguillage_seul":false,"releve_v04"
 ## ENG-08 chiffres citables (chiffres_v04)
-[OK] ENG-08 T-1 V-0 : « v0.4 Validation et restitution », drapeau absent ou faux : sortie identique à V04_1 (715e4388…) sur 187 tours × 4 variantes (aux deux libellés de version près) ; aucune clé chiffres ; faux explicite = absent  — 935 comparaisons
-[OK] ENG-08 T-1 bis : les autres nœuds v0.4 (Aiguillage, Comprendre et sélectionner, Préparer la rédaction), drapeaux éteints : sortie identique à V04_1 sur 187 tours × 4 variantes  — 2244 comparaisons
-[OK] ENG-08 T-3 drapeau : chiffres_v04 faux par défaut, réservé au banc (hors banc : drapeau_banc_seul, éteint) ; valeur non booléenne : appel_invalide ; liste fermée @4 : 11 drapeaux (les 9 de @3, chiffres_v04, puis debrief_v04 d'ENG-05 sans nouveau passage de version)  — 16 drapeaux
+[KO] ENG-08 T-1 V-0 : « v0.4 Validation et restitution », drapeau absent ou faux : sortie identique à V04_1 (715e4388…) sur 187 tours × 4 variantes (aux deux libellés de version près) ; aucune clé chiffres ; faux explicite = absent  — EXCEPTION v04_v2_tous_faux banc-v0-u-01
+[KO] ENG-08 T-1 bis : les autres nœuds v0.4 (Aiguillage, Comprendre et sélectionner, Préparer la rédaction), drapeaux éteints : sortie identique à V04_1 sur 187 tours × 4 variantes  — EXCEPTION v0.4 Aiguillage v04_v2_explicites_faux
+[KO] ENG-08 T-3 drapeau : chiffres_v04 faux par défaut, réservé au banc (hors banc : drapeau_banc_seul, éteint) ; valeur non booléenne : appel_invalide ; liste fermée @4 : 11 drapeaux (les 9 de @3, chiffres_v04, puis debrief_v04 d'ENG-05 sans nouveau passage de version)  — EXCEPTION défaut / banc seul / version
 [OK] ENG-08 T-4 rattaché : 2,3 → compétence data.analyse_carte / chiffres_citables.K1.ecart, unité coups, tour courant, exact ; 1,89 cité « 1,9 » → arrondi ; calcul du conducteur → source calcul  — {"n_citables":13,"n_cites":3,"n_rattaches":3,"n_non_rattaches":0,"n_non_rattaches_hors_petits_et_indices":0}
 [OK] ENG-08 T-4 bis : valeurs, unités déclarées et résultat de compétence : unité seulement si déclarée (clé sœur unite ou chiffres_citables), jamais devinée ; plusieurs résultats, passage initial puis complément  — C1:tours.0.score_ajuste C2:tours.1.score_ajuste C3:perte.valeur C4:profil.index C5:exercice.repetitions
 [OK] ENG-08 T-5 (a) module : 7,3 absent de toute source → non_rattache ; le nœud ajoute le motif de journal v04:chiffres:non_rattache (et seulement alors)  — ok
@@ -183,8 +183,8 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] ENG-08 recopies : nO, RECO_CUE, PERSO_CUE, phrasesDe, estReco, num, arrondiOk, UNITE, TROU_AVANT/TROU_APRES sont des recopies à l'identique du code de « Valider » gelé (texte présent ligne pour ligne) ; phrasesAvecPositions ≡ phrasesDe  — 9 recopies
 [OK] ENG-08 prédicat : sur 4 000 couples (valeur, sources), « rattaché » (arrondiOk recopié) ⇔ une source au moins passe l'une des branches décomposées ; l'ordre des sources et le mode sont déterministes  — 4000 couples, 2379 rattachés
 ## ENG-05 partie A debrief (debrief_v04)
-[OK] ENG-05 TD-1 V-0 : debrief_v04 absent ou faux (seul, puis combiné à selection_v04 et chiffres_v04 faux) : sortie de « Comprendre et sélectionner » et de « v0.4 Validation et restitution » identique à V04_1 (715e4388…) sur 187 tours × 6 variantes (aux deux libellés de version près) ; aucune clé debrief  — 1122 comparaisons
-[OK] ENG-05 TD-3 drapeau : debrief_v04 faux par défaut, non réservé au banc (accepté hors banc) ; valeur non booléenne : appel_invalide ; liste fermée @4 à 11 drapeaux, sans variante @5  — 16 drapeaux
+[KO] ENG-05 TD-1 V-0 : debrief_v04 absent ou faux (seul, puis combiné à selection_v04 et chiffres_v04 faux) : sortie de « Comprendre et sélectionner » et de « v0.4 Validation et restitution » identique à V04_1 (715e4388…) sur 187 tours × 6 variantes (aux deux libellés de version près) ; aucune clé debrief  — EXCEPTION Validation v2_vide banc-v0-u-01
+[KO] ENG-05 TD-3 drapeau : debrief_v04 faux par défaut, non réservé au banc (accepté hors banc) ; valeur non booléenne : appel_invalide ; liste fermée @4 à 11 drapeaux, sans variante @5  — EXCEPTION défaut / non banc seul / version
 [OK] ENG-05 TD-4 désactivé : debrief_v04 allumé, constante livrée (desactive) : sur les 187 tours et les 21 fixtures TD-5 à TD-12, « Comprendre et sélectionner » rend son entrée (même objet), « v0.4 Validation et restitution » = drapeau éteint hors traces.v04.debrief et motif v04:debrief:non_emis ; 0 appel debrief.* en sortie de « Préparer les appels » (code gelé exécuté) ; traces.v04.aiguillage inchangée  — 208 tours et fixtures ; 10 décisions « debrief » tracées sans appel
 [OK] ENG-05 TD-5 D-1 (module, reel) : « Débriefe ma partie » → data.analyse_carte {} puis debrief {} (cible carte_du_tour) ; « du 12 mars » → même date aux deux appels ; « hier » sur le « auj » injecté ; capacité provisoire CAPACITE_DEBRIEF  — {"version":"nils.v04.debrief@1","mode":"reel","decision":"debrief","regle":"D-1","motif":null,"capacite":"debrief.dossier_epreuve","emis":true,"cible":"carte_du_tour","data_analyse_carte":"deja_presente","sujet_recalcule":true}
 [OK] ENG-05 calendrier civil sans objet de date : joursDepuis, civilDe et iso sont identiques à l'objet de date sur 1900-2100 ; dateCarte identique à la recopie de CS l. 151-165 exécutée (4 dates du jour × messages à dates, fin de mois, année bissextile, report à l'année précédente)  — 10436 jours, 808 comparaisons
@@ -203,13 +203,13 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] ENG-05 TD-17 simulation hors ligne : résultat CC-2 synthétique « debrief » (statut ok, un nombre dans resultat, un autre dans sources) : dossier_txt le contient ; « Valider » (code gelé) admet le nombre du resultat et refuse un nombre inventé ; avec chiffres_v04, entrée source.type competence, capacite = CAPACITE_DEBRIEF, rien de sources  — {"type":"competence","competence":"debrief","capacite":"debrief.dossier_epreuve","champ":"synthese.coups_perdus","tour":"courant","passage":"initial"}
 [OK] ENG-05 TD-18 complément : une demande de complément « debrief.* » ne produit aucun appel : le schéma GELÉ de « Préparer la rédaction (base) » n'offre aucune capacité debrief et l'adaptateur GELÉ refuse la capacité (hors énumération) ; constat : « Complément ? » gelé, seul, ne filtre pas la capacité (voir le rapport, [I] b)  — enum gelée : data.ou_je_perds,data.repartition_scores,data.dossier,eos.consulter,eos.rechercher,calendrier.rechercher,data.analyse_carte
 [OK] ENG-05 TD-19 réversibilité : allumé puis éteint → sortie de TD-1 (drapeau absent), sur les fixtures et 187 tours ; allumé : seuls traces.v04.debrief, drapeaux.actifs et le motif de journal s'ajoutent  — 208 bascules
-[OK] ENG-05 E-3 (écart d'ENG-08) : les deux libellés de version du mode terminal (aiguillage_seul, appel_invalide) portent nils.conducteur@0.4.2-r-cand, comme « v0.4 Validation et restitution » ; rien d'autre ne change dans la sortie terminale par rapport à V04_1  — ok
+[KO] ENG-05 E-3 (écart d'ENG-08) : les deux libellés de version du mode terminal (aiguillage_seul, appel_invalide) portent nils.conducteur@0.4.2-r-cand, comme « v0.4 Validation et restitution » ; rien d'autre ne change dans la sortie terminale par rapport à V04_1  — EXCEPTION seuls les libellés de version diffèrent
 ## V-0 relatif à v0.4.2 (structure et empreintes)
-[OK] export gelé inchangé (792622d8…) ; v0.4.2 (d726e5fc…) inchangée  — 4ec00b871a04a27e7968b2a207d57c073fea34c3ae3ad6b65287e79585f5873c
+[OK] export gelé inchangé (792622d8…) ; v0.4.2 (d726e5fc…) inchangée  — 7e546dcd5e277070dc9474e5eb8f9157cb83692945814b9551ebd9ccee7bdfd9
 [OK] K3-1 : 45 nœuds gelés, code, identifiant, paramètres, type et réglages IDENTIQUES à l'octet ; 4 renommages seulement (nom)  — 45 nœuds, 30 codes identiques à l'octet ; renommés : Comprendre et sélectionner (base) | Préparer la rédaction (carnet) | Requête OpenAI (rédaction) (mémoire) | Requête OpenAI (reprise) (mémoire)
 [OK] empreinte SHA-256 de chaque nœud gelé (parameters complets) identique à l'export gelé  — 45
 [OK] 55 nœuds = 45 gelés + 10 v0.4 (6 de v0.4.2 + « Requête OpenAI (rédaction) » et « (reprise) » v0.4 + 2 « v0.4 Effort (banc) ») ; noms et identifiants uniques  — 10
-[OK] relation à V04_2 : mêmes 51 nœuds (aux 2 renommages près), mêmes paramètres hors jsCode, mêmes réglages ; les nœuds v0.4 ajoutés sont les 2 nœuds R-I  — ok
+[KO] relation à V04_2 : mêmes 51 nœuds (aux 2 renommages près), mêmes paramètres hors jsCode, mêmes réglages ; les nœuds v0.4 ajoutés sont les 2 nœuds R-I  — EXCEPTION réglages, nom, inactif
 [OK] relation à V04_2 : codes différents = exactement 4 nœuds v0.4 (Comprendre et sélectionner, v0.4 Aiguillage, Préparer la rédaction, v0.4 Validation et restitution) ; « v0.4 Aiguillage seul ? » et « v0.4 Sortie (terminal) » identiques  — Comprendre et sélectionner, Préparer la rédaction, v0.4 Aiguillage, v0.4 Validation et restitution
 [OK] relation à V04_2 : « Comprendre et sélectionner » et « v0.4 Aiguillage » conservent toutes les lignes de V04_2 (hors module drapeaux.js, libellé de version et en-tête), sauf la condition d'entrée de « Comprendre » (élargie à comprehension_v04, lot C)  — ok
 [OK] relation à V04_2 : les lignes de V04_2 absentes de « Préparer la rédaction » et « v0.4 Validation et restitution » (hors module drapeaux.js) sont exactement les lignes modifiées listées  — Préparer 1 ligne(s) modifiée(s), Validation 2 ligne(s) modifiée(s)
@@ -218,15 +218,15 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] texte du bloc = texte EXACT du CONTRAT §3.2 (fence) ; paragraphe = texte exact du §4 ; empreintes constantes recoupées avec crypto  — 1d608351ef621b5bcdbf8822a7d43c9ded8c173dd2a4df220a2908320d1120f5 / 9a04b40252fe6a767e38bc31ef4cacd1ef539e42a81c8cc2d156a342b2b0d6ba
 [OK] le module blocs_v04.js est régénérable depuis le contrat (build/generer_blocs.js) : sortie identique  — script présent
 ## V-0 sortie identique à v0.4.2 (cinq nouveaux drapeaux éteints ou absents)
-[OK] éteint : 2 048 combinaisons des 11 drapeaux existants × 2 chaînes (banc, recette) × 4 messages : « Comprendre et sélectionner », « v0.4 Aiguillage », « Préparer la rédaction », « v0.4 Validation et restitution » identiques à V04_2 (aux 2 libellés de version près) ; nœuds R-I : entrée rendue (même objet)  — 8192 combinaisons (variantes absent/explicite faux × 2 chaînes)
+[KO] éteint : 2 048 combinaisons des 11 drapeaux existants × 2 chaînes (banc, recette) × 4 messages : « Comprendre et sélectionner », « v0.4 Aiguillage », « Préparer la rédaction », « v0.4 Validation et restitution » identiques à V04_2 (aux 2 libellés de version près) ; nœuds R-I : entrée rendue (même objet)  — EXCEPTION Validation m=0 ["banc"]
 [OK] éteint : sans extension v04, ou v04.v = 1 : tous les nœuds modifiés rendent leur entrée (même objet), R-I compris  — 20 nœuds × variantes
 [OK] chaîne réelle gelée (base → mémoire → R-I éteint → garde budgétaire) = chaîne v0.4.2 (base → mémoire → garde), mémoire inactive et active : mêmes requêtes, mêmes empreintes, même résultat de garde  — ok
 ## Drapeaux @5
-[OK] version nils.v04.drapeaux@5 ; liste fermée de 16 dans l'ordre de L-1 ; les 11 de @4 inchangés et dans le même ordre
-[OK] réservés au banc : aiguillage_seul, conserver_texte_synthetique, chiffres_v04, effort_bas_banc ; redaction_v04, savoir_modele_v04, mesures_latence_v04 non réservés
+[KO] version nils.v04.drapeaux@5 ; liste fermée de 16 dans l'ordre de L-1 ; les 11 de @4 inchangés et dans le même ordre  — EXCEPTION condition fausse
+[KO] réservés au banc : aiguillage_seul, conserver_texte_synthetique, chiffres_v04, effort_bas_banc ; redaction_v04, savoir_modele_v04, mesures_latence_v04 non réservés  — EXCEPTION condition fausse
 [OK] défaut faux pour les cinq nouveaux ; allumés hors banc : redaction_v04, savoir_modele_v04 (avec redaction), mesures_latence_v04 acceptés  — ok
 [OK] drapeau inconnu ou non booléen refusé (inchangé) pour chacun des cinq  — ok
-[OK] savoir_modele_v04 sans redaction_v04 : refus, motif drapeau_sans_prerequis:savoir_modele_v04, drapeau éteint ; avec redaction_v04 : accepté  — ok
+[KO] savoir_modele_v04 sans redaction_v04 : refus, motif drapeau_sans_prerequis:savoir_modele_v04, drapeau éteint ; avec redaction_v04 : accepté  — EXCEPTION terminal appel_invalide
 [OK] effort_bas_banc hors banc : refusé (drapeau_banc_seul) ; étape 2 : comprehension_v04 et effort_bas_banc (banc) livrés, acceptés ; plus aucun drapeau non livré
 [OK] chaque drapeau livré s'allume seul (hors savoir_modele_v04 : redaction_v04 requis) ; le module est pur (aucune horloge, aucun réseau)  — ok
 ## Lot R : bloc de rédaction (voie R-I)
@@ -261,7 +261,7 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] le module latence est pur et sans environnement ; aucune donnée de joueur dans la trace (comptes et octets seulement)  — ok
 ## Candidat v0.4.2-r-cand
 [OK] chaque nœud v0.4 : aucun motif interdit (environnement, horloge de n8n, static data, appel réseau, require réseau) ; module intégré avec dépendances dans l'ordre ; code exécutable (compilation)  — 9 nœuds
-[OK] les nœuds R-I embarquent exactement : drapeaux, sha256_pur, blocs_v04, redaction_v04 (et rien d'autre) ; « Validation » embarque aussi provenance_v04 et latence_v04  — ok
+[KO] les nœuds R-I embarquent exactement : drapeaux, sha256_pur, blocs_v04, redaction_v04 (et rien d'autre) ; « Validation » embarque aussi provenance_v04 et latence_v04  — EXCEPTION R-I
 [OK] le module de chaque src embarqué dans le candidat est identique au fichier de src/ (aucun écart entre source et candidat)  — ok
 ## Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)
 [OK] TP-06 fond eos, résultat EOS ok avec une prescription, aucun passage ni question → ok, prescriptions_servies 1, aucun motif
@@ -345,4 +345,4 @@ retirés : ENG-08 T-2 structure : 45 codes gelés identiques, 51 nœuds,  | ENG-
 [OK] TB-04 trace : effort_effectif low, effort_banc { applique, garde_config medium }, motif v04:effort_bas_banc ; sans latence : motif seul ; éteint : ni clé ni motif
 ## Étape 2 — comprehension_v04 et effort_bas_banc éteints : comparaison à l'étape 1
 [OK] référence de l'étape 1 : copie à l'octet du candidat 0da0d185… ; ses codes e8d152b3…
-[OK] drapeaux de l'étape 1 seuls (8 combinaisons valides ou non) × 8 tours avec résultats EOS : « Comprendre et sélectionner », « v0.4 Aiguillage », « Préparer la rédaction » identiques à l'étape 1 ; « v0.4 Validation » identique hors traces.v04.provenance et le motif eos_sans_passage  — 64 tours comparés ; écarts de provenance : eos_sans_passage/non_sollicite → eos_sans_passage/non_sollicite ; ok/couvert → ok/couvert ; eos_sans_passage/couvert → ok/couvert
+[KO] drapeaux de l'étape 1 seuls (8 combinaisons valides ou non) × 8 tours avec résultats EOS : « Comprendre et sélectionner », « v0.4 Aiguillage », « Préparer la rédaction » identiques à l'étape 1 ; « v0.4 Validation » identique hors traces.v04.provenance et le motif eos_sans_passage  — EXCEPTION Validation bonjour

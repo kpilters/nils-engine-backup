@@ -1,0 +1,19 @@
+NILS HYB-S1 — tests hors ligne du relevé (DEVOS) — 15/15 OK
+candidat base 4ec00b871a04a27e7968b2a207d57c073fea34c3ae3ad6b65287e79585f5873c
+candidat S1   7e546dcd5e277070dc9474e5eb8f9157cb83692945814b9551ebd9ccee7bdfd9
+
+[OK] base — candidat de la base : empreinte citée au contrat  — 4ec00b87…
+[OK] liste — liste fermée @6 : les 16 de @5 inchangés dans l'ordre, puis releve_v04, réservé au banc, deux prérequis  — ok
+[OK] liste égale — hors releve_v04 : lecture des drapeaux identique à la base sur les 65 536 combinaisons × 2 chaînes (version près)  — 131072 comparaisons
+[OK] paragraphe — paragraphe constant : empreinte épinglée  — 5782828fd59f691a6ffdd6bcdf2498809ee8032bba1e5108d8e5c56a24e15241
+[OK] pur — releve_v04.js : module pur (ni horloge, ni réseau, ni environnement, ni fichier)  — ok
+[OK] refus — insertion fermée : double extension, paragraphe sans bloc de tour, instructions altérées, propriété absente de l'outil converti → exception  — ok
+[OK] fusion — harnais : fusion T3 identique à sa source (preparation/K2/campagnes/noeuds/mesurer.js)  — identique
+[OK] S1-2 — releve_v04 éteint ou absent : à drapeaux égaux, requêtes au modèle identiques à l'octet à la base, sorties de tous les nœuds, session et historique identiques (version de liste près)  — 80 tours comparés, 112 requêtes identiques, 1 terminal
+[OK] S1-3 — refus par le code : hors banc, sans chacun des deux prérequis, drapeau inconnu ; aucun appel au modèle ni à une compétence  — 6 refus
+[OK] S1-4 — allumé : seuls les trois ajouts (propriété en tête, paragraphe à la suite du bloc de tour, trace) sur premier appel, complément et reprise  — 12 requêtes comparées
+[OK] S1-4 bis — le schéma envoyé est la conversion stricte GELÉE du schéma A.4 écrit ici d'après le contrat ; aucun autre champ  — identique
+[OK] S1-5 — sentinelle dans chaque champ du relevé : présente dans traces.v04.releve seulement (sortie, delta, session, historique, journal, appels de compétence, requêtes des tours suivants)  — 32 tours
+[OK] S1-6 — relevé absent, illisible, incohérent ou trop long : réponse, delta, décisions et session identiques au témoin ; statut tracé  — 42 tours + JSON invalide + erreur d'API
+[OK] S1-7 — à réponse de modèle égale : mêmes appels (modèle et compétences) que le témoin ; qualification_consommee = false ; aucune écriture durable ; trace par appel dans l'ordre  — 7 scénarios
+[OK] S1-structure — candidat : mêmes nœuds, connexions et réglages que la base ; nom distinct, inactif, sans appelant ; nœuds gelés identiques à l'octet  — 8 codes de nœuds v0.4 changés ; 47 nœuds identiques

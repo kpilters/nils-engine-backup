@@ -1,12 +1,12 @@
 {
  "version": "nils.v04.tests_hors_ligne@1",
- "date": "2026-12-02",
+ "date": "2026-12-03",
  "node": "v22.22.3",
  "export_gele_sha256": "792622d81923b5b3cbc1b848db16ac2426ad6560925abd97ea11798906f86394",
- "candidat_sha256": "4ec00b871a04a27e7968b2a207d57c073fea34c3ae3ad6b65287e79585f5873c",
+ "candidat_sha256": "7e546dcd5e277070dc9474e5eb8f9157cb83692945814b9551ebd9ccee7bdfd9",
  "total": 313,
- "ok": 313,
- "ko": 0,
+ "ok": 294,
+ "ko": 19,
  "herites": 186,
  "etape1": 52,
  "etape2": 75,
@@ -16,16 +16,16 @@
  ],
  "par_groupe": {
   "V-0 structure": {
-   "ok": 9,
-   "ko": 0
+   "ok": 8,
+   "ko": 1
   },
   "V-0 comportement (drapeaux éteints)": {
    "ok": 11,
    "ko": 0
   },
   "V-1 drapeaux": {
-   "ok": 5,
-   "ko": 0
+   "ok": 4,
+   "ko": 1
   },
   "V-1 aiguillage": {
    "ok": 5,
@@ -60,32 +60,32 @@
    "ko": 0
   },
   "ENG-02 contrôle du contexte (AV-1 §3.2)": {
-   "ok": 9,
-   "ko": 0
+   "ok": 7,
+   "ko": 2
   },
   "ENG-06 sélection (selection_v04)": {
-   "ok": 36,
-   "ko": 0
+   "ok": 34,
+   "ko": 2
   },
   "ENG-08 chiffres citables (chiffres_v04)": {
-   "ok": 23,
-   "ko": 0
+   "ok": 20,
+   "ko": 3
   },
   "ENG-05 partie A debrief (debrief_v04)": {
-   "ok": 21,
-   "ko": 0
+   "ok": 18,
+   "ko": 3
   },
   "V-0 relatif à v0.4.2 (structure et empreintes)": {
-   "ok": 12,
-   "ko": 0
+   "ok": 11,
+   "ko": 1
   },
   "V-0 sortie identique à v0.4.2 (cinq nouveaux drapeaux éteints ou absents)": {
-   "ok": 3,
-   "ko": 0
+   "ok": 2,
+   "ko": 1
   },
   "Drapeaux @5": {
-   "ok": 7,
-   "ko": 0
+   "ok": 4,
+   "ko": 3
   },
   "Lot R : bloc de rédaction (voie R-I)": {
    "ok": 12,
@@ -100,8 +100,8 @@
    "ko": 0
   },
   "Candidat v0.4.2-r-cand": {
-   "ok": 3,
-   "ko": 0
+   "ok": 2,
+   "ko": 1
   },
   "Étape 2 — RV-1 : provenance@2 et couverture EOS (v1.3)": {
    "ok": 8,
@@ -132,8 +132,8 @@
    "ko": 0
   },
   "Étape 2 — comprehension_v04 et effort_bas_banc éteints : comparaison à l'étape 1": {
-   "ok": 2,
-   "ko": 0
+   "ok": 1,
+   "ko": 1
   }
  },
  "resultats": [
@@ -146,8 +146,8 @@
   {
    "groupe": "V-0 structure",
    "nom": "candidat distinct : nom, sans id, inactif, aucun appelant",
-   "ok": true,
-   "detail": null
+   "ok": false,
+   "detail": "EXCEPTION condition fausse"
   },
   {
    "groupe": "V-0 structure",
@@ -284,8 +284,8 @@
   {
    "groupe": "V-1 drapeaux",
    "nom": "chaque drapeau livré s'allume seul (indépendance) ; ENG-09 : « savoir_modele_v04 » (exige redaction_v04) et les deux drapeaux de l'étape 2 (non livrés) sont testés à part dans run_tests_etape1.js",
-   "ok": true,
-   "detail": 16
+   "ok": false,
+   "detail": "EXCEPTION releve_v04"
   },
   {
    "groupe": "V-1 aiguillage",
@@ -722,8 +722,8 @@
   {
    "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
    "nom": "ENG-02 1/9 controle_contexte éteint (explicite ou absent), 128 combinaisons des 7 autres drapeaux : « Préparer la rédaction » et validation identiques à la v0.4.0",
-   "ok": true,
-   "detail": "1024 comparaisons"
+   "ok": false,
+   "detail": "EXCEPTION traces.v04 {\"qualification\":false,\"index_memoire\":false,\"propositions_memoire\":false,\"conseil_decider\":false,\"eos_ouvert\":false,\"conserver_texte_synthetique\":false,\"aiguillage_seul\":false,\"releve_v04\""
   },
   {
    "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
@@ -764,8 +764,8 @@
   {
    "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
    "nom": "ENG-02 8/9 traces.v04.controle présente si allumé, absente si éteint ; drapeau non booléen → appel_invalide",
-   "ok": true,
-   "detail": "ok"
+   "ok": false,
+   "detail": "EXCEPTION défaut faux"
   },
   {
    "groupe": "ENG-02 contrôle du contexte (AV-1 §3.2)",
@@ -965,8 +965,8 @@
   {
    "groupe": "ENG-06 sélection (selection_v04)",
    "nom": "T-12 selection_v04 non booléen → appel_invalide ; drapeau inconnu avec selection_v04 true : aucune correction, refus terminal inchangé",
-   "ok": true,
-   "detail": "ok"
+   "ok": false,
+   "detail": "EXCEPTION défaut faux, liste fermée à 16 (ENG-08 : 9 + chiffres_v04 ; ENG-05 : + debrief_v04 ; ENG-09 : + 5), non réservé au banc"
   },
   {
    "groupe": "ENG-06 sélection (selection_v04)",
@@ -1001,26 +1001,26 @@
   {
    "groupe": "ENG-06 sélection (selection_v04)",
    "nom": "ENG-06 éteint : 128 combinaisons des 7 autres drapeaux × { selection_v04 absent, explicite faux } : « Préparer la rédaction » et validation identiques à la v0.4.0 ; traces.v04 identique à la normalisation de version près, sans clé selection",
-   "ok": true,
-   "detail": "256 comparaisons"
+   "ok": false,
+   "detail": "EXCEPTION validation {\"qualification\":false,\"index_memoire\":false,\"propositions_memoire\":false,\"conseil_decider\":false,\"eos_ouvert\":false,\"conserver_texte_synthetique\":false,\"aiguillage_seul\":false,\"releve_v04\""
   },
   {
    "groupe": "ENG-08 chiffres citables (chiffres_v04)",
    "nom": "ENG-08 T-1 V-0 : « v0.4 Validation et restitution », drapeau absent ou faux : sortie identique à V04_1 (715e4388…) sur 187 tours × 4 variantes (aux deux libellés de version près) ; aucune clé chiffres ; faux explicite = absent",
-   "ok": true,
-   "detail": "935 comparaisons"
+   "ok": false,
+   "detail": "EXCEPTION v04_v2_tous_faux banc-v0-u-01"
   },
   {
    "groupe": "ENG-08 chiffres citables (chiffres_v04)",
    "nom": "ENG-08 T-1 bis : les autres nœuds v0.4 (Aiguillage, Comprendre et sélectionner, Préparer la rédaction), drapeaux éteints : sortie identique à V04_1 sur 187 tours × 4 variantes",
-   "ok": true,
-   "detail": "2244 comparaisons"
+   "ok": false,
+   "detail": "EXCEPTION v0.4 Aiguillage v04_v2_explicites_faux"
   },
   {
    "groupe": "ENG-08 chiffres citables (chiffres_v04)",
    "nom": "ENG-08 T-3 drapeau : chiffres_v04 faux par défaut, réservé au banc (hors banc : drapeau_banc_seul, éteint) ; valeur non booléenne : appel_invalide ; liste fermée @4 : 11 drapeaux (les 9 de @3, chiffres_v04, puis debrief_v04 d'ENG-05 sans nouveau passage de version)",
-   "ok": true,
-   "detail": "16 drapeaux"
+   "ok": false,
+   "detail": "EXCEPTION défaut / banc seul / version"
   },
   {
    "groupe": "ENG-08 chiffres citables (chiffres_v04)",
@@ -1145,14 +1145,14 @@
   {
    "groupe": "ENG-05 partie A debrief (debrief_v04)",
    "nom": "ENG-05 TD-1 V-0 : debrief_v04 absent ou faux (seul, puis combiné à selection_v04 et chiffres_v04 faux) : sortie de « Comprendre et sélectionner » et de « v0.4 Validation et restitution » identique à V04_1 (715e4388…) sur 187 tours × 6 variantes (aux deux libellés de version près) ; aucune clé debrief",
-   "ok": true,
-   "detail": "1122 comparaisons"
+   "ok": false,
+   "detail": "EXCEPTION Validation v2_vide banc-v0-u-01"
   },
   {
    "groupe": "ENG-05 partie A debrief (debrief_v04)",
    "nom": "ENG-05 TD-3 drapeau : debrief_v04 faux par défaut, non réservé au banc (accepté hors banc) ; valeur non booléenne : appel_invalide ; liste fermée @4 à 11 drapeaux, sans variante @5",
-   "ok": true,
-   "detail": "16 drapeaux"
+   "ok": false,
+   "detail": "EXCEPTION défaut / non banc seul / version"
   },
   {
    "groupe": "ENG-05 partie A debrief (debrief_v04)",
@@ -1298,14 +1298,14 @@
   {
    "groupe": "ENG-05 partie A debrief (debrief_v04)",
    "nom": "ENG-05 E-3 (écart d'ENG-08) : les deux libellés de version du mode terminal (aiguillage_seul, appel_invalide) portent nils.conducteur@0.4.2-r-cand, comme « v0.4 Validation et restitution » ; rien d'autre ne change dans la sortie terminale par rapport à V04_1",
-   "ok": true,
-   "detail": "ok"
+   "ok": false,
+   "detail": "EXCEPTION seuls les libellés de version diffèrent"
   },
   {
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
    "nom": "export gelé inchangé (792622d8…) ; v0.4.2 (d726e5fc…) inchangée",
    "ok": true,
-   "detail": "4ec00b871a04a27e7968b2a207d57c073fea34c3ae3ad6b65287e79585f5873c"
+   "detail": "7e546dcd5e277070dc9474e5eb8f9157cb83692945814b9551ebd9ccee7bdfd9"
   },
   {
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
@@ -1328,8 +1328,8 @@
   {
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
    "nom": "relation à V04_2 : mêmes 51 nœuds (aux 2 renommages près), mêmes paramètres hors jsCode, mêmes réglages ; les nœuds v0.4 ajoutés sont les 2 nœuds R-I",
-   "ok": true,
-   "detail": "ok"
+   "ok": false,
+   "detail": "EXCEPTION réglages, nom, inactif"
   },
   {
    "groupe": "V-0 relatif à v0.4.2 (structure et empreintes)",
@@ -1376,8 +1376,8 @@
   {
    "groupe": "V-0 sortie identique à v0.4.2 (cinq nouveaux drapeaux éteints ou absents)",
    "nom": "éteint : 2 048 combinaisons des 11 drapeaux existants × 2 chaînes (banc, recette) × 4 messages : « Comprendre et sélectionner », « v0.4 Aiguillage », « Préparer la rédaction », « v0.4 Validation et restitution » identiques à V04_2 (aux 2 libellés de version près) ; nœuds R-I : entrée rendue (même objet)",
-   "ok": true,
-   "detail": "8192 combinaisons (variantes absent/explicite faux × 2 chaînes)"
+   "ok": false,
+   "detail": "EXCEPTION Validation m=0 [\"banc\"]"
   },
   {
    "groupe": "V-0 sortie identique à v0.4.2 (cinq nouveaux drapeaux éteints ou absents)",
@@ -1394,14 +1394,14 @@
   {
    "groupe": "Drapeaux @5",
    "nom": "version nils.v04.drapeaux@5 ; liste fermée de 16 dans l'ordre de L-1 ; les 11 de @4 inchangés et dans le même ordre",
-   "ok": true,
-   "detail": null
+   "ok": false,
+   "detail": "EXCEPTION condition fausse"
   },
   {
    "groupe": "Drapeaux @5",
    "nom": "réservés au banc : aiguillage_seul, conserver_texte_synthetique, chiffres_v04, effort_bas_banc ; redaction_v04, savoir_modele_v04, mesures_latence_v04 non réservés",
-   "ok": true,
-   "detail": null
+   "ok": false,
+   "detail": "EXCEPTION condition fausse"
   },
   {
    "groupe": "Drapeaux @5",
@@ -1418,8 +1418,8 @@
   {
    "groupe": "Drapeaux @5",
    "nom": "savoir_modele_v04 sans redaction_v04 : refus, motif drapeau_sans_prerequis:savoir_modele_v04, drapeau éteint ; avec redaction_v04 : accepté",
-   "ok": true,
-   "detail": "ok"
+   "ok": false,
+   "detail": "EXCEPTION terminal appel_invalide"
   },
   {
    "groupe": "Drapeaux @5",
@@ -1604,8 +1604,8 @@
   {
    "groupe": "Candidat v0.4.2-r-cand",
    "nom": "les nœuds R-I embarquent exactement : drapeaux, sha256_pur, blocs_v04, redaction_v04 (et rien d'autre) ; « Validation » embarque aussi provenance_v04 et latence_v04",
-   "ok": true,
-   "detail": "ok"
+   "ok": false,
+   "detail": "EXCEPTION R-I"
   },
   {
    "groupe": "Candidat v0.4.2-r-cand",
@@ -2060,8 +2060,8 @@
   {
    "groupe": "Étape 2 — comprehension_v04 et effort_bas_banc éteints : comparaison à l'étape 1",
    "nom": "drapeaux de l'étape 1 seuls (8 combinaisons valides ou non) × 8 tours avec résultats EOS : « Comprendre et sélectionner », « v0.4 Aiguillage », « Préparer la rédaction » identiques à l'étape 1 ; « v0.4 Validation » identique hors traces.v04.provenance et le motif eos_sans_passage",
-   "ok": true,
-   "detail": "64 tours comparés ; écarts de provenance : eos_sans_passage/non_sollicite → eos_sans_passage/non_sollicite ; ok/couvert → ok/couvert ; eos_sans_passage/couvert → ok/couvert"
+   "ok": false,
+   "detail": "EXCEPTION Validation bonjour"
   }
  ]
 }

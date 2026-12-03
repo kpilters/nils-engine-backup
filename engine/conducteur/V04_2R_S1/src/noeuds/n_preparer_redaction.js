@@ -48,4 +48,6 @@ if (D.d.comprehension_v04) {
 if (D.d.propositions_memoire) j = __req('./schema_propositions.js').etendre(j);
 // ENG-09 lots R et P : propriété facultative « forme » (redaction_v04) et « provenance » (savoir_modele_v04) de l'outil « repondre » ; « required » inchangé. Le bloc de règles, lui, est ajouté aux instructions par « Requête OpenAI (rédaction) » (voie R-I).
 if (D.d.redaction_v04) j = __req('./redaction_v04.js').etendreSchema(j, { forme: true, provenance: D.d.savoir_modele_v04 === true });
+// HYB-S1, releve_v04 (banc ; exige redaction_v04 et comprehension_v04) : propriété facultative « releve » en tête de l'outil « repondre ». Dernière extension du schéma.
+if (D.d.releve_v04) j = __req('./releve_v04.js').etendreSchema(j);
 return [{ json: j }];

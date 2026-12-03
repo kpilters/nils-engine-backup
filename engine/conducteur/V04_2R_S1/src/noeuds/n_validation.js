@@ -93,6 +93,13 @@ if (D.d.mesures_latence_v04) v04.latence = (() => { try { const LT = __req('./la
     n_historique: essai(() => $('Contexte').first().json.historique.length), n_passages_eos: prep.length ? (Array.isArray(prep[prep.length - 1].passages_meta) ? prep[prep.length - 1].passages_meta.length : null) : null,
     resultats_initial: essai(() => $('Appels (initial)').first().json.resultats) || [], total_ms: s.journal && Number.isFinite(s.journal.duree_ms) ? s.journal.duree_ms : null, avant_redaction_ms: t0 !== null && tdeb !== null ? Math.max(0, tdeb - t0) : null }); }
   catch (e) { return { version: 'nils.v04.latence@1', erreur: 'trace_indisponible' }; } })();
+// HYB-S1 : trace du relevé de situation (clé présente seulement si releve_v04 est allumé, banc seulement). Une entrée par appel au modèle, dans l'ordre : premier, complément, reprise.
+// Le relevé n'est lu que par cette trace : ni sélection, ni qualification, ni aiguillage, ni delta, ni réponse, ni motif de journal. Signaler, ne rien reprendre.
+if (D.d.releve_v04) v04.releve = (() => { try { const RL = __req('./releve_v04.js');
+  const passage = (nom, r) => { const it = essai(() => $(nom).all(0, r)); return it && it.length ? it[0].json : null; };
+  const lus = [['premier', passage('Adapter la réponse OpenAI (rédaction)', 0)], ['complement', passage('Adapter la réponse OpenAI (rédaction)', 1)], ['reprise', passage('Adapter la réponse OpenAI (reprise)', 0)]];
+  return RL.tracer(lus.filter(z => z[1]).map(z => ({ appel: z[0], reponse: z[1] }))); }
+  catch (e) { return { version: 'nils.v04.releve@1', erreur: 'trace_indisponible' }; } })();
 // ENG-08 (M8) : trace des chiffres citables et de leur source (clé présente seulement si chiffres_v04 est allumé, banc seulement ; TOUJOURS la dernière clé de traces.v04).
 // Lecture seule des nœuds amont par leur nom ; aucun appel, aucune écriture ; le texte servi, delta et les décisions de « Valider » ne changent pas. Toute exception : { version, erreur: 'trace_indisponible' }, sans effet sur le reste.
 // Les traces d'une même passe (selection, debrief, chiffres) sont indépendantes : chacune isole sa propre exception.

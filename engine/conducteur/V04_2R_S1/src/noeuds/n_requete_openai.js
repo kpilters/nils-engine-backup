@@ -7,4 +7,6 @@ const items = $input.all();
 const a = (() => { try { return $('Appel du conducteur').first().json || {}; } catch (e) { return {}; } })();
 const D = __req('./drapeaux.js').lireDrapeaux(a);
 if (!D.v2 || D.erreurs.length || D.d.redaction_v04 !== true) return items;
-return [{ json: __req('./redaction_v04.js').appliquerBloc(items[0].json, D.d.savoir_modele_v04 === true) }];
+const r = __req('./redaction_v04.js').appliquerBloc(items[0].json, D.d.savoir_modele_v04 === true);
+// HYB-S1, releve_v04 : paragraphe constant à la suite du bloc de tour et schéma strict de « releve » dans l'outil converti. Éteint : sortie du bloc de tour inchangée.
+return [{ json: D.d.releve_v04 === true ? __req('./releve_v04.js').appliquerRequete(r) : r }];

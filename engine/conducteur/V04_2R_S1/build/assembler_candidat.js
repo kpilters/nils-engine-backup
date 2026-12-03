@@ -1,5 +1,6 @@
 // Assemble le workflow candidat v0.4.2-r-cand (ENG-09, étapes 1 et 2 : lots L, R, P, C, B) à partir de l'export GELÉ (lu, jamais modifié). Sortie : ../candidat/
 // Usage : node assembler_candidat.js <export_gele.json>
+// HYB-S1 : copie de l'assembleur de V04_2R, plus le module releve_v04.js et un nom de workflow distinct (v0.4.2-r-s1-cand). Noms de fichiers du candidat inchangés.
 // Renommages de nœuds gelés (code, identifiant et paramètres identiques) : « Comprendre et sélectionner » → « (base) » et « Préparer la rédaction » → « (carnet) » (déjà acceptés, v0.4.1),
 // et, K3-1 (D-103) : « Requête OpenAI (rédaction) » → « … (mémoire) », « Requête OpenAI (reprise) » → « … (mémoire) ». Les nœuds v0.4 prennent les noms d'origine : tout nœud gelé qui les lit par leur nom lit donc le nœud v0.4.
 'use strict';
@@ -9,23 +10,23 @@ const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const gele = fs.readFileSync(process.argv[2]);
 const w = JSON.parse(gele);
 const MODULES = { './normaliseurs.js': 'normaliseurs.js', './drapeaux.js': 'drapeaux.js', './aiguillage.js': 'aiguillage.js', './validation_propositions.js': 'validation_propositions.js', './restitution.js': 'restitution.js', './schema_propositions.js': 'schema_propositions.js', './controle_contexte.js': 'controle_contexte.js', './selection_v04.js': 'selection_v04.js', './chiffres_v04.js': 'chiffres_v04.js', './debrief_v04.js': 'debrief_v04.js', './comprehension_v04.js': 'comprehension_v04.js',
-  './sha256_pur.js': 'sha256_pur.js', './blocs_v04.js': 'blocs_v04.js', './redaction_v04.js': 'redaction_v04.js', './provenance_v04.js': 'provenance_v04.js', './latence_v04.js': 'latence_v04.js', './effort_v04.js': 'effort_v04.js' };
+  './sha256_pur.js': 'sha256_pur.js', './blocs_v04.js': 'blocs_v04.js', './redaction_v04.js': 'redaction_v04.js', './provenance_v04.js': 'provenance_v04.js', './latence_v04.js': 'latence_v04.js', './effort_v04.js': 'effort_v04.js', './releve_v04.js': 'releve_v04.js' };
 const prelude = noms => {
   let p = '// ---- modules v0.4 intégrés (sources : V04_1/src, empreintes dans MANIFESTE) ----\nconst __mods = {};\nconst __req = n => { if (!(n in __mods)) throw new Error("V04 : module absent " + n); return __mods[n]; };\n';
   for (const n of noms) { const src = fs.readFileSync(path.join(SRC, MODULES[n]), 'utf8'); p += `(function () { const module = { exports: {} }; const require = __req;\n${src}\n__mods[${JSON.stringify(n)}] = module.exports; })();\n`; }
   return p + '// ---- fin des modules ----\n';
 };
-const RI = ['./drapeaux.js', './sha256_pur.js', './blocs_v04.js', './redaction_v04.js'];
+const RI = ['./drapeaux.js', './sha256_pur.js', './blocs_v04.js', './redaction_v04.js', './releve_v04.js'];
 const NOEUDS = {
   'Comprendre et sélectionner': { f: 'n_selection.js', m: ['./drapeaux.js', './selection_v04.js', './debrief_v04.js', './comprehension_v04.js'] },
   'v0.4 Aiguillage': { f: 'n_aiguillage.js', m: ['./drapeaux.js', './aiguillage.js', './selection_v04.js', './comprehension_v04.js'] },
   'v0.4 Sortie (terminal)': { f: 'n_sortie_aiguillage.js', m: [] },
-  'Préparer la rédaction': { f: 'n_preparer_redaction.js', m: ['./drapeaux.js', './selection_v04.js', './comprehension_v04.js', './normaliseurs.js', './validation_propositions.js', './schema_propositions.js', './controle_contexte.js', './sha256_pur.js', './blocs_v04.js', './redaction_v04.js'] },
+  'Préparer la rédaction': { f: 'n_preparer_redaction.js', m: ['./drapeaux.js', './selection_v04.js', './comprehension_v04.js', './normaliseurs.js', './validation_propositions.js', './schema_propositions.js', './controle_contexte.js', './sha256_pur.js', './blocs_v04.js', './redaction_v04.js', './releve_v04.js'] },
   'Requête OpenAI (rédaction)': { f: 'n_requete_openai.js', etape: 'rédaction', m: RI },
   'Requête OpenAI (reprise)': { f: 'n_requete_openai.js', etape: 'reprise', m: RI },
   'v0.4 Effort (banc) (rédaction)': { f: 'n_effort.js', etape: 'rédaction', m: ['./drapeaux.js', './effort_v04.js'] },
   'v0.4 Effort (banc) (reprise)': { f: 'n_effort.js', etape: 'reprise', m: ['./drapeaux.js', './effort_v04.js'] },
-  'v0.4 Validation et restitution': { f: 'n_validation.js', m: ['./drapeaux.js', './aiguillage.js', './normaliseurs.js', './validation_propositions.js', './restitution.js', './selection_v04.js', './chiffres_v04.js', './debrief_v04.js', './comprehension_v04.js', './sha256_pur.js', './blocs_v04.js', './redaction_v04.js', './provenance_v04.js', './latence_v04.js'] }
+  'v0.4 Validation et restitution': { f: 'n_validation.js', m: ['./drapeaux.js', './aiguillage.js', './normaliseurs.js', './validation_propositions.js', './restitution.js', './selection_v04.js', './chiffres_v04.js', './debrief_v04.js', './comprehension_v04.js', './sha256_pur.js', './blocs_v04.js', './redaction_v04.js', './provenance_v04.js', './latence_v04.js', './releve_v04.js'] }
 };
 const codeNoeud = nm => { const d = NOEUDS[nm]; let src = fs.readFileSync(path.join(SRC, 'noeuds', d.f), 'utf8'); if (d.etape) src = src.split('@@ETAPE@@').join(d.etape); return (d.m.length ? prelude(d.m) : '') + src; };
 const byName = Object.fromEntries(w.nodes.map(n => [n.name, n]));
@@ -70,7 +71,7 @@ lien(MEM_P, 'Requête OpenAI (reprise)'); lien('Requête OpenAI (reprise)', apre
 // ENG-09 lot B (voie G1, L-7) : « v0.4 Effort (banc) » entre chaque garde budgétaire et l'appel HTTP
 for (const e of ['rédaction', 'reprise']) { const g = 'Garde budget (' + e + ')', n = 'v0.4 Effort (banc) (' + e + ')', http = suiv(g); lien(g, n); lien(n, http); }
 // 4. identité du candidat : distinct, inactif, aucun appelant autorisé
-const cand = { name: 'NILS — Conducteur v0.4.2-r-cand (RECETTE, inactif)', nodes: w.nodes, connections: C,
+const cand = { name: 'NILS — Conducteur v0.4.2-r-s1-cand (RECETTE, inactif)', nodes: w.nodes, connections: C,
   settings: { ...w.settings, callerPolicy: 'workflowsFromAList', callerIds: '' }, active: false };
 const out = path.join(__dirname, '..', 'candidat'); fs.mkdirSync(out, { recursive: true });
 const txt = JSON.stringify(cand, null, 2);

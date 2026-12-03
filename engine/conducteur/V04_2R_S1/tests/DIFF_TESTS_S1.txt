@@ -1,0 +1,37 @@
+HYB-S1, S1-1 : suites héritées de la base exécutées sur le candidat S1. AUCUN fichier de test hérité n'est modifié (run_tests_hors_ligne.js, tests_etape1.js, tests_etape2.js et reference_etape1/ sont des copies à l'octet de V04_2R/tests). Aucun attendu affaibli.
+
+Résultats
+- Base (V04_2R), avant modification : 313/313.
+- Candidat S1, suites héritées non modifiées : 294/313, 19 divergences nommées ci-dessous (preuves : PREUVES_TESTS_HORS_LIGNE_v0_4_2r.txt de ce dossier).
+- Projection (preparer_projection.js : copie hors dépôt où src/drapeaux.js est celui de la base et le nom du workflow celui de l'étape 2, tout le reste S1) : 312/313.
+  La seule divergence restante est le n° 19. Les 18 autres tiennent donc à la liste des drapeaux ou au nom du candidat, différences admises par HYB-S1 §A.3.
+
+Causes
+  L = version de liste « nils.v04.drapeaux@6 » (attendu hérité « @5 », ou normalisation qui ne connaît que « @5 »)
+  N17 = liste fermée à 17 (attendu hérité 16, ou BANC_SEUL exact sans releve_v04)
+  P = releve_v04 exige deux prérequis ; un test hérité l'allume seul, ou l'inclut dans des combinaisons comparées à une version qui l'ignore
+  ID = nom de workflow distinct (« v0.4.2-r-s1-cand »)
+  M = module releve_v04.js embarqué dans les deux nœuds « Requête OpenAI » (point d'insertion du paragraphe)
+
+ n°  groupe / test hérité (début du libellé)                                    cause
+  1  V-0 structure / candidat distinct : nom, sans id, inactif                  ID
+  2  V-1 drapeaux / chaque drapeau livré s'allume seul                          P
+  3  ENG-02 1/9 controle_contexte éteint, 128 combinaisons                      P, L
+  4  ENG-02 8/9 traces.v04.controle présente si allumé                          L
+  5  ENG-06 / T-12 selection_v04 non booléen                                    N17
+  6  ENG-06 éteint : 128 combinaisons                                           P, L
+  7  ENG-08 T-1 V-0 « v0.4 Validation et restitution » contre V04_1             L
+  8  ENG-08 T-1 bis autres nœuds v0.4 contre V04_1                              P, L
+  9  ENG-08 T-3 drapeau chiffres_v04                                            L, N17
+ 10  ENG-05 TD-1 V-0 debrief_v04                                                L
+ 11  ENG-05 TD-3 drapeau debrief_v04                                            L, N17
+ 12  ENG-05 E-3 libellés de version du mode terminal                            L
+ 13  V-0 relatif à v0.4.2 / relation à V04_2 (réglages, nom, inactif)           ID
+ 14  V-0 identique à v0.4.2 : 2 048 combinaisons                                L
+ 15  Drapeaux @5 / version et liste fermée de 16                                L, N17
+ 16  Drapeaux @5 / réservés au banc                                             N17
+ 17  Drapeaux @5 / savoir_modele_v04 sans redaction_v04                         L
+ 18  Étape 2 / drapeaux de l'étape 1 seuls, comparaison à l'étape 1             L
+ 19  Candidat v0.4.2-r-cand / les nœuds R-I embarquent exactement 4 modules     M
+
+Limite : un test hérité qui boucle s'arrête à sa première divergence ; sur le candidat réel, la suite de sa boucle n'est donc pas parcourue. Elle l'est sur la projection, et l'égalité à drapeaux égaux entre base et candidat réel est vérifiée à part (tests_releve.js, S1-2 et « liste égale »).
