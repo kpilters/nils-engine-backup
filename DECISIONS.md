@@ -2260,3 +2260,19 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Permissions** : SECURITY et ZEUS préparent **une proposition unique** de réglage, durable, autorisant la lecture du patrimoine documentaire technique et fonctionnel, avec exclusions (secrets et identifiants ; données personnelles ; dossiers de réflexion produit restreints ; corpus réservés ; production ; autres espaces sensibles). Écritures et opérations sensibles inchangées. Aucune restriction contournée.
 - **Jalons maintenus** : EOS ; F01 à F03 ; JEV avant le gel de la version A ; MNEMO ; convergence. Pas de nouvel audit général.
 - **Étape 0 de A3** : la liste des Skills annoncés contient un nom nouveau, `claude-approvals` (non appelé) ; à statuer par SECURITY avant toute lecture de G:.
+
+## D-174. SEC-D173 rendu ; sources du graphe EOS cherchées : absentes du dépôt et des deux dossiers autorisés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/CONVERGENCE_V2/SEC-D173.md`, `EOS_SOURCES.md`, `PERMISSIONS_DOC.md`.
+- **SEC-D173** [D SECURITY] : `claude-approvals` accepté pour ce nom et cette mission ; jeton des fixtures SYNTH-E1 non qualifié de secret d'authentification, dans les limites du §B (B-1 à B-7 avant fusion ; Kris peut en juger autrement) ; R1 : connecteur coupé et relu, sinon K1 et K2 plus K3 ou K4, sinon ne pas publier ; proposition unique de permissions au §D, **non appliquée**.
+- **EOS-SOURCES** [D ATHÉNA] : A3 conforme, aucun refus d'outil. Aucun fichier d'installation du graphe trouvé par son nom dans le dépôt ni dans les deux dossiers de G:. Les fichiers putting sont situés par un document du dépôt dans le dossier GraphRAG du PC de Kris et le projet documentaire (présence non vérifiée). Aucune source connue hors production pour le petit jeu et l'état postérieur au 16/11. Export de production non démontré nécessaire pour le putting.
+- **Écart déclaré** : un contenu lu sur G:, `RESSOURCES_EOS_A_B_manifeste_v1_1.md`, ouvert sur son nom ; c'est un manifeste de quinze fiches et non du graphe. Aucune donnée de joueur ni secret vu [D].
+- **Avis de ZEUS** : demander maintenant le seul dépôt du dossier GraphRAG (K-A). Ne pas demander R4 ni R5 avant que le script d'installation existe et soit relu. Dans la proposition de permissions, retirer la ligne de refus `etudes/ATLAS-E02/**` (elle annulerait D-143) en laissant ce dossier hors autorisation permanente. Les sous-dossiers de `04_JEV`, exclus par la proposition, peuvent gêner l'évaluation JEV.
+
+## D-175. V2-PUB livré ; emplacement créé avant la qualification groupée
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS (ordonnancement ordinaire).
+- **V2-PUB** [D DEVOS, non qualifié] : outil de publication R1/R2 et complément D-169 sur `eng/v2-acces` (`1bcda31`, `c5c5a71`, `91bcf71`) ; suites hors ligne 164/0, 117/0, 1366/1366. Rien publié.
+- **Ordre** : HÉPHAÏSTOS crée l'emplacement stable maintenant (procédure SEC-V2-ACCES §5.2 ; `n8n_acces.ps1` et candidat identiques à `main` [V empreintes et diff]) ; puis DEVOS complète la constante ; puis **une seule** passe QUALYS et SECURITY sur tout le lot, et fusion.
+- **Test « livré sans emplacement »** : il pourra vérifier la valeur livrée égale à l'identifiant relu et éprouver le refus D2 en injectant `A_COMPLETER_EMPLACEMENT` (SEC-V2-ACCES §5.2.2 prévoit cette adaptation).
+- Les choix du §13.2 du rapport V2-ACCES sont soumis à QUALYS et SECURITY.
