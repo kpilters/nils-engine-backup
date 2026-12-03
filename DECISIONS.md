@@ -2919,6 +2919,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Effet** : le blocage P-0 des fenêtres perd sa cause ; C-4 : constat de l'appelant sur l'instance avant la première fenêtre (lancé). Le test du carnet V2 reste en échec attendu sur `main` ; son sort relève d'ATHÉNA, sans affaiblissement.
 - **C-4 constatée** [D HÉPHAÏSTOS, `preparation/MNEMO/A1-C4_constat.md`] : appelant conforme à APP-3, inactif, aucune campagne ouverte ; cinq workflows inactifs. Il vise le conducteur `tldnCqO3wxXzB1Nx` (v0.4.2) : à changer avant toute fenêtre sur le graphe. Constat périmé à tout changement.
 
+## D-267. Avant K-J1 : inventaire du patrimoine JEV hybride demandé par Kris ; GraphRAG poursuivi
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **Demande** : préciser ce qui a effectivement été récupéré du patrimoine JEV hybride (architecture ; R4 et AIG ; contrats, vocabulaires, mécanismes de décision ; campagnes de qualification et conclusions ; capacités démontrées ; limites et difficultés ; composants réutilisables), en distinguant l'acquis, ce qui doit être rééprouvé dans ENGINE et ce qui reste à développer ; respecter l'indépendance de QUALYS et la confidentialité des corpus réservés ; **K-J1 doit mesurer d'abord la valeur de JEV dans notre architecture hybride, sans recommencer sa qualification historique** ; élargir au besoin la demande de passation au responsable historique, comme pour GraphRAG ; ne pas suspendre GraphRAG.
+- **Effet** : K-J1 n'est ni accordé ni lancé.
+- **Lancé** : ATHÉNA (inventaire et demande de passation élargie) ; sur GraphRAG, DEVOS (écarts de `C8…`, local) et QUALYS (fixtures et attendus de la conversation sur le graphe).
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
