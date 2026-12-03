@@ -2690,3 +2690,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-GR-COPIE_avis.md`.
 - [D DEVOS puis SECURITY] : 62 fichiers sous `docs/reference/graphrag/passation_v1_0/` (53 identiques à la source, 7 expurgés, notice, manifeste `4839a54a…5266`) ; **commit autorisé** ; blocage B1 levé pour cette copie. Réserves : la passation affirme encore « sans donnée personnelle » (à corriger à la source) ; droits des contenus de tiers non vérifiés.
+
+## D-234. Relevé des droits (GR-05) et note de consolidation pour CORE
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/HYBRIDE/GR-05_releve_droits.md`, `NOTE_CORE_consolidation.md` (remplace la v1, à transmettre par Kris).
+- [D ATHÉNA] : 541 champs de texte des 83 exercices : 0 `nils`, 58 `tiers`, 3 `mixte`, 480 `non_etabli` ; lot prioritaire `EX-PUT-21`, `22`, `24` (18 champs) puis 11 questions du putting et 23 réponses. **Contradiction** : GR-A n'ouvre que `creation_nils` (tous appuyés sur des sources) et exclut le lot prioritaire sans avis SECURITY complémentaire et accord. Rien n'est ouvert.
+- **JEV** : l'arbitrage « geler sans lui » ne s'applique plus automatiquement (D-230) ; conditions d'épreuve proposées [H] ; K-J2 à reformuler, **ouvert**.
+- **Écart d'ATHÉNA** : une recherche depuis la racine ; aucun contenu réservé.
