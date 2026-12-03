@@ -3281,6 +3281,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Enveloppe S1** : 3,50 USD insuffisants ; recommandé 4,50, arrêt 4,00.
 - **À lever** : contradiction entre `HYB-S1` B.2 et R-12 A-1 sur la composition (QUALYS) ; J-b à ajouter au chemin ; avis de début de chantier après les pièces manquantes.
 
+## D-318. HYB-S1-COR3 commité ; décodage des 80 réponses écrit ; arbitrages ZEUS
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `eng/v2-releve`, `8bc827d` et `e7d1c82`. Aucun refus. Décodage non exécuté sur les composants JEV.
+- **Différence à l'option désactivée** : documentée dans la notice ; **actée par ZEUS** comme différence admise, en plus de celles d'A.3 (ambiguïté contractuelle, D-314) ; contrat v1 non modifié. Conduite : un appelant omet la clé pour éteindre.
+- **Exemption de modèle** : ZEUS retient `exemption_modele: true` pour les seules lectures de référence sans champ `model`, en intégration et non-régression ; un `model` différent arrête toujours ; l'exemption est publiée avec le résultat. Réversible par QUALYS ou SECURITY.
+- **À trancher avant fusion ou publication** : des noms de fichiers de données JEV, dont un numéro d'exécution, restent dans l'historique de la branche (`520ddc1`, `b145bd6`) ; aucune réécriture sans Kris.
+- **Lancé** : SECURITY (contrôle des scripts, cas incohérent, commandes).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
