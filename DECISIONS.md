@@ -2718,4 +2718,33 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D QUALYS] : script d'échéance **accepté** hors ligne et statique (cycle 2) ; F-2, F-4, F-5 conformes.
 - [V ZEUS] : empreintes des scripts d'échéance égales à celles annoncées ; `main` avancé en avance rapide jusqu'à `eng/v2-app4` ; appelant, `preparer.js` et codes sur `main` égaux aux empreintes qualifiées. Sans affichage de diff (F-6).
 - **Suite (GO MN-A)** : installation d'APP-4 sur l'appelant (HÉPHAÏSTOS) ; avis SECURITY sur le script (B-8) et les campagnes ; puis tours SYNTH-E1.
+
+## D-238. L-1 intégrée aux scripts du lot A ; B-b à juger
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/GR-03_rapport.md`.
+- [D POSÉIDON] : scripts régénérés, 137 contrôles statiques sans échec ; une lecture de catalogue ; garde fermée tant que le rôle de `C8…` n'est pas renseigné (B-b) ; `GR_A_fidelite.sql` passe par `lire`.
+- **Écart répété de POSÉIDON** : recherches depuis la racine (dépôt et `depot_cartes`), contraires à la doctrine §2 ; aucun contenu réservé affiché ; parcours non vérifié. Troisième occurrence dans la journée.
+- **Lancé** : revue SECURITY des scripts et de B-b.
+
+## D-239. Revue MNÉMO arrêtée sur un refus ; reprise à demander à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- [D SECURITY] : deuxième appel refusé, commande composée contenant `git config --get core.autocrlf`, interdit par le mandat (écart de SECURITY). Aucun avis rendu ; B-8 ouverte ; pas de K-M2, pas de commit au titre de ce contrôle.
+- **Doctrine §3** : la commande calculait aussi les empreintes dont l'avis a besoin et touchait la configuration Git : **Kris**.
+- **Cause répétée** : plusieurs agents cherchent `core.autocrlf` pour juger les fins de ligne. Les mandats indiqueront désormais que les fins de ligne se jugent par `.gitattributes` (outil Read) et que ce réglage ne se lit pas.
+
+## D-240. Installation d'APP-4 arrêtée avant toute écriture ; reprise à demander à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/MNEMO/MN-INSTALL_rapport.md`.
+- [D HÉPHAÏSTOS] : listage de `C:\NILS\sauvegardes` refusé (hors des dossiers de la session) ; seule opération distante : `lister` (cinq workflows inactifs) ; appelant non lu, non modifié ; 0 USD.
+- **Part de ZEUS** : le mandat demandait une sauvegarde « hors dépôt » sans désigner de dossier.
+- **Doctrine §3** : le dossier visé fait partie des espaces mis à l'écart : **Kris**. La version précédente de l'appelant reste restaurable depuis l'historique Git (APP-3, `132ea866…`).
+- **Effet** : B-2 ouverte : aucune fenêtre depuis la fusion, GR-A compris.
+
+## D-241. Revue des scripts du graphe : B-a et B-b levées ; aucun geste K-b
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-GR-REVUE.md`.
+- [D SECURITY] : rôle de `C8…` établi (`n8n_recette_eos`, lecture de Kris du 30/11, D-088) ; scripts sans défaut bloquant au texte ; gel, fusion et geste SQL bloqués jusqu'à régénération, QUALYS (dont les cinq SHA-256 des JSON) et avis final. Condition ajoutée à O-5 : relire le credential de `C8…` avant publication.
+- **Écarts** : recherche de noms depuis la racine (SECURITY) ; recherche de POSÉIDON ayant probablement englobé le dossier des migrations, fichier bloqué compris.
+- **Lancé** : POSÉIDON (rôle, ajout des contrôles manquants, régénération).
 - **Écart de POSÉIDON** : deux recherches depuis la racine ; aucun contenu réservé.
