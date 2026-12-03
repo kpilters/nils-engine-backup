@@ -23,7 +23,7 @@ Kris veut la trajectoire JEV q1.6 → q1.7 et une recommandation d'intégration,
 
 ## D-291 (le plus récent)
 
-GO ENGINE/JEV étape 0, 0 USD, accordé. Livrés : contrat `HYB-S1_contrat.md` (D-293), avis `SEC-JEV-HL_avis.md` (D-292). En cours : DEVOS (L1 à L3, arbre `.worktrees\v2-releve`), QUALYS (`QUAL-J_regles_v3.md`). Copie faite par Kris (D-297) ; QUAL-J v3 achevée (D-296). Confinement corrigé (D-299, D-300) ; décodeur 18 tests (D-301) ; S1 et adaptateur livrés (D-302, D-306) ; banc P0 48/48 sur copies (D-308). **QUALYS arrêtée sur refus (D-309), aucun verdict : en attente de Kris.** Puis SECURITY ; copies sous `scratchpad\jevhl\` à effacer à la clôture. K-J1 non accordé ; aucune action distante.
+GO ENGINE/JEV étape 0, 0 USD, accordé. Livrés : contrat `HYB-S1_contrat.md` (D-293), avis `SEC-JEV-HL_avis.md` (D-292). En cours : DEVOS (L1 à L3, arbre `.worktrees\v2-releve`), QUALYS (`QUAL-J_regles_v3.md`). Copie faite par Kris (D-297) ; QUAL-J v3 achevée (D-296). Confinement corrigé (D-299, D-300) ; décodeur 18 tests (D-301) ; S1 et adaptateur livrés (D-302, D-306) ; banc P0 48/48 sur copies (D-308). Reprise D-310 **arrêtée sur un nouveau refus (D-311) : en attente de Kris**. QUALYS (règles, révision 2) déjà en cours, rien à enchaîner. Arbre `v2-releve` avec modifications non commitées. Copies sous `scratchpad\jevhl\` à effacer à la clôture. K-J1 non accordé ; aucune action distante.
 
 ## D-274, D-275
 

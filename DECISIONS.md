@@ -3225,6 +3225,15 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Lecture de ZEUS** : « jamais par une commande » vise la création et la modification de fichiers par les agents ; les preuves qu'une suite écrit d'elle-même et les copies prévues par un avis restent admises.
 - **Lancé** : DEVOS (HYB-S1-COR2) et QUALYS (inscription des trois règles, sans exécution sur copies). Puis SECURITY, puis QUALYS (reprise).
 
+## D-311. HYB-S1-COR2 arrêté sur un nouveau refus ; chaîne arrêtée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D].
+- **Action refusée** : `git -C <arbre v2-releve> ls-files preparation/HYBRIDE/adaptateur_jev` (Bash), pour connaître les noms des fichiers de l'adaptateur. **Motif affiché** : « Permission for this action was denied by the Claude Code auto mode classifier. Reason: [Unauthorized Access] ».
+- **Conduite** : D-310, « Au premier nouveau refus, arrêt ». Aucune relance, ni SECURITY ni reprise de QUALYS ; ni listage, ni restauration, ni commit à la place de DEVOS. La mission QUALYS d'inscription des règles, déjà en cours, rendra compte ; rien ne sera enchaîné.
+- **Faute de mandat (ZEUS)** : la liste des fichiers de l'adaptateur n'était pas fournie, contrairement à la mesure prise en D-249.
+- **État laissé** : `eng/v2-releve` en tête `b145bd6`, non commité : `tests_releve.js`, `mutations.js` et trois preuves. Décodage des 80 réponses non écrit.
+- **Fait avant l'arrêt** [D] : défaut du test S1-2 confirmé et corrigé (écarts fermés et comptés) ; une différence A.2 déclarée (drapeau écrit faux accepté, refusé par la base) à tracer ; suites 15/15, 14/14, successeurs 19/19, héritée 294/313.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
