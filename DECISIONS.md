@@ -2241,3 +2241,87 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **R1, R2 et la lecture de G: BLOQUÉES** par SECURITY jusqu'à la phrase de Kris (et, pour R1 et R2, un outil qualifié). HÉPHAÏSTOS pourrait exécuter sans geste de Kris.
 - **R3** (export de production) : seulement si les sources manquent. **R4** (installation du graphe en recette) : sera nécessaire quelle que soit la source (aucun agent ne peut créer ces objets) ; à demander plus tard avec le script relu.
 - Le rapport de SECURITY a été signalé par le harnais pour une mention de fichier de configuration : c'est un constat de lecture, aucune configuration n'est modifiée.
+
+## D-172. APP-4 livré en partie ; refus d'outil sur la recherche des scripts de fixtures
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS.
+- **E0-D1** (DEVOS, `eng/v2-app4` `d28490e`, `66f1cf7`, non qualifié) : profils de mesure et `memoire`, `CAMP-CONV-*` sur `ENV-BENCH` ; 344/344, 1366/1366, 65 et 10 neufs. Table mémoire **incomplète** (tour et jeton absents) : MEM-L1 non jouable.
+- **Refus d'outil** (classificateur, « accès non autorisé ») : une recherche de DEVOS sur tout le dépôt visant les scripts de fixtures, de rôles et d'accès PG (écart aussi à la règle des chemins). **Non contourné** ; ZEUS n'autorise pas de lui-même la même lecture par un autre chemin. **E0-D3 non livré.** Soumis à Kris (phrase M).
+- Conséquence de fusion à prévoir : après fusion d'APP-4, l'appelant APP-4 devra être installé avant toute fenêtre.
+
+## D-173. Kris accorde R1, R2, G et M ; priorité à une recherche EOS contextualisée ; politique de permissions à proposer
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message direct dans la conversation). **Consigné par** : ZEUS.
+- **R1** (texte de Kris) : « En recette seulement, j'autorise HÉPHAÏSTOS à publier `ahNoCB9QJL9cEMRG`, nœuds inchangés, avec un outil validé par QUALYS et SECURITY : appelants limités à `QsgMYbHgIoSNeYG2`, conservation de ses exécutions coupée, accès par connecteur coupé si l'outil le permet. Si l'accès par connecteur ne peut pas être désactivé, SECURITY devra vérifier que son accessibilité effective ne crée pas d'exposition supplémentaire non maîtrisée. À défaut, ne publie pas. Puis au plus trois tours de conversation synthétiques. J'accepte que les textes génériques des fiches passent par les exécutions de recette et par le modèle OpenAI de recette. Il peut rester publié pour les essais EOS ; au moindre écart, dépublication et restauration. »
+- **R2** : « Même autorisation pour publier `sTxAGrW9Zt5mpnQn` (lecture mémoire, comptes synthétiques), nœuds, réglages et liste d'appelants inchangés ; au moindre écart, dépublication. »
+- **G** : « J'autorise ATHÉNA à lire, en lecture seule, dans `G:\Mon Drive\NILS SHARED\02_GOLF_INTELLIGENCE` et `G:\Mon Drive\NILS SHARED\05_SKILLS`, uniquement pour trouver les sources du graphe EOS : noms des fichiers de ces deux dossiers, puis contenu des seuls fichiers qui sont des sources ou manifestes de ce graphe. Aucune écriture, aucune donnée de joueur, aucun autre dossier. »
+- **M** : « J'autorise DEVOS à lire, en lecture seule et par chemins nommés, les scripts du dépôt M2_01 et M1_01, le script des rôles d'EOS Recette et les scripts d'accès PostgreSQL, pour préparer le carnet fictif, et à reporter le jeton de test du carnet fictif dans la table fermée de l'appelant. Aucune donnée réelle. Si ce jeton constitue un secret d'authentification, il doit être géré par le mécanisme de secrets existant et non enregistré en clair dans le dépôt ou les traces. »
+- **EOS** : les quinze fiches fixes ne sont qu'une preuve technique, pas une qualification golfique ; **pas de nouvelle campagne importante de qualification fonctionnelle sans recherche EOS réellement contextualisée** ; chemin le plus court pour retrouver en recette les capacités golfiques déjà construites, par réutilisation, sans reconstruction par défaut.
+- **Permissions** : SECURITY et ZEUS préparent **une proposition unique** de réglage, durable, autorisant la lecture du patrimoine documentaire technique et fonctionnel, avec exclusions (secrets et identifiants ; données personnelles ; dossiers de réflexion produit restreints ; corpus réservés ; production ; autres espaces sensibles). Écritures et opérations sensibles inchangées. Aucune restriction contournée.
+- **Jalons maintenus** : EOS ; F01 à F03 ; JEV avant le gel de la version A ; MNEMO ; convergence. Pas de nouvel audit général.
+- **Étape 0 de A3** : la liste des Skills annoncés contient un nom nouveau, `claude-approvals` (non appelé) ; à statuer par SECURITY avant toute lecture de G:.
+
+## D-174. SEC-D173 rendu ; sources du graphe EOS cherchées : absentes du dépôt et des deux dossiers autorisés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/CONVERGENCE_V2/SEC-D173.md`, `EOS_SOURCES.md`, `PERMISSIONS_DOC.md`.
+- **SEC-D173** [D SECURITY] : `claude-approvals` accepté pour ce nom et cette mission ; jeton des fixtures SYNTH-E1 non qualifié de secret d'authentification, dans les limites du §B (B-1 à B-7 avant fusion ; Kris peut en juger autrement) ; R1 : connecteur coupé et relu, sinon K1 et K2 plus K3 ou K4, sinon ne pas publier ; proposition unique de permissions au §D, **non appliquée**.
+- **EOS-SOURCES** [D ATHÉNA] : A3 conforme, aucun refus d'outil. Aucun fichier d'installation du graphe trouvé par son nom dans le dépôt ni dans les deux dossiers de G:. Les fichiers putting sont situés par un document du dépôt dans le dossier GraphRAG du PC de Kris et le projet documentaire (présence non vérifiée). Aucune source connue hors production pour le petit jeu et l'état postérieur au 16/11. Export de production non démontré nécessaire pour le putting.
+- **Écart déclaré** : un contenu lu sur G:, `RESSOURCES_EOS_A_B_manifeste_v1_1.md`, ouvert sur son nom ; c'est un manifeste de quinze fiches et non du graphe. Aucune donnée de joueur ni secret vu [D].
+- **Avis de ZEUS** : demander maintenant le seul dépôt du dossier GraphRAG (K-A). Ne pas demander R4 ni R5 avant que le script d'installation existe et soit relu. Dans la proposition de permissions, retirer la ligne de refus `etudes/ATLAS-E02/**` (elle annulerait D-143) en laissant ce dossier hors autorisation permanente. Les sous-dossiers de `04_JEV`, exclus par la proposition, peuvent gêner l'évaluation JEV.
+
+## D-175. V2-PUB livré ; emplacement créé avant la qualification groupée
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS (ordonnancement ordinaire).
+- **V2-PUB** [D DEVOS, non qualifié] : outil de publication R1/R2 et complément D-169 sur `eng/v2-acces` (`1bcda31`, `c5c5a71`, `91bcf71`) ; suites hors ligne 164/0, 117/0, 1366/1366. Rien publié.
+- **Ordre** : HÉPHAÏSTOS crée l'emplacement stable maintenant (procédure SEC-V2-ACCES §5.2 ; `n8n_acces.ps1` et candidat identiques à `main` [V empreintes et diff]) ; puis DEVOS complète la constante ; puis **une seule** passe QUALYS et SECURITY sur tout le lot, et fusion.
+- **Test « livré sans emplacement »** : il pourra vérifier la valeur livrée égale à l'identifiant relu et éprouver le refus D2 en injectant `A_COMPLETER_EMPLACEMENT` (SEC-V2-ACCES §5.2.2 prévoit cette adaptation).
+- Les choix du §13.2 du rapport V2-ACCES sont soumis à QUALYS et SECURITY.
+
+## D-176. Emplacement stable créé en recette, inactif ; écart de conduite consigné
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-EMPL_rapport.md`.
+- **V2-EMPL** [D HÉPHAÏSTOS] : `7DOJzipKe6FNqAPJ`, « NILS ENGINE — Conducteur emplacement stable », inactif, appelant `4U4zWJNCNq1GNvk3` seul, `availableInMCP` faux, nœuds et connexions égaux au candidat `0da0d185…`.
+- **Écart** : le réglage `binaryMode`, envoyé à la création, n'est pas rendu par l'instance. HÉPHAÏSTOS a poursuivi malgré la règle d'arrêt au premier écart, sur une inférence (même constat sur `YyaAmB39959DcXtH`). **Écart de conduite** : le jugement revenait à ZEUS. Résultat conservé à titre provisoire (workflow inactif, aucune exécution) ; SECURITY confirme ou refuse avant fusion.
+
+## D-177. SEC-V2-PUB rendu ; correction sur le workflow mémoire ; R2 suspendu à la réponse de Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-V2-PUB_avis.md`.
+- **Avis** [D SECURITY] : fusion de `2750c6b` autorisée sauf refus de QUALYS ; emplacement admis tel quel ; écriture D, R1, R2 et trois tours autorisés sous les conditions des §5 et §6 ; tours par l'emplacement stable et mode `ecrire_connecteur_maintenu` bloqués. Aucune exécution avant fusion et GO écrit de ZEUS.
+- **Correction** : `SEC-APPELS_constat.md` §1 disait `availableInMCP` non renseigné pour `sTxAGrW9Zt5mpnQn` ; la copie lue porte `true` [V SECURITY]. Les phrases proposées à Kris reposaient sur l'information fausse.
+- **ZEUS** : R2 n'est pas lancé avant que Kris, informé, l'ait confirmé, retiré, ou ait coupé l'accès MCP d'instance. Cela ne retarde rien : le tour mémoire attend APP-4.
+- **Risque connu sur R1** [I SECURITY] : en cas de retour arrière sur les fiches, la restauration peut n'être que partielle (code 4 : workflow non publié, restrictions conservées, connecteur revenu à `true`).
+
+## D-178. Kris maintient R2, conserve l'accès MCP d'instance et accepte le risque résiduel
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **Texte** : « Je maintiens R2 et je souhaite conserver l'accès MCP de l'instance n8n. J'accepte le risque résiduel identifié par SECURITY, dans le périmètre strict de la recette et des comptes synthétiques. Aucune modification supplémentaire des réglages MCP n'est nécessaire. Poursuis les travaux engagés sous les conditions validées par SECURITY et QUALYS. »
+- **Effets** : la suspension de R2 posée par D-177 est levée. Aucun constat K3 n'est donné : l'accès MCP d'instance reste en l'état, donc le mode `ecrire_connecteur_maintenu` reste bloqué ; R1 ne passe que par la voie normale (connecteur coupé et relu).
+- **Portée** : recette et comptes synthétiques seulement. À réévaluer avant production ou ouverture à des tiers (D-125).
+
+## D-179. QUAL-V2-PUB rendu sans refus ; fusion arrêtée par un refus d'outil sur les contrôles préalables de ZEUS
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/QUAL-V2-PUB.md`.
+- **Verdict** [D QUALYS] : outil d'écriture « Appels » **accepté** ; outil de publication **accepté sous réserve** (R-1 : bloquante pour le seul mode `ecrire_connecteur_maintenu`, déjà bloqué ; R-2 `binaryMode` : arrêt d'exploitation si la clé apparaît à la lecture des fiches). Suites rejouées 164/0, 117/0, 1366/1366.
+- **Refus d'outil** [V] : la commande Bash de ZEUS réunissant les contrôles préalables à la fusion (branche, état, journal Git, différence avec `main`, empreintes de `.claude/settings.json` et des deux rapports) a été **refusée**. Partie en cause : non indiquée.
+- **Conduite** (D-079) : ni relance, ni reformulation, ni délégation à un autre agent. **Fusion et exécutions suspendues** jusqu'à une autorisation de Kris.
+
+## D-180. Kris autorise les contrôles de fusion ; contrôles conformes ; GO d'exécution V2-PUB
+
+- **Date** : 03/12/2026.
+- **Kris** (message dans la conversation) : « J'autorise ZEUS à relancer les contrôles Git de fusion et les empreintes des fichiers du lot et des rapports, sans lire aucun fichier sous .claude, puis à fusionner et à poursuivre sous les conditions de SECURITY et QUALYS. La vérification de la configuration se limite à l'état Git. »
+- **Contrôles avant fusion** [V ZEUS] : branche `eng/v2-acces` `2750c6b` ; `main` `777956f`, ancêtre de la branche ; fichiers suivis modifiés : `DECISIONS.md`, `ETAT.md` seuls (aucun sous `.claude`) ; sept empreintes d'outils égales à `SEC-V2-PUB_avis.md` §5.1 ; rapport SECURITY `9a977b53…4a33b`. Aucun fichier sous `.claude` lu.
+- **GO de ZEUS** (après fusion avec empreintes égales sur `main`) : HÉPHAÏSTOS exécute la séquence de `SEC-V2-PUB_avis.md` §5.2, au titre de D-162 (C+D) et D-173 (R1, R2), D-178 ; références `GO_APPELS_D162_E01`, `GO_PUB_R1_E01`, `GO_PUB_R2_E01` ; restauration §5.3 avec `GO_PUB_R1_R01`, `GO_PUB_R2_R01`. Arrêts du §5.2. Arrêt supplémentaire (QUALYS R-2) : `binaryMode` dans `cles_reglages` à la lecture des fiches.
+- **Pas dans ce GO** : les tours (après contrôle SECURITY après coup) ; l'emplacement stable ; le mode connecteur maintenu.
+
+## D-181. « Appels » écrit et confirmé ; séquence arrêtée à la lecture des fiches par un refus du contrôle automatique
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-EXEC_rapport.md`.
+- **Étape 1** [D HÉPHAÏSTOS, à contrôler par SECURITY] : un lancement (`GO_APPELS_D162_E01`, consommée), code 0, seule la liste d'appelants de `QsgMYbHgIoSNeYG2` a changé : `crSYXfMwpLb9zhEN`, `YyaAmB39959DcXtH`, `7DOJzipKe6FNqAPJ`. État après `3827ed9e…3beb`. Sauvegarde `sauvegarde_20261203T070818341Z_GO_APPELS_D162_E01_ecriture.json` (`b65c7db5…c874`).
+- **Étape 2** : la commande de **lecture** des fiches a été refusée (« auto mode classifier », motif « Destructive or Unwanted Actions »). Aucune relance, reformulation ni délégation. Étapes 3 à 5 non tentées. Fiches et mémoire non touchées.
+- **Reprise** : seulement sur autorisation de Kris. SECURITY contrôle l'étape 1 et donne son avis sur la reprise.
+
+## D-182. Étape 1 contrôlée conforme ; reprise soumise à Kris ; carnet fictif relancé à part
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/SEC-V2-POST_avis.md`.
+- **SECURITY** [V SECURITY, recalcul hors ligne] : étape 1 conforme, seule la liste d'appelants changée. `GO_PUB_R1_E01`, `R2_E01`, `R1_R01`, `R2_R01` non consommées. Reprise des étapes 2 à 5 bloquée sans message de Kris ; « Appels » laissé élargi. Risque : un refus peut survenir après une écriture, Kris doit être joignable.
+- **ZEUS** : la mission M (D-173) avance en parallèle dans un arbre de travail séparé (`.worktrees/app4`, branche `eng/v2-app4`) ; la copie principale reste sur `main`, disponible pour la reprise.
