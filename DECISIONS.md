@@ -3249,6 +3249,17 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Différence à l'option désactivée** [D DEVOS, D-311] : écrite à faux, `releve_v04` est accepté par la nouvelle version et refusé par la base (`v04:drapeau_inconnu`), et le déclencheur rend alors l'appel reçu avec cette clé ; absente, aucun écart au-delà de la version de liste et de l'identité du candidat. À reporter dans la notice et, par ATHÉNA, au regard du contrat.
 - **Lancé** : DEVOS (étape 0) ; ATHÉNA (plus court chemin vers la comparaison) ; DEVOS (GraphRAG, banc D3).
 
+## D-314. Chemin vers la comparaison ENGINE avec et sans JEV : proposé
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `HYBRIDE\HYB-COMP_chemin.md`. Estimations non vérifiées.
+- **Plus petite comparaison** : S1 contre S3, 54 cas, 108 tours S1, 324 requêtes JEV ; compare la décision, pas le texte servi ni le graphe. GO visé le 07/12, S2 au plus tard le 15/12 ; G1 (10/12) non tenable. Coût : S1 1,3 à 3,6 USD, JEV 0,05 à 0,07 USD.
+- **Manque bloquant** : aucun moyen établi d'allumer `releve_v04` ni de transmettre le contexte des cas (APP-4 annulé) : moyen d'appel de banc à créer.
+- **À réécrire par SECURITY** : K-3 de `SEC-JEV-CHANTIER` (copie au dépôt contraire à `HYB-S1` B.1) ; anti-recopie O-3 ; empreintes E-3.
+- **Lancé** : ATHÉNA (contrat du moyen d'appel de banc) ; SECURITY (conditions du futur chantier).
+- **Écart de tenue (ZEUS), répété** : l'insertion de D-313 avait effacé le titre de D-290 ; rétabli.
+
+## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
+
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
 - **P-4 satisfaite** pour l'état `1b13e9c8…faa3` seulement ; aucune nouvelle copie. P-1, P-2, P-5 satisfaites ; P-3 et P-6 manquent : **publication non autorisée**.
 - **Ordre avant publication** : séance SQL de Kris (essai, installation) ; fidélité puis L-2 par HÉPHAÏSTOS ; avis P-6 ; GO de ZEUS ; lancement au plus tard le 10/12 ; revue des réglages avant premier appel. B-e et l'appelant restent à traiter avant les tours.
