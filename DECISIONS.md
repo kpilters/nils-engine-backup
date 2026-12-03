@@ -3070,6 +3070,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Lancé** : SECURITY (avis W-9). Fusion ensuite, puis `simuler` par HÉPHAÏSTOS.
 - **Écart de tenue (ZEUS)** : l'insertion de D-286 avait effacé le titre de D-275 ; titre rétabli ci-dessous, contenu intact.
 
+## D-288. SEC-GR-D4 favorable ; outil fusionné ; simulation puis écriture mandatées
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS ; `GRAPHRAG\SEC-GR-D4_avis.md`.
+- **Avis** : fusion de `02f5c6e`, `simuler` et un premier `ecrire` autorisés aux conditions de l'avis jusqu'au 10/12 ; second `ecrire` bloqué sans nouvel avis ; `restaurer` une fois sur décision consignée ; code altéré par l'instance : `C8…` reste non publié, reprise sur décision écrite de Kris (avis §5).
+- **Fusion** [V] : `main` avant fusion avec seuls les réglages `.claude` non commités connus ; six fichiers neufs ; empreintes des deux scripts fusionnés conformes.
+- **GO** : `GO_C8N_GRA_ECR1` désigné par SECURITY, dans le GO GR-A. Aucune publication.
+- **Lancé** : HÉPHAÏSTOS (six empreintes, `simuler`, puis `ecrire` si les conditions sont exactes).
+
 ## D-275. QUAL-GR-D1 : les deux nœuds de `C8…` acceptés hors ligne ; aucun outil pour les écrire
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D1.md`.
