@@ -1,0 +1,36 @@
+HYB-S1, lot L3 : adaptateur JEV hors ligne (D-291, D-293). Livré par DEVOS, NON qualifié, NON exécuté sur les composants JEV.
+
+Fichiers
+  requete.mjs         corps { model, state, questions } ; deux compositions ; choix du FOCUS (HYB-03 §3). Pur.
+  assemblage.mjs      dossier des composants (refus), chargement, identité, assemblage des deux lectures, cas d'arrêt (HYB-S1 B.3). Lecture seule.
+  table.mjs           HYB-03 §2 avec T1 à T5 de QUAL-J v2 §3 bis ; T6. Pur.
+  p0.mjs              banc P0, lectures inventées. Importe le décodeur de la copie, tel quel, par « ./qualif_flash_focus.mjs ».
+  tests_unitaires.mjs tests sans composant JEV (décodeur remplacé par un bouchon à sorties écrites d'avance). N'est pas copié dans le dossier d'exécution.
+
+Au dépôt : aucun contrat, décodeur, consigne, cas ou réponse de JEV ; aucune empreinte n'est calculée.
+
+Exécution
+  Tests unitaires : <node épinglé> tests_unitaires.mjs <dossier temporaire existant, hors dépôt>
+  P0 (L4 seulement, après le geste de copie de Kris) : commandes et confinement de SEC-JEV-HL_avis §5. requete.mjs, assemblage.mjs, table.mjs et p0.mjs sont copiés
+  dans le dossier d'exécution à côté du décodeur et des quatre contrats ; puis, depuis ce dossier : <node épinglé> --permission ... p0.mjs <ce même dossier>
+  Le paramètre dossier est obligatoire et doit être celui d'où p0.mjs s'exécute (le décodeur en est importé) ; tout autre est refusé.
+
+Fichier de paramètres (dossier temporaire seulement) : parametres_composition.json
+  { "absences": { "echanges_precedents", "question_en_attente", "derniere_reponse_type", "en_cours", "options_en_attente" }, "constantes": { "onglet", "theme_choisi" } }
+  liste_avis n'exige que les deux premières absences. Valeur manquante : refus. P0 emploie des valeurs inventées, puis celles du fichier s'il est présent.
+
+Hypothèses NON CONSTATÉES, à vérifier à L4 (un écart donne un arrêt, jamais une adaptation silencieuse)
+  H-1 forme de la section « questions » des contrats (voir assemblage.mjs, enumerations) : c'est la plus fragile ;
+  H-2 famille passée à decoderFocus : « intention » ou « information » ;
+  H-3 gardes du décodeur : à plat sur la sortie, ou groupées sous « gardes » ;
+  H-4 les attendus de P0 sur le décodeur (bornes, « probabilities » vide) viennent de HYB-03 §1 bis, non de son exécution ;
+  H-5 comportement sous le modèle de permissions de Node (nom court du chemin temporaire, sondes « .git ») : non essayé.
+
+Choix de lecture de la table (à confirmer par ATHÉNA ou QUALYS)
+  C-1 T4 « sans suite » : rupture ; ou repond_a = sans_objet avec decision = aucune.
+  C-2 K3 : exige le signal « réponse », une question en attente au contexte et aucune offre.
+  C-3 « accord retenu seulement sans valeur nette contraire » : toute décision nette autre qu'accepte ou travailler est contraire, « aucune » comprise ; « report » vrai prime comme plus_tard.
+  C-4 défauts appliqués : seuls ceux que dit HYB-03 §2 (réponse ou rupture absent = réponse, signalé « par_defaut » ; révision absente = fausse). QUAL-J v2 §3 n'a pas été lu.
+
+Limites : l'identité des copies JEV avec leur source n'est pas prouvée (aucune empreinte). Le décodage des 80 réponses et fixtures (B.5) n'est pas écrit : leur forme n'est pas connue de DEVOS.
+Toute valeur autre que liste_avis pour un envoi demande une nouvelle version de HYB-03 et de QUAL-J_cas.md (O-4, ouvert). Rien ici n'envoie quoi que ce soit.
