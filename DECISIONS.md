@@ -3266,6 +3266,21 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **À constater avant import** : admission du banc comme appelant, identifiants de recette, accès à « Appels » ; échec : arrêt sans repli.
 - **Effort** [H] : 1,75 jour-agent.
 
+## D-316. GR-D3 : banc de conversation sur le graphe préparé, à relire
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `GRAPHRAG\D3\` (non commité). 17 tests hors ligne.
+- **Options longues** (option A, sur les sources) : 3 sur 81, dans 2 questions de petit jeu ; aucune dans le putting. Option B non engagée ; QUALYS vérifie que ses messages ne les atteignent pas.
+- **À trancher avant appel** : BC-10 envoie un membre hors `banc-` (accord SECURITY ou retrait) ; BC-14 dépend de la conservation de la chaîne par « Appels » ; BR-1 à BR-6 à traduire par QUALYS ; le banc passera par « Appels ».
+- **Lancé** : QUALYS (relecture de D3).
+
+## D-317. SEC-COMP-PREP : conditions préparatoires du chantier de comparaison
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `HYBRIDE\SEC-COMP-PREP.md`. Ni avis de début de chantier ni autorisation.
+- **K-3 réécrit** : geste de Kris vers `C:\NILS\jev-epingle\ff-v0\` ; ancien geste vers le dépôt retiré. **E-3** : empreintes par le lanceur de Kris.
+- **O-3** : voie A recommandée (cibles `eos.*` fermées pendant les fenêtres S1, dont `C8…` dépublié, en accord avec GraphRAG).
+- **Enveloppe S1** : 3,50 USD insuffisants ; recommandé 4,50, arrêt 4,00.
+- **À lever** : contradiction entre `HYB-S1` B.2 et R-12 A-1 sur la composition (QUALYS) ; J-b à ajouter au chemin ; avis de début de chantier après les pièces manquantes.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
