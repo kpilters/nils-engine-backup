@@ -1,0 +1,32 @@
+[
+ {
+  "note": "Ontologie initiale du graphe NILS (secteur pilote : putting)",
+  "version": 1,
+  "plafonds": {
+   "revele": 5,
+   "appartient_a": 2,
+   "se_corrige_par": 2,
+   "departage_reponses": 4
+  },
+  "decide_le": "2026-11-16T11:57:23.693538+00:00",
+  "decide_par": "kris (à valider)",
+  "types_lien": [
+   "revele",
+   "departage",
+   "se_corrige_par",
+   "appartient_a",
+   "s_entraine_par",
+   "appuye_sur",
+   "exprime_par",
+   "voir_aussi"
+  ],
+  "types_noeud": [
+   "symptome",
+   "cause",
+   "question",
+   "levier",
+   "famille",
+   "exercice"
+  ]
+ }
+]

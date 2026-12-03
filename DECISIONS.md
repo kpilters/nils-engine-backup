@@ -2673,3 +2673,20 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **JEV** : FLASH et FOCUS référence ; JEV comprend et qualifie, le programme arbitre, ENGINE juge et rédige, EOS le savoir golfique, MNÉMO la connaissance du joueur ; évaluation combinée avant gel ; **ne pas renoncer trop vite à JEV** : l'hybride doit être réellement éprouvé avant tout gel sans lui ; ne pas reconstruire dans ENGINE ou EOS ce que JEV sait faire.
 - **Exercices** : proposé après diagnostic, donné après accord ; demande explicite : donné sans nouvelle confirmation ; fluidité et droits respectés.
 - **Autres** : une seule séance SQL pour Kris ; relevé des droits à poursuivre, aucun mot pour mot de tiers non autorisé ; note CORE à préparer, transmise par Kris ; fichier de la passation signalé (`GRAPHRAG/SIGNALEMENT_PASSATION.md`), exclusion maintenue. La conduite de D-229 est celle attendue.
+
+## D-231. Campagnes et grilles MNÉMO figées ; M-5 non prouvable en l'état
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/app4/preparation/MNEMO/QUAL-MN_campagnes.md`.
+- [D QUALYS] : 8 campagnes, 53 tours, 1,90 USD de plafonds, simulations en code 0, dix empreintes figées ; **B-5 ouverte** : avec un `tour_id` constant, la fusion de référence ignorerait le delta du second tour (contredit le constat de la première passe) : les 6 tours `-M5` ne valent pas preuve.
+- **Accès à reporter** (MN-02) : QUALYS a lu M2_01 hors des deux lignes autorisées par son habitude ; des constantes de fixture d'autres sessions sont entrées dans son contexte, recopiées nulle part.
+- **ZEUS** : les campagnes `-M5` ne seront pas jouées avant levée de B-5. SECURITY revoit empreintes et points avant le premier tour.
+
+## D-232. Script d'échéance du bail refusé par QUALYS ; correction lancée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `.worktrees/app4/preparation/MNEMO/QUAL-MN-01.md`.
+- [D QUALYS] : **refusé** (R-1) : la famille `s-e1-%` englobe les sessions du carnet V2 ; le script s'arrêterait après installation du V2 (échec sûr, aucune écriture erronée). Correction : borner aux membres SYNTH-E1, ordre dit, test couvrant la garde. Cycle 1.
+
+## D-233. Copie expurgée de la passation versée au dépôt
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-GR-COPIE_avis.md`.
+- [D DEVOS puis SECURITY] : 62 fichiers sous `docs/reference/graphrag/passation_v1_0/` (53 identiques à la source, 7 expurgés, notice, manifeste `4839a54a…5266`) ; **commit autorisé** ; blocage B1 levé pour cette copie. Réserves : la passation affirme encore « sans donnée personnelle » (à corriger à la source) ; droits des contenus de tiers non vérifiés.
