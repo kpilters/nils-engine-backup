@@ -3429,6 +3429,15 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **ZEUS** : le refus à ajouter à l'adaptateur ne sert qu'à la composition `convention_constantes` ; **différé jusqu'à l'arbitrage A-1** (`liste_avis` utilisable sans lui), pour ne pas rouvrir la qualification. Lanceur JEV non développé avant le GO de chantier. Exemption `model` (D-318) : exception d'intégration seulement, jamais pour un tirage.
 - **Pour le GO unique (Kris)** : A-1 ; si `convention_constantes`, avenant à `HYB-03` §4 (contrat gelé).
 
+## D-336. HYB-APPEL P2 : banc S1 ACCEPTÉ hors ligne ; 11 cas sur 54 non fidèlement transmis à S1
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `HYBRIDE\QUAL-HYB-APPEL.md`. 47 mutations sur 47 détectées ; aucun refus, 0 USD.
+- **Acquis** [D] : BA-1 à BA-4, BA-6 ; 108 requêtes préparées hors dépôt (date et référence provisoires).
+- **Écart de comparaison** : 3 cas J2 (offre d'exercice en attente) et les 8 cas J3 (piste en cours) n'ont pas de structure d'accueil à l'entrée de S1 ; à trancher avant le GO, avant toute sortie S1.
+- **ZEUS** : membre de banc `sans_compte` retenu sur avis QUALYS, sous réserve du constat (c) et de SECURITY. Dédoublonnage Q-3 : à QUALYS avant toute sortie S1.
+- **Restent** : P3 SECURITY, lanceur (au GO), import et constats.
+- **Lancé** : ATHÉNA (les 11 cas, puis la page du GO unique de comparaison). P3 attend sa réponse, le banc pouvant en dépendre.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
