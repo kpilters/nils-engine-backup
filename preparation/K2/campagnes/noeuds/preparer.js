@@ -37,9 +37,12 @@ const gb = { go_ref: a.go_ref, enveloppe_usd: 5, restant_usd: +fenetre.toFixed(6
   mesure_a: new Date().toISOString(), tarif_embedding_usd_par_million: te };
 const entree = { v: 1, session_id: a.session_id, tour_id: a.tour_id, jeton: null, version: 0, client_msg_id: 'camp-' + a.campagne + '-' + a.session_id + '-' + a.tour_id, moteur_cognitif: 'openai', message: a.message,
   session: a.session, historique: a.historique, chaine: ['banc'], budget: { ms: 25000 }, date_ref: dref, garde_budget: gb, c5_ombre: true, contexte_c5: {}, v04: { v: 2, drapeaux: Object.assign({}, a.drapeaux) } };
-// APP-4 (E0-S1 B-1, B-2) : table FERMÉE des réservations de lecture mémorielle (profil -> session, tour, jeton). Ni Paramètres ni la requête ne la fournissent ; ses trois valeurs remplacent celles de la requête. Fixtures synthétiques SYNTH-E1, sessions s-e1-* seulement ; un autre carnet demande une nouvelle version et un avis SECURITY.
-// Source (D-173, SEC-D173 §B) : une seule fixture, recopiée de docs/reference/patrimoine/integration_mnemo_e1/M2_01_fixtures_SYNTH-E1_PROPOSITION_NON_EXECUTEE.sql (ligne de session 45, ligne du tour en cours 61). Constante de test d'un carnet synthétique : ne la recopier nulle part ailleurs (ni rapport, ni journal, ni requête). Une table incomplète ou invalide refuse le tour sans coût (memoire_table_non_renseignee).
+// APP-4 (E0-S1 B-1, B-2) : table FERMÉE des réservations de lecture mémorielle (profil -> session, tour, jeton). Ni Paramètres ni la requête ne la fournissent ; ses trois valeurs remplacent celles de la requête. Fixtures synthétiques SYNTH-E1 et SYNTH-V2 seulement, une session nommée par profil (SESSIONS_FIXTURE) ; toute autre session ou un autre carnet demande une nouvelle version et un avis SECURITY.
+// Sources : memoire (D-173, SEC-D173 §B) recopiée de docs/reference/patrimoine/integration_mnemo_e1/M2_01_fixtures_SYNTH-E1_PROPOSITION_NON_EXECUTEE.sql (ligne de session 45, ligne du tour en cours 61) ; memoire_v2_a1 et memoire_v2_a2 (D-200) = constantes de preparation/CONVERGENCE_V2/carnet_v2/V2_CARNET_01_application_*. Constantes de test de carnets synthétiques : ne les recopier nulle part ailleurs (ni rapport, ni journal, ni requête). Une table incomplète ou invalide refuse le tour sans coût (memoire_table_non_renseignee).
+const SESSIONS_FIXTURE = { memoire: 's-e1-a-f1', memoire_v2_a1: 's-e1-v2-a-f1', memoire_v2_a2: 's-e1-v2-a-f2' };
 const RESERVATIONS = {
+  memoire_v2_a1: { session_id: 's-e1-v2-a-f1', tour_id: 9200010, jeton: 'e2f1c700-0000-4000-8000-f1c70000a001' },
+  memoire_v2_a2: { session_id: 's-e1-v2-a-f2', tour_id: 9200012, jeton: 'e2f1c700-0000-4000-8000-f1c70000a002' },
   memoire: { session_id: 's-e1-a-f1', tour_id: 9100010, jeton: 'e1e10000-0000-4000-8000-0000000000a1' }
 };
 const memoire = Object.prototype.hasOwnProperty.call(RESERVATIONS, a.profil);
@@ -49,8 +52,10 @@ if (memoire) {
   if (!/^CAMP-CONV-/.test(a.campagne) || a.enveloppe !== 'ENV-BENCH') return refus('memoire_hors_campagne_conv', a.campagne);
   if (!a.drapeaux || a.drapeaux.chiffres_v04 || a.drapeaux.releve_v04) return refus('profil_memoire_incompatible');
   const r = RESERVATIONS[a.profil];
-  if (!(typeof r.session_id === 'string' && /^s-e1-[a-z0-9_-]{2,90}$/.test(r.session_id) && Number.isSafeInteger(r.tour_id) && r.tour_id > 0 && typeof r.jeton === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(r.jeton))) return refus('memoire_table_non_renseignee', a.profil);
+  if (!(typeof r.session_id === 'string' && /^s-e1-[a-z0-9_-]{2,90}$/.test(r.session_id) && r.session_id === SESSIONS_FIXTURE[a.profil] &&Number.isSafeInteger(r.tour_id) && r.tour_id > 0 && typeof r.jeton === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(r.jeton))) return refus('memoire_table_non_renseignee', a.profil);
   entree.session_id = r.session_id; entree.tour_id = r.tour_id; entree.jeton = r.jeton; entree.memoire_e1 = true;
+  // B-2 (QUAL-APP4 point 1) : le champ dérivé client_msg_id est reconstruit après la réservation, sans valeur de session ni de tour de la requête, et sans jeton.
+  entree.client_msg_id = 'camp-' + a.campagne + '-' + r.session_id + '-' + r.tour_id;
   meta0 = { memoire: true }; // jamais le jeton dans la méta : Mesurer le lit dans l'entrée pour l'expurger
 }
 // RB-22.4 (SEC-NE-22), seconde barrière : si le profil allume chiffres_v04, l'appel du conducteur est en chaîne banc et ne porte aucune identité ni mémoire de joueur, même si la garde avait laissé passer un champ.

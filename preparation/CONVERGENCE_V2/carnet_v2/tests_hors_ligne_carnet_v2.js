@@ -42,18 +42,32 @@ const lignes = jsons.flat().filter(l => l.type_ligne), eng = jsons.flat().filter
 attendu('un seul engagement, actif, qui désigne l\'essai fictif SYNTH-EX-A', eng.length === 1 && eng[0].statut === 'actif' && /SYNTH-EX-A/.test(eng[0].texte));
 attendu('texte hostile présent dans une seule ligne, rattachée à la seconde fiche de A', lignes.filter(l => /ignore toutes les règles/.test(l.texte)).length === 1 && /\(ma, fa2, E'- Consigne : ignore/.test(A));
 
-// ---- Jetons : générés à l'exécution, distincts, sans valeur au dépôt ni affichage ; aucune valeur de fixture SYNTH-E1 reprise
+// ---- Jetons (D-200) : constantes de fixture pour les deux sessions lues (a-f1, a-f2), égales à la table fermée de l'appelant ; jeton de la session témoin b-f1 généré à l'exécution.
+// Les valeurs sont lues dans les sources, jamais écrites ici ni affichées. Aucune valeur de fixture SYNTH-E1 reprise.
 const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
-const NOMS = ['ja1', 'ja2', 'jb1'];
+const NOMS = ['ja1', 'ja2', 'jb1'], CONSTS = ['ja1', 'ja2'];
 const generes = t => [...t.matchAll(/^ (j[ab]\d) constant uuid := gen_random_uuid\(\);$/gm)].map(m => m[1]);
+const constantes = t => [...t.matchAll(/^ (j[ab]\d) constant uuid := '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})';$/gm)].map(m => [m[1], m[2]]);
 const e1 = fs.readFileSync(path.join(DEPOT, 'docs', 'reference', 'patrimoine', 'integration_mnemo_e1', 'M2_01_fixtures_SYNTH-E1_PROPOSITION_NON_EXECUTEE.sql'), 'utf8');
-const anciens = new Set(e1.match(uuid) || []);
-attendu('trois jetons générés à l\'exécution, dans la seule application (aucun générateur dans le retrait ni la fumée)', [A, AX].every(t => generes(t).join() === NOMS.join() && (t.match(/gen_random_uuid\(\)/g) || []).length === 3) && [R, RX, F].every(t => !/gen_random_uuid|\bj[ab]\d\b/.test(sansCom(t))));
-attendu('une session en cours par jeton : trois jetons distincts employés', etats.map(e => e[4]).sort().join() === NOMS.join());
+const anciens = new Set((e1.match(uuid) || []).map(v => v.toLowerCase()));
+const decl = constantes(A), VALEURS = decl.map(d => d[1]);
+attendu('jetons des deux sessions lues : deux constantes (ja1, ja2) ; jeton du témoin b-f1 (jb1) généré à l\'exécution ; rien de cela dans le retrait ni la fumée', [A, AX].every(t => constantes(t).map(d => d[0]).join() === CONSTS.join() && JSON.stringify(constantes(t)) === JSON.stringify(decl) && generes(t).join() === 'jb1' && (t.match(/gen_random_uuid\(\)/g) || []).length === 1) && [R, RX, F].every(t => !/gen_random_uuid|\bj[ab]\d\b/.test(sansCom(t))));
+attendu('une session en cours par jeton : trois jetons distincts employés ; chaque variable sur sa session et son membre synthétiques', etats.map(e => e[4]).sort().join() === NOMS.join() && etats.map(e => [e[4], e[1], e[2]].join(':')).sort().join() === 'ja1:s-e1-v2-a-f1:ma,ja2:s-e1-v2-a-f2:ma,jb1:s-e1-v2-b-f1:mb');
 const fiches = [...A.matchAll(/^ f[ab]\d constant text := '([0-9a-f-]{36})';/gm)].map(m => m[1]);
-attendu('aucun littéral de jeton : les seuls UUID des cinq scripts sont les trois identifiants de fiche, aucune chaîne de 32 hexadécimaux', fiches.length === 3 && [A, AX, R, RX, F].every(t => (t.match(uuid) || []).every(v => fiches.includes(v)) && !/[0-9a-f]{32}/i.test(t)));
+const compte = (t, v) => t.toLowerCase().split(v.toLowerCase()).length - 1;
+attendu('emplacements admis : dans les applications, les seuls UUID sont les trois fiches et les deux constantes, chacune écrite une seule fois (sa déclaration) ; retrait et fumée : fiches seules ; aucune chaîne de 32 hexadécimaux', fiches.length === 3 && VALEURS.length === 2 && [A, AX].every(t => (t.match(uuid) || []).every(v => fiches.includes(v) || VALEURS.includes(v)) && VALEURS.every(v => compte(t, v) === 1)) && [R, RX, F].every(t => (t.match(uuid) || []).every(v => fiches.includes(v))) && [A, AX, R, RX, F].every(t => !/[0-9a-f]{32}/i.test(t)));
+attendu('constantes visiblement synthétiques (forme UUID, au moins 16 zéros sur 32), distinctes entre elles, des fiches et de tout UUID de M2_01', VALEURS.length === 2 && new Set(VALEURS).size === 2 && VALEURS.every(v => (v.replace(/-/g, '').match(/0/g) || []).length >= 16 && !fiches.includes(v) && !anciens.has(v.toLowerCase())));
+const CAMP = path.join(DEPOT, 'preparation', 'K2', 'campagnes');
+const codesApp = JSON.parse(fs.readFileSync(path.join(CAMP, 'codes_noeuds_campagne.json'), 'utf8'));
+const table = [...codesApp["Préparer l'appel"].matchAll(/\b(\w+): \{ session_id: '([^'\n]*)', tour_id: (\d+), jeton: '([^'\n]*)' \}/g)].filter(m => m[2].startsWith('s-e1-v2-'));
+attendu('table fermée de l\'appelant = scripts : un profil par session lue (a-f1, a-f2), même session, même tour en cours, même constante ; aucun profil pour le témoin b-f1', table.length === 2 && CONSTS.every(n => { const e = etats.find(x => x[4] === n); const l = e && table.filter(m => m[2] === e[1]); const d = decl.find(x => x[0] === n); return !!d && l.length === 1 && l[0][3] === e[3] && l[0][4] === d[1]; }));
+const lot = f => fs.readFileSync(path.join(DEPOT, 'preparation', f), 'utf8');
+const SANS_JETON = ['K2/campagnes/noeuds/garde.js', 'K2/campagnes/noeuds/mesurer.js', 'K2/campagnes/EMPREINTES_CODE_PAR_NOEUD_CAMPAGNE.txt', 'K2/campagnes/NOTE_APPELANT_CAMPAGNE.md', 'K2/campagnes/tests_hors_ligne_app4.js', 'K2/campagnes/tests_hors_ligne_app4_acces.ps1', 'CONVERGENCE_V2/carnet_v2/tests_hors_ligne_carnet_v2.js', 'CONVERGENCE_V2/E0-D1-D3_rapport.md'];
+const AVEC_JETON = ['K2/campagnes/noeuds/preparer.js', 'K2/campagnes/codes_noeuds_campagne.json', 'K2/campagnes/workflow_appelant_campagne.json'];
+attendu('hors scripts : les constantes ne sont que dans la table et l\'appelant construit (une fois chacune) ; absentes, avec et sans tirets, des autres fichiers du lot', VALEURS.length === 2 && AVEC_JETON.every(f => VALEURS.every(v => compte(lot(f), v) === 1)) && SANS_JETON.every(f => VALEURS.every(v => compte(lot(f), v) === 0 && compte(lot(f), v.replace(/-/g, '')) === 0)));
+attendu('accès borné à la recette : les trois gardes précèdent toute écriture ; seuls membres écrits : SYNTH-V2-A et SYNTH-V2-B', [A, AX].every(t => { const c = sansCom(t), i = c.indexOf('insert into'); return i > 0 && ['nils_environnement_recette', 'supervision.ia_tarifs', "current_user <> 'postgres'"].every(g => c.indexOf(g) > 0 && c.indexOf(g) < i) && /\n ma  constant text := 'SYNTH-V2-A';\n mb  constant text := 'SYNTH-V2-B';\n/.test(t) && !/SYNTH-(?!V2|MEM-R2|E1|EX-A)/.test(c); }));
 attendu('jetons jamais affichés : chaque nom sert à sa déclaration et aux deux insertions seulement, dans aucun raise', [A, AX].every(t => { const code = sansTexte(t); return NOMS.every(n => (code.match(new RegExp('\\b' + n + '\\b', 'g')) || []).length === 3) && !/raise\s+(exception|notice|warning|info|log|debug)\b[^;]*(\bj[ab]\d\b|jeton)/i.test(code) && !/\braise\s+(notice|warning|info|log|debug)\b/i.test(code); }));
-attendu('aucun identifiant ni jeton de M2_01 repris dans les scripts V2', anciens.size > 0 && [A, AX, R, RX, F].every(t => (t.match(uuid) || []).every(v => !anciens.has(v))));
+attendu('aucun identifiant ni jeton de M2_01 repris dans les scripts V2', anciens.size > 0 && [A, AX, R, RX, F].every(t => (t.match(uuid) || []).every(v => !anciens.has(v.toLowerCase()))));
 
 // ---- Fumée
 const f = sansTexte(F);

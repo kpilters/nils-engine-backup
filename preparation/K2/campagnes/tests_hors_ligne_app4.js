@@ -30,7 +30,7 @@ const MOTIF_LIGNE = /memoire: \{ session_id: '([^'\n]*)', tour_id: ([0-9]+|null)
 const lignesTable = [...codes[NPR].matchAll(MOTIF_LIGNE)];
 const LIGNE_LIVREE = lignesTable.length === 1 ? lignesTable[0][0] : '(table introuvable)';
 const [, LS, LT, LJ] = lignesTable[0] || [];
-const FJ = 'abcdef01-2345-4678-9abc-def012345678', FT = 4242, FS = 's-e1-fictif-01';
+const FJ = 'abcdef01-2345-4678-9abc-def012345678', FT = 4242, FS = LS; // session : celle que le code admet pour « memoire » (lue dans la table) ; tour et jeton fictifs
 const avecTable = (s, t, j) => Object.assign({}, codes, { [NPR]: codes[NPR].replace(LIGNE_LIVREE, () => 'memoire: { session_id: ' + JSON.stringify(s) + ', tour_id: ' + JSON.stringify(t) + ', jeton: ' + JSON.stringify(j) + ' }') });
 const rempli = avecTable(FS, FT, FJ);
 const prepAppel = (appel, c, reg, p) => runCode((c || codes)[NPR], [TARIF], { [NP]: P(p), [NG]: { ok: true, appel }, 'Lire registre': reg || [{}] })[0].json;
@@ -53,7 +53,22 @@ for (const [i, f] of SOURCES.entries()) {
   attendu('M2_01 (' + nom + ') : le jeton de la table n\'y sert qu\'à cette fixture (deux occurrences : session et tour)', !!LJ && s.t.split(LJ).length === 3);
 }
 const uuidRe = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
-attendu('aucune autre valeur écrite : un seul UUID dans le code des nœuds hors Paramètres, celui de la table', (codes[NG] + codes[NM] + codes[NE]).match(uuidRe) === null && (codes[NPR].match(uuidRe) || []).length === 1 && codes[NPR].match(uuidRe)[0] === LJ);
+// Carnet V2 (D-200) : deux sessions lues, un profil chacune. Valeurs lues dans les scripts d'application, jamais écrites ici.
+const V2 = path.join(DEPOT, 'preparation', 'CONVERGENCE_V2', 'carnet_v2');
+const SOURCES_V2 = ['V2_CARNET_01_application_PROPOSITION_ESSAI_ANNULE.sql', 'V2_CARNET_01_application_EXECUTION_v_test_false.sql'];
+const PROFILS_V2 = [['memoire_v2_a1', 's-e1-v2-a-f1'], ['memoire_v2_a2', 's-e1-v2-a-f2']];
+const source_v2 = (f, session) => {
+  const t = fs.readFileSync(path.join(V2, f), 'utf8');
+  const e = [...t.matchAll(new RegExp("^\\s*\\('" + session + "', (ma|mb), (\\d+), (j[ab]\\d), now\\(\\) \\+ v_duree\\)", 'gm'))];
+  const d = e.length === 1 ? [...t.matchAll(new RegExp('^ ' + e[0][3] + " constant uuid := '([0-9a-f-]{36})';", 'gm'))] : [];
+  return d.length === 1 ? { membre: e[0][1], tour: e[0][2], jeton: d[0][1] } : null;
+};
+const tableV2 = pf => { const m = [...codes[NPR].matchAll(new RegExp("\\b" + pf + ": \\{ session_id: '([^'\\n]*)', tour_id: ([0-9]+), jeton: '([^'\\n]*)' \\}", 'g'))]; return m.length === 1 ? { session: m[0][1], tour: m[0][2], jeton: m[0][3] } : null; };
+for (const [pf, session] of PROFILS_V2)
+  attendu('table livrée = carnet V2 : ' + pf + ' : session, tour en cours et jeton des deux versions d\'application ; membre SYNTH-V2-A', SOURCES_V2.every(f => { const s = source_v2(f, session), l = tableV2(pf); return !!s && !!l && s.membre === 'ma' && l.session === session && l.tour === s.tour && l.jeton === s.jeton; }));
+const JETONS = [LJ].concat(PROFILS_V2.map(([pf]) => (tableV2(pf) || {}).jeton));
+attendu('aucune autre valeur écrite : les seuls UUID du code des nœuds hors Paramètres sont les trois jetons de la table, distincts, un par ligne', (codes[NG] + codes[NM] + codes[NE]).match(uuidRe) === null && (codes[NPR].match(uuidRe) || []).length === 3 && new Set(JETONS).size === 3 && JETONS.every(j => !!j && codes[NPR].split(j).length === 2));
+attendu('table et sessions admises : trois profils, trois sessions synthétiques nommées, mêmes noms que les profils mémoire de la garde', (() => { const s = codes[NPR].match(/^const SESSIONS_FIXTURE = \{([^}\n]*)\};$/m), g = codes[NG].match(/^const PROFILS_MEMOIRE = \[([^\]\n]*)\];$/m); if (!s || !g) return false; const a = [...s[1].matchAll(/(\w+): '([^']*)'/g)].map(m => m[1] + '=' + m[2]).sort().join(); const noms = [...g[1].matchAll(/'(\w+)'/g)].map(m => m[1]).sort().join(); return a === PROFILS_V2.map(p => p.join('=')).concat('memoire=' + LS).sort().join() && noms === ['memoire'].concat(PROFILS_V2.map(p => p[0])).sort().join() && (codes[NPR].match(/\{ session_id: '/g) || []).length === 3; })());
 const pl = prep(corps());
 attendu('table livrée : tour mémoire préparé avec les trois valeurs de la table, memoire_e1, chaîne banc', pl.ok === true && pl.entree.session_id === LS && String(pl.entree.tour_id) === LT && pl.entree.jeton === LJ && pl.entree.memoire_e1 === true && JSON.stringify(pl.entree.chaine) === '["banc"]');
 attendu('table livrée : le jeton n\'est ni dans la méta, ni dans la réponse ou la ligne de registre d\'un tour rendu en écho', (() => { const x = runCode(codes[NM], [{ statut: 'ok', jeton: LJ, reponse_fanzone: { reponse: 'x ' + LJ }, journal: { appels: [] }, traces: { v04: {} } }], { [NPR]: pl, [NG]: garde(corps()) })[0].json; return !JSON.stringify(pl.meta).includes(LJ) && !JSON.stringify(x).includes(LJ); })());
@@ -63,10 +78,20 @@ for (const [nom, s, t, j] of [['tour et jeton nuls', FS, null, null], ['session 
 }
 const decisionLivree = () => decider(pl.entree);
 
+// ---- Appelant : seule la session synthétique nommée du profil est admise (D-200)
+const MEMOIRES = ['memoire'].concat(PROFILS_V2.map(p => p[0]));
+for (const pf of MEMOIRES) {
+  const re = new RegExp("(\\b" + pf + ": \\{ session_id: ')([^'\\n]*)(')");
+  const propre = (codes[NPR].match(re) || [])[2];
+  const autres = [LS, 's-e1-v2-a-f1', 's-e1-v2-a-f2', 's-e1-v2-b-f1', 's-e1-b-f1', 's-e1-fictif-01', 's-reelle-01'].filter(s => s !== propre);
+  attendu('appelant : profil ' + pf + ' : toute autre session écrite dans la table = refus sans coût, aucune entrée', !!propre && autres.every(s => { const x = prep(corps({ profil: pf }), Object.assign({}, codes, { [NPR]: codes[NPR].replace(re, (m, a, b, c) => a + s + c) })); return x.ok === false && x.reponse.refus === 'memoire_table_non_renseignee' && !('entree' in x) && !('ligne' in x); }));
+}
+attendu('appelant : aucun profil pour le témoin b-f1 (profil_inconnu)', ['memoire_v2_b1', 'memoire_v2', 'memoire_v2_b'].every(pf => garde(corps({ profil: pf })).reponse.refus === 'profil_inconnu'));
+
 // ---- B-2 : la requête n'apporte aucun champ mémoire, jeton, identité ou v04
 const EXTERNES = ['jeton', 'jeton_tour', 'memoire_e1', 'memoire', 'memoire_actif', 'identite', 'compte', 'compte_test', 'data_autorisee', 'sceau', 'joueur_id', 'membre_id', 'fiche_id', 'data', 'v04', 'drapeaux', 'chaine', 'client_msg_id', 'version', 'reservation'];
-for (const pf of ['memoire', 'conv_temoin', 'conv_releve'])
-  attendu('B-2 : profil ' + pf + ' : chacun des ' + EXTERNES.length + ' champs externes est refusé (champ_non_admis)', EXTERNES.every(k => ['x', true, FJ, {}, null].every(v => garde(corps({ profil: pf, [k]: v })).reponse.refus === 'champ_non_admis')));
+for (const pf of MEMOIRES.concat('conv_temoin', 'conv_releve'))
+  attendu('B-2 : profil ' + pf+ ' : chacun des ' + EXTERNES.length + ' champs externes est refusé (champ_non_admis)', EXTERNES.every(k => ['x', true, FJ, {}, null].every(v => garde(corps({ profil: pf, [k]: v })).reponse.refus === 'champ_non_admis')));
 const g0 = garde(corps());
 attendu('B-1 : la garde ne porte ni jeton ni mémoire dans son appel', g0.ok === true && !('jeton' in g0.appel) && !('memoire_e1' in g0.appel));
 const forge = prepAppel(Object.assign({}, g0.appel, { jeton: '11111111-1111-4111-8111-111111111111', memoire_e1: false }), rempli, null, { reservations: { memoire: { jeton: 'x' } }, RESERVATIONS: { memoire: { jeton: 'x' } } });
@@ -87,6 +112,30 @@ const d1 = decider(pm.entree);
 attendu('profil memoire : le candidat décide de lire (memoire_actif, aucun motif)', d1.memoire_actif === true && d1.memoire_motif === null);
 const d2 = decisionLivree();
 attendu('profil memoire, table livrée : le candidat décide de lire (memoire_actif, aucun motif)', d2.memoire_actif === true && d2.memoire_motif === null);
+
+// ---- Profils du carnet V2 : mêmes conditions B-1 à B-6 que « memoire »
+for (const [pf, session] of PROFILS_V2) {
+  const l = tableV2(pf) || {}, g = garde(corps({ profil: pf }));
+  const x = prep(corps({ profil: pf, session_id: 's-e1-v2-b-f1', tour_id: 199 }));
+  attendu(pf + ' : session, tour et jeton de la table (jamais ceux de la requête), chaîne banc, aucune identité ni data, méta sans jeton', x.ok === true && x.entree.session_id === session && l.session === session && String(x.entree.tour_id) === l.tour && x.entree.jeton === l.jeton && x.entree.memoire_e1 === true && JSON.stringify(x.entree.chaine) === '["banc"]' && Object.keys(x.entree).sort().join() === CLES.concat('memoire_e1').sort().join() && x.meta.memoire === true && !JSON.stringify(x.meta).includes(l.jeton));
+  const f = prepAppel(Object.assign({}, g.appel, { jeton: FJ, memoire_e1: false }), codes, null, { reservations: { [pf]: { jeton: 'x' } }, RESERVATIONS: { [pf]: { jeton: 'x' } }, SESSIONS_FIXTURE: { [pf]: 's-e1-v2-b-f1' } });
+  attendu(pf + ' : ni Paramètres ni un appel forgé ne changent la table ; la garde ne porte ni jeton ni mémoire', f.ok === true && f.entree.session_id === session && f.entree.jeton === l.jeton && !('jeton' in g.appel) && !('memoire_e1' in g.appel));
+  attendu(pf + ' : drapeaux de redaction ; le candidat décide de lire', JSON.stringify(g.appel.drapeaux) === JSON.stringify(garde(corps({ profil: 'redaction', campagne: 'CAMP-QR-02', enveloppe: 'ENV-QUALYS' })).appel.drapeaux) && decider(x.entree).memoire_actif === true && decider(x.entree).memoire_motif === null);
+  const m = runCode(codes[NM], [{ statut: 'ok', jeton: l.jeton, reponse_fanzone: { reponse: 'x ' + l.jeton + ' ' + String(l.jeton).replace(/-/g, '').toUpperCase() }, journal: { appels: [] }, traces: { v04: {} } }], { [NPR]: x, [NG]: g })[0].json;
+  const s = JSON.stringify(m).toLowerCase();
+  attendu(pf + ' : B-6 : jeton absent de la réponse et de la ligne de registre d\'un tour rendu en écho', !!l.jeton && !s.includes(l.jeton.toLowerCase()) && !s.includes(l.jeton.replace(/-/g, '').toLowerCase()) && m.reponse.anomalies.includes('jeton_expurge'));
+  attendu(pf + ' : B-4 et B-5 : secondes barrières (campagne, enveloppe, chiffres_v04, releve_v04) = refus, aucune entrée', [{ campagne: 'CAMP-QR-02' }, { enveloppe: 'ENV-QUALYS' }].every(o => prepAppel(Object.assign({}, g.appel, o)).reponse.refus === 'memoire_hors_campagne_conv') && ['chiffres_v04', 'releve_v04'].every(k => prepAppel(Object.assign({}, g.appel, { drapeaux: Object.assign({}, g.appel.drapeaux, { [k]: true }) })).reponse.refus === 'profil_memoire_incompatible'));
+  attendu(pf + ' : B-5 : la garde refuse ce profil s\'il allumait chiffres_v04 ou releve_v04 (mutation de la table)', ['chiffres_v04', 'releve_v04'].every(k => { const mutant = Object.assign({}, codes, { [NG]: codes[NG].replace(pf + ': Object.assign({}, PROFILS.redaction)', pf + ': Object.assign({}, PROFILS.redaction, { ' + k + ': true })') }); return mutant[NG] !== codes[NG] && garde(corps({ profil: pf }), null, mutant).reponse.refus === 'profil_memoire_incompatible'; }));
+}
+
+// ---- B-2, champ dérivé (QUAL-APP4 point 1) : client_msg_id d'un profil mémoire ne porte aucune valeur de session ou de tour de la requête
+for (const pf of MEMOIRES) {
+  const l = tableV2(pf) || {};
+  const [x, y] = [['canari-sess-zz9', 187], ['s-e1-v2-b-f1', 199]].map(([s, t]) => prep(corps({ profil: pf, session_id: s, tour_id: t })));
+  const cm = 'camp-CAMP-CONV-MEM-' + l.session + '-' + l.tour;
+  attendu('B-2 : ' + pf + ' : client_msg_id construit avec la session et le tour de la table, sans jeton ; session de la requête absente de toute l\'entrée', x.ok === true && y.ok === true && x.entree.client_msg_id === cm && y.entree.client_msg_id === cm && !JSON.stringify(x.entree).includes('canari-sess-zz9') && !!l.jeton && !cm.includes(l.jeton));
+}
+attendu('client_msg_id des profils sans mémoire inchangé : campagne, session et tour de la requête', ['conv_temoin', 'conv_releve'].every(pf => prep(corps({ profil: pf, session_id: 'canari-sess-zz9', tour_id: 187 })).entree.client_msg_id === 'camp-CAMP-CONV-MEM-canari-sess-zz9-187') && prep(corps({ profil: 'redaction', campagne: 'CAMP-QR-02', enveloppe: 'ENV-QUALYS' })).entree.client_msg_id === 'camp-CAMP-QR-02-camp-sess-01-7');
 
 // ---- B-3 : profils existants identiques à APP-3
 const net = x => { const y = JSON.parse(JSON.stringify(x)); if (y.entree) delete y.entree.garde_budget.mesure_a; if (y.meta) delete y.meta.t0; return JSON.stringify(y); };
@@ -114,7 +163,7 @@ for (const [pf, c] of [['conv_temoin', 'CAMP-CONV-01'], ['conv_releve', 'CAMP-CO
   const x = prep(corps({ profil: pf, campagne: c }), rempli);
   attendu(pf + ' : chaîne banc, jeton null, aucune mémoire même table renseignée, session et tour de la requête', x.ok && x.entree.jeton === null && !('memoire_e1' in x.entree) && x.entree.session_id === 'camp-sess-01' && x.entree.tour_id === 7 && JSON.stringify(x.entree.chaine) === '["banc"]' && Object.keys(x.entree).sort().join() === CLES.slice().sort().join());
 }
-for (const pf of ['memoire', 'conv_temoin', 'conv_releve'])
+for (const pf of MEMOIRES.concat('conv_temoin', 'conv_releve'))
   attendu(pf + ' : refusé hors CAMP-CONV-* (profil_reserve_campagne_conv)', ['CAMP-QR-02', 'CAMP-INT-01', 'CAMP-DIALOGUE-KRIS'].every(c => garde(corps({ profil: pf, campagne: c, enveloppe: livre.campagne_enveloppe[c] })).reponse.refus === 'profil_reserve_campagne_conv'));
 
 // ---- B-4 : CAMP-CONV-* -> ENV-BENCH par le code ; autres contrôles inchangés

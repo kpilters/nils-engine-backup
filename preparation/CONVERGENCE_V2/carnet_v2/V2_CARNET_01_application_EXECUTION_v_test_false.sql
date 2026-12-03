@@ -2,8 +2,8 @@
 -- Auteur : DEVOS, 03/12/2026 (E0-D3 ; contrat etape 0 B.4 ; SEC-V2-C1 section 3). Modele M2_01. Donnees entierement synthetiques, aucune donnee reelle.
 -- Qui : QUALYS relit ou essaie hors base ; SECURITY relit le texte exact et son empreinte ; Kris SEUL applique, dans l'editeur SQL, en tant que postgres. Aucun agent n'applique.
 -- Le script ecrit dans trois tables seulement (carnet_joueur, nils_orch_etat, nils_orch_tours). Ni droit, ni politique, ni role, ni fonction, ni ligne de registre d'ordre.
--- Pas de nuit Mnemo sur SYNTH-V2-*. Les jetons de reservation sont generes a l'execution, dans la transaction : aucune valeur au depot, aucune affichee par le script ; bail borne (v_duree).
--- Limite : aucune relecture en base n'est prevue, donc aucun appelant ne connait ces jetons ; tout tour sur s-e1-v2-* reste a arbitrer par SECURITY et Kris.
+-- Pas de nuit Mnemo sur SYNTH-V2-*. Aucun jeton affiche par le script ; bail borne (v_duree).
+-- D-200 (Kris), recette et carnet synthetique V2 seuls : les jetons des deux sessions lues (a-f1, a-f2) sont des constantes de fixture, les memes que dans la table fermee de l'appelant ; ce ne sont pas des secrets d'authentification ; ne les recopier nulle part ailleurs. Le jeton de la session temoin b-f1, qu'aucun appelant ne lit, reste genere a l'execution.
 -- v_test := true : tout est annule (TEST_ANNULE). La version d'execution ne differe que par cette ligne ; elle ne se lance que sur GO de Kris, apres essai annule conforme.
 do $q$
 declare
@@ -14,8 +14,8 @@ declare
  fa1 constant text := 'e2a20000-0000-4000-8000-000000000001';
  fa2 constant text := 'e2a20000-0000-4000-8000-000000000002';
  fb1 constant text := 'e2b20000-0000-4000-8000-000000000001';
- ja1 constant uuid := gen_random_uuid();
- ja2 constant uuid := gen_random_uuid();
+ ja1 constant uuid := 'e2f1c700-0000-4000-8000-f1c70000a001';
+ ja2 constant uuid := 'e2f1c700-0000-4000-8000-f1c70000a002';
  jb1 constant uuid := gen_random_uuid();
  r2a0 text; r2b0 text; mem0 text; rol0 text; acl0 text; nsp0 text; pol0 text; v_n int;
 begin

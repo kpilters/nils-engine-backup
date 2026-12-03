@@ -7,9 +7,9 @@ const refus = (code, detail) => [{ json: { ok: false, reponse: { ok: false, refu
 // APP-2 : profil « eval » (chaîne banc) = demo_selection + chiffres_v04 (drapeau réservé au banc, trace traces.v04.chiffres, ENG-08 §4.3). RB-22.4 (SEC-NE-22) : tout profil qui allume chiffres_v04 est joué SANS identité (voir plus bas et « Préparer l'appel »).
 // APP-3 (K3-8, D-103) : profil « redaction » (v0.4.2-r, drapeaux@5) = demo_selection + redaction_v04, savoir_modele_v04 (exige redaction_v04), mesures_latence_v04 ; aucun n'est réservé au banc (drapeaux.js : BANC_SEUL) ; SANS identité (la liste fermée des champs la refuse) ; chiffres_v04 reste exclusif du profil eval.
 const PROFILS = { eteint: {}, demo: { controle_contexte: true }, demo_selection: { controle_contexte: true, selection_v04: true }, eval: { controle_contexte: true, selection_v04: true, chiffres_v04: true }, redaction: { controle_contexte: true, selection_v04: true, redaction_v04: true, savoir_modele_v04: true, mesures_latence_v04: true } };
-// APP-4 (E0-D1, contrat étape 0 §B.3 et §D) : profils de convergence, table fermée distincte, admis sur les seules campagnes CAMP-CONV-*. Témoin = redaction + comprehension_v04 ; relevé = témoin + releve_v04 (réservé au banc : la chaîne de l'appelant est toujours « banc ») ; memoire = redaction (dont controle_contexte). La réservation du tour (session, tour, jeton) n'est PAS ici : table fermée de « Préparer l'appel » (E0-S1 B-1).
-const PROFILS_CONV = { conv_temoin: Object.assign({}, PROFILS.redaction, { comprehension_v04: true }), conv_releve: Object.assign({}, PROFILS.redaction, { comprehension_v04: true, releve_v04: true }), memoire: Object.assign({}, PROFILS.redaction) };
-const PROFIL_MEMOIRE = 'memoire';
+// APP-4 (E0-D1, contrat étape 0 §B.3 et §D) : profils de convergence, table fermée distincte, admis sur les seules campagnes CAMP-CONV-*. Témoin = redaction + comprehension_v04 ; relevé = témoin + releve_v04 (réservé au banc : la chaîne de l'appelant est toujours « banc ») ; memoire, memoire_v2_a1, memoire_v2_a2 = redaction (dont controle_contexte), un profil par session synthétique lue (SYNTH-E1 ; carnet V2, D-200). La réservation du tour (session, tour, jeton) n'est PAS ici : table fermée de « Préparer l'appel » (E0-S1 B-1).
+const PROFILS_CONV = { conv_temoin: Object.assign({}, PROFILS.redaction, { comprehension_v04: true }), conv_releve: Object.assign({}, PROFILS.redaction, { comprehension_v04: true, releve_v04: true }), memoire_v2_a1: Object.assign({}, PROFILS.redaction), memoire_v2_a2: Object.assign({}, PROFILS.redaction), memoire: Object.assign({}, PROFILS.redaction) };
+const PROFILS_MEMOIRE = ['memoire', 'memoire_v2_a1', 'memoire_v2_a2'];
 // APP-4 (E0-S1 B-4) : toute campagne CAMP-CONV-* est rattachée à ENV-BENCH par le code ; Paramètres ne peut pas la rattacher ailleurs.
 const PREFIXE_CONV = /^CAMP-CONV-/, ENV_CONV = 'ENV-BENCH';
 // RB-22.4 : champs qui porteraient une identité (ou une mémoire de joueur) vers le conducteur. Aucun n'est admis pour un profil qui allume chiffres_v04 ; la liste fermée des champs (OK, plus bas) les refuse déjà pour tous les profils.
@@ -45,7 +45,7 @@ const table = typeof b.profil !== 'string' ? null : Object.prototype.hasOwnPrope
 if (!table) return refus('profil_inconnu');
 if (table === PROFILS_CONV && !conv) return refus('profil_reserve_campagne_conv', b.profil);
 // E0-S1 B-5 : aucun profil ne réunit la mémoire avec chiffres_v04 ou releve_v04.
-if (b.profil === PROFIL_MEMOIRE && (table[b.profil].chiffres_v04 || table[b.profil].releve_v04)) return refus('profil_memoire_incompatible');
+if (PROFILS_MEMOIRE.includes(b.profil) && (table[b.profil].chiffres_v04 || table[b.profil].releve_v04)) return refus('profil_memoire_incompatible');
 if (typeof b.session_id !== 'string' || !/^[A-Za-z0-9_-]{3,60}$/.test(b.session_id)) return refus('session_id_invalide');
 if (!Number.isInteger(b.tour_id) || b.tour_id < 1 || b.tour_id > 200) return refus('tour_id_invalide');
 if (typeof b.message !== 'string' || !b.message.trim() || b.message.length > 2000) return refus('message_invalide');
