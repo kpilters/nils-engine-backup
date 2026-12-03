@@ -2771,4 +2771,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièces : `preparation/GRAPHRAG/SEC-GR-FINAL.md`, `SEANCE_SQL_KRIS.md`.
 - [D SECURITY] : huit empreintes égales ; gel, commit et geste SQL de Kris **autorisés** (essai annulé d'abord) ; retrait autorisé sur anomalie ; fermeture non autorisée à l'exécution. B-c levée par le commit ci-joint. Restent B-d, B-e, B-f et O-5.
 - Partie MNÉMO de la séance : non autorisée à ce jour (revue arrêtée, D-239).
+
+## D-246. Correction architecturale MNÉMO : PSYCHÉ construit MNÉMO ; toute installation MNÉMO et APP-4 suspendue
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **Architecture** : PSYCHÉ (Antigravity, Gemini Neon High, `C:\NILS\mnemo-lab`) construit, évalue et perfectionne MNÉMO ; MNÉMO fonctionne dans Hermes (`deepseek-v4.1-flash:1017`, Hindsight) et est l'intelligence mémorielle individuelle du joueur ; le futur profil `mnemo-lab` en est une instance expérimentale. ZEUS construit NILS V2 et prépare l'intégration ; **pas de deuxième intelligence mémorielle**. Convergence ultérieure : `G:\Mon Drive\NILS SHARED\MNEMO_CONVERGENCE`.
+- **Suspendu** : toute nouvelle installation SQL MNÉMO ; toute installation ou fusion d'APP-4 ; jusqu'à clarification et arbitrage. **Aucune modification avant l'arbitrage.** Rien supprimé ni reconstruit.
+- **Maintenu** : chantier GraphRAG et son GO. L'échéance du jeton de longue durée reste un objectif de sécurité à traiter à part, après vérification de ses dépendances.
+- **Les deux reprises demandées (revue MNÉMO, installation d'APP-4) sont sans objet** tant que Kris n'a pas arbitré.
+- ZEUS et ses agents n'ouvrent ni `C:\NILS\mnemo-lab` ni `MNEMO_CONVERGENCE`.
 - **Écart de POSÉIDON** : deux recherches depuis la racine ; aucun contenu réservé.

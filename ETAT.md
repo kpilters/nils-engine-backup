@@ -17,7 +17,11 @@ Tenu par ZEUS. [V] vérifié ; [D] déclaré ; [I] inconnu. Historique complet :
 
 APP-4 accepté, commité sur `eng/v2-app4`, **non fusionné** (D-227). Chantier MNÉMO : avis rendu (D-228), **GO MN-A à accorder** ; en cours : script d'échéance (DEVOS), campagnes et grilles (QUALYS), dans `.worktrees\app4`. **En attente de Kris** : GO GR-A (`BACKLOG.md`) ; reprise de GR-01 (copie expurgée) et GR-03 (scripts), arrêtées sur refus (D-218, D-221) ; arbitrages HYB-01 §6 et A1-d ; transmission de `HYBRIDE\NOTE_CORE_graphrag.md`. Livrés : `GRAPHRAG\` (dépôt contrôlé, plan, avis de chantier), `HYBRIDE\` (HYB-01, HYB-02, GR-04).
 
-## D-230 (le plus récent) : GO GR-A et MN-A ACCORDÉS
+## D-246 (le plus récent) : MNÉMO SUSPENDU (SQL et APP-4), clarification demandée
+
+PSYCHÉ construit MNÉMO ; ZEUS ne développe pas de mémoire concurrente. Aucune modification avant l'arbitrage de Kris. En cours : clarification (ATHÉNA, `preparation\MNEMO\CLARIFICATION_PERIMETRE.md`). GraphRAG maintenu : partie graphe de la séance SQL prête (`GRAPHRAG\SEANCE_SQL_KRIS.md`). Attention : APP-4 est déjà fusionné sur `main` (D-237), ce qui touche les fenêtres de GR-A.
+
+## D-230 : GO GR-A et MN-A ACCORDÉS
 
 Texte : `preparation\CONVERGENCE_V2\MANDAT_KRIS_GRA_MNA.md`. En cours : GR-01 (DEVOS), GR-03 (POSÉIDON, scripts), L-1 (POSÉIDON, lecture recette), relevé des droits et note CORE (ATHÉNA), MN-02 bis et QUAL-MN-01 (QUALYS). Ensuite : fusion et installation d'APP-4 (HÉPHAÏSTOS), tours SYNTH-E1, qualification et revue des scripts, **une seule séance SQL de Kris**, tours V2, puis publication de `C8GrPyxjt2ZQcyGs`.
 
