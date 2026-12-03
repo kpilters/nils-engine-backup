@@ -3298,6 +3298,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Étape 0 ENGINE/JEV** : non concernée (« Au premier nouveau refus, arrêt » figure dans son autorisation, D-313, et GraphRAG est poursuivi indépendamment) : elle continue.
 - **Provisoire** [D] : 17 tests rejoués ; écarts de traduction sur BC-06, BC-10, BC-11 et le membre de banc ; BC-14 invérifiable avec le relevé actuel.
 
+## D-320. SEC-JEV-B3-3 favorable ; exécution P0 puis décodage mandatée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS ; `HYBRIDE\SEC-JEV-B3-3_avis.md`. B-3 rempli (cinq fichiers), J-5 admis.
+- **Exemption de modèle** : ZEUS confirme sa portée sur toutes les lectures du fichier de référence sans `model` ; leur nombre n'est pas publié par le code actuel : limite à dire avec le résultat ; `revision` enregistrée non contrôlée.
+- **Bloqué** : fusion ou envoi de la branche avec son historique (noms de données JEV) : arbitrage de Kris plus tard ; recommandation SECURITY et ZEUS : branche neuve en un commit, l'ancienne restant locale.
+- **Lancé** : DEVOS (§3 et §4.1 à §4.3). Puis QUALYS.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
