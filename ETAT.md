@@ -23,7 +23,7 @@ Kris veut la trajectoire JEV q1.6 → q1.7 et une recommandation d'intégration,
 
 ## D-274, D-275 (le plus récent)
 
-Passation JEV déposée (`12_JEV_PASSATION_FACTORY\v1_0\`) : lecture autorisée par Kris (D-280, D-284), intégrité déclarée par lui (D-282) ; SEC-JEV-PASS-4 en cours (avis, puis quatre fichiers de réemploi), puis ATHÉNA, QUALYS, DEVOS. Aucune exécution, copie ni appel payant ; au premier nouveau refus, arrêt. K-J1 non accordé ; question D-269 suspendue. GraphRAG : nœuds de `C8…` acceptés hors ligne, écriture autorisée quant au contenu (D-277) ; outil d'écriture livré sur `eng/c8-ecriture` (D-278), qualification en cours, puis SECURITY. En attente de Kris : séance SQL.
+Passation JEV déposée (`12_JEV_PASSATION_FACTORY\v1_0\`) : assimilée (D-286 : `HYBRIDE\HYB-ASSIM_patrimoine.md`, `HYB-KJ1-REEX.md`, `QUAL-J-REEMPLOI.md`). **En attente de Kris** : GO ENGINE/JEV étape 0 (0 USD) ; K-J1 non accordé. K-J1 non accordé ; question D-269 suspendue. GraphRAG : nœuds de `C8…` acceptés hors ligne, écriture autorisée quant au contenu (D-277) ; outil d'écriture livré sur `eng/c8-ecriture` (D-278), qualification en cours, puis SECURITY. En attente de Kris : séance SQL.
 
 ## D-270, D-271 : retours
 

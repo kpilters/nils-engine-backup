@@ -3053,7 +3053,15 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Autorisé en lecture** : la passation (ATHÉNA ; QUALYS et DEVOS selon leurs listes) et les quatre fichiers de réemploi (ATHÉNA, QUALYS, DEVOS). Corpus consommé : fixtures, intégration, non-régression, jamais une mesure. Aucune exécution (`banc_e2_0.mjs` écraserait les fixtures), aucune copie au dépôt, aucun appel payant ; intégrité des quatre fichiers non vérifiée.
 - **Lancé** : ATHÉNA (assimilation, trajectoire, recommandation, réexamen de K-J1) et QUALYS (ce que le réemploi permet de conclure), indépendamment. DEVOS non lancé.
 
-## D-275. QUAL-GR-D1 : les deux nœuds de `C8…` acceptés hors ligne ; aucun outil pour les écrire
+## D-286. Patrimoine JEV assimilé ; réemploi insuffisant pour mesurer ; avis rendu à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA (`HYBRIDE\HYB-ASSIM_patrimoine.md`, `HYB-KJ1-REEX.md`) et QUALYS (`QUAL-J-REEMPLOI.md`), avis indépendants. Aucun refus, aucune exécution, aucun appel.
+- **Patrimoine** : suffisant pour la convergence sur FLASH et FOCUS `ff-v0`, avec manques (M-1 à M-10). La valeur de JEV dans ENGINE n'est pas établie.
+- **Concordances** : les 80 réponses et fixtures ne remplacent aucun des 324 tirages ; FLASH complet jamais appelé ; scores historiques probablement gonflés (reprise d'exemples des consignes) ; S1 indispensable.
+- **QUAL-J** : QUALYS juge une v3 des règles nécessaire avant tout tirage (cas et attendus inchangés) ; quelques cas à publier à part. Coût des tirages estimé 0,05 à 0,07 USD [I].
+- **Nouveau préalable** : la convention d'entrée de JEV a plus de clés que la liste autorisée (`SEC-JEV-CHANTIER` §2) : arbitrage avec avis SECURITY avant tout appel.
+- **Avis de ZEUS** : cible à intégrer en recette et en ombre FLASH complet et trois FOCUS `ff-v0`, `jev-1.14.0`, décodeur JEV tel quel, adaptateur neuf ; q1.6 intouché ; q1.7 non repris. Aucun appel payant avant S1 autorisé et daté ; G1 au 10/12 à risque.
+- **Proposé à Kris** : GO d'étape 0 à 0 USD (S1 local, exécution hors ligne isolée après avis SECURITY, v3 des règles de QUAL-J). Non accordé.
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\QUAL-GR-D1.md`.
 - **Verdict** : ACCEPTÉ pour le code des deux nœuds seulement (ni recette, ni banc, ni écriture dans `C8…`). 40 cas indépendants et 23 tests de DEVOS réussis.
