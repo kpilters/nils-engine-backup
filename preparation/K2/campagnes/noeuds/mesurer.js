@@ -1,20 +1,8 @@
 // NILS CAMPAGNE — Mesures d'un tour : texte, traces.v04, journal du plan, aiguillage, besoins, refusés, complément, bloquants, contrôle, lecture, mémoire, chiffres utilisés, compétences (avec paramètres), latence, coût en quatre catégories (D-082), session après fusion T3.
 // Coût : mesuré (jetons rendus par le fournisseur à l'étape du conducteur x tarif de la table), calculé (jetons rendus par une compétence x tarif), estimé (bornes de jetons x tarif, jamais de forfait), inconnu (aucune base de calcul : arrêt côté script, sauf embedding sans tarif = conversation interrompue).
 // Les sorties vont au script appelant (hors dépôt) ; la ligne de registre ne contient ni texte ni session. Données synthétiques seulement (campagnes de recette).
-const brut = $input.first().json || {};
+const o = $input.first().json || {};
 const m = $('Préparer l\'appel').first().json.meta;
-// APP-4 (E0-S1 B-6) : sur un tour mémoire, le jeton de réservation ne sort ni par la réponse, ni par le registre : la sortie du conducteur est expurgée AVANT toute lecture (donc avant toute coupe de texte), puis la sortie finale l'est de nouveau. Les clés « jeton » et « jeton_tour » sont retirées ; toute occurrence de la valeur (avec ou sans tirets) devient <jeton>.
-let jetonVu = false;
-const jetonMem = m.memoire === true ? String($('Préparer l\'appel').first().json.entree.jeton || '') : '';
-const reJeton = jetonMem ? new RegExp(jetonMem.replace(/[^0-9a-fA-F-]/g, '').split('-').join('-?'), 'gi') : null;
-function expurger(v) {
-  if (!reJeton) return v;
-  if (typeof v === 'string') return v.replace(reJeton, () => { jetonVu = true; return '<jeton>'; });
-  if (Array.isArray(v)) return v.map(expurger);
-  if (v && typeof v === 'object') { const r = {}; for (const k of Object.keys(v)) if (k !== 'jeton' && k !== 'jeton_tour') r[expurger(k)] = expurger(v[k]); return r; }
-  return v;
-}
-const o = reJeton ? expurger(JSON.parse(JSON.stringify(brut))) : brut;
 const T = m.tarif, TARIFS = m.tarifs || {}, jr = o.journal || {}, tr = o.traces || {};
 const REF = 'gpt-6.2-sol';
 const erreurTxt = o.error ? String(o.error.message || o.error).slice(0, 300).replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '<id>') : '';
@@ -142,6 +130,4 @@ const reponse = {
   campagne_registre: { enveloppe: m.enveloppe, cumul_avant_usd: +m.cumul_avant.toFixed(6), cumul_apres_usd: cumulApres, plafond_usd: m.plafond, cout_previsionnel_usd: m.previsionnel ?? null }, alerte_enveloppe: alerte,
   delta: Array.isArray(o.delta) ? o.delta : [], session_apres: sessionApres, historique_entree: historiqueEntree, anomalies: anomalies.filter((x, i) => anomalies.indexOf(x) === i)
 };
-const sortie = expurger({ reponse, ligne: { evenement: 'tour', campagne: m.campagne, enveloppe: m.enveloppe, go_ref: m.go_ref, session_id: m.session_id, tour_id: m.tour_id, cout_usd: total, cout_mesure_usd: reponse.cout.mesure_usd, cout_calcule_usd: reponse.cout.calcule_usd, cout_estime_usd: reponse.cout.estime_usd, cout_inconnu_n: inconnuN, statut: o.error ? (code || 'erreur') : (o.statut || 'ok'), horodatage: new Date().toISOString() } });
-if (jetonVu) sortie.reponse.anomalies.push('jeton_expurge'); // le conducteur a porté la valeur hors du champ « jeton » : à instruire (critère M-10)
-return [{ json: sortie }];
+return [{ json: { reponse, ligne: { evenement: 'tour', campagne: m.campagne, enveloppe: m.enveloppe, go_ref: m.go_ref, session_id: m.session_id, tour_id: m.tour_id, cout_usd: total, cout_mesure_usd: reponse.cout.mesure_usd, cout_calcule_usd: reponse.cout.calcule_usd, cout_estime_usd: reponse.cout.estime_usd, cout_inconnu_n: inconnuN, statut: o.error ? (code || 'erreur') : (o.statut || 'ok'), horodatage: new Date().toISOString() } } }];
