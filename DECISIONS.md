@@ -3234,6 +3234,13 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **État laissé** : `eng/v2-releve` en tête `b145bd6`, non commité : `tests_releve.js`, `mutations.js` et trois preuves. Décodage des 80 réponses non écrit.
 - **Fait avant l'arrêt** [D] : défaut du test S1-2 confirmé et corrigé (écarts fermés et comptés) ; une différence A.2 déclarée (drapeau écrit faux accepté, refusé par la base) à tracer ; suites 15/15, 14/14, successeurs 19/19, héritée 294/313.
 
+## D-312. QUAL-J v3, révision 2 : les trois règles de calcul inscrites avant tout résultat
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `HYBRIDE\QUAL-J_regles_v3.md` (R-17). Aucun refus dans cette mission ; aucun tirage ni sortie S1 ou S2 dans les espaces vérifiés.
+- **Empreintes** [D] : v3 révision 2 `0394D6E0…56A9` ; script de recalcul `8A758F8C…F474`, non figé avant le premier appel, copie sous `_qualys\HYB-J\`.
+- **Écart de moyen** : outil Edit absent chez QUALYS, registre réécrit avec Write.
+- **Aucune suite enchaînée** (D-311).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
