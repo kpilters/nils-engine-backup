@@ -1,127 +1,210 @@
-# HYB-GO : les 11 cas sans structure d'accueil, et la page du futur GO de comparaison
+# HYB-GO : page du futur GO unique de comparaison, ENGINE avec et sans JEV FLASH/FOCUS
 
-- **v1, 03/12/2026. ATHÉNA**, mandat ZEUS HYB-GO (D-314 à D-317, D-332 à D-336). Document seul : rien exécuté, appelé ni commité. Aucun cas, attendu, règle ou contrat modifié.
-- **Statut** : proposé. Ce n'est ni une autorisation ni un avis de sécurité.
-- Marques : [V] lu sur pièce dans cette mission ; [D] déclaré par une pièce ; [I] inféré ou inconnu ; [E] estimé. `QUAL-J_cas.json`, attendus, `HYB-03` et le code de la table : non lus.
+- **v2, 03/12/2026. ATHÉNA**, mandat ZEUS HYB-GO-V2 (D-335 à D-347). Remplace la v1 (mission HYB-GO). Document seul : rien exécuté, appelé ni commité. Aucun cas, attendu, règle ou contrat gelé modifié.
+- **Statut** : proposé. **Aucun GO n'est accordé.** Ce n'est ni une autorisation ni un avis de sécurité.
+- Marques : [V] lu sur pièce ; [D] déclaré par une pièce ; [I] inféré ou inconnu ; [E] estimé ; [H] proposition. `QUAL-J_cas.json`, attendus et code : non lus dans la v2.
 
-# Partie A. La comparaison S1 contre S3 sur les 11 cas
+# Partie A. Les 11 cas sans structure d'accueil : tranché
 
 ## A.1 Réponse
 
-- **Utile : oui.** S1 est fidèle à ENGINE tel qu'il serait aujourd'hui. Les 43 autres cas sont restitués à l'identique [D `QUAL-HYB-APPEL` §4].
-- **Équitable pour attribuer un gain à JEV : non sur J3 (CJ-3a)** ; atteinte limitée sur les 3 offres de J2. S3 suppose un code qui sait qu'une piste ou une offre existe. S1 ne le reçoit pas.
+S1 (ENGINE avec relevé, seul) ne reçoit comme état ni la piste en cours (8 cas) ni l'offre d'exercice en attente (3 cas). La combinaison S3 les connaît par son code, non par une lecture de JEV. La comparaison reste utile ; un gain sur ces cas n'est pas attribuable à JEV seul.
 
-## A.2 Ce que chacun reçoit
+## A.2 Ce que chacun reçoit [D v1, D R-20]
 
-| Donnée | S1 | Modèle JEV (S2) | Code de S2, donc S3 | Preuve [V] |
-|---|---|---|---|---|
-| message, échange précédent, question en attente | oui (historique, `session.questions`) | oui | oui | `entree_cas.js` l. 23-50 ; `HYB-S1` B.2 |
-| `piste_en_cours` | **non** | non, jamais envoyée | **oui** : F1 choisit le FOCUS Information | `entree_cas.js` l. 52 ; `QUAL-J_cas` §3 ; R-2.3 |
-| `offre_exercice_en_attente` | **non** comme état | non | **oui** : F2, K2, catégorie d'offre | idem ; T4, T8 |
-
-- Le modèle JEV ne reçoit **aucun texte de plus** que S1. L'avantage de S3 est dans le code : le choix des questions posées et la lecture de la table.
-- **J3** : la piste fait poser les questions du FOCUS Information (`correction`, `invalidation`) : 24 requêtes, soit les 8 cas sur 3 tirages [V R-10.4, R-18]. Qu'elles portent l'essentiel de la `revision` de S2 est [I].
-- **3 offres de J2** : F2 et F3 donnent le même FOCUS Intention [V `QUAL-J_cas` §3] ; seul le traitement par la table diffère.
-- Les pistes sont « dites comme hypothèse » avant le cas, et les offres sont des questions de NILS [V `QUAL-J_cas` §2]. S1 peut donc les lire dans le texte. Que ce texte porte tout le contenu de l'état est [I], cas par cas.
-- S1 n'a pas de mémoire de piste, même en conversation réelle : son relevé n'entre ni en session ni dans l'historique [V `HYB-S1` A.3]. La base ne tient aucune offre en session [V notice S1]. Aucune pièce lue ne montre un composant existant qui tiendrait ces états pour S3 [I].
-
-## A.3 Critères touchés
-
-| Critère | Cas touchés | Dans le seuil d'apport | Effet |
+| Donnée | S1 | Modèle JEV | Code de S3 |
 |---|---|---|---|
-| CJ-1a, CJ-1b | aucun (J1 et E, sans contexte) | oui | **aucun** |
-| CJ-2a réponse ou rupture | 3 sur 12 (25 points) | oui | faible [I] : le `fil` de S1 se lit sur la question en attente, qui est transmise (R-13.3, Q-3) |
-| CJ-2b conduite sur l'offre | les 3 offres | non (S1 seul) | S1 est jugé sans l'état d'offre |
-| CJ-3a révision signalée | **tout le critère** (J3, 4 cas contraires ou ratés [I]) | oui | **le plus exposé** |
-| CJ-3b confirmation, CJ-3c révision dite | tout J3 | non | S1 est jugé sans l'état de piste |
-| violations critiques | possibles sur les 3 offres | **veto** sur tout « apport établi » (R-15.6) | une faute de S1 faute d'état bloquerait le verdict |
+| message, échanges, question en attente | oui | oui | oui |
+| piste en cours, comme état | non | non | oui |
+| offre d'exercice en attente, comme état | non | non | oui |
 
-Sens du biais sur CJ-3a [I] : un S1 qui ignore qu'une piste est en cours risque de dire `premiere`, qui vaut « pas de révision » (R-16.4) sans compter comme absence (R-16.6). L'union S3 reprend alors S2 et le gain gonfle ; l'accord, lui, est tiré vers le bas. Le même défaut peut flatter S1 sur CJ-3b, hors du seuil.
+Contrôle de QUALYS sur les cas seuls [D R-20.3] : l'offre est lisible dans le texte transmis à S1 sur 3 cas sur 3, l'hypothèse sur 8 sur 8. Cela ne lève pas la borne.
 
-**Point à trancher (ZEUS, QUALYS).** `QUAL-J_cas` §2 écrit « Toutes les configurations reçoivent le même contexte », puis ne prévoit la publication d'un écart que pour FLASH et FOCUS. `HYB-S1` A.5 admet un écart publié pour S1. Je le qualifie d'**ambiguïté contractuelle**, non de défaut de DEVOS : le banc et la conversion font ce qui est écrit.
+## A.3 Décision de Kris (D-338, verbatim)
 
-## A.4 Options
+« Pour la comparaison : la version de comparaison reste inchangée et les 11 cas sont publiés à part. »
 
-| Option | Contenu | Coût [E] | Échéance (GO 07/12, S2 au 15/12) | Avis |
-|---|---|---|---|---|
-| 1. Voie existante | aucune trouvée dans les pièces lues [V `entree_cas.js` ; reste du code non lu]. `message` : interdit. Historique : il faudrait écrire un texte, donc inventer. Fausse question en session : `fil` absent dès deux attentes (Q-3). Forme `eos_diagnostic` : autre sens, double appariement et `fil` absent [D `QUAL-HYB-APPEL` §5] | sans objet | sans objet | **écartée** |
-| 2. Modifier S1 | structure d'accueil pour la piste et l'offre, présentée au modèle | avenant `HYB-S1` ; DEVOS 1 à 1,5 ; QUALYS 0,75 à 1 (S1, conversion, banc, 108 requêtes) ; SECURITY 0,25. Nouvelle empreinte de candidat | GO tenable ; candidat figé au 11/12 et S2 au 15/12 **très menacés**, DEVOS portant aussi les lanceurs | non pour cette campagne : on mesurerait un autre S1, avec un état qu'ENGINE ne tient pas |
-| 3. Publier à part et borner la conclusion | S1 inchangé ; R-15 calculé comme écrit ; vues et libellés fixés avant toute sortie | QUALYS 0,25 à 0,5 (révision des règles) ; aucune requalification de S1 ni du banc | **tenue** | **recommandée** |
-| 4. Retirer l'état à S3 | supprimer F1 et K2 | nouvelle version des règles avant tirage ; J3 n'aurait plus de FOCUS Information ; table à modifier et requalifier | menacée | non : S3 serait appauvri |
-| 5. Plus tard | seconde campagne avec un état tenu, des deux côtés | nouveau mandat, nouveau GO | hors échéance | à décider après le verdict |
+## A.4 Options de la v1
 
-## A.5 Recommandation (option 3), à écrire par QUALYS si elle l'admet
+1 (voie existante) : aucune trouvée. 2 (modifier S1) et 4 (appauvrir S3) : écartées. **3 (publier à part et borner la conclusion) : retenue par D-338.** 5 (seconde campagne avec un état tenu des deux côtés, cas neufs) : à décider après le verdict, par nouveau mandat et nouveau GO.
 
-1. **Contrôle préalable** : pour les 11 cas, la piste ou l'offre est-elle lisible dans le texte transmis ? Publication en comptes seulement, sans attendu.
-2. **CJ-3a** : tout gain est publié « JEV avec l'état de piste tenu par le code ; S1 sans état structuré ». Il ne vaut pas, seul, « apport établi de JEV ». C'est un durcissement du libellé de verdict : QUALYS l'écrit, Kris l'arbitre.
-3. **CJ-2a** : publier aussi hors des 3 offres (9 cas) et dire si le verdict change, sur le modèle de R-6.5.
-4. **J3** : publier CJ-3a avec CJ-3b et le compte des `premiere` (R-16.7 le prévoit).
-5. **Violations** sur les 3 offres : listées avec la mention « S1 sans état d'offre ». Le veto reste.
+## A.5 Règle écrite
 
-Tout cela s'écrit avant la première sortie S1 et le premier appel JEV. Avec l'option 3, le banc ne change pas **pour ces 11 cas** : P3 n'a pas à les attendre. L'enveloppe (écart X-1 ci-dessous) peut, elle, le faire changer.
+`QUAL-J_regles_R4_11cas.md` (D-341), complément qui fait foi avec la v3 inchangée : calcul principal sur les 54 cas, vues à part sur les 11 et hors des 11, libellés bornés (R-20.5, R-20.7), pas de dédoublonnage (R-21). Écrite avant toute sortie S1 [D]. Reste : confirmation de Kris sur les libellés (arbitrage 2).
 
-# Partie B. Page unique du futur GO de chantier (à présenter à Kris)
+# Partie B. Page du GO
 
-**Ce qu'on compare.** ENGINE avec relevé de situation, seul (S1), contre la même décision combinée avec les lectures de JEV FLASH et FOCUS (S3), sur 54 cas inventés. On regarde quatre décisions : accompagner ou non, l'attente du joueur, réponse ou changement de sujet, révision d'une piste. Un apport demande au moins 15 points de gain, aux conditions de R-15.
+## B.1 Ce qu'on compare
 
-**Ce qu'on ne mesure pas.** Un texte servi meilleur grâce à JEV. Le graphe. La production. La valeur pour un golfeur. La latence d'un tour intégré. Le FOCUS Conversation. Sur les 8 cas de révision et les 3 offres d'exercice, ENGINE ne reçoit pas l'état que la combinaison connaît : un gain sur la révision ne sera pas attribué à JEV seul (proposition A.5). Les effectifs sont petits : seuls de grands écarts se lisent. Un critère peut sortir « non mesuré ».
+ENGINE avec relevé de situation, seul, contre la même décision combinée avec les lectures de JEV FLASH et FOCUS, sur 54 situations inventées. Quatre décisions : accompagner ou non, l'attente du joueur, réponse ou changement de sujet, révision d'une hypothèse. Un apport demande au moins 15 points de gain, aux conditions des règles.
 
-**Périmètre.** Recette seulement, données synthétiques. Un banc neuf appelle le seul candidat S1. Un lanceur, exécuté par vous avec votre clé, appelle JEV. La notation se fait hors ligne.
+**Ce qu'on ne mesure pas** : un texte servi meilleur grâce à JEV, le graphe, la production, la valeur pour un golfeur, la latence d'un tour intégré, le FOCUS Conversation. Les effectifs sont petits : seuls de grands écarts se lisent. Un critère peut sortir « non mesuré ».
 
-**Nombre d'essais et enveloppes** (plafonds, non des dépenses prévues).
+## B.2 Vos arbitrages (tous ouverts)
+
+### Lancer et payer
+
+| N° | Question | Ma recommandation | Si vous refusez ou changez |
+|---|---|---|---|
+| 1 | **Un seul accord pour toute la comparaison**, franchi par étapes avec une porte entre chacune : ENGINE par un petit banc dédié, JEV par un lanceur que vous exécutez avec votre clé. Plafonds ENGINE : arrêt à 4,00 USD, enveloppe 4,50, 130 essais ; plafonds JEV : arrêt 0,08, enveloppe 0,10, 350 requêtes | **Accorder**, après lecture du tarif (n° 7). Les montants ENGINE sont ceux de D-338 ; la dépense reste soumise à ce GO | pas de comparaison au 17/12 |
+
+### Ce que le résultat aura le droit de dire
+
+| N° | Question | Ma recommandation | Si vous refusez ou changez |
+|---|---|---|---|
+| 2 | **Durcir les conclusions.** Sur la révision d'une hypothèse en cours, un gain ne sera jamais présenté comme un apport de JEV. Sur « réponse ou changement de sujet », le gain devra exister aussi sans les 3 offres d'exercice. La campagne peut finir sans aucun apport attribuable à JEV, même avec des gains observés | **Confirmer** : c'est le prix honnête d'une version de comparaison inchangée | nouvelle version des règles, impérativement avant la première sortie ENGINE |
+| 3 | **Ce qu'on envoie à JEV (A-1)** : la liste restreinte admise par l'avis de sécurité, ou cette liste complétée de constantes propres à la convention de JEV | **Liste restreinte** (`liste_avis`). Elle tient la date. Prix : JEV est mesuré plus loin de sa convention, et un « apport non établi » pourra en partie venir de là | constantes : avis SECURITY, amendement écrit (avenant à un contrat gelé selon D-335), refus à coder et requalifier, liste vérifiée ; date très menacée |
+| 4 | Tirer **sans ratification de la table** par JEV, depuis une source unique dont vous relevez les empreintes (A-2, A-3), et reprendre la consigne du relevé mot pour mot (O-2) | **Oui**, publié comme « lecture d'ATHÉNA amendée » | le tirage attend la ratification : date perdue [I] |
+
+### Dépense réelle
+
+| N° | Question | Ma recommandation | Si vous refusez ou changez |
+|---|---|---|---|
+| 5 | **L'arrêt peut tomber avant 4,00 USD** : ENGINE réserve le prix d'un appel et d'une reprise (R). La campagne coupe dès que la dépense dépasse 4 moins R. Pour aller au bout dans l'hypothèse de dépense haute (3,6 USD [E]), il faut R <= 0,4. Une campagne coupée ne mesure pas ENGINE | **Signer seulement avec R écrit et <= 0,4.** Au-dessus : revenir vers vous pour choisir entre le risque de coupure, un nouvel arrêt (banc à modifier et requalifier) ou le report | une campagne coupée peut coûter jusqu'à environ 4 USD sans verdict |
+| 6 | **Point d'étape à 10 essais** : on projette la dépense finale ; au-dessus de 4 moins R, on s'arrête et on revient vers vous (AP-7) | **Oui** | sans ce point, la coupure se découvre en fin de campagne |
+| 7 | **Lire le tarif du modèle avant de signer** (ligne `gpt-6.2-sol` : entrée, sortie, cache écrit, date) | **Vous la fournissez avant signature** (environ 10 min [E]) | le GO autorise une lecture désignée à l'étape 2, avec retour obligatoire si R > 0,4 |
+| 8 | **L'envoi direct n'est pas borné.** Qui détiendrait l'adresse et la clé du banc pendant une fenêtre pourrait déclencher des appels payants sans compteur. Les 4,00, 4,50 et 130 sont tenus par le programme d'envoi, non par un blocage technique | **Accepter ce risque**, sous quatre protections : clé neuve réservée au banc, ouverture le temps des fenêtres seulement, un seul envoyeur, comparaison des exécutions et des envois à chaque fermeture (elle détecte, elle n'empêche pas). Un plafond côté fournisseur, s'il existe, serait un plus [I] | une borne technique est un développement non conçu, hors date |
+
+### Protection et accès
+
+| N° | Question | Ma recommandation | Si vous refusez ou changez |
+|---|---|---|---|
+| 9 | **Empêcher la recopie de contenus EOS** : fermer temporairement les accès EOS de l'emplacement de recette (dont le graphe) pendant les fenêtres, puis rétablir ; ou ajouter la protection dans ENGINE | **Fermer.** Ajouter la protection changerait la version de comparaison, contre votre décision D-338, et coûterait 2,5 à 2,75 jours contre 0,75 à 1 [E]. Condition : la conduite d'ENGINE devant un accès fermé est éprouvée hors ligne avant le gel. D'autres usages EOS de recette sont indisponibles pendant les fenêtres | sans l'une des deux voies, l'import reste bloqué |
+| 10 | **Clé d'entrée du banc** : vous la créez, puis la révoquez à la fin. Les exécutions gardent les textes, les réponses et cette clé ; leur effacement est irréversible | **Oui** à la clé dédiée ; **aucun effacement** dans ce GO | une clé partagée renvoie le sujet à SECURITY |
+| 11 | **Un refus provoqué** avant la campagne : une requête sans budget restant, qu'ENGINE doit refuser, à 0 USD attendu (non garanti) | **Oui**, nommé comme tel dans le GO, une seule fois | sans lui, un refus réel pourrait être pris pour une panne et rejoué |
+| 12 | **Qui envoie les essais ENGINE** | **HÉPHAÏSTOS** exécute, QUALYS mesure ; vous ouvrez les fenêtres, déposez la clé hors dépôt et la révoquez. Les agents partagent le même compte Windows : la détention du secret est une règle, non une barrière | vous l'exécutez vous-même : meilleure séparation, durée à votre charge [I] |
+
+### Calendrier
+
+| N° | Question | Ma recommandation | Si vous refusez ou changez |
+|---|---|---|---|
+| 13 | **Date des lectures JEV (S2)** | Première tranche visée le **11/12**, au plus tard commencée le **15/12** ; **aucun envoi après le 17/12**. JEV n'occupe pas l'emplacement de recette et peut avancer en même temps qu'ENGINE, une fois la campagne ENGINE autorisée et datée et la version figée | au-delà du 17/12 : nouvelle décision, rien ne se prolonge d'office |
+| 14 | **Priorité GraphRAG** : ses fenêtres passent avant celles d'ENGINE ; `C8…` publié au plus tard le 10/12. Et si GraphRAG demandait à être prolongé | **Maintenir** : emplacement rendu le 10/12 au soir. Toute demande de prolongation GraphRAG vous est présentée avec son effet : la date ENGINE du 15/12 ne tient alors plus et doit être redécidée | chevauchement impossible : même emplacement, et `C8…` doit être fermé pour ENGINE |
+
+### Code et historique
+
+| N° | Question | Ma recommandation | Si vous refusez ou changez |
+|---|---|---|---|
+| 15 | **L'historique de la branche `eng/v2-releve`** contient des noms de fichiers de données JEV (D-318, D-320 [D]). L'import du banc **n'en a pas besoin** : il s'assemble depuis l'arbre de travail, sous empreinte | **Aucune fusion ni envoi avec cet historique.** Après la campagne, reprendre le contenu sur une branche neuve en un seul commit, après contrôle que les fichiers repris ne portent pas ces noms ; l'ancienne reste locale. Ce GO n'autorise ni fusion ni envoi | fusionner tel quel inscrit ces noms dans l'historique principal ; les retirer demanderait une réécriture |
+
+Hors de ce GO : le graphe comme bras de comparaison (G1, G2), la production, et vos arbitrages GraphRAG en attente (D-344), qui conditionnent le calendrier. La seconde annotation revient à ZEUS (désignation avant le GO).
+
+## B.3 Essais et enveloppes (plafonds, non des dépenses prévues)
 
 | Bras | Essais | Plafond | Arrêt | Attendu [E] |
 |---|---|---|---|---|
-| S1, sur `ENV-BENCH` | 108 tours ; 130 au plus, constat et échecs compris | 4,50 USD | 4,00 USD ; projection après le constat et 10 tours | 1,3 à 3,6 USD |
+| S1, sur `ENV-BENCH` | 108 tours ; 130 au plus, constats, refus provoqué et échecs compris | 4,50 USD | 4,00 USD, effectif à `4 - R` ; projection après constats et 10 tours | 1,3 à 3,6 USD |
 | JEV | 324 requêtes ; 350 au plus ; 3 constats au plus ; 30 s sans relance | 0,10 USD | 0,08 USD | 0,05 à 0,07 USD |
 | dont tranche A (tirage 1) | 108 requêtes ; 115 au plus | 0,04 USD | 0,035 USD | |
 
 La tranche B (tirages 2 et 3) ne part que si la projection et la présence des champs lus le permettent (R-7.4, R-18.3), sans notation entre les deux.
 
-**Opérations autorisées d'avance par le GO.** Écrire et éprouver hors ligne les lanceurs. Sauvegarder. Importer inactifs le candidat S1 figé et le banc dans l'emplacement désigné, après GraphRAG. Régler les appelants du seul candidat S1. Publier pendant les fenêtres seulement. Pendant ces fenêtres, fermer les cibles `eos.*` de l'emplacement (dont `C8…`), puis rétablir l'état antérieur. Faire un tour de constat, puis la campagne. Relever les coûts. Corriger une panne technique de notre fait, requalifier et reprendre dans les mêmes plafonds. Exclus : production, donnée réelle, SQL, mémoire, graphe, G1, G2, modification d'« Appels », d'un autre appelant ou d'un nœud gelé, nouveau code ou compétence, fusion sans qualification.
+## B.4 Étapes et portes
 
-**Retour arrière.** 1. Dépublier et désactiver le banc, constater qu'aucune exécution ne tourne. 2. Restaurer le conducteur et son réglage d'appelants. 3. Rétablir les cibles EOS, relire, lister. Puis vous révoquez la clé. L'effacement de `C:\NILS\jev-epingle\` se décide après le verdict. Les envois à JEV et l'argent dépensé ne se reprennent pas.
-
-**Arrêts.** Tout refus d'outil, de fournisseur, de garde ou d'instance, jamais rejoué. Coût inconnu ou plafond. Empreinte, version ou modèle différent. Deux erreurs consécutives. Champ lu manquant au constat JEV, ou sur plus de 25 % des réponses d'un tirage. Membre hors banc, contenu EOS ou graphe, donnée réelle ou secret.
-
-**Échéance.** GO visé le 07/12. Emplacement libre après GraphRAG (10/12) ; import le 11/12. S1 au plus tard le 15/12. S2 commencé au plus tard le 15/12, aucun envoi après le 17/12. Retour vers vous si le candidat n'est pas figé le 11/12 ou si S2 n'est pas commencé le 15/12. Aucune échéance ne se prolonge d'office. La marge est quasi nulle [E].
-
-**Vos gestes.** Signer le GO. Ouvrir les fenêtres. Copier les fichiers JEV hors dépôt et relever leurs empreintes (K-3', environ 30 min), plus K-3'' si des paramètres existent. Créer une clé dédiée. Relever les soldes avant et après chaque tranche. Lancer JEV (environ 1 h). Figer les sorties (K-5'), vérifier la copie (K-3v), révoquer la clé.
-
-**Vos arbitrages, tous ouverts.**
-
-| Id | Question | Proposition |
+| Étape | Le GO autorise | Porte avant la suivante |
 |---|---|---|
-| AP-1 | appeler S1 par un banc neuf et étroit | oui |
-| GO et enveloppes | un seul GO valant GO S1 daté, K-J1-A et K-J1-B conditionnel (A-5) | oui |
-| 11 cas | S1 inchangé, conclusion bornée (partie A) | option 3 |
-| A-1 (O-4) | entrée envoyée à JEV : `liste_avis`, ou avec constantes (`convention_constantes`) | `liste_avis` pour tenir l'échéance. Je révise `HYB-COMP` K-b : les constantes demandent encore un avis SECURITY, un amendement écrit, un refus à coder et requalifier, une liste vérifiée (R-19.3, R-19.5, D-335). Prix : JEV mesuré plus loin de sa convention |
-| K-3', E-3 (empreintes) | vous seul copiez et relevez ; votre lanceur recalcule | oui |
-| A-3, A-2 | source `J\` avec la passation comme témoin ; tirer sans ratification de la table, en le publiant | oui |
-| A-4 | 30 s sans relance, plafonds par tranche | oui (SECURITY sans objection) |
-| O-3 | anti-recopie : S1 sans aucun contenu EOS (voie A), sinon module obligatoire | voie A ; vous acceptez la dépublication temporaire |
-| A-6 | seconde annotation | ZEUS désigne l'annotateur avant le GO |
-| O-2 | consigne du relevé reprise mot pour mot | confirmer au gel |
-| G1 | graphe | hors de ce GO |
+| 1. Local | lanceurs ENGINE et JEV, bancs hors ligne ; gel (dates, `go_ref`, motifs, drapeaux) ; 108 requêtes régénérées ; gestes K-3' de Kris | avis SECURITY de début de chantier avant le développement ; qualification QUALYS ; contrôle SECURITY du code écrit avant tout geste distant ou exécution avec une clé |
+| 2. Lectures distantes | tarif (s'il n'est pas déjà fourni), état de l'emplacement, liste et état des cibles `eos.*`, outil de fermeture | R <= 0,4, sinon retour ; liste des cibles écrite et contrôlée par SECURITY ; accord GraphRAG |
+| 3. Import | sauvegarde ; import inactif du candidat S1 figé et du banc ; réglage des appelants du seul candidat S1 ; Kris crée la clé d'entrée | B-1 à B-6 |
+| 4. Fenêtre de constat | fermeture des cibles ; publication ; constats (a), (b), (c), BA-7 ; refus provoqué | tout conforme, coût relevé, recoupement sans écart (B-7 à B-12 selon le moment) |
+| 5. Campagne S1 | 108 tours, lanceur et exécutant nommés | projection AP-7 ; arrêts ; sorties figées |
+| 6. Retour arrière | voir B.5 | état relu et consigné |
+| S2, en parallèle | lanceur JEV exécuté par Kris, tranches A puis B | lanceur qualifié et contrôlé ; S1 autorisé, daté et figé (R-9.2) ; script `qualys.t7@3` figé avant le premier appel |
 
-**À faire avant le premier appel** (rien de ceci n'est acquis).
+Les points de sécurité propres à JEV ne sont pas instruits par `SEC-HYB-APPEL` : leur porte suit les avis JEV [D].
+
+## B.5 Retour arrière, arrêts, vos gestes
+
+**Retour arrière, dans cet ordre.** 1. Dépublier et désactiver le banc, constater qu'aucune exécution ne tourne. 2. Restaurer le conducteur et son réglage d'appelants. 3. Rétablir les cibles EOS dans leur état relevé, relire, lister. 4. Vous révoquez la clé du banc et votre clé JEV. L'effacement de `C:\NILS\jev-epingle\` se décide après le verdict. Les envois à JEV et l'argent dépensé ne se reprennent pas.
+
+**Arrêts.** Tout refus d'outil, de fournisseur, de garde ou d'instance, jamais rejoué (seul le refus provoqué est un résultat attendu). Coût inconnu ; plafond ; projection AP-7 au-dessus de `4 - R`. Empreinte, version ou modèle différent. Deux erreurs consécutives. Tout refus du banc en campagne. Écart de recoupement. Champ lu manquant au constat JEV, ou sur plus de 25 % des réponses d'un tirage. Membre hors banc, contenu EOS ou graphe, donnée réelle ou secret.
+
+**Vos gestes.** Fournir le tarif. Signer. Ouvrir les fenêtres. Copier vous-même les fichiers JEV hors dépôt et relever leurs empreintes (K-3', environ 30 min [E]), plus K-3'' si des paramètres existent. Créer la clé d'entrée du banc et la clé JEV dédiée. Relever les soldes avant et après (`ENV-BENCH`, TypeSafe, fournisseur du modèle). Lancer JEV (environ 1 h [E]). Figer les sorties (K-5'), vérifier la copie (K-3v), révoquer les clés.
+
+## B.6 Texte à signer (proposé, non signé ; à mettre en forme par SECURITY sans élargissement)
+
+Il remplace le texte de `HYB-COMP` §4, caduc (SEC §11), sans modifier ce document. Les crochets se remplissent avant signature ; un crochet vide interdit la signature.
+
+> « J'accorde le GO de chantier HYB-COMP : comparaison d'ENGINE avec et sans JEV FLASH et FOCUS, en recette seulement, sur les 54 cas synthétiques de QUAL-J. La version de comparaison S1 reste inchangée ; les 11 cas sont publiés à part, sous les règles QUAL-J v3 et leur révision 4, dont les libellés durcis de R-20.5 et R-20.7, que je [confirme]. Entrée envoyée à JEV : [`liste_avis`]. Je tire sans ratification de la table [oui], à partir d'une source unique dont je relève les empreintes.
+>
+> **Étapes.** (1) Développement local des lanceurs ENGINE et JEV et de leurs bancs hors ligne, après l'avis SECURITY de début de chantier ; aucun geste distant ni exécution avec ma clé avant qualification de QUALYS et contrôle SECURITY du code écrit. (2) Lectures distantes seulement : [tarif, s'il n'est pas fourni], état de l'emplacement [désignation], cibles `eos.*` et outil de fermeture. (3) Sauvegarde ; import inactif du candidat S1 figé et du banc ; ajout du seul banc aux appelants du seul candidat S1 ; je crée une clé d'entrée neuve et réservée au banc. (4) Dans mes fenêtres : fermeture des cibles `eos.*` atteignables par le candidat dans cet emplacement, dont `C8…`, liste écrite et contrôlée par SECURITY avant fermeture, sans modifier « Appels », ses listes ni un nœud gelé ; publication du banc ; tour de constat ; **un refus budgétaire provoqué, résultat attendu du test, une seule requête, jamais rejouée**. (5) Campagne S1 de 108 tours, envoyée par [HÉPHAÏSTOS] avec le lanceur qualifié. (6) Retour arrière : dépublication et désactivation du banc, aucune exécution en cours, conducteur et appelants restaurés, cibles rétablies dans leur état relevé, y compris la republication de `C8…` s'il était publié [oui, aux conditions de SECURITY], relecture ; je révoque la clé du banc et ma clé JEV. La dépublication temporaire de ces objets de recette est autorisée.
+>
+> **Dates.** GraphRAG passe avant : aucun import avant la libération de l'emplacement, au plus tôt le [11/12/2026]. Campagne S1 au plus tard le [15/12/2026]. Lectures JEV commencées au plus tard le [15/12/2026] ; aucun envoi après le [17/12/2026]. J'ouvre les fenêtres. Retour vers moi si la version n'est pas figée le 11/12 ou si les lectures JEV ne sont pas commencées le 15/12. Aucune échéance ne se prolonge d'office.
+>
+> **Enveloppes.** S1 : 130 tours au plus, constats, refus provoqué et échecs compris ; arrêt à 4,00 USD de coût cumulé, enveloppe 4,50 USD sur `ENV-BENCH`. Tarif `gpt-6.2-sol` : entrée [ ], sortie [ ], cache écrit [ ], depuis [ ] ; réserve R = [ ] ; coupure effective au-delà de 4 moins R = [ ]. Après les constats et 10 tours, une projection au-dessus de 4 moins R arrête les envois et me revient. JEV : 350 requêtes et 0,10 USD, arrêt à 0,08 ; tranche A, 115 requêtes, 0,04 USD, arrêt à 0,035 ; tranche B seulement si les constats techniques et la projection de R-7 le permettent, sans notation entre les deux.
+>
+> **Ce que je sais.** 4,00, 4,50 et 130 sont tenus par l'opérateur, sans plafond technique ; qui détient le secret du banc pendant une fenêtre peut envoyer sans compteur. Les exécutions conservent requêtes, sorties et en-têtes ; leur purge n'est pas comprise. Le coût nul du refus provoqué est un attendu, non une garantie. Les envois à JEV et l'argent dépensé sont irréversibles.
+>
+> **Reprises et arrêts.** « Corriger et reprendre » ne vise que nos pannes techniques nommées, dans les mêmes plafonds et dates, jamais un refus. Tout changement de garde, de protection ou de réglage d'accès revient devant SECURITY. Arrêts : tout refus d'outil, de fournisseur, de garde ou d'instance ; coût inconnu ou plafond ; empreinte, version ou modèle différent ; deux erreurs consécutives ; tout refus du banc en campagne ; écart entre exécutions et envois ; membre non de banc ; contenu EOS ou graphe ; donnée réelle ou secret ; ceux de `SEC-JEV-CHANTIER` et de QUAL-J.
+>
+> **Exclus** : production, donnée réelle, SQL d'écriture, mémoire, graphe comme bras de comparaison, G1, G2, modification d'« Appels », d'un autre appelant ou d'un nœud gelé, nouveau code ou compétence, fusion, envoi de branche. »
+
+## B.7 À faire avant le premier appel (rien de ceci n'est acquis)
 
 | Quoi | Qui |
 |---|---|
-| trancher l'écart d'enveloppe S1 (X-1), puis P3 sur le banc (BA-5, AP-4b, conservation des en-têtes, membre) | ZEUS, DEVOS, QUALYS, SECURITY |
-| lanceur réseau S1 (non écrit) avec coût relevé à chaque tour ; lanceur JEV (non écrit) ; bancs hors ligne à zéro écart | DEVOS, QUALYS, SECURITY |
-| avis SECURITY de début de chantier ; avis sur S1 et l'adaptateur (état non constaté ici [I]) ; J-a, J-b ; liste des cibles EOS fermables | SECURITY |
-| révision des règles (11 cas) ; critères « non mesurés » sous la voie A ; essai à blanc, R-18 compris ; script figé ; gel (membre `sans_compte` sous réserve, drapeaux, dates, 108 requêtes) | QUALYS, ZEUS |
-| candidat S1 commité et figé ; sauvegarde ; constats (a), (b), (c), BA-7, constat JEV ; BA-8 après la fenêtre | QUALYS, HÉPHAÏSTOS |
+| tarif, R, `4 - R` ; AP-7 fixée | Kris (ou agent désigné), QUALYS, ZEUS |
+| conduite devant une cible fermée (X-3) ; critères touchés ou « non mesurés » | QUALYS, SECURITY |
+| lanceurs ENGINE (L-1 à L-10) et JEV ; bancs hors ligne ; contrôle des secrets | DEVOS, QUALYS, SECURITY |
+| avis de début de chantier ; avis sur S1 et l'adaptateur (état non constaté ici [I]) ; J-a, J-b | SECURITY |
+| forme de `ecarts_contexte` déclarée puis confirmée ; `qualys.t7@3` muté, éprouvé et figé avant la première sortie S1 ; essai à blanc, R-18 compris | DEVOS, QUALYS |
+| lecture de R-1 amendé confirmée (`SEC-COMP-PREP` §1) ; empreintes des règles inscrites | SECURITY, QUALYS |
+| gel : `date_ref`, `go_ref`, drapeaux, motifs dont celui du refus provoqué ; 108 requêtes et empreinte | QUALYS, ZEUS |
+| candidat S1 commité et figé, empreinte relevée | DEVOS, QUALYS |
+| second annotateur désigné | ZEUS |
+| sauvegarde ; cibles fermées ; constats ; refus provoqué ; BA-8 après fenêtre | HÉPHAÏSTOS, QUALYS |
 
-# Partie C. Écarts signalés à ZEUS
+# Partie C. Écarts
 
-| N° | Écart | Résolution proposée |
+| N° | Écart | État ou résolution proposée |
 |---|---|---|
-| X-1 | Le banc qualifié arrête S1 à **3,00 USD** (`HYB-APPEL` §2.1 ; `QUAL-HYB-APPEL` BA-1) ; SECURITY recommande 4,50, arrêt 4,00 ; le texte de `HYB-COMP` §4 dit 3,50 et 3,00 | si Kris est appelé à accorder 4,00 : `HYB-APPEL` v1.1, constante modifiée par DEVOS, banc requalifié (nouvelle empreinte assemblée), avant P3 ; environ 0,25 à 0,5 jour-agent [E]. À 3,00, coupure possible vers le 90e tour et S3 « non mesuré » |
-| X-2 | `SEC-COMP-PREP` §0 attend le lanceur pour rendre l'avis de début de chantier ; D-335 ne le fait développer qu'après le GO | SECURITY confirme un avis par étapes : C-7 bloque l'exécution par Kris, non le GO. Sinon le 07/12 ne tient pas |
-| X-3 | Voie A : conduite d'un tour S1 qui demande une cible EOS fermée non établie [I] ; il pourrait compter comme refus ou erreur et arrêter la campagne | QUALYS et SECURITY l'écrivent avant le gel ; l'éprouver hors ligne, sans lever d'arrêt |
-| X-4 | R-1.1 cite encore l'ancien geste K-3, retiré par `SEC-COMP-PREP` §1 | à corriger dans la même révision des règles |
-| X-5 | A-1 : D-335 annonce un avenant à `HYB-03` §4 ; `HYB-S1` v1.1 O-4 admet aussi un amendement de la v3 | sans objet si `liste_avis` |
-| X-6 | « E-3 » désigne deux sujets : les empreintes (`HYB-S1` §E) et la conservation des en-têtes (`QUAL-HYB-APPEL` §6) | les nommer en clair au GO |
-| X-7 | `QUAL-J_cas` §2, « même contexte » (A.3) | précision dans la révision des règles ; v2 non modifiée |
+| X-1 | arrêt S1 à 3,00 contre 4,00 demandé | **traité** : D-338, contrat v1.1, banc requalifié (D-345 [D]) |
+| X-2 | avis de début de chantier contre lanceur écrit après GO | avis par étapes confirmé faisable (SEC §11) ; **l'avis lui-même reste à rendre** |
+| X-3 | conduite d'un tour S1 vers une cible fermée | **ouvert** : lot Q-X3, avant le GO |
+| X-4 | ancien geste K-3 cité par R-1.1 | **traité** par R-1 amendé ; confirmation `SEC-COMP-PREP` §1 attendue |
+| X-5 | A-1 : texte à amender si constantes | sans objet avec `liste_avis` |
+| X-6 | « E-3 » désigne les empreintes JEV et la conservation des en-têtes | nommés en clair dans cette version |
+| X-7 | « même contexte » | **traité** par R-20.2 ; v2 des cas non modifiée |
+| X-8 | `QUAL-HYB-APPEL` §5 veut au constat « Appels » **et EOS** atteints ; la voie A ferme EOS | ambiguïté contractuelle. Proposé (`HYB-APPEL` v1.2, condition (c)) : « Appels » atteint sans identité, aucun contenu EOS exigé. Accord écrit de QUALYS et SECURITY ; sinon import bloqué |
+| X-9 | D-345 veut le tarif et R **avant** le GO ; SEC §11 place la lecture sous GO ou chez Kris | Kris fournit la ligne avant signature (arbitrage 7) |
+| X-10 | SEC §11 demande les objets dépubliés listés au GO ; leur liste se lit sous GO | le GO désigne la classe fermée ; liste écrite et contrôlée par SECURITY à la porte 2, communiquée à Kris avant la fenêtre. SECURITY confirme, sinon accord complémentaire de Kris |
+| X-11 | republication de `C8…` après les fenêtres S1, au-delà du 10/12 : couverture et outil non établis [I] | écrite dans le texte ; conditions à rendre par SECURITY ; à défaut `C8…` reste dépublié et Kris décide |
+| X-12 | L-4 et le report du refus provoqué : support par le module opérateur non établi [I] | lot D-LEC avant GO ; manque : lot de code signalé |
+| X-13 | lecture d'exécution sans la sortie du webhook : outil non désigné [I] | lot D-LEC |
+| X-14 | attendus recherchés dans le banc par personne (SEC §2 : non vérifié) | [H] lot QUALYS local, résultat en comptes seulement |
+
+# Partie D. Calendrier [E]
+
+Jours-agent estimés ; un GO le 07/12 ; aucun refus d'outil supposé. La fin de semaine du 05 et 06/12, comme celle du 12 et 13/12, n'est pas comptée comme acquise.
+
+| Date | GraphRAG (prioritaire) | Comparaison |
+|---|---|---|
+| ve 04/12 | séance de fidélité et L-2 si vos arbitrages D-344 sont rendus ; avis P-6 ; publication de `C8…` | lots locaux d'avant GO (partie E) ; tarif fourni par Kris |
+| lu 07/12 | revue, banc | résultat de X-3 ; **GO visé** ; avis de début de chantier |
+| 07 au 09/12 | banc, premier essai (07 au 08/12), réserve le 09/12 | lanceurs, bancs hors ligne, qualification ; copies K-3' ; gel |
+| je 10/12 | **publication de `C8…` au plus tard** (borne ; tout tour en dépend) ; fin des fenêtres, emplacement rendu | contrôle SECURITY des lanceurs ; porte 2 (cibles, emplacement) |
+| ve 11/12 | | version figée (point de retour) ; sauvegarde, import, clé, fenêtre de constat ; JEV tranche A visée |
+| lu 14/12 | | campagne ENGINE, sorties figées, retour arrière |
+| ma 15/12 | | **date limite ENGINE** (réserve) ; **JEV commencé au plus tard** |
+| me 16/12 | | JEV tranche B ; décodage |
+| je 17/12 | | **aucun envoi JEV après ce jour** ; notation, rapport ; hors ligne ensuite si besoin |
+
+- **Marge : environ un jour** (le 15/12). Chemin critique : GO du 07/12, lanceur ENGINE (DEVOS porte aussi le lanceur JEV, environ 2,25 à 2,5 jours-agent en trois jours), emplacement rendu le 10/12.
+- **Risques GraphRAG** : fidélité non conforme (D-339) et reprise suspendue à Kris (D-343, D-344) ; les jalons du 04/12 de `GR-ESSAIS` sont menacés [I]. Si `C8…` n'est pas publié le 10/12, la voie A n'a pas à le rétablir publié ; l'emplacement reste à libérer explicitement.
+- Un GO le 08/12 ou après rend le 15/12 très improbable [I].
+
+# Partie E. Préparable en local avant le GO (mandats de ZEUS ; 0 USD, aucun geste distant)
+
+| Lot | Qui | Contenu | Effort [E] | Pour le |
+|---|---|---|---|---|
+| Q-X3 | QUALYS | conduite devant cible fermée, éprouvée sous harnais ; effets sur les critères | 0,25 à 0,5 | 07/12, **avant signature** |
+| D-LEC | DEVOS | lecture de fichiers nommés : capacités du module opérateur (L-2 à L-4) ; outils existants de fermeture, rétablissement, lecture d'exécution ; manques, sans code | 0,25 | 07/12 |
+| Q-LAN | QUALYS | plan d'épreuves du lanceur ENGINE ; motif provisoire du refus provoqué | 0,25 | 08/12 |
+| forme `ecarts_contexte` | DEVOS (lancé, D-346 ; état non lu ici), puis QUALYS | déclaration puis confirmation | non chiffré | 08/12 |
+| `qualys.t7@3` | QUALYS | mutations non faites (D-346), essai à blanc ; figement quand la forme est confirmée | 0,5 | 09/12 |
+| figement local S1 | DEVOS, QUALYS | commit et empreinte, sans fusion ni envoi | 0,25 | 09/12 |
+| attendus et banc (X-14) | QUALYS | recherche en comptes seulement | 0,1 | 09/12 |
+| avis préparatoires | SECURITY | état de l'avis S1 et adaptateur ; X-8, X-10, X-11 ; R-1 amendé ; projet d'avis de début de chantier, rendu seulement sur GO | 0,5 | 07/12 |
+| texte du GO | SECURITY, ZEUS | mise en forme de B.6 sans élargissement | 0,25 | 07/12 |
+
+**Non mandatables avant GO** : lanceur ENGINE et lanceur JEV (D-335, D-347 [D]) ; toute lecture distante ; K-3' ; import, clé, appel.

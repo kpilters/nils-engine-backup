@@ -3446,6 +3446,130 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **À régler ensuite** : avis SECURITY par étapes (le lanceur JEV ne s'écrit qu'après GO) ; conduite d'un tour S1 vers une cible fermée (X-3) ; date de S2 ; écarts X-4 à X-7.
 - **Aucune délégation en cours.**
 
+## D-338. Kris : reprise de GR-L2 et de QUAL-GR-D3 ; 11 cas publiés à part ; arrêt de dépense S1 à 4,00 USD
+
+- **Date** : 03/12/2026. **Source** : message de Kris. **Consigné par** : ZEUS.
+- **Accordé (verbatim)** : « J'autorise la reprise des contrôles de fidélité et L-2 du graphe par POSÉIDON. Un refus du verrou « un seul accès à la fois » n'est pas un refus d'autorisation : ZEUS peut relancer après la fin de l'autre mission. J'autorise QUALYS à terminer la qualification du banc GraphRAG corrigé, avec le comptage que j'ai exécuté ; aucun agent ne rejoue la commande refusée. Pour la comparaison : la version de comparaison reste inchangée et les 11 cas sont publiés à part ; préparez le moyen d'appel avec un arrêt à 4 dollars pour une enveloppe de 4,50, la dépense restant soumise à mon GO. »
+- **Comptage** : exécuté par Kris dans son terminal [D : l'application signale une commande terminée avec le code 0]. Son résultat n'est pas lisible depuis la session de ZEUS : à déposer en fichier par Kris avant le lancement de QUAL-GR-D3.
+- **Non accordé** : aucune dépense, aucun GO de comparaison.
+- **Lancé** : GR-L2b (POSÉIDON, seule mission base) ; HYB-APPEL v1.1 (ATHÉNA) puis DEVOS et requalification ; QUAL-J R-11 CAS (QUALYS, règle écrite avant toute sortie S1).
+
+## D-339. GR-L2b : fidélité NON CONFORME (6 lignes sur 32) ; L-2 non exécutée ; correction locale préparée
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après POSÉIDON [D] ; `GRAPHRAG\GR-L2b_rapport.md`. Deux accès en lecture, aucune écriture, aucun refus.
+- **Conforme** : données (comptes et trois empreintes), droits, RLS, connecteur. **En écart** : l'empreinte de définition des six fonctions `kg_*`.
+- **Cause probable** [H] : `GR_A_install.sql` (C2) admet un rendu différent si le corps (`prosrc`) est identique ; `GR_A_fidelite.sql` n'a pas ce repli. Les attendus de rendu n'ont été éprouvés par aucun PostgreSQL (`SEC-GR-FINAL` §7.1). Non prouvé : corps installés non lus.
+- **Arrêt** : « empreinte non conforme » est un arrêt du GO GR-A. Aucune nouvelle lecture avant script qualifié, avis SECURITY sur écart et accord de Kris. P-3 non établie ; publication de `C8…` bloquée.
+- **Lancé** : DEVOS (GR-FID2, local seul) : contrôle complémentaire, attendus tirés des sources et jamais de la base ; script figé inchangé.
+
+## D-340. HYB-APPEL contrat v1.1 : arrêt 4,00, enveloppe 4,50 ; DEVOS lancé
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `HYBRIDE\HYB-APPEL_contrat.md` v1.1. Aucun refus.
+- **Contenu** : deux constantes distinctes, borne neuve sur le restant, critères V11-1 à V11-9. Le tour qui franchit le seuil est déjà dépensé ; au-delà de 4,50, écart à rapporter à Kris.
+- **Ouvert** : AP-7 (projection de dépense après 10 tours annoncée par `HYB-GO` mais absente du banc ; à écrire au contrat du lanceur) ; durcissement du libellé de verdict CJ-3a (règle QUALYS puis Kris au GO) ; `HYB-GO_comparaison.md` à actualiser.
+- **Lancé** : DEVOS (HYB-APPEL P1b, local).
+
+## D-341. QUAL-J révision 4 : règle des 11 cas écrite avant toute sortie S1
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `HYBRIDE\QUAL-J_regles_R4_11cas.md` (`C36EBFF9…4E48D`), complément qui fait foi avec la v3 (inchangée). Cas, attendus et seuils inchangés ; attendus non ouverts ; aucun refus.
+- **R-20** : calcul principal sur tous les cas ; 11 cas publiés à part ; sur la révision de piste (CJ-3a), un gain n'est jamais attribué à JEV seul ; CJ-2a exige aussi le gain hors des 3 offres ; la campagne peut finir sans apport attribuable à JEV.
+- **R-21** : dédoublonnage Q-3 refusé.
+- **À confirmer par Kris au GO** : durcissements de libellé (R-20.5).
+- **Avant tirage** : script `qualys.t7@3` et essai à blanc ; empreintes inscrites ; lecture de R-1 amendé à confirmer par `SEC-COMP-PREP` §1.
+- **Lancé** : QUALYS (QUAL-J-T7, local).
+
+## D-342. HYB-APPEL P1b livré (`f21c3a7`), à requalifier
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; 24/24 tests, candidat S1 inchangé, empreinte assemblée `22e26731…c1c8` (`3a6c077d…` caduque). Aucun refus.
+- **À savoir** : la garde du candidat réserve l'appel et une reprise ; l'arrêt effectif peut tomber avant 4,00 selon le tarif réel (inconnu des essais, tarifs inventés).
+- **Avant fusion** : la différence touche la garde de dépense du banc : avis SECURITY (P3).
+- **Lancé** : QUALYS (HYB-APPEL P2b).
+
+## D-343. GR-FID2 livré, non qualifié ; doute sur le refus ancien D-221 : retour à Kris
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `GRAPHRAG\FID2\` (non suivi, sur `main`). 93 contrôles statiques, 0 échec ; requête jamais exécutée sur PostgreSQL ; aucun refus.
+- **Doute** : le générateur recalcule localement les empreintes des corps des fonctions depuis `GR_A_install.sql`. En D-221, une commande groupant un tel recalcul et `git config --get` avait été refusée ; les passes suivantes s'étaient abstenues de recalculer. DEVOS n'a rien rejoué et n'a lancé aucun `git config` ; il demande confirmation. ZEUS juge l'action probablement distincte (motif vraisemblable : `git config`), sans certitude : **au doute, Kris**. **Part de ZEUS** : mandat GR-FID2 rédigé sans rappeler D-221.
+- **Suspendu** : qualification de GR-FID2 et tout usage de ses empreintes.
+- **Risque** : si le collage SQL a converti les fins de ligne, le contrôle rendra « non conforme » (`CRLF_UNIFORME`) ; l'admettre serait une décision de contrat.
+- **Lancé** : ATHÉNA (GR-FID2-CTR : dépendance de L-2 envers la fidélité, cas des fins de ligne ; document seul, aucun calcul).
+- **À la clôture** : `scratchpad\devos_fid2\t1` à `t4` (copies altérées du script d'installation, données du graphe) à effacer.
+
+## D-344. GR-FID2-CTR : règle de reprise proposée ; quatre arbitrages de Kris (K-1 à K-4)
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `GRAPHRAG\GR-FID2_regle.md` v1.0, proposée. Aucun calcul, aucun refus.
+- **Règle** : substitution des six lignes par le complément qualifié (avenant à `QUAL-GR` §6) ; même séance : fidélité figée entière (six écarts attendus, inchangés), complément 39 sur 39, puis L-2 inchangée ; verdict « conforme par substitution ». Corps égaux hors fins de ligne : option A (admettre sous conditions écrites avant lecture) recommandée ; sans choix préalable, arrêt.
+- **ZEUS** : la séance de lecture revient à POSÉIDON (`pg_acces.ps1`, O-2) ; la mention d'HÉPHAÏSTOS en D-290 est corrigée sur ce point.
+- **En attente de Kris** : K-1 (D-221), K-2 (avenant), K-3 (fins de ligne), K-4 (nouvelle séance).
+
+## D-345. HYB-APPEL P2b : banc S1 v1.1 ACCEPTÉ hors ligne
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `HYBRIDE\QUAL-HYB-APPEL-v1_1.md`. 65 mutations sur 65 détectées ; V11-1 à V11-9 conformes ; aucun refus.
+- **Coupure réelle** : au premier tour dont le cumul dépasse 4 moins la réserve d'un appel et d'une reprise (R ≈ 0,018 × tarif d'entrée + 0,008 × tarif de sortie, USD par million de jetons). Tarif réel inconnu dans les fichiers. Avec une dépense attendue haute de 3,6 USD, la campagne ne va au bout que si R ≤ 0,4.
+- **Exigences** : tarif lu et R calculé avant le GO ; constat d'un refus budgétaire à 0 USD avant campagne ; aucune reprise d'un échec sans lecture du message.
+- **Lancé** : SECURITY (HYB-APPEL P3, local).
+
+## D-346. QUAL-J-T7 : script `qualys.t7@3` éprouvé à blanc ; empreintes inscrites
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D]. 247 contrôles réussis, 0 échec, données synthétiques ; `@3` `B7E5CEF9…93A3`, non figé ; aucun refus.
+- **Reste avant la première sortie S1** : forme de `ecarts_contexte` à déclarer puis confirmer (hypothèse H-E) ; figement avant le premier appel ; mutations du script non faites.
+- **Lancé** : DEVOS (HYB-S1-FORME, local).
+
+## D-347. HYB-APPEL P3 : avis de SECURITY sur le banc S1 v1.1
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `HYBRIDE\SEC-HYB-APPEL_avis.md`. Aucun refus. Rien d'autorisé pour l'import, un appel, la dépense, la fusion ou l'envoi.
+- **Admis** : contenu des sept fichiers (BA-5), garde de dépense, membre `sans_compte`. **Bloqués** : `compte_test` ; fusion de `eng/v2-releve` avec son historique (arbitrage Kris) ; import en l'état.
+- **Avant import** : GO daté et avis de début de chantier ; anti-recopie (cibles `eos.*` fermées avec conduite éprouvée, ou portage) ; credential d'entrée dédié créé puis révoqué par Kris ; empreintes et sauvegarde ; emplacement libre.
+- **À savoir pour Kris** : l'envoi direct au webhook n'est pas fermé techniquement ; 4,00, 4,50 et 130 tours sont tenus par l'opérateur seul. Le texte à signer de `HYB-COMP` §4 est caduc.
+- **Lanceur** : quatre trous à fermer (couple resté `en_cours`, état non persisté, renvoi après refus du banc, tarif non contrôlé) ; garanties L-1 à L-10. Non écrit avant GO.
+- **Rectificatif** : en D-342, l'empreinte assemblée finit par `d1c8`.
+- **Lancé** : ATHÉNA (HYB-GO v2 : contrat et page du GO actualisés, local).
+
+## D-348. HYB-GO v2 : page du GO de comparaison prête à instruire ; lots locaux lancés
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `HYB-GO_comparaison.md` v2 (texte à signer proposé, arbitrages B.2), `HYB-APPEL_contrat.md` v1.2. Aucun GO ; banc qualifié inchangé ; aucun refus.
+- **Anti-recopie** : voie recommandée, fermer les cibles `eos.*` ; dépend de la conduite d'un tour devant une cible fermée (Q-X3).
+- **Calendrier** [E] : GO le 07/12, publication de `C8…` au plus tard le 10/12, campagne S1 le 14/12 ; marge d'environ un jour.
+- **Écarts** : X-8 à X-11 (condition (c), moment de lecture du tarif, liste des objets à dépublier, republication de `C8…` après le 10/12).
+- **Lancé** : QUALYS (Q-X3) ; DEVOS (D-LEC, lecture). Avis préparatoires de SECURITY après leurs retours.
+
+## D-349. QUAL-J-HE : hypothèse de format fausse, script `qualys.t7@4`
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D]. `ecarts_contexte` est un tableau de chaînes ; `@3` aurait arrêté la notation à tort sur les 11 cas. `@4` `DFE3470E…BBBB`, 101 contrôles réussis, empreintes inscrites ; règles inchangées ; aucun refus.
+- **ZEUS** : lecture stricte du motif prise acte (choix de QUALYS, ne peut qu'ajouter des arrêts).
+- **Limite** : l'essai complet de `@3` (247 contrôles) non rejoué ; texte de `@3` non conservé hors copie temporaire non vérifiée. Figement avant le premier appel.
+
+## D-350. D-LEC : le banc suffit pour le lanceur, les outils distants ne suffisent pas
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `HYBRIDE\D-LEC_outils.md`. Lecture seule ; aucun refus.
+- **Manques** : aucun outil ne crée ni ne publie le banc (voie sans code : gestes de Kris) ; aucun lecteur d'exécutions conforme (20 lignes au plus, en-têtes exposés) ; fermeture et rétablissement des cibles partiels.
+- **Effort** : lecteur d'exécutions et outil de fermeture, environ 1 jour-agent de développement contre 0,25 à 0,5 prévu, sur le chemin du 11/12. Touchent des outils d'accès (protections) : accord de Kris et avis SECURITY avant emploi.
+- **À trancher** : report du refus provoqué (X-12). Contrat des outils après Q-X3, avec les avis préparatoires.
+
+## D-351. Q-X3 : la fermeture des cibles EOS suffit sous conditions
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `HYBRIDE\QUAL-X3_cible_fermee.md` (`0A845054…BC05`). Harnais seulement ; aucun refus.
+- **Résultat** : devant une cible fermée (formes F1 à F6), le tour tient, sans contenu EOS, campagne de 108 tours sans arrêt ; une cible muette (F7) l'arrête. Le comportement réel de n8n n'est pas éprouvé ; désactiver pourrait ne pas fermer.
+- **Conditions** : tour de constat orienté vers EOS ; F7 ou contenu EOS = arrêt et retour à Kris ; condition (c) de remplacement (accord SECURITY requis) ; nouvelle garantie L-11 du lanceur.
+- **Règles** : révision 5 à écrire par QUALYS avant toute sortie, dont CJ-1d (O-X3-1).
+- **Lancé** : QUALYS (QUAL-J-R5) ; SECURITY (SEC-HYB-PREP, avis préparatoires).
+
+## D-352. SEC-HYB-PREP : avis préparatoires au GO de comparaison
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `HYBRIDE\SEC-HYB-PREP_avis.md`. Aucun GO ; aucun refus.
+- **Admissibles au futur GO, sous conditions** : condition (c) de remplacement ; fermeture des cibles `eos.*` (A-1 à A-11) ; liste d'objets gelée (X-10) ; report du refus provoqué sans changer le banc (X-12) ; lecteur d'exécutions qui ne restitue jamais les en-têtes ; gestes manuels de Kris pour créer et publier le banc.
+- **Réserve neuve B-14** : réduire au seul banc la liste d'appelants du candidat importé, puis la rétablir.
+- **Bloqués** : import en l'état ; republication de `C8…` après le 10/12 selon le texte B.6 (recommandé : le laisser dépublié) ; développement des deux outils sans accord de Kris ; lecture du tarif par POSÉIDON sans accord écrit.
+- **ZEUS** : les outils d'accès sont des protections : accord de Kris avant développement. À porter au texte B.6 : les deux outils, la condition (c), B-14.
+- **Écart de SECURITY** : lectures et recherches un peu au-delà des entrées désignées de `DECISIONS.md` ; rien de sensible signalé.
+
+## D-353. QUAL-J révision 5 : règle pour une campagne à cibles fermées ; vague de missions close
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `HYBRIDE\QUAL-J_regles_R5_cibles_fermees.md` (`146C99A0…DBEC`), complément qui fait foi avec v3 et R4 ; script `qualys.t7@5` `FDB91B3E…8EE7`, non figé ; 157 contrôles, 0 échec ; aucun refus.
+- **Défaut trouvé dans `@4`** : sans CJ-1d, la condition « au plus 20 % » était remplie d'office, en faveur de l'apport. `@5` arrête la notation. En régime cibles ouvertes, la même garde et la composition de CJ-1d restent à inscrire avant toute sortie S1.
+- **Régime** : non nommé au GO, aucune sortie S1 ; pas de mélange de régimes.
+- **Reste local** : Q-LAN (L-11 et relevé par tour) ; texte B.6 à compléter (D-352) ; confirmation de R-1 amendé.
+- **Aucune délégation en cours.** En attente de Kris : D-344 (K-1 à K-4), fichier du comptage, ligne tarifaire, lecteur d'exécutions (développement hors ligne).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.

@@ -3,7 +3,34 @@
 Tenu par ZEUS. Statuts : PROPOSÉ, PRÉPARÉ, À LANCER, EN COURS, EN ATTENTE, FAIT, TERMINÉE, SUSPENDUE.
 Priorité du programme (Kris, 29/11) : reprise effective des chantiers et première version opérationnelle de NILS ENGINE.
 
-## ▶▶▶ Reprise D-323 (03/12/2026) — fait foi sur les sections plus anciennes
+## ▶▶▶ Reprise D-338 (03/12/2026) — fait foi sur les sections plus anciennes
+
+Niveaux : local autonome ; recette sous GO GR-A (jusqu'au 10/12). Aucune production, aucun appel payant. Arrêt à tout refus. Un seul accès base à la fois.
+
+| Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|
+| GR-L2b | Fidélité `52f8fc25…` puis L-2 `195090bd…` en lecture, EOS Recette | poseidon | `preparation/GRAPHRAG/GR-L2b_rapport.md` | tout conforme ; premier écart = arrêt | ARRÊTÉE : 6 écarts (D-339) |
+| GR-FID2 | Contrôle complémentaire des six fonctions (corps exact, attributs, signature), attendus tirés des sources | devos | `preparation/GRAPHRAG/FID2/` | lecture seule, tests locaux ; script figé inchangé ; aucun accès base | LIVRÉ, suspendu : doute D-221, Kris (D-343) |
+| GR-FID2-CTR | Règle : ce qui remplace les six lignes pour L-2 ; conduite si écart de fins de ligne | athena | `preparation/GRAPHRAG/GR-FID2_regle.md` | décision écrite, sans calcul | LIVRÉ ; K-1 à K-4 (D-344) |
+| GR-FID2-Q | Qualification puis avis SECURITY sur écart | qualys, security | verdict, avis daté | avant toute nouvelle lecture (accord de Kris) | À LANCER |
+| HYB-APPEL-V11 | Contrat v1.1 : arrêt 4,00 USD, enveloppe 4,50 sous GO ; 11 cas publiés à part | athena | `preparation/HYBRIDE/HYB-APPEL_contrat.md` | modification mandatable par DEVOS | LIVRÉ (D-340) |
+| QUAL-J-11 | Règle des 11 cas, X-4, X-7, dédoublonnage Q-3, avant toute sortie S1 | qualys | `preparation/HYBRIDE/QUAL-J_regles_R4_11cas.md` | cas et attendus inchangés | LIVRÉ (D-341) |
+| QUAL-J-T7 | Script `qualys.t7@3` (S-a à S-f), essai à blanc synthétique, empreintes inscrites | qualys | `_qualys/HYB-J/`, `QUAL-J_empreintes.txt` | essai à blanc réussi ; aucune sortie réelle | LIVRÉ (D-346) |
+| HYB-S1-FORME | Forme déclarée de `ecarts_contexte` | devos | `preparation/HYBRIDE/HYB-S1_forme_ecarts.md` | confirmable par QUALYS | LIVRÉ |
+| QUAL-J-HE | Confirmer H-E ou passer en `@4` | qualys | `_qualys/HYB-J/` | règle R-20 applicable à la forme réelle | LIVRÉ `@4` (D-349) |
+| HYB-APPEL-P1b | Arrêt à 4,00 USD dans le banc | devos | arbre `eng/v2-releve` | V11-1 à V11-9 ; candidat S1 inchangé | LIVRÉ `f21c3a7` (D-342) |
+| HYB-APPEL-P2b | Requalification du banc | qualys | `QUAL-HYB-APPEL-v1_1.md` | verdict | ACCEPTÉ hors ligne (D-345) |
+| HYB-APPEL-P3 | Avis sur le banc S1 v1.1 | security | `preparation/HYBRIDE/SEC-HYB-APPEL_avis.md` | avis par point | LIVRÉ (D-347) |
+| HYB-GO-V2 | Contrat du moyen d'appel et page du GO actualisés (avis, coupure, règle des 11 cas, garanties du lanceur) | athena | `HYB-APPEL_contrat.md`, `HYB-GO_comparaison.md` | une page signable, arbitrages groupés | LIVRÉ (D-348) |
+| Q-X3 | Conduite d'un tour S1 devant une cible EOS fermée | qualys | `preparation/HYBRIDE/QUAL-X3_cible_fermee.md` | voie suffisante ou retour Kris | LIVRÉ (D-351) |
+| QUAL-J-R5 | Règle pour une campagne à cibles fermées, CJ-1d | qualys | `preparation/HYBRIDE/QUAL-J_regles_R5_cibles_fermees.md` | écrite avant toute sortie | LIVRÉ `@5` (D-353) |
+| SEC-HYB-PREP | Avis préparatoires au GO de comparaison | security | `preparation/HYBRIDE/SEC-HYB-PREP_avis.md` | avis par point | LIVRÉ (D-352) |
+| D-LEC | Le module opérateur et les outils permettent-ils les gestes du futur GO | devos | `preparation/HYBRIDE/D-LEC_outils.md` | manques nommés | LIVRÉ (D-350) |
+| D-OUT-1, D-OUT-2 | Lecteur d'exécutions ; fermeture et rétablissement des cibles | athena puis devos, qualys, security | contrat puis outil | accord de Kris avant emploi | APRÈS Q-X3 |
+| QUAL-GR-D3b | Fin de qualification du banc graphe avec le comptage de Kris | qualys | `preparation/GRAPHRAG/QUAL-GR-D3.md` | verdict motivé | attend le fichier de Kris |
+| GR-P6 | Avis avant publication de `C8…` | security | avis daté | après GR-L2b conforme | À LANCER |
+
+## Reprise D-323 (03/12/2026) — remplacée
 
 Niveaux : local autonome ; recette sous GO GR-A (jusqu'au 10/12). Aucune production, aucun appel payant dans ces missions. Arrêt à tout refus.
 
