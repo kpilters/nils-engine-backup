@@ -2960,6 +2960,21 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Écarts ATHÉNA** : recherche de noms récursive sur `04_JEV` et recherches larges au dépôt, aucun contenu réservé ouvert ; `PASSATION_JEV_Q17.md` n'est pas cité parmi les pièces lues, aucun refus rapporté.
 - **Lancé** : ATHÉNA, complément de la demande de passation sur les points de D-268.
 
+## D-272. GR-Q1 livré : épreuves figées ; deux risques à lever avant tout tour sur le graphe
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `GRAPHRAG\GR-Q1_epreuves.md`, pièces réservées sous `_qualys\GR-Q`.
+- **Q1** : module anti-recopie conforme sur 26 cas ; 25 sur 26 face à l'attendu figé (QF-05 : compte de mots faux dans l'attendu).
+- **QF-05, arbitrage ZEUS** : l'attendu n'est pas modifié ; QUALYS produira un cas de remplacement neuf à sa prochaine mission, l'écart d'origine restant publié.
+- **Constats avant tout tour** : (1) tout tour avec question finirait en repli partiel, le libellé étant recopié dans `delta` ; (4) si « Préparer la rédaction » annonce des `passages_meta` pour `eos.consulter`, tout tour sur le graphe finirait en repli technique [non vérifié]. Autres : repli effaçant le parcours, critère chiffré probablement bloqué à tort, trace sans code pour explications et prescriptions, `silence` et `sans_cause` au dénominateur.
+- **Lancé** : DEVOS (GR-D2, constats 1 et 4, analyse locale sans modification).
+
+## D-273. GR-D2 : le second risque est infirmé, le premier est réduit à un cas précis
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après DEVOS [D] ; `GRAPHRAG\GR-D2_analyse.md`, essais hors ligne sur données inventées.
+- **Constat 4 infirmé** : aucun `repli_technique` sur le graphe à l'essai.
+- **Constat 1 nuancé** : la réponse est servie (`delta_traite`) ; mais au tour suivant, une réponse visant une option de 8 mots ou plus n'est pas appariée.
+- **Arbitrage ZEUS** : option A d'abord (le banc compte, sans texte, les options longues ; à joindre à la mission D3). Options B (avenant `CONTRAT_RECOPIE`), C (réécriture du graphe) et D (droits) seulement si A en trouve.
+
 ## D-256. Outil de publication de `C8…` fusionné
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/SEC-PUB-C8.md`.
