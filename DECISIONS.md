@@ -2497,3 +2497,18 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [D SECURITY] : chargement **conforme** ; fenêtres autorisées sous son §C ; extraction, rejeu et lecture par Kris sous son §D.
 - **GO** : les §C et §D de `SEC-CHARGE_avis.md` sont repris en entier. HÉPHAÏSTOS seul pour les opérations ; références `GO_CAMP_V2RC_SIM`, `_B`, `_C` ; `ENV-QUALYS` ; `conducteur_id` `7DOJzipKe6FNqAPJ` ; **deux tours au plus, échecs compris**.
 - **Ordre de ZEUS** : une fenêtre pour le tour B, extraction, fermeture ; **QUALYS**, mandatée nommément, mesure et classe (grille `QUAL-RECOPIE` §8, comptes et codes seulement) ; seconde fenêtre pour le tour C **seulement** si la première s'est fermée sans écart et si QUALYS ne trouve aucune suite de 8 mots servie ; même mesure ensuite ; puis suppression des fichiers extraits.
+
+## D-207. Tour B joué : réponse bloquée par le contrôle anti-recopie ; mesure en cours
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-TOUR-B_rapport.md`.
+- [D HÉPHAÏSTOS] : exécution 252979 ; `eos.rechercher` accepté, 15 fiches ; `traces.recopie` : `repli`, suite maximale 9, une suite au seuil, code `ST136`, réponse et `delta` ; repli servi ; deux appels de modèle (rédaction et reprise) ; 15,6 s au conducteur ; 0,033354 USD, `ENV-QUALYS` 5,936486 sur 15. Fenêtre fermée, cinq workflows inactifs. Tour C non joué.
+- Fichier extrait conservé pour QUALYS : `v2rc_exec_B_252979.json` (hors dépôt).
+- **En cours** : mesure et classement par QUALYS.
+
+## D-208. Tour B : blocage classé justifié ; aucune recopie servie ; tour C ouvert
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/MES-TOUR-B.md`.
+- [D QUALYS] : aucune suite de 8 mots servie ; brouillon bloqué : une suite de 9 mots (`ST136`), 9 mots sur 104 ; **blocage justifié** (prose reformulable, sans chiffre ni consigne ; jugement sur traits, texte non lu) ; la reprise ne l'avait pas retirée et n'a pas de lien avec le contrôle.
+- **Réserve sur le livrable** : sa grille a été réécrite après la lecture ; la phrase disant le §1 inchangé **n'est pas vérifiable** et ne doit pas être retenue (l'ordre initial repose sur une empreinte relevée par QUALYS).
+- **Défaut d'outil** (DEF-06) : `mesurer.js` marque `type_tour` « complement » à tort ; à corriger avec l'appelant, hors de ces essais.
+- **Tour C** : conditions de D-206 remplies ; fichier extrait B à supprimer par HÉPHAÏSTOS.

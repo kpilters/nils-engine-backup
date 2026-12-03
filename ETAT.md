@@ -2,7 +2,19 @@
 
 Tenu par ZEUS. Mis à jour avant et après chaque transition. Statuts : [V] vérifié avec preuve, [D] déclaré avec source, [I] inconnu.
 
-## ▶▶▶▶▶ POINT DE REPRISE — 02/12/2026, phase opérationnelle, après D-114 — À LIRE EN PREMIER (fait foi sur tout ce qui suit)
+## ▶▶▶▶▶▶ POINT DE REPRISE — 03/12/2026, après D-206 — À LIRE EN PREMIER (fait foi sur tout ce qui suit)
+
+Relire ce bloc puis D-173 à D-206.
+
+- **Git** : copie principale sur `main`. Arbre séparé `.worktrees\app4` (`eng/v2-app4`), 11 fichiers modifiés non commités. Non suivis à ne jamais commiter : `.claude`, `etudes\ATLAS-E02`, `.worktrees`.
+- **EOS** : « Appels » écrit ; fiches `ahNoCB9QJL9cEMRG` et mémoire `sTxAGrW9Zt5mpnQn` publiées en recette ; nos workflows inactifs hors fenêtre. Premier tour : recopie de 10 mots. Contrôle anti-recopie qualifié, fusionné, chargé inactif dans `7DOJzipKe6FNqAPJ`.
+- **En cours** : HÉPHAÏSTOS, fenêtre du tour B (`GO_CAMP_V2RC_B`). Ensuite QUALYS (mesure et classement), puis fenêtre du tour C si conforme (`SEC-CHARGE_avis.md` §C, §D). Fichiers extraits à supprimer après mesure.
+- **MNÉMO** : commit des 11 fichiers autorisé par SECURITY, **QUAL-APP4 arrêtée (D-205), reprise à autoriser par Kris**. Pas de fusion avant la fin des tours. Carnet V2 : installation par Kris plus tard, conditions `SEC-APP4_avis.md`.
+- **En attente de Kris** : reprise QUAL-APP4 ; dépôt du dossier GraphRAG (`C:\NILS\depot_cartes\graphrag\`) ; application des permissions v2 hors mission (`preparation\CONVERGENCE_V2\permissions_v2\PROCEDURE_KRIS.md`).
+- **À faire** : vérification ciblée du seul fichier `QUAL-V2-ACCES.md` (motif ressemblant à un secret) ; candidat de mesure E0-D2 ; `RELEVE_MISSIONS.md`.
+- **Budget** : `ENV-QUALYS` 5,903132 sur 15 avant les tours B et C [D].
+
+## ▶▶▶▶▶ POINT DE REPRISE — 02/12/2026, phase opérationnelle, après D-114 (historique)
 
 **Reprise sans cadrage** : relire ce bloc, D-112 à D-114, la section « PHASE OPÉRATIONNELLE » de `BACKLOG.md`. Un livrable absent = mission non faite.
 
