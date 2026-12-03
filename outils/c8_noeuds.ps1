@@ -4,7 +4,8 @@
 #   -Mode ecrire    -GoRef GO_C8N_... -EtatAttendu <empreinte rendue par simuler et relue>
 #   -Mode restaurer -GoRef GO_C8N_... -EtatAttendu <empreinte actuelle> -Sauvegarde <nom de fichier> -EmpreinteSauvegarde <sha256>
 # Aucun parametre de cible, de noeud, de code, d'URL ni de cle. N'active et ne publie jamais.
-# Codes de sortie : 0 succes ; 1 echec technique sans changement constate ; 2 refus avant ecriture ; 4 ecart ou etat non confirme apres ecriture.
+# Codes de sortie : 0 succes ; 1 echec technique sans changement constate ; 2 refus avant ecriture ; 4 ecart ou etat non confirme apres ecriture ;
+#                   5 ecriture confirmee mais journal final non ecrit.
 [CmdletBinding()]
 param(
     [string]$Mode = 'simuler',

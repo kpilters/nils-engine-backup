@@ -7,12 +7,13 @@
 . (Join-Path $PSScriptRoot 'appels_lire_commun.ps1')
 
 $script:C8nCible = 'C8GrPyxjt2ZQcyGs'
-# Les deux seuls noeuds. Avant : code attendu sur l'instance. Apres : code livre (GR-D1, qualifie par QUALYS), lu dans le depot.
+# Les deux seuls noeuds, designes par identifiant ET nom (identifiants releves dans la copie de lecture revue par SECURITY).
+# Avant : code attendu sur l'instance. Apres : code livre (GR-D1, qualifie par QUALYS), lu dans le depot.
 $script:C8nNoeuds = @(
-    @{ Repere = 'CC-1'; Nom = "Lire l'appel (CC-1)"; Fichier = 'lire_appel_cc1.js'
+    @{ Repere = 'CC-1'; Id = '7f952eff-c0c8-4c5b-b9ea-c33484e426c9'; Nom = "Lire l'appel (CC-1)"; Fichier = 'lire_appel_cc1.js'
         Avant = 'dfd8259d85b87d72f7b66bf64e383fb27b08a0254809cc61b0964d4141e48448'
         Apres = '275ad9e281fc133163681bb82bd119878a8761ad726b1ff6c64ed9b69d5a6676' }
-    @{ Repere = 'CC-2'; Nom = 'Sortie (CC-2)'; Fichier = 'sortie_cc2.js'
+    @{ Repere = 'CC-2'; Id = 'db6be3d8-9e66-4fd0-b507-028f59ce30f8'; Nom = 'Sortie (CC-2)'; Fichier = 'sortie_cc2.js'
         Avant = '048ee8c494dbbcc69b09e5c19e87b4a0f281b1056da6f147d6e8db2696c257be'
         Apres = '6444a4b24934364477a70a3b4feb1fc01937896b5597c2d4e15e7d2048f75314' }
 )
@@ -62,6 +63,9 @@ function Get-C8nForme {
     foreach ($d in $script:C8nNoeuds) {
         $m = @($noeuds | Where-Object { [string]::Equals([string](Get-N8nChaine $_ 'name'), $d.Nom, [System.StringComparison]::OrdinalIgnoreCase) })
         if ($m.Count -ne 1 -or (Get-N8nChaine $m[0] 'name') -cne $d.Nom) { [void]$defauts.Add('NOEUD_ABSENT_OU_MULTIPLE_' + $d.Repere); continue }
+        # Identifiant constant, porte par ce noeud et par lui seul. Le code lu reste releve : le defaut suffit a tout refuser.
+        if ((Get-N8nChaine $m[0] 'id') -cne $d.Id) { [void]$defauts.Add('IDENTIFIANT_INATTENDU_' + $d.Repere) }
+        if (@($noeuds | Where-Object { [string]::Equals([string](Get-N8nChaine $_ 'id'), $d.Id, [System.StringComparison]::OrdinalIgnoreCase) }).Count -gt 1) { [void]$defauts.Add('IDENTIFIANT_MULTIPLE_' + $d.Repere) }
         if ((Get-N8nChaine $m[0] 'type') -cne $script:C8nType) { [void]$defauts.Add('TYPE_INATTENDU_' + $d.Repere); continue }
         $p = Get-N8nBrut $m[0] 'parameters'
         if (-not (Test-N8nObjet $p)) { [void]$defauts.Add('PARAMETRES_ILLISIBLES_' + $d.Repere); continue }
@@ -102,6 +106,12 @@ function Test-C8nVide {
 function Get-C8nAvantDefauts {
     param($Forme)
     return @($script:C8nNoeuds | Where-Object { $Forme.Empreintes.ContainsKey($_.Repere) -and $Forme.Empreintes[$_.Repere] -cne $_.Avant } | ForEach-Object { 'CODE_AVANT_DIFFERENT_' + $_.Repere })
+}
+
+function Get-C8nApresDefauts {
+    # Exige pour restaurer : chacun des deux codes en ligne a l'empreinte livree. Un code illisible est un defaut.
+    param($Forme)
+    return @($script:C8nNoeuds | Where-Object { -not $Forme.Empreintes.ContainsKey($_.Repere) -or $Forme.Empreintes[$_.Repere] -cne $_.Apres } | ForEach-Object { 'CODE_APRES_DIFFERENT_' + $_.Repere })
 }
 
 function Split-C8nTableau {
@@ -190,6 +200,7 @@ function Compare-C8nEtat {
         if ((Get-AppelsCanon $Avant $d[0]) -cne (Get-AppelsCanon $Lu $d[0])) { [void]$e.Add($d[1]) }
     }
     foreach ($x in (Get-C8nEtatDefauts $Lu)) { [void]$e.Add($x) }
+    foreach ($x in (Get-C8nForme $Lu).Defauts) { [void]$e.Add($x) }
     return , @($e.ToArray() | Select-Object -Unique)
 }
 
@@ -236,6 +247,7 @@ function Write-C8nCodes {
 
 function Invoke-C8nPut {
     # Sauvegarde deja faite : journal, reference consommee, un seul PUT, relecture. Rend 0, 1 (rien change) ou 4 (arret).
+    # Une ecriture confirmee est notee dans $Suivi : l'appelant ne la rend jamais en code 1 si le journal final echoue.
     param($Dossiers, [string]$Mode, [string]$GoRef, $Avant, [string]$Corps, $Sauvegarde, $Suivi)
     $envoye = ConvertFrom-Json -InputObject $Corps
     # Le journal doit etre inscriptible avant d'ecrire : une erreur ici arrete avant le PUT.
@@ -256,6 +268,7 @@ function Invoke-C8nPut {
         if ($st -ne 200) { $e = @($e) + 'reponse_non_200' }
         if (@($e).Count -eq 0) {
             Write-N8nLigne 'ECRITURE CONFIRMEE : seuls les deux jsCode ont change ; reste relu inchange ; inactif, non publie.'
+            $Suivi.Confirme = $true
             return 0
         }
         Write-N8nLigne ('ECART apres ecriture : ' + (@($e) -join ',') + '.')
@@ -291,6 +304,7 @@ function Invoke-C8nSimulerOuEcrire {
 
 function Invoke-C8nRestaurer {
     # Ne remet que les deux codes d'avant (empreintes fixees), pris dans la sauvegarde ; tout le reste lu en direct doit deja etre celui de la sauvegarde.
+    # N'ecrit que si les deux codes en ligne sont a l'empreinte "apres" (W-7) : tout autre code, ou un etat mixte, est refuse.
     param($Dossiers, [string]$GoRef, [string]$EtatAttendu, [string]$Sauvegarde, [string]$EmpreinteSauvegarde, $Suivi)
     if ($Sauvegarde -cnotmatch $script:C8nMotifSauvegarde -or $EmpreinteSauvegarde -cnotmatch '^[0-9a-f]{64}\z') { Stop-N8nRefus 'C8' '-Sauvegarde (nom de fichier seul) et -EmpreinteSauvegarde obligatoires.' }
     $f = Join-Path (Join-Path $Dossiers.Sortie 'sauvegardes') $Sauvegarde
@@ -314,6 +328,8 @@ function Invoke-C8nRestaurer {
     $hors = @(@('name', 'nodes', 'connections', 'settings') | Where-Object { (Get-AppelsCanon $c $_) -cne (Get-AppelsCanon $ref $_) })
     if ($hors.Count -gt 0) { Stop-N8nRefus 'C10' ('la cible differe de la sauvegarde hors des deux jsCode : ' + ($hors -join ',') + ' ; aucune ecriture.') }
     if (@(Get-C8nAvantDefauts $forme).Count -eq 0) { Write-N8nLigne 'RIEN A RESTAURER : les deux codes en ligne sont ceux d avant ; aucune ecriture, -GoRef non consommee.'; return 0 }
+    $apres = @(Get-C8nApresDefauts $forme)
+    if ($apres.Count -gt 0) { Stop-N8nRefus 'C6' ('conditions non remplies : ' + ($apres -join ',') + ' ; aucune ecriture.') }
     $sv = Save-C8nEtat -Dossier (Join-Path $Dossiers.Sortie 'sauvegardes') -Texte $avant.Texte -GoRef $GoRef -Genre 'restauration'
     Write-N8nLigne ('sauvegarde_etat_remplace=' + $sv.Chemin)
     Write-N8nLigne ('sauvegarde_sha256=' + $sv.Sha)
@@ -322,7 +338,8 @@ function Invoke-C8nRestaurer {
 
 function Invoke-C8Noeuds {
     # Rend @{ Code ; Texte ; Requetes }. Codes : 0 succes ; 1 echec technique sans changement constate ; 2 refus avant toute ecriture ;
-    # 4 ecart ou etat non confirme apres une tentative d'ecriture (arret, ZEUS et Kris).
+    # 4 ecart ou etat non confirme apres une tentative d'ecriture (arret, ZEUS et Kris) ;
+    # 5 ecriture confirmee par relecture mais journal final non ecrit (arret, ne rien relancer, ZEUS).
     # -ModeTest, -RacineTest, -SortieTest, -Transport : tests hors ligne ; ils n'existent pas dans c8_noeuds.ps1.
     param(
         [string]$Mode = 'simuler', [string]$GoRef, [string]$EtatAttendu, [string]$Sauvegarde, [string]$EmpreinteSauvegarde,
@@ -333,7 +350,7 @@ function Invoke-C8Noeuds {
     $code = 0
     $verrou = $null
     $d = $null
-    $suivi = @{ EtatAvant = $null; EtatApres = $null }
+    $suivi = @{ EtatAvant = $null; EtatApres = $null; Confirme = $false }
     $codeRefus = $null
     try {
         $d = Resolve-AppelsDossiers -SortieTest $SortieTest -ModeTest:$ModeTest
@@ -357,7 +374,11 @@ function Invoke-C8Noeuds {
     } finally {
         if ($null -ne $d -and $null -ne $verrou) {
             try { Write-AppelsJournal -Dossier $d.Journal -Champs ([ordered]@{ outil = 'c8_noeuds'; mode = $(if ($script:C8nModes -ccontains $Mode) { $Mode } else { '?' }); go_ref = $(if ($GoRef -cmatch $script:C8nMotifGoRef) { $GoRef } else { $null }); resultat = ('code_' + $code); refus = $codeRefus; etat_avant = $suivi.EtatAvant; etat_apres = $suivi.EtatApres }) }
-            catch { Write-N8nLigne 'ERREUR : journal non ecrit.'; if ($code -eq 0) { $code = 1 } }
+            catch {
+                Write-N8nLigne 'ERREUR : journal non ecrit.'
+                if ($suivi.Confirme) { $code = 5; Write-N8nLigne 'ARRET : l ecriture EST faite et confirmee, seule la ligne finale du journal manque ; ne rien relancer ni publier ; prevenir ZEUS.' }
+                elseif ($code -eq 0) { $code = 1 }
+            }
         }
         Unlock-N8nAcces -Verrou $verrou
     }

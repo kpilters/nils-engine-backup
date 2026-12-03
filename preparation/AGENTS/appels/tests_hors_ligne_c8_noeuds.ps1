@@ -33,6 +33,9 @@ T 'S' 'cible, noeuds et empreintes : constantes exactes' {
     ($script:C8nCible -ceq $C8) -and ($v -ceq ("Lire l'appel (CC-1)|lire_appel_cc1.js|dfd8259d85b87d72f7b66bf64e383fb27b08a0254809cc61b0964d4141e48448|275ad9e281fc133163681bb82bd119878a8761ad726b1ff6c64ed9b69d5a6676;" +
         "Sortie (CC-2)|sortie_cc2.js|048ee8c494dbbcc69b09e5c19e87b4a0f281b1056da6f147d6e8db2696c257be|6444a4b24934364477a70a3b4feb1fc01937896b5597c2d4e15e7d2048f75314"))
 }
+T 'S' 'identifiants des deux noeuds : constantes exactes' {
+    (($script:C8nNoeuds | ForEach-Object { $_.Repere + '|' + $_.Id }) -join ';') -ceq 'CC-1|7f952eff-c0c8-4c5b-b9ea-c33484e426c9;CC-2|db6be3d8-9e66-4fd0-b507-028f59ce30f8'
+}
 T 'S' 'codes livres du depot : a l empreinte fixee' { (Read-C8nSources).Count -eq 2 }
 T 'S' 'source : un PUT, aucune activation, depublication ni suppression ; script d entree sans parametre de test ni de cible' {
     $c = [System.IO.File]::ReadAllText((Join-Path $Depot 'outils\c8_noeuds_commun.ps1'), $U8)
@@ -68,7 +71,13 @@ $script:C8nNoeuds[1].Avant = Get-N8nSha256 -Texte $Avant2
 $Sources = Read-C8nSources
 $N1 = "Lire l'appel (CC-1)"; $N2 = 'Sortie (CC-2)'
 function J { param([string]$S) return (ConvertTo-Json -InputObject $S -Compress) }
-function New-Code { param([string]$Nom, [string]$Code, [string]$Type = 'n8n-nodes-base.code', [string]$Plus = '') return ('{"parameters":{"jsCode":' + (J $Code) + $Plus + '},"id":"id-fictif","name":' + (J $Nom) + ',"type":"' + $Type + '","typeVersion":2,"position":[10.5,-20]}') }
+$Id1 = $script:C8nNoeuds[0].Id; $Id2 = $script:C8nNoeuds[1].Id
+function New-Code {
+    # Sans -Id : identifiant constant du noeud vise de ce nom exact, sinon identifiant fictif.
+    param([string]$Nom, [string]$Code, [string]$Type = 'n8n-nodes-base.code', [string]$Plus = '', [string]$Id)
+    if (-not $PSBoundParameters.ContainsKey('Id')) { $d = @($script:C8nNoeuds | Where-Object { $_.Nom -ceq $Nom }); $Id = $(if ($d.Count -eq 1) { $d[0].Id } else { 'id-fictif' }) }
+    return ('{"parameters":{"jsCode":' + (J $Code) + $Plus + '},"id":' + (J $Id) + ',"name":' + (J $Nom) + ',"type":"' + $Type + '","typeVersion":2,"position":[10.5,-20]}')
+}
 $Pg = '{"parameters":{"query":"select CONTENU_DE_NOEUD"},"name":"Lire","type":"n8n-nodes-base.postgres","typeVersion":2.6,"credentials":{"postgres":{"id":"FICTIF0000000001","name":"CRED_FICTIF"}}}'
 $Autre = '{"parameters":{"jsCode":"return 1; // CONTENU_AUTRE"},"name":"Autre code","type":"n8n-nodes-base.code","typeVersion":2}'
 function New-Noeuds { param([string]$A = (New-Code $N1 $Avant1 -Plus ',"mode":"runOnceForAllItems"'), [string]$B = (New-Code $N2 $Avant2), [string[]]$Extra = @()) return ('[' + ((@($A, $Pg, $Autre, $B) + $Extra | Where-Object { $_ }) -join ',') + ']') }
@@ -149,6 +158,11 @@ T 'M' 'defaut sur un code different : refus C6, empreinte lue affichee' {
     ($r.Code -eq 2) -and ($r.Texte -cmatch 'REFUS C6 : [^\n]*CODE_AVANT_DIFFERENT_CC-2') -and $r.Texte.Contains('CC-2 code_en_ligne=autre') -and ((Get-Verbes) -ceq 'GET')
 }
 
+T 'M' 'defaut sur un autre identifiant de noeud : refus C6, un GET' {
+    Reset-Sim (New-Wf @{ noeuds = (New-Noeuds -A (New-Code $N1 $Avant1 -Id 'id-fictif')) }); $r = Outil
+    ($r.Code -eq 2) -and ($r.Texte -cmatch 'REFUS C6 : [^\n]*IDENTIFIANT_INATTENDU_CC-1') -and ((Get-Verbes) -ceq 'GET')
+}
+
 # ================================================================== refus avant ecriture
 $z = '0' * 64
 $params = [ordered]@{
@@ -187,6 +201,11 @@ $refus = [ordered]@{
     'code CC-1 different' = @{ M = @{ noeuds = (New-Noeuds -A (New-Code $N1 'return 0;')) }; C = 'CODE_AVANT_DIFFERENT_CC-1' }
     'codes deja livres' = @{ M = @{ noeuds = (New-Noeuds -A (New-Code $N1 $Sources[$N1]) -B (New-Code $N2 $Sources[$N2])) }; C = 'CODE_AVANT_DIFFERENT_CC-1' }
     'un seul des deux deja livre' = @{ M = @{ noeuds = (New-Noeuds -B (New-Code $N2 $Sources[$N2])) }; C = 'CODE_AVANT_DIFFERENT_CC-2' }
+    'CC-1 sous un autre identifiant' = @{ M = @{ noeuds = (New-Noeuds -A (New-Code $N1 $Avant1 -Id 'id-fictif')) }; C = 'IDENTIFIANT_INATTENDU_CC-1' }
+    'CC-2 sans identifiant' = @{ M = @{ noeuds = (New-Noeuds -B (New-Code $N2 $Avant2).Replace('"id":"' + $Id2 + '",', '')) }; C = 'IDENTIFIANT_INATTENDU_CC-2' }
+    'CC-2 identifiant d une autre casse' = @{ M = @{ noeuds = (New-Noeuds -B (New-Code $N2 $Avant2 -Id $Id2.ToUpper())) }; C = 'IDENTIFIANT_INATTENDU_CC-2' }
+    'identifiants echanges' = @{ M = @{ noeuds = (New-Noeuds -A (New-Code $N1 $Avant1 -Id $Id2) -B (New-Code $N2 $Avant2 -Id $Id1)) }; C = 'IDENTIFIANT_INATTENDU_CC-1,IDENTIFIANT_INATTENDU_CC-2' }
+    'identifiant de CC-2 porte aussi par un autre noeud' = @{ M = @{ noeuds = (New-Noeuds -Extra @(New-Code 'Copie' 'return 3;' -Id $Id2)) }; C = 'IDENTIFIANT_MULTIPLE_CC-2' }
 }
 foreach ($k in $refus.Keys) {
     $script:Cas = $refus[$k]
@@ -250,6 +269,37 @@ foreach ($m in @('refus', 'coupe')) {
 }
 T 'E' 'PUT applique puis statut 500 : code 4' { Reset-Sim; $script:Sim.Put = 'applique_puis_500'; $r = Ecrire; ($r.Code -eq 4) -and ((Get-Verbes) -ceq 'GET,PUT,GET') -and $r.Texte.Contains('reponse_non_200') }
 T 'E' 'relecture impossible apres PUT : code 4' { Reset-Sim; $script:Sim.Get = @{ 2 = 'coupe' }; $r = Ecrire; ($r.Code -eq 4) -and ((Get-Verbes) -ceq 'GET,PUT,GET') -and $r.Texte.Contains('non confirme') }
+T 'E' 'apres PUT, identifiant d un noeud vise change : code 4, defaut nomme' {
+    Reset-Sim; $script:Sim.Put = { param($w) $w.noeuds = $w.noeuds.Replace($Id1, 'id-fictif') }; $r = Ecrire
+    ($r.Code -eq 4) -and ((Get-Verbes) -ceq 'GET,PUT,GET') -and ($r.Texte -cmatch 'ECART apres ecriture : [^\n]*IDENTIFIANT_INATTENDU_CC-1') -and (-not $r.Texte.Contains('ECRITURE CONFIRMEE'))
+}
+
+# ================================================================== journal final impossible (le journal est verrouille pendant le PUT)
+function Lock-Journal { param($Base) $script:VerrouJ = [System.IO.File]::Open((Join-Path $Base 'journal\appels_journal.jsonl'), [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::None) }
+function Unlock-Journal { if ($null -ne $script:VerrouJ) { $script:VerrouJ.Dispose(); $script:VerrouJ = $null } }
+$script:VerrouJ = $null
+T 'J' 'ecriture confirmee, journal final en echec : code 5, etat reel annonce, un seul PUT' {
+    $b = New-Base; $script:BaseJ = $b; Reset-Sim; $script:Sim.Put = { param($w) Lock-Journal $script:BaseJ }
+    try { $r = Ecrire -Base $b } finally { Unlock-Journal }
+    ($r.Code -eq 5) -and ((Get-Verbes) -ceq 'GET,PUT,GET') -and $r.Texte.Contains('ECRITURE CONFIRMEE') -and $r.Texte.Contains('journal non ecrit') -and $r.Texte.Contains('l ecriture EST faite') -and (@(Get-Consommes $b).Count -eq 1)
+}
+T 'J' 'ecart apres PUT, journal final en echec : code 4 conserve' {
+    $b = New-Base; $script:BaseJ = $b; Reset-Sim; $script:Sim.Put = { param($w) $w.nom = '"AUTRE"'; Lock-Journal $script:BaseJ }
+    try { $r = Ecrire -Base $b } finally { Unlock-Journal }
+    ($r.Code -eq 4) -and $r.Texte.Contains('journal non ecrit') -and (-not $r.Texte.Contains('l ecriture EST faite'))
+}
+T 'J' 'PUT sans effet puis statut 500, journal final en echec : code 1 conserve' {
+    $b = New-Base; $script:BaseJ = $b; Reset-Sim
+    $w0 = $script:Sim.Wf.noeuds; $v0 = $script:Sim.Wf.version
+    $t0 = $Transport
+    $Transport = { param($r) if ($r.Methode -ceq 'PUT') { [void]$script:Sim.Req.Add($r); Lock-Journal $script:BaseJ; return @{ Statut = 500; Corps = '{}' } }; Invoke-Sim $r }
+    try { $r = Ecrire -Base $b } finally { Unlock-Journal; $Transport = $t0 }
+    ($r.Code -eq 1) -and ((Get-Verbes) -ceq 'GET,PUT,GET') -and ($script:Sim.Wf.noeuds -ceq $w0) -and $r.Texte.Contains('journal non ecrit') -and (-not $r.Texte.Contains('l ecriture EST faite'))
+}
+T 'J' 'journal impossible avant le PUT : code 1, aucun PUT, reference non consommee' {
+    $b = New-Base; [void](New-Item -ItemType Directory -Force -Path (Join-Path $b 'journal\appels_journal.jsonl')); Reset-Sim; $r = Ecrire -Base $b
+    ($r.Code -eq 1) -and ((Get-Verbes) -ceq 'GET') -and (@(Get-Consommes $b).Count -eq 0)
+}
 
 # ================================================================== restauration
 function New-Ecrit {
@@ -263,9 +313,42 @@ T 'R' 'apres ecriture : GET, PUT, GET ; definition d origine ; etat remplace sau
     $e = New-Ecrit; $r = Outil -P $e.P -Base $e.Base
     ($r.Code -eq 0) -and ((Get-Verbes) -ceq 'GET,PUT,GET') -and ($script:Sim.Wf.noeuds -ceq $NoeudsDefaut) -and ($script:Sim.Wf.liens -ceq $Liens) -and ($script:Sim.Wf.reglages -ceq $Reglages) -and (@(Get-Sauvegardes $e.Base).Count -eq 2)
 }
-T 'R' 'code ecrit altere par l instance : restauration admise' {
-    $e = New-Ecrit $alterations['code ecrit altere'].A; $r = Outil -P $e.P -Base $e.Base
-    ($r.Code -eq 0) -and ($script:Sim.Wf.noeuds -ceq $NoeudsDefaut)
+function Test-RestaurationRefusee {
+    # Refus C6 : un GET, definition en ligne intacte, ni reference consommee ni sauvegarde de plus.
+    param($E, [string]$Motif)
+    $E.P.EtatAttendu = Get-Etat $script:Sim.Wf
+    $n = @(Get-Consommes $E.Base).Count; $ns = @(Get-Sauvegardes $E.Base).Count; $avant = $script:Sim.Wf.noeuds
+    $r = Outil -P $E.P -Base $E.Base
+    return (($r.Code -eq 2) -and ($r.Texte -cmatch ('REFUS C6 : [^\n]*' + $Motif)) -and ((Get-Verbes) -ceq 'GET') -and ($script:Sim.Wf.noeuds -ceq $avant) -and (@(Get-Consommes $E.Base).Count -eq $n) -and (@(Get-Sauvegardes $E.Base).Count -eq $ns))
+}
+T 'R' 'code ecrit altere par l instance : restauration refusee (etat apres exige)' {
+    $e = New-Ecrit $alterations['code ecrit altere'].A; Test-RestaurationRefusee $e 'CODE_APRES_DIFFERENT_CC-1'
+}
+T 'R' 'codes en ligne d un tiers : refus, rien n est ecrase' {
+    $e = New-Ecrit; $script:Sim.Wf.noeuds = $script:Sim.Wf.noeuds.Replace((J $Sources[$N1]), (J 'return 41;')).Replace((J $Sources[$N2]), (J 'return 42;'))
+    Test-RestaurationRefusee $e 'CODE_APRES_DIFFERENT_CC-1,CODE_APRES_DIFFERENT_CC-2'
+}
+T 'R' 'un code livre, l autre d avant (etat mixte) : refus' {
+    $e = New-Ecrit; $script:Sim.Wf.noeuds = $script:Sim.Wf.noeuds.Replace((J $Sources[$N2]), (J $Avant2))
+    Test-RestaurationRefusee $e 'CODE_APRES_DIFFERENT_CC-2'
+}
+T 'R' 'un code d avant, l autre d un tiers : refus' {
+    $e = New-Ecrit; $script:Sim.Wf.noeuds = $script:Sim.Wf.noeuds.Replace((J $Sources[$N1]), (J $Avant1)).Replace((J $Sources[$N2]), (J 'return 42;'))
+    Test-RestaurationRefusee $e 'CODE_APRES_DIFFERENT_CC-1,CODE_APRES_DIFFERENT_CC-2'
+}
+T 'R' 'noeud vise sous un autre identifiant en ligne : refus' {
+    $e = New-Ecrit; $script:Sim.Wf.noeuds = $script:Sim.Wf.noeuds.Replace($Id2, 'id-fictif')
+    Test-RestaurationRefusee $e 'IDENTIFIANT_INATTENDU_CC-2'
+}
+T 'R' 'sauvegarde portant un autre identifiant, empreinte recalculee : refus C9, aucune requete' {
+    $e = New-Ecrit; $t = [System.IO.File]::ReadAllText($e.Fichier, $U8).Replace($Id1, 'id-fictif'); [System.IO.File]::WriteAllText($e.Fichier, $t, $U8)
+    $e.P.EmpreinteSauvegarde = Get-AppelsShaFichier $e.Fichier; $r = Outil -P $e.P -Base $e.Base
+    ($r.Code -eq 2) -and ($r.Texte -match 'REFUS C9') -and ($script:Sim.Req.Count -eq 0)
+}
+T 'J' 'restauration confirmee, journal final en echec : code 5' {
+    $e = New-Ecrit; $script:BaseJ = $e.Base; $script:Sim.Put = { param($w) Lock-Journal $script:BaseJ }
+    try { $r = Outil -P $e.P -Base $e.Base } finally { Unlock-Journal }
+    ($r.Code -eq 5) -and ((Get-Verbes) -ceq 'GET,PUT,GET') -and ($script:Sim.Wf.noeuds -ceq $NoeudsDefaut) -and $r.Texte.Contains('l ecriture EST faite')
 }
 foreach ($k in @('nom', 'liaisons', 'reglage', 'credential', 'autre noeud code', 'noeud ajoute')) {
     $script:Cas = $alterations[$k].A
@@ -294,10 +377,14 @@ T 'Z' 'aucune sortie de la serie ne contient la cle, l adresse, l hote, un code 
     $tout = $script:Toutes -join "`n"
     ($tout -cnotmatch 'CLE-FICTIVE-c8n|n8n-fictif|exemple\.test|CONTENU_|NOM_FICTIF|CRED_FICTIF|return \[') -and (-not $tout.Contains($Sources[$N1].Substring(0, 30)))
 }
+T 'Z' 'aucune sortie de la serie ne contient un identifiant de noeud' {
+    $tout = $script:Toutes -join "`n"
+    (-not $tout.Contains($Id1)) -and (-not $tout.Contains($Id2)) -and ($tout -cnotmatch 'id-fictif')
+}
 try { Remove-Item -LiteralPath $Tmp -Recurse -Force -ErrorAction SilentlyContinue } catch { }
 $total = $script:Resultats.Count
 $ko = @($script:Resultats | Where-Object { -not $_.Ok }).Count
-foreach ($e in @('S', 'C', 'M', 'P', 'N', 'E', 'R', 'Z')) { Write-Output ('  ' + $e + ' : ' + @($script:Resultats | Where-Object { $_.E -ceq $e }).Count + ' tests ; ' + @($script:Resultats | Where-Object { $_.E -ceq $e -and -not $_.Ok }).Count + ' echec(s)') }
+foreach ($e in @('S', 'C', 'M', 'P', 'N', 'E', 'J', 'R', 'Z')) { Write-Output ('  ' + $e + ' : ' + @($script:Resultats | Where-Object { $_.E -ceq $e }).Count + ' tests ; ' + @($script:Resultats | Where-Object { $_.E -ceq $e -and -not $_.Ok }).Count + ' echec(s)') }
 Write-Output ('Total : ' + $total + ' tests, ' + $ko + ' echec(s).')
 if ($ko -gt 0) { exit 1 }
 exit 0
