@@ -3106,6 +3106,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Restent ouverts** : O-3 (anti-recopie avant tout import, SECURITY) ; O-4 (composition de l'entrée JEV, Kris) ; O-6 (campagne distante S1 et budget, Kris) ; E-1 et E-2 à couvrir par la v3 des règles ; E-3 (empreintes interdites contre exigence d'avant tirage, Kris à K-J1).
 - **Estimations** [H] : environ 4,25 jours-agent ; S1 réel environ 1,3 USD, 2,9 au plus, hors GO.
 
+## D-294. QUAL-J v3 des règles écrite, non encore figée ; deux points à compléter
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après QUALYS [D] ; `HYBRIDE\QUAL-J_regles_v3.md`. Cas et attendus inchangés ; aucun tirage.
+- **Contenu** : R-1 à R-12 (source des contrats, délai 30 s sans relance, constat fusionné, 324 requêtes, 7 cas publiés à part, arrêt de coût 0,08, S1 figé et autorisé avant tout tirage).
+- **Manquent** : E-1 (`fil` combiné par S3 sans champ dans le relevé) et E-2 (dérivation pour S1) du contrat HYB-S1. Empreinte de la v3 et liste scellée à établir.
+- **Pour Kris à K-J1** : composition de l'entrée, source épinglée des contrats (copie et empreintes par lui), ratification JEV, GO S1.
+- **Lancé** : QUALYS (complément E-1, E-2, empreinte, scellé).
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
