@@ -3178,6 +3178,14 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **À justifier par DEVOS** : identifiant `eos_diagnostic` dans `tests_unitaires.mjs`.
 - **Lancé** : DEVOS (préalables, C-0, C-6, C-7).
 
+## D-304. HYB-S1-REV : lectures de la table admises ; corrections à mandater
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après ATHÉNA [D] ; `HYBRIDE\HYB-S1_revue.md`.
+- **Admis** : les trois lectures de DEVOS ; les 19 divergences rattachées au contrat (fichiers hérités intacts, résultat toujours publié 294/313, tests successeurs au moins aussi stricts) ; écho en reprise conforme, gardé avec un test, SECURITY pouvant le retirer ; `releve: {}` acceptable.
+- **Précisions retenues par ZEUS** : celles proposées pour A.3 et S1-5 de `HYB-S1_contrat`.
+- **À faire par DEVOS, après L4c** (même adaptateur) : T-1, notice, tests successeurs, forme de l'appariement (A-9), test et déclaration de l'écho, `eos_diagnostic`.
+- **80 réponses** : décodage seulement sous avis SECURITY.
+
 ## D-290. SEC-GR-P4 : revue de la définition écrite satisfaite ; publication en attente de la séance SQL
 
 - **Date** : 03/12/2026. **Consigné par** : ZEUS, d'après SECURITY [D] ; `GRAPHRAG\SEC-GR-P4_avis.md` ; lecture `GR-LIRE-C8-2_rapport.md`.
