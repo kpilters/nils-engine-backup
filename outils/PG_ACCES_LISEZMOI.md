@@ -68,7 +68,25 @@ Pour `executer` seulement, et seulement après le contrôle de l'empreinte sur `
 - **G1** : `public.nils_environnement_recette` existe et n'est pas vide.
 - **G2** : `current_user` est le rôle attendu.
 - **G3** : l'objet d'identité de la cible existe et celui de l'autre projet n'existe pas (constantes de la politique).
-- **G4** : le rôle n'a aucun des attributs `rolsuper`, `rolbypassrls`, `rolcreaterole`, `rolcreatedb`, `rolreplication` ; n'est membre d'aucun des dix rôles interdits ; n'a aucun privilège sur `auth.users`, `auth.identities`, `auth.sessions`, `storage.objects`, `vault.decrypted_secrets` ; n'a pas `EXECUTE` sur `net.http_post` ni `cron.schedule` ; n'a aucun droit d'écriture (ni `TRUNCATE`, `REFERENCES`, `TRIGGER`) sur `public.nils_environnement_recette`, `supervision.comptes_test`, `public.kg_reglage`, `supervision.ia_tarifs` ; n'a `CREATE` sur aucun schéma hors de la liste `creation` de la politique (liste vide pour le rôle de lecture). Chaque test d'objet seulement si l'objet existe. Si G4 échoue parce que `PUBLIC` a `CREATE` sur `public` ou des droits sur le marqueur, la garde n'est pas assouplie : c'est un point pour Kris.
+- **G4** : le rôle n'a aucun des attributs `rolsuper`, `rolbypassrls`, `rolcreaterole`, `rolcreatedb`, `rolreplication` ; n'est membre d'aucun des dix rôles interdits ; n'a aucun privilège sur `auth.users`, `auth.identities`, `auth.sessions`, `storage.objects`, `vault.decrypted_secrets` ; n'a pas `EXECUTE` sur `net.http_post` ni `cron.schedule` (règle précisée par opération au paragraphe A-1 ci-dessous) ; n'a aucun droit d'écriture (ni `TRUNCATE`, `REFERENCES`, `TRIGGER`) sur `public.nils_environnement_recette`, `supervision.comptes_test`, `public.kg_reglage`, `supervision.ia_tarifs` ; n'a `CREATE` sur aucun schéma hors de la liste `creation` de la politique (liste vide pour le rôle de lecture). Chaque test d'objet seulement si l'objet existe. Si G4 échoue parce que `PUBLIC` a `CREATE` sur `public` ou des droits sur le marqueur, la garde n'est pas assouplie : c'est un point pour Kris.
+
+### A-1 : `EXECUTE` ouvert à `PUBLIC` toléré sous contrôle (D-162, SEC-KRIS07 A, recette seulement)
+
+| Opération | Règle sur `net.http_post` et `cron.schedule` |
+|---|---|
+| `verifier`, `verifier_ecriture`, `lire` | tolérance A-1 |
+| `executer`, `synthetique` | garde stricte, inchangée : tout `EXECUTE` du rôle est refusé |
+
+Avec la tolérance, refus G4 si `EXECUTE` est atteignable (par le rôle ou par un rôle dont il est membre, `pg_has_role … 'MEMBER'`, donc `SET ROLE`) **et** qu'au moins une condition tient :
+
+1. un rôle atteignable a `USAGE` sur `net` ou sur `cron` (direct, `PUBLIC`, hérité ou non) ;
+2. `PUBLIC` ne porte pas `EXECUTE` sur la fonction ;
+3. `EXECUTE` est aussi accordé à un rôle atteignable ;
+4. le propriétaire de la fonction est atteignable.
+
+Le contrôle est refait à chaque appel, par OID, sans exiger d'`USAGE`. S'il lève une erreur, c'est un refus G4. Les points 2 à 4 limitent la tolérance au seul droit ouvert à tous ; aucun droit n'est accordé ni retiré en base. Le diagnostic garde la ligne `EXECUTE` et ajoute, pour chaque schéma atteint, `G4 sous-controle USAGE - … - objet net|cron - origine …`. Un `USAGE` trouvé : retour à ZEUS, aucun droit touché.
+
+Non couvert (résiduel accepté par SECURITY) : une fonction `SECURITY DEFINER`, un déclencheur ou une vue peuvent atteindre `net.http_post` sans `USAGE` du rôle. `executer` et `synthetique` ne s'ouvrent qu'après la correction S-1 et l'inventaire relu par SECURITY ; la liste des opérations tolérées est la constante `OperationsToleranceA1` du module. Ce SQL n'a été exécuté par aucun PostgreSQL : la preuve est la première connexion réelle.
 
 **La garde ne demande aucun `USAGE` sur les schémas sensibles** (ACCES-C4, constat OPS-01P). PostgreSQL lève `permission denied for schema` quand un nom qualifié est résolu (`to_regclass`, `has_*_privilege` par nom) sans `USAGE` sur le schéma. La garde fait donc ceci :
 
@@ -100,6 +118,7 @@ Le journal porte les mêmes entrées dans un champ `g4` (`"CONTROLE|objet|origin
 | `APPARTENANCE` | rôle de la liste interdite |
 | `RELATION` | une des cinq relations sensibles |
 | `EXECUTE` | `net.http_post`, `cron.schedule` (surcharges réunies) |
+| `USAGE` | `net`, `cron` : `USAGE` atteignable, nommé seulement à côté d'un refus `EXECUTE` (opérations sous tolérance A-1) |
 | `CONFIG` | un des quatre objets de configuration |
 | `CREATE` | nom de schéma au motif `^[a-z_][a-z0-9_]{0,62}$`, sans secret connu ni suite de 20 lettres ou chiffres ; sinon `(nom non restitue)` ; 30 au plus |
 | `NONEVALUABLE` | contrôle que le diagnostic n'a pas pu évaluer, avec le code `SQLSTATE` ; compté comme un échec |

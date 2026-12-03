@@ -1782,6 +1782,175 @@ T 'P7' 'PG-DIAG R-5 : la boucle des appartenances ne depend plus de l ordre d ev
     $g.Contains($att + " RAISE EXCEPTION 'NILS_GARDE_G4 : appartenance interdite'; END IF; END IF; END LOOP;") -and $d.Contains($att) -and (($g + $d) -notmatch 'to_regrole\(v_obj\) IS NOT NULL AND')
 }
 
+# ================================================================== CYCLE A-1 (D-162, SEC-KRIS07 A) : EXECUTE ouvert a PUBLIC tolere sans USAGE sur net ni cron
+# Limite : psql est simule, aucun SQL n'est execute par PostgreSQL. Test-ModeleA1 est un MODELE TEXTUEL : il reconnait les clauses ecrites dans la
+# garde et les applique a des faits fictifs. Il ne prouve ni la syntaxe, ni les types, ni le resultat des fonctions de privilege.
+$CondA1 = "(pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE') " +
+    "OR EXISTS (SELECT 1 FROM pg_catalog.pg_roles r WHERE pg_catalog.pg_has_role(current_user, r.oid, 'MEMBER') AND pg_catalog.has_function_privilege(r.oid, p.oid, 'EXECUTE'))) " +
+    "AND (EXISTS (SELECT 1 FROM pg_catalog.pg_roles r CROSS JOIN pg_catalog.pg_namespace s WHERE s.nspname IN ('net', 'cron') " +
+    "AND pg_catalog.pg_has_role(current_user, r.oid, 'MEMBER') AND pg_catalog.has_schema_privilege(r.oid, s.oid, 'USAGE')) " +
+    "OR NOT EXISTS (SELECT 1 FROM pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))) a WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE') " +
+    "OR EXISTS (SELECT 1 FROM pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))) a JOIN pg_catalog.pg_roles g ON g.oid = a.grantee " +
+    "WHERE a.privilege_type = 'EXECUTE' AND pg_catalog.pg_has_role(current_user, g.oid, 'MEMBER')) " +
+    "OR pg_catalog.pg_has_role(current_user, p.proowner, 'MEMBER'))"
+$BlocTolerant = "DECLARE v_bloque boolean := true; BEGIN BEGIN v_bloque := EXISTS ( SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace " +
+    "WHERE ((n.nspname = 'net' AND p.proname = 'http_post') OR (n.nspname = 'cron' AND p.proname = 'schedule')) AND " + $CondA1 + " ); " +
+    "EXCEPTION WHEN OTHERS THEN v_bloque := true; END; IF v_bloque IS DISTINCT FROM false THEN " +
+    "RAISE EXCEPTION 'NILS_GARDE_G4 : EXECUTE atteignable sur net.http_post ou cron.schedule, ou controle non evaluable'; END IF; END;"
+$BlocStrict = "IF EXISTS ( SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace " +
+    "WHERE ((n.nspname = 'net' AND p.proname = 'http_post') OR (n.nspname = 'cron' AND p.proname = 'schedule')) " +
+    "AND pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE') ) THEN RAISE EXCEPTION 'NILS_GARDE_G4 : EXECUTE interdit (net.http_post ou cron.schedule)'; END IF;"
+
+function Get-SqlA1 {
+    # Rend le SQL complet envoye pour une operation (executer et synthetique compris).
+    param([string]$Op, [string]$Cible = 'EOS')
+    Reset-Sim
+    if ($Op -eq 'executer') {
+        $f = New-SqlFile ('a1_' + $Cible + '.sql') ("SELECT 1; -- " + $Cible)
+        $a = New-Auto @(@{ sha256 = (Get-ShaFichier $f); nom = 'a1.sql'; cible = $Cible; type = 'controle' })
+        [void](Run -Op executer -Cible $Cible -Fichier $f -Auto $a)
+    } elseif ($Op -in @('lire', 'synthetique')) { [void](Run -Op $Op -Cible $Cible -Req 'SELECT 1') }
+    else { [void](Run -Op $Op -Cible $Cible) }
+    return (Get-LastSql)
+}
+function Test-ModeleA1 {
+    # Faits : Public (EXECUTE accorde a PUBLIC) ; Courant (has_function_privilege du role courant) ; Atteignables (roles que le role peut prendre, lui compris) ;
+    # Herites (sous-ensemble dont les droits sont herites) ; AvecExecute (roles porteurs d'un GRANT nomme) ; Usage (roles porteurs d'un USAGE sur net ou cron,
+    # PUBLIC compris) ; Proprietaire ; Erreur (une fonction du controle leve une erreur). Rend $true si la garde refuse.
+    param([string]$Sql, [hashtable]$F)
+    $g = ConvertTo-UneLigne (Get-BlocSql $Sql 'nils_garde')
+    $courant = [bool]$F.Courant
+    if ($g.Contains("AND pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE') ) THEN RAISE EXCEPTION 'NILS_GARDE_G4 : EXECUTE interdit")) { return $courant }
+    if (-not $g.Contains('v_bloque := EXISTS (')) { throw 'modele : controle EXECUTE non reconnu' }
+    if ($F.Erreur) { return ($g.Contains('EXCEPTION WHEN OTHERS THEN v_bloque := true; END; IF v_bloque IS DISTINCT FROM false THEN RAISE EXCEPTION')) }
+    $att = @($F.Atteignables); $her = @($F.Herites); $exe = @($F.AvecExecute); $use = @($F.Usage)
+    $atteint = $courant
+    if ($g.Contains("pg_catalog.pg_has_role(current_user, r.oid, 'MEMBER') AND pg_catalog.has_function_privilege(r.oid, p.oid, 'EXECUTE')")) {
+        if ($F.Public -or @($att | Where-Object { $exe -ccontains $_ }).Count -gt 0 -or ($F.Proprietaire -and $att -ccontains $F.Proprietaire)) { $atteint = $true }
+    }
+    if (-not $atteint) { return $false }
+    $clauses = 0; $refus = $false
+    $m = [regex]::Match($g, "pg_catalog\.pg_has_role\(current_user, r\.oid, '(MEMBER|USAGE)'\) AND pg_catalog\.has_schema_privilege\(r\.oid, s\.oid, 'USAGE'\)")
+    if ($m.Success) {
+        $clauses++
+        $vus = $(if ($m.Groups[1].Value -ceq 'MEMBER') { $att } else { $her })
+        if (@($vus | Where-Object { $use -ccontains $_ }).Count -gt 0 -or $use -ccontains 'PUBLIC') { $refus = $true }
+    }
+    if ($g.Contains("OR NOT EXISTS (SELECT 1 FROM pg_catalog.aclexplode(") -and $g.Contains("a.grantee = 0 AND a.privilege_type = 'EXECUTE'")) { $clauses++; if (-not $F.Public) { $refus = $true } }
+    if ($g.Contains("JOIN pg_catalog.pg_roles g ON g.oid = a.grantee WHERE a.privilege_type = 'EXECUTE' AND pg_catalog.pg_has_role(current_user, g.oid, 'MEMBER')")) {
+        $clauses++; if (@($att | Where-Object { $exe -ccontains $_ }).Count -gt 0) { $refus = $true }
+    }
+    if ($g.Contains("OR pg_catalog.pg_has_role(current_user, p.proowner, 'MEMBER'))")) { $clauses++; if ($F.Proprietaire -and $att -ccontains $F.Proprietaire) { $refus = $true } }
+    if ($clauses -eq 0) { return $true }
+    return $refus
+}
+function New-Faits {
+    param([hashtable]$Maj = @{})
+    $f = @{ Public = $true; Courant = $true; Atteignables = @('moi'); Herites = @('moi'); AvecExecute = @(); Usage = @(); Proprietaire = $null; Erreur = $false }
+    foreach ($k in $Maj.Keys) { $f[$k] = $Maj[$k] }
+    return $f
+}
+function Invoke-AvecModeleA1 {
+    param([string]$Op, [string]$Cible = 'EOS', [hashtable]$Faits)
+    Reset-Sim
+    $script:FaitsA1 = $Faits
+    $script:Sim.Resp = {
+        param($q)
+        if (Test-ModeleA1 -Sql (Get-Texte $q.Stdin) -F $script:FaitsA1) { return @{ Code = 3; Out = ''; Err = 'psql:<stdin>:70: ERROR:  NILS_GARDE_G4 : modele'; Timeout = $false } }
+        return @{ Code = 0; Out = 'NILS_PG_VERIFIER_OK'; Err = ''; Timeout = $false }
+    }
+    if ($Op -eq 'executer') {
+        $f = New-SqlFile ('a1m_' + $Cible + '.sql') ("SELECT 2; -- " + $Cible)
+        $a = New-Auto @(@{ sha256 = (Get-ShaFichier $f); nom = 'a1m.sql'; cible = $Cible; type = 'controle' })
+        return (Run -Op executer -Cible $Cible -Fichier $f -Auto $a)
+    }
+    if ($Op -in @('lire', 'synthetique')) { return (Run -Op $Op -Cible $Cible -Req 'SELECT 1') }
+    return (Run -Op $Op -Cible $Cible)
+}
+
+foreach ($c in @('EOS', 'FANZONE')) {
+    foreach ($op in @('verifier', 'verifier_ecriture', 'lire')) {
+        T 'P7' ('A-1 : bloc tolerant exact dans la garde (' + $op + ', ' + $c + '), et plus de refus sur le seul EXECUTE') {
+            $g = ConvertTo-UneLigne (Get-BlocSql (Get-SqlA1 -Op $op -Cible $c) 'nils_garde')
+            $g.Contains($BlocTolerant) -and (-not $g.Contains($BlocStrict))
+        }
+        T 'P7' ('A-1 : modele, EXECUTE par PUBLIC, aucun USAGE sur net ni cron : acces ouvert (' + $op + ', ' + $c + ')') {
+            $r = Invoke-AvecModeleA1 -Op $op -Cible $c -Faits (New-Faits)
+            ($r.Code -eq 0)
+        }
+    }
+    foreach ($op in @('executer', 'synthetique')) {
+        T 'P7' ('A-1 : ' + $op + ' reste ferme : bloc strict exact, aucune tolerance (' + $c + ')') {
+            $s = Get-SqlA1 -Op $op -Cible $c
+            $g = ConvertTo-UneLigne (Get-BlocSql $s 'nils_garde')
+            $g.Contains($BlocStrict) -and (-not $g.Contains('v_bloque')) -and (-not $s.Contains('has_schema_privilege(r.oid')) -and (-not $s.Contains('[[USAGE|'))
+        }
+        T 'P7' ('A-1 : modele, ' + $op + ' avec EXECUTE par PUBLIC et sans USAGE : toujours refuse G4 (' + $c + ')') {
+            $r = Invoke-AvecModeleA1 -Op $op -Cible $c -Faits (New-Faits)
+            ($r.Code -eq 2) -and ($r.Texte -match 'REFUS G4 :')
+        }
+    }
+}
+$refusA1 = [ordered]@{
+    'USAGE direct sur un schema' = @{ Usage = @('moi') }
+    'USAGE par PUBLIC sur un schema' = @{ Usage = @('PUBLIC') }
+    'USAGE par appartenance heritee' = @{ Atteignables = @('moi', 'r_herite'); Herites = @('moi', 'r_herite'); Usage = @('r_herite') }
+    'USAGE par un role seulement atteignable par SET ROLE (non herite)' = @{ Atteignables = @('moi', 'r_set'); Usage = @('r_set') }
+    'EXECUTE direct sans PUBLIC, sans USAGE' = @{ Public = $false; AvecExecute = @('moi') }
+    'EXECUTE direct en plus de PUBLIC, sans USAGE' = @{ AvecExecute = @('moi') }
+    'EXECUTE nomme sur un role atteignable par SET ROLE, sans PUBLIC' = @{ Public = $false; Courant = $false; Atteignables = @('moi', 'r_set'); AvecExecute = @('r_set') }
+    'EXECUTE du role courant sans PUBLIC ni ACL qui l explique' = @{ Public = $false }
+    'proprietaire de la fonction atteignable' = @{ Atteignables = @('moi', 'r_prop'); Proprietaire = 'r_prop' }
+    'controle non evaluable' = @{ Erreur = $true }
+}
+foreach ($k in $refusA1.Keys) {
+    foreach ($op in @('verifier', 'lire')) {
+        T 'P7' ('A-1 : modele, ' + $k + ' : refus G4 (' + $op + ')') {
+            $r = Invoke-AvecModeleA1 -Op $op -Faits (New-Faits $refusA1[$k])
+            ($r.Code -eq 2) -and ($r.Texte -match 'REFUS G4 :') -and ($r.Texte -notmatch 'NILS_PG_VERIFIER_OK')
+        }
+    }
+}
+T 'P7' 'A-1 : modele, aucun EXECUTE atteignable : un USAGE seul ne refuse pas (condition inchangee)' {
+    $r = Invoke-AvecModeleA1 -Op verifier -Faits (New-Faits @{ Public = $false; Courant = $false; Usage = @('moi') })
+    ($r.Code -eq 0)
+}
+foreach ($op in @('verifier', 'verifier_ecriture', 'lire')) {
+    T 'P7' ('A-1 : le diagnostic reprend la condition exacte de la garde et ne l evalue que par OID (' + $op + ')') {
+        $s = Get-SqlA1 -Op $op
+        $d = ConvertTo-UneLigne (Get-BlocSql $s 'nils_diag'); $g = ConvertTo-UneLigne (Get-BlocSql $s 'nils_garde')
+        $sch = @([regex]::Matches($d + ' ' + $g, 'has_schema_privilege\(r\.oid, ([^,]+),') | ForEach-Object { $_.Groups[1].Value })
+        $d.Contains("AND n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND " + $CondA1 + ') THEN') -and $g.Contains($CondA1) -and
+            ($sch.Count -eq 3) -and (@($sch | Where-Object { $_ -cne 's.oid' }).Count -eq 0) -and (($d + $g) -notmatch '::\s*reg[a-z]+')
+    }
+    T 'P7' ('A-1 : le diagnostic nomme les schemas net et cron dont l USAGE est atteignable, avec son origine (' + $op + ')') {
+        $d = ConvertTo-UneLigne (Get-BlocSql (Get-SqlA1 -Op $op) 'nils_diag')
+        $d.Contains("IF pg_catalog.strpos(v_d, '[[EXECUTE|') > 0 THEN") -and $d.Contains("WHERE s.nspname IN ('net', 'cron') AND EXISTS (SELECT 1 FROM pg_catalog.pg_roles r WHERE pg_catalog.pg_has_role(current_user, r.oid, 'MEMBER') AND pg_catalog.has_schema_privilege(r.oid, s.oid, 'USAGE'))") -and
+            $d.Contains("v_d := v_d || ' [[USAGE|' || v_s.nom || '|' || v_org || ']]';") -and $d.Contains("EXCEPTION WHEN OTHERS THEN v_k := v_k + 1; v_d := v_d || ' [[NONEVALUABLE|USAGE|' || SQLSTATE || ']]';") -and
+            ($d.IndexOf("[[USAGE|'") -gt $d.IndexOf("[[EXECUTE|' || v_obj"))
+    }
+}
+T 'P7' 'A-1 : jetons USAGE restitues (net, cron), en sortie et au journal ; EXECUTE nomme conserve' {
+    $r = Invoke-AvecDiag -Jetons '[[EXECUTE|net.http_post|public]] [[USAGE|net|public]] [[USAGE|cron|appartenance,direct]] [[NONEVALUABLE|USAGE|42501]]'
+    $j = Get-LastJournal
+    ($r.Code -eq 2) -and $r.Texte.Contains('G4 sous-controle EXECUTE - EXECUTE sur une fonction interdite - objet net.http_post - origine public') -and
+        $r.Texte.Contains('G4 sous-controle USAGE - USAGE atteignable sur le schema d une fonction interdite - objet net - origine public') -and
+        $r.Texte.Contains('objet cron - origine appartenance,direct') -and $r.Texte.Contains('objet USAGE - code SQLSTATE 42501') -and (@($j.g4)[1] -ceq 'USAGE|net|public')
+}
+T 'P15' 'A-1 : un jeton USAGE sur un autre schema n est pas restitue' {
+    $r = Invoke-AvecDiag -Jetons '[[USAGE|schema_libre|public]]'
+    ($r.Texte -match 'entree de diagnostic non reconnue') -and (-not $r.Texte.Contains('schema_libre'))
+}
+T 'P7' 'A-1 : les autres conditions de la garde sont identiques entre une operation toleree et une operation stricte' {
+    $a = ConvertTo-UneLigne (Get-BlocSql (Get-SqlA1 -Op verifier_ecriture) 'nils_garde')
+    $b = ConvertTo-UneLigne (Get-BlocSql (Get-SqlA1 -Op synthetique) 'nils_garde')
+    ($a.Replace($BlocTolerant, '#') -ceq $b.Replace($BlocStrict, '#')) -and $a.Contains($BlocTolerant) -and $b.Contains($BlocStrict)
+}
+T 'P7' 'A-1 : liste des operations tolerees : exactement verifier, verifier_ecriture, lire ; defaut de la garde : strict' {
+    $g = ConvertTo-UneLigne (New-PgGarde -Role 'nils_poseidon_lecture' -IdPresent 'a.b' -IdAbsent 'c.d')
+    (($script:OperationsToleranceA1 -join ',') -ceq 'verifier,verifier_ecriture,lire') -and $g.Contains($BlocStrict) -and (-not $g.Contains('v_bloque'))
+}
+
 # ================================================================== test global : aucun secret dans aucune sortie (P15)
 T 'P15' 'aucune sortie de toute la serie ne contient un secret fictif' {
     $tout = ($script:Toutes -join "`n")
