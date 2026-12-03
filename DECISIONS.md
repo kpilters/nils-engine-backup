@@ -2412,3 +2412,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Écart de SECURITY** : un Glob depuis la racine avec motif sur `.worktrees/app4/**` ; aucun nom réservé rendu, aucun contenu lu.
 - **Mesure de ZEUS, immédiate** : tout mandat à un agent muni d'un terminal impose désormais **un programme par appel**, sans enchaînement ni tube, et la lecture par les outils de lecture.
 - **Ouvert** : phrase unique de reprise soumise à Kris.
+
+## D-195. Kris autorise la reprise des deux missions ; règle « un programme par commande » validée
+
+- **Date** : 03/12/2026. **Décideur** : Kris (message dans la conversation, texte collé par lui). **Consigné par** : ZEUS.
+- **Texte** : « J'autorise DEVOS à reprendre, en local seulement, les deux missions arrêtées sur refus d'outil, carnet fictif (D-186, `.worktrees\app4`) et anti-recopie (D-193, `engine\conducteur\V04_2R_RC`), sans rejouer ni reformuler les commandes refusées, sans `git config` ni évaluation en ligne, par commandes simples une à une, pour corriger le code et les tests, remplacer les trois jetons neufs du carnet V2 par une génération à l'exécution, lancer les suites locales par le Node épinglé sur des fichiers de script, lire les preuves de tests avec les outils de lecture et commiter par fichiers nommés après contrôle SECURITY, sans n8n, base, envoi, fusion ni chargement, avec arrêt au premier nouveau refus. » « Je valide également la règle d'utilisation du terminal : un programme par commande. » « Intègre les enseignements de ces incidents à la future proposition de permissions permanentes, sans modifier les réglages actuels. » « Poursuis les travaux engagés. Je ne souhaite pas de nouvel audit général. »
+- **Règle permanente** : **un programme par commande de terminal**, pour ZEUS et tous les agents.
+- **Ordre** : DEVOS travaille sans commiter ; SECURITY contrôle ; DEVOS commite. Les deux missions en parallèle, chacune dans son arbre. La proposition de permissions est complétée par SECURITY au même passage.
