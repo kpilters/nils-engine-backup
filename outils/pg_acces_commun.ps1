@@ -78,13 +78,38 @@ $script:RelationsInterdites = @('auth.users', 'auth.identities', 'auth.sessions'
 $script:ObjetsConfiguration = @('public.nils_environnement_recette', 'supervision.comptes_test', 'public.kg_reglage', 'supervision.ia_tarifs')
 $script:FonctionsInterdites = @('net.http_post', 'cron.schedule')
 $script:AttributsInterdits = @('rolsuper', 'rolbypassrls', 'rolcreaterole', 'rolcreatedb', 'rolreplication')
-$script:ControlesG4 = @('ATTRIBUT', 'APPARTENANCE', 'RELATION', 'EXECUTE', 'CONFIG', 'CREATE')
+$script:ControlesG4 = @('ATTRIBUT', 'APPARTENANCE', 'RELATION', 'EXECUTE', 'CONFIG', 'CREATE', 'USAGE')
+# A-1 (D-162, SEC-KRIS07 A) : schemas des deux fonctions interdites, et seules operations ou le droit EXECUTE ouvert a PUBLIC est tolere.
+# executer et synthetique ne sont PAS dans la liste : ils gardent la garde stricte (SEC-KRIS07 A, condition 3).
+$script:SchemasFonctions = @('net', 'cron')
+$script:OperationsToleranceA1 = @('verifier', 'verifier_ecriture', 'lire')
+# A-1 : condition de refus d'une fonction interdite p (pg_proc), quand la tolerance s'applique. Texte unique, repris par la garde et par le diagnostic.
+# Refus si EXECUTE est atteignable (par le role ou par un role qu'il peut prendre par SET ROLE : pg_has_role MEMBER) ET que l'une de ces conditions tient :
+# un role atteignable a USAGE sur net ou cron ; PUBLIC ne porte pas EXECUTE ; EXECUTE est accorde a un role atteignable ; le proprietaire est atteignable.
+# Tout est teste par OID : aucun nom n'est resolu, aucun USAGE n'est requis du role.
+$script:ConditionExecuteA1 = @'
+(pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE')
+         OR EXISTS (SELECT 1 FROM pg_catalog.pg_roles r
+                    WHERE pg_catalog.pg_has_role(current_user, r.oid, 'MEMBER')
+                      AND pg_catalog.has_function_privilege(r.oid, p.oid, 'EXECUTE')))
+    AND (EXISTS (SELECT 1 FROM pg_catalog.pg_roles r CROSS JOIN pg_catalog.pg_namespace s
+                 WHERE s.nspname IN ('net', 'cron')
+                   AND pg_catalog.pg_has_role(current_user, r.oid, 'MEMBER')
+                   AND pg_catalog.has_schema_privilege(r.oid, s.oid, 'USAGE'))
+      OR NOT EXISTS (SELECT 1 FROM pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))) a
+                     WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE')
+      OR EXISTS (SELECT 1 FROM pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))) a
+                 JOIN pg_catalog.pg_roles g ON g.oid = a.grantee
+                 WHERE a.privilege_type = 'EXECUTE' AND pg_catalog.pg_has_role(current_user, g.oid, 'MEMBER'))
+      OR pg_catalog.pg_has_role(current_user, p.proowner, 'MEMBER'))
+'@
 $script:OriginesG4 = @('direct', 'public', 'appartenance', 'indetermine', 'attribut')
 $script:LibellesG4 = @{
     'ATTRIBUT' = 'attribut de role interdit'
     'APPARTENANCE' = 'appartenance a un role interdit'
     'RELATION' = 'privilege sur une relation sensible'
     'EXECUTE' = 'EXECUTE sur une fonction interdite'
+    'USAGE' = 'USAGE atteignable sur le schema d une fonction interdite'
     'CONFIG' = 'ecriture possible sur un objet de configuration'
     'CREATE' = 'CREATE hors des schemas prevus'
     'NONEVALUABLE' = 'sous-controle non evaluable, compte comme un echec'
@@ -434,7 +459,8 @@ function New-PgGarde {
     # aucun USAGE requis, et un privilege detenu sans USAGE est vu (refus). En G1 et G3, l'absence d'USAGE sur le schema d'un objet d'identite
     # (ou du droit SELECT sur le marqueur) est testee d'abord et rend un refus G1 ou G3 au lieu d'une erreur technique : memes cas bloques.
     # Les tests prealables sont des instructions IF distinctes : PostgreSQL ne garantit pas l'ordre d'evaluation des operandes d'un AND ou d'un OR.
-    param([string]$Role, [string]$IdPresent, [string]$IdAbsent, [string[]]$Creation = @())
+    # A-1 : -ToleranceA1 absent, la garde stricte (tout EXECUTE du role refuse) ; present, la condition $script:ConditionExecuteA1, non evaluable = refus.
+    param([string]$Role, [string]$IdPresent, [string]$IdAbsent, [string[]]$Creation = @(), [switch]$ToleranceA1)
     $roles =($script:RolesInterdits | ForEach-Object { "'" + $_ + "'" }) -join ', '
     $rels = ($script:RelationsInterdites | ForEach-Object { "'" + $_ + "'" }) -join ', '
     $g = @'
@@ -490,13 +516,7 @@ BEGIN
       RAISE EXCEPTION 'NILS_GARDE_G4 : privilege interdit sur une relation sensible';
     END IF;
   END LOOP;
-  IF EXISTS (
-    SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
-    WHERE ((n.nspname = 'net' AND p.proname = 'http_post') OR (n.nspname = 'cron' AND p.proname = 'schedule'))
-      AND pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE')
-  ) THEN
-    RAISE EXCEPTION 'NILS_GARDE_G4 : EXECUTE interdit (net.http_post ou cron.schedule)';
-  END IF;
+{EXECUTE}
   FOREACH v_obj IN ARRAY ARRAY['public.nils_environnement_recette', 'supervision.comptes_test', 'public.kg_reglage', 'supervision.ia_tarifs']::text[] LOOP
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
                WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND c.relname = pg_catalog.split_part(v_obj, '.', 2)
@@ -516,6 +536,38 @@ $nils_garde$;
     # Noms de schemas de creation : valides par Read-PgPolitique (^[a-z_][a-z0-9_]{0,62}$) ; revalides ici avant insertion.
     foreach ($n in @($Creation)) { if ($n -cnotmatch '^[a-z_][a-z0-9_]{0,62}$') { Stop-PgTech 'garde : nom de schema de creation invalide.' } }
     $crea = (@($Creation) | ForEach-Object { "'" + $_ + "'" }) -join ', '
+    if ($ToleranceA1) {
+        $execute = @'
+  DECLARE
+    v_bloque boolean := true;
+  BEGIN
+    BEGIN
+      v_bloque := EXISTS (
+        SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+        WHERE ((n.nspname = 'net' AND p.proname = 'http_post') OR (n.nspname = 'cron' AND p.proname = 'schedule'))
+          AND {CONDITION}
+      );
+    EXCEPTION WHEN OTHERS THEN
+      v_bloque := true;
+    END;
+    IF v_bloque IS DISTINCT FROM false THEN
+      RAISE EXCEPTION 'NILS_GARDE_G4 : EXECUTE atteignable sur net.http_post ou cron.schedule, ou controle non evaluable';
+    END IF;
+  END;
+'@
+        $execute = $execute.Replace('{CONDITION}', $script:ConditionExecuteA1)
+    } else {
+        $execute = @'
+  IF EXISTS (
+    SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+    WHERE ((n.nspname = 'net' AND p.proname = 'http_post') OR (n.nspname = 'cron' AND p.proname = 'schedule'))
+      AND pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE')
+  ) THEN
+    RAISE EXCEPTION 'NILS_GARDE_G4 : EXECUTE interdit (net.http_post ou cron.schedule)';
+  END IF;
+'@
+    }
+    $g = $g.Replace('{EXECUTE}', $execute.TrimEnd("`r", "`n"))
     return $g.Replace('{ROLE}', $Role).Replace('{ID_PRESENT}', $IdPresent).Replace('{ID_ABSENT}', $IdAbsent).Replace('{ROLES}', $roles).Replace('{RELATIONS}', $rels).Replace('{CREATION}', $crea)
 }
 
@@ -571,7 +623,8 @@ function New-PgDiagG4 {
     # Bloc DO place AVANT la garde. Il evalue TOUS les sous-controles G4 sans s'arreter au premier, ne leve AUCUNE exception (G1, G2 et G3 gardent la
     # priorite et la garde reste inchangee), emet un avertissement NILS_G4_DIAG a jetons [[CONTROLE|objet|origine]] et pose le compte des echecs dans
     # nils.g4_diag (local a la transaction), relu apres la garde par New-PgVerdictG4. Chaque sous-controle est isole : non evaluable = echec.
-    param([string[]]$Creation = @())
+    # A-1 : -ToleranceA1 aligne la detection EXECUTE sur la garde (meme condition) et nomme les schemas net ou cron dont l'USAGE est atteignable.
+    param([string[]]$Creation = @(), [switch]$ToleranceA1)
     foreach ($n in @($Creation)) { if ($n -cnotmatch '^[a-z_][a-z0-9_]{0,62}$') { Stop-PgTech 'garde : nom de schema de creation invalide.' } }
     $debut = @'
 DO $nils_diag$
@@ -629,18 +682,17 @@ BEGIN
       IF EXISTS (SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
                  WHERE ((n.nspname = 'net' AND p.proname = 'http_post') OR (n.nspname = 'cron' AND p.proname = 'schedule'))
                    AND n.nspname = pg_catalog.split_part(v_obj, '.', 1)
-                   AND pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE')) THEN
+                   AND {CONDITION}) THEN
         v_k := v_k + 1;
         v_org := 'indetermine';
         BEGIN
           SELECT COALESCE(pg_catalog.string_agg(DISTINCT s.o, ',' ORDER BY s.o), 'indetermine') INTO v_org
           FROM (
             SELECT CASE WHEN a.grantee = 0 THEN 'public' WHEN a.grantee = v_moi THEN 'direct'
-                        WHEN pg_catalog.pg_has_role(current_user, a.grantee, 'USAGE') THEN 'appartenance' END AS o
+                        WHEN pg_catalog.pg_has_role(current_user, a.grantee, '{ORG_MODE}') THEN 'appartenance' END AS o
             FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
             CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))) a
-            WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND p.proname = pg_catalog.split_part(v_obj, '.', 2)
-              AND pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE')
+            WHERE n.nspname = pg_catalog.split_part(v_obj, '.', 1) AND p.proname = pg_catalog.split_part(v_obj, '.', 2){ORG_FILTRE}
               AND a.privilege_type = 'EXECUTE'
           ) s;
         EXCEPTION WHEN OTHERS THEN
@@ -654,6 +706,39 @@ BEGIN
     END;
   END LOOP;
 '@
+    # A-1 : schemas dont l'USAGE est atteignable, nommes seulement quand une fonction interdite est refusee (le compte d'echecs est deja pose).
+    $usage = @'
+  IF pg_catalog.strpos(v_d, '[[EXECUTE|') > 0 THEN
+    BEGIN
+      FOR v_s IN SELECT s.oid AS ident, s.nspname::text AS nom FROM pg_catalog.pg_namespace s
+                 WHERE s.nspname IN ('net', 'cron')
+                   AND EXISTS (SELECT 1 FROM pg_catalog.pg_roles r
+                               WHERE pg_catalog.pg_has_role(current_user, r.oid, 'MEMBER')
+                                 AND pg_catalog.has_schema_privilege(r.oid, s.oid, 'USAGE'))
+                 ORDER BY s.nspname
+      LOOP
+        SELECT COALESCE(pg_catalog.string_agg(DISTINCT x.o, ',' ORDER BY x.o), 'indetermine') INTO v_org
+        FROM (
+          SELECT CASE WHEN a.grantee = 0 THEN 'public' WHEN a.grantee = v_moi THEN 'direct'
+                      WHEN pg_catalog.pg_has_role(current_user, a.grantee, 'MEMBER') THEN 'appartenance' END AS o
+          FROM pg_catalog.pg_namespace m
+          CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE(m.nspacl, pg_catalog.acldefault('n', m.nspowner))) a
+          WHERE m.oid = v_s.ident AND a.privilege_type = 'USAGE'
+        ) x;
+        v_d := v_d || ' [[USAGE|' || v_s.nom || '|' || v_org || ']]';
+      END LOOP;
+    EXCEPTION WHEN OTHERS THEN
+      v_k := v_k + 1;
+      v_d := v_d || ' [[NONEVALUABLE|USAGE|' || SQLSTATE || ']]';
+    END;
+  END IF;
+'@
+    if ($ToleranceA1) {
+        $fonctions = $fonctions.Replace('{CONDITION}', $script:ConditionExecuteA1).Replace('{ORG_MODE}', 'MEMBER').Replace('{ORG_FILTRE}', '')
+    } else {
+        $fonctions = $fonctions.Replace('{CONDITION}', "pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE')").Replace('{ORG_MODE}', 'USAGE').Replace('{ORG_FILTRE}', "`n              AND pg_catalog.has_function_privilege(current_user, p.oid, 'EXECUTE')")
+        $usage = ''
+    }
     $fin = @'
   BEGIN
     FOR v_s IN SELECT n.oid AS ident, n.nspname::text AS nom FROM pg_catalog.pg_namespace n
@@ -702,10 +787,11 @@ $nils_diag$;
         $debut.Replace('{ATTRIBUTS}', $attributs).Replace('{ROLES}', $roles)
         (New-PgDiagObjets -Controle 'RELATION' -Objets $script:RelationsInterdites -PrivTable 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER' -PrivColonne 'SELECT,INSERT,UPDATE,REFERENCES')
         $fonctions.Replace('{FONCTIONS}', $fct)
+        $usage
         (New-PgDiagObjets -Controle 'CONFIG' -Objets $script:ObjetsConfiguration -PrivTable 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER' -PrivColonne 'INSERT,UPDATE,REFERENCES')
         $fin.Replace('{CREATION}', $crea)
     )
-    return (($parts -join "`n") -replace "`r", '')
+    return ((@($parts | Where-Object { $_ }) -join "`n") -replace "`r", '')
 }
 
 function New-PgVerdictG4 {
@@ -756,6 +842,7 @@ function Get-PgDiagG4 {
             elseif ($c -ceq 'RELATION') { $ok = ($script:RelationsInterdites -ccontains $o) }
             elseif ($c -ceq 'EXECUTE') { $ok = ($script:FonctionsInterdites -ccontains $o) }
             elseif ($c -ceq 'CONFIG') { $ok = ($script:ObjetsConfiguration -ccontains $o) }
+            elseif ($c -ceq 'USAGE') { $ok = ($script:SchemasFonctions -ccontains $o) }
             elseif ($c -ceq 'CREATE') { $ok = $true; $o = Format-PgNomSchema -Nom $o }
             elseif ($c -ceq 'NONEVALUABLE') { $ok = (($script:ControlesG4 -ccontains $o) -and ($g -cmatch '^[0-9A-Z]{5}\z')) }
             elseif ($c -ceq 'TRONQUE') { $ok = (($o -ceq 'CREATE') -and ($g -cmatch '^[0-9]{1,6}\z')) }
@@ -782,7 +869,7 @@ function Format-PgLigneG4 {
 function New-PgEnveloppe {
     # P7, P8, P12, P14 : BEGIN [READ ONLY] ; delais ; diagnostic G4, garde, verdict ; contenu (octets exacts) ; COMMIT ou ROLLBACK. Rend les octets envoyes a psql.
     # C6 : une sentinelle (SET LOCAL nils.enveloppe = nonce, puis un bloc DO qui la relit apres le contenu) detecte un contenu qui aurait ferme la transaction.
-    param([string]$Role, $Ident, $Delais, [bool]$LectureSeule, [bool]$Annuler, [byte[]]$Contenu, [bool]$Long, [string[]]$Creation = @(), [string]$Nonce)
+    param([string]$Role, $Ident, $Delais, [bool]$LectureSeule, [bool]$Annuler, [byte[]]$Contenu, [bool]$Long, [string[]]$Creation = @(), [string]$Nonce, [bool]$ToleranceA1 = $false)
     if ($Nonce -cnotmatch '^[0-9a-f]{32}$') { Stop-PgTech 'enveloppe : nonce invalide.' }
     $st = $(if ($Long) { $Delais.Executer } else { $Delais.Statement })
     $pre = $(if ($LectureSeule) { "BEGIN READ ONLY;`n" } else { "BEGIN;`n" })
@@ -790,8 +877,8 @@ function New-PgEnveloppe {
     $pre += "SET LOCAL statement_timeout = '" + $st + "s';`n"
     $pre += "SET LOCAL lock_timeout = '" + $Delais.Lock + "s';`n"
     $pre += "SET LOCAL idle_in_transaction_session_timeout = '" + $Delais.Idle + "s';`n"
-    $pre += (New-PgDiagG4 -Creation $Creation) + "`n"
-    $pre += (New-PgGarde -Role $Role -IdPresent $Ident.Present -IdAbsent $Ident.Absent -Creation $Creation) + "`n"
+    $pre += (New-PgDiagG4 -Creation $Creation -ToleranceA1:$ToleranceA1) + "`n"
+    $pre += (New-PgGarde -Role $Role -IdPresent $Ident.Present -IdAbsent $Ident.Absent -Creation $Creation -ToleranceA1:$ToleranceA1) + "`n"
     $pre += (New-PgVerdictG4) + "`n"
     $pre += "SET LOCAL nils.enveloppe = '" + $Nonce + "';`n"
     $fin = $(if ($Annuler) { 'ROLLBACK' } else { 'COMMIT' })
@@ -1134,7 +1221,8 @@ function Invoke-PgAcces {
             if (-not $lecture) { $creation = @($pol.Creation[$Cible]) }
             $nonce = New-PgNonce
             if ($null -ne $script:Ctx) { $script:Ctx.Secrets += $nonce }
-            $stdin = New-PgEnveloppe -Role $role -Ident $pol.Identite[$Cible] -Delais $pol.Delais -LectureSeule $lecture -Annuler $annuler -Contenu $octets -Long $long -Creation $creation -Nonce $nonce
+            $tolerance = ($script:OperationsToleranceA1 -ccontains $Operation)
+            $stdin = New-PgEnveloppe -Role $role -Ident $pol.Identite[$Cible] -Delais $pol.Delais -LectureSeule $lecture -Annuler $annuler -Contenu $octets -Long $long -Creation $creation -Nonce $nonce -ToleranceA1 $tolerance
             $tmo = ($(if ($long) { $pol.Delais.Executer } else { $pol.Delais.Statement }) + 30) * 1000
             $script:Ctx.NbSql++
             $r = & $exec @{ Mode = 'sql'; Exe = $pol.Psql; Args = ('-X -w -q -v ON_ERROR_STOP=1 -P pager=off -f - service=' + $svc.Service); Env = $envP; Stdin = $stdin; TimeoutMs = $tmo }
