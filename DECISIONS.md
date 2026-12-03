@@ -2813,4 +2813,19 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - [V POSÉIDON, dépôt et catalogue] : seul lecteur dépendant du bail `carnet_lire_pour_tour` ; nuit Mnémo et pilote excluent les sessions SYNTH-E1 ; ni `pg_cron` ni `pg_net` ; `cron.job` non lisible. **Après l'échéance, ne réserver aucun tour sur ces sessions** (le retour arrière s'arrêterait). Non vérifiés : Hermes, PSYCHÉ, n8n hors périmètre, tâches du poste.
 - **Écarts de POSÉIDON** : listage depuis la racine ; début tronqué d'une constante de jeton d'un cas de banc ouvert affiché dans sa session, recopié nulle part.
 - **Lancé** (priorités D-248, local) : outil de publication étendu à `C8GrPyxjt2ZQcyGs` (DEVOS, B-d) ; plan de la conversation sur le graphe, dont l'anti-recopie et `cc2.sources` (ATHÉNA, B-e) ; cas J1 à J3 de la mesure hybride (QUALYS).
+
+## D-251. Refus superflu en HYB-J : relance sans l'action (doctrine §3)
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS.
+- **Action refusée** : commande Bash de deux listages (`qualification` et `C:\NILS\laboratory\F00`) lancée par QUALYS pour choisir où ranger les attendus. **Motif affiché** : refus de permission, sans autre raison.
+- **Justification** : (a) superflue : ZEUS désigne le dossier ; `F00` hors mandat ; (b) aucune étape n'a besoin de ce listage ; (c) elle ne visait ni secret, droit, donnée, production, protection ; les corpus réservés n'étaient pas visés et restent exclus ; (d) aucune écriture distante ; (e) premier refus de la mission.
+- **Exclu** : ces deux listages et tout moyen d'en obtenir l'effet. Attendus rangés dans `C:\NILS\campagnes\_qualys\HYB-J\`.
+- À signaler à Kris au prochain compte rendu.
+
+## D-252. Plan de la conversation sur le graphe reçu (GR-06)
+
+- **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/GRAPHRAG/GR-06_conversation.md` (ATHÉNA, proposé).
+- [D ATHÉNA] : conducteur anti-recopie inchangé ; `C8…` doit émettre `cc2.sources` non restituables ; intention par les seuls émetteurs existants ; banc de 14 cas puis 12 tours. **Écarts lus dans le code** (effet non éprouvé) : G-1 (parcours `comprendre` conservé après demande d'exercice), G-2 (complément traduit en `sentrainer`), G-5 (`causes` vide converti en NULL). **P-0 bloquant** : toute fenêtre tant qu'APP-4 reste sur `main`. Budget serré (12 tours).
+- **Ouverts** : trois arbitrages de Kris.
+- **Écart d'ATHÉNA** : deux recherches depuis la racine.
 - **Écart de POSÉIDON** : deux recherches depuis la racine ; aucun contenu réservé.
