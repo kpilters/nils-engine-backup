@@ -2338,3 +2338,10 @@ Tenu par ZEUS. Une entrée par décision, sans réécriture des entrées passée
 - **Date** : 03/12/2026. **Consigné par** : ZEUS. Pièce : `preparation/CONVERGENCE_V2/V2-EXEC-2_rapport.md`.
 - [D HÉPHAÏSTOS, sorties de l'outil ; à contrôler par SECURITY] : `ahNoCB9QJL9cEMRG` publié, appelant « Appels » seul, conservation et connecteur coupés (état `b0a29afb…1acb`) ; `sTxAGrW9Zt5mpnQn` publié, nœuds, réglages et appelants inchangés (état `6236dcdf…928e`). Aucun refus, aucune restauration. Sauvegardes vérifiées ; références de restauration non consommées. Nos cinq workflows inactifs.
 - Non prouvé : que l'appel aboutisse à l'exécution.
+
+## D-185. SEC-V2-POST2 : R1 et R2 conformes ; GO des trois tours synthétiques
+
+- **Date** : 03/12/2026. **Décideur** : ZEUS, sur autorisation de Kris D-173 (R1 : « Puis au plus trois tours de conversation synthétiques »). Pièce : `SEC-V2-POST2_avis.md`.
+- **Avis** [D SECURITY] : R1 et R2 conformes ; restauration possible au vu des préalables ; tours R1 autorisés ; tour mémoire, emplacement stable et connecteur maintenu bloqués.
+- **GO des tours** : conditions de `SEC-V2-PUB_avis.md` §6 (2 à 8) et de `SEC-V2-POST2_avis.md` §3 reprises en entier. HÉPHAÏSTOS seul, recette. Références `GO_CAMP_V2R1_SIM`, `_A`, `_B`, `_C` ; campagne temporaire hors dépôt `CAMP-QR-02`, `ENV-QUALYS`, candidat v0.4.2-r, une passe `redaction` ; **trois tours au plus, échecs compris**, un par lancement, lecture de l'exécution du conducteur entre deux ; fenêtre de 30 minutes au plus ; arrêt au premier refus ou à la première erreur.
+- **Messages** : synthétiques, de nature à déclencher `eos.rechercher` (pas `eos.consulter`, non publié).
