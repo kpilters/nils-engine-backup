@@ -1,0 +1,291 @@
+NILS RAC-D5b — tests hors ligne — 267/267 OK, 0 KO — node v22.22.3
+NON EXÉCUTÉ D2-10 : suites héritées (V04_2R, V04_2R_RC) non lancées : elles lisent le fichier de workflow du candidat (exclu, D-394) ou des exports de workflow
+NON EXÉCUTÉ mutations de QUALYS (RAC-A1b §6, G10)
+NON EXÉCUTÉ B4 (après lecture de F1)
+NON EXÉCUTÉ aucune empreinte, aucun manifeste, aucun code E15 (D-421)
+
+## base et banc
+[OK] les sources de base des trois nœuds redonnent le texte de l'extraction (D-407)  — 45.js, 49.js, 50.js
+[OK] [A1d] constantes livrées : les six à « desactive », une seule définition chacune
+[OK] candidat/noeuds : fichiers écrits identiques à l'assemblage des sources
+[OK] code neuf : aucun fragment interdit ; module sans dépendance, horloge ni réseau
+[OK] SEC-RAC-S1 §2.1 : fetch et tout client HTTP fournis au code évalué lèvent une erreur  — 15 essais
+## D2-1 constantes éteintes : identique à la base
+[OK] toutes phrases du banc × états de session × formes de l'extension v04 : les trois nœuds rendent la sortie de la base  — 1785 tours, 4725 comparaisons
+[OK] statuts et pannes simulés (vide, indisponible, erreur, refus, identité, mélange) : identique à la base  — 35 comparaisons
+[OK] SEULS ÉCARTS ADMIS (garde du §5), publiés un à un : un « texte_valide » non servable change la sortie même constantes éteintes  — ["restitution_autorisee false / voie directe : v0.4 Validation et restitution","restitution_autorisee false / rédaction : Préparer la rédaction + v0.4 Validation et restitution","champ absent (forme du résultat calendrier hérité, run_tests_hors_ligne.js l. 879) / voie directe : v0.4 Validation et restitution","champ absent (forme du résultat calendrier hérité, run_tests_hors_ligne.js l. 879) / rédaction : Préparer la rédaction + v0.4 Validation et restitution","nul / voie directe : v0.4 Validation et restitution","nul / rédaction : Préparer la rédaction + v0.4 Validation et restitution","chaîne \"true\" / voie directe : v0.4 Validation et restitution","chaîne \"true\" / rédaction : Préparer la rédaction + v0.4 Validation et restitution","mélange / voie directe : v0.4 Validation et restitution","mélange / rédaction : Préparer la rédaction + v0.4 Validation et restitution","sources vides / voie directe : v0.4 Validation et restitution","sources vides / rédaction : Préparer la rédaction + v0.4 Validation et restitution"]
+[OK] D2-2 : seuls les trois nœuds v0.4 permis ont un code neuf ; les autres nœuds exécutés sont ceux de l'extraction  — par construction du banc (E.X lit l'extraction) ; empreintes dans MANIFESTE
+## D2-11 Calendrier au pluriel (RAC-A1b §1)
+[OK] positif : Quelles compétitions dans le 33 en mai ?
+[OK] positif : Y a-t-il des compétitions séniors dans le 33 en mai ?
+[OK] positif : Quelles compétitions en juin dans le 64 ?
+[OK] positif : Mes prochaines compétitions ?
+[OK] positif : Quand sont les prochains tournois ?
+[OK] positif : Trouve moi des épreuves en juin
+[OK] positif : Il y a des tournois ?
+[OK] positif : Est-ce qu'il y a des compètes ?
+[OK] positif : Quand ont lieu les épreuves ?
+[OK] positif : Donne moi la liste des grands prix
+[OK] positif : Tournois en juillet
+[OK] positif : Et les compétitions ?
+[OK] négatif : Les compétitions me stressent
+[OK] négatif : J'ai gagné deux tournois
+[OK] négatif : Comment préparer mes prochaines compétitions ?
+[OK] négatif : Un programme pour mes prochains tournois
+[OK] négatif : Analyse mes dernières compétitions
+[OK] négatif : Pas besoin des compétitions
+[OK] négatif : Les compétitions de mon fils
+[OK] négatif : Il y a des tournois
+[OK] négatif : Quels résultats dans les tournois en mai
+[OK] négatif : Je ne veux plus les tournois en juin
+[OK] négatif : Mes tournois passés en mai
+[OK] négatif : Quelles compétitions pour travailler ?
+[OK] refus actif du Calendrier : aucun appel
+[OK] trois appels déjà choisis : entrée inchangée (module)
+[OK] placé après un appel EOS de suivi, sinon en tête ; opérations de sujet remplacées, non cumulées
+[OK] message au singulier : sortie identique à la base
+[OK] recalcul du registre, du thème, de la demande simple et du sujet : identique à la base gelée quand le Calendrier est seul  — 12 cas
+[OK] recopies de la base (normalisation et motifs) présentes à l'identique dans le nœud gelé extrait
+[OK] constat A1b §1 : l'alternative « gp » de la base ne correspond jamais  — confirmé : « Le prochain gp ? » n'appelle rien
+## D2-3 suite elliptique (RAC-A1b §2 et §3)
+[OK] positif : et dans le 92 ?
+[OK] positif : Dans le 64 ?
+[OK] positif : Et en juin ?
+[OK] positif : Et au golf de Valmorin ?
+[OK] positif : Sinon dans le 2A ?
+[OK] positif : Et sinon aussi dans le département 974 en mai ?
+[OK] positif : Le mois prochain ?
+[OK] positif : Et ce mois-ci
+[OK] positif : Et la semaine prochaine ?
+[OK] positif : Et le week-end prochain ?
+[OK] négatif : et dans le 92 ? [session neuve]
+[OK] négatif : Et mon putting ? [calendrier]
+[OK] négatif : Non, pas dans le 92 [calendrier]
+[OK] négatif : Et dans le 92, tu analyses ma carte ? [calendrier]
+[OK] négatif : Merci [calendrier]
+[OK] négatif : D'accord [calendrier]
+[OK] négatif : Et en 92 ? [calendrier]
+[OK] négatif : Et à Bordeaux ? [calendrier]
+[OK] négatif : Et dans le 99 ? [calendrier]
+[OK] négatif : Je suis dégoûté, et en juin ? [calendrier]
+[OK] négatif : et dans le 92 ? [data]
+[OK] négatif : et dans le 92 ? [eos]
+[OK] négatif : et dans le 92 ? [merite]
+[OK] négatif : et dans le 92 ? [mental]
+[OK] négatif : et dans le 92 ? [regles]
+[OK] négatif : Et en juin ? [calendrier+data]
+[OK] négatif : Et au golf de Valmorin en juin ? [calendrier+data]
+[OK] négatif : et dans le 92 ? [calendrier, refus]
+[OK] négatif : Et dans le 92, pas d'exercice [calendrier]
+[OK] sujet combiné calendrier+data : le lieu relance
+[OK] C-03 : un appel au tour 2, historique transmis, sujet gardé
+[OK] C-04a (détour sans compétence) relance ; C-04b (détour golf) ne relance pas
+[OK] X-01 puis « et dans le 92 ? » : relance, sujet inchangé ; X-01 puis « et en juin ? » : aucune
+[OK] X-03 : calendrier.rechercher, jamais data
+[OK] plus de 12 mots : aucune relance
+## D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)
+[OK] admise : Où j'en suis au Mérite ?
+[OK] admise : Mon classement au Mérite
+[OK] admise : où j’en suis au mérite
+[OK] admise : Où est-ce que j'en suis au Mérite ?
+[OK] admise : Quel est mon classement au Mérite ?
+[OK] aucun appel : Le Mérite, c'est injuste
+[OK] aucun appel : Mon swing mérite-t-il d'être revu ?
+[OK] aucun appel : Où est classée Ysolde Vantabrique ?
+[OK] aucun appel : Où en est Ysolde Vantabrique au Mérite ?
+[OK] aucun appel : Mon classement au Mérite d'Ysolde Vantabrique
+[OK] aucun appel : Qui est juste devant moi ?
+[OK] aucun appel : Donne-moi le classement du Mérite
+[OK] aucun appel : Compare mon classement au Mérite avec le sien
+[OK] aucun appel : Et au Mérite ?
+[OK] aucun appel : Et l'an dernier ?
+[OK] est_moi faux, identité absente, fiche différente : aucun appel
+[OK] refus visant le Mérite, plafond d'appels : aucun appel
+[OK] D2-5 : aucun nom ni identifiant dans les paramètres
+[OK] texte validé du Mérite transmis à la rédaction « à reprendre sans le changer », jusque dans la requête construite
+## RAC-A1 §7 « à prouver » : contrôles gelés « Valider » et « Contrôle du conducteur » sur le Mérite
+[OK] chiffres repris du texte validé : acceptés
+[OK] [A1d] nombre absent à deux chiffres ou plus : non servi (T1 : texte validé servi à la place, statut ok)
+[OK] nombre absent à UN chiffre : bloqué
+[OK] nombre absent dans une phrase à verbe de conseil (« compte sur… ») : bloqué
+## D2-6 conduite des statuts
+[OK] [A1d] Calendrier vide avec analyse : le tour répond (T2 : texte validé puis le reste), un seul essai, l'analyse n'est pas dégradée
+[OK] [A1d] Calendrier indisponible avec analyse : le tour répond (T2 : phrase du Calendrier puis le reste), un seul essai, l'analyse n'est pas dégradée
+[OK] [A1d] Calendrier erreur avec analyse : le tour répond (T2 : phrase du Calendrier puis le reste), un seul essai, l'analyse n'est pas dégradée
+[OK] [A1d] Calendrier refus avec analyse : le tour répond (T2 : phrase du Calendrier puis le reste), un seul essai, l'analyse n'est pas dégradée
+[OK] [A1d] Calendrier identiteIncoherente avec analyse : le tour répond (T2 : phrase du Calendrier puis le reste), un seul essai, l'analyse n'est pas dégradée
+[OK] [A1d] Calendrier melange avec analyse : le tour répond (T2 : phrase du Calendrier puis le reste), un seul essai, l'analyse n'est pas dégradée
+[OK] Calendrier ok et vide seuls : texte validé servi sans modèle
+## D2-7 chiffre hors « texte_valide » jamais servi (rédaction scriptée)
+[OK] nombre inventé à deux chiffres ou plus, phrase simple : jamais servi
+[OK] nombre inventé à un chiffre : jamais servi
+[OK] nombre inventé dans une phrase à verbe de conseil : jamais servi
+## D2-9 aucun appel de modèle ajouté
+[OK] sur les parcours, le nombre de rédactions avec les six constantes allumées ne dépasse jamais celui de la base  — 102 tours comparés
+## D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)
+[OK] directe : sources toutes true : texte servi, la garde n'agit pas, sortie identique à la base
+[OK] directe : false (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : false (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : champ absent (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : champ absent (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : nul (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : nul (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : chaîne "true" (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : chaîne "true" (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : mélange (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : mélange (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : sources vide (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : sources vide (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : sources absentes (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] directe : sources absentes (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : sources toutes true : texte servi, la garde n'agit pas, sortie identique à la base
+[OK] redaction : false (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : false (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : champ absent (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : champ absent (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : nul (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : nul (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : chaîne "true" (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : chaîne "true" (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : mélange (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : mélange (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : sources vide (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : sources vide (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : sources absentes (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] redaction : sources absentes (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : sources toutes true : texte servi, la garde n'agit pas [A1d : motif de restitution_gabarit admis]
+[OK] merite : false (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : false (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : champ absent (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : champ absent (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : nul (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : nul (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : chaîne "true" (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : chaîne "true" (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : mélange (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : mélange (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : sources vide (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : sources vide (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : sources absentes (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] merite : sources absentes (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle
+[OK] garde sans extension v04 et avec v04.v = 1 : active
+[OK] texte apporté par un appel complémentaire : même garde
+[OK] repli : les opérations écrites par le code restent dans delta
+## D2-12 Mérite indisponible (RAC-A1b §4)
+[OK] M-00 : aucun appel, réponse égale à la phrase fixe, même si la rédaction scriptée donne un rang
+[OK] Mérite choisi, retour indisponible : phrase fixe
+[OK] Mérite choisi, retour refus : phrase fixe
+[OK] Mérite choisi, retour erreur : phrase fixe
+[OK] retour Mérite situation : sortie inchangée par le repli
+[OK] retour Mérite vide : sortie inchangée par le repli
+[OK] négatif : Le Mérite, c'est injuste
+[OK] négatif : Mon swing mérite-t-il d'être revu ?
+[OK] négatif : Où est classée Ysolde Vantabrique ?
+[OK] négatif : Qui est juste devant moi ?
+[OK] autre compétence appelée au tour : phrase ajoutée, le reste servi (module)
+## D2-13 chaque constante agit seule ; sans v04.v = 2, rien
+[OK] pluriel_calendrier seule : n'agit que sur son cas
+[OK] relance_calendrier seule : n'agit que sur son cas
+[OK] [A1d] merite_soi seule : n'agit nulle part
+[OK] merite_repli seule : n'agit que sur son cas
+[OK] boutons_calendrier seule : n'agit que sur son cas
+[OK] sans extension v04, v = 1 ou drapeaux en erreur : les règles §1 à §4 ne changent rien  — 15 tours
+[OK] selection_v04 et debrief_v04 éteints ou allumés : les règles s'appliquent
+[OK] constante inconnue : sans effet
+## D2-14 exception injectée
+[OK] §1 à §3 : l'entrée est rendue (même objet)
+[OK] §4 : l'entrée est rendue
+[OK] §5.3 : repli
+[OK] §5.2 : filtrage impossible : plus aucun résultat dans la requête (échec fermé)
+## parcours N0 de RAC-Q1 : version jouable (ORCHESTRATION §4)
+[OK] C-01
+[OK] C-02
+[OK] C-03
+[OK] C-06
+[OK] C-07
+[OK] X-02
+[OK] G-01
+[OK] G-02
+[OK] G-03
+[OK] M-00
+## E-9 à E-11 (RAC-A1d §5)
+[OK] E-9 : « J'ai gagné deux tournois en mai » : aucun appel
+[OK] E-9 : ancrée au début : Des tournois en juin ?
+[OK] E-9 : ancrée au début : Compétitions dans le 33 ?
+[OK] E-9 : ancrée au début : Et les tournois en mai ?
+[OK] E-9 : ancrée au début : Mes compètes dans le 64
+[OK] E-9 : non ancrée : Je pense à des tournois en mai
+[OK] E-9 : non ancrée : Sinon les tournois en mai
+[OK] E-9 : non ancrée : Et pour les tournois en mai
+[OK] E-10 : « Au golf d'Evian ? » : relance
+[OK] E-10 : aucune relance : Et au golf de Valmorin et mon putting ?
+[OK] E-10 : aucune relance : Au golf de Valmorin mais je
+[OK] E-10 : aucune relance : Au golf de mon ami
+[OK] E-10 : aucune relance : Au golf de Valmorin comment
+[OK] E-10 : aucune relance : Au golf du Lac ?
+[OK] E-10 : un mot qui commence comme un mot exclu reste admis (« Montjoie »)
+[OK] E-11 : les quatre formes : sans restitution, aucun appel ; M-00 : phrase fixe
+## G1 à G10 restitution_gabarit (RAC-A1d §4)
+[OK] libellés du Product Owner, au mot près
+[OK] G1 : les quatre essais publiés KO par RAC-D sont rejoués plus haut avec le même attendu « non servi » (D2-7 et RAC-A1 §7)  — 4/4
+[OK] G2 Mérite : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle
+[OK] G2 Mérite, rédaction avec « fait » forgé : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle
+[OK] G2 Mérite partiel : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle
+[OK] G2 Mérite partiel, rédaction avec « fait » forgé : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle
+[OK] G2 Calendrier non direct : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle
+[OK] G2 Calendrier non direct, rédaction avec « fait » forgé : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle
+[OK] G2 Calendrier partiel : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle
+[OK] G2 Calendrier partiel, rédaction avec « fait » forgé : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle
+[OK] G2 : voie directe : même texte, choix du texte servi, delta réduit à ce que le code a écrit
+[OK] G3 : Calendrier vide non direct, « il n'y a pas de compétitions prévues » jamais servi (T1)
+[OK] G4 calendrier indisponible : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)
+[OK] G4 merite indisponible : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)
+[OK] G4 calendrier erreur : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)
+[OK] G4 merite erreur : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)
+[OK] G4 calendrier refus : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)
+[OK] G4 merite refus : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)
+[OK] G4 calendrier identiteIncoherente : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)
+[OK] G4 merite identiteIncoherente : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)
+[OK] G4 calendrier melange : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)
+[OK] G4 merite melange : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)
+[OK] G5 : X-01, recopie exacte plus analyse aux nombres citables : texte validé une seule fois, analyse gardée
+[OK] G5 : « Il reste 7e place. » : reste remplacé, texte validé intact
+[OK] G5 : « Compte sur 873 inscrits. » : reste remplacé, texte validé intact
+[OK] G5 : « Compte 37 sur ce point. » : reste remplacé, texte validé intact
+[OK] G5 : « Compte sur 13 balles. » (nombre du seul texte de gabarit) : reste remplacé, texte validé intact
+[OK] G5 : au remplacement, delta réduit au code et au fait « derniere_analyse_carte » de « Sortie »
+[OK] G5 : T2, Mérite sans texte servable avec une autre compétence : une seule phrase Mérite (module)
+[OK] G6 : delta filtré au module : un « fait derniere_analyse_carte » forgé est retiré, celui de « Sortie » reste
+[OK] G6 : T3, nombres citables gardés à l'identique (sortie égale à la constante éteinte)
+[OK] G6 : T3, « Compte 37 sur ce point. » : repli, phrase « nombre non autorisé » ; delta sans rien de la rédaction
+[OK] G6 : T3, « Sur ta carte, la valeur est 37. » : repli, phrase « nombre non autorisé » ; delta sans rien de la rédaction
+[OK] G6 : T3, « Compte sur 7 balles. » : repli, phrase « nombre non autorisé » ; delta sans rien de la rédaction
+[OK] G7 : émotion avec Calendrier : le conseil sans nombre reste servi, après le texte validé
+[OK] G7 : douleur (réponse rédigée) avec Calendrier : le conseil sans nombre reste servi, après le texte validé
+[OK] G7 constat N-1 : douleur avec demande simple : voie directe gelée, aucune rédaction, aucun conseil (comme à la base)  — CONSTAT : voie directe, réponse = texte du Calendrier seul
+[OK] G8 : constantes éteintes : les trois nœuds rendent les sorties de RAC-D (phrases × états × formes v04)  — 4725 comparaisons
+[OK] G8 : constantes éteintes : identique à RAC-D sur les parcours, les statuts simulés et les textes non servables  — 241 comparaisons
+[OK] G8 : merite_soi actif seul : aucun appel Mérite, rien d'ajouté à la rédaction
+[OK] restitution_gabarit seule : tours sans gabarit ni carte lue : sortie inchangée  — 39 tours
+[OK] sans extension v04, v = 1 ou drapeaux en erreur : restitution_gabarit n'agit pas
+[OK] la garde a replié : la règle ne fait rien
+[OK] la recopie a replié : la règle ne fait rien
+[OK] résultat « memoire » ignoré : un Calendrier avec carnet reste en T1 (module)
+[OK] G9 : exception injectée sur la règle : repli sans texte ni delta de la rédaction
+[OK] G9 : motif de douleur recopié à l'identique du nœud gelé « Valider »
+## B1 à B3 boutons du Calendrier (RAC-A1c §1)
+[OK] B1 : Les 10 suivantes
+[OK] B1 : Par golf
+[OK] B1 : 18 trous
+[OK] B1 : Autour de moi
+[OK] B1 : Comment je m'inscris ?
+[OK] B1 : Les départs sont sortis ?
+[OK] B1 : après un tour Calendrier réel (conversation)
+[OK] B2 : session neuve, autre thème, thème combiné, refus : aucun appel dû à la règle  — 30 cas
+[OK] B2 : entrée noyée dans une phrase, émotion, refus du tour : aucun appel dû à la règle
+[OK] B3 : constante éteinte : sortie identique à la base  — 18 comparaisons
+## CC-1 du Calendrier : construction et refus (RAC-A1c §2, §5 D4-A)
+[OK] champs du CC-1 ; session d'identité ; session conversationnelle absente ; aucun membre
+[OK] paramètres : { message } seul ; historique : 6 au plus, les derniers ; entrées non modifiées
+[OK] refus : aucun CC-1 (identité absente, data_autorisee différent de true, session_fanzone absente)  — 9 cas
+[OK] appel illisible : refus, aucun CC-1

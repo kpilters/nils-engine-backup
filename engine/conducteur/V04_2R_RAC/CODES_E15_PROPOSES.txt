@@ -1,0 +1,5 @@
+# PROPOSITION (non appliquee) : codes des trois noeuds RAC-D, constantes livrees desactive. Aucun workflow candidat n'est assemble (D-394).
+# A ajouter seulement apres qualification par QUALYS. CODES_ADMIS_E15.txt n'est ni lu ni modifie.
+ea2cff9861d905746ff090358e8818269f9f11001d0df7080c7b957082d70675  Comprendre et sélectionner  v0.4.2-r-rac
+6dd4398225cc8415cc054e8f5ab64fb277ccbd06d0ab3da4742b7d39083658e5  Préparer la rédaction  v0.4.2-r-rac
+6f4653d495508cbf51ce814d1a56cf9e56ec8b72a28addb3018727062d5e9536  v0.4 Validation et restitution  v0.4.2-r-rac

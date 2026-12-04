@@ -1,0 +1,22 @@
+{
+ "conditions": {
+  "combinator": "and",
+  "conditions": [
+   {
+    "leftValue": "={{ $json.complement.accepte === true }}",
+    "operator": {
+     "operation": "true",
+     "singleValue": true,
+     "type": "boolean"
+    }
+   }
+  ],
+  "options": {
+   "caseSensitive": true,
+   "leftValue": "",
+   "typeValidation": "loose",
+   "version": 1
+  }
+ },
+ "options": {}
+}
