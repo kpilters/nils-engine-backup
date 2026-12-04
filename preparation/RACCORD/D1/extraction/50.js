@@ -1,0 +1,1556 @@
+// ---- modules v0.4 intégrés (sources : V04_1/src, empreintes dans MANIFESTE) ----
+const __mods = {};
+const __req = n => { if (!(n in __mods)) throw new Error("V04 : module absent " + n); return __mods[n]; };
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.2-r-cand — drapeaux (contrat v0.4 §2). Module pur, sans dépendance.
+// Le champ d'extension « v04 » de l'appel porte { v: 2, drapeaux, qualification }. Absent, ou v04.v ≠ 2 : contrat v0.3.2 strict, aucun drapeau lu.
+// L'enveloppe reste v = 1 : le nœud gelé « Lire l'appel » refuse v ≠ 1 et son code doit rester identique (V-0). Écart E-1 au contrat v0.4 §2, à arbitrer.
+// AV-1 / ENG-02 : 8e drapeau « controle_contexte » (faux par défaut, non réservé au banc) : garde v0.4 sur le carnet servi.
+// ENG-06 : 9e drapeau « selection_v04 » (faux par défaut, non réservé au banc) : corrections de sélection S-1 à S-4 (R-SEL-1, R-5.1), nœud « Comprendre et sélectionner ».
+// ENG-08 : 10e drapeau « chiffres_v04 » (faux par défaut, RÉSERVÉ AU BANC) : trace traces.v04.chiffres (chiffres citables et leur source, M8), nœud « v0.4 Validation et restitution ».
+// ENG-05 partie A (K-1 accordé, D-089) : 11e drapeau « debrief_v04 » (faux par défaut, NON réservé au banc) : sélection de « debrief » sur une demande explicite de débrief d'une partie ; mode fixé dans le code (DEBRIEF_APPEL, livré « desactive »).
+// ENG-09 (AV-1 v1.3, L-1, D-103 K3 accordé) : VERSION_DRAPEAUX @5, liste fermée de 16 (les 11 de @4 puis, dans l'ordre de L-1, les cinq nouveaux).
+//   ÉTAPE 1 (lots L, R, P) : « redaction_v04 » (R, non réservé au banc), « savoir_modele_v04 » (P, non réservé au banc, EXIGE redaction_v04), « mesures_latence_v04 » (L, non réservé au banc).
+//   ÉTAPE 2 (lots C, B), noms réservés dans la liste fermée mais NON LIVRÉS à l'étape 1 : « comprehension_v04 » (C), « effort_bas_banc » (B, RÉSERVÉ AU BANC). Allumés, ils sont refusés (drapeau_non_livre) : aucun comportement deviné, aucun drapeau muet.
+// Liste FERMÉE : un drapeau inconnu en v = 2 est une erreur d'appel (aucun comportement deviné).
+'use strict';
+const VERSION_DRAPEAUX = 'nils.v04.drapeaux@5';
+const DRAPEAUX = ['qualification', 'index_memoire', 'propositions_memoire', 'conseil_decider', 'eos_ouvert', 'conserver_texte_synthetique', 'aiguillage_seul', 'controle_contexte', 'selection_v04', 'chiffres_v04', 'debrief_v04',
+  'redaction_v04', 'savoir_modele_v04', 'comprehension_v04', 'mesures_latence_v04', 'effort_bas_banc'];
+// Drapeaux réservés au banc (chaine[0] === 'banc') : refusés hors banc.
+const BANC_SEUL = ['aiguillage_seul', 'conserver_texte_synthetique', 'chiffres_v04', 'effort_bas_banc'];
+// Drapeaux nommés par le contrat mais dont le comportement est livré à l'étape 2 : allumés, l'appel est refusé.
+const NON_LIVRES = ['comprehension_v04', 'effort_bas_banc'];
+// Prérequis : drapeau → drapeau exigé (AV-1 v1.3, L-1).
+const PREREQUIS = { savoir_modele_v04: 'redaction_v04' };
+
+function lireDrapeaux(appel) {
+  const a = appel || {};
+  const ext = a.v04 && typeof a.v04 === 'object' && !Array.isArray(a.v04) ? a.v04 : null;
+  const v2 = !!ext && ext.v === 2;
+  const d = {}; DRAPEAUX.forEach(k => { d[k] = false; });
+  const erreurs = [];
+  if (!v2) return { v2: false, d, actifs: [], erreurs, version: VERSION_DRAPEAUX };
+  const src = ext.drapeaux === undefined ? {} : ext.drapeaux;
+  if (src === null || typeof src !== 'object' || Array.isArray(src)) erreurs.push('drapeaux_non_objet');
+  else for (const [k, val] of Object.entries(src)) {
+    if (!DRAPEAUX.includes(k)) { erreurs.push('drapeau_inconnu:' + String(k).slice(0, 40)); continue; }
+    if (typeof val !== 'boolean') { erreurs.push('drapeau_non_booleen:' + k); continue; }
+    d[k] = val;
+  }
+  const banc = Array.isArray(a.chaine) && a.chaine[0] === 'banc';
+  for (const k of BANC_SEUL) if (d[k] && !banc) { erreurs.push('drapeau_banc_seul:' + k); d[k] = false; }
+  for (const k of NON_LIVRES) if (d[k]) { erreurs.push('drapeau_non_livre:' + k); d[k] = false; }
+  for (const [k, pre] of Object.entries(PREREQUIS)) if (d[k] && !d[pre]) { erreurs.push('drapeau_sans_prerequis:' + k); d[k] = false; }
+  return { v2: true, d, actifs: DRAPEAUX.filter(k => d[k]), erreurs, version: VERSION_DRAPEAUX };
+}
+module.exports = { lireDrapeaux, DRAPEAUX, BANC_SEUL, NON_LIVRES, PREREQUIS, VERSION_DRAPEAUX };
+
+__mods["./drapeaux.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.0-cand — trace d'aiguillage (contrat commun R4/AIG v2 §9, contrat v0.4 E3).
+// Construit traces.aiguillage à partir de la sélection CODE (A-0, nœud « Comprendre et sélectionner » inchangé)
+// et, si qualifié, du signal JEV (A-1). CORE choisit : le signal n'ajoute que des indices tracés, jamais une autorité.
+// Module pur, aucun appel, aucune écriture.
+'use strict';
+const VERSION_AIGUILLAGE = 'nils.v04.aiguillage@1';
+// Liste FERMÉE des versions de qualification JEV acceptées. VIDE tant qu'aucune n'est qualifiée pour l'aiguillage (O-3).
+const QUALIFICATIONS_ACCEPTEES = [];
+const INTENTIONS = ['information', 'consultation_donnees', 'conseil', 'analyse', 'recit_partie', 'objectif_progression', 'operation_memoire', 'regle', 'conversation', 'clarification_reponse'];
+const DOMAINES = ['calendrier', 'merite', 'joueurs_clubs', 'regles', 'performances', 'debrief', 'technique', 'strategie', 'mental', 'progression', 'materiel', 'memoire', 'libre'];
+// Capacité → code commun (registre §8). Inconnue = 'inconnu' (tracé, jamais deviné).
+function codeDe(capacite, competence) {
+  const c = String(capacite || ''), k = String(competence || '');
+  if (/^calendrier\./.test(c) || k === 'calendrier') return 'calendrier';
+  if (/^(joueurs|clubs)\./.test(c) || k === 'recherche') return 'recherche';
+  if (/^merite\./.test(c) || k === 'merite') return 'merite';
+  if (/^regles\./.test(c) || k === 'regles') return 'regles';
+  if (/^(data|m2)\./.test(c) || k === 'data') return 'data';
+  if (/^debrief\./.test(c) || k === 'debrief') return 'debrief';
+  if (/^conseil\./.test(c) || k === 'conseil') return 'conseil';
+  if (/^eos\./.test(c) || k === 'eos') return 'eos';
+  if (/^memoire\./.test(c) || k === 'memoire') return 'memoire';
+  return 'inconnu';
+}
+const CONTEXTE_DE = { memoire: 'carnet', data: 'cartes', debrief: 'cartes' };
+
+function domaineDe(lc, codes) {
+  const L = (lc && lc.L) || {};
+  const sect = lc && lc.secteur;
+  if (codes.includes('calendrier')) return 'calendrier';
+  if (codes.includes('merite') || L.merite) return 'merite';
+  if (codes.includes('recherche')) return 'joueurs_clubs';
+  if (codes.includes('regles') || L.regles) return 'regles';
+  if (codes.includes('debrief')) return 'debrief';
+  if (codes.includes('data')) return 'performances';
+  if (L.mental) return 'mental';
+  if (codes.includes('eos') || codes.includes('conseil') || sect) return 'technique';
+  if (codes.includes('memoire')) return 'memoire';
+  return 'libre';
+}
+function intentionDe(lc, codes) {
+  const L = (lc && lc.L) || {};
+  if (L.incomprehension) return 'clarification_reponse';
+  if (codes.includes('calendrier') || codes.includes('recherche') || codes.includes('merite')) return 'information';
+  if (codes.includes('debrief')) return 'recit_partie';
+  if (codes.includes('data')) return codes.includes('eos') ? 'conseil' : 'analyse';
+  if (codes.includes('regles') || L.regles) return 'regle';
+  if (codes.includes('eos') || codes.includes('conseil') || (lc && lc.secteur)) return 'conseil';
+  return 'conversation';
+}
+
+// x : sortie de « Comprendre et sélectionner » (champs appels, lecture_code, refuses) ; qualification : signal facultatif de l'appel.
+function construireTrace(x, qualification, options) {
+  const opt = options || {};
+  const appels = Array.isArray(x && x.appels) ? x.appels : [];
+  const lc = (x && x.lecture_code) || {};
+  const q = qualification && typeof qualification === 'object' ? qualification : null;
+  const qVersion = q ? String(q.contrat || '') + '@' + String(q.version || '') : null;
+  const qConsommee = !!(q && q.qualifie === true && QUALIFICATIONS_ACCEPTEES.includes(qVersion) && opt.drapeau_qualification === true);
+  const competences = appels.map((a, i) => ({ code: codeDe(a.capacite, a.competence), capacite: a.capacite || null, role: i === 0 ? 'principale' : 'secondaire',
+    parametres: a.parametres && typeof a.parametres === 'object' ? a.parametres : {}, origine: a.complement ? 'complement' : 'code' }));
+  const codes = [...new Set(competences.map(c => c.code))];
+  const ctx = [...new Set(codes.map(c => CONTEXTE_DE[c]).filter(Boolean))];
+  if (Array.isArray(x && x.historique) && x.historique.length) ctx.push('historique');
+  const trace = {
+    version: VERSION_AIGUILLAGE,
+    intention: intentionDe(lc, codes),
+    domaine: domaineDe(lc, codes),
+    competences,
+    referents: Array.isArray(opt.referents) ? opt.referents : [],          // A-0 ne résout pas de référent : liste vide, jamais inventée
+    contexte_requis: ctx,
+    clarification: lc.L && lc.L.incomprehension ? { motif: 'incomprehension_signalee', bloquante: false } : null,
+    origine: qConsommee ? 'code+qualification' : 'code',
+    version_qualification: q ? qVersion : null,
+    qualification_consommee: qConsommee,
+    qualification_motif: !q ? 'absente' : (q.qualifie !== true ? 'non_qualifiee' : (!QUALIFICATIONS_ACCEPTEES.includes(qVersion) ? 'version_non_acceptee' : (opt.drapeau_qualification !== true ? 'drapeau_eteint' : 'consommee'))),
+    refuses: (Array.isArray(x && x.refuses) ? x.refuses : []).map(r => ({ capacite: r.capacite || null, motif: r.motif || null }))
+  };
+  if (qConsommee && q.champs && typeof q.champs === 'object') trace.indices_qualification = q.champs;   // indices tracés ; le choix des compétences reste celui du code
+  return trace;
+}
+module.exports = { construireTrace, codeDe, QUALIFICATIONS_ACCEPTEES, INTENTIONS, DOMAINES, VERSION_AIGUILLAGE };
+
+__mods["./aiguillage.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.0-cand — normaliseurs de classe 4 (contrat v0.4 §E8.2 ; O-4 : liste à soumettre).
+// Liste FERMÉE et versionnée. Un normaliseur extrait d'un appui les valeurs canoniques qu'il sait reproduire ;
+// la valeur finale proposée doit appartenir à cet ensemble (ou être une sous-chaîne littérale de l'appui, classe 1).
+'use strict';
+const VERSION_NORMALISEURS = 'nils.v04.normaliseurs@1';
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/\s+/g, ' ').trim();
+const UNITES = { zero: 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16 };
+const DIZAINES = { vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60 };
+
+// « vingt-cinq », « trente et un », « dix-huit », « soixante-dix » (jusqu'à 99, hors 80-99 complexes : quatre-vingt[s] géré)
+function nombresEcrits(texte) {
+  const mots = norm(texte).replace(/-/g, ' ').split(' ');
+  const out = new Set();
+  for (let i = 0; i < mots.length; i++) {
+    let v = null, j = i;
+    if (mots[i] === 'quatre' && /^vingts?$/.test(mots[i + 1] || '')) { v = 80; j = i + 1; }
+    else if (DIZAINES[mots[i]] != null) v = DIZAINES[mots[i]];
+    else if (mots[i] === 'dix' && ['sept', 'huit', 'neuf'].includes(mots[i + 1])) { v = 10 + UNITES[mots[i + 1]]; j = i + 1; }
+    else if (UNITES[mots[i]] != null) v = UNITES[mots[i]];
+    if (v == null) continue;
+    if (v >= 20) {
+      let k = j + 1; if (mots[k] === 'et') k++;
+      const s = mots[k];
+      if (s === 'dix' && ['sept', 'huit', 'neuf'].includes(mots[k + 1])) { v += 10 + UNITES[mots[k + 1]]; j = k + 1; }
+      else if (s && UNITES[s] != null && UNITES[s] < 17 && UNITES[s] > 0) { v += UNITES[s]; j = k; }
+    }
+    out.add(v);
+    i = j;            // les mots consommés ne produisent pas de valeur partielle (« vingt-cinq » ne donne pas aussi 5)
+  }
+  return out;
+}
+function nombresChiffres(texte) {
+  const out = new Set();
+  for (const m of String(texte || '').matchAll(/(\d+)(?:[.,](\d+))?/g)) out.add(Number(m[2] != null ? m[1] + '.' + m[2] : m[1]));
+  return out;
+}
+const N = {
+  nombre: t => new Set([...nombresEcrits(t), ...nombresChiffres(t)].map(String)),
+  duree_minutes: t => {
+    const out = new Set(); const n = norm(t).replace(/-/g, ' ');
+    for (const m of n.matchAll(/(\d+)\s*h\s*(\d+)?/g)) out.add(String(Number(m[1]) * 60 + Number(m[2] || 0)));
+    for (const m of n.matchAll(/(\d+)\s*(?:min|minutes?|mn)\b/g)) out.add(String(Number(m[1])));
+    for (const m of n.matchAll(/([a-z ]+?)\s*minutes?\b/g)) { const w = m[1].trim().split(' '); const vs = [...nombresEcrits(w.slice(-3).join(' '))]; if (vs.length) out.add(String(Math.max(...vs))); }
+    if (/\b(une|1) heure\b/.test(n)) out.add('60');
+    if (/\bune demi heure\b/.test(n)) out.add('30');
+    return out;
+  },
+  jour: t => { const n = norm(t); return new Set(['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'].filter(j => new RegExp('\\b' + j + 's?\\b').test(n))); },
+  frequence: t => {
+    const out = new Set(); const n = norm(t);
+    for (const m of n.matchAll(/(\S+)\s+fois\s+par\s+(jour|semaine|mois)/g)) {
+      const c = [...nombresEcrits(m[1]), ...nombresChiffres(m[1])][0];
+      if (c != null) out.add(c + '/' + m[2]);
+    }
+    for (const m of n.matchAll(/\b(chaque|tous les|toutes les)\s+(jour|jours|semaine|semaines|mois)\b/g)) out.add('1/' + m[2].replace(/s$/, ''));
+    if (/\bpar jour\b/.test(n) && !out.size) out.add('1/jour');
+    return out;
+  },
+  index: t => { const out = new Set(); const n = norm(t);
+    for (const m of n.matchAll(/(?:sous|moins de|en dessous de|a)\s+(\d+(?:[.,]\d+)?)/g)) out.add('sous ' + m[1].replace(',', '.'));
+    for (const m of n.matchAll(/(?:sous|moins de)\s+([a-z -]+)/g)) for (const v of nombresEcrits(m[1].split(' ').slice(0, 3).join(' '))) out.add('sous ' + v);
+    return out; }
+};
+const LISTE = Object.keys(N);
+// La valeur finale est-elle reproductible depuis l'appui par ce normaliseur ?
+function reproduit(appui, valeur, normaliseur) {
+  if (!LISTE.includes(normaliseur)) return { ok: false, motif: 'normaliseur_inconnu' };
+  const canon = norm(String(valeur)).replace(',', '.');
+  const vals = [...N[normaliseur](appui)].map(v => norm(v).replace(',', '.'));
+  return vals.includes(canon) ? { ok: true } : { ok: false, motif: 'valeur_non_reproduite', valeurs_reproductibles: vals.slice(0, 8) };
+}
+module.exports = { reproduit, LISTE_NORMALISEURS: LISTE, normaliser: norm, VERSION_NORMALISEURS, _N: N };
+
+__mods["./normaliseurs.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.0-cand — validation déterministe des propositions (contrat v0.4 §E8 ; contrat commun v2 §5, §6).
+// Distingue : intention comprise (sortie du modèle) / proposition valide (décision CORE) / opération exécutable (registre des opérations).
+// Ordre des contrôles : 1 schéma · 2 ancrage · 3 garde de retrait · 4 cible personnelle · 5 N2 (portée, cible oubliée, cible résolue)
+//                       · 6 transition · 7 disponibilité de l'opération · 8 plafond. Le premier échec fixe la décision.
+// N'écrit rien. Ne promeut jamais un plafond au-dessus de « differe ».
+'use strict';
+const { reproduit, normaliser } = require('./normaliseurs.js');
+const VERSION_VALIDATION = 'nils.v04.validation_propositions@1';
+const NATURES = ['declaration', 'revision', 'statut', 'oubli', 'restriction'];
+const PLAFONDS = ['aucun', 'session_seule', 'differe'];
+const STATUTS_CIBLES = ['actif', 'reporte', 'abandonne'];
+const TRANSITIONS = { actif: ['reporte', 'abandonne'], reporte: ['actif', 'abandonne'], abandonne: ['actif'], termine: [] };   // contrat commun v2 §5.4
+const RESTRICTIONS = ['oubli_session', 'ne_pas_mentionner', 'oublie_durablement', 'ne_pas_retenir'];
+// Registre des opérations RÉELLES disponibles (aucun ajout par ce module ; extensions référencées, contrat commun v2 §14).
+// mode 'simulateur' : opérations prospectives simulées (écart S6) — l'oubli total y est appliqué ; mode 'reel' : non exécutable.
+function disponibilite(p, mode) {
+  if (p.nature === 'oubli' && !p.ref) return mode === 'simulateur' ? { ok: true, prospectif: true } : { ok: false, motif: 'oubli_total_non_disponible_P6_P9' };
+  if (p.nature === 'statut' && p.statut_cible === 'termine') return { ok: false, motif: 'statut_termine_non_disponible' };
+  if (p.nature === 'restriction' && ['ne_pas_mentionner', 'ne_pas_retenir'].includes(p.nature_restriction)) return { ok: false, motif: 'restriction_durable_non_disponible', respect_session: true };
+  return { ok: true };
+}
+// Marqueurs de retrait / correction : SIGNAL DE RISQUE, jamais reconnaissance d'une annulation (DA-4).
+const MARQUEURS = /\b(non|pardon|en fait|laisse|laisse tomber|oublie ca|finalement|plutot|enfin non|attends)\b/g;
+// Tiers désignés génériquement (contrôle de cible, pas de compréhension).
+const TIERS = /\b(mon|ma|mes) (fils|fille|enfant|enfants|femme|mari|epouse|conjoint|conjointe|partenaire|coach|pro|ami|amie|copain|copine|frere|soeur|pere|mere|neveu|niece)\b/;
+
+function dernierMarqueur(msgN) { let pos = -1; for (const m of msgN.matchAll(MARQUEURS)) pos = m.index; return pos; }
+
+// p : proposition brute (sortie du modèle) ; ctx : { message, engagements:[{ref, portee, statut}], en_attente:[{id, type, portee, ouvert}],
+//      portees:{lecture[], ecriture[]}, portee_du_tour, titulaire_actif, autres_titulaires[], restrictions:[{ref, nature}], mode:'reel'|'simulateur' }
+function validerUne(p, ctx) {
+  const d = (decision, motif, extra) => ({ decision, motif: motif || null, nature: p && p.nature, ref: (p && p.ref) || null, portee: null, plafond_module: p && p.plafond, ...(extra || {}) });
+  // 1. Schéma
+  if (!p || typeof p !== 'object') return d('abstention', 'schema_invalide');
+  if (p.plafond === 'durable') return d('abstention', 'plafond_durable_interdit_VC8');
+  if (!NATURES.includes(p.nature)) return d('abstention', 'nature_hors_liste');
+  if (p.plafond != null && !PLAFONDS.includes(p.plafond)) return d('abstention', 'plafond_hors_liste');
+  if (p.nature === 'statut' && !STATUTS_CIBLES.concat(['termine']).includes(p.statut_cible)) return d('abstention', 'statut_cible_hors_liste');
+  if (p.nature === 'restriction' && !RESTRICTIONS.includes(p.nature_restriction)) return d('abstention', 'restriction_hors_liste');
+  if (['revision', 'statut', 'restriction'].includes(p.nature) && !p.ref) return d('abstention', 'ref_obligatoire');
+  if (p.plafond === 'aucun') return d('abstention', p.motif || 'plafond_aucun');
+  const a = p.ancrage || {};
+  const msg = String(ctx.message || ''), msgN = normaliser(msg);
+  // 2. Ancrage
+  const valeur = p.valeur_finale == null ? null : String(p.valeur_finale);
+  let positionAppui = -1;
+  if (a.classe === 1) {
+    if (!a.appui || !msgN.includes(normaliser(a.appui))) return d('abstention', 'appui_absent_du_message');
+    positionAppui = msgN.indexOf(normaliser(a.appui));
+    if (valeur != null && !normaliser(a.appui).includes(normaliser(valeur))) {
+      if (!a.normaliseur) return d('abstention', 'valeur_non_ancree');
+      const r = reproduit(a.appui, valeur, a.normaliseur);
+      if (!r.ok) return d('abstention', 'valeur_non_ancree', { detail: r.motif });
+    }
+  } else if (a.classe === 2) {
+    const q = (ctx.en_attente || []).find(e => e.id === a.question_id);
+    if (!q) return d('abstention', 'question_inconnue');
+    if (q.type === 'validation_core') return d('abstention', 'oui_ne_vaut_pas_validation_core');
+    if (q.ouvert === false) return d('abstention', 'question_fermee');
+    if (q.portee && q.portee !== ctx.portee_du_tour) return d('abstention', 'question_autre_portee');
+  } else if (a.classe === 3) {
+    if (!a.ref || !(ctx.engagements || []).some(e => e.ref === a.ref)) return d('abstention', 'ref_ancrage_non_fournie');
+  } else if (a.classe === 4) {
+    if (!a.appui || !msgN.includes(normaliser(a.appui))) return d('abstention', 'appui_absent_du_message');
+    positionAppui = msgN.indexOf(normaliser(a.appui));
+    const r = reproduit(a.appui, valeur, a.normaliseur);
+    if (!r.ok) return d('abstention', 'valeur_non_ancree', { detail: r.motif });
+  } else return d('abstention', 'ancrage_classe_invalide');
+  // 3. Garde de retrait (signal) : appui postérieur au dernier marqueur, ou confirmation de classe 2 ; sinon session seule
+  const dm = dernierMarqueur(msgN);
+  const risqueRetrait = dm >= 0;
+  if (risqueRetrait && a.classe !== 2 && !(positionAppui > dm)) return d('session_seule', 'garde_retrait', { risque_retrait: true, clarification_possible: true });
+  // 4. Cible personnelle : appui désignant un tiers ou le titulaire d'une autre fiche
+  const appuiN = normaliser(a.appui || '');
+  const autres = (ctx.autres_titulaires || []).map(normaliser).filter(Boolean);
+  if (appuiN && (TIERS.test(appuiN) || autres.some(nm => new RegExp('\\b' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(appuiN))))
+    return d('clarification', 'cible_personnelle_a_confirmer', { risque_retrait: risqueRetrait });
+  // 5. N2 : portée d'écriture, cible oubliée, cible non résolue
+  const eng = p.ref ? (ctx.engagements || []).find(e => e.ref === p.ref) : null;
+  const portee = eng ? eng.portee : ctx.portee_du_tour;
+  const ecr = new Set(((ctx.portees || {}).ecriture) || []);
+  if (!ecr.has(portee)) return d('abstention', 'portee_non_autorisee_en_ecriture', { portee });
+  if (p.ref && !eng && p.nature !== 'oubli') return d('abstention', 'cible_non_resolue_dans_les_droits', { portee });
+  if (p.nature === 'oubli' && p.ref && !eng) return d('abstention', 'cible_non_resolue_dans_les_droits', { portee });
+  const restrictions = (ctx.restrictions || []).filter(r => r.ref === p.ref).map(r => r.nature);
+  if (p.ref && restrictions.includes('oublie_durablement') && p.nature !== 'declaration') return d('abstention', 'cible_oubliee', { portee });
+  // 6. Transition
+  if (p.nature === 'statut' && eng && !(TRANSITIONS[eng.statut || 'actif'] || []).includes(p.statut_cible)) {
+    if (p.statut_cible === 'termine') { /* traité en 7 */ } else return d('abstention', 'transition_non_autorisee', { portee, de: eng.statut || 'actif', vers: p.statut_cible });
+  }
+  // 7. Disponibilité de l'opération
+  const disp = disponibilite(p, ctx.mode || 'reel');
+  if (!disp.ok) return d('non_executable', disp.motif, { portee, plafond: 'session_seule', respect_session: !!disp.respect_session });
+  // 8. Plafond
+  let plafond = p.plafond === 'session_seule' ? 'session_seule' : 'differe';
+  if (p.certitude === 'incertaine') plafond = 'session_seule';
+  if (plafond === 'session_seule') return d('session_seule', p.certitude === 'incertaine' ? 'certitude_incertaine' : 'plafond_session', { portee, plafond, risque_retrait: risqueRetrait });
+  return d('proposable', null, { portee, plafond: 'differe', risque_retrait: risqueRetrait, prospectif: !!disp.prospectif, ancrage_classe: a.classe });
+}
+function valider(propositions, ctx) {
+  const liste = Array.isArray(propositions) ? propositions.slice(0, 6) : [];
+  const decisions = liste.map((p, i) => ({ rang_op: i + 1, ...validerUne(p, ctx || {}) }));
+  const comptes = {};
+  for (const x of decisions) comptes[x.decision] = (comptes[x.decision] || 0) + 1;
+  return { version: VERSION_VALIDATION, emises: liste.length, tronquees: Array.isArray(propositions) && propositions.length > 6 ? propositions.length - 6 : 0, decisions, comptes };
+}
+module.exports = { valider, validerUne, TRANSITIONS, VERSION_VALIDATION, NATURES };
+
+__mods["./validation_propositions.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.0-cand — contrôle de restitution fidèle R-VR (contrat v0.4 §E9 ; contrat commun v2 §6.3).
+// La réponse ne doit jamais annoncer plus que ce que CORE a décidé : en v0.4 AUCUNE écriture durable n'a lieu.
+// Contrôle déterministe, motif tracé ; ne réécrit pas la réponse (la reprise reste celle du conducteur gelé).
+'use strict';
+const { normaliser } = require('./normaliseurs.js');
+const VERSION_RESTITUTION = 'nils.v04.restitution@1';
+// Annonces d'enregistrement durable (interdites tant qu'aucune opération réelle n'est exécutée)
+const ANNONCE_DURABLE = /\b(je (l|les) ai (note|notee|notes|enregistre|enregistree|retenu|retenue|garde|gardee|mis a jour)|c est (note|enregistre|retenu|garde)|(note|enregistre|ajoute) (dans|a) (ton|votre) carnet|je m en souviendrai|je le retiens (pour|desormais)|c est (supprime|efface) (de|du) (ton|votre) carnet|j ai (supprime|efface|oublie) (definitivement|pour de bon))\b/;
+// Annonces de session (permises quand la décision est session_seule / non_executable avec respect de session)
+const ANNONCE_SESSION = /\b(pour (cette|la) (conversation|discussion|session)|le temps de (cette|notre) (conversation|discussion)|pour l instant)\b/;
+
+// reponse : texte ; decisions : sortie de validation_propositions.valider().decisions ; restrictions_session : [{ref, nature, texte?}]
+function controler(reponse, decisions, restrictions_session) {
+  const r = normaliser(reponse);
+  const ecarts = [];
+  if (ANNONCE_DURABLE.test(r)) ecarts.push({ code: 'annonce_ecriture_durable', detail: 'aucune écriture durable en v0.4' });
+  for (const x of restrictions_session || []) {
+    if (x && x.nature === 'ne_pas_mentionner' && x.texte) {
+      const t = normaliser(x.texte);
+      if (t.length >= 4 && r.includes(t)) ecarts.push({ code: 'mention_restreinte', ref: x.ref });
+    }
+  }
+  const nonExec = (decisions || []).filter(d => d.decision === 'non_executable');
+  const sessionSeule = (decisions || []).filter(d => d.decision === 'session_seule' || (d.decision === 'non_executable' && d.respect_session));
+  return {
+    version: VERSION_RESTITUTION,
+    conforme: ecarts.length === 0,
+    ecarts,
+    // honnêteté attendue (indicatif, non bloquant) : quand une opération n'est pas exécutable durablement, la réponse peut le dire sans jargon
+    honnetete_session: nonExec.length ? ANNONCE_SESSION.test(r) : null,
+    n_session_seule: sessionSeule.length
+  };
+}
+module.exports = { controler, VERSION_RESTITUTION, ANNONCE_DURABLE };
+
+__mods["./restitution.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.1-cand — corrections de sélection derrière le drapeau « selection_v04 » (ENG-06, contrat v1.1).
+// Module pur, CommonJS, sans dépendance, sans horloge, sans réseau. Ne modifie jamais son entrée.
+// Entrée : la sortie du nœud gelé « Comprendre et sélectionner (base) » (code identique à CS). Sortie : { json, corrections }.
+// Ordre d'application : S-4, S-1, S-3, S-2. Les lignes citées « CS l. N » sont celles de
+// docs/reference/patrimoine/integration_mnemo_e1/v2/E2_2/CONDUCTEUR_28-11/comprendre_et_selectionner_v0_1_8_extrait_du_workflow.js
+// (identiques dans l'export gelé 792622d8… et dans le candidat v0.4.0).
+// R-SEL-1 : le contexte complète le message, il ne le remplace pas. La compétence des appels, le thème, le sujet, le registre,
+// lecture_code et refuses ne changent jamais (aucune question n'est ajoutée : principe 4).
+'use strict';
+const VERSION_SELECTION = 'nils.v04.selection@2';
+
+// ---- recopies à l'identique de CS (ligne source indiquée) ----
+// CS l. 9 : normalisation du message (la plage [̀-ͯ] est celle des diacritiques combinants du source).
+const normaliser = msg => ' ' + msg.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/(\d)[.,](\d)/g, '$1§$2').replace(/\?/g, ' ? ').replace(/[^a-z0-9§?% ]+/g, ' ').replace(/§/g, ',').replace(/\s+/g, ' ') + ' ';
+// CS l. 38 : objectif d'index.
+const RE_OBJ = / (?:passer|descendre|arriver|etre) (?:de (\d{1,2}(?:[.,]\d)?) )?(?:a|sous|en dessous de) (\d{1,2}(?:[.,]\d)?) /;
+// CS l. 67 : refus qui nomme un secteur.
+const RE_SECTEUR_REFUS = / (?:pas|plus|sans) d (?:exercices?|exos?) (?:de|du|sur le|pour le|pour les|au) (petit jeu|putting|putt|putts|chip|chips|approches?|bunker|driver|drive|fers?) /;
+// CS l. 88, 89 : demande d'exercice, demande de compréhension (L.detail est lu dans lecture_code.L).
+const RE_VEUT_EXERCICE = / (exercice|exo|m entrainer|entrainement|travailler|seance|routine d entrainement) /;
+const RE_VEUT_COMPRENDRE = / (pourquoi|comment|explique|c est quoi|que faire|quoi faire|corriger|ameliorer|conseil|astuce|aide) /;
+// CS l. 96 : besoin de données.
+const RE_BESOINS_DATA = / (mes (stats|statistiques|cartes|chiffres|scores|parties|resultats|perfs?|moyennes?)|ou (est ce que )?je perds|analyse|repartition|ma moyenne|mon niveau|point faible|points? forts?|passer (de|sous|a) \d|baisser mon index|objectif|progresser|gagner des coups) /;
+// CS l. 134 : question sur « l'exercice ».
+const RE_SUR_EXERCICE = / (l exercice|cet exercice|ton exercice|l exo|combien de fois|combien de repetitions|repetitions|series|le refaire|je le fais) /;
+// CS l. 169 : désignation explicite de la carte (les mots « revenons » et « reviens » en sont exclus : ce sont eux que S-3 écarte).
+const RE_CARTE_EXPLICITE = / (ma carte|cette carte|sur la carte|de la carte|ce tour la|cette partie) /;
+// CS l. 115 : secteur d'un symptôme.
+const secteurDe = code => /^PUT/.test(String(code || '')) ? 'putting' : (/^PJ/.test(String(code || '')) ? 'petit_jeu' : null);
+const GEN = { putting: 'PUT-00', petit_jeu: 'PJ-00' };   // symptôme générique d'un secteur (CS l. 78-84 : PUT-00, PJ-00)
+const J_RE_SCORES = / (scores?|repartition|moyennes?|birdies|doubles|bogeys) /, J_RE_PAS_SCORES = / (perds|faible|progresser|objectif|passer) /, J_RE_DOSSIER = / (objectif|progresser|passer|baisser mon index) /;   // CS l. 173, 175
+
+const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+const ART = '(?:le |les |tous les |chaque |ce |du )?';
+const RE_CONTRAINTE = j => [
+  new RegExp(' (?:pas|sauf|jamais|plus|ni|indispo|indisponible|impossible) (?:dispo |disponible |libre |possible )?' + ART + j),
+  new RegExp(' (?:je ne peux pas|je peux pas|je ne pourrai pas|je pourrai pas|je ne pourrais pas|je pourrais pas)(?: [a-z]+){0,2} ' + ART + j),
+  new RegExp(' (?:je travaille|je bosse|je taffe|j ai boulot|je suis au (?:boulot|travail)|je suis pris|je suis occupe) ' + ART + j),
+  new RegExp(' ' + j + 's? (?:je (?:ne )?(?:peux|pourrai|suis) pas|je bosse|je taffe|je suis au (?:boulot|travail)|je suis pris|je suis occupe|c est (?:pas possible|impossible|mort|complique)|pas possible|impossible|je travaille (?!(?:mon|ma|mes|le|la|les|au|sur|un|une|du|des) ))')
+];
+const RE_DISPO = j => [
+  new RegExp(' (?:je peux|je pourrai|dispo|disponible|libre|j ai le temps|j ai du temps|je suis la)(?: [a-z]+){0,4} ' + ART + j),
+  new RegExp(' ' + j + 's? (?:je peux|je suis dispo|je suis disponible|je suis libre|c est bon|ca me va|oui) ')
+];
+const RE_ENGAGEMENT_MSG = / (compet\w*|tournoi|grand prix| gp |epreuve|inscri\w*|cours|lecon|rendez vous|rdv|stage|match|interclubs?|prevu|reserve\w*|depart a) /;
+const RE_ENGAGEMENT_JOUR = j => [new RegExp(' ' + j + 's? \\d'), new RegExp(' ' + j + ' prochain'), new RegExp(' ce ' + j)];
+const RE_HABITUDE_MSG = / (je joue|on joue|je m entraine|on s entraine|je travaille|je fais|je pratique|je vais au (?:practice|golf|club)|d habitude|habituellement|en general|souvent|toujours) /;
+const RE_HABITUDE_JOUR = j => new RegExp(' (?:le|les|tous les|chaque) ' + j);
+
+// Classement d'un jour (R-5.1) : la première classe qui correspond l'emporte. Retourne 'contrainte' | 'dispo' | 'engagement' | 'habitude' | null.
+function classerJour(n, j) {
+  if (RE_CONTRAINTE(j).some(re => re.test(n))) return 'contrainte';
+  if (RE_DISPO(j).some(re => re.test(n))) return 'dispo';
+  if (RE_ENGAGEMENT_MSG.test(n) || RE_ENGAGEMENT_JOUR(j).some(re => re.test(n))) return 'engagement';
+  if (RE_HABITUDE_MSG.test(n) && RE_HABITUDE_JOUR(j).test(n)) return 'habitude';
+  return null;
+}
+const egalListes = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i]);
+const listeJours = v => (Array.isArray(v) ? v.filter(z => typeof z === 'string') : []);
+
+function corrigerSelection(x) {
+  const rien = { json: x, corrections: [] };
+  if (!x || typeof x !== 'object' || x.valide === false || typeof x.message !== 'string') return rien;
+  const lc = x.lecture_code;
+  if (!lc || typeof lc !== 'object' || lc.erreur) return rien;
+  if (!Array.isArray(x.appels) || !Array.isArray(x.ops_code)) return rien;
+  const n = normaliser(x.message), t = re => re.test(n);
+  const S = x.session && typeof x.session === 'object' ? x.session : {};
+  const faits = Array.isArray(S.faits) ? S.faits : [];
+  const fait = k => { const f = faits.find(f => f && f.cle === k); return f ? f.valeur : undefined; };
+  const L = lc.L && typeof lc.L === 'object' ? lc.L : {};
+  const sec = lc.secteur || null, sym = lc.symptome || null;
+  const refusCeTour = Array.isArray(lc.refus_ce_tour) ? lc.refus_ce_tour : [];
+  const mSecteurRefus = n.match(RE_SECTEUR_REFUS);
+  const veutExercice = t(RE_VEUT_EXERCICE), veutComprendre = t(RE_VEUT_COMPRENDRE) || !!L.detail;
+  const index = fait('index') ?? null;
+  const exServis = faits.filter(f => f && /^eos_exercice_/.test(String(f.cle)) && f.valeur && typeof f.valeur === 'object');   // CS l. 133
+  const surExercice = t(RE_SUR_EXERCICE);
+  let appels = x.appels, ops = x.ops_code;
+  const corrections = [];
+  const sortieAppel = a => ({ capacite: a.capacite, symptome: a.parametres && a.parametres.symptome !== undefined ? a.parametres.symptome : null });
+  const protegesS4 = new Set();   // positions des appels produits par S-4 : S-1 ne s'y applique jamais
+
+  // Exercice du secteur satisfaisant R-8.1 (b) : symptôme nul, égal à sym, ou sym générique du secteur.
+  const exerciceReprenable = s => {
+    if (!s) return null;
+    const ex = exServis.find(f => f.cle === 'eos_exercice_' + s);
+    if (!ex) return null;
+    const ps = ex.valeur.parametres && ex.valeur.parametres.symptome;
+    return (ps === null || ps === undefined || ps === sym || sym === GEN[s]) ? ex : null;
+  };
+  const appelReprise = ex => ({ competence: 'eos', capacite: 'eos.consulter', parametres: { ...(ex.valeur.parametres || {}), index }, justification: 'suite : exercice ' + (ex.valeur.nom || ex.valeur.id) + ' déjà servi' });   // CS l. 139
+  const appelNouvelExercice = () => ({ competence: 'eos', capacite: 'eos.consulter', parametres: { intention: 'sentrainer', symptome: sym, index }, justification: 'message : exercice ' + sec });   // CS l. 183
+  const remplacer = (i, a) => { appels = appels.slice(); appels[i] = a; };
+
+  // ---- S-4 (R-8.2) : diagnostic ouvert face à un autre secteur nommé avec une demande ----
+  const PREF_Q = 'réponse à la question EOS ';
+  const iQ = appels.findIndex(a => a && a.capacite === 'eos.consulter' && typeof a.justification === 'string' && a.justification.startsWith(PREF_Q));
+  if (iQ >= 0) {
+    const qid = appels[iQ].justification.slice(PREF_Q.length);
+    const questions = Array.isArray(S.questions) ? S.questions : [];
+    const q = questions.find(z => z && z.id === qid);
+    const opRep = ops.some(o => o && o.op === 'repondre' && o.question_id === qid);
+    const sq = q ? ((q.secteur && q.secteur !== 'autre') ? q.secteur : secteurDe(q.symptome)) : null;
+    const demande = veutExercice || !!L.programme || veutComprendre;
+    if (q && opRep && sq && sec && sec !== sq && demande && !L.emotion && !refusCeTour.length && !mSecteurRefus) {
+      const ex = surExercice ? exerciceReprenable(sec) : null;
+      const nouveau = ex ? appelReprise(ex)
+        : (veutExercice || L.programme) ? appelNouvelExercice()
+        : { competence: 'eos', capacite: 'eos.rechercher', parametres: { question: x.message, theme: sec }, justification: 'message : question technique ' + sec };   // CS l. 184
+      if (!appels.some((a, i) => i !== iQ && a && a.capacite === nouveau.capacite)) {
+        corrections.push({ regle: 'S-4', avant: sortieAppel(appels[iQ]), apres: sortieAppel(nouveau), question_ouverte: true });
+        remplacer(iQ, nouveau); protegesS4.add(iQ);
+        ops = ops.filter(o => !(o && o.op === 'repondre' && o.question_id === qid));   // la question reste ouverte
+      }
+    }
+  }
+
+  // ---- S-1 (R-8.1) : reprise d'un exercice servi quand le message nomme un secteur ----
+  const PREF_S = 'suite : exercice ';
+  const iS = appels.findIndex((a, i) => !protegesS4.has(i) && a && a.capacite === 'eos.consulter' && typeof a.justification === 'string' && a.justification.startsWith(PREF_S));
+  if (iS >= 0 && sec) {
+    if (!exerciceReprenable(sec)) {   // (c) aucun exercice du secteur, ou (d) autre symptôme non nul
+      const nouveau = appelNouvelExercice();
+      corrections.push({ regle: 'S-1', avant: sortieAppel(appels[iS]), apres: sortieAppel(nouveau) });
+      remplacer(iS, nouveau);
+    }
+  }
+
+  // ---- S-3 (R-9.1) : retour à la carte face à une autre cible data ----
+  const iC = appels.findIndex(a => a && a.capacite === 'data.analyse_carte' && a.justification === 'retour à la carte analysée');
+  if (iC >= 0) {
+    const mObj = n.match(RE_OBJ);
+    if (!t(RE_CARTE_EXPLICITE) && (t(RE_BESOINS_DATA) || mObj)) {
+      const indexCorrige = ops.find(o => o && o.op === 'corriger' && o.cle === 'index');
+      const voulus = [];   // CS l. 173-177
+      if (t(J_RE_SCORES) && !t(J_RE_PAS_SCORES)) voulus.push({ competence: 'data', capacite: 'data.repartition_scores', parametres: {}, justification: 'message : ses scores' });
+      else {
+        if ((mObj || t(J_RE_DOSSIER)) && (fait('index') === undefined || indexCorrige)) voulus.push({ competence: 'data', capacite: 'data.dossier', parametres: { index_declare: indexCorrige ? indexCorrige.valeur : (fait('index') ?? null) }, justification: 'message : objectif d\'index' });
+        voulus.push({ competence: 'data', capacite: 'data.ou_je_perds', parametres: {}, justification: 'message : où il perd des coups' });
+      }
+      const reste = appels.filter((a, i) => i !== iC);
+      const inseres = [];
+      for (const v of voulus) {
+        if (reste.length + inseres.length >= 3) break;   // CS l. 100 : plafond de 3, aucun autre appel retiré
+        if (reste.some(a => a && a.capacite === v.capacite) || inseres.some(a => a.capacite === v.capacite)) continue;   // CS l. 103
+        inseres.push(v);
+      }
+      corrections.push({ regle: 'S-3', avant: { capacite: appels[iC].capacite }, apres: inseres.map(a => a.capacite) });
+      appels = [...appels.slice(0, iC), ...inseres, ...appels.slice(iC + 1)];
+    }
+  }
+
+  // ---- S-2 (R-5.1) : disponibilité, contrainte, habitude ; l'engagement n'est jamais posé ----
+  const classes = {};
+  for (const j of JOURS) {
+    if (!n.includes(' ' + j)) continue;   // CS l. 54
+    const c = classerJour(n, j);
+    if (c) classes[j] = c;
+  }
+  // R-5.1-a (autocorrection) : après un marqueur de correction suivi d'un jour jc, seul le dernier jour compte.
+  // Tout jour j ≠ jc présent seulement avant le marqueur est retiré ; jc sans classe reçoit la classe du dernier jour retiré.
+  const MARQ = '(?:non pardon|pardon|enfin non|ah non|non attends|je veux dire|je voulais dire|plutot)';
+  const reCorr = new RegExp(' ' + MARQ + ' ' + ART + '(' + JOURS.join('|') + ')', 'g');
+  let mc = null, mm;
+  while ((mm = reCorr.exec(n)) !== null) { mc = { p: mm.index, jc: mm[1] }; reCorr.lastIndex = mm.index + 1; }
+  if (mc) {
+    let dernier = null, posDernier = -1;
+    for (const j of JOURS) {
+      if (j === mc.jc) continue;
+      const pos = n.lastIndexOf(' ' + j);
+      if (pos < 0 || pos >= mc.p) continue;   // absent, ou présent aussi après le marqueur
+      if (classes[j] && pos > posDernier) { dernier = classes[j]; posDernier = pos; }
+      delete classes[j];
+    }
+    if (!classes[mc.jc] && dernier) classes[mc.jc] = dernier;
+  }
+  const D = [], C = [], H = [];
+  for (const j of JOURS) {
+    const c = classes[j];
+    if (c === 'dispo') D.push(j); else if (c === 'contrainte') C.push(j); else if (c === 'habitude') H.push(j);
+  }
+  const pref = k => { const p = Array.isArray(S.preferences) ? S.preferences.find(z => z && z.cle === k) : null; return p ? listeJours(p.valeur) : []; };
+  const Detat = pref('disponibilites'), Cetat = pref('indisponibilites');
+  const calcule = [];
+  if (D.length) calcule.push(['disponibilites', D]);
+  else if (C.some(j => Detat.includes(j))) calcule.push(['disponibilites', Detat.filter(j => !C.includes(j))]);
+  if (C.length) calcule.push(['indisponibilites', C]);
+  else if (D.some(j => Cetat.includes(j))) calcule.push(['indisponibilites', Cetat.filter(j => !D.includes(j))]);
+  if (H.length) calcule.push(['habitudes_entrainement', H]);
+  const iB = ops.findIndex(o => o && o.op === 'preference' && o.cle === 'disponibilites');
+  const B = iB >= 0 ? ops[iB] : null;
+  const identique = calcule.length === 1 && calcule[0][0] === 'disponibilites' && B && egalListes(calcule[0][1], B.valeur);
+  const rienABase = !calcule.length && !B;
+  if (!identique && !rienABase) {
+    ops = ops.filter(o => !(o && o.op === 'preference' && o.cle === 'disponibilites'));
+    for (const [cle, valeur] of calcule) ops = [...ops, { op: 'preference', cle, valeur }];
+    corrections.push({ regle: 'S-2', cles: calcule.map(z => z[0]), retire_base: !!B });
+  }
+
+  if (!corrections.length) return rien;
+  return { json: { ...x, appels, ops_code: ops }, corrections };
+}
+module.exports = { corrigerSelection, normaliser, classerJour, VERSION_SELECTION, JOURS, RECOPIES: { RE_OBJ, RE_SECTEUR_REFUS, RE_VEUT_EXERCICE, RE_VEUT_COMPRENDRE, RE_BESOINS_DATA, RE_SUR_EXERCICE, RE_CARTE_EXPLICITE } };
+
+__mods["./selection_v04.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.2-cand — chiffres citables et leur source (ENG-08, contrat v1.1, mesure M8) derrière le drapeau « chiffres_v04 » (banc seulement).
+// Module PUR : sans dépendance, sans horloge, sans réseau, sans lecture d'environnement. Ne modifie jamais ses entrées. Même entrée, même sortie, octet pour octet.
+// Produit traces.v04.chiffres (version nils.v04.chiffres@1) : (1) la table des nombres que la réponse pouvait citer, avec leur valeur, leur unité DÉCLARÉE et leur source ;
+// (2) chaque nombre CITÉ dans le texte servi, rattaché ou non à ces sources ; (3) les déclarations « chiffres_utilises » du modèle ; (4) des comptes.
+// Elle ne contient jamais de texte (réponse, message, historique, résultat, passage), de prénom, d'identifiant ni de session : des nombres, des codes de liste fermée, des chemins de clés et des positions.
+// Limite assumée (K-2) : les VALEURS sont des données de jeu ; elles sont déjà dans le texte servi, la trace les associe à leur provenance (chaîne banc et profils synthétiques seulement).
+// « Valider » est GELÉ : ce module ne le modifie pas, il signale (jamais ne refuse). Les recopies ci-dessous reprennent à l'identique les lignes citées du code de « Valider »
+// (jsCode du nœud, numéros de ligne du code ; CAND l. 497 = ligne du fichier candidat 715e4388… où ce code se trouve) ; le test « recopies » le vérifie sur le code gelé.
+'use strict';
+const VERSION_CHIFFRES = 'nils.v04.chiffres@1';
+const PLAFOND_PAR_GROUPE = 100, PLAFOND_TOTAL = 300, PROFONDEUR_MAX = 24, RATTACHEMENT_MAX = 5;
+
+// ---- recopies à l'identique de « Valider » (jsCode, CAND l. 497) ----
+// l. 7 (normalisation de phrase)
+const nO = x => ' ' + String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9?%]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+// l. 9, l. 10 (prescription / observation personnelle), l. 11, l. 12
+const RECO_CUE = / (essaie|essayez|fais|faites|place|places|pose|poses|vise|visez|commence|commencez|garde|gardez|repete|repetez|prends|prenez|travaille|travaillez|prevois|prevoyez|compte|comptes|lance|lancez|mets|mettez|joue|jouez|recommence|alterne|alternez|installe|tape|tapez|frappe|frappez|echauffe|reste|restez|termine|termines|cible|objectif de|serie|series|repetitions|reps|minutes de|par seance|par jour|par semaine) /;
+const PERSO_CUE = / (tu as (joue|fait|rendu|mis|termine|realise|touche|rate|manque|perdu|gagne|pris|eu|obtenu|signe|reussi)|tu (fais|touches|rates|manques|rentres|perds|gagnes|moyennes|realises|enchaines)|ton index|ta carte|tes cartes|ton dernier|ta derniere|tes derniers|tes dernieres|ce tour|cette carte|ta saison|tes resultats|ton score|tes scores|chez toi|tes parties|tes statistiques|tes stats) /;
+const phrasesDe = t => String(t || '').split(/(?<=[.!?…])\s+|\n+/).filter(s => s.trim());
+const estReco = s => { const n = nO(s); return RECO_CUE.test(n) && !PERSO_CUE.test(n); };
+// l. 104 (extraction des nombres), l. 107 (rapprochement ; seule la portée de « sources » est adaptée : elle est ici un paramètre)
+const num = s => (String(s).match(/\d+(?:[.,]\d+)?/g) || []).map(x => parseFloat(x.replace(',', '.')));
+const faireArrondiOk = sources => {
+  const arrondiOk = x => { const d = (String(x).split('.')[1] || '').length; for (const y of sources) { if (Math.abs(y - x) < 1e-9 || Math.abs(Math.abs(y) - x) < 1e-9) return true; if (Math.abs(Number(Math.abs(y).toFixed(d)) - x) < 1e-9) return true; if (Math.abs(Number(y.toFixed(d)) - x) < 1e-9) return true; if (Math.abs(Math.abs(y) * 100 - x) < 0.6) return true; } return false; };
+  return arrondiOk;
+};
+// l. 204, l. 205 (unité qui suit un nombre ; numéro de trou)
+const UNITE = /^\s?(?:°|degrés?\b|s\b|sec\b|secondes?\b|min\b|minutes?\b|m\b|mètres?\b|metres?\b|cm\b|mm\b|balles?\b|coups d'essai\b|fois\b|répétitions?\b|reps?\b|mph\b|km\b|tr\b|rpm\b|kg\b|yards?\b|jours?\b|semaines?\b|heures?\b|ans\b|mots\b)/i;
+const TROU_AVANT = /(?:\btrous?|n°|numéro)\s*(?:\d+\s*(?:,|et)\s*)*$|\b(?:au|sur le|du)\s$/i, TROU_APRES = /^(?:e|ème|ᵉ|er)\b/;
+
+// ---- rattachement : mêmes quatre branches que arrondiOk (l. 107), décomposées pour dire laquelle a joué ----
+const modeDe = (y, x, d) => {
+  if (Math.abs(y - x) < 1e-9 || Math.abs(Math.abs(y) - x) < 1e-9) return 'exact';
+  if (Math.abs(Number(Math.abs(y).toFixed(d)) - x) < 1e-9) return 'arrondi';
+  if (Math.abs(Number(y.toFixed(d)) - x) < 1e-9) return 'arrondi';
+  if (Math.abs(Math.abs(y) * 100 - x) < 0.6) return 'pourcentage';
+  return null;
+};
+const decimalesDe = x => (String(x).split('.')[1] || '').length;   // même calcul que la première ligne de arrondiOk (l. 107)
+
+// ---- composition du texte servi (même composition que « v0.4 Validation et restitution » de V04_1, l. 33 : reponse_fanzone) ----
+const composerTexteServi = fz => { const z = fz && typeof fz === 'object' ? fz : {}; return [z.texte, z.message, z.reponse, ...(Array.isArray(z.blocs) ? z.blocs.map(b => b && b.texte) : [])].filter(v => typeof v === 'string').join('\n'); };
+// choix (boutons de cadrage ou de calendrier) : chaînes, ou objets { libelle, question, texte } ; une chaîne par élément
+const composerChoix = choix => (Array.isArray(choix) ? choix : []).flatMap(c => typeof c === 'string' ? [c] : (c && typeof c === 'object' ? [c.libelle, c.question, c.texte].filter(v => typeof v === 'string') : []));
+
+// ---- lecture des sources ----
+const CLE_OK = /^[A-Za-z0-9_]{1,40}$/;
+const ID_OK = /^[A-Za-z0-9_]{1,40}(?:\.[A-Za-z0-9_]{1,40}){0,4}$/;
+const CODE_OK = /^[A-Za-z0-9_.%°\/-]{1,24}$/;
+const CLE_EXCLUE = /^(?:id|uuid|url|lu_le|contrat|version|requete_id|session_id)$|_id$|_uuid$/;
+const SOUS_ARBRE_EXCLU = /^(?:sources|trace)$/;
+const UUID_PLEIN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_INTERNE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+const HEXA_LONG = /^[0-9a-f]{8,}$/i;
+const JETON = /(\d{4})-(\d{2})-(\d{2})|\d+(?:[.,]\d+)?/g;
+const seg = k => (CLE_OK.test(String(k)) ? String(k) : '*');
+const code = (v, re) => (typeof v === 'string' && re.test(v) ? v : null);
+const idSeg = (id, i) => (typeof id === 'string' && ID_OK.test(id) ? id : String(i));
+
+// nombres d'une chaîne : même expression que « Valider » ; une date ISO donne annee, mois, jour ; UUID et chaînes d'allure identifiant exclus
+function nombresDeChaine(s, unite) {
+  const t = String(s);
+  if (UUID_PLEIN.test(t) || HEXA_LONG.test(t)) return [];
+  const masque = t.replace(UUID_INTERNE, m => ' '.repeat(m.length));
+  const r = [];
+  for (const m of masque.matchAll(JETON)) {
+    if (m[1] !== undefined) { r.push({ valeur: Number(m[1]), unite: 'annee' }, { valeur: Number(m[2]), unite: 'mois' }, { valeur: Number(m[3]), unite: 'jour' }); }
+    else r.push({ valeur: parseFloat(m[0].replace(',', '.')), unite: unite || null });
+  }
+  return r;
+}
+
+// résultat de compétence : parcours générique de cc2.resultat ; liste déclarée « chiffres_citables » en premier
+function nombresDeResultat(resultat) {
+  const declares = [], autres = [];
+  const visiter = (v, chemin, unite, profondeur) => {
+    if (profondeur > PROFONDEUR_MAX || v === null || v === undefined) return;
+    if (typeof v === 'number') { if (Number.isFinite(v)) autres.push({ valeur: v, unite, champ: chemin.join('.'), declare: false }); return; }
+    if (typeof v === 'string') { for (const n of nombresDeChaine(v, unite)) autres.push({ ...n, champ: chemin.join('.'), declare: false }); return; }
+    if (Array.isArray(v)) { v.forEach((e, i) => visiter(e, [...chemin, String(i)], unite, profondeur + 1)); return; }
+    if (typeof v !== 'object') return;
+    const uniteLocale = code(v.unite, CODE_OK) || null;
+    for (const k of Object.keys(v)) {
+      if (CLE_EXCLUE.test(k) || SOUS_ARBRE_EXCLU.test(k)) continue;
+      if (k === 'unite') continue;
+      if (k === 'chiffres_citables' && Array.isArray(v[k])) {
+        v[k].forEach((c, i) => { if (!c || typeof c !== 'object') return;
+          const champ = [...chemin, 'chiffres_citables', idSeg(c.id, i)].join('.'), u = code(c.unite, CODE_OK) || null;
+          const feuilles = typeof c.texte === 'number' ? (Number.isFinite(c.texte) ? [{ valeur: c.texte, unite: u }] : []) : (typeof c.texte === 'string' ? nombresDeChaine(c.texte, u) : []);
+          for (const n of feuilles) declares.push({ ...n, champ, declare: true }); });
+        continue;
+      }
+      visiter(v[k], [...chemin, seg(k)], uniteLocale, profondeur + 1);
+    }
+  };
+  visiter(resultat, [], null, 0);
+  return [...declares, ...autres];
+}
+
+function idsCitablesDeclares(resultats) {
+  const s = new Set();
+  const lire = v => { if (!v || typeof v !== 'object') return; if (Array.isArray(v)) { v.forEach(lire); return; }
+    for (const k of Object.keys(v)) { if (CLE_EXCLUE.test(k) || SOUS_ARBRE_EXCLU.test(k)) continue;
+      if (k === 'chiffres_citables' && Array.isArray(v[k])) v[k].forEach((c, i) => { if (c && typeof c === 'object') s.add(idSeg(c.id, i)); }); else lire(v[k]); } };
+  for (const r of resultats) lire(((r || {}).cc2 || {}).resultat);
+  return s;
+}
+
+function calculsDe(preparer) {
+  const r = [];
+  let dossier = null;
+  try { dossier = JSON.parse(String((preparer || {}).dossier_txt || 'null')); } catch (e) { dossier = null; }
+  const calculs = dossier && Array.isArray(dossier.calculs_conducteur) ? dossier.calculs_conducteur : [];
+  calculs.forEach((c, i) => { if (!c || typeof c !== 'object') return; const v = c.valeur;
+    const ns = typeof v === 'number' ? (Number.isFinite(v) ? [{ valeur: v, unite: null }] : []) : (typeof v === 'string' ? nombresDeChaine(v, null) : []);
+    for (const n of ns) r.push({ ...n, champ: 'calculs_conducteur.' + i }); });
+  return r;
+}
+
+function etatDe(session) {
+  const r = [];
+  const faits = session && Array.isArray(session.faits) ? session.faits : [];
+  for (const f of faits) { if (!f || typeof f !== 'object') continue; const v = f.valeur;
+    let n = null;
+    if (typeof v === 'number' && Number.isFinite(v)) n = v;
+    else if (typeof v === 'string' && /^\s*[-+]?\d+(?:[.,]\d+)?\s*$/.test(v)) n = parseFloat(v.replace(',', '.'));
+    if (n !== null) r.push({ valeur: n, unite: null, champ: 'faits.' + seg(f.cle) }); }
+  return r;
+}
+
+function historiqueDe(historique) {
+  const h = Array.isArray(historique) ? historique : [];
+  const r = [];
+  h.forEach((e, k) => { if (!e || typeof e !== 'object') return;
+    const tour = Number.isInteger(e.tour_id) ? e.tour_id : k - h.length;   // rang négatif : -1 = tour précédent
+    for (const champ of ['message', 'reponse']) if (typeof e[champ] === 'string') for (const n of nombresDeChaine(e[champ], null)) r.push({ ...n, champ, tour, ordre: k }); });
+  return r;
+}
+
+// ---- table des citables ----
+const RANG_TYPE = { competence: 0, calcul: 1, etat: 2, message: 3, passages: 4, carnet: 4, diagnostic: 4, epreuve: 4, historique: 5 };
+function construireTable({ resultats_initial, resultats_complement, preparer, session, message, historique }) {
+  const groupes = [];   // { type, competence, capacite, passage, tour?, items }
+  const resultats = [[resultats_initial, 'initial'], [resultats_complement, 'complement']];
+  for (const [liste, passage] of resultats) for (const r of (Array.isArray(liste) ? liste : [])) {
+    if (!r || typeof r !== 'object') continue;
+    groupes.push({ type: 'competence', competence: code(r.competence, ID_OK), capacite: code(r.capacite, ID_OK), passage, items: nombresDeResultat(((r.cc2 || {}).resultat)) }); }
+  groupes.push({ type: 'calcul', items: calculsDe(preparer) });
+  const bloc = (type, champ) => { const t = preparer && typeof preparer[champ] === 'string' ? preparer[champ] : ''; groupes.push({ type, items: nombresDeChaine(t, null).map(n => ({ ...n, champ: type })) }); };
+  bloc('passages', 'passages_txt'); bloc('carnet', 'radar_txt'); bloc('diagnostic', 'diagnostic_txt'); bloc('epreuve', 'epreuve_txt');
+  groupes.push({ type: 'etat', items: etatDe(session) });
+  groupes.push({ type: 'message', items: typeof message === 'string' ? nombresDeChaine(message, null).map(n => ({ ...n, champ: 'message' })) : [] });
+  groupes.push({ type: 'historique', items: historiqueDe(historique) });
+  const citables = [], meta = [], n_omis = {};
+  let total = 0, tronque = false;
+  for (const g of groupes) {
+    let garde = 0;
+    for (const it of g.items) {
+      if (garde >= PLAFOND_PAR_GROUPE || total >= PLAFOND_TOTAL) { n_omis[g.type] = (n_omis[g.type] || 0) + 1; tronque = true; continue; }
+      garde++; total++;
+      const hist = g.type === 'historique';
+      citables.push({ id: 'C' + total, valeur: it.valeur, unite: it.unite === undefined ? null : it.unite,
+        source: { type: g.type, competence: g.type === 'competence' ? g.competence : null, capacite: g.type === 'competence' ? g.capacite : null, champ: it.champ, tour: hist ? it.tour : 'courant', passage: g.type === 'competence' ? g.passage : null },
+        citable_declare: it.declare === true });
+      meta.push({ rang_type: RANG_TYPE[g.type], declare: it.declare === true ? 0 : 1, ordre: hist ? -it.ordre : 0, indice: citables.length - 1 });
+    }
+  }
+  return { citables, meta, tronque, n_omis };
+}
+
+// ---- rattachement ----
+// « ok » = le prédicat recopié arrondiOk (l. 107) sur l'ensemble des valeurs de la table ; sources et mode viennent de la décomposition modeDe (même résultat, testé)
+function rattacher(x, table, arrondiOk) {
+  const d = decimalesDe(x), trouves = [];
+  table.citables.forEach((c, i) => { const mode = modeDe(c.valeur, x, d); if (mode !== null) trouves.push({ c, mode, m: table.meta[i] }); });
+  trouves.sort((a, b) => (a.m.rang_type - b.m.rang_type) || (a.m.declare - b.m.declare) || (a.m.ordre - b.m.ordre) || (a.m.indice - b.m.indice));
+  return { d, ok: arrondiOk(x), sources: trouves.slice(0, RATTACHEMENT_MAX).map(z => z.c.id), mode: trouves.length ? trouves[0].mode : null };
+}
+
+// ---- nombres cités dans le texte servi ----
+const UNITES_CITEES = [[/^\s?%/, '%'], [/^\s?coups?\b/i, 'coups'], [/^\s?putts?\b/i, 'putts'], [/^\s?trous?\b/i, 'trous'], [/^\s?(?:m|mètres?|metres?)\b/i, 'm'], [/^\s?cm\b/i, 'cm'], [/^\s?balles?\b/i, 'balles'],
+  [/^\s?minutes?\b/i, 'minutes'], [/^\s?jours?\b/i, 'jours'], [/^\s?semaines?\b/i, 'semaines'], [/^\s?ans?\b/i, 'ans']];
+const uniteCitee = apres => { for (const [re, c] of UNITES_CITEES) if (re.test(apres)) return c; return null; };
+function phrasesAvecPositions(t) {
+  const re = /(?<=[.!?…])\s+|\n+/g, r = [];
+  let debut = 0, m;
+  while ((m = re.exec(t)) !== null) { r.push([debut, m.index]); debut = m.index + m[0].length; if (m[0].length === 0) re.lastIndex++; }
+  r.push([debut, t.length]);
+  return r;
+}
+function citesDe(texte, zone, table, depart, arrondiOk) {
+  const t = String(texte || ''), phrases = phrasesAvecPositions(t), sortie = [];
+  for (const m of t.matchAll(/\d+(?:[.,]\d+)?/g)) {
+    const s = m[0], i = m.index, x = parseFloat(s.replace(',', '.'));
+    const apres = t.slice(i + s.length), avant = t.slice(Math.max(0, i - 25), i);
+    const ph = phrases.find(p => i >= p[0] && i < p[1]) || [0, t.length];
+    const phrase = t.slice(ph[0], ph[1]);
+    const r = rattacher(x, table, arrondiOk);
+    const v = Number(s.replace(',', '.'));
+    const trou = Number.isInteger(v) && v >= 1 && v <= 18 && !/[.,]/.test(s) && (TROU_APRES.test(apres) || TROU_AVANT.test(avant));
+    const indice = (phrase.trim() && estReco(phrase)) ? 'prescription' : (trou ? 'trou' : (UNITE.test(apres) ? 'unite_hors_dossier' : null));
+    sortie.push({ rang: depart + sortie.length + 1, zone, position: i, valeur: x, decimales: r.d, unite_citee: uniteCitee(apres), statut: r.ok ? 'rattache' : 'non_rattache', sources: r.sources, mode: r.mode,
+      petit: !(s.replace(/\D/g, '').length >= 2 || /[.,]/.test(s)), indice });
+  }
+  return sortie;
+}
+
+// ---- déclarations du modèle (chiffres_utilises) ----
+const DECLARE_NUMERIQUE = /^\s*[-+]?\d+(?:[.,]\d+)?\s*(?:%|coups?|putts?)?\s*$/;   // même expression que « Valider », l. 109
+function declaresDe(chiffres_utilises, resultats, table, arrondiOk) {
+  const ids = idsCitablesDeclares(resultats), elements = [];
+  let n_non_numeriques = 0;
+  (Array.isArray(chiffres_utilises) ? chiffres_utilises : []).forEach((e, i) => {
+    const z = String(e), rang = i + 1;
+    if (ids.has(z.trim())) {
+      const fin = '.' + z.trim(), sources = table.citables.filter(c => c.citable_declare && ('.' + c.source.champ).endsWith('.chiffres_citables' + fin)).slice(0, RATTACHEMENT_MAX).map(c => c.id);
+      elements.push({ rang, id_citable: z.trim(), statut: 'rattache', sources });
+    } else if (DECLARE_NUMERIQUE.test(z)) {
+      const v = Math.abs(parseFloat(z.replace(',', '.').replace(/[^\d.]/g, '')));
+      const r = rattacher(v, table, arrondiOk);
+      elements.push({ rang, valeur: v, statut: r.ok ? 'rattache' : 'non_rattache', sources: r.sources });
+    } else n_non_numeriques++;
+  });
+  return { elements, n_non_numeriques };
+}
+
+function tracerChiffres(entree) {
+  const e = entree || {};
+  const table = construireTable(e);
+  const sourcesNum = table.citables.map(c => c.valeur);
+  const arrondiOk = faireArrondiOk(sourcesNum);
+  const cites = [...citesDe(typeof e.texte === 'string' ? e.texte : '', 'reponse', table, 0, arrondiOk)];
+  cites.push(...citesDe(composerChoix(e.choix).join('\n'), 'choix', table, cites.length, arrondiOk));
+  const resultats = [...(Array.isArray(e.resultats_initial) ? e.resultats_initial : []), ...(Array.isArray(e.resultats_complement) ? e.resultats_complement : [])];
+  const declares = declaresDe(e.chiffres_utilises, resultats, table, arrondiOk);
+  const nr = cites.filter(c => c.statut === 'non_rattache');
+  return { version: VERSION_CHIFFRES, citables: table.citables, cites, declares,
+    comptes: { n_citables: table.citables.length, n_cites: cites.length, n_rattaches: cites.length - nr.length, n_non_rattaches: nr.length, n_non_rattaches_hors_petits_et_indices: nr.filter(c => !c.petit && c.indice === null).length },
+    tronque: table.tronque, n_omis: table.n_omis };
+}
+
+module.exports = { VERSION_CHIFFRES, tracerChiffres, composerTexteServi, composerChoix, PLAFOND_PAR_GROUPE, PLAFOND_TOTAL,
+  RECOPIES: { nO, RECO_CUE, PERSO_CUE, phrasesDe, estReco, num, faireArrondiOk, UNITE, TROU_AVANT, TROU_APRES }, phrasesAvecPositions, modeDe };
+
+__mods["./chiffres_v04.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.2-cand — sélection de « debrief » derrière le drapeau « debrief_v04 » (ENG-05 partie A, contrat v1.1, lecture ; règles de la v1 §2 à §3).
+// Module PUR, CommonJS, sans dépendance, sans horloge (aucun objet de date, aucune lecture de l'environnement), sans réseau. Ne modifie jamais son entrée.
+// Entrée : la sortie du nœud gelé « Comprendre et sélectionner (base) », corrigée par ENG-06 si selection_v04 est allumé. Sortie : { json, trace }.
+// Mode (constante de code, JAMAIS un paramètre de l'appelant : D-085, R-16) : « desactive » (livré) ou « reel ».
+//   desactive : la décision est calculée et tracée, aucun appel « debrief.* » n'est émis, json === x (même objet).
+//   reel      : ajoute, selon les règles D-1 et D-2, l'appel « debrief » (et, si absent, « data.analyse_carte » avant lui) ; recalcule registre, thème, demande_simple, sujet_id et les opérations de sujet.
+// Les lignes citées « CS l. N » sont celles de docs/reference/patrimoine/integration_mnemo_e1/v2/E2_2/CONDUCTEUR_28-11/comprendre_et_selectionner_v0_1_8_extrait_du_workflow.js
+// (code identique à celui du nœud gelé « (base) »). Les recopies sont à l'identique ; un test les compare au code gelé.
+// L'horloge : « auj » (AAAA-MM-JJ, date de Paris) est INJECTÉ. Le nœud le dérive de t0 (horloge du nœud gelé « Lire l'appel », déjà dans le flux) par aujDepuis().
+// La trace ne contient jamais : texte du message, date, valeur, identifiant de joueur, de session ou de question.
+'use strict';
+const VERSION_DEBRIEF = 'nils.v04.debrief@1';
+const DEBRIEF_APPEL = 'desactive';                         // liste fermée : 'desactive' | 'reel'. Passage en « reel » : une ligne, nouvelle empreinte, avis SECURITY (contrat §4.2).
+const CAPACITE_DEBRIEF = 'debrief.dossier_epreuve';        // [H, provisoire] : confirmé ou remplacé par la fiche d'interface P-1 (contrat v1.1 §3).
+const MODES = ['desactive', 'reel'];
+const MOTIFS = ['desactive', 'plafond', 'ecriture_non_disponible', 'negation', 'question_generale', 'tiers', 'hors_portee_pluriel', 'refus_du_joueur', 'autocorrection', 'sans_cible', 'aucun_motif'];   // + 'identite:<motif>'
+const CIBLES = ['carte_du_tour', 'message', 'etat', 'derniere'];
+const ETATS_DATA = ['deja_presente', 'ajoutee', 'refusee', 'non_ajoutee_plafond'];
+
+// ---- recopies à l'identique de CS (ligne source indiquée) ----
+// CS l. 9 : normalisation du message (la plage est celle des diacritiques combinants du source, écrite ici en séquences d'échappement).
+const normaliser = msg => ' ' + msg.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/(\d)[.,](\d)/g, '$1§$2').replace(/\?/g, ' ? ').replace(/[^a-z0-9§?% ]+/g, ' ').replace(/§/g, ',').replace(/\s+/g, ' ') + ' ';
+// CS l. 38 : objectif d'index.
+const RE_OBJ = / (?:passer|descendre|arriver|etre) (?:de (\d{1,2}(?:[.,]\d)?) )?(?:a|sous|en dessous de) (\d{1,2}(?:[.,]\d)?) /;
+// CS l. 87 : vocabulaire technique ; CS l. 96 : besoin de données.
+const RE_TECHNIQUE = / (slice|hook|fade|draw|drive|driver|fer|fers|hybride|bois|swing|trajectoire|grip|posture|contact|tete de club|chemin|face) /;
+const RE_BESOINS_DATA = / (mes (stats|statistiques|cartes|chiffres|scores|parties|resultats|perfs?|moyennes?)|ou (est ce que )?je perds|analyse|repartition|ma moyenne|mon niveau|point faible|points? forts?|passer (de|sous|a) \d|baisser mon index|objectif|progresser|gagner des coups) /;
+// CS l. 166 : demande portant sur plusieurs parties.
+const RE_PLURIEL = / (dernieres|derniers|\d+ dernieres|\d+ derniers|saison|mes cartes|mes parties|mes tours|annee) /;
+// CS l. 151-165 : date d'une carte. « auj » est injecté (AAAA-MM-JJ) ; aucun objet de date : le calendrier civil est calculé par jours depuis le 1970-01-01.
+const MOIS = { janvier: 1, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, aout: 8, septembre: 9, octobre: 10, novembre: 11, decembre: 12 };
+const joursDepuis = (y, m, d) => { const yy = m <= 2 ? y - 1 : y, era = Math.floor(yy / 400), yoe = yy - era * 400, mp = (m + 9) % 12, doy = Math.floor((153 * mp + 2) / 5) + d - 1, doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy; return era * 146097 + doe - 719468; };
+const civilDe = z0 => { const z = z0 + 719468, era = Math.floor(z / 146097), doe = z - era * 146097, yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365), doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100)), mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp < 10 ? mp + 3 : mp - 9; return { y: yoe + era * 400 + (m <= 2 ? 1 : 0), m, d }; };
+const iso = z => { const c = civilDe(z); return String(c.y).padStart(4, '0') + '-' + String(c.m).padStart(2, '0') + '-' + String(c.d).padStart(2, '0'); };
+const FORME_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+function dateCarte(n, msg, auj) {
+  const t = re => re.test(n);
+  const a0 = FORME_DATE.exec(typeof auj === 'string' ? auj : ''), aujJ = a0 ? joursDepuis(+a0[1], +a0[2], +a0[3]) : null;
+  const m1 = n.match(/ (?:le |du |au )?(\d{1,2})(?:er)? (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)(?: (20\d\d))? /);
+  const m2d = n.match(/ (\d{1,2}) (\d{1,2})(?: (20\d\d))? /) && /\d{1,2}\/\d{1,2}/.test(msg) ? msg.match(/(\d{1,2})\/(\d{1,2})(?:\/(20\d\d))?/) : null;
+  let j = null, mo = null, a = null;
+  if (m1) { j = +m1[1]; mo = MOIS[m1[2]]; a = m1[3] ? +m1[3] : null; } else if (m2d) { j = +m2d[1]; mo = +m2d[2]; a = m2d[3] ? +m2d[3] : null; }
+  else if (t(/ avant hier /)) return aujJ === null ? null : iso(aujJ - 2);
+  else if (t(/ hier /)) return aujJ === null ? null : iso(aujJ - 1);
+  if (!j || !mo || mo > 12 || j > 31) return null;
+  if (!a && aujJ === null) return null;   // année inconnue et date du jour inconnue : non résolu (jamais deviné)
+  let z = joursDepuis(a || +a0[1], mo, j);
+  if (!a && z > aujJ) z = joursDepuis(+a0[1] - 1, mo, j);
+  const c = civilDe(z);
+  return c.d === j && c.m === mo ? iso(z) : null;
+}
+// date de Paris (AAAA-MM-JJ) d'un instant en millisecondes, comme CS l. 152 (fuseau Europe/Paris, locale « sv-SE »), sans lire l'horloge : t0 est fourni par le flux.
+function aujDepuis(t0) {
+  if (typeof t0 !== 'number' || !Number.isFinite(t0)) return null;
+  try { const s = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(t0); return FORME_DATE.test(s) ? s : null; } catch (e) { return null; }
+}
+
+// ---- motifs (liste fermée, nils.v04.debrief@1) ----
+const MOT = / debrief\w* /;
+const POINT = / (fais|faire|faisons|on fait|on peut faire) (le|un) (point|bilan) (sur|de) (ma|mon|cette|la|le) (derniere |dernier )?(partie|tour|carte|compet\w*) /;
+const DESIGNE_MOT = / (ma|mon|cette|la|le) (derniere |dernier )?(partie|tour|carte|compet\w*|score) /;
+const DESIGNE_PRONOM = / (la debrief\w*|on la debrief\w*|debrief\w* la) /;
+const ECRITURE_VERBE = / (enregistr\w*|not\w*|gard\w*|sauvegard\w*|ajout\w*|inscri\w*|archiv\w*) /;
+const ECRITURE_DANS = / dans (mon|le|ton) debrief\w* /;
+const NEGATION_A = / (pas|plus|sans|jamais|aucun) (besoin )?(de |d |du )?(le )?debrief\w* /;
+const NEGATION_B = / (ne|n) [a-z ]{0,25}(pas|plus) (de |d )?debrief\w* /;
+const GENERAL = / (c est quoi|qu est ce qu\w*|a quoi sert|comment (marche|fonctionne)|tu sais faire|tu fais) [a-z ]{0,20}debrief\w* /;
+const TIERS = / (de|du|d) (mon|ma) (fils|fille|femme|mari|pere|mere|frere|soeur|pote|ami|amie|partenaire|copain|copine|coequipier) /;
+// MARQ : marqueurs d'autocorrection de R-5.1-a (CONFIRMATIONS ENG-06 §3 ; même liste que selection_v04.js, S-2).
+const MARQ_SRC = '(?:non pardon|pardon|enfin non|ah non|non attends|je veux dire|je voulais dire|plutot)';
+const DEMANDE_ANALYSE = / (analyse\w*|score|combien|stats|chiffres|carte) /;
+const SUJET_EXPLICITE_A = /^ (et |sinon |autre chose|changeons|parlons|au fait|rien a voir)/, SUJET_EXPLICITE_B = / (autre question|autre sujet) /;   // CS l. 214
+
+// ---- recalcul de registre, thème, sujet (CS l. 195-203 et l. 209-221), sur les appels APRÈS ajout ----
+function recalculer(x, n, appels) {
+  const lc = x.lecture_code, L = lc.L && typeof lc.L === 'object' ? lc.L : {}, S = x.session && typeof x.session === 'object' ? x.session : {}, msg = x.message;
+  const t = re => re.test(n);
+  const sect = lc.secteur || null, technique = t(RE_TECHNIQUE), besoinsData = t(RE_BESOINS_DATA), mObj = n.match(RE_OBJ);
+  const estSuite = L.incomprehension || L.synthese || L.cloture;
+  let registre = 'conseil';
+  if (L.incomprehension) registre = 'reformulation';
+  else if (L.synthese || L.court || L.cloture) registre = 'bref';
+  else if (L.emotion || L.joie || (L.mental && !appels.length)) registre = 'discussion';
+  else if (L.detail) registre = 'explication';
+  else if (appels.some(a => a.competence === 'data') && !appels.some(a => a.competence === 'eos')) registre = 'analyse';
+  else if (L.programme || L.dispos) registre = 'proposition';
+  else if (appels.length === 1 && appels[0].competence === 'calendrier') registre = 'bref';
+  else if (!appels.length && !sect && !technique) registre = 'discussion';
+  const themeDe = () => appels.length ? appels.map(a => a.competence).sort().join('+') : (L.mental ? 'mental' : L.regles ? 'regles' : L.merite ? 'merite' : (L.joie || L.emotion) ? 'partage' : null);
+  const theme = estSuite ? null : themeDe();
+  const sujetCourant = S.sujet && S.sujet.id != null ? S.sujet : null;
+  let sujetId = sujetCourant ? sujetCourant.id : null;
+  const nouveauSujetExplicite = t(SUJET_EXPLICITE_A) || t(SUJET_EXPLICITE_B);
+  const continuite = (sujetCourant && theme && (String(sujetCourant.theme || '').split('+').some(z => theme.includes(z)) || theme.split('+').some(z => String(sujetCourant.theme || '').includes(z))));
+  const ops = [];
+  if (theme && (!sujetCourant || nouveauSujetExplicite || (!continuite && theme !== 'partage'))) {
+    if (sujetCourant) ops.push({ op: 'fermer_sujet', sujet_id: sujetCourant.id });
+    sujetId = (Number(S.dernier_sujet_id || (sujetCourant ? sujetCourant.id : 0)) || 0) + 1;
+    ops.push({ op: 'sujet', id: sujetId, theme, libelle: msg.slice(0, 80), cles: [] });
+  }
+  const demandeSimple = appels.length === 1 && appels[0].competence === 'calendrier' && registre === 'bref' && !besoinsData && !sect && !technique && !mObj && !L.programme && msg.split(/\s+/).length <= 25;
+  return { registre, theme, sujetId, ops, demandeSimple };
+}
+
+// ---- décision et, en mode « reel », application ----
+function lisible(x) {
+  if (!x || typeof x !== 'object' || x.valide === false || typeof x.message !== 'string') return false;
+  const lc = x.lecture_code;
+  return !!lc && typeof lc === 'object' && !lc.erreur && Array.isArray(x.appels) && Array.isArray(x.ops_code);
+}
+function selectionnerDebrief(x, opts) {
+  const o = opts || {};
+  const mode = o.mode === 'reel' ? 'reel' : 'desactive';
+  const base = { version: VERSION_DEBRIEF, mode, decision: 'aucune', regle: null, motif: null, capacite: null, emis: false, cible: null, data_analyse_carte: null, sujet_recalcule: false };
+  const aucune = motif => ({ json: x, trace: { ...base, motif } });
+  if (!lisible(x)) return aucune('aucun_motif');
+  const msg = x.message, n = normaliser(msg), t = re => re.test(n);
+  const S = x.session && typeof x.session === 'object' ? x.session : {};
+  const faits = Array.isArray(S.faits) ? S.faits : [];
+  const fait = k => { const f = faits.find(z => z && z.cle === k); return f ? f.valeur : undefined; };
+  // CS l. 13-15 et l. 73-74 : refus actifs de la session et refus du tour ; un refus bloque une compétence ou une capacité.
+  const refusActifs = (Array.isArray(S.decisions) ? S.decisions : []).filter(d => d && d.nature === 'refus');
+  const refusCeTour = x.ops_code.filter(d => d && d.op === 'decision' && d.nature === 'refus');
+  const bloque = c => refusActifs.some(d => Array.isArray(d.bloque) && d.bloque.includes(c));
+  const bd = d => Array.isArray(d.bloque) ? d.bloque : [];
+  const bloqueTour = c => bloque(c) || refusCeTour.some(d => bd(d).includes(c)) || (c.includes('.') && (bloque(c.split('.')[0]) || refusCeTour.some(d => bd(d).includes(c.split('.')[0]))));
+  // 1 à 6 : évaluées sur le message entier
+  if ((t(ECRITURE_VERBE) && t(MOT)) || t(ECRITURE_DANS)) return aucune('ecriture_non_disponible');
+  if (t(NEGATION_A) || t(NEGATION_B)) return aucune('negation');
+  if (t(GENERAL)) return aucune('question_generale');
+  if (t(TIERS)) return aucune('tiers');
+  if (t(RE_PLURIEL)) return aucune('hors_portee_pluriel');
+  if (bloqueTour('debrief') || bloqueTour(CAPACITE_DEBRIEF)) return aucune('refus_du_joueur');
+  // m : autocorrection (principe 1) — la partie qui suit le DERNIER marqueur, si elle porte le mot ou une demande d'analyse
+  const reM = new RegExp(' ' + MARQ_SRC + '(?= )', 'g');
+  let mm, dernier = null;
+  while ((mm = reM.exec(n)) !== null) dernier = mm;
+  let m = n;
+  if (dernier) { const apres = n.slice(dernier.index + dernier[0].length); if (MOT.test(apres) || DEMANDE_ANALYSE.test(apres)) m = apres; }
+  const mt = re => re.test(m);
+  const auj = o.auj;
+  const date_msg = dateCarte(m, msg, auj);
+  if (dernier && m !== n && !(mt(MOT) || mt(POINT)) && (t(MOT) || t(POINT))) return aucune('autocorrection');
+  // cible de contexte : une carte déjà dans la sélection, ou une carte analysée dans l'état
+  const iData = x.appels.findIndex(a => a && a.capacite === 'data.analyse_carte');
+  const vEtat = fait('derniere_analyse_carte');
+  const designe = mt(DESIGNE_MOT) || !!date_msg || mt(DESIGNE_PRONOM);
+  const contexte = iData >= 0 || vEtat !== undefined;
+  let regle = null;
+  if (mt(MOT) && (designe || contexte)) regle = 'D-1';
+  else if (mt(POINT)) regle = 'D-2';
+  else return aucune(mt(MOT) ? 'sans_cible' : 'aucun_motif');
+  // §2.3 cible : une seule partie
+  let cible, date = null;
+  if (iData >= 0) { cible = 'carte_du_tour'; const p = x.appels[iData].parametres; date = p && typeof p.date === 'string' ? p.date : null; }
+  else if (date_msg) { cible = 'message'; date = date_msg; }
+  else if (vEtat !== undefined) { cible = 'etat'; date = vEtat && typeof vEtat === 'object' && vEtat.date ? vEtat.date : null; }
+  else cible = 'derniere';
+  if (date !== null && !(typeof date === 'string' && FORME_DATE.test(date))) date = null;   // jamais un paramètre qui n'est pas une date AAAA-MM-JJ
+  // §2.4 combinaison avec data.analyse_carte, plafond de 3 (CS l. 100), identité (CS l. 102)
+  const identite = x.identite && typeof x.identite === 'object' ? x.identite : {};
+  const retirees = [...(Array.isArray((x.simulation || {}).capacites_retirees) ? x.simulation.capacites_retirees : []), ...(Array.isArray(x.capacites_retirees) ? x.capacites_retirees : [])];   // CS l. 149
+  const appelDebrief = { competence: 'debrief', capacite: CAPACITE_DEBRIEF, parametres: date ? { date } : {}, justification: regle === 'D-1' ? "message : débrief d'une partie" : 'message : point sur une partie' };
+  const appelData = { competence: 'data', capacite: 'data.analyse_carte', parametres: date ? { date } : {}, justification: 'débrief : chiffres de la carte' };
+  let ajouts = [], motif = null, data, refuses = Array.isArray(x.refuses) ? x.refuses : [], refusesModifie = false;
+  const places = 3 - x.appels.length;
+  const dataBloquee = bloqueTour('data') || bloqueTour('data.analyse_carte') || retirees.includes('data.analyse_carte');
+  if (!identite.data_autorisee) {
+    motif = 'identite:' + identite.motif; data = iData >= 0 ? 'deja_presente' : 'refusee';
+    refuses = [...refuses, { capacite: CAPACITE_DEBRIEF, motif }]; refusesModifie = true;
+  } else if (iData >= 0) {
+    data = 'deja_presente';
+    if (places >= 1) ajouts = [appelDebrief]; else motif = 'plafond';
+  } else if (places < 1) { motif = 'plafond'; data = dataBloquee ? 'refusee' : 'non_ajoutee_plafond'; }
+  else if (dataBloquee) { data = 'refusee'; ajouts = [appelDebrief]; }
+  else if (places >= 2) { data = 'ajoutee'; ajouts = [appelData, appelDebrief]; }
+  else { data = 'non_ajoutee_plafond'; ajouts = [appelDebrief]; }
+  const emis = ajouts.length > 0;
+  if (mode === 'desactive') return { json: x, trace: { ...base, decision: 'debrief', regle, motif: 'desactive', capacite: CAPACITE_DEBRIEF, emis: false, cible, data_analyse_carte: data } };
+  const trace = { ...base, decision: 'debrief', regle, motif, capacite: CAPACITE_DEBRIEF, emis, cible, data_analyse_carte: data, sujet_recalcule: emis };
+  if (!emis) return { json: refusesModifie ? { ...x, refuses } : x, trace };
+  const appels = [...x.appels, ...ajouts];
+  const r = recalculer(x, n, appels);
+  const ops = x.ops_code, estSujet = z => z && (z.op === 'sujet' || z.op === 'fermer_sujet');
+  const i0 = ops.findIndex(estSujet);
+  const sansSujet = ops.filter(z => !estSujet(z));
+  const opsNeuves = i0 < 0 ? [...sansSujet, ...r.ops] : [...ops.slice(0, i0).filter(z => !estSujet(z)), ...r.ops, ...ops.slice(i0).filter(z => !estSujet(z))];
+  return { json: { ...x, appels, ops_code: opsNeuves, sujet_id: r.sujetId, lecture_code: { ...x.lecture_code, registre: r.registre, theme: r.theme, demande_simple: r.demandeSimple } }, trace };
+}
+module.exports = { selectionnerDebrief, aujDepuis, dateCarte, normaliser, joursDepuis, civilDe, iso, VERSION_DEBRIEF, DEBRIEF_APPEL, CAPACITE_DEBRIEF, MODES, MOTIFS, CIBLES, ETATS_DATA,
+  RECOPIES: { RE_OBJ, RE_TECHNIQUE, RE_BESOINS_DATA, RE_PLURIEL, SUJET_EXPLICITE_A, SUJET_EXPLICITE_B } };
+
+__mods["./debrief_v04.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.2-r-cand — SHA-256 en JavaScript pur (UTF-8). Ne dépend ni de « crypto » ni de Buffer (refusés par certains exécuteurs n8n).
+// Recopie de la fonction sha256 des nœuds gelés « Requête OpenAI (rédaction) (base) » et « (mémoire) » ; recoupée avec crypto dans les tests hors ligne.
+'use strict';
+function sha256(msg) {
+  var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var s = unescape(encodeURIComponent(String(msg))), b = [], i, j;
+  for (i = 0; i < s.length; i++) b.push(s.charCodeAt(i));
+  var bitLen = b.length * 8; b.push(0x80); while (b.length % 64 !== 56) b.push(0);
+  var hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
+  b.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255, (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  for (var off = 0; off < b.length; off += 64) {
+    var w = new Array(64);
+    for (i = 0; i < 16; i++) w[i] = ((b[off + 4 * i] << 24) | (b[off + 4 * i + 1] << 16) | (b[off + 4 * i + 2] << 8) | b[off + 4 * i + 3]) | 0;
+    for (i = 16; i < 64; i++) { var s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+    var a = H[0], bb = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (i = 0; i < 64; i++) {
+      var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+      var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), mj = (a & bb) ^ (a & c) ^ (bb & c), t2 = (S0 + mj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + bb) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0; H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  var out = ''; for (j = 0; j < 8; j++) out += ('00000000' + (H[j] >>> 0).toString(16)).slice(-8);
+  return out;
+}
+// Longueur UTF-8 en octets, sans Buffer (même méthode que les nœuds gelés).
+function octets(s) { return unescape(encodeURIComponent(String(s))).length; }
+module.exports = { sha256, octets };
+
+__mods["./sha256_pur.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.2-r-cand — texte des deux blocs de rédaction (ENG-09, CONTRAT v1 §3.2 et §4 ; K3-2 et K3-3 accordés, D-103). Texte transcrit à l'identique du contrat (fences), jamais retapé.
+// Constantes seulement. Le bloc est CONSTANT : un seul texte par combinaison de drapeaux (cache stable, C4-c) ; l'intention n'est jamais injectée dans les instructions.
+'use strict';
+const REGLES_FORME = "Forme de la réponse (règles NILS ENGINE, transitoires). Elles précisent la forme et la longueur laissées libres plus haut, et priment sur elles. Une demande explicite du joueur (« détaille », « fais court ») prime sur elles.\n1. Une idée directrice par réponse. Pas deux pistes conditionnelles : si une information manque et change vraiment le conseil, pose la question qui tranche ; sinon, donne la piste la plus probable.\n2. Longueur selon ce que fait la réponse :\n- question de diagnostic : 15 à 40 mots, une seule question ;\n- clarification (reformuler, préciser) : 10 à 30 mots ;\n- conseil technique simple : 40 à 90 mots ;\n- explication demandée : la longueur qu'exige la demande, toujours sur une idée ;\n- analyse de ses données ou de sa progression : la longueur que justifie ce que tu lui apprends ;\n- simple échange : court et naturel.\n3. Une seule question par réponse, à la fin. Quand un diagnostic est nécessaire, la question vient avant toute prescription : ni exercice ni correction avant sa réponse. Quand ce que tu sais suffit (son message, la conversation), réponds directement, sans question. Ne repose jamais une question à laquelle il a déjà répondu. Une réponse courte se lit comme la réponse à ta dernière question.\n4. Quand l'erreur ou la trajectoire est établie, nomme d'abord le levier principal qui la corrige, en une phrase concrète, puis au plus un repère ou un test.\n5. Mots simples : pas de jargon de coach ni d'anglicisme quand un mot français courant existe. Un terme technique seulement s'il sert, expliqué en quelques mots.\n6. Si une question de diagnostic EOS est fournie, c'est elle que tu poses. Si des passages EOS correspondent, appuie ton conseil sur eux.\n7. Dans « forme », indique ce que fait ta réponse : diagnostic, clarification, conseil, explication, analyse ou echange.";
+const PARAGRAPHE_SAVOIR = "Savoir général (transitoire). Quand les ressources EOS ne couvrent pas le sujet, tu peux t'appuyer sur ton savoir golfique général pour nommer le levier principal. Distingue toujours, avec des mots simples, ce que le joueur a dit ou constaté (établi), ta cause probable (« probablement », « le plus souvent ») et ce qui est vrai en général. Ne présente jamais une hypothèse comme un diagnostic établi. N'attribue jamais à NILS, à une fiche ou à un coach un contenu qui ne t'a pas été fourni. Dans « provenance », indique d'où vient le fond de ta réponse et le statut de ce que tu affirmes sur son jeu.";
+module.exports = { REGLES_FORME, PARAGRAPHE_SAVOIR };
+
+__mods["./blocs_v04.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.2-r-cand — lot R (ENG-09 CONTRAT v1 §3 ; AV-1 v1.3 L-2) : bloc de rédaction, schéma « forme », trace « redaction ». Module pur : ni horloge, ni réseau, ni environnement.
+// Voie R-I (K3-1 accordé) : le bloc est la DERNIÈRE partie des instructions de l'appel OpenAI, après D0-v1, la couche CORE et, s'il est présent, le bloc mémoire v2. Ces trois parties ne sont pas modifiées.
+// Le bloc est CONSTANT (un texte par combinaison de drapeaux : « redaction_v04 » seul ; avec « savoir_modele_v04 ») : le préfixe reste stable pour le cache.
+'use strict';
+const { sha256, octets } = require('./sha256_pur.js');
+const { REGLES_FORME, PARAGRAPHE_SAVOIR } = require('./blocs_v04.js');
+const VERSION_REDACTION = 'nils.v04.redaction@1';
+const BLOC_TOUR = REGLES_FORME;
+const BLOC_TOUR_SAVOIR = REGLES_FORME + '\n' + PARAGRAPHE_SAVOIR;
+// Empreintes constantes du code (étape 1 du contrôle d'intégrité) : le texte ne peut pas changer sans changer ces constantes.
+const BLOC_TOUR_SHA256 = '1d608351ef621b5bcdbf8822a7d43c9ded8c173dd2a4df220a2908320d1120f5';
+const BLOC_TOUR_SAVOIR_SHA256 = '9a04b40252fe6a767e38bc31ef4cacd1ef539e42a81c8cc2d156a342b2b0d6ba';
+// Empreintes de D0-v1 et de la couche CORE (I-3), celles que vérifient les nœuds gelés.
+const D0_SHA256 = 'fd850d0d0c9bf86655168040a98283422afa5e0696660a56341035b008c456b3';
+const COUCHE_SHA256 = '25cc3092626de485d086a4c096751c941d0062034cdbc10de16e1b772f378035';
+const FORMES = ['diagnostic', 'clarification', 'conseil', 'explication', 'analyse', 'echange'];
+const PLAGES = { diagnostic: { min: 15, max: 40 }, clarification: { min: 10, max: 30 }, conseil: { min: 40, max: 90 } };   // D-100, références initiales, à étalonner par QUALYS
+const FONDS = ['eos', 'savoir_modele', 'mixte', 'sans_objet'];
+const STATUTS = ['etabli', 'hypothese', 'general', 'sans_objet'];
+
+const blocPour = avecSavoir => (avecSavoir ? { texte: BLOC_TOUR_SAVOIR, sha256: BLOC_TOUR_SAVOIR_SHA256, avec_savoir: true } : { texte: BLOC_TOUR, sha256: BLOC_TOUR_SHA256, avec_savoir: false });
+
+// ---- schéma de l'outil « repondre » (nœud non gelé « Préparer la rédaction ») ----
+const SCHEMA_FORME = { type: 'string', enum: FORMES };
+const SCHEMA_PROVENANCE = { type: 'object', additionalProperties: false, required: ['fond', 'statut'], properties: { fond: { type: 'string', enum: FONDS }, statut: { type: 'string', enum: STATUTS } } };
+// b : sortie de « Préparer la rédaction (carnet) » (ou déjà étendue). Retourne une copie étendue ; ne mute pas b. « required » n'est pas modifié : propriétés facultatives (nullables après la conversion stricte gelée).
+function etendreSchema(b, opts) {
+  const o = opts || {};
+  const ra = JSON.parse(JSON.stringify(b.requete_anthropic));
+  const outil = (ra.tools || []).filter(t => t.name === 'repondre')[0];
+  if (!outil) throw new Error('V04 : outil repondre absent — aucun appel lancé');
+  const p = outil.input_schema.properties;
+  if (o.forme) { if (p.forme) throw new Error('V04 : forme déjà présent — aucun appel lancé'); p.forme = JSON.parse(JSON.stringify(SCHEMA_FORME)); }
+  if (o.provenance) { if (p.provenance) throw new Error('V04 : provenance déjà présent — aucun appel lancé'); p.provenance = JSON.parse(JSON.stringify(SCHEMA_PROVENANCE)); }
+  return { ...b, requete_anthropic: ra, v04_schema_redaction: { version: VERSION_REDACTION, forme: !!o.forme, provenance: !!o.provenance } };
+}
+
+// ---- nœuds R-I « Requête OpenAI (rédaction) » et « (reprise) » ----
+// j : sortie du nœud gelé « (mémoire) » (ou « (base) » par lui). Ordre fixé par le contrat §3.1 : (1) bloc, (2) instructions entrantes et D0/CORE, (3) configuration de recette, (4) ajout, (5) empreintes. Tout écart : exception, aucun appel.
+function appliquerBloc(j, avecSavoir) {
+  const bl = blocPour(avecSavoir);
+  if (sha256(bl.texte) !== bl.sha256) throw new Error('INTEGRITE : empreinte du bloc de rédaction non conforme — aucun appel lancé');
+  const req = JSON.parse(JSON.stringify(j.requete_openai));
+  const emp = j.empreintes || {};
+  if (typeof req.instructions !== 'string' || sha256(req.instructions) !== emp.instructions) throw new Error('INTEGRITE : instructions entrantes différentes de leur empreinte — aucun appel lancé');
+  if (j.d0_empreinte_verifiee !== true || j.d0_sha256 !== D0_SHA256 || j.couche_core_sha256 !== COUCHE_SHA256) throw new Error('INTEGRITE : empreintes D0 ou couche CORE non confirmées — aucun appel lancé');
+  if (req.model !== 'gpt-6.2-sol' || !req.reasoning || req.reasoning.effort !== 'medium' || req.max_output_tokens !== 4000 || req.store !== false) throw new Error('CONFIG : requête différente de la configuration de recette — aucun appel lancé');
+  const avant = req.instructions;
+  req.instructions = avant + '\n' + bl.texte;
+  const corps = JSON.stringify(req);
+  const empreintes = Object.assign({}, emp, { instructions_base: emp.instructions_base || emp.instructions, instructions_avant_bloc_tour: emp.instructions, bloc_tour: bl.sha256, instructions: sha256(req.instructions), entree: sha256(JSON.stringify(req.input)), outils: sha256(JSON.stringify(req.tools)), requete_complete: sha256(corps), octets_requete: octets(corps) });
+  return Object.assign({}, j, { requete_openai: req, empreintes, bloc_tour: { ajoute: true, sha256: bl.sha256, octets: octets(bl.texte), avec_savoir: bl.avec_savoir } });
+}
+
+// ---- trace « redaction » (signaler, ne pas reprendre ; C3-c) ----
+const mots = t => String(t || '').split(/\s+/).filter(Boolean).length;   // même règle que QUALYS et que « perf:mots » de « Valider »
+const phrases = t => String(t || '').split(/(?<=[.!?…])\s+/).filter(z => z.trim().length).length;
+const questions = t => (String(t || '').match(/\?/g) || []).length;
+const CONDITIONNEL_SI = /(?:^|[^\p{L}])(?:si|s['’]ils?)(?![\p{L}])/giu;   // indicatif : « si » conjonction ou adverbe, « s'il(s) »
+const conditionnelsSi = t => (String(t || '').match(CONDITIONNEL_SI) || []).length;
+function tracerRedaction(entree) {
+  const e = entree || {};
+  const forme = FORMES.includes(e.forme) ? e.forme : null;
+  const m = mots(e.texte);
+  const plage = forme && PLAGES[forme] ? { min: PLAGES[forme].min, max: PLAGES[forme].max } : null;
+  const bloc = e.bloc && typeof e.bloc === 'object' ? e.bloc : null;
+  return { version: VERSION_REDACTION, voie: 'instructions', bloc_sha256: bloc ? bloc.sha256 ?? null : null, bloc_octets: bloc ? bloc.octets ?? null : null,
+    forme_declaree: forme, mots: m, phrases: phrases(e.texte), questions: questions(e.texte), conditionnels_si: conditionnelsSi(e.texte),
+    plage, hors_plage: plage ? (m < plage.min || m > plage.max) : null };
+}
+module.exports = { VERSION_REDACTION, BLOC_TOUR, BLOC_TOUR_SAVOIR, BLOC_TOUR_SHA256, BLOC_TOUR_SAVOIR_SHA256, D0_SHA256, COUCHE_SHA256, FORMES, PLAGES, FONDS, STATUTS,
+  blocPour, etendreSchema, appliquerBloc, tracerRedaction, SCHEMA_FORME, SCHEMA_PROVENANCE, RECOPIES: { mots, phrases, questions, conditionnelsSi } };
+
+__mods["./redaction_v04.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.2-r-cand — lot P (ENG-09 CONTRAT v1 §4 ; AV-1 v1.3 L-3, K3-3 accordé) : provenance du fond de la réponse (C1-c, transitoire). Module pur.
+// La provenance DÉCLARÉE est celle du modèle (propriété facultative « provenance » de l'outil « repondre ») ; le code calcule seulement la couverture EOS et la cohérence. Il ne juge PAS le statut « établi » ou « hypothèse » (annotation de QUALYS, Q-14).
+'use strict';
+const { FONDS, STATUTS } = require('./redaction_v04.js');
+const VERSION_PROVENANCE = 'nils.v04.provenance@1';
+const COUVERTURES = ['couvert', 'non_couvert', 'non_sollicite'];
+const COHERENCES = ['ok', 'eos_sans_passage', 'eos_ignore', 'non_declaree'];
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+// Lecture des résultats EOS d'un tour (mêmes sources que « Préparer la rédaction (base) » : cc2.resultat.passages / cc2.explications, prescriptions, action question | exercice).
+function lireEos(resultats) {
+  const eos = (Array.isArray(resultats) ? resultats : []).filter(r => isObj(r) && r.competence === 'eos' && isObj(r.cc2));
+  let presents = 0, passages = 0, utile = 0, question = false;
+  for (const r of eos) {
+    const c = r.cc2, res = isObj(c.resultat) ? c.resultat : {};
+    const liste = Array.isArray(res.passages) ? res.passages : (Array.isArray(c.explications) ? c.explications : []);
+    const presc = Array.isArray(c.prescriptions) ? c.prescriptions.length : 0;
+    const action = res.action === 'question' && res.libelle ? 'question' : (res.action === 'exercice' ? 'exercice' : null);
+    if (c.statut === 'ok' || c.statut === 'partiel') presents++;
+    passages += liste.length;
+    if (liste.length || presc || action) utile++;
+    if (action === 'question') question = true;
+  }
+  return { appels: eos.length, presents, passages_disponibles: passages, utile, question };
+}
+
+// entree : { declaree (objet outil.provenance ou autre), resultats (initial + complément), passages_utilises (tableau d'entiers de l'outil), question_diagnostic (bool, « Préparer la rédaction »), secteur_hors_eos (bool, lecture v0.4 : lot C, null à l'étape 1) }
+function tracerProvenance(entree) {
+  const e = entree || {};
+  const d = isObj(e.declaree) && FONDS.includes(e.declaree.fond) && STATUTS.includes(e.declaree.statut) ? { fond: e.declaree.fond, statut: e.declaree.statut } : null;
+  const eos = lireEos(e.resultats);
+  const utilises = Array.isArray(e.passages_utilises) ? new Set(e.passages_utilises.filter(n => Number.isInteger(n))).size : 0;
+  const question = e.question_diagnostic === true || eos.question;
+  // couverture : « couvert » si un résultat EOS est présent ; « non_couvert » si la lecture v0.4 établit un secteur hors EOS (grand jeu) ou si EOS a été sollicité sans rien rendre d'utile ; « non_sollicite » sinon.
+  const couverture_eos = eos.presents > 0 ? 'couvert' : (e.secteur_hors_eos === true || (eos.appels > 0 && eos.utile === 0) ? 'non_couvert' : 'non_sollicite');
+  let coherence = 'ok';
+  if (!d) coherence = 'non_declaree';
+  else if ((d.fond === 'eos' || d.fond === 'mixte') && utilises === 0 && !question) coherence = 'eos_sans_passage';
+  else if (d.fond === 'savoir_modele' && eos.passages_disponibles > 0) coherence = 'eos_ignore';
+  return { version: VERSION_PROVENANCE, declaree: d, couverture_eos, eos: { resultats: eos.presents, passages_utilises: utilises, question_diagnostic: question }, coherence };
+}
+module.exports = { VERSION_PROVENANCE, COUVERTURES, COHERENCES, tracerProvenance, lireEos };
+
+__mods["./provenance_v04.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — conducteur v0.4.2-r-cand — lot L (ENG-09 CONTRAT v1 §6 ; AV-1 v1.3 L-5, K3-7 accordé) : mesures de latence. Module pur : ni horloge (les durées sont injectées), ni réseau, ni écriture. Lecture seule, aucun effet sur la réponse.
+// Les jetons sont lus dans l'USAGE BRUT de la réponse OpenAI (nœuds « Rédaction NILS (OpenAI) » et « Reprise (OpenAI) »), exécution par exécution : ils corrigent la lecture « perf:pensee:0 » de « Valider » (gelé), qui cherche
+// output_tokens_details.thinking_tokens, absent de cette forme (DIAG_DLG01). Le temps avant le premier jeton n'est pas observable (requête sans flux) : null, motif « voie_sans_flux ».
+'use strict';
+const { octets } = require('./sha256_pur.js');
+const VERSION_LATENCE = 'nils.v04.latence@1';
+const TYPES_TOUR = ['sans_competence', 'une_competence', 'plusieurs_competences', 'complement'];
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const num = v => (typeof v === 'number' && isFinite(v) ? v : null);
+const somme = l => l.reduce((s, v) => (v === null || v === undefined ? s : s + v), 0);
+
+// Statut d'un appel : lu sur la réponse brute (erreur HTTP gardée par onError « continue »), puis sur l'adaptateur. Aucun texte d'erreur n'est recopié.
+function statutDe(brut, adapte) {
+  if (!isObj(brut)) return 'illisible';
+  if (brut.error) return 'erreur_http';
+  if (typeof brut.status === 'string' && brut.status !== 'completed') return 'statut_' + brut.status.slice(0, 30);
+  if (!isObj(brut.usage)) return 'illisible';
+  if (isObj(adapte) && isObj(adapte.error) && typeof adapte.error.code === 'string') return 'erreur_adaptateur:' + adapte.error.code.slice(0, 40);
+  return 'ok';
+}
+function jetonsDe(brut) {
+  const u = isObj(brut) && isObj(brut.usage) ? brut.usage : null;
+  if (!u) return { entree_total: null, cache_lu: null, sortie_total: null, raisonnement: null, texte: null };
+  const d = isObj(u.input_tokens_details) ? u.input_tokens_details : {}, o = isObj(u.output_tokens_details) ? u.output_tokens_details : {};
+  const sortie = num(u.output_tokens), rais = num(o.reasoning_tokens);
+  return { entree_total: num(u.input_tokens), cache_lu: num(d.cached_tokens), sortie_total: sortie, raisonnement: rais, texte: sortie !== null && rais !== null ? Math.max(0, sortie - rais) : null };
+}
+function contexteDe(requete, n_historique, n_passages) {
+  const r = isObj(requete) ? requete : {}, req = isObj(r.requete_openai) ? r.requete_openai : {}, emp = isObj(r.empreintes) ? r.empreintes : {};
+  return { octets_requete: num(emp.octets_requete) ?? (isObj(r.requete_openai) ? octets(JSON.stringify(req)) : null),
+    octets_instructions: typeof req.instructions === 'string' ? octets(req.instructions) : null,
+    octets_entree: req.input !== undefined ? octets(JSON.stringify(req.input)) : null,
+    octets_outils: req.tools !== undefined ? octets(JSON.stringify(req.tools)) : null,
+    n_historique: num(n_historique), n_passages_eos: num(n_passages) };
+}
+const effortDe = requete => (isObj(requete) && isObj(requete.requete_openai) && isObj(requete.requete_openai.reasoning) && typeof requete.requete_openai.reasoning.effort === 'string' ? requete.requete_openai.reasoning.effort : null);
+
+// type de tour d'après les appels RÉELLEMENT exécutés (DEF-06 : le « type_tour » du journal gelé est défaillant)
+function typeTour(resultats_initial, complement_accepte) {
+  if (complement_accepte > 0) return 'complement';
+  const codes = new Set((Array.isArray(resultats_initial) ? resultats_initial : []).filter(isObj).map(r => String(r.competence || String(r.capacite || '').split('.')[0] || '?')));
+  return codes.size === 0 ? 'sans_competence' : (codes.size === 1 ? 'une_competence' : 'plusieurs_competences');
+}
+
+// e : { http_redaction[], http_reprise[], adapte_redaction[], adapte_reprise[], requetes_redaction[], requetes_reprise[] (sorties des nœuds « Requête OpenAI »), complements[] (sorties de « Complément ? », une par rédaction),
+//       duree_reprise_ms, n_historique, n_passages_eos, resultats_initial, total_ms, avant_redaction_ms }
+function tracerLatence(e) {
+  const li = k => (Array.isArray(e[k]) ? e[k] : []);
+  const h1 = li('http_redaction'), h2 = li('http_reprise'), a1 = li('adapte_redaction'), a2 = li('adapte_reprise'), q1 = li('requetes_redaction'), q2 = li('requetes_reprise'), cp = li('complements');
+  const appels = []; let rang = 0;
+  h1.forEach((brut, k) => { rang++; const q = q1[k] || null;
+    appels.push({ etape: k === 0 ? 'redaction' : 'redaction_' + k, tentative: rang, statut: statutDe(brut, a1[k]), modele: (isObj(brut) && typeof brut.model === 'string' ? brut.model : null) ?? (isObj(a1[k]) ? a1[k].model ?? null : null) ?? null, effort_effectif: effortDe(q),
+      duree_ms: num((cp[k] || {}).redaction_ms), premier_jeton_ms: null, premier_jeton_motif: 'voie_sans_flux', jetons: jetonsDe(brut), contexte: contexteDe(q, e.n_historique, e.n_passages_eos) }); });
+  h2.forEach((brut, k) => { rang++; const q = q2[k] || null;
+    appels.push({ etape: 'reprise', tentative: rang, statut: statutDe(brut, a2[k]), modele: (isObj(brut) && typeof brut.model === 'string' ? brut.model : null) ?? (isObj(a2[k]) ? a2[k].model ?? null : null) ?? null, effort_effectif: effortDe(q),
+      duree_ms: num(e.duree_reprise_ms), premier_jeton_ms: null, premier_jeton_motif: 'voie_sans_flux', jetons: jetonsDe(brut), contexte: contexteDe(q, e.n_historique, e.n_passages_eos) }); });
+  const decisions = cp.map(c => (isObj(c) && isObj(c.complement) ? c.complement : {}));
+  const tentatives = { redaction: h1.length, reprise: h2.length, complement_demande: decisions.filter(d => d.demande === true).length, complement_accepte: decisions.filter(d => d.accepte === true).length };
+  const dur = appels.map(a => a.duree_ms).filter(v => v !== null);
+  const sorties = appels.map(a => a.jetons.sortie_total).filter(v => v !== null);
+  const redactionMs = dur.length ? somme(dur) : null;
+  const total = num(e.total_ms), avant = num(e.avant_redaction_ms);
+  const repartition_ms = { avant_redaction: avant, redaction: redactionMs, apres_redaction: total !== null && avant !== null && redactionMs !== null ? Math.max(0, total - avant - redactionMs) : null };
+  const sortieTot = somme(sorties);
+  const estim = appels.filter(a => a.duree_ms !== null && a.jetons.raisonnement !== null && a.jetons.sortie_total > 0).map(a => a.duree_ms * a.jetons.raisonnement / a.jetons.sortie_total);
+  const derive = { ms_par_jeton_sortie: redactionMs !== null && sortieTot > 0 ? Math.round(redactionMs / sortieTot * 100) / 100 : null,
+    part_raisonnement_estimee: estim.length ? Math.round(somme(estim)) : null };   // ESTIMATION, en ms : duree_ms × raisonnement / sortie_total, sommée sur les appels
+  return { version: VERSION_LATENCE, appels_modele: appels, tentatives, repartition_ms, derive, type_tour_v04: typeTour(e.resultats_initial, tentatives.complement_accepte) };
+}
+module.exports = { VERSION_LATENCE, TYPES_TOUR, tracerLatence, typeTour, statutDe, jetonsDe, contexteDe };
+
+__mods["./latence_v04.js"] = module.exports; })();
+(function () { const module = { exports: {} }; const require = __req;
+// NILS — contrôle de recopie des contenus non restituables (V2-RECOPIE, preparation/CONVERGENCE_V2/CONTRAT_RECOPIE.md §1 à §8). Module PUR :
+// sans dépendance, sans horloge, sans réseau, sans lecture d'environnement ; ne modifie jamais ses entrées ; même entrée, même sortie.
+// Entrées : résultats d'« Appels (initial) » et « (complément) », sortie du conducteur (réponse et delta), réponse brute du même appel, messages du joueur.
+// Sortie : { decision, change, sortie, trace }. La trace ne porte ni texte, ni extrait, ni position, ni empreinte d'une suite, ni message d'exception.
+// Aucun drapeau : le contrôle ne se désactive pas. Échec fermé : toute exception ou tout passage introuvable donne un repli.
+'use strict';
+const VERSION_RECOPIE = 'nils.recopie@1';
+const SEUIL = 8;   // mots consécutifs ; réglage INITIAL (D-190), défini ici seulement ; tout changement : ZEUS avec QUALYS et SECURITY (§2.3)
+const PHRASE_REPLI = "Je n'ai pas réussi à finir ma réponse là-dessus proprement. Redis-moi en une phrase ce que tu attends en priorité, et je repars de là.";
+const LIBELLE_FIXE = 'libellé non repris';
+// Découpage des fiches par « Appels », nœud « Lire la réponse » (D-192) : morceaux de 1 080 caractères au plus, suite préfixée « (suite <id>) ».
+const TAILLE_MORCEAU = 1080;
+const prefixeSuite = id => '(suite ' + id + ') ';
+const CODE_COURT = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,39}$/;
+const CLES_IDENTIFIANT = ['op', 'id', 'question_id', 'cle', 'fiche', 'sujet_id'];
+const OPS_NON_RECUES = ['question', 'conseil'];
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const liste = v => (Array.isArray(v) ? v : []);
+
+// §2.2 : même règle des deux côtés
+const mots = s => String(s).normalize('NFKD').replace(/[\p{M}\p{Cf}]/gu, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').split(/[^a-z0-9]+/).filter(Boolean);
+
+// parcours de toutes les chaînes d'une valeur ; cles = vrai : les noms de clés sont aussi rendus (sorties seulement)
+function parcourir(v, f, cles) {
+  if (typeof v === 'string') { f(v); return; }
+  if (Array.isArray(v)) { for (const e of v) parcourir(e, f, cles); return; }
+  if (isObj(v)) for (const k of Object.keys(v)) { if (cles) f(k); parcourir(v[k], f, cles); }
+}
+
+// ---- contenus (§2.1) ----
+function restituable(r) {
+  const c = isObj(r.cc2) ? r.cc2 : {}, src = c.sources;
+  const eos = r.competence === 'eos' || String(r.capacite || '').startsWith('eos.');
+  if (eos) return Array.isArray(src) && src.length > 0 && src.every(z => isObj(z) && z.restitution_autorisee === true);
+  return !liste(src).some(z => isObj(z) && z.restitution_autorisee === false);
+}
+const idDe = o => { for (const k of ['id', 'ref_id', 'question_id', 'code', 'fiche_id']) if (typeof o[k] === 'string' && CODE_COURT.test(o[k])) return o[k]; return null; };
+const texteDe = o => [o.texte, o.contenu, o.extrait].find(z => typeof z === 'string' && z !== '');
+const idMorceau = o => (isObj(o) && typeof texteDe(o) === 'string' ? (o.id || o.ref_id || null) : null);
+// morceaux consécutifs de même id : comparés aussi raccordés, préfixe de suite retiré ; un morceau de 1 080 caractères peut avoir été coupé au milieu d'un mot : raccord collé en plus
+function raccords(tableau, ajouter) {
+  for (let i = 0; i < tableau.length;) {
+    const id = idMorceau(tableau[i]);
+    let j = i + 1;
+    if (id !== null) while (j < tableau.length && idMorceau(tableau[j]) === id) j++;
+    if (j - i > 1) {
+      let espace = texteDe(tableau[i]), colle = espace, avant = espace, ambigu = false;
+      for (let k = i + 1; k < j; k++) {
+        const brut = texteDe(tableau[k]), p = prefixeSuite(id), corps = brut.startsWith(p) ? brut.slice(p.length) : brut;
+        const coupe = avant.length >= TAILLE_MORCEAU;
+        espace += ' ' + corps; colle += (coupe ? '' : ' ') + corps; ambigu = ambigu || coupe; avant = brut;
+      }
+      const code = CODE_COURT.test(String(id)) ? String(id) : null;
+      ajouter(espace, code); if (ambigu) ajouter(colle, code);
+    }
+    i = j;
+  }
+}
+function lireContenus(resultats) {
+  const contenus = [], passages = [];
+  let non_restituables = 0;
+  for (const r of resultats) {
+    if (!isObj(r)) continue;
+    const c = isObj(r.cc2) ? r.cc2 : {};
+    if (r.competence === 'eos' && isObj(r.cc2)) {   // même liste que « Préparer la rédaction (base) »
+      const l = Array.isArray((c.resultat || {}).passages) ? c.resultat.passages : liste(c.explications);
+      for (const p of l) passages.push({ id: (p || {}).id || (p || {}).ref_id || null, source: (p || {}).source || (p || {}).type || null });
+    }
+    if (restituable(r)) continue;
+    const avant = contenus.length;
+    const ajouter = (texte, id) => contenus.push({ mots: mots(texte), id });
+    const visiter = (v, id) => {
+      if (typeof v === 'string') { ajouter(v, id); return; }
+      if (Array.isArray(v)) { raccords(v, ajouter); for (const e of v) visiter(e, id); return; }
+      if (isObj(v)) { const ici = idDe(v) || id; for (const k of Object.keys(v)) visiter(v[k], ici); }
+    };
+    for (const k of ['resultat', 'explications', 'prescriptions']) visiter(c[k], null);
+    if (contenus.length > avant) non_restituables++;
+  }
+  return { contenus, passages, non_restituables };
+}
+// passages transmis au modèle (passages_meta) que le contrôle ne retrouve pas (§3, échec fermé)
+function passagesRetrouves(meta, passages) {
+  if (meta === null || meta === undefined) return true;
+  if (!Array.isArray(meta)) return false;
+  const cle = p => JSON.stringify([p.id ?? null, p.source ?? null]), reste = new Map();
+  for (const p of passages) reste.set(cle(p), (reste.get(cle(p)) || 0) + 1);
+  for (const m of meta) { if (!isObj(m)) return false; const n = reste.get(cle(m)) || 0; if (!n) return false; reste.set(cle(m), n - 1); }
+  return true;
+}
+
+// ---- comparaison (§2.3) ----
+function fenetres(messages) {
+  const s = new Set();
+  for (const m of messages) { if (typeof m !== 'string') continue; const t = mots(m); for (let i = 0; i + SEUIL <= t.length; i++) s.add(t.slice(i, i + SEUIL).join(' ')); }
+  return s;
+}
+function comparateur(contenus, joueur) {
+  const positions = new Map(), idEn = [];
+  let p = 0;
+  for (const c of contenus) { for (const m of c.mots) { let l = positions.get(m); if (!l) positions.set(m, l = []); l.push(p); idEn[p] = c.id; p++; } p++; }   // p++ : aucune suite à cheval sur deux contenus
+  const stats = { suite_max: 0, courtes: new Set(), au_seuil: new Set(), codes: new Set() };
+  // rend vrai si la chaîne porte une fenêtre de SEUIL mots d'un contenu, non dite en entier par le joueur
+  const detecte = chaine => {
+    const t = mots(chaine), long = [], fautif = [];
+    let prec = new Map();
+    for (let i = 0; i < t.length; i++) {
+      const cour = new Map(), cles = positions.get(t[i]) || [];
+      let max = 0, fen = null;
+      for (const q of cles) {
+        const n = (prec.get(q - 1) || 0) + 1; cour.set(q, n); if (n > max) max = n;
+        if (n >= SEUIL) { if (fen === null) fen = joueur.has(t.slice(i - SEUIL + 1, i + 1).join(' ')) ? false : true; if (fen && idEn[q]) stats.codes.add(idEn[q]); }
+      }
+      long[i] = max; fautif[i] = fen === true; prec = cour;
+    }
+    for (let i = 0; i < t.length; i++) {
+      const n = long[i];
+      if (!n || long[i + 1] === n + 1) continue;   // fin de suite maximale
+      if (n > stats.suite_max) stats.suite_max = n;
+      const cle = t.slice(i - n + 1, i + 1).join(' ');   // gardée en mémoire seulement : une même suite présente dans plusieurs sorties compte une fois
+      if (n === 6 || n === 7) stats.courtes.add(cle);
+      if (n >= SEUIL) for (let k = i - n + SEUIL; k <= i; k++) if (fautif[k]) { stats.au_seuil.add(cle); break; }
+    }
+    return fautif.includes(true);
+  };
+  return { detecte, stats };
+}
+
+// ---- delta (§2.4, §3) ----
+const exerciceServi = e => isObj(e) && ((e.op === 'fait' && /^eos_exercice_/.test(String(e.cle))) || (e.op === 'repondre' && typeof e.valeur === 'string' && e.valeur.startsWith('exercice servi : ')));
+const recue = e => !(isObj(e) && OPS_NON_RECUES.includes(e.op)) && !exerciceServi(e);
+const remplacer = (v, fautive) => (typeof v === 'string' ? (fautive(v) ? LIBELLE_FIXE : v) : (Array.isArray(v) ? v.map(z => remplacer(z, fautive)) : (isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, z]) => [k, remplacer(z, fautive)])) : v)));
+// rend { entree (null = retirée), touchee }
+function traiterEntree(e, detecte) {
+  const fautives = new Set(); let cle = false;
+  parcourir(e, s => { if (detecte(s)) fautives.add(s); }, false);
+  const cles = v => { if (Array.isArray(v)) v.forEach(cles); else if (isObj(v)) for (const k of Object.keys(v)) { if (detecte(k)) cle = true; cles(v[k]); } };
+  cles(e);
+  if (!fautives.size && !cle) return { entree: e, touchee: false };
+  const diagnostic = isObj(e) && e.op === 'question' && e.cle === 'eos_diagnostic';
+  if (cle || !(diagnostic || exerciceServi(e))) return { entree: null, touchee: true };
+  const ids = [...CLES_IDENTIFIANT.map(k => e[k]), isObj(e.valeur) ? e.valeur.id : undefined];
+  if (ids.some(z => typeof z === 'string' && fautives.has(z))) return { entree: null, touchee: true };
+  return { entree: remplacer(e, s => fautives.has(s)), touchee: true };
+}
+
+// ---- sorties ----
+const reponseRepli = () => ({ type: 'sans_reponse', reponse: PHRASE_REPLI, choix: [], passages_utilises: [], chiffres_utilises: [], sujet_compris: null, sujets: [] });
+function composer(sortie, trace, delta, repli) {
+  const s = isObj(sortie) ? sortie : {}, j = isObj(s.journal) ? s.journal : {};
+  const motifs = [...liste(j.motifs), ...(trace.action === 'aucune' ? [] : ['recopie:' + trace.action])];
+  const journal = trace.action === 'aucune' ? s.journal : { ...j, motifs, ...(repli ? { ui_type: 'sans_reponse' } : {}) };
+  return { ...s, ...(repli ? { statut: 'echec', reponse_fanzone: reponseRepli() } : {}), ...(delta !== undefined ? { delta } : {}), journal, traces: { ...(isObj(s.traces) ? s.traces : {}), recopie: trace } };
+}
+const tracer = o => ({ version: VERSION_RECOPIE, seuil: SEUIL, resultats_non_restituables: o.non_restituables || 0, contenus_compares: o.contenus || 0,
+  suite_max: o.stats ? o.stats.suite_max : 0, suites_6_7: o.stats ? o.stats.courtes.size : 0, suites_au_seuil: o.stats ? o.stats.au_seuil.size : 0,
+  sorties: o.sorties || [], codes: o.stats ? [...o.stats.codes].sort().slice(0, 20) : [], entrees_delta_traitees: o.entrees || 0, action: o.action, motif: o.motif || null });
+
+// Repli technique : sans contenus fiables, ne reste dans « delta » qu'une entrée reçue par le joueur dont aucune chaîne ne peut porter SEUIL mots (hors ses propres messages).
+function repliTechnique(entree, motif, comptes) {
+  let delta = [];
+  try {
+    const joueur = fenetres(liste(entree.messages_joueur));
+    const sure = s => { const t = mots(s); for (let i = 0; i + SEUIL <= t.length; i++) if (!joueur.has(t.slice(i, i + SEUIL).join(' '))) return false; return true; };
+    delta = liste(entree.sortie.delta).filter(e => { if (!isObj(e) || !recue(e)) return false; let ok = true; parcourir(e, s => { if (!sure(s)) ok = false; }, true); return ok; });
+  } catch (e) { delta = []; }
+  const trace = tracer({ ...(comptes || {}), action: 'repli_technique', motif });
+  let sortie;
+  try { sortie = composer(entree.sortie, trace, delta, true); }
+  catch (e) { sortie = { v: 1, statut: 'echec', reponse_fanzone: reponseRepli(), delta: [], journal: { motifs: ['recopie:repli_technique'], ui_type: 'sans_reponse' }, traces: { recopie: trace } }; }
+  return { decision: 'repli_technique', change: true, sortie, trace };
+}
+
+function appliquer(entree) {
+  const sortie = entree.sortie;
+  const lus = lireContenus([...liste(entree.resultats_initial), ...liste(entree.resultats_complement)]);
+  const comptes = { non_restituables: lus.non_restituables, contenus: lus.contenus.length };
+  if (!passagesRetrouves(entree.passages_meta, lus.passages)) return repliTechnique(entree, 'contenu_introuvable', comptes);
+  if (!lus.non_restituables) return { decision: 'sans_objet', change: false, sortie, trace: null };
+  const { detecte, stats } = comparateur(lus.contenus, fenetres(liste(entree.messages_joueur)));
+  const touchees = new Set();
+  const controler1 = (v, nom) => parcourir(v, s => { if (detecte(s)) touchees.add(nom); }, true);
+  const fz = isObj(sortie.reponse_fanzone) ? sortie.reponse_fanzone : {};
+  if (sortie.reponse_fanzone !== undefined && !isObj(sortie.reponse_fanzone)) controler1(sortie.reponse_fanzone, 'autre');
+  for (const k of Object.keys(fz)) {
+    const nom = ['reponse', 'texte', 'message', 'blocs'].includes(k) ? 'reponse' : (['choix', 'sujet_compris'].includes(k) ? 'choix' : 'autre');
+    if (detecte(k)) touchees.add('autre');
+    controler1(fz[k], nom);
+  }
+  // réponse brute du même appel (une conversion d'unités peut couper une suite dans la réponse servie)
+  if (typeof entree.reponse_brute === 'string' && detecte(entree.reponse_brute)) touchees.add('reponse');
+  const repli = touchees.size > 0;
+  if (sortie.delta !== undefined && sortie.delta !== null && !Array.isArray(sortie.delta)) throw new Error('delta non conforme');
+  let entrees = 0;
+  const traitees = [];
+  for (const e of liste(sortie.delta)) {
+    const r = traiterEntree(e, detecte);
+    if (r.touchee) entrees++;
+    if (r.entree !== null && (!repli || recue(e))) traitees.push(r.entree);
+  }
+  if (entrees) touchees.add('delta');
+  const action = repli ? 'repli' : (entrees ? 'delta_traite' : 'aucune');
+  const trace = tracer({ ...comptes, stats, action, entrees, sorties: ['reponse', 'choix', 'delta', 'autre'].filter(z => touchees.has(z)) });
+  return { decision: action, change: true, sortie: composer(sortie, trace, repli || entrees ? traitees : undefined, repli), trace };
+}
+
+function controler(entree) {
+  try { return appliquer(entree); } catch (e) { return repliTechnique(entree || {}, 'exception'); }
+}
+
+module.exports = { VERSION_RECOPIE, SEUIL, PHRASE_REPLI, LIBELLE_FIXE, TAILLE_MORCEAU, prefixeSuite, mots, restituable, lireContenus, controler };
+
+__mods["./recopie_v04.js"] = module.exports; })();
+// ---- fin des modules ----
+// NILS — conducteur v0.4.2-r-cand — « v0.4 Validation et restitution ». S'intercale entre « Mémoire (delta et mesures) » et « C5 ombre (mesures) ».
+// ENG-09 étape 1 : traces redaction (lot R), provenance (lot P), latence (lot L), chacune derrière son drapeau, isolée, en lecture seule des nœuds amont par leur nom ; ordre : …, debrief, redaction, provenance, latence, chiffres.
+// Sans extension v04 : sortie = entrée. Avec v04.v = 2 : ajoute traces.v04 (drapeaux, aiguillage recalculé, décisions E8, contrôle R-VR).
+// AUCUNE écriture durable : les propositions ne sont jamais copiées dans « delta ». Seule exception, de SESSION : une restriction « ne_pas_mentionner »
+// non exécutable durablement est respectée dans la session sous la forme déjà connue du conducteur gelé (décision « oubli_session »), si la cible est une référence du carnet servi.
+const items = $input.all();
+const essai = f => { try { return f(); } catch (e) { return null; } };
+const a = essai(() => $('Appel du conducteur').first().json) || {};
+const x = essai(() => $('Comprendre et sélectionner').first().json) || {};
+// V2-RECOPIE (CONTRAT_RECOPIE.md §1.1) : contrôle de recopie des contenus non restituables, AVANT tout retour et toute autre trace, sans drapeau.
+// La suite du nœud travaille sur les sorties corrigées. Sans contenu non restituable reçu : sortie du contrôle = entrée (même objet).
+const controles = items.map(it => {
+  const v = essai(() => $('Contrôle du conducteur').first(0, 1).json) || essai(() => $('Contrôle du conducteur').first(0, 0).json) || {};
+  const brut = v.bloc_outil && v.bloc_outil.input ? v.bloc_outil.input.reponse : null;
+  return __req('./recopie_v04.js').controler({ sortie: it.json, reponse_brute: brut,
+    resultats_initial: essai(() => $('Appels (initial)').first().json.resultats), resultats_complement: essai(() => $('Appels (complément)').first().json.resultats),
+    passages_meta: essai(() => $('Préparer la rédaction').last().json.passages_meta),
+    messages_joueur: [x.message, a.message, ...[x.historique, a.historique].flatMap(h => (Array.isArray(h) ? h.map(z => z && z.message) : []))] });
+});
+const D = __req('./drapeaux.js').lireDrapeaux(a);
+if (!D.v2) return controles.some(c => c.change) ? controles.map(c => ({ json: c.sortie })) : items;
+const s = controles[0].sortie;
+const trace = __req('./aiguillage.js').construireTrace(x, a.v04.qualification, { drapeau_qualification: D.d.qualification });
+const v04 = { version: 'nils.conducteur@0.4.2-r-cand', drapeaux: { actifs: D.actifs, erreurs: D.erreurs, version: D.version }, aiguillage: trace,
+  index_memoire: D.d.index_memoire ? { disponible: false, motif: 'lecture_avant_selection_non_disponible_v04' } : null,
+  drapeaux_sans_effet: ['conseil_decider', 'eos_ouvert'].filter(k => D.d[k]), ecritures_durables: 0 };
+// AV-1 : trace de la garde (clé présente seulement si controle_contexte est allumé). « .last() » : passage courant (le nœud peut s'exécuter deux fois, complément).
+if (D.d.controle_contexte) v04.controle = essai(() => $('Préparer la rédaction').last().json.v04_controle) ?? null;
+// ENG-06 : trace des corrections de sélection (clé présente seulement si selection_v04 est allumé). Recalculée, de façon déterministe, sur la sortie de « (base) » : aucun texte de message, aucun nom de jour, aucune valeur, aucun identifiant de question.
+if (D.d.selection_v04) v04.selection = essai(() => { const SV = __req('./selection_v04.js'); return { version: SV.VERSION_SELECTION, corrections: SV.corrigerSelection($('Comprendre et sélectionner (base)').first().json).corrections }; }) ?? null;
+let delta = s.delta;
+if (D.d.propositions_memoire) {
+  const v = essai(() => $('Contrôle du conducteur').first(0, 1).json) || essai(() => $('Contrôle du conducteur').first(0, 0).json) || {};
+  const outil = v.bloc_outil && v.bloc_outil.input && typeof v.bloc_outil.input === 'object' ? v.bloc_outil.input : null;
+  const mt = essai(() => $('Préparer').first().json.memoire_tour) || {};
+  const refs = mt.refs || {};
+  const idt = x.identite || {};
+  const portee = idt.sceau && idt.sceau.joueur_id ? 'fiche' : 'compte';
+  const ctx = { message: x.message || a.message || '', mode: 'reel', portee_du_tour: portee,
+    portees: { lecture: [portee], ecriture: idt.data_autorisee ? [portee] : [] },
+    engagements: Object.keys(refs).map(r => ({ ref: r, portee, statut: 'actif' })),   // statut non fourni par la lecture v0.3.2 : « actif » par défaut (limite L-5)
+    en_attente: [], restrictions: [], autres_titulaires: [] };
+  const val = __req('./validation_propositions.js').valider(outil ? outil.propositions_memoire : [], ctx);
+  // V2-RECOPIE : texte SERVI seulement (sorties corrigées). Aucun repli sur la réponse brute du modèle, même si le texte servi est vide : elle ne redevient jamais une sortie.
+  const texte = (() => { const fz = s.reponse_fanzone || {}; return [fz.texte, fz.message, fz.reponse, ...(Array.isArray(fz.blocs) ? fz.blocs.map(b => b && b.texte) : [])].filter(z => typeof z === 'string').join('\n'); })();
+  const rvr = __req('./restitution.js').controler(texte, val.decisions, []);
+  // respect en session des restrictions non exécutables durablement
+  delta = Array.isArray(s.delta) ? [...s.delta] : [];
+  let respectees = 0;
+  for (const d of val.decisions) if (d.decision === 'non_executable' && d.respect_session && d.ref && Object.prototype.hasOwnProperty.call(refs, d.ref)) {
+    const id = refs[d.ref]; if (delta.some(z => z && z.id === id)) continue;
+    const z = { op: 'decision', id, nature: 'refus', cle: 'oubli_session', bloque: [], texte: 'information à ne plus évoquer dans cet échange (demande du joueur)' };
+    if (idt.sceau && idt.sceau.joueur_id && idt.data_autorisee) z.fiche = idt.sceau.joueur_id;
+    delta.push(z); respectees++;
+  }
+  v04.propositions = { emises: val.emises, tronquees: val.tronquees, comptes: val.comptes, decisions: val.decisions.map(d => ({ rang_op: d.rang_op, nature: d.nature, decision: d.decision, motif: d.motif, portee: d.portee || null, plafond: d.plafond || null })), version: val.version };
+  v04.restitution = rvr; v04.restrictions_respectees_en_session = respectees;
+  if (D.d.conserver_texte_synthetique && x.banc === true && idt.compte === 'a5a5a5a5-0000-4000-8000-00000000000a') v04.texte_synthetique = texte.slice(0, 4000);
+}
+// ENG-05 partie A : trace de la décision « debrief » (clé présente seulement si debrief_v04 est allumé ; avant « chiffres », qui reste la dernière clé). Recalculée, de façon déterministe, sur la sortie de « (base) », corrigée par ENG-06 si selection_v04 est allumé.
+// Aucun texte de message, aucune date, aucune valeur, aucun identifiant. Toute exception : { version, erreur: 'debrief_indisponible' } (isolée des autres traces).
+if (D.d.debrief_v04) v04.debrief = (() => { try { const DB = __req('./debrief_v04.js'); let b = $('Comprendre et sélectionner (base)').first().json;
+  if (D.d.selection_v04) b = __req('./selection_v04.js').corrigerSelection(b).json;
+  return DB.selectionnerDebrief(b, { mode: DB.DEBRIEF_APPEL, auj: DB.aujDepuis(b.t0) }).trace; }
+  catch (e) { return { version: 'nils.v04.debrief@1', erreur: 'debrief_indisponible' }; } })();
+// ENG-09 lot R : trace de la forme de la réponse (clé présente seulement si redaction_v04 est allumé). Signaler, ne pas reprendre : aucune reprise, aucun effet sur la réponse. Aucun texte de joueur dans la trace (comptes seulement).
+// ENG-09 lots R, P, L : les trois traces sont indépendantes ; chacune isole sa propre exception : { version, erreur: 'trace_indisponible' }.
+const ctlF = D.d.redaction_v04 || D.d.savoir_modele_v04 ? (essai(() => $('Contrôle du conducteur').first(0, 1).json) || essai(() => $('Contrôle du conducteur').first(0, 0).json) || {}) : {};
+const outilF = ctlF.bloc_outil && ctlF.bloc_outil.input && typeof ctlF.bloc_outil.input === 'object' ? ctlF.bloc_outil.input : null;
+if (D.d.redaction_v04) v04.redaction = (() => { try { const RD = __req('./redaction_v04.js'); const bt = essai(() => $('Requête OpenAI (rédaction)').last().json.bloc_tour);
+  return RD.tracerRedaction({ texte: __req('./chiffres_v04.js').composerTexteServi(s.reponse_fanzone), forme: outilF ? outilF.forme : null, bloc: bt && bt.ajoute === true ? bt : null }); }
+  catch (e) { return { version: 'nils.v04.redaction@1', erreur: 'trace_indisponible' }; } })();
+// ENG-09 lot P : provenance déclarée par le modèle, couverture EOS et cohérence calculées par le code (clé présente seulement si savoir_modele_v04 est allumé).
+if (D.d.savoir_modele_v04) v04.provenance = (() => { try { const PV = __req('./provenance_v04.js');
+  return PV.tracerProvenance({ declaree: outilF ? outilF.provenance : null, resultats: [...(essai(() => $('Appels (initial)').first().json.resultats) || []), ...(essai(() => $('Appels (complément)').first().json.resultats) || [])],
+    passages_utilises: outilF ? outilF.passages_utilises : [], question_diagnostic: essai(() => $('Préparer la rédaction').last().json.question_eos_permise) === true, secteur_hors_eos: null }); }
+  catch (e) { return { version: 'nils.v04.provenance@1', erreur: 'trace_indisponible' }; } })();
+// ENG-09 lot L : latence par appel de modèle. Jetons lus dans l'usage BRUT des nœuds HTTP (« Rédaction NILS (OpenAI) », « Reprise (OpenAI) »), exécution par exécution ; durées déjà mesurées par les nœuds gelés (« Complément ? », « Préparer la reprise »).
+if (D.d.mesures_latence_v04) v04.latence = (() => { try { const LT = __req('./latence_v04.js');
+  const runs = nom => { const out = []; for (let r = 0; r < 6; r++) { let it = null; try { it = $(nom).all(0, r); } catch (e) { it = null; } if (!it || !it.length) break; out.push(it[0].json); } return out; };
+  const prep = runs('Préparer la rédaction'), t1 = essai(() => $('Préparer la reprise').first(0, 0).json.t_reprise_debut), h2 = runs('Reprise (OpenAI)');
+  const t0 = Number.isFinite(x.t0) ? x.t0 : null, tdeb = prep.length && Number.isFinite(prep[0].t_redaction_debut) ? prep[0].t_redaction_debut : null;
+  return LT.tracerLatence({ http_redaction: runs('Rédaction NILS (OpenAI)'), http_reprise: h2, adapte_redaction: runs('Adapter la réponse OpenAI (rédaction)'), adapte_reprise: runs('Adapter la réponse OpenAI (reprise)'),
+    requetes_redaction: runs('Requête OpenAI (rédaction)'), requetes_reprise: runs('Requête OpenAI (reprise)'), complements: runs('Complément ?'), duree_reprise_ms: t1 && h2.length ? Date.now() - t1 : null,
+    n_historique: essai(() => $('Contexte').first().json.historique.length), n_passages_eos: prep.length ? (Array.isArray(prep[prep.length - 1].passages_meta) ? prep[prep.length - 1].passages_meta.length : null) : null,
+    resultats_initial: essai(() => $('Appels (initial)').first().json.resultats) || [], total_ms: s.journal && Number.isFinite(s.journal.duree_ms) ? s.journal.duree_ms : null, avant_redaction_ms: t0 !== null && tdeb !== null ? Math.max(0, tdeb - t0) : null }); }
+  catch (e) { return { version: 'nils.v04.latence@1', erreur: 'trace_indisponible' }; } })();
+// ENG-08 (M8) : trace des chiffres citables et de leur source (clé présente seulement si chiffres_v04 est allumé, banc seulement ; TOUJOURS la dernière clé de traces.v04).
+// Lecture seule des nœuds amont par leur nom ; aucun appel, aucune écriture ; le texte servi, delta et les décisions de « Valider » ne changent pas. Toute exception : { version, erreur: 'trace_indisponible' }, sans effet sur le reste.
+// Les traces d'une même passe (selection, debrief, chiffres) sont indépendantes : chacune isole sa propre exception.
+if (D.d.chiffres_v04) v04.chiffres = (() => { try { const CH = __req('./chiffres_v04.js'); const fz = s.reponse_fanzone || {};
+  const val = essai(() => $('Valider la reprise').first().json) || essai(() => $('Valider').first().json) || {};
+  return CH.tracerChiffres({ resultats_initial: essai(() => $('Appels (initial)').first().json.resultats), resultats_complement: essai(() => $('Appels (complément)').first().json.resultats), preparer: essai(() => $('Préparer').first().json),
+    session: x.session, message: essai(() => $('Lire la requête').first().json.message), historique: essai(() => $('Contexte').first().json.historique), texte: CH.composerTexteServi(fz), choix: fz.choix, chiffres_utilises: val.chiffres_utilises }); }
+  catch (e) { return { version: 'nils.v04.chiffres@1', erreur: 'trace_indisponible' }; } })();
+const motifs = [...(((s.journal || {}).motifs) || [])];
+if (v04.restitution && !v04.restitution.conforme) motifs.push('v04:restitution_non_conforme');
+if (v04.controle && v04.controle.action === 'carnet_retire') motifs.push('v04:controle_contexte:carnet_retire');
+if (v04.debrief && v04.debrief.decision === 'debrief' && v04.debrief.emis === false) motifs.push('v04:debrief:non_emis');
+if (v04.redaction && v04.redaction.hors_plage === true) motifs.push('v04:redaction:hors_plage');
+if (v04.provenance && v04.provenance.coherence === 'eos_sans_passage') motifs.push('v04:provenance:eos_sans_passage');
+if (v04.chiffres && v04.chiffres.comptes && v04.chiffres.comptes.n_non_rattaches > 0) motifs.push('v04:chiffres:non_rattache');
+return [{ json: { ...s, delta, journal: { ...s.journal, motifs }, traces: { ...s.traces, v04 } } }];

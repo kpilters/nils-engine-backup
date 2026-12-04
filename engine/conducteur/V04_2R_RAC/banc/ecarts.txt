@@ -1,0 +1,40 @@
+### Défauts de RAC-D traités par RAC-D5b (interrupteurs allumés au banc seulement)
+
+| N° | Écart | État | Reste ouvert |
+|---|---|---|---|
+| E-1 | Un nombre inventé pouvait être servi | Fermé sur les tours à gabarit seul (texte validé mot pour mot) ; filtre exact des nombres sur les tours mixtes et sur l'analyse de carte | Tours sans compétence (dont formes Mérite hors liste), autres capacités data.*, nombres en lettres hors gabarit seul, nombre autorisé mal attribué, invention sans nombre, appels sans v04.v = 2 ; texte de modèle réel (N2) |
+| E-2 | « Il n'y a pas de compétitions prévues » passe la règle d'absence | Fermé sur les tours à gabarit seul | Tours mixtes (C-06 hostile avec analyse : toujours servi) |
+| E-9 | « J'ai gagné deux tournois en mai » appelait le Calendrier | Corrigé | Formes non ancrées hors F1 à F5 : plus appelées (perte assumée) |
+| E-10 | « au golf de … » prenait n'importe quels mots | Corrigé | « golf du », « golf des » non admis ; autre contenu sans mot de la liste non filtré |
+| E-11 | Mérite limité à deux formes | Deux formes ajoutées | Toute autre formulation |
+| E-12 | merite.interroger : nom de la lecture « soi » | Accepté sans code ; M-06 reformulé au banc | Reformulation officielle à QUALYS ; « aucune écriture » à prouver en copie de recette (N1) |
+
+### Défauts hérités, non traités (hors mandat)
+
+| N° | Écart | Parcours | Où est la cause | Qui |
+|---|---|---|---|---|
+| E-3 | Question sur la compétition **d'un tiers** : le Calendrier est appelé avec son nom, et la réponse sert la prochaine épreuve du joueur | C-09 | base gelée | ZEUS, QUALYS |
+| E-4 | « Analyse la carte d'un tiers » : la carte du joueur répond | A-09 | base gelée | ZEUS |
+| E-5 | Sans identité, le Calendrier est quand même appelé ; le refus de construction du CC-1 est prêt (src\cc1_calendrier.js) mais aucun nœud ne l'appelle | C-11 | base gelée ; future version d'« Appels » | RAC-D3 |
+| E-6 | « Ma carte du 31 février » : date abandonnée en silence | A-07 | base gelée | ZEUS |
+| E-7 | « J'ai analysé le vent… » appelle les données du joueur | CE-03 | base gelée | ZEUS |
+| E-8 | « Et celle d'avant ? » n'appelle rien | A-03 | hors version 1 | — |
+
+### Constats nouveaux (RAC-D5b)
+
+| N° | Constat | Qui |
+|---|---|---|
+| N-1 | Douleur avec une demande simple de Calendrier : la voie directe (nœud gelé « Choisir la voie ») ne rédige rien ; aucun conseil de santé n'est servi, comme à la base. G7 n'est tenu que lorsque la rédaction a lieu | ZEUS, QUALYS, SECURITY |
+| N-2 | Tour mixte à reste sans nombre : « delta » et « chiffres_utilises » de la rédaction ne sont pas filtrés (le contrat filtre en T1 et à tout remplacement) | ATHÉNA, SECURITY |
+| N-3 | Après une carte, le repli factuel gelé de « Contrôle du conducteur » (date, score, par) contient des nombres hors liste (par, score brut) : la règle le remplace par la phrase « nombre non autorisé » | ATHÉNA |
+| N-4 | La liste de la carte est recopiée telle quelle : une date « 06 » y entre « 6 » ; un « 06/11 » rédigé est donc refusé (voie stricte) | QUALYS (C-3) |
+| N-5 | Boutons : liste provisoire jusqu'à la lecture de F1 ; pagination et filtres non établis ; « Autour de moi » sans position transmise | RAC-D3 |
+
+### Non établi
+
+- Filtres du Calendrier et reprise au tour suivant : enveloppe absente.
+- Forme sous laquelle « Appels » transmet texte_valide, sources, identite:incoherente, mélange de fixture : définition absente.
+- Tout texte rédigé par un modèle (niveau N2), dont le taux de recopie exacte du texte validé (C-4).
+- Liaisons entre nœuds : déduites du code.
+- État de session d'un tour à l'autre : application du « delta » imitée par le banc.
+- Suites héritées : non lancées. Candidat de workflow : non assemblé (D-394).

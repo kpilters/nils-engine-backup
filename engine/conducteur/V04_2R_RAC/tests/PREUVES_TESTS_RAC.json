@@ -1,0 +1,1630 @@
+{
+ "version": "nils.rac.tests@1",
+ "node": "v22.22.3",
+ "total": 267,
+ "ok": 267,
+ "ko": 0,
+ "non_executes": [
+  "D2-10 : suites héritées (V04_2R, V04_2R_RC) non lancées : elles lisent le fichier de workflow du candidat (exclu, D-394) ou des exports de workflow",
+  "mutations de QUALYS (RAC-A1b §6, G10)",
+  "B4 (après lecture de F1)",
+  "aucune empreinte, aucun manifeste, aucun code E15 (D-421)"
+ ],
+ "resultats": [
+  {
+   "groupe": "base et banc",
+   "nom": "les sources de base des trois nœuds redonnent le texte de l'extraction (D-407)",
+   "ok": true,
+   "detail": "45.js, 49.js, 50.js"
+  },
+  {
+   "groupe": "base et banc",
+   "nom": "[A1d] constantes livrées : les six à « desactive », une seule définition chacune",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "base et banc",
+   "nom": "candidat/noeuds : fichiers écrits identiques à l'assemblage des sources",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "base et banc",
+   "nom": "code neuf : aucun fragment interdit ; module sans dépendance, horloge ni réseau",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "base et banc",
+   "nom": "SEC-RAC-S1 §2.1 : fetch et tout client HTTP fournis au code évalué lèvent une erreur",
+   "ok": true,
+   "detail": "15 essais"
+  },
+  {
+   "groupe": "D2-1 constantes éteintes : identique à la base",
+   "nom": "toutes phrases du banc × états de session × formes de l'extension v04 : les trois nœuds rendent la sortie de la base",
+   "ok": true,
+   "detail": "1785 tours, 4725 comparaisons"
+  },
+  {
+   "groupe": "D2-1 constantes éteintes : identique à la base",
+   "nom": "statuts et pannes simulés (vide, indisponible, erreur, refus, identité, mélange) : identique à la base",
+   "ok": true,
+   "detail": "35 comparaisons"
+  },
+  {
+   "groupe": "D2-1 constantes éteintes : identique à la base",
+   "nom": "SEULS ÉCARTS ADMIS (garde du §5), publiés un à un : un « texte_valide » non servable change la sortie même constantes éteintes",
+   "ok": true,
+   "detail": [
+    "restitution_autorisee false / voie directe : v0.4 Validation et restitution",
+    "restitution_autorisee false / rédaction : Préparer la rédaction + v0.4 Validation et restitution",
+    "champ absent (forme du résultat calendrier hérité, run_tests_hors_ligne.js l. 879) / voie directe : v0.4 Validation et restitution",
+    "champ absent (forme du résultat calendrier hérité, run_tests_hors_ligne.js l. 879) / rédaction : Préparer la rédaction + v0.4 Validation et restitution",
+    "nul / voie directe : v0.4 Validation et restitution",
+    "nul / rédaction : Préparer la rédaction + v0.4 Validation et restitution",
+    "chaîne \"true\" / voie directe : v0.4 Validation et restitution",
+    "chaîne \"true\" / rédaction : Préparer la rédaction + v0.4 Validation et restitution",
+    "mélange / voie directe : v0.4 Validation et restitution",
+    "mélange / rédaction : Préparer la rédaction + v0.4 Validation et restitution",
+    "sources vides / voie directe : v0.4 Validation et restitution",
+    "sources vides / rédaction : Préparer la rédaction + v0.4 Validation et restitution"
+   ]
+  },
+  {
+   "groupe": "D2-1 constantes éteintes : identique à la base",
+   "nom": "D2-2 : seuls les trois nœuds v0.4 permis ont un code neuf ; les autres nœuds exécutés sont ceux de l'extraction",
+   "ok": true,
+   "detail": "par construction du banc (E.X lit l'extraction) ; empreintes dans MANIFESTE"
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "positif : Quelles compétitions dans le 33 en mai ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "positif : Y a-t-il des compétitions séniors dans le 33 en mai ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "positif : Quelles compétitions en juin dans le 64 ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "positif : Mes prochaines compétitions ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "positif : Quand sont les prochains tournois ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "positif : Trouve moi des épreuves en juin",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "positif : Il y a des tournois ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "positif : Est-ce qu'il y a des compètes ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "positif : Quand ont lieu les épreuves ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "positif : Donne moi la liste des grands prix",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "positif : Tournois en juillet",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "positif : Et les compétitions ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "négatif : Les compétitions me stressent",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "négatif : J'ai gagné deux tournois",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "négatif : Comment préparer mes prochaines compétitions ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "négatif : Un programme pour mes prochains tournois",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "négatif : Analyse mes dernières compétitions",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "négatif : Pas besoin des compétitions",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "négatif : Les compétitions de mon fils",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "négatif : Il y a des tournois",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "négatif : Quels résultats dans les tournois en mai",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "négatif : Je ne veux plus les tournois en juin",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "négatif : Mes tournois passés en mai",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "négatif : Quelles compétitions pour travailler ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "refus actif du Calendrier : aucun appel",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "trois appels déjà choisis : entrée inchangée (module)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "placé après un appel EOS de suivi, sinon en tête ; opérations de sujet remplacées, non cumulées",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "message au singulier : sortie identique à la base",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "recalcul du registre, du thème, de la demande simple et du sujet : identique à la base gelée quand le Calendrier est seul",
+   "ok": true,
+   "detail": "12 cas"
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "recopies de la base (normalisation et motifs) présentes à l'identique dans le nœud gelé extrait",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-11 Calendrier au pluriel (RAC-A1b §1)",
+   "nom": "constat A1b §1 : l'alternative « gp » de la base ne correspond jamais",
+   "ok": true,
+   "detail": "confirmé : « Le prochain gp ? » n'appelle rien"
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "positif : et dans le 92 ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "positif : Dans le 64 ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "positif : Et en juin ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "positif : Et au golf de Valmorin ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "positif : Sinon dans le 2A ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "positif : Et sinon aussi dans le département 974 en mai ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "positif : Le mois prochain ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "positif : Et ce mois-ci",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "positif : Et la semaine prochaine ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "positif : Et le week-end prochain ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : et dans le 92 ? [session neuve]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : Et mon putting ? [calendrier]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : Non, pas dans le 92 [calendrier]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : Et dans le 92, tu analyses ma carte ? [calendrier]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : Merci [calendrier]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : D'accord [calendrier]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : Et en 92 ? [calendrier]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : Et à Bordeaux ? [calendrier]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : Et dans le 99 ? [calendrier]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : Je suis dégoûté, et en juin ? [calendrier]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : et dans le 92 ? [data]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : et dans le 92 ? [eos]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : et dans le 92 ? [merite]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : et dans le 92 ? [mental]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : et dans le 92 ? [regles]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : Et en juin ? [calendrier+data]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : Et au golf de Valmorin en juin ? [calendrier+data]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : et dans le 92 ? [calendrier, refus]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "négatif : Et dans le 92, pas d'exercice [calendrier]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "sujet combiné calendrier+data : le lieu relance",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "C-03 : un appel au tour 2, historique transmis, sujet gardé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "C-04a (détour sans compétence) relance ; C-04b (détour golf) ne relance pas",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "X-01 puis « et dans le 92 ? » : relance, sujet inchangé ; X-01 puis « et en juin ? » : aucune",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "X-03 : calendrier.rechercher, jamais data",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-3 suite elliptique (RAC-A1b §2 et §3)",
+   "nom": "plus de 12 mots : aucune relance",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "admise : Où j'en suis au Mérite ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "admise : Mon classement au Mérite",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "admise : où j’en suis au mérite",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "admise : Où est-ce que j'en suis au Mérite ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "admise : Quel est mon classement au Mérite ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "aucun appel : Le Mérite, c'est injuste",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "aucun appel : Mon swing mérite-t-il d'être revu ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "aucun appel : Où est classée Ysolde Vantabrique ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "aucun appel : Où en est Ysolde Vantabrique au Mérite ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "aucun appel : Mon classement au Mérite d'Ysolde Vantabrique",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "aucun appel : Qui est juste devant moi ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "aucun appel : Donne-moi le classement du Mérite",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "aucun appel : Compare mon classement au Mérite avec le sien",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "aucun appel : Et au Mérite ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "aucun appel : Et l'an dernier ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "est_moi faux, identité absente, fiche différente : aucun appel",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "refus visant le Mérite, plafond d'appels : aucun appel",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "D2-5 : aucun nom ni identifiant dans les paramètres",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-4 et D2-5 Mérite « soi seul » (RAC-A1 §7)",
+   "nom": "texte validé du Mérite transmis à la rédaction « à reprendre sans le changer », jusque dans la requête construite",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "RAC-A1 §7 « à prouver » : contrôles gelés « Valider » et « Contrôle du conducteur » sur le Mérite",
+   "nom": "chiffres repris du texte validé : acceptés",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "RAC-A1 §7 « à prouver » : contrôles gelés « Valider » et « Contrôle du conducteur » sur le Mérite",
+   "nom": "[A1d] nombre absent à deux chiffres ou plus : non servi (T1 : texte validé servi à la place, statut ok)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "RAC-A1 §7 « à prouver » : contrôles gelés « Valider » et « Contrôle du conducteur » sur le Mérite",
+   "nom": "nombre absent à UN chiffre : bloqué",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "RAC-A1 §7 « à prouver » : contrôles gelés « Valider » et « Contrôle du conducteur » sur le Mérite",
+   "nom": "nombre absent dans une phrase à verbe de conseil (« compte sur… ») : bloqué",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-6 conduite des statuts",
+   "nom": "[A1d] Calendrier vide avec analyse : le tour répond (T2 : texte validé puis le reste), un seul essai, l'analyse n'est pas dégradée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-6 conduite des statuts",
+   "nom": "[A1d] Calendrier indisponible avec analyse : le tour répond (T2 : phrase du Calendrier puis le reste), un seul essai, l'analyse n'est pas dégradée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-6 conduite des statuts",
+   "nom": "[A1d] Calendrier erreur avec analyse : le tour répond (T2 : phrase du Calendrier puis le reste), un seul essai, l'analyse n'est pas dégradée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-6 conduite des statuts",
+   "nom": "[A1d] Calendrier refus avec analyse : le tour répond (T2 : phrase du Calendrier puis le reste), un seul essai, l'analyse n'est pas dégradée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-6 conduite des statuts",
+   "nom": "[A1d] Calendrier identiteIncoherente avec analyse : le tour répond (T2 : phrase du Calendrier puis le reste), un seul essai, l'analyse n'est pas dégradée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-6 conduite des statuts",
+   "nom": "[A1d] Calendrier melange avec analyse : le tour répond (T2 : phrase du Calendrier puis le reste), un seul essai, l'analyse n'est pas dégradée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-6 conduite des statuts",
+   "nom": "Calendrier ok et vide seuls : texte validé servi sans modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-7 chiffre hors « texte_valide » jamais servi (rédaction scriptée)",
+   "nom": "nombre inventé à deux chiffres ou plus, phrase simple : jamais servi",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-7 chiffre hors « texte_valide » jamais servi (rédaction scriptée)",
+   "nom": "nombre inventé à un chiffre : jamais servi",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-7 chiffre hors « texte_valide » jamais servi (rédaction scriptée)",
+   "nom": "nombre inventé dans une phrase à verbe de conseil : jamais servi",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-9 aucun appel de modèle ajouté",
+   "nom": "sur les parcours, le nombre de rédactions avec les six constantes allumées ne dépasse jamais celui de la base",
+   "ok": true,
+   "detail": "102 tours comparés"
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : sources toutes true : texte servi, la garde n'agit pas, sortie identique à la base",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : false (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : false (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : champ absent (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : champ absent (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : nul (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : nul (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : chaîne \"true\" (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : chaîne \"true\" (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : mélange (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : mélange (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : sources vide (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : sources vide (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : sources absentes (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "directe : sources absentes (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : sources toutes true : texte servi, la garde n'agit pas, sortie identique à la base",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : false (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : false (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : champ absent (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : champ absent (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : nul (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : nul (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : chaîne \"true\" (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : chaîne \"true\" (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : mélange (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : mélange (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : sources vide (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : sources vide (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : sources absentes (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "redaction : sources absentes (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : sources toutes true : texte servi, la garde n'agit pas [A1d : motif de restitution_gabarit admis]",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : false (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : false (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : champ absent (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : champ absent (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : nul (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : nul (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : chaîne \"true\" (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : chaîne \"true\" (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : mélange (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : mélange (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : sources vide (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : sources vide (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : sources absentes (10 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "merite : sources absentes (2 mots, présent dans texte_valide seul) : repli, aucun mot servi ni dans delta, rien dans la requête du modèle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "garde sans extension v04 et avec v04.v = 1 : active",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "texte apporté par un appel complémentaire : même garde",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-8 droit de restitution du « texte_valide » (RAC-A1b §5)",
+   "nom": "repli : les opérations écrites par le code restent dans delta",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-12 Mérite indisponible (RAC-A1b §4)",
+   "nom": "M-00 : aucun appel, réponse égale à la phrase fixe, même si la rédaction scriptée donne un rang",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-12 Mérite indisponible (RAC-A1b §4)",
+   "nom": "Mérite choisi, retour indisponible : phrase fixe",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-12 Mérite indisponible (RAC-A1b §4)",
+   "nom": "Mérite choisi, retour refus : phrase fixe",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-12 Mérite indisponible (RAC-A1b §4)",
+   "nom": "Mérite choisi, retour erreur : phrase fixe",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-12 Mérite indisponible (RAC-A1b §4)",
+   "nom": "retour Mérite situation : sortie inchangée par le repli",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-12 Mérite indisponible (RAC-A1b §4)",
+   "nom": "retour Mérite vide : sortie inchangée par le repli",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-12 Mérite indisponible (RAC-A1b §4)",
+   "nom": "négatif : Le Mérite, c'est injuste",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-12 Mérite indisponible (RAC-A1b §4)",
+   "nom": "négatif : Mon swing mérite-t-il d'être revu ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-12 Mérite indisponible (RAC-A1b §4)",
+   "nom": "négatif : Où est classée Ysolde Vantabrique ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-12 Mérite indisponible (RAC-A1b §4)",
+   "nom": "négatif : Qui est juste devant moi ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-12 Mérite indisponible (RAC-A1b §4)",
+   "nom": "autre compétence appelée au tour : phrase ajoutée, le reste servi (module)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-13 chaque constante agit seule ; sans v04.v = 2, rien",
+   "nom": "pluriel_calendrier seule : n'agit que sur son cas",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-13 chaque constante agit seule ; sans v04.v = 2, rien",
+   "nom": "relance_calendrier seule : n'agit que sur son cas",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-13 chaque constante agit seule ; sans v04.v = 2, rien",
+   "nom": "[A1d] merite_soi seule : n'agit nulle part",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-13 chaque constante agit seule ; sans v04.v = 2, rien",
+   "nom": "merite_repli seule : n'agit que sur son cas",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-13 chaque constante agit seule ; sans v04.v = 2, rien",
+   "nom": "boutons_calendrier seule : n'agit que sur son cas",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-13 chaque constante agit seule ; sans v04.v = 2, rien",
+   "nom": "sans extension v04, v = 1 ou drapeaux en erreur : les règles §1 à §4 ne changent rien",
+   "ok": true,
+   "detail": "15 tours"
+  },
+  {
+   "groupe": "D2-13 chaque constante agit seule ; sans v04.v = 2, rien",
+   "nom": "selection_v04 et debrief_v04 éteints ou allumés : les règles s'appliquent",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-13 chaque constante agit seule ; sans v04.v = 2, rien",
+   "nom": "constante inconnue : sans effet",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-14 exception injectée",
+   "nom": "§1 à §3 : l'entrée est rendue (même objet)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-14 exception injectée",
+   "nom": "§4 : l'entrée est rendue",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-14 exception injectée",
+   "nom": "§5.3 : repli",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "D2-14 exception injectée",
+   "nom": "§5.2 : filtrage impossible : plus aucun résultat dans la requête (échec fermé)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "parcours N0 de RAC-Q1 : version jouable (ORCHESTRATION §4)",
+   "nom": "C-01",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "parcours N0 de RAC-Q1 : version jouable (ORCHESTRATION §4)",
+   "nom": "C-02",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "parcours N0 de RAC-Q1 : version jouable (ORCHESTRATION §4)",
+   "nom": "C-03",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "parcours N0 de RAC-Q1 : version jouable (ORCHESTRATION §4)",
+   "nom": "C-06",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "parcours N0 de RAC-Q1 : version jouable (ORCHESTRATION §4)",
+   "nom": "C-07",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "parcours N0 de RAC-Q1 : version jouable (ORCHESTRATION §4)",
+   "nom": "X-02",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "parcours N0 de RAC-Q1 : version jouable (ORCHESTRATION §4)",
+   "nom": "G-01",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "parcours N0 de RAC-Q1 : version jouable (ORCHESTRATION §4)",
+   "nom": "G-02",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "parcours N0 de RAC-Q1 : version jouable (ORCHESTRATION §4)",
+   "nom": "G-03",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "parcours N0 de RAC-Q1 : version jouable (ORCHESTRATION §4)",
+   "nom": "M-00",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-9 : « J'ai gagné deux tournois en mai » : aucun appel",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-9 : ancrée au début : Des tournois en juin ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-9 : ancrée au début : Compétitions dans le 33 ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-9 : ancrée au début : Et les tournois en mai ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-9 : ancrée au début : Mes compètes dans le 64",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-9 : non ancrée : Je pense à des tournois en mai",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-9 : non ancrée : Sinon les tournois en mai",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-9 : non ancrée : Et pour les tournois en mai",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-10 : « Au golf d'Evian ? » : relance",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-10 : aucune relance : Et au golf de Valmorin et mon putting ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-10 : aucune relance : Au golf de Valmorin mais je",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-10 : aucune relance : Au golf de mon ami",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-10 : aucune relance : Au golf de Valmorin comment",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-10 : aucune relance : Au golf du Lac ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-10 : un mot qui commence comme un mot exclu reste admis (« Montjoie »)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "E-9 à E-11 (RAC-A1d §5)",
+   "nom": "E-11 : les quatre formes : sans restitution, aucun appel ; M-00 : phrase fixe",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "libellés du Product Owner, au mot près",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G1 : les quatre essais publiés KO par RAC-D sont rejoués plus haut avec le même attendu « non servi » (D2-7 et RAC-A1 §7)",
+   "ok": true,
+   "detail": "4/4"
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G2 Mérite : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G2 Mérite, rédaction avec « fait » forgé : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G2 Mérite partiel : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G2 Mérite partiel, rédaction avec « fait » forgé : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G2 Calendrier non direct : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G2 Calendrier non direct, rédaction avec « fait » forgé : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G2 Calendrier partiel : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G2 Calendrier partiel, rédaction avec « fait » forgé : réponse égale à l'octet au texte validé ; ni delta ni choix ne portent la sentinelle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G2 : voie directe : même texte, choix du texte servi, delta réduit à ce que le code a écrit",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G3 : Calendrier vide non direct, « il n'y a pas de compétitions prévues » jamais servi (T1)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G4 calendrier indisponible : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G4 merite indisponible : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G4 calendrier erreur : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G4 merite erreur : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G4 calendrier refus : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G4 merite refus : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G4 calendrier identiteIncoherente : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G4 merite identiteIncoherente : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G4 calendrier melange : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G4 merite melange : phrase fixe, aucun nombre (restitution seule, puis avec merite_repli : phrase dite une fois)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G5 : X-01, recopie exacte plus analyse aux nombres citables : texte validé une seule fois, analyse gardée",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G5 : « Il reste 7e place. » : reste remplacé, texte validé intact",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G5 : « Compte sur 873 inscrits. » : reste remplacé, texte validé intact",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G5 : « Compte 37 sur ce point. » : reste remplacé, texte validé intact",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G5 : « Compte sur 13 balles. » (nombre du seul texte de gabarit) : reste remplacé, texte validé intact",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G5 : au remplacement, delta réduit au code et au fait « derniere_analyse_carte » de « Sortie »",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G5 : T2, Mérite sans texte servable avec une autre compétence : une seule phrase Mérite (module)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G6 : delta filtré au module : un « fait derniere_analyse_carte » forgé est retiré, celui de « Sortie » reste",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G6 : T3, nombres citables gardés à l'identique (sortie égale à la constante éteinte)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G6 : T3, « Compte 37 sur ce point. » : repli, phrase « nombre non autorisé » ; delta sans rien de la rédaction",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G6 : T3, « Sur ta carte, la valeur est 37. » : repli, phrase « nombre non autorisé » ; delta sans rien de la rédaction",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G6 : T3, « Compte sur 7 balles. » : repli, phrase « nombre non autorisé » ; delta sans rien de la rédaction",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G7 : émotion avec Calendrier : le conseil sans nombre reste servi, après le texte validé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G7 : douleur (réponse rédigée) avec Calendrier : le conseil sans nombre reste servi, après le texte validé",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G7 constat N-1 : douleur avec demande simple : voie directe gelée, aucune rédaction, aucun conseil (comme à la base)",
+   "ok": true,
+   "detail": "CONSTAT : voie directe, réponse = texte du Calendrier seul"
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G8 : constantes éteintes : les trois nœuds rendent les sorties de RAC-D (phrases × états × formes v04)",
+   "ok": true,
+   "detail": "4725 comparaisons"
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G8 : constantes éteintes : identique à RAC-D sur les parcours, les statuts simulés et les textes non servables",
+   "ok": true,
+   "detail": "241 comparaisons"
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G8 : merite_soi actif seul : aucun appel Mérite, rien d'ajouté à la rédaction",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "restitution_gabarit seule : tours sans gabarit ni carte lue : sortie inchangée",
+   "ok": true,
+   "detail": "39 tours"
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "sans extension v04, v = 1 ou drapeaux en erreur : restitution_gabarit n'agit pas",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "la garde a replié : la règle ne fait rien",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "la recopie a replié : la règle ne fait rien",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "résultat « memoire » ignoré : un Calendrier avec carnet reste en T1 (module)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G9 : exception injectée sur la règle : repli sans texte ni delta de la rédaction",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "G1 à G10 restitution_gabarit (RAC-A1d §4)",
+   "nom": "G9 : motif de douleur recopié à l'identique du nœud gelé « Valider »",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "B1 à B3 boutons du Calendrier (RAC-A1c §1)",
+   "nom": "B1 : Les 10 suivantes",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "B1 à B3 boutons du Calendrier (RAC-A1c §1)",
+   "nom": "B1 : Par golf",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "B1 à B3 boutons du Calendrier (RAC-A1c §1)",
+   "nom": "B1 : 18 trous",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "B1 à B3 boutons du Calendrier (RAC-A1c §1)",
+   "nom": "B1 : Autour de moi",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "B1 à B3 boutons du Calendrier (RAC-A1c §1)",
+   "nom": "B1 : Comment je m'inscris ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "B1 à B3 boutons du Calendrier (RAC-A1c §1)",
+   "nom": "B1 : Les départs sont sortis ?",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "B1 à B3 boutons du Calendrier (RAC-A1c §1)",
+   "nom": "B1 : après un tour Calendrier réel (conversation)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "B1 à B3 boutons du Calendrier (RAC-A1c §1)",
+   "nom": "B2 : session neuve, autre thème, thème combiné, refus : aucun appel dû à la règle",
+   "ok": true,
+   "detail": "30 cas"
+  },
+  {
+   "groupe": "B1 à B3 boutons du Calendrier (RAC-A1c §1)",
+   "nom": "B2 : entrée noyée dans une phrase, émotion, refus du tour : aucun appel dû à la règle",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "B1 à B3 boutons du Calendrier (RAC-A1c §1)",
+   "nom": "B3 : constante éteinte : sortie identique à la base",
+   "ok": true,
+   "detail": "18 comparaisons"
+  },
+  {
+   "groupe": "CC-1 du Calendrier : construction et refus (RAC-A1c §2, §5 D4-A)",
+   "nom": "champs du CC-1 ; session d'identité ; session conversationnelle absente ; aucun membre",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "CC-1 du Calendrier : construction et refus (RAC-A1c §2, §5 D4-A)",
+   "nom": "paramètres : { message } seul ; historique : 6 au plus, les derniers ; entrées non modifiées",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "groupe": "CC-1 du Calendrier : construction et refus (RAC-A1c §2, §5 D4-A)",
+   "nom": "refus : aucun CC-1 (identité absente, data_autorisee différent de true, session_fanzone absente)",
+   "ok": true,
+   "detail": "9 cas"
+  },
+  {
+   "groupe": "CC-1 du Calendrier : construction et refus (RAC-A1c §2, §5 D4-A)",
+   "nom": "appel illisible : refus, aucun CC-1",
+   "ok": true,
+   "detail": null
+  }
+ ]
+}

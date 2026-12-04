@@ -1,0 +1,23 @@
+{
+ "conditions": {
+  "combinator": "and",
+  "conditions": [
+   {
+    "leftValue": "={{ $json.v04_terminal === true }}",
+    "operator": {
+     "operation": "true",
+     "singleValue": true,
+     "type": "boolean"
+    },
+    "id": "6ec405b0-bb7b-44be-8d14-8bddfdc46b79"
+   }
+  ],
+  "options": {
+   "caseSensitive": true,
+   "leftValue": "",
+   "typeValidation": "loose",
+   "version": 1
+  }
+ },
+ "options": {}
+}
