@@ -9,7 +9,7 @@ import {
   purgerDeltaOubli,
   calculerPurgesPreferencesSession
 } from './d_m7_oubli.mjs';
-import { patchSortieJsCodeP42_DM7 } from './overlays_p42.mjs';
+import { buildGardePostSelectionP42_DM7, buildEnrichirMnemoP42_DM7, buildGardeOubliDeltaP42_DM7 } from './overlays_p42.mjs';
 
 // 1. Vraies demandes d'oubli génériques (hors formulations du banc)
 const positifs = [
@@ -84,13 +84,13 @@ assert.equal(promptPropre.includes('sœur'), false);
 assert.equal(promptPropre.includes('Golfeur : [demande d’oubli traitée]'), true);
 assert.equal(promptPropre.includes('Comment travailler mes fers ?'), true);
 
-// 6. Vérification que patchSortieJsCodeP42_DM7 s'applique proprement sur le Sortie post-Lot 1
-const postDir = 'engine/alpha/backups/lot1_post_20261205';
-const racFile = fs.readdirSync(postDir).find(f => f.includes('MY2fCy2AQSrpmdli'));
-const rac = JSON.parse(fs.readFileSync(path.join(postDir, racFile), 'utf8'));
-const sortieOrig = rac.nodes.find(n => n.name === 'Sortie').parameters.jsCode;
-const sortiePatched = patchSortieJsCodeP42_DM7(sortieOrig);
-assert.equal(sortiePatched.includes('_estDemandeOubli(x.message)'), true);
-assert.equal(sortiePatched.length > sortieOrig.length, true);
+// 6. Vérification syntaxique des 3 nœuds générés pour Conducteur RAC
+for (const [nm, src] of [
+  ['Garde calendrier parasite', buildGardePostSelectionP42_DM7()],
+  ['Enrichir MNÉMO', buildEnrichirMnemoP42_DM7()],
+  ['Garde oubli delta', buildGardeOubliDeltaP42_DM7()]
+]) {
+  assert.doesNotThrow(() => new Function('$input', '$', src), `Syntaxe invalide pour ${nm}`);
+}
 
 console.log('TEST_D_M7_OUBLI_OK (6/6 assertions groups passed)');

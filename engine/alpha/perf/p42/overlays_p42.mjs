@@ -84,31 +84,30 @@ export function buildEnrichirMnemoP42_DM7() {
   ].join('\n');
 }
 
-export function patchSortieJsCodeP42_DM7(sortieJsCode) {
-  const anchor = "const sceau = (x.identite || {}).data_autorisee ? (x.identite.sceau || null) : null;";
-  if (!sortieJsCode.includes(anchor)) {
-    throw new Error('Ancre Sortie introuvable pour patch D-M7');
-  }
-  const guardBlock = [
+export function buildGardeOubliDeltaP42_DM7() {
+  return [
     HELPER_OUBLI_INLINE,
-    "if (_estDemandeOubli(x.message)) {",
-    "  const _nMsg = ' ' + _normOubli(x.message) + ' ';",
-    "  const _joursCibles = _JOURS_OUBLI.filter(j => _nMsg.includes(' ' + j + ' '));",
-    "  const _prefsSession = Array.isArray((x.session || {}).preferences) ? x.session.preferences : [];",
-    "  const _purges = [];",
-    "  for (const _p of _prefsSession) {",
-    "    if (!_p || !['disponibilites', 'indisponibilites', 'habitudes_entrainement'].includes(_p.cle)) continue;",
-    "    const _vals = Array.isArray(_p.valeur) ? _p.valeur : [];",
-    "    const _rest = _vals.filter(v => !_joursCibles.includes(_normOubli(v)));",
-    "    if (_rest.length !== _vals.length) _purges.push({ op: 'preference', cle: _p.cle, valeur: _rest });",
-    "  }",
-    "  const _gardes = delta.filter(d => d && ((d.op === 'fait' && d.cle === 'fiche_active') || (d.op === 'decision' && d.cle === 'oubli_session')));",
-    "  delta.length = 0;",
-    "  delta.push(..._gardes, ..._purges);",
-    "}",
-    anchor
+    'const items = $input.all();',
+    'const res = items[0] && items[0].json;',
+    'if (!res || !Array.isArray(res.delta)) return items;',
+    'let cs = {};',
+    "try { cs = $('Comprendre et sélectionner').first().json || {}; } catch (e) { cs = {}; }",
+    'if (!_estDemandeOubli(cs.message)) return items;',
+    "const nMsg = ' ' + _normOubli(cs.message) + ' ';",
+    "const joursCibles = _JOURS_OUBLI.filter(j => nMsg.includes(' ' + j + ' '));",
+    'const prefsSession = Array.isArray((cs.session || {}).preferences) ? cs.session.preferences : [];',
+    'const purges = [];',
+    'for (const p of prefsSession) {',
+    "  if (!p || !['disponibilites', 'indisponibilites', 'habitudes_entrainement'].includes(p.cle)) continue;",
+    '  const vals = Array.isArray(p.valeur) ? p.valeur : [];',
+    '  const rest = vals.filter(v => !joursCibles.includes(_normOubli(v)));',
+    "  if (rest.length !== vals.length) purges.push({ op: 'preference', cle: p.cle, valeur: rest });",
+    '}',
+    "const gardes = res.delta.filter(d => d && ((d.op === 'fait' && d.cle === 'fiche_active') || (d.op === 'decision' && d.cle === 'oubli_session')));",
+    'const fiche = (gardes.find(g => g.fiche) || {}).fiche || null;',
+    'for (const p of purges) { if (fiche) p.fiche = fiche; }',
+    'return [{ json: { ...res, delta: [...gardes, ...purges] } }];'
   ].join('\n');
-  return sortieJsCode.replace(anchor, guardBlock);
 }
 
 export function applyP42OverlayRac_DM7(wfBase) {
@@ -116,6 +115,14 @@ export function applyP42OverlayRac_DM7(wfBase) {
   const byName = Object.fromEntries(wf.nodes.map(n => [n.name, n]));
   byName['Garde calendrier parasite'].parameters.jsCode = buildGardePostSelectionP42_DM7();
   byName['Enrichir MNÉMO'].parameters.jsCode = buildEnrichirMnemoP42_DM7();
-  byName['Sortie'].parameters.jsCode = patchSortieJsCodeP42_DM7(byName['Sortie'].parameters.jsCode);
+  wf.nodes.push({
+    name: 'Garde oubli delta',
+    type: 'n8n-nodes-base.code',
+    typeVersion: 2,
+    position: [2640, 0],
+    notes: "P4.2 / D-M7 : empêche toute persistance dans delta (session/préférences/sujets/conseils) lors d'une demande d'oubli et purge les préférences session ciblées.",
+    parameters: { jsCode: buildGardeOubliDeltaP42_DM7() }
+  });
+  wf.connections['C5 ombre (mesures)'] = { main: [[{ node: 'Garde oubli delta', type: 'main', index: 0 }]] };
   return wf;
 }
