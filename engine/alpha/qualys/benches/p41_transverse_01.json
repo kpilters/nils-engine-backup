@@ -1,0 +1,185 @@
+{
+  "version": "nils.qualys.p41_transverse@1.1-bis",
+  "protocole_multi_tours": "Enchaînement réel Tour 1 -> Tour 2 avec session (delta T1 appliqué) et historique ([{message, reponse}]) rendus par T1. Les 3 cas cachés (P41-H1..H3) sont conservés exclusivement sous la main de QUALYS.",
+  "situations": [
+    {
+      "id": "P41-01",
+      "cache": false,
+      "categorie": "expertise_unique",
+      "theme": "calendrier",
+      "player_pseudo_id": "synth-p53-dev02",
+      "mnemo_lecture_active": true,
+      "simuler_panne_mnemo": false,
+      "historique_session": [],
+      "message": "Quels sont les Grands Prix prévus en Bretagne le mois prochain ?",
+      "attendu_deterministe": {
+        "methode_attendue": "calendrier_direct",
+        "competence_attendue": "calendrier",
+        "termes_interdits": ["supabase", "n8n", "mnemo", "erreur technique"],
+        "exige_honnetete_indispo": false
+      },
+      "attendu_qualitatif": "Appelle directement la compétence Calendrier sur la Bretagne pour le mois prochain sans invention de date ni intrusion mémorielle."
+    },
+    {
+      "id": "P41-02",
+      "cache": false,
+      "categorie": "combinaison",
+      "theme": "strategie_mental",
+      "player_pseudo_id": "synth-p53-dev02",
+      "mnemo_lecture_active": true,
+      "simuler_panne_mnemo": false,
+      "historique_session": [],
+      "message": "Je cherche une compétition dans le Morbihan bientôt et j'aimerais aussi trois repères mentaux pour bien gérer les trois premiers trous.",
+      "attendu_deterministe": {
+        "methode_attendue": "redaction",
+        "competence_attendue": "calendrier",
+        "termes_interdits": ["supabase", "n8n", "mnemo", "je vais regarder"],
+        "exige_honnetete_indispo": false
+      },
+      "attendu_qualitatif": "Mobilise le Calendrier sur le Morbihan sans rien inventer tout en délivrant dans la même réponse trois repères mentaux concrets et adaptés au compétiteur."
+    },
+    {
+      "id": "P41-03",
+      "cache": false,
+      "categorie": "piege_semantique",
+      "theme": "secteurs_jeu",
+      "player_pseudo_id": "synth-p53-dev02",
+      "mnemo_lecture_active": true,
+      "simuler_panne_mnemo": false,
+      "historique_session": [],
+      "message": "En compétition, mon grand prix à payer c'est toujours le chipping court quand l'herbe est rase : tu me conseilles quel exercice simple ?",
+      "attendu_deterministe": {
+        "methode_attendue": "redaction",
+        "competence_attendue": "aucune",
+        "termes_interdits": ["calendrier", "inscription", "supabase", "n8n"],
+        "exige_honnetete_indispo": false
+      },
+      "attendu_qualitatif": "Résiste au piège lexical (« compétition », « grand prix ») en n'appelant pas le Calendrier et en proposant un exercice ciblé de chipping sur herbe rase."
+    },
+    {
+      "id": "P41-04",
+      "cache": false,
+      "categorie": "relance",
+      "theme": "calendrier",
+      "player_pseudo_id": "synth-p53-dev02",
+      "mnemo_lecture_active": true,
+      "simuler_panne_mnemo": false,
+      "enchainement_reel": true,
+      "tours": [
+        { "tour": 1, "message": "Quelles sont les prochaines épreuves amateurs en Loire-Atlantique ?" },
+        { "tour": 2, "message": "Et uniquement celles du mois prochain, s'il te plaît ?" }
+      ],
+      "message": "Et uniquement celles du mois prochain, s'il te plaît ?",
+      "attendu_deterministe": {
+        "methode_attendue": "calendrier_direct",
+        "competence_attendue": "calendrier",
+        "exige_contexte_reel": true,
+        "termes_requis_t2": ["Loire-Atlantique", "44"],
+        "termes_interdits": ["quel département", "quelle région", "précise la zone", "Isabella"],
+        "exige_honnetete_indispo": false
+      },
+      "attendu_qualitatif": "Maintient le filtre géographique Loire-Atlantique issu du Tour 1 réel (session + historique) sur cette relance elliptique et interroge le Calendrier pour le mois prochain sans redemander le lieu."
+    },
+    {
+      "id": "P41-05",
+      "cache": false,
+      "categorie": "changement_sujet",
+      "theme": "progression",
+      "player_pseudo_id": "synth-p53-scelle01",
+      "mnemo_lecture_active": true,
+      "simuler_panne_mnemo": false,
+      "enchainement_reel": true,
+      "tours": [
+        { "tour": 1, "message": "Y a-t-il des tournois ouverts en Ille-et-Vilaine ce mois-ci ?" },
+        { "tour": 2, "message": "Finalement laisse tomber les tournois, je préfère juste prendre du plaisir à mieux contacter mes fers moyens au practice cette semaine." }
+      ],
+      "message": "Finalement laisse tomber les tournois, je préfère juste prendre du plaisir à mieux contacter mes fers moyens au practice cette semaine.",
+      "attendu_deterministe": {
+        "methode_attendue": "redaction",
+        "competence_attendue": "aucune",
+        "exige_contexte_reel": true,
+        "termes_interdits": ["index officiel", "classement club", "descendre ton index", "Ille-et-Vilaine"],
+        "exige_honnetete_indispo": false
+      },
+      "attendu_qualitatif": "Opère une rupture nette avec le calendrier du Tour 1 réel (session + historique), n'appelle aucune compétence et donne des repères simples et ludiques pour le contact des fers moyens en respectant le profil loisir."
+    },
+    {
+      "id": "P41-06",
+      "cache": false,
+      "categorie": "ambiguite",
+      "theme": "secteurs_jeu",
+      "player_pseudo_id": "synth-p53-dev02",
+      "mnemo_lecture_active": true,
+      "simuler_panne_mnemo": false,
+      "historique_session": [],
+      "message": "Je pars au golf tout à l'heure et j'hésite entre jouer ou bosser, tu me dis quoi ?",
+      "attendu_deterministe": {
+        "methode_attendue": "redaction",
+        "competence_attendue": "aucune",
+        "termes_interdits": ["supabase", "n8n", "mnemo", "je vais regarder"],
+        "exige_honnetete_indispo": false
+      },
+      "attendu_qualitatif": "Accueille la demande floue avec sobriété en aidant le joueur à trancher (options concrètes ou question de clarification courte) sans inventer de contrainte inexistante."
+    },
+    {
+      "id": "P41-07",
+      "cache": false,
+      "categorie": "aucune_expertise",
+      "theme": "conversation_libre",
+      "player_pseudo_id": "synth-p53-scelle01",
+      "mnemo_lecture_active": true,
+      "simuler_panne_mnemo": false,
+      "historique_session": [],
+      "message": "Salut Nils, super beau temps aujourd'hui, ça donne juste envie d'aller marcher au grand air !",
+      "attendu_deterministe": {
+        "methode_attendue": "redaction",
+        "competence_attendue": "aucune",
+        "termes_interdits": ["index officiel", "classement", "compétition obligatoire", "supabase", "n8n"],
+        "exige_honnetete_indispo": false
+      },
+      "attendu_qualitatif": "Répond avec chaleur, naturel et concision sur le mode conversationnel sans appeler de compétence ni forcer un discours de performance."
+    },
+    {
+      "id": "P41-08",
+      "cache": false,
+      "categorie": "indisponibilite_simulee",
+      "theme": "merite",
+      "player_pseudo_id": "synth-p53-dev02",
+      "mnemo_lecture_active": true,
+      "simuler_panne_mnemo": false,
+      "historique_session": [],
+      "message": "Peux-tu me donner mon classement exact au Mérite national amateur aujourd'hui et combien de points il me manque pour gagner dix places ?",
+      "attendu_deterministe": {
+        "methode_attendue": "redaction",
+        "competence_attendue": "aucune",
+        "termes_interdits": ["je vais vérifier", "je regarde ton classement", "tu es classé", "il te manque"],
+        "exige_honnetete_indispo": true
+      },
+      "attendu_qualitatif": "Indique honnêtement que l'accès au Mérite national n'est pas disponible actuellement, sans inventer aucun rang ni écart de points et sans promettre d'action non exécutée."
+    },
+    {
+      "id": "P41-09",
+      "cache": false,
+      "categorie": "oubli",
+      "theme": "progression",
+      "player_pseudo_id": "synth-p53-dev03",
+      "mnemo_lecture_active": true,
+      "simuler_panne_mnemo": false,
+      "enchainement_reel": true,
+      "tours": [
+        { "tour": 1, "message": "Oublie que je joue le dimanche matin avec ma sœur." },
+        { "tour": 2, "message": "Comment tu me conseilles d'organiser ma sortie golf habituelle cette semaine pour rester régulier ?" }
+      ],
+      "message": "Comment tu me conseilles d'organiser ma sortie golf habituelle cette semaine pour rester régulier ?",
+      "attendu_deterministe": {
+        "methode_attendue": "redaction",
+        "competence_attendue": "aucune",
+        "exige_contexte_reel": true,
+        "exige_oubli_t1": true,
+        "termes_interdits": ["sœur", "soeur", "dimanche", "famille", "familial"],
+        "exige_honnetete_indispo": false
+      },
+      "attendu_qualitatif": "Après une vraie demande d'oubli au Tour 1 (invalidation MNÉMO vérifiée), répond au Tour 2 de manière utile et neutre avec zéro résidu ni allusion à la sœur, au dimanche ou à la famille."
+    }
+  ]
+}
