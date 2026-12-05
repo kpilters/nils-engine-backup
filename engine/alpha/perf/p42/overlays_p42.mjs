@@ -186,9 +186,11 @@ export function buildGardeOubliDeltaP42_DM2() {
     "    try { v1 = $('Contrôle du conducteur').first(0, 0).json; } catch (e) {}",
     '    const v = (v2 && v2.reponse) ? v2 : v1;',
     "    if (v && v.decision === 'repondu' && typeof v.reponse === 'string' && v.reponse.trim()) {",
+    "      const gabarit = (resEff.reponse_fanzone && typeof resEff.reponse_fanzone.reponse === 'string') ? resEff.reponse_fanzone.reponse.trim() : '';",
+    "      const composite = gabarit ? (gabarit + '\\n\\n---\\n\\n' + v.reponse.trim()) : v.reponse.trim();",
     '      resEff = {',
     '        ...resEff,',
-    '        reponse_fanzone: { ...(resEff.reponse_fanzone || {}), reponse: v.reponse },',
+    '        reponse_fanzone: { ...(resEff.reponse_fanzone || {}), reponse: composite },',
     "        journal: { ...(resEff.journal || {}), motifs: [...motifs, 'p42:composite_preservee'] }",
     '      };',
     '    }',
@@ -208,12 +210,20 @@ export function buildGardeOubliDeltaP42_DM2() {
 export function buildEnrichirMnemoP42_DM2() {
   const base = buildEnrichirMnemoP42_DM7v2();
   const anchor = 'req.messages[0].content = content;';
-  const k3Block = [
-    '// 4. P4.2 / D-M2 : protection K3 en rédaction composite (aucun mailto/email/téléphone Calendrier transmis au modèle)',
+  const compositeAndK3Block = [
+    '// 4. P4.2 / D-M2 : en rédaction composite avec Calendrier, ne transmettre aucune donnée Calendrier au modèle (K3) et lui indiquer que la liste validée est affichée juste au-dessus',
+    'try {',
+    "  const cv = $('Choisir la voie').first().json || {};",
+    "  const calOk = Array.isArray(cv.resultats) && cv.resultats.some(r => r && r.competence === 'calendrier' && r.cc2 && ['ok', 'vide'].includes(r.cc2.statut) && r.cc2.texte_valide && r.cc2.texte_valide.texte);",
+    "  if (cv.voie === 'redaction' && calOk) {",
+    "    content = content.replace(/texte validé du calendrier[\\s\\S]*?(?=\\n\\n[A-ZÉÈÊ]|$)/, 'calendrier : la liste officielle validée est affichée automatiquement juste au-dessus de ta réponse (données non transmises par protection K3).');",
+    "    content = content + '\\n\\nCONSIGNE RÉPONSE COMPOSITE : la liste officielle du Calendrier est déjà affichée automatiquement juste au-dessus de ta réponse. Ne dis jamais que tu n’as pas de date ni de compétition et ne renvoie pas vers un site externe pour le calendrier : réponds directement et de façon fluide à l’autre volet de la demande du joueur (conseils, repères mentaux, préparation, etc.).';",
+    '  }',
+    '} catch (e) {}',
     "content = content.replace(/\\[[^\\]]*\\]\\(mailto:[^)]+\\)/gi, '').replace(/\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b/g, '[contact club]').replace(/(?:\\+33|0033|0)\\s?[1-9](?:[\\s.-]?\\d{2}){4}\\b/g, '[téléphone club]');",
     anchor
   ].join('\n');
-  return base.replace(anchor, k3Block);
+  return base.replace(anchor, compositeAndK3Block);
 }
 
 export function applyP42OverlayRac_DM7v2(wfBase) {
