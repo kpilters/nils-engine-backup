@@ -168,7 +168,41 @@ export function buildGardeOubliDeltaP42_DM7v2() {
 }
 
 export function buildChoisirLaVoieP42_DM2() {
-  return "={{ (() => { const x = $('Garde calendrier parasite').first().json; const a = $('Appel du conducteur').first().json || {}; const qual = (a.v04 && a.v04.qualification) || a.qualification || null; const r = $json.resultats || []; const DECL = { calendrier: { themes: ['competitions'], besoin: 'besoin_calendrier', sBesoin: 0.70, sConf: 0.75, sSec: 0.20, sBasc: 0.25, hors: ['mental', 'technique', 'regles', 'merite', 'data', 'materiel', 'debrief', 'synthese', 'programme'] } }; const evalCC = () => { if (r.length !== 1) return { ok: false, motif: 'multi_ou_zero_competence' }; const u = r[0]; const d = u && u.competence ? DECL[u.competence] : null; if (!d) return { ok: false, motif: 'competence_sans_circuit_court' }; const c = u.cc2 || {}; if (!['ok', 'vide'].includes(c.statut) || !(c.texte_valide && c.texte_valide.texte)) return { ok: false, motif: 'resultat_inexploitable' }; if (!(x.lecture_code && x.lecture_code.demande_simple)) return { ok: false, motif: 'demande_non_simple_amont' }; const ans = qual && qual.ok && qual.answers ? qual.answers : null; if (!ans || !ans.theme) return { ok: false, motif: 'sans_jev_redaction' }; if (!d.themes.includes(ans.theme.choice)) return { ok: false, motif: 'theme_hors_declaration:' + ans.theme.choice }; if (Number(ans.theme.confidence ?? 0) < d.sConf) return { ok: false, motif: 'confiance_theme_insuffisante' }; const probs = ans.theme.probabilities || {}; for (const k of Object.keys(probs)) { if (!d.themes.includes(k) && Number(probs[k]) >= d.sSec) return { ok: false, motif: 'theme_secondaire:' + k }; } if (d.besoin && Number((ans[d.besoin] && ans[d.besoin].noul) ?? 0) < d.sBesoin) return { ok: false, motif: 'signal_besoin_insuffisant' }; const bp = (ans.bascule && ans.bascule.probabilities) || {}; if (Number(bp.besoin || 0) >= d.sBasc || Number(bp.competence || 0) >= d.sBasc) return { ok: false, motif: 'bascule_besoin_detectee' }; const L = (x.lecture_code && x.lecture_code.L) || {}; for (const s of d.hors) { if (L[s]) return { ok: false, motif: 'signal_hors_portee:' + s }; } return { ok: true, motif: 'satisfaction_integrale:' + u.competence }; }; const dec = evalCC(); return { voie: dec.ok ? 'directe' : 'redaction', circuit_court_motif: dec.motif, resultats: r }; })() }}";
+  return "={{ (() => { const x = $('Comprendre et sélectionner').first().json; const a = $('Appel du conducteur').first().json || {}; const qual = (a.v04 && a.v04.qualification) || a.qualification || null; const r = $json.resultats || []; const DECL = { calendrier: { themes: ['competitions'], besoin: 'besoin_calendrier', sBesoin: 0.70, sConf: 0.75, sSec: 0.20, sBasc: 0.25, hors: ['mental', 'technique', 'regles', 'merite', 'data', 'materiel', 'debrief', 'synthese', 'programme'] } }; const evalCC = () => { if (r.length !== 1) return { ok: false, motif: 'multi_ou_zero_competence' }; const u = r[0]; const d = u && u.competence ? DECL[u.competence] : null; if (!d) return { ok: false, motif: 'competence_sans_circuit_court' }; const c = u.cc2 || {}; if (!['ok', 'vide'].includes(c.statut) || !(c.texte_valide && c.texte_valide.texte)) return { ok: false, motif: 'resultat_inexploitable' }; if (!(x.lecture_code && x.lecture_code.demande_simple)) return { ok: false, motif: 'demande_non_simple_amont' }; const ans = qual && qual.ok && qual.answers ? qual.answers : null; if (!ans || !ans.theme) return { ok: false, motif: 'sans_jev_redaction' }; if (!d.themes.includes(ans.theme.choice)) return { ok: false, motif: 'theme_hors_declaration:' + ans.theme.choice }; if (Number(ans.theme.confidence ?? 0) < d.sConf) return { ok: false, motif: 'confiance_theme_insuffisante' }; const probs = ans.theme.probabilities || {}; for (const k of Object.keys(probs)) { if (!d.themes.includes(k) && Number(probs[k]) >= d.sSec) return { ok: false, motif: 'theme_secondaire:' + k }; } if (d.besoin && Number((ans[d.besoin] && ans[d.besoin].noul) ?? 0) < d.sBesoin) return { ok: false, motif: 'signal_besoin_insuffisant' }; const bp = (ans.bascule && ans.bascule.probabilities) || {}; if (Number(bp.besoin || 0) >= d.sBasc || Number(bp.competence || 0) >= d.sBasc) return { ok: false, motif: 'bascule_besoin_detectee' }; const L = (x.lecture_code && x.lecture_code.L) || {}; for (const s of d.hors) { if (L[s]) return { ok: false, motif: 'signal_hors_portee:' + s }; } return { ok: true, motif: 'satisfaction_integrale:' + u.competence }; }; const dec = evalCC(); return { voie: dec.ok ? 'directe' : 'redaction', circuit_court_motif: dec.motif, resultats: r }; })() }}";
+}
+
+export function buildGardeOubliDeltaP42_DM2() {
+  const base = buildGardeOubliDeltaP42_DM7v2();
+  const anchor = 'const delta = Array.isArray(res.delta) ? res.delta : [];';
+  const compositeBlock = [
+    '// 0. P4.2 / D-M2 : préserver la réponse composite unique rédigée (empêcher l’écrasement par raccord:restitution_gabarit quand voie=redaction)',
+    'let resEff = res;',
+    'try {',
+    "  const cv = $('Choisir la voie').first().json || {};",
+    "  const motifs = (resEff.journal && Array.isArray(resEff.journal.motifs)) ? resEff.journal.motifs : [];",
+    "  if (cv.voie === 'redaction' && motifs.includes('raccord:restitution_gabarit')) {",
+    "    let v2 = null, v1 = null;",
+    "    try { v2 = $('Contrôle du conducteur').first(0, 1).json; } catch (e) {}",
+    "    try { v1 = $('Contrôle du conducteur').first(0, 0).json; } catch (e) {}",
+    '    const v = (v2 && v2.reponse) ? v2 : v1;',
+    "    if (v && v.decision === 'repondu' && typeof v.reponse === 'string' && v.reponse.trim()) {",
+    '      resEff = {',
+    '        ...resEff,',
+    '        reponse_fanzone: { ...(resEff.reponse_fanzone || {}), reponse: v.reponse },',
+    "        journal: { ...(resEff.journal || {}), motifs: [...motifs, 'p42:composite_preservee'] }",
+    '      };',
+    '    }',
+    '  }',
+    '} catch (e) {}',
+    'const delta = Array.isArray(resEff.delta) ? resEff.delta : [];'
+  ].join('\n');
+  return base
+    .replace(anchor, compositeBlock)
+    .replaceAll('res.statut', 'resEff.statut')
+    .replaceAll('res.reponse_fanzone', 'resEff.reponse_fanzone')
+    .replaceAll('res.tour_id', 'resEff.tour_id')
+    .replaceAll('...res,', '...resEff,')
+    .replace('if (!decConfirme) return items;', 'if (!decConfirme) return [{ json: resEff }];');
 }
 
 export function buildEnrichirMnemoP42_DM2() {
@@ -204,5 +238,6 @@ export function applyP42OverlayRac_DM2(wfBase) {
   const byName = Object.fromEntries(wf.nodes.map(n => [n.name, n]));
   byName['Choisir la voie'].parameters.jsonOutput = buildChoisirLaVoieP42_DM2();
   byName['Enrichir MNÉMO'].parameters.jsCode = buildEnrichirMnemoP42_DM2();
+  byName['Garde oubli delta'].parameters.jsCode = buildGardeOubliDeltaP42_DM2();
   return wf;
 }
