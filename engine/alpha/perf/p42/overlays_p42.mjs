@@ -227,6 +227,59 @@ export function buildEnrichirMnemoP42_DM2() {
   return base.replace(anchor, compositeAndK3Block);
 }
 
+export function buildGardePostSelectionP42_DM1() {
+  return [
+    HELPER_COUPURE_INLINE,
+    'const items = $input.all();',
+    'const x = items[0] && items[0].json;',
+    'if (!x) return items;',
+    'let out = { ...x };',
+    '// 1. D-M7 v2 : couper tous les échanges antérieurs à un oubli confirmé',
+    'if (Array.isArray(out.historique) && out.historique.length) {',
+    '  out.historique = _couperHistoriqueOubli(out.historique, out.session);',
+    '}',
+    '// 2. D-M7 v2 : empêcher un court-circuit calendrier_direct si un verbe explicite d’effacement est présent',
+    "const norm = ' ' + String(out.message || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';",
+    'if (/ (oublie[zr]?|efface[zr]?|supprime[zr]?) /.test(norm) && out.lecture_code && out.lecture_code.demande_simple) {',
+    '  out.lecture_code = { ...out.lecture_code, demande_simple: false };',
+    '}',
+    '// 3. P4.2 / D-M1 : hiérarchie sémantique JEV (seuil provisoire 0.75) + filet lexical secondaire',
+    'let a = {};',
+    "try { a = $('Appel du conducteur').first().json || {}; } catch (e) { a = {}; }",
+    'const qual = (a.v04 && a.v04.qualification) || a.qualification || null;',
+    'const ans = qual && qual.ok && qual.answers ? qual.answers : null;',
+    'if (ans && ans.theme && Number(ans.theme.confidence ?? 0) >= 0.75) {',
+    '  const theme = ans.theme.choice;',
+    '  const besCal = Number((ans.besoin_calendrier && ans.besoin_calendrier.noul) ?? 0);',
+    '  const dem = ans.demande || null;',
+    '  let appels = Array.isArray(out.appels) ? [...out.appels] : [];',
+    '  let mod = false;',
+    "  if (theme !== 'competitions' && besCal < 0.30 && appels.some(ap => ap && ap.competence === 'calendrier')) {",
+    "    appels = appels.filter(ap => !(ap && ap.competence === 'calendrier'));",
+    '    mod = true;',
+    '  }',
+    "  if (theme === 'competitions' && dem && dem.choice === 'factuelle_unique' && Number(dem.confidence ?? 0) >= 0.75 && appels.some(ap => ap && ap.competence === 'calendrier') && appels.length > 1) {",
+    "    appels = appels.filter(ap => ap && ap.competence === 'calendrier');",
+    '    mod = true;',
+    '  }',
+    '  if (mod) {',
+    "    const lc = out.lecture_code ? { ...out.lecture_code, demande_simple: (appels.length === 1 && appels[0].competence === 'calendrier'), registre: appels.length ? out.lecture_code.registre : 'conseil' } : out.lecture_code;",
+    '    return [{ json: { ...out, appels, lecture_code: lc } }];',
+    '  }',
+    '  return [{ json: out }];',
+    '}',
+    '// 4. Repli lexical secondaire (JEV absent ou confiance < 0.75) : P5-3 garde "ce week-end" conservé',
+    "if (!Array.isArray(out.appels) || !out.appels.some(ap => ap && ap.competence === 'calendrier')) return [{ json: out }];",
+    'const VRAI_CAL = / (compet\\w*|tournois?|grands? prix|gp|epreuves?|calendriers?|coupes?|trophees?|open|ou jouer|ou puis je jouer|trouve moi|inscri\\w*|y a t il|qu est ce qu il y a|prochaine partie|quand (est|c est) (ma|le|la)) /;',
+    'if (!VRAI_CAL.test(norm) && / (ce )?week end /.test(norm)) {',
+    "  const appels = out.appels.filter(ap => !(ap && ap.competence === 'calendrier'));",
+    "  const lc = out.lecture_code ? { ...out.lecture_code, demande_simple: false, registre: appels.length ? out.lecture_code.registre : 'conseil' } : out.lecture_code;",
+    '  return [{ json: { ...out, appels, lecture_code: lc } }];',
+    '}',
+    'return [{ json: out }];'
+  ].join('\n');
+}
+
 export function buildEnrichirMnemoP42_DM1() {
   const base = buildEnrichirMnemoP42_DM2();
   const anchor = 'req.messages[0].content = content;';
@@ -360,8 +413,12 @@ export function applyP42OverlayRac_DM2(wfBase) {
 export function applyP42OverlayRac_DM1(wfBase) {
   const wf = applyP42OverlayRac_DM2(wfBase);
   const byName = Object.fromEntries(wf.nodes.map(n => [n.name, n]));
-  byName['Comprendre et sélectionner'].parameters.jsCode = patchComprendreEtSelectionnerP42_DM1(byName['Comprendre et sélectionner'].parameters.jsCode);
+  byName['Garde calendrier parasite'].parameters.jsCode = buildGardePostSelectionP42_DM1();
   byName['Enrichir MNÉMO'].parameters.jsCode = buildEnrichirMnemoP42_DM1();
   byName['Garde oubli delta'].parameters.jsCode = buildGardeOubliDeltaP42_DM1();
+  // Faire passer les deux branches d'Appel calendrier ? par Garde calendrier parasite (100 % des tours)
+  if (wf.connections['Appel calendrier ?'] && Array.isArray(wf.connections['Appel calendrier ?'].main)) {
+    wf.connections['Appel calendrier ?'].main[1] = [{ node: 'Garde calendrier parasite', type: 'main', index: 0 }];
+  }
   return wf;
 }

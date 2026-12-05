@@ -32,6 +32,10 @@ console.log('--- Banc If ---');
 console.log(ifNode ? JSON.stringify(ifNode.parameters) : 'ABSENT');
 
 const byName = Object.fromEntries(w.nodes.map(n => [n.name, n]));
+const refs = w.nodes
+  .filter(n => JSON.stringify(n.parameters || {}).includes('Comprendre et sélectionner'))
+  .map(n => n.name);
+console.log('NODES REFERENCING Comprendre et sélectionner:', refs);
 const csOrig = byName['Comprendre et sélectionner'].parameters.jsCode;
 const csNew = patchComprendreEtSelectionnerP42_DM1(csOrig);
 if (csNew === csOrig) {
