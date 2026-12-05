@@ -1,0 +1,9 @@
+# Empreintes SHA-256 des fichiers produits par engine\alpha\bases\assembler_bases.js
+# (seuls les fichiers produits sont empreintes ; aucune comparaison aux sources)
+a0704b43fa28fb36d4c7db9cf6970e086bbe4760d15975a68bbd6d04a0123cf7  ALPHA_FZ_A.sql
+094db2aec4ca5fd9883f6da979d5ac1807de64e2778021dec1929fdab355940c  ALPHA_FZ_B.sql
+d33087838a037287f6cebc8512b43b20e2c6259939eddfb6764a33f4644be92b  ALPHA_EOS.sql
+f332520d0703b34d1581f6e37fc7e2c9bd45b3c3c65b2178c051c457a889ee39  ALPHA_FZ_COUPURE.sql
+db7b772d3504be2746b2069f561aedfe8898c8135ae22a448a795282c7fbe0d6  ALPHA_EOS_COUPURE.sql
+58dec6a09603166b84bf40762696a260b1146008ea23764fc07e24b74598ebab  ALPHA_FZ_RETOUR.sql
+7878489bd8df0fcb95a93237367fd0d11b36bf2b97063d5ea684d18d7077af06  ALPHA_EOS_RETOUR.sql

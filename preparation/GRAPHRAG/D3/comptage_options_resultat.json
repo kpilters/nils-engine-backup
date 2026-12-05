@@ -1,0 +1,28 @@
+{
+  "_objet": "GR-D3, option A (D-273) : extrait de la sortie de comptage_options_sources.js sur les sources aux empreintes de QUAL-GR §2. Codes et comptes seuls. Etat de la base installee : non verifie.",
+  "sources": {
+    "kg_noeud.json": "b177d6d3bda43d644af603958c0619c96a84109ac4662f6534183a753c82cbe9",
+    "kg_lien.json": "9fec50015699ac9b0344e7dfd097df93620f875d350cc9f1a1e4dfd9d9044134"
+  },
+  "seuil": 8,
+  "total": {
+    "questions": 34,
+    "options": 81,
+    "options_8_mots_ou_plus": 3,
+    "questions_avec_option_longue": 2,
+    "questions_a_plus_de_six_options": 0,
+    "libelles_8_mots_ou_plus": 28,
+    "symptomes": 41,
+    "symptomes_dont_la_question_d_entree_a_une_option_longue": 2
+  },
+  "questions_avec_option_longue": [
+    { "question_id": "Q-PJ-PENTE", "options": 2, "options_8_mots_ou_plus": 1, "dont_avec_cause": 1, "symptome_d_entree": "PJ-06" },
+    { "question_id": "Q-PJ-SABLE-VOL", "options": 3, "options_8_mots_ou_plus": 2, "dont_avec_cause": 2, "symptome_d_entree": "PJ-11" }
+  ],
+  "entrees_citees_par_GR06_et_QUALGR": [
+    { "symptome": "PUT-00", "question_entree": "Q-PUT-OU", "options": 3, "options_8_mots_ou_plus": 0 },
+    { "symptome": "PUT-03", "question_entree": "Q-PUT-COTE", "options": 2, "options_8_mots_ou_plus": 0 },
+    { "symptome": "PJ-00", "question_entree": "Q-PJ-OU", "options": 3, "options_8_mots_ou_plus": 0 }
+  ],
+  "putting": "aucune question Q-PUT-* ne porte d'option de 8 mots ou plus"
+}

@@ -10,6 +10,8 @@ if (!D.v2) return items;
 if (!D.erreurs.length && !D.d.aiguillage_seul) return items;
 const x = items[0].json;
 const trace = __req('./aiguillage.js').construireTrace(x, a.v04.qualification, { drapeau_qualification: D.d.qualification });
+// ENG-09 lot C : « aiguillage@2 » (comprehension_v04 allumé), fil recalculé sur la sortie de « (base) » corrigée par ENG-06. Toute exception : trace « @1 » inchangée.
+if (D.d.comprehension_v04 && !D.erreurs.length) { try { let b = $('Comprendre et sélectionner (base)').first().json; if (D.d.selection_v04) b = __req('./selection_v04.js').corrigerSelection(b).json; const ana = __req('./comprehension_v04.js').comprendre(b).ana; Object.assign(trace, __req('./aiguillage.js').completerAvecFil(trace, ana && ana.fil)); } catch (e) { /* comprehension_indisponible */ } }
 return [{ json: { v04_terminal: true, v: 1, session_id: x.session_id ?? a.session_id ?? null, tour_id: x.tour_id ?? a.tour_id ?? null, jeton: x.jeton ?? null, version: x.version ?? null,
   statut: D.erreurs.length ? 'appel_invalide' : 'aiguillage_seul', erreurs: D.erreurs.map(e => 'v04:' + e), delta: [],
   journal: { moteur: 'conducteur', methode: D.erreurs.length ? 'refus_drapeaux' : 'aiguillage_seul', motifs: D.erreurs.map(e => 'v04:' + e), versions: { conducteur: 'nils.conducteur@0.4.2-r-cand' } },

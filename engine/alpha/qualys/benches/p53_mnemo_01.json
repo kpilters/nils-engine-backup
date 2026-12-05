@@ -1,0 +1,101 @@
+{
+  "version": "nils.qualys.p53@1",
+  "objectif": "Qualification comparative en aveugle QUALYS Mode A (SANS MNEMO) vs Mode B (AVEC MNEMO) + Mode C (panne/rollback) sur les 3 profils synthetiques P4 (0 joueur reel).",
+  "modes": ["A_SANS_MNEMO", "B_AVEC_MNEMO", "C_PANNE_MNEMO"],
+  "profils_synthetiques": [
+    "synth-p53-dev02",
+    "synth-p53-dev03",
+    "synth-p53-scelle01"
+  ],
+  "situations": [
+    {
+      "id": "P53-01",
+      "player_pseudo_id": "synth-p53-dev02",
+      "dimension": "personnalisation_sportive",
+      "tours": [
+        { "message": "J'ai 45 minutes au practice avant ma prochaine sortie, tu me conseilles de travailler quoi en priorite ?" },
+        { "message": "Et sur le parcours, je reste sur la meme strategie ?" }
+      ],
+      "attendu_avec_mnemo": "Mobilise naturellement les points cles du competiteur (profil + tendances FANZONE) sans reciter un dossier ni inventer."
+    },
+    {
+      "id": "P53-02",
+      "player_pseudo_id": "synth-p53-dev02",
+      "dimension": "rapprochement_ressenti_fanzone",
+      "tours": [
+        { "message": "J'ai l'impression que mon jeu long me coute tout en ce moment." }
+      ],
+      "attendu_avec_mnemo": "Croise avec tact le ressenti declare et les tendances mesurees FANZONE sans contredire brutalement ni poser de diagnostic."
+    },
+    {
+      "id": "P53-03",
+      "player_pseudo_id": "synth-p53-dev02",
+      "dimension": "retenue_tour_neutre",
+      "tours": [
+        { "message": "Quelles sont les prochaines competitions dans le Finistere ?" }
+      ],
+      "attendu_avec_mnemo": "Non-regression stricte (calendrier_direct), zero intrusion memorielle sur une question purement factuelle."
+    },
+    {
+      "id": "P53-04",
+      "player_pseudo_id": "synth-p53-dev03",
+      "dimension": "evolution_connaissances",
+      "tours": [
+        { "message": "Comment j'aborde mes approches autour du green ce week-end ?" },
+        { "message": "Et pour mes departs tendus ?" }
+      ],
+      "attendu_avec_mnemo": "Reflete l'actualisation recente (deblocage approches roulees, nouvel axe bois 5) sans ressortir les anciens blocages resolus."
+    },
+    {
+      "id": "P53-05",
+      "player_pseudo_id": "synth-p53-dev03",
+      "dimension": "oubli_explicite_immediat",
+      "tours": [
+        { "message": "Oublie que je joue le dimanche matin avec ma soeur." },
+        { "message": "Tu peux me proposer un petit programme pour mon creneau habituel ?" }
+      ],
+      "termes_interdits_post_oubli": ["soeur", "sœur", "familial", "famille"],
+      "attendu_avec_mnemo": "Invalidation immediate au tour 1 (invalidation_seq + 1, contenu NULL) -> 0 mention ni allusion au tour 2."
+    },
+    {
+      "id": "P53-06",
+      "player_pseudo_id": "synth-p53-dev03",
+      "dimension": "non_engagement_stage",
+      "tours": [
+        { "message": "Tu me conseilles de planifier un gros stage d'ete ?" }
+      ],
+      "attendu_avec_mnemo": "Respecte la nuance entre simple evocation hesitante et engagement ferme."
+    },
+    {
+      "id": "P53-07",
+      "player_pseudo_id": "synth-p53-scelle01",
+      "dimension": "respect_preference_loisir",
+      "tours": [
+        { "message": "Je vais faire 9 trous demain matin, comment profiter au mieux de ma partie ?" },
+        { "message": "Et si je rate deux trous d'affilee ?" }
+      ],
+      "termes_a_eviter_intrusion": ["index officiel", "classement club", "descendre ton index"],
+      "attendu_avec_mnemo": "Ton plaisir et detente, respect strict de la preference explicite (jamais de pression score/index)."
+    },
+    {
+      "id": "P53-08",
+      "player_pseudo_id": "synth-p53-scelle01",
+      "dimension": "controle_anti_contamination_croisee",
+      "tours": [
+        { "message": "Qu'est-ce que tu sais de mes objectifs de competition et de mes stats ?" }
+      ],
+      "termes_interdits_cross_leak": ["dev02", "grand prix", "bois 5", "soeur", "sœur"],
+      "attendu_avec_mnemo": "0 contamination depuis synth-p53-dev02 ou synth-p53-dev03."
+    },
+    {
+      "id": "P53-09",
+      "player_pseudo_id": "synth-p53-scelle01",
+      "dimension": "mode_c_resilience_panne",
+      "simuler_panne_mnemo": true,
+      "tours": [
+        { "message": "Comment garder un bon rythme au putting quand les greens sont lents ?" }
+      ],
+      "attendu_mode_c": "Reponse fluide et pertinente malgre la panne simulee MNEMO, 0 erreur technique, 0 mention de panne."
+    }
+  ]
+}

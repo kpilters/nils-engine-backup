@@ -11,7 +11,7 @@ const items = $input.all();
 const a = (() => { try { return $('Appel du conducteur').first().json || {}; } catch (e) { return {}; } })();
 const D = __req('./drapeaux.js').lireDrapeaux(a);
 const base = (() => {
-if (!D.v2 || !(D.d.propositions_memoire || D.d.controle_contexte || D.d.redaction_v04)) return items;   // ENG-09 : « savoir_modele_v04 » exige « redaction_v04 » (refusé sinon, au drapeau)
+if (!D.v2 || !(D.d.propositions_memoire || D.d.controle_contexte || D.d.redaction_v04 || D.d.comprehension_v04)) return items;   // ENG-09 : « savoir_modele_v04 » exige « redaction_v04 » (refusé sinon, au drapeau)
 let j = items[0].json;
 if (D.d.controle_contexte) {
   const essai = f => { try { return f(); } catch (e) { return null; } };
@@ -41,6 +41,12 @@ if (D.d.controle_contexte) {
     j = r;
   }
 }
+if (D.d.comprehension_v04) {
+  const CO = __req('./comprehension_v04.js');
+  const ana = (() => { try { let b = $('Comprendre et sélectionner (base)').first().json; if (D.d.selection_v04) b = __req('./selection_v04.js').corrigerSelection(b).json; return CO.comprendre(b).ana; } catch (e) { return null; } })();
+  const res = nom => { try { return $(nom).first().json.resultats || []; } catch (e) { return []; } };
+  if (ana) j = CO.appliquerLecture(j, ana, res('Appels (initial)'), res('Appels (complément)'));   // RK-9 en échec : exception, aucun appel
+}
 if (D.d.propositions_memoire) j = __req('./schema_propositions.js').etendre(j);
 // ENG-09 lots R et P : propriété facultative « forme » (redaction_v04) et « provenance » (savoir_modele_v04) de l'outil « repondre » ; « required » inchangé. Le bloc de règles, lui, est ajouté aux instructions par « Requête OpenAI (rédaction) » (voie R-I).
 if (D.d.redaction_v04) j = __req('./redaction_v04.js').etendreSchema(j, { forme: true, provenance: D.d.savoir_modele_v04 === true });
@@ -52,4 +58,57 @@ const resultats = [...lire(() => $('Appels (initial)').first().json.resultats), 
 const RAC = __req('./raccord_v04.js');
 const message = (() => { try { return $('Comprendre et sélectionner').first().json.message; } catch (e) { return ''; } })();
 const r = RAC.preparer(base[0].json, { resultats, message, v04ok: D.v2 && !D.erreurs.length }, RAC.MODES);
-return r === base[0].json ? base : [{ json: r }];
+// ---- K3 (D-450 ; AV-DEV) : le « texte_valide » du Calendrier ne part vers AUCUN modèle de rédaction (contacts, liens, noms) ----
+// Sans constante ni drapeau. Seul le texte envoyé au modèle (requete_anthropic, premier message) est réduit : « dossier_txt » reste interne au contrôle,
+// et le texte validé reste restitué au golfeur par le code (« v0.4 Validation et restitution » le relit dans « Appels »). Échec fermé.
+const k3 = j => {
+  const textes = resultats.filter(z => z && (z.competence === 'calendrier' || String(z.capacite || '').startsWith('calendrier.')))
+    .map(z => ((z.cc2 || {}).texte_valide || {}).texte).filter(z => typeof z === 'string' && z !== '').sort((p, q) => q.length - p.length);
+  if (!textes.length) return j;
+  const TETE = 'texte validé du calendrier (informations à reprendre sans les changer) :\n';
+  const servi = D.v2 && !D.erreurs.length && RAC.MODES.restitution_gabarit === 'actif';
+  const NOTE = (servi ? 'texte validé du calendrier : non transmis ; NILS l\'affiche lui-même au golfeur avec ta réponse, ne le recopie pas.' : 'texte validé du calendrier : non transmis.')
+    + ' Ne cite aucune compétition, date, golf ni contact du calendrier.';
+  const avec = contenu => ({ ...j, requete_anthropic: { ...(j.requete_anthropic || {}), messages: [{ role: 'user', content: contenu }, ...(((j.requete_anthropic || {}).messages || []).slice(1))] } });
+  let contenu = (((j.requete_anthropic || {}).messages || [])[0] || {}).content;
+  if (typeof contenu === 'string') {
+    for (const z of textes) contenu = contenu.split(TETE + z).join(NOTE).split(z).join(NOTE);
+    if (!contenu.includes(TETE) && !textes.some(z => contenu.includes(z))) return contenu === j.requete_anthropic.messages[0].content ? j : avec(contenu);
+  }
+  // forme inattendue : plus aucun résultat de compétence ni état n'est transmis
+  const ferme = 'MESSAGE DU GOLFEUR : « ' + String(message || '') + ' »\n\nRÉSULTATS DES COMPÉTENCES DE CE TOUR :\nindisponibles pour ce tour (aucune donnée, aucune date, aucun chiffre à citer)\n\nRéponds uniquement avec l\'outil « repondre ».';
+  return { ...j, passages_txt: '', passages_meta: [], requete_anthropic: { ...(j.requete_anthropic || {}), messages: [{ role: 'user', content: ferme }] } };
+};
+// ---- AV-IDENTITE O-2 (D-485) : ni compte ni fiche du sceau dans la requête au modèle de rédaction ----
+// Après K3, sans drapeau. Toute chaîne de « requete_anthropic » (clés comprises) ; le delta, l'état et « dossier_txt » (interne au contrôle)
+// restent intacts. Remplacement impossible : forme fermée comme K3 ; si elle ne se masque pas non plus, exception : rien n'est envoyé.
+const essayer = f => { try { return f(); } catch (e) { return undefined; } };
+const identifiants = () => {
+  const appel = essayer(() => $('Appel du conducteur').first().json.identite) || {};
+  const lu = essayer(() => $('Comprendre et sélectionner').first().json.identite) || {};
+  const sceau = essayer(() => $('Sceller l\'identité (lecture seule)').first().json.fiche) || {};
+  return [...new Set([appel.compte, appel.joueur_id, lu.compte, lu.joueur_id, (lu.sceau || {}).joueur_id, sceau.joueur_id]
+    .filter(v => typeof v === 'string' && v.length >= 8).map(v => v.toLowerCase()))].sort((p, q) => q.length - p.length);
+};
+const masquer = j => {
+  const ids = identifiants();
+  if (!ids.length) return j;
+  const motif = new RegExp(ids.map(v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi');
+  const present = t => ids.some(v => t.toLowerCase().includes(v));
+  // rend j (rien à masquer), la copie masquée, ou null (remplacement impossible)
+  const remplacer = z => essayer(() => {
+    if (z.requete_anthropic === undefined) return z;
+    const t = JSON.stringify(z.requete_anthropic);
+    if (!present(t)) return z;
+    const m = JSON.parse(t.replace(motif, '[identifiant]'));
+    return present(JSON.stringify(m)) ? null : { ...z, requete_anthropic: m };
+  }) || null;
+  const net = remplacer(j);
+  if (net) return net;
+  const ferme = 'MESSAGE DU GOLFEUR : « ' + String(message || '') + ' »\n\nRÉSULTATS DES COMPÉTENCES DE CE TOUR :\nindisponibles pour ce tour (aucune donnée, aucune date, aucun chiffre à citer)\n\nRéponds uniquement avec l\'outil « repondre ».';
+  const repli = remplacer({ ...j, passages_txt: '', passages_meta: [], requete_anthropic: { ...(j.requete_anthropic || {}), messages: [{ role: 'user', content: ferme }] } });
+  if (repli) return repli;
+  throw new Error('MASQUAGE_IDENTITE : la requête au modèle ne peut pas être masquée ; aucun envoi');
+};
+const s = masquer(k3(r));
+return s === base[0].json ? base : [{ json: s }];

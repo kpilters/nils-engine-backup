@@ -17,9 +17,9 @@ const prelude = noms => {
   for (const [n, f] of noms.map(MODULE)) p += `(function () { const module = { exports: {} }; const require = __req;\n${lire(f)}\n__mods[${JSON.stringify('./' + n + '.js')}] = module.exports; })();\n`;
   return p + '// ---- fin des modules ----\n';
 };
-const M_VALID = ['drapeaux', 'aiguillage', 'normaliseurs', 'validation_propositions', 'restitution', 'selection_v04', 'chiffres_v04', 'debrief_v04', 'sha256_pur', 'blocs_v04', 'redaction_v04', 'provenance_v04', 'latence_v04'];
-const M_PREP = ['drapeaux', 'normaliseurs', 'validation_propositions', 'schema_propositions', 'controle_contexte', 'sha256_pur', 'blocs_v04', 'redaction_v04'];
-const M_SEL = ['drapeaux', 'selection_v04', 'debrief_v04'];
+const M_VALID = ['drapeaux', 'aiguillage', 'normaliseurs', 'validation_propositions', 'restitution', 'selection_v04', 'chiffres_v04', 'debrief_v04', 'comprehension_v04', 'sha256_pur', 'blocs_v04', 'redaction_v04', 'provenance_v04', 'latence_v04'];
+const M_PREP = ['drapeaux', 'selection_v04', 'comprehension_v04', 'normaliseurs', 'validation_propositions', 'schema_propositions', 'controle_contexte', 'sha256_pur', 'blocs_v04', 'redaction_v04'];
+const M_SEL = ['drapeaux', 'selection_v04', 'debrief_v04', 'comprehension_v04'];
 const NOEUDS = {
   'Comprendre et sélectionner': { extraction: '45.js', sortie: 'comprendre_et_selectionner.js', base: { m: M_SEL, f: path.join(BASE, 'src/noeuds/n_selection.js') }, rac: { m: [...M_SEL, 'raccord_v04'], f: path.join(RAC, 'src/noeuds/n_selection.js') } },
   'Préparer la rédaction': { extraction: '49.js', sortie: 'preparer_la_redaction.js', base: { m: M_PREP, f: path.join(BASE, 'src/noeuds/n_preparer_redaction.js') }, rac: { m: [...M_PREP, 'raccord_v04'], f: path.join(RAC, 'src/noeuds/n_preparer_redaction.js') } },
@@ -49,15 +49,14 @@ const codes = () => Object.fromEntries(Object.entries(NOEUDS).map(([n, d]) => [n
 module.exports = { NOEUDS, CONSTANTES, EXTRACTION, assembler, comparerBase, allumer, codes, sha };
 
 if (require.main === module) {
-  const cmp = comparerBase();
-  const ok = cmp.every(c => c.identique_octet);
-  if (!ok) { console.log(JSON.stringify(cmp, null, 1)); process.exit(1); }
   const dir = path.join(RAC, 'candidat', 'noeuds'); fs.mkdirSync(dir, { recursive: true });
+  const AF = Object.getPrototypeOf(async function () {}).constructor;
   const C = codes(), ecrits = [];
   for (const [n, d] of Object.entries(NOEUDS)) {
     for (const re of [/\$env/, /process\./, /child_process/, /helpers\.httpRequest/, /\$vars/, /\bimport\s*\(/i, /\bfetch\s*\(/i, /\beval\s*\(/i]) if (re.test(C[n])) throw new Error('fragment interdit ' + re + ' : ' + n);
+    new AF(C[n]);
     fs.writeFileSync(path.join(dir, d.sortie), C[n]);
     ecrits.push(path.join(dir, d.sortie));
   }
-  console.log(JSON.stringify({ base: cmp, noeuds_ecrits: ecrits }, null, 1));
+  console.log(JSON.stringify({ noeuds_ecrits: ecrits, sha256: Object.fromEntries(Object.entries(C).map(([n, c]) => [n, sha(c)])) }, null, 1));
 }

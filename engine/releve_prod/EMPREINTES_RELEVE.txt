@@ -1,0 +1,38 @@
+# Migration 02d et retour (après appelants)
+b174be621d59006cd77bf6cc1c6d788697f872493478c34c2b9686abca1cec36  C:\NILS\nils-engine\engine\releve_prod\20261204_02d_eos_definer_sans_public_NON_APPLIQUEE.sql
+fc02eaaa3390e10d4133b148631ddfc560bc77286389863b241300f15a6c1bd5  C:\NILS\nils-engine\engine\releve_prod\20261204_02d_eos_definer_sans_public_RETOUR.sql
+
+# SQL de la procédure (éditeur)
+83074cd0c18e0747fdb5eb4a12d804c6b48fd7602e1255e521fa92848cac67be  C:\NILS\nils-engine\engine\releve_prod\sql\01_fanzone_verif_ma_fiche.sql
+154864211937718b1aa2f249c066da705c67edf593eb8689c606a803696e016e  C:\NILS\nils-engine\engine\releve_prod\sql\02_fanzone_inscription.sql
+1119e3b789f8eda8bf5bbac8e973685169a8da346036b6aee043fac1f7e6b8ce  C:\NILS\nils-engine\engine\releve_prod\sql\03_eos_inscriptions.sql
+ac9f0659b0ca1707dc822ff240eed0e8e61740225e89b52cef594a4720dd5c86  C:\NILS\nils-engine\engine\releve_prod\sql\04_eos_verif_inscriptions.sql
+396f13c6a0dac29729ded727767af0be0a4baa3f23f03595b267a070516a67eb  C:\NILS\nils-engine\engine\releve_prod\sql\05_fanzone_controle_C.sql
+f5eb94ad3e0dc23ea92da38e3d5337a928568b3302a710ad0c4ac06cadf1445b  C:\NILS\nils-engine\engine\releve_prod\sql\06_eos_controle_C.sql
+8dbe5d79769913d4f69e4506cb7f56887f806940b7712ccd8c1ca52f477569db  C:\NILS\nils-engine\engine\releve_prod\sql\07_fanzone_porte_identite.sql
+3a8ab8f69ee0cb15a8cbe6c1a959ce4f3d1f7d0d2cfa264616e59084cae61baa  C:\NILS\nils-engine\engine\releve_prod\sql\08_fanzone_porte_index.sql
+006217ecbcbc94d56ca06a4c3cefd261642241a6bf4d6af3826461bb2a803e2e  C:\NILS\nils-engine\engine\releve_prod\sql\09_fanzone_refus.sql
+e27e7ee7b459a5697096206663a8992f212102cb027bd03e67d7b6ea3e1191f5  C:\NILS\nils-engine\engine\releve_prod\sql\90_fanzone_coupure.sql
+92ec720898903a55b8110a2f9d7465b9d8bb6bd9038e2d9be35edfc111be00ee  C:\NILS\nils-engine\engine\releve_prod\sql\91_eos_coupure.sql
+
+# Sorties brutes du générateur (NE PAS JOUER)
+1aa0cd134be2d9fe39adb98281c2d89cd5d6e033faccab4d6dfc47c0d55530a6  C:\NILS\nils-engine\engine\releve_prod\genere_brut\20261204_02d_eos_definer_sans_public_NON_APPLIQUEE.sql
+8ca5b32bbdc2a01a161a6e789c283ec40ab556aebed1828719e650459d0d71c0  C:\NILS\nils-engine\engine\releve_prod\genere_brut\20261204_02d_eos_definer_sans_public_RETOUR.sql
+
+# Documents
+520fe5434f7bde79a0917030ea810b45663cb8a9f658d5bd931769e402f50d64  C:\NILS\nils-engine\engine\releve_prod\ANALYSE.md
+b718d188522c7f7e2f81305608ca19f44fe79b1c5fe7293bbadcab1db51df2ca  C:\NILS\nils-engine\preparation\SOURCES\PROC-UNIQUE.md
+
+# Scripts
+482862e2bc775905d8de41c673c6c56aad513e1039cbe0bb076c84ac311353bb  C:\NILS\nils-engine\engine\releve_prod\build\analyser_releve.js
+a5684f9c7ac49300abb49ec392b3966056c38f93f8bf74ad7eaf870a1b35657f  C:\NILS\nils-engine\engine\releve_prod\build\ajuster_02d_appelants.js
+463ad47a4bb8b73d2b912d95d749e53df84e75f896959c18bb32385fd6bf81e0  C:\NILS\nils-engine\engine\releve_prod\build\empreintes_releve.js
+
+# Relevés de production (entrées)
+5fed568021db498d4307891cb418294163341fb4a8b21e324e4e76cab99d9d71  C:\NILS\depot_cartes\releve\FZ_Q1.csv
+3ea922b99b46748c1447391abb049fbf4e15d555c07a9dbd82dcdbf31f7753a2  C:\NILS\depot_cartes\releve\FZ_Q2.csv
+0b011a787d5199ce604414051268a26c9a8f1f3100ab4a2d7b6b3d4fe203dae2  C:\NILS\depot_cartes\releve\FZ_Q3.csv
+f125d6dc0d4cc66603f5bf727c4c0086b740c2e000b9f47cbaa3c1242beac7fa  C:\NILS\depot_cartes\releve\EOS_Q1.csv
+a78fe6b91bc3a58e4624b97df9a4fcf5cb35be0b2420a735d3dd2215315032bf  C:\NILS\depot_cartes\releve\EOS_Q2.csv
+9f031e7abdaf83bfc15979b2adf0f1cdc255e82c17dc03bd12e95d31baf2733d  C:\NILS\depot_cartes\releve\EOS_Q3.csv
+98e035e428eab4a249317ab59b916e9373f422faf07c9c339b0d198e92ea1fe3  C:\NILS\depot_cartes\releve\EOS_APPELANTS.csv

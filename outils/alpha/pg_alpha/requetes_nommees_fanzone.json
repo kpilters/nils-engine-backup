@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "_note": "Requetes nommees de lecture FanZone (CONTRAT_ALPHA §2.1, O-2). Lues sur refs/heads/main par pg_alpha.ps1 -Operation lire -Cible FANZONE -Nom <nom>. Transaction READ ONLY toujours annulee.",
+  "requetes": {
+    "controle_c": "SELECT r.rolsuper, r.rolbypassrls, r.rolcreaterole, r.rolcreatedb, r.rolinherit, (SELECT count(*) FROM pg_catalog.pg_auth_members m WHERE m.member = r.oid) AS appartenances, (SELECT count(*) FROM nils_consultation.comptes_alpha WHERE actif) AS comptes_actifs, (SELECT count(*) FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace WHERE p.prosecdef AND p.prorettype NOT IN ('trigger'::regtype, 'event_trigger'::regtype) AND n.nspname !~ '^pg_' AND n.nspname NOT IN ('information_schema','auth','storage','realtime','supabase_functions','extensions','graphql','graphql_public','pgbouncer','vault','net','cron','pgsodium','pgsodium_masks','supabase_migrations','_realtime','_analytics','pgmq','nils_consultation') AND p.prosrc ~* '\\m(insert\\s+into|update\\s+\\S+\\s+set|delete\\s+from|truncate|merge\\s+into)\\M' AND pg_catalog.has_function_privilege(r.oid, p.oid, 'execute')) AS ecrivantes FROM pg_catalog.pg_roles r WHERE r.rolname = 'nils_passerelle';",
+    "comptes_actifs": "SELECT count(*) AS comptes_actifs FROM nils_consultation.comptes_alpha WHERE actif;",
+    "compte_alpha": "SELECT compte, libelle, actif, ajoute_le FROM nils_consultation.comptes_alpha WHERE actif ORDER BY ajoute_le;",
+    "catalogue_porte": "SELECT p.proname, pg_catalog.pg_get_function_identity_arguments(p.oid) AS arguments, pg_catalog.pg_get_userbyid(p.proowner) AS proprietaire, p.prosecdef FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'nils_consultation' ORDER BY p.proname;"
+  }
+}

@@ -1,0 +1,33 @@
+# Migrations (éditeur SQL), dans l’ordre
+bee6bdb89374d5e54f22f717f8b73f16010adc861c4db4c03f0887ac312f37e2  C:\NILS\depot_cartes\core\consultation\corrections\migrations\20261204_01c_fanzone_definer_sans_public_NON_APPLIQUEE.sql
+f942acd1a09d75febfd0fa062cff5cd6ae00a9b560b8abe5fb6b88df546a6cd2  C:\NILS\nils-engine\engine\identite\migrations\20261204_01_fanzone_nils_consultation_v1_2_NON_APPLIQUEE.sql
+1d06aec7ab9fe36bbe91aeb49999af60a225313a1b91c61a5adf66d70ae2caaa  C:\NILS\depot_cartes\core\consultation\corrections\migrations\20261204_02_eos_engine_NON_APPLIQUEE.sql
+2d198c704c354d58b47e87c5b5dc87dcaecb4ff8519d65b0a8c325b45be1c576  C:\NILS\depot_cartes\core\consultation\corrections\migrations\20261204_02a_eos_nils_consultation_NON_APPLIQUEE.sql
+2c7e89ad8562871466ead76babc6b799af38ec36d826baa66f024cca7c9018b7  C:\NILS\nils-engine\engine\identite\migrations\20261204_03_eos_engine_orchestration_tours_v1_2_NON_APPLIQUEE.sql
+
+# Retours (seulement en cas d’écart)
+272cda7e9dcc2d1c98be9c8633dca5c72358f415d2aab72eb48c9f2350eabd9c  C:\NILS\depot_cartes\core\consultation\corrections\migrations\20261204_01b_fanzone_nils_consultation_RETOUR.sql
+a8c52fb0b39460468ba246e81b426cbd273bfb6429800e0a802bba70cd67aec2  C:\NILS\depot_cartes\core\consultation\corrections\migrations\20261204_01c_fanzone_definer_sans_public_RETOUR.sql
+7e1ecf98458e130a7bb2911fccc781b3ea7220167b6c318d16cc0df5dda38028  C:\NILS\depot_cartes\core\consultation\corrections\migrations\20261204_02b_eos_nils_consultation_RETOUR.sql
+e4251157a8222850de8341d22d16729388dbd4673df695086db2c4f5c1f433c5  C:\NILS\nils-engine\engine\identite\migrations\20261204_03b_eos_engine_orchestration_tours_v1_2_RETOUR.sql
+
+# Workflows à importer dans n8n, dans l’ordre
+10e62d990b17825da984438e37c899e22fd1cd83e2784630a235017d3656ac09  C:\NILS\nils-engine\engine\passerelle\n8n\NILS_Passerelle_consultation_v1_1_nils.json
+2b971f501c0c221a07a2050ab7a48cdee58d68e1d7a25379a30cd3b1544c3711  C:\NILS\nils-engine\engine\competences\calendrier\candidat\NILS_ENGINE_Calendrier_passerelle.workflow.json
+8b9b4b8f8f169a98aa8916fe458071aa123ebf62b9b3e8af1e6b09374d06d63b  C:\NILS\nils-engine\engine\conducteur\V04_2R_RAC\candidat\workflow_conducteur_v0_4_2r_rac_cand.json
+fa8194ab5c02d798bbb8d3590c0f82deafdec44a1f000f03802695f33022d56f  C:\NILS\nils-engine\engine\entree_pilote\candidat\NILS_PILOTE_entree_conversation.workflow.json
+4017c245010b6caa3d2d6a4df66fcde1e0e5da7498f5e3f90115fd2bfacf6782  C:\NILS\nils-engine\engine\mise_en_service\banc\NILS_PILOTE_banc_refus.workflow.json
+e7cdea811b6025c9beb2fb57c0f9c79f4dc22849c78c8b8393d61f6abdb1ec1d  C:\NILS\nils-engine\engine\mise_en_service\banc\NILS_PILOTE_lancement_calendrier.workflow.json
+
+# Repli seulement (si le panneau de conversation ne convient pas)
+b3b05f1a44a4b2bc1a243b98b22b637024dc31e92c2b55204996589b8c0e75e9  C:\NILS\nils-engine\engine\entree_pilote\candidat\NILS_PILOTE_entree_manuelle.workflow.json
+
+# « Appels » : codes à COLLER (aucun import) et contrôle
+56de844f0eb17156430702469e4fab8dfd700d8a6bad5e9b7fcf5f40b0e2cc03  C:\NILS\nils-engine\engine\appels\noeuds\preparer_les_appels.js
+78676a76d569c926db21edfb02965b7e79f5332411911e1cd7dc25bf8fe907f2  C:\NILS\nils-engine\engine\appels\noeuds\cible_memoire_e1.js
+e73bf7d9f70bc97e26bc993a2eff22f5b585e4b2374e16777851d1cf9860212d  C:\NILS\nils-engine\engine\appels\build\verifier_saisie.js
+bd540333d67886d18cb790e9ec26caa0bb2dcc9035f48781930527e4eb6e2f68  C:\NILS\nils-engine\engine\appels\build\assembler_appels.js
+ffe7fd15f6cb22a4830aad70b8ed7b259cb31f62252708236411007c7dd0a848  C:\NILS\nils-engine\engine\appels\FICHE_SAISIE.md
+
+# Fiche
+4798f2bc174bc590417988e9967ea8d2df2ac735f97fa90e9a09dbc97fd14ec5  C:\NILS\nils-engine\engine\mise_en_service\FICHE_SAISIE_PO.md

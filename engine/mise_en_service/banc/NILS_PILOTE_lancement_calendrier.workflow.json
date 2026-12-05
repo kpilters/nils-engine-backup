@@ -1,0 +1,117 @@
+{
+  "name": "NILS PILOTE — Lancement manuel du Calendrier seul (INT-FICHE)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "int-fiche-cal-1",
+      "name": "Lancer à la main",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lancement manuel de la copie Calendrier seule (SRC-PROC §3, étape 10). AV-IDENTITE (O-5) : il porte le compte du Product Owner,\n// saisi par lui seul ; ce workflow est SUPPRIMÉ après usage.\nconst CONFIG = {\n  compte_pilote: 'A_RENSEIGNER_COMPTE_PILOTE', // le même que dans la copie Calendrier ; supprimer le workflow après la fenêtre\n  message: 'Quelle est ma prochaine compétition ?',\n};\nconst compte = String(CONFIG.compte_pilote).toLowerCase();\nif (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(compte)) throw new Error('compte non renseigné : aucun appel');\nreturn [{ json: { v: 1, requete_id: 'lancement-manuel-' + Date.now(), capacite: 'calendrier.rechercher', but: null, chaine: ['product_owner'], profondeur: 1,\n  budget: { ms: 8000, appels_llm_max: 1 }, session_id: 'fz-' + compte, joueur: {}, parametres: { message: CONFIG.message }, contexte: { historique_calendrier: [] } } }];"
+      },
+      "id": "int-fiche-cal-2",
+      "name": "Appel (CC-1)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "A_RENSEIGNER_ID_COPIE_CALENDRIER",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "passThrough"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "int-fiche-cal-3",
+      "name": "Copie Calendrier",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ce que le Product Owner contrôle : statut, nom EXACT du modèle rendu, jetons, nature du contrôle d'identité, texte servi.\nconst r = $input.first().json || {};\nconst t = r.trace || {};\nreturn [{ json: { statut: r.statut ?? null, modele_rendu: t.modele ?? null, appels_llm: t.appels_llm ?? null, tokens_in: t.tokens_in ?? null, tokens_out: t.tokens_out ?? null,\n  identite_controle: t.identite_controle ?? null, erreur: t.erreur ?? r.error ?? null, manques: r.manques ?? null, texte_servi: r.texte_valide ? r.texte_valide.texte : null } }];"
+      },
+      "id": "int-fiche-cal-4",
+      "name": "Retour à contrôler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Lancer à la main": {
+      "main": [
+        [
+          {
+            "node": "Appel (CC-1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appel (CC-1)": {
+      "main": [
+        [
+          {
+            "node": "Copie Calendrier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copie Calendrier": {
+      "main": [
+        [
+          {
+            "node": "Retour à contrôler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 60,
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false,
+    "callerPolicy": "none",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}

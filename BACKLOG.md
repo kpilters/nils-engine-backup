@@ -3,7 +3,154 @@
 Tenu par ZEUS. Statuts : PROPOSÉ, PRÉPARÉ, À LANCER, EN COURS, EN ATTENTE, FAIT, TERMINÉE, SUSPENDUE.
 Priorité du programme (Kris, 29/11) : reprise effective des chantiers et première version opérationnelle de NILS ENGINE.
 
-## ▶▶▶ Reprise D-376 (04/12/2026) — fait foi sur les sections plus anciennes
+## Sécurité : à corriger et durcissement (D-491 ; source `AVIS-UNIQUE-2B` §1 et §5)
+
+| Id | Niveau | Sujet et recommandation | Quand |
+|---|---|---|---|
+| SEC-C1 | à corriger | `pg_net` : lecture `FZ_NET` par Kris, puis avec CORE accords nommés et retrait à `PUBLIC`, retour arrière ; examen des `admin_get_*` | après la 1re conversation, avant tout second compte |
+| SEC-C2 | à corriger | Coupure de `nils_passerelle` en fin de fenêtre (conseillée) ; suspendre la clé n8n des agents pendant la fenêtre | à chaque séance |
+| SEC-C3 | à corriger | `nils_passerelle` hors Passerelle ; lien profil-licence non vérifié | avant tout second utilisateur |
+| SEC-C4 | à corriger | Purge : échec muet (requête de retard) ; retour `02d` : couper `nils_engine` d'abord | à l'usage |
+| SEC-C5 | à corriger | Cause des refus « Unauthorized Access » à établir avec Kris ; deux commandes et colonnes de `sql\01` non faites ; aucun rejeu sans accord | après la 1re conversation |
+| SEC-D1 | durcissement | Résiduels `engine`, masquage sur forme exacte, constante historique, `sceau.source`, `service_role` sur les tarifs, accès `lab_dev` | stabilisation |
+
+## ▶▶▶ Architecture cible dès la première conversation (D-483) — fait foi
+
+| Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|
+| AV-IDENTITE | Avenant des lectures d'identité vers la cible ; tarif dans `engine` ; retrait de l'alias | athena | `preparation/SOURCES/AV-IDENTITE.md` | mandat DEVOS prêt | LIVRÉ (D-485) |
+| ID-DEV | Développer D1 à D5 d'`AV-IDENTITE` | devos | `engine/` | critères DEVOS | LIVRÉ (D-487) |
+| ACC-PREP | Préparer et éprouver hors ligne ACC-FACTORY (vues, pseudonymes stables, mineurs, script, textes) ; non prioritaire | devos | `engine/acces_factory/`, `outils/` (neufs) | essais hors ligne ; installation sur accord seul | LIVRÉ (D-488) ; QUALYS et SECURITY après la 1re conversation |
+| ID-Q | Qualification ciblée de l'identité, rejeu de la copie avec l'export, vérification bloquante du rattachement | qualys | `preparation/SOURCES/QUAL-INT.md` | verdict | LIVRÉ (D-493) : accepté hors F-1 |
+| ID-F1 | Étape bloquante « c'est ma fiche » : première lecture de la séance, attributs lisibles par Kris seul ; puis contrôle ciblé QUALYS | devos, qualys | `engine/mise_en_service/FICHE_SAISIE_PO.md`, `EMPREINTES.txt`, SQL neuf si besoin | contrôle ciblé accepté | SUSPENDUE (D-498) ; remplacée par F1-LEC (D-499), fiche non modifiée |
+| F1-CONSTAT, SEC-CONSTAT | Constat par lecture du report et des précisions de lecture (D-502) | qualys, security | `QUAL-F1b.md`, `AVIS-UNIQUE-2C.md` | accepté ou écart nommé | LIVRÉS (D-503) : acceptés |
+| MES-1 | Première mise en service et première conversation (`PROC-UNIQUE`) | Kris | séance | premier calendrier servi sur sa fiche, conversation | SUSPENDUE (D-505) : remplacée par AUTO-1 |
+| AUTO-1 | Autonomie et Alpha permanente | zeus, puis devos, qualys, security, Kris (une fois) | `preparation/AUTONOMIE/` | conversation quotidienne sans mise en service | EN COURS (D-507, accord donné) : contrat, réalisation, qualification, avis, puis installation unique |
+| ALPHA-C | Contrat court de l'Alpha permanente : rôles de déploiement, accès, instance dédiée, « Appels » propre, entrée de conversation, installation unique. Local, réutilisation, aucune reconstruction | athena | `preparation/AUTONOMIE/CONTRAT_ALPHA.md` | mandats DEVOS prêts ; gestes irréductibles de Kris listés | LIVRÉ (D-508) |
+| ALPHA-A | Fichiers d'installation, accès base, installateur, `SEANCE.md` (contrat §6) | devos | `engine/alpha/bases/`, `outils/alpha/pg_*`, `installer_alpha.ps1`, `preparation/AUTONOMIE/SEANCE.md` | contrat §6.1 | SUSPENDUE (D-509) : refus ; attend Kris |
+| ALPHA-C2 | Trancher la contradiction §2.1 / §1.3 du contrat (redéploiement de la porte) | athena | `preparation/AUTONOMIE/CONTRAT_ALPHA.md` | règle sans ambiguïté, points SECURITY | LIVRÉ : contrat v2, §2.1.1 ; point SECURITY §6.3-8 |
+| ALPHA-B | Workflows de l'instance dédiée, accès n8n, lot de réglages `.prepare` (contrat §6) | devos | `engine/alpha/n8n/`, `outils/alpha/n8n_*`, `preparation/AUTONOMIE/reglages/` | contrat §6.1 | SUSPENDUE (D-510) : refus ; attend Kris |
+| SEC-REGLAGE | Avis sur le bloc `autoMode` du réglage utilisateur et sur la reprise de A et B. Lecture seule | security | `preparation/AUTONOMIE/SEC-REGLAGE.md` | verdict (S-6) et texte final | LIVRÉ (D-511) |
+| ALPHA-Q, ALPHA-S | Qualification ciblée puis avis | qualys, security | à nommer | verdict ; seul le Critique bloque | après A et B |
+| F1-LEC | Contrôle par lecture : l'étape bloquante « c'est ma fiche » portée par `PROC-UNIQUE` (gestes 1 et 5), qui prévaut. Aucune commande | qualys | `preparation/SOURCES/QUAL-F1.md` | verdict sur ce seul point | LIVRÉ (D-500) : T1-T3 à reporter, puis constat par lecture |
+| REL-AN | Analyser les 7 relevés de production (D-489) ; `02d` ou « sans objet », `01c` ajusté, P1, empreintes ; projet de procédure unique. GO local, fichiers neufs seuls, aucune base | devos | `engine/releve_prod/`, `preparation/SOURCES/PROC-UNIQUE.md` | chaque attendu constaté ou nommé en écart ; arrêt au 1er refus | LIVRÉ (D-490) ; FanZone bloqué (`pg_net`) |
+| SEC-NET | Instruire le blocage `pg_net` et les points du relevé (`02d`, accès de laboratoire, SQL neufs, purge). Lecture seule, aucune base | security | `preparation/SOURCES/AVIS-UNIQUE-2.md` partie A | verdict et voie recommandée | LIVRÉ (D-494) ; `pg_net` à reclasser (S-6) |
+| REL-01c | Variante de `01c` et de son retour valable si le geste B d'INC-DROITS précède ; précontrôle qui s'arrête sur tout autre état. Local, hors ligne | devos | `engine/releve_prod/` (fichiers neufs) | diff limité aux deux signatures | LIVRÉ (D-496) ; revue SECURITY dans ID-AVIS |
+| ID-AVIS | Une passe courte (D-491) : avis écrit sur le nouveau candidat, constats classés S-6, phrase, relecture des deux blocs `preparation/MAINTENANCE/D-491/` (D-492) ; puis procédure finale. Aucune analyse générale. Aucune commande (D-499) ; livrable `AVIS-UNIQUE-2B.md` ; LIVRÉ (D-501) : autorisé sous conditions | security | `preparation/SOURCES/AVIS-UNIQUE-2.md` | verdict ; seul le Critique bloque | après ID-Q et SEC-NET |
+| INT-ALIAS, INT-ALIAS2, INT-REL | — | — | — | — | ABANDONNÉS (D-483) |
+
+## ▶▶▶ GO d'intégration (D-458) — fait foi ; CORE clôturé
+
+| Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|
+| INT-D6 | Candidat conducteur chargeable (voie G d'`INT-CONV` §3) | devos | `engine/conducteur/V04_2R_RAC/` | critères d'`INT-CONV` §7 | LIVRÉ, 26/26 (D-459) |
+| INT-V11 | Passerelle v1.1, corrections M10, tours sur la migration 03, alias côté serveur, entrée pilote (INT-D7) | devos | `engine/passerelle/`, `engine/competences/` | essais hors ligne ; inactif | LIVRÉ (D-464) |
+| INT-X1 | Banc de conversation assemblée, hors ligne | devos | `engine/experimentation/` | une conversation Calendrier de bout en bout sur inventé ; admission et garde constatées | LIVRÉ (D-467) ; garde bloque la rédaction |
+| SRC-PROC | Procédure unique de mise en service et requêtes Q1-Q3 sur v1.1 | security | `preparation/SOURCES/SRC-PROC.md` | exécutable par Kris | LIVRÉ (D-461) ; Kris : Q1-Q3 |
+| INT-SUITE | Index, Mérite, EOS et GraphRAG par la passerelle ; conversations à plusieurs compétences | athena | `preparation/SOURCES/INT-SUITE.md` | mandats prêts | LIVRÉ (D-460) |
+| INT-D10, D11, D9, D12, D13, X1 | Analystes, Index, Mérite, EOS, contenus, banc de conversation | devos | `engine/competences/`, `engine/experimentation/` | `INT-SUITE` | après INT-V11 |
+| INT-D3 | Version d'« Appels » préparée en fichier et fiche de saisie avec retour | devos | `engine/appels/` | critères d'`INT-CONV` §7 | LIVRÉ (D-463), 17/17 |
+| INT-G1 | Garde de budget gelée contre le modèle des filtres | athena | `preparation/SOURCES/INT-G1.md` | voie sans coût masqué, ou arbitrage nommé | LIVRÉ (D-465) ; O-1 ACCORDÉ (D-466) |
+| AV-GARDES | Écrire l'avenant aux deux gardes (et mesure du coût par compétence, appel, tour) | athena | `preparation/SOURCES/AV-GARDES.md` | mandat DEVOS prêt | LIVRÉ (D-468) |
+| AV-DEV | Développer l'avenant, `INT-G1-D`, minimisation K3 de la rédaction, rejeu du banc | devos | conducteur RAC, entrée, banc | G-1 à G-7, E-1 à E-4 ; conversation mêlée validée | LIVRÉ (D-469) : passe au banc |
+| INT-FICHE | Fiche de saisie d'ensemble et banc de refus (`SRC-PROC` §3) | devos | `engine/mise_en_service/` | emplacements, refus, retour | LIVRÉ (D-470) ; E-1 à corriger |
+| INT-ALIAS | SQL de l'alias synthétique en recette (fiche, liste pilote, tarif) et retour, rédaction seule | poseidon | `engine/mise_en_service/alias/` | relu, non exécuté | LIVRÉ (D-472) ; à qualifier avec l'entrée corrigée |
+| INT-Q puis avis unique | Validation ciblée, puis avis SECURITY | qualys, security | `preparation/SOURCES/QUAL-INT.md` | avant tout import à données réelles | INT-Q : entrée refusée (D-471) |
+| INT-COR | Corriger E-Z1 et E-1 dans l'entrée ; plafond de tour calculé ; fiche et empreintes à jour | devos puis qualys | `engine/entree_pilote/` | requalification ciblée | FAIT : prête sous conditions (D-474) |
+| AVIS-UNIQUE | Avis unique sur la chaîne et procédure unique finale | security | `preparation/SOURCES/AVIS-UNIQUE.md` | autorisé ou non, procédure et phrase | LIVRÉ : autorisé sous conditions (D-475) |
+| INT-REL | Lectures de recette de l'alias (E0-E2, E4-E6, F0-F5, F8) | poseidon | `C:\NILS\depot_cartes\releve\recette\` | sans donnée personnelle, ou arrêt | PARTIEL : 11 lectures, arrêt à F5 (D-478) |
+| INT-ALIAS2 | Corriger le script d'alias sur les constats | poseidon | `engine/mise_en_service/alias/` | non exécuté ; QUALYS ensuite | LIVRÉ v2 (D-480) ; attend F5, F8, E4, E8 (Kris) |
+| ACC-CAT | Solution minimale : catalogue de production en lecture seule pour POSÉIDON (étude, ne bloque pas la mise en service) | security | `preparation/SOURCES/ACC-CAT_proposition.md` | une solution, gestes de Kris une fois, phrase | REMPLACÉE (D-481) |
+| ACC-FACTORY | Doctrine d'accès de la Factory : lecture technique et métier de la production, simple et pérenne | security | `preparation/SOURCES/ACC-FACTORY_proposition.md` | une solution, textes exacts, gestes une fois, phrase | EN COURS (D-481) |
+| ADDENDUM-1 | Relevés comparés, `02d` ou sans objet, `01c` ajusté, addendum à l'avis | zeus, devos, security | `AVIS-UNIQUE.md` | verdict | après les relevés ; Kris : Q1-Q3 et appelants |
+
+## ▶▶▶ Mise en service des interfaces de CORE (D-446)
+
+| Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|
+| SRC-REV | Protections essentielles de la porte de CORE et procédure consolidée de mise en service | security | `preparation/SOURCES/SRC-REV_procedure.md` | avis unique ; interventions de Kris réunies | LIVRÉ (D-448) ; corrections M1-M5 à CORE |
+| SRC-INT | Compatibilité ENGINE et intégration (Calendrier d'abord) ; conséquences de P-7 ; K1 public ou privé | athena | `preparation/SOURCES/SRC-INT_integration.md` | mandats prêts ; aucune solution concurrente | LIVRÉ (D-449) |
+| INT-D1, INT-D2 | Adaptateur passerelle vers CC-2 ; banc des nœuds de la passerelle, hors ligne | devos | `engine/passerelle/` | critères de `SRC-INT` §6 | LIVRÉ (D-451) ; revue et qualification groupées après INT-D5 |
+| INT-D5 | Copie adaptée de l'enveloppe Calendrier vers la passerelle, hors ligne | devos | `engine/competences/calendrier/` | nœuds non listés identiques ; 0 écriture ; K3 | LIVRÉ hors ligne (D-453) |
+| INT-C1 | Forme du retour de `nils_calendrier` et règle d'identité en retour | athena | `preparation/SOURCES/INT-C1.md` | établi sur la définition ou « non établi » | EN COURS (D-453) |
+| INT-D4, INT-D8 | Adaptateur d'état `engine` ; copie `data.analyse_carte` vers la passerelle | devos | `engine/passerelle/etat/`, `engine/competences/analyse_carte/` | critères de `INT-CONV` §8.1 et `SRC-INT` §6 | LIVRÉ hors ligne (D-455) |
+| INT-C2 | Contrôle d'identité en retour selon `INT-C1` §4, drapeau fermé par défaut | devos | `engine/passerelle/`, `engine/competences/calendrier/` | essais verts drapeau fermé et ouvert sur inventé | LIVRÉ (D-456) |
+| INT-C3 | Comptage du bloc fédéral, réduction K3, réassemblage de l'analyse de carte | devos | `engine/passerelle/`, `engine/competences/` | essais verts ; aucune conclusion « aucune » à tort | LIVRÉ (D-457) |
+| INT-Q | Une qualification d'ensemble des livrables d'intégration | qualys | à nommer | verdict | après INT-C2 et décisions de Kris |
+| INT-CONV | Contrat de la première conversation intégrée et chemin court ; suites Analystes et Mérite | athena | `preparation/SOURCES/INT-CONV.md` | mandats prêts ; blocages nommés avec leur levée | LIVRÉ (D-452) ; arbitrages à Kris après INT-D5 |
+| INC-DROITS | Droits ouverts signalés par CORE : plan, préparation seule | security | `preparation/SECURITE/INC-DROITS_plan.md` | exécutable par Kris | LIVRÉ (D-447) ; **urgent**, attend Kris (A puis B) |
+
+## Sources métier uniques (D-442)
+
+| Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|
+| SRC-1 | Proposition opérationnelle courte : consultation des sources de référence, séparation des écritures, adaptations, acquis propres aux recettes, interventions de Kris | athena | `preparation/SOURCES/SRC-1_proposition.md` | mandatable ; aucun audit général | LIVRÉ (D-445) ; arbitrages à Kris |
+| SRC-S1 | Cadre commun de consultation maîtrisée | security | `preparation/SOURCES/SRC-S1_cadre.md` | exigences effectives et vérifiables ; une seule procédure | LIVRÉ (D-444) |
+| SRC-CORE | Analyse de CORE (183 fonctions) et interfaces | CORE via Kris | dépôt | reçu | ATTEND KRIS |
+| GO-ANA-REC, comparaison FanZone | — | — | — | — | RETIRÉS (D-442) |
+
+## ▶▶▶ Analystes de jeu et incident (D-434)
+
+| Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|
+| ANA-S0 | Contrôle du lot `depot_cartes\core` avant lecture ; avis pour la comparaison de catalogue en recette | security | `preparation/RACCORD/ANA/SEC-ANA-S0_avis.md` | lecture autorisée ou non ; conditions | FAIT (D-438) ; complément et Calendrier : ANA-S1 EN COURS |
+| INC-BREVO | Secret en clair dans deux fonctions de production : plan de rotation et de retrait, sans reproduire ni intervenir | security | `preparation/SECURITE/INC-BREVO_plan.md` | plan exécutable par Kris ; aucune action en production | PLAN LIVRÉ (D-436) ; attend Kris (phrase A) |
+| ANA-CMP | Comparer les objets du lot à ceux de la recette (catalogue seul) | poseidon | `preparation/RACCORD/ANA/ANA-CMP_rapport.md` | présent, absent, différent | INTERROMPUE sur refus (D-439) : EOS partiel ; FanZone ATTEND KRIS |
+| ANA-MIN | Chemin minimal vers les analystes sur cartes synthétiques | athena | `preparation/RACCORD/ANA/ANA-MIN.md` | liste minimale ; pas de réinstallation exhaustive | LIVRÉ (D-441) ; GO-ANA-REC attend Kris |
+
+## Feuille de route inscrite (D-420)
+
+| Id | Sujet | Quand | Statut |
+|---|---|---|---|
+| RAC-LIB | Porter les trois libellés validés par Kris | au retour de RAC-D5 | À LANCER |
+| RESTIT-NAT | Restitution naturelle des résultats des compétences par ENGINE, intégrité des données factuelles préservée ; remplace à terme la restitution mot pour mot | après les expérimentations intégrées | INSCRIT |
+| EXP-LIMITES | Examiner les limites connues du contrôle des nombres (`RAC-A1d`) ; aucun contrôle complémentaire avant | expérimentations intégrées | INSCRIT |
+| GR-REPRISE | Reprise de GraphRAG (banc, levée de B-e, essais conversationnels) si la voie en cours n'aboutit pas ; acquis conservés ; pas un abandon | à planifier | INSCRIT |
+| IMP-S1-Q | Qualifier le contrôle d'import | maintenant | ACCEPTÉ (D-425) ; avis SECURITY `-ModeTest` avec la revue du lecteur |
+
+## ▶▶▶ Reprise D-407 (04/12/2026) — fait foi, avec la table suivante
+
+| Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|
+| RAC-D | Banc hors ligne et modules Calendrier (pluriel, suite, relance), repli Mérite, interrupteurs, sur retours inventés ; à partir des fichiers extraits par Kris | devos | `preparation/RACCORD/D1/`, `engine/conducteur/V04_2R_RAC/` | parcours N0 de RAC-Q1 rejoués ; écarts publiés ; interrupteurs éteints = base | LIVRÉ (D-415) : 38 tenus, 9 non, 8 non exécutables ; E-1 ouvert |
+| RAC-A1d | Règle pour E-1 et revue de E-9 à E-12 | athena | `preparation/RACCORD/RAC-A1d.md` | options, recommandation, mandat DEVOS | LIVRÉ (D-418) |
+| GR-BANC-B1 | Suppression de `ap_01_trouve.txt`, relecture 10.1 avec reprise de la comparaison D-393 | hephaistos | `preparation/GRAPHRAG/GR-BANC-E02_phase1.md` | 10.1 complet ou arrêt au premier refus ; aucune écriture n8n | FAIT (D-423) ; phase 2 FAITE, 13 cas, refermée (D-427) |
+| GR-BANC-V | Verdict des treize cas, règle K-A | qualys | `preparation/GRAPHRAG/QUAL-GR-BANC.md` | verdict par cas | FAIT : non accepté, incomplet ; REPORTÉ (D-431, GR-REPRISE) |
+| GR-S6 | Avis sur la levée de B-e | security | `preparation/GRAPHRAG/SEC-GR-S6_avis.md` | L-1 à L-8 | après GR-BANC-V |
+| GR-FAB-REL | Relecture de `banc_fenetre.js` (non éprouvé) | security | `preparation/GRAPHRAG/SEC-GR-FAB_relecture.md` | utilisable ou non, empreinte | LIVRÉ : autorisé (D-422) |
+| RAC-D5 puis D4-A | Restitution mot pour mot, E-9 à E-11, puis analyse de carte (partie A) | devos | `engine/conducteur/V04_2R_RAC/` | G1 à G10 ; critères de `RAC-A1c` §5 A ; libellés de D-420 | LIVRÉ (D-426) ; RAC-Q2 ACCEPTÉ N0 (D-432) ; RAC-S2 en cours |
+| RAC-S2 | Revue avant fusion du raccordement (six points de RAC-Q2) | security | `preparation/RACCORD/SEC-RAC-S2_avis.md` | fusion autorisée ou non ; conditions avant allumage | FAIT ; fusionné `80a5d81` (D-433) ; C-09 à Kris |
+| RAC-L1 | Lecture de `05_SKILLS` sous S-3 ; précisions de Kris au contrat ; liste des fichiers à déposer | athena | `preparation/RACCORD/L1/` | sources du Calendrier décrites ; liste exacte | LIVRÉ (D-410) ; dépôt F1 par Kris |
+| GR-VOIE-B | Voie gardant les comparaisons sous le contrôle automatique | security | `preparation/GRAPHRAG/SEC-GR-VOIE-B_addendum.md` | avis et phrase | LIVRÉ (D-409) ; phrase demandée à Kris |
+| D-OUT-Q4 | Inscrire le verdict du lecteur | qualys | `QUAL-D-OUT-1.md` | section inscrite | ATTEND KRIS (D-408) |
+| GR-FAB | Script de fabrication du fichier de fenêtre de l'appelant (`SEC-GR-VOIE-B` §2, §3), sans lancer aucune comparaison | devos | `preparation/GRAPHRAG/BANC-PROC/banc_fenetre.js` | épreuves sur fichiers inventés ; puis une relecture SECURITY | ARRÊTÉE sur refus (D-413) : script écrit, non éprouvé |
+| IMP-S1 | Contrôle hors ligne de la règle d'import QUAL-IMP-S1 | devos | `preparation/HYBRIDE/LECTEUR/import/` | règle Q3-8 appliquée sur fichiers inventés | LIVRÉ (D-416) ; qualification avec D-OUT-Q4 |
+| RAC-A1c | Boutons du Calendrier, `session_id` d'« Appels », suite Mérite et Analystes, demande CORE des définitions du Calendrier | athena | `preparation/RACCORD/RAC-A1c.md`, `DEMANDE_CORE_calendrier.md` | mandatable ; demande prête | LIVRÉ (D-414) |
+| RAC-DP | Identifiants et prénom signalés dans les nœuds extraits : avis avant tout commit | security | `preparation/RACCORD/SEC-RAC-DP_avis.md` | conduite pour D1 et le dossier temporaire | LIVRÉ (D-417) : commit local autorisé sans `03.js` ; différé après E-1 |
+| RAC-Q2 | Une qualification du raccordement hors ligne ; scinder C-04 | qualys | `preparation/RACCORD/QUAL-RAC-Q2.md` | verdict | après RAC-D |
+
+## Reprise D-389 (04/12/2026)
+
+| Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
+|---|---|---|---|---|---|
+| D-OUT-Q3 | Confirmer la condition 5 réécrite par lecture, puis passer la suite et qualifier le lecteur S1 (D-376, D-389, `SEC-LEC-REFUS_avis.md` §3 sauf 5, `SEC-LEC-C5_avis.md` §3) | qualys | `preparation/HYBRIDE/QUAL-D-OUT-1.md` | verdict ; règle d'empreinte à l'import ; arrêt à tout refus ; aucun mode réel | EN COURS |
+| D-OUT-1e | Corriger la notice du lecteur (LX-11), rien d'autre ; puis requalification | devos puis qualys | `preparation/HYBRIDE/LECTEUR/LISEZMOI_LECTEUR.md` | verdict | EN COURS (D-404) |
+| GR-KA | Consigner K-A et le coût de l'essai dans des règles QUALYS datées, avant tout tour ; recalculer le pire coût de l'essai | qualys | hors dépôt + `preparation/GRAPHRAG/QUAL-GR-KA.md` | aucun envoi ; aucun autre cas ni attendu modifié | FAIT ; coût INCOMPLET (R1 à S6, D-391) |
+| GR-BANC | Fenêtre du seul banc (`SEC-GR-S4_avis.md` §10, C1, C3) | hephaistos puis qualys | rapport de fenêtre ; verdict | S-1 (D-390), S-2 (D-389), S-3 (D-388) ; relecture du jour ; arrêt 0,40 | ARRÊTÉE sur refus (D-393) ; contrôle 10.1-6 non fait |
+| GR-REFUS-BANC | Instruire le refus et les voies de reprise | security | `preparation/GRAPHRAG/SEC-GR-BANC-REFUS_avis.md` | voie recommandée et accord à demander | LIVRÉ (D-396) ; accord voie A demandé à Kris |
+| ATLAS-E04 | Raccorder Mérite, Calendrier et Analystes de jeu ; chemin vers une Alpha intégrée (GO 0 : étude et plan) | atlas | `etudes/ATLAS-E04/` | plan avec missions mandatables, dépendances, GO à demander | LIVRÉ (D-392), `PLAN.md` v1 proposé |
+| RAC-D1 | Banc hors ligne Calendrier et analyse de carte (`PLAN.md` §9) | devos | `preparation/RACCORD/D1/` | rejouable sans réseau ni modèle ; aucun fichier existant modifié | ARRÊTÉE sur refus (D-394) ; base de travail à désigner |
+| GR-PROC | Procédure unique des sept interventions de Kris et clôture de GR-A ; scripts écrits, non exécutés | hephaistos | `preparation/GRAPHRAG/GR-BANC_procedure_Kris.md`, `preparation/GRAPHRAG/BANC-PROC/` | lisible par Kris ; chaque intervention : but, commande, attendu, arrêt | LIVRÉ en projet (D-401) ; revue SECURITY après SIMPL-1 |
+| SIMPL-1 | Tri des contraintes, second refus, simplification de la doctrine, blocages du raccordement | security | `preparation/MAINTENANCE/SIMPL-1_proposition.md` | texte approuvable en une fois ; protections essentielles maintenues | LIVRÉ (D-402) ; accord Kris demandé |
+| GR-1CMD | Addendum : commande unique lancée par Kris, quatre points de GR-PROC | security | `preparation/GRAPHRAG/SEC-GR-BANC-REFUS_addendum.md` | une voie recommandée, une phrase | LIVRÉ (D-405) ; accord Kris demandé ; ensuite devos puis security |
+| CAP-INV | Fiches de raccordement des workflows Mérite, Calendrier, Analystes de jeu depuis les inventaires LEGACY et le dépôt ; demande des objets de cartes (RAC-K1) | athena | `preparation/RACCORD/CAP-INV_fiches.md` | chaque workflow : réutilisable tel quel ou adaptation nommée ; aucune exécution | LIVRÉ sur le dépôt seul (D-399) |
+| RAC-Q1 | Parcours témoins et critères des trois compétences | qualys | `preparation/RACCORD/QUAL-RAC-Q1_parcours.md` | critères vérifiables, synthétiques ; aucune exécution | LIVRÉ (D-400) |
+| CAP-ORCH | Convergence fonctionnelle et orchestration des compétences | atlas | `etudes/ATLAS-E04/ORCHESTRATION.md` | parcours Alpha et règles d'orchestration | LIVRÉ, proposé (D-403) |
+| RAC-A1b | Complément de contrat : pluriel, relance après détour ou sujet combiné, repli Mérite, `texte_valide` | athena | `preparation/RACCORD/RAC-A1b_complement.md` | `PLAN.md` §11 | LIVRÉ, proposé (D-406) ; B-1 à avis SECURITY, C-04 à scinder par QUALYS |
+| RAC-A1 | Contrat court de raccordement ; voie sans attendre S1 | athena | `preparation/RACCORD/RAC-A1_contrat.md` | mandatable | LIVRÉ, proposé (D-398) |
+| RAC-S1 | Portée de D-376, identité Calendrier, Mérite « soi seul », lecture de G: | security | `preparation/RACCORD/SEC-RAC-S1_avis.md` | chaque geste classé | LIVRÉ (D-396) |
+
+## Reprise D-376 (04/12/2026)
 
 | Id | Mission | Resp. | Livrable | Critère de sortie | Statut |
 |---|---|---|---|---|---|

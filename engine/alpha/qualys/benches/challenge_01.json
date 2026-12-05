@@ -1,0 +1,32 @@
+{
+  "version": "nils.qualys.bench@1",
+  "banc": "CHALLENGE",
+  "objectif": "Situations complexes : fautes de frappe, ellipses courtes, filtres incrementaux, ambiguite.",
+  "date_ref": "2026-12-04",
+  "scenarios": [
+    {
+      "id": "CHAL-01",
+      "description": "Double faute de frappe (comeptitions + gold)",
+      "tours": [
+        { "message": "peut tu me donner les prochaines compeittions au gold isabella ?", "competence_attendue": "calendrier", "appel_amont_attendu": true }
+      ]
+    },
+    {
+      "id": "CHAL-02",
+      "description": "Relance elliptique filtre jour apres liste departement",
+      "tours": [
+        { "message": "Reste-t-il des competitions dans le Finistere ?", "competence_attendue": "calendrier", "appel_amont_attendu": true },
+        { "message": "Uniquement les dimanches.", "competence_attendue": "calendrier", "appel_amont_attendu": true, "continuite_attendue": true }
+      ]
+    },
+    {
+      "id": "CHAL-03",
+      "description": "Changement de sujet puis retour calendrier",
+      "tours": [
+        { "message": "Quelles competitions dans les Yvelines ?", "competence_attendue": "calendrier", "appel_amont_attendu": true },
+        { "message": "Merci, et comment ameliorer mon dosage au putting ?", "competence_attendue": null, "appel_amont_attendu": false },
+        { "message": "Et sinon pour le golf d'Isabella, il y a des epreuves ce mois-ci ?", "competence_attendue": "calendrier", "appel_amont_attendu": true }
+      ]
+    }
+  ]
+}

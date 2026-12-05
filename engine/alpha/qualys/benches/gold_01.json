@@ -1,0 +1,30 @@
+{
+  "version": "nils.qualys.bench@1",
+  "banc": "GOLD",
+  "objectif": "Situations de reference canoniques Calendrier et conversation golf (0 faute de frappe, intention claire).",
+  "date_ref": "2026-12-04",
+  "scenarios": [
+    {
+      "id": "GOLD-01",
+      "description": "Recherche competitions departement direct",
+      "tours": [
+        { "message": "Quelles sont les prochaines competitions dans le Finistere ?", "competence_attendue": "calendrier", "appel_amont_attendu": true }
+      ]
+    },
+    {
+      "id": "GOLD-02",
+      "description": "Recherche competitions club puis affinage date",
+      "tours": [
+        { "message": "Quelles sont les prochaines competitions au Golf Isabella ?", "competence_attendue": "calendrier", "appel_amont_attendu": true },
+        { "message": "Et d'ici la fin du mois ?", "competence_attendue": "calendrier", "appel_amont_attendu": true, "continuite_attendue": true }
+      ]
+    },
+    {
+      "id": "GOLD-03",
+      "description": "Question generale golf sans competence requise (pas d'hallucination)",
+      "tours": [
+        { "message": "Comment gerer un putt en descente rapide ?", "competence_attendue": null, "appel_amont_attendu": false }
+      ]
+    }
+  ]
+}

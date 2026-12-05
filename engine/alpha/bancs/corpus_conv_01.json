@@ -1,0 +1,141 @@
+{
+  "version": "nils.corpus_conv@1",
+  "source": "Premiere conversation reelle Alpha (2026-12-04, anonymisee, sans donnees personnelles)",
+  "date_ref": "2026-12-04",
+  "objectif": "Corpus de non-regression conversationnelle pour valider les cycles de convergence (v0.4.2-r, v0.4.2-r-e2 comprehension_v04, v0.4.3, JEV, continuite).",
+  "baseline_observee": {
+    "conducteur": "nils.conducteur@0.4.2-r-cand",
+    "drapeaux_actifs": [],
+    "jev_appele": false,
+    "historique_reponses": false,
+    "dysfonctionnements_cles": [
+      "Fautes de frappe (comeptitions, compeittions, gold) non reconnues en amont -> 0 appel competence initial -> latence 11-14s via complement",
+      "Relances elliptiques (et di'ci la fin d'annee ?, alors ?, Uniquement les dimanches.) -> impasse redactionnelle sans appel Calendrier",
+      "Reponses precedentes de NILS videes (historique_reponses=false, K3) -> perte de fil conversationnel"
+    ]
+  },
+  "tours": [
+    {
+      "tour": 1,
+      "id_trace_ref": 3,
+      "message": "Quels sont les prochaines comeptitions dans les yvelines ?",
+      "phenomene": "faute_de_frappe_calendrier",
+      "baseline": {
+        "methode": "redaction_complement",
+        "appel_amont": false,
+        "duree_ms": 11278
+      },
+      "attendu_cible": {
+        "competence": "calendrier",
+        "appel_amont_souhaite": true,
+        "impasse_interdite": true,
+        "k3_respecte": true
+      }
+    },
+    {
+      "tour": 2,
+      "id_trace_ref": 4,
+      "message": "peut tu me donner les prochaines compeittions au gold isabella ?",
+      "phenomene": "faute_de_frappe_double_club",
+      "baseline": {
+        "methode": "redaction_complement",
+        "appel_amont": false,
+        "duree_ms": 11512
+      },
+      "attendu_cible": {
+        "competence": "calendrier",
+        "appel_amont_souhaite": true,
+        "impasse_interdite": true,
+        "k3_respecte": true
+      }
+    },
+    {
+      "tour": 3,
+      "id_trace_ref": 5,
+      "message": "et di'ci la fin d'année ?",
+      "phenomene": "relance_elliptique_horizon",
+      "baseline": {
+        "methode": "redaction",
+        "appel_amont": false,
+        "duree_ms": 3785,
+        "defaut": "promesse_sans_action (Je regarde...)"
+      },
+      "attendu_cible": {
+        "competence": "calendrier",
+        "continuite_requise": "reprise_club_tour_precedent",
+        "impasse_interdite": true,
+        "k3_respecte": true
+      }
+    },
+    {
+      "tour": 4,
+      "id_trace_ref": 6,
+      "message": "alors ?",
+      "phenomene": "relance_impatience_fil",
+      "baseline": {
+        "methode": "redaction",
+        "appel_amont": false,
+        "duree_ms": 4021,
+        "defaut": "promesse_sans_action_repetee"
+      },
+      "attendu_cible": {
+        "competence": "calendrier",
+        "continuite_requise": "execution_ou_clarification_honnete",
+        "impasse_interdite": true,
+        "k3_respecte": true
+      }
+    },
+    {
+      "tour": 5,
+      "id_trace_ref": 7,
+      "message": "Comment puis-je m'inscrire ?",
+      "phenomene": "question_pratique_contextuelle",
+      "baseline": {
+        "methode": "redaction",
+        "appel_amont": false,
+        "duree_ms": 13223
+      },
+      "attendu_cible": {
+        "competence": null,
+        "continuite_requise": "reponse_concise_sans_invention",
+        "impasse_interdite": true,
+        "k3_respecte": true
+      }
+    },
+    {
+      "tour": 6,
+      "id_trace_ref": 8,
+      "message": "ok reste il des competitions à faire dans le finistere ?",
+      "phenomene": "calendrier_departement_sans_faute",
+      "baseline": {
+        "methode": "redaction_complement",
+        "appel_amont": false,
+        "duree_ms": 14257
+      },
+      "attendu_cible": {
+        "competence": "calendrier",
+        "appel_amont_souhaite": true,
+        "impasse_interdite": true,
+        "k3_respecte": true
+      }
+    },
+    {
+      "tour": 7,
+      "id_trace_ref": 9,
+      "message": "Uniquement les dimanches.",
+      "phenomene": "relance_elliptique_filtre_jour",
+      "baseline": {
+        "methode": "redaction",
+        "appel_amont": false,
+        "duree_ms": 5110,
+        "defaut": "promesse_sans_action (Je verifie...)"
+      },
+      "attendu_cible": {
+        "competence": "calendrier",
+        "continuite_requise": "reprise_finistere_filtre_dimanche",
+        "impasse_interdite": true,
+        "k3_respecte": true
+      }
+    }
+  ]
+}

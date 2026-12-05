@@ -1,0 +1,52 @@
+{
+  "prefixe": "NILS ENGINE \u2014 ",
+  "hote_instance_partagee": "A_COMPLETER_HOTE_INSTANCE_PARTAGEE",
+  "dossier_journal": "C:\\NILS\\journaux\\alpha_n8n",
+  "entete_jeton_banc": "X-NILS-Banc-Jeton",
+  "chemins_banc": {
+    "conversation": "nils-engine-banc-conversation",
+    "refus": "nils-engine-banc-refus"
+  },
+  "chemin_chat": "/webhook/A_COMPLETER_WEBHOOK_CHAT/chat",
+  "expression_competence_appels": "={{ $json.workflow_id }}",
+  "hotes_http": [
+    "api.openai.com"
+  ],
+  "credentials": [
+    {
+      "id": "A_COMPLETER_CRED_EOS",
+      "type": "postgres",
+      "nom": "EOS \u2014 nils_engine",
+      "role": "eos",
+      "seulement_noeud": "postgres"
+    },
+    {
+      "id": "A_COMPLETER_CRED_FANZONE",
+      "type": "postgres",
+      "nom": "FanZone \u2014 nils_passerelle",
+      "role": "fanzone",
+      "seulement_noeud": "postgres"
+    },
+    {
+      "id": "A_COMPLETER_CRED_OPENAI",
+      "type": "openAiApi",
+      "nom": "OpenAI \u2014 NILS ENGINE",
+      "role": "openai",
+      "seulement_noeud": ""
+    },
+    {
+      "id": "A_COMPLETER_CRED_JETON_BANC",
+      "type": "httpHeaderAuth",
+      "nom": "Banc \u2014 Jeton Alpha",
+      "role": "jeton_banc",
+      "seulement_noeud": "webhook"
+    },
+    {
+      "id": "A_COMPLETER_CRED_ACCES_CHAT",
+      "type": "httpBasicAuth",
+      "nom": "Chat \u2014 Acces repli",
+      "role": "acces_chat",
+      "seulement_noeud": "@n8n/n8n-nodes-langchain.chatTrigger"
+    }
+  ]
+}

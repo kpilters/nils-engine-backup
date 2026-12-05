@@ -1,0 +1,106 @@
+base;objet;statut;motif;source
+FANZONE;analytics.cg_trou;inclus;resultats individuels;01_tables_cartes
+FANZONE;analytics.cg_tour;inclus;resultats individuels;01_tables_cartes
+FANZONE;analytics.niveau_joue_tour;inclus;resultats individuels;01_tables_cartes
+FANZONE;analytics.perf_epreuve;inclus;resultats individuels;01_tables_cartes
+FANZONE;analytics.tour_differentiel;inclus;resultats individuels;01_tables_cartes
+FANZONE;analytics.tours_valides;inclus;resultats individuels;01_tables_cartes
+FANZONE;analytics.repere_carte_palier;inclus;statistiques;01_tables_cartes
+FANZONE;analytics.parcours_analytics;inclus;statistiques;01_tables_cartes
+FANZONE;analytics.cg_trou_joues;exclu;vue derivee de cg_trou, cartes, statuts : refaisable en SQL;02_vues
+FANZONE;analytics.v_parcours_ordre;exclu;vue derivee, appelle des fonctions metier;02_vues
+FANZONE;analytics.v_tour_repere;exclu;vue derivee, appelle des fonctions metier;02_vues
+FANZONE;analytics.v_trous_club;exclu;vue derivee, appelle des fonctions metier;02_vues
+FANZONE;club.analyse_tour;inclus;resultats individuels;01_tables_cartes
+FANZONE;club.cartes;inclus;resultats individuels;01_tables_cartes
+FANZONE;club.cartes_refusees;inclus;resultats individuels;01_tables_cartes
+FANZONE;club.parcours;inclus;referentiel;01_tables_cartes
+FANZONE;club.epreuves;inclus;competitions;01_tables_cartes
+FANZONE;club.golfs;inclus;referentiel;01_tables_cartes
+FANZONE;club.eclairages;inclus;referentiel;01_tables_cartes
+FANZONE;club.repere_ffgolf;inclus;referentiel;01_tables_cartes
+FANZONE;club.calendrier;inclus;calendrier (contacts ecartes);calendrier
+FANZONE;club.calendrier_lots;inclus;calendrier;calendrier
+FANZONE;club.golfs_contacts_ffgolf;exclu;contacts;calendrier
+FANZONE;club.analyse_carte_cache;exclu;analyse en cache JSON : complement possible apres controle du contenu;01_tables_cartes
+FANZONE;club.demandes;exclu;demandes (compte, noms saisis);01_tables_cartes
+FANZONE;resultats.joueurs;inclus;joueurs pseudonymises;01_tables_cartes
+FANZONE;resultats.resultats;inclus;resultats individuels;01_tables_cartes
+FANZONE;resultats.cartes;inclus;resultats individuels;01_tables_cartes
+FANZONE;resultats.parcours;inclus;referentiel;01_tables_cartes
+FANZONE;resultats.epreuves;inclus;competitions;01_tables_cartes
+FANZONE;resultats.epreuves_cal;inclus;calendrier;01_tables_cartes
+FANZONE;resultats.epreuves_type_force;inclus;referentiel;01_tables_cartes
+FANZONE;resultats.interclubs_epreuves;inclus;competitions;01_tables_cartes
+FANZONE;resultats.categories_calculees;inclus;classements et Merite;calendrier
+FANZONE;resultats.clubs;inclus;referentiel;01_tables_cartes
+FANZONE;resultats.clubs_alias;inclus;referentiel;01_tables_cartes
+FANZONE;resultats.ligues;inclus;referentiel;01_tables_cartes
+FANZONE;resultats.types_competition;inclus;referentiel;01_tables_cartes
+FANZONE;resultats.statuts_carte;inclus;referentiel;01_tables_cartes
+FANZONE;resultats.correspondance_serie;inclus;referentiel;01_tables_cartes
+FANZONE;resultats.regle_repere;inclus;referentiel;01_tables_cartes
+FANZONE;resultats.repere_exception;inclus;referentiel;01_tables_cartes
+FANZONE;public.carte_saisie;inclus;statistiques saisies (membre pseudonymise);01_tables_cartes
+FANZONE;public.carte_trou_cause;inclus;statistiques saisies;01_tables_cartes
+FANZONE;public.stat_declaree;inclus;statistiques saisies;01_tables_cartes
+FANZONE;public.nils_lecture_contexte;inclus;lectures de cartes (JSON et textes ecartes);01_tables_cartes
+FANZONE;public.fanzone_hole_stats;inclus;statistiques individuelles;01_tables_cartes
+FANZONE;public.merit_players;inclus;Merite;01_tables_cartes
+FANZONE;public.clubs;inclus;referentiel;01_tables_cartes
+FANZONE;public.golf_courses;inclus;referentiel (contacts ecartes);01_tables_cartes
+FANZONE;public.ref_ordre_trous;inclus;referentiel;01_tables_cartes
+FANZONE;public.ref_ordre_trous_club_manuel;inclus;referentiel;01_tables_cartes
+FANZONE;public.ref_parcours_trous;inclus;referentiel;01_tables_cartes
+FANZONE;public.ref_slope_ffgolf;inclus;referentiel;01_tables_cartes
+FANZONE;public.club_members;exclu;membres de club;01_tables_cartes
+FANZONE;public.fanzone_fanboard_epingles;exclu;suivis lies au compte;01_tables_cartes
+FANZONE;public.fanzone_favoris_joueurs;exclu;favoris;01_tables_cartes
+FANZONE;public.fanzone_user_linked_players;exclu;liens compte-joueur (mineurs);01_tables_cartes
+FANZONE;public.fanzone_user_preferences;exclu;preferences de compte;01_tables_cartes
+FANZONE;public.nils_acces_accordes;exclu;acces accordes, courriels;01_tables_cartes
+FANZONE;public.players;exclu;joueurs de club;01_tables_cartes
+FANZONE;public.profiles;exclu;comptes;01_tables_cartes
+FANZONE;public.push_reglages;exclu;push;01_tables_cartes
+FANZONE;public.teams;exclu;equipes;01_tables_cartes
+FANZONE;public.user_notifications;exclu;notifications;01_tables_cartes
+FANZONE;public.user_push_subscriptions;exclu;abonnements push;01_tables_cartes
+FANZONE;fanzone.encadrants;exclu;comptes encadrants;01_tables_cartes
+FANZONE;fanzone.journal_liaisons;exclu;journal des liaisons;01_tables_cartes
+FANZONE;fanzone.suivis;exclu;suivis;01_tables_cartes
+FANZONE;eos.referentiel_carte_score;inclus;referentiel;01_tables_cartes
+FANZONE;eos.referentiel_externe;inclus;referentiel;01_tables_cartes
+FANZONE;eos.referentiel_index;inclus;referentiel;01_tables_cartes
+FANZONE;eos.referentiel_score;inclus;referentiel;01_tables_cartes
+FANZONE;eos.entonnoir_reperes;inclus;referentiel;01_tables_cartes
+FANZONE;compagnon.ligues;inclus;referentiel;calendrier
+FANZONE;compagnon.ligues_alias;inclus;referentiel;calendrier
+FANZONE;compagnon.geo_alias;inclus;referentiel;calendrier
+FANZONE;compagnon.geo_communes;inclus;referentiel;calendrier
+FANZONE;compagnon.geo_departements;inclus;referentiel;calendrier
+FANZONE;compagnon.golfs_geo_manuel;inclus;referentiel;calendrier
+FANZONE;compagnon.mv_calendrier_federal;inclus;calendrier materialise;calendrier
+FANZONE;compagnon.mv_editions_federales;inclus;calendrier materialise;calendrier
+FANZONE;compagnon.mv_golfs_geo;inclus;referentiel materialise;calendrier
+FANZONE;compagnon.v_calendrier_federal;exclu;vue vivante qui appelle des fonctions metier : la materialisee la remplace;calendrier
+FANZONE;nils_consultation.comptes_alpha;exclu;comptes (paquet de consultation non applique);corrections
+EOS;public.conseil_fiches;inclus;connaissances;corrections 02a
+EOS;public.conseil_secteurs;inclus;connaissances;corrections 02a
+EOS;public.conseil_leviers;inclus;connaissances;corrections 02a
+EOS;public.profils;inclus;connaissances;corrections 02a
+EOS;public.referentiel_nils_fiches;inclus;connaissances;corrections 02a
+EOS;public.videos_metadata;inclus;connaissances (contenus tiers);corrections 02a
+EOS;public.videos_chunks_coach;inclus;connaissances (contenus tiers);corrections 02a
+EOS;public.kg_noeud;inclus;graphe;corrections 02a
+EOS;public.kg_exercice;inclus;graphe;corrections 02a
+EOS;public.reperes_externes;inclus;connaissances;corrections 02a
+EOS;public.proto_tours;exclu;memoire de conversation;calendrier 00
+EOS;nils_consultation.comptes_alpha;exclu;comptes;corrections 02a
+EOS;engine.sessions;exclu;session;corrections 02
+EOS;engine.etat;exclu;session;corrections 02
+EOS;engine.journal;exclu;session;corrections 02
+EOS;engine.traces;exclu;session;corrections 02
+EOS;engine.objectifs;exclu;session et memoire;corrections 02
+EOS;engine.orch_etat;exclu;session;corrections 03
+EOS;engine.orch_tours;exclu;session;corrections 03
+EOS;engine.parametres;exclu;reglages ENGINE;corrections 03

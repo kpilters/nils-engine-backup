@@ -1,0 +1,30 @@
+INT-D6 — essais du candidat conducteur de raccordement (développement, hors ligne)
+node v22.22.3
+candidat sha256 8b0aa7da9c90cad7ed0cf8ced2d27b431284bd997eaeacf2597b0895df5f59c4
+
+== assemblage
+[ok] fichier du candidat identique à une reconstruction à partir de l'export gelé et des sources (deux fois)
+[ok] 53 nœuds : 45 gelés et 8 v0.4 ; noms et identifiants de nœud uniques
+[ok] G-1 (AV-GARDES, AV-IDENTITE) : 41 nœuds gelés identiques à l'export gelé (nœud entier ; quatre renommés : nom seul) ; les deux gardes : seul « jsCode », et dans ce code le seul fragment de l'avenant ; les deux lectures d'identité : seuls « credentials » et « parameters.query » — 41 identiques, 2 gardes à fragment unique, 2 lectures d'identité (requête et identifiant)
+[ok] AV-IDENTITE : aucune requête ni identifiant Postgres du candidat ne vise une recette
+[ok] trois nœuds = codes RAC au profil, à l'octet
+[ok] profil : cinq constantes « actif », merite_soi « desactive », une définition chacune dans chacun des trois nœuds
+[ok] constantes éteintes : codes = candidat/noeuds (assemblage des sources, et candidat remis à « desactive »)
+[ok] quatre autres nœuds Code v0.4 = sources V04_2R (égalité avec V04_2R/candidat/codes_noeuds_v04.json)
+[ok] nœud « v0.4 Aiguillage seul ? » : copie de « Appel valide ? », seule la valeur testée (et les identifiants, la position) changent
+[ok] liaisons : toute cible existe ; en retirant les nœuds v0.4 on retrouve les liaisons de l'export gelé
+[ok] tout nœud lu par son nom dans un code existe dans le candidat — références absentes déjà dans l'export : 3
+[ok] tous les nœuds Code se compilent (compilation seule) — 37 nœuds Code
+[ok] anti-recopie présent dans le nœud de validation
+== identité et réglages du candidat
+[ok] inactif ; champs de tête limités à name, nodes, connections, settings, active (ni identifiant, ni données épinglées ou statiques)
+[ok] appelants vides (liste fermée vide)
+[ok] aucune conservation d'exécution : réussite, erreur, manuelle, progression
+[ok] connecteur des agents coupé ; autres réglages = export gelé ; aucun flux d'erreur désigné
+[ok] aucun déclencheur autre que l'appel par un autre workflow
+== lectures
+[ok] aucune lecture dans V04_2R_RC/candidat ni dans preparation/RACCORD/D1/extraction pendant l'assemblage et les essais — 344 lectures journalisées
+
+NON EXÉCUTÉ (--sans-banc) : le groupe « chaîne du candidat (retours inventés) », qui charge V04_2R_RAC/banc.
+
+19 / 19 verts

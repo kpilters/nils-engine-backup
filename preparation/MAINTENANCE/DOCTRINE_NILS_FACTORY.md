@@ -83,3 +83,45 @@ Valeurs proposées (champ par agent, **documenté, non essayé**, version 2.1.29
 - En recette, une anomalie vue plus tard, faute de contrôle à chaque geste ; dépense bornée par la seule enveloppe.
 - ZEUS juge lui-même qu'une action était superflue, y compris la sienne : seul le journal permet de le contester.
 - À réexaminer avant production ou ouverture à des tiers (D-125).
+
+## 7. Amendements approuvés par Kris le 04/12/2026 (D-407)
+
+Source : `SIMPL-1_proposition.md`. Cette section **prévaut sur les lignes contraires** de ce document et sur les habitudes de mandat. Phrase d'accord : « J'approuve les amendements S-1 à S-5 et les allègements de SIMPL-1_proposition.md, y compris ceux des conditions de SECURITY qui y sont nommées, sans lever aucun refus ni blocage, sans modifier les GO et fenêtres en cours, les droits ou les réglages ; ZEUS les inscrit dans la doctrine et la modification de zeus.md reste à ma main. »
+
+- **S-1 Mandats.** Un mandat n'ajoute aucune règle de forme, d'empreinte, de listage ou d'avis. Une condition plus stricte nomme son objet sensible et vaut pour cette mission. Les conditions posées pour une reprise passée (D-195, D-310, D-313, D-323) ne se reconduisent pas ; en local, « un programme par commande » est une bonne pratique.
+- **S-2 Recherches.** Listage et recherche libres à partir d'un sous-dossier ou d'un fichier nommé ; jamais depuis `C:\NILS`, la racine du dépôt ou d'un arbre, `etudes\` ou G:.
+- **S-3 Lecture de G:.** ATHÉNA lit sans GO par mission `05_SKILLS` et les documents de NILS LEGACY que le réglage autorise, sous RC-DP (fichiers signalés, secrets annoncés et corpus scellés ou non classés exclus ; export de workflow non lu si `pinData` ou `staticData` n'est pas vide ou vérifiable). En tête de mission, cinq Glob sur le dossier lu (`**/.claude/**`, `**/.claude`, `**/CLAUDE.md`, `**/CLAUDE.local.md`, `**/.mcp.json`) ; tout résultat arrête. Ceci remplace A3 et la liste figée. Un seul comptage des extraits, par leur auteur.
+- **S-4 Avis et qualifications.** Avis SECURITY dans les seuls quatre cas du §3 de `SIMPL-1_proposition.md` : (1) à l'ouverture d'un chantier de recette ; (2) avant fusion d'un changement de protection ou de script d'accès, sur le candidat final ; (3) avant une opération sensible hors de tout GO déjà couvert ; (4) sur écart touchant un objet sensible, ou à la demande de Kris. Aucun pour local, étude, contrat, préparation, tests hors ligne. Une qualification par candidat produit, attendus figés une fois ; empreintes aux quatre moments du §1.
+- **S-5 Refus** (remplace le point 3 du §3 ; ne s'applique à ZEUS qu'après modification de `zeus.md` par Kris, la version actuelle, plus stricte, valant d'ici là) : « ZEUS peut sans Kris relancer le travail indépendant si tout est vrai : (a) aucune étape relancée n'a besoin du résultat refusé, et ce qui en dépend reste non fait ; (b) l'objet visé, constaté sur pièce, n'est ni secret, droit, donnée personnelle, production, protection, surveillance ni espace réservé ou restreint, le libellé du motif ne tranchant pas seul ; (c) aucune écriture distante n'est en cours, partielle ou incertaine ; (d) c'est le premier refus de la mission. Le nouveau mandat exclut l'action et son effet ; `DECISIONS.md` le note ; Kris l'apprend au compte rendu suivant. Sinon, ou au doute : Kris. »
+- **Allègements** : le sort de chaque règle de procédure est celui du tableau `SIMPL-1_proposition.md` §1.3 ; le périmètre d'autonomie des agents est celui de son §3.
+- **Inchangés** : protections essentielles (`SIMPL-1_proposition.md` §4), refus et blocages en vigueur, GO et fenêtres en cours, droits, réglages.
+
+## 8. Sécurité proportionnée en phase Alpha (Kris, 04/12/2026, D-491)
+
+Cette section **prévaut sur les lignes contraires** de ce document, des avis antérieurs et des habitudes de mandat. Contexte posé par Kris : phase expérimentale, un seul utilisateur (lui) ; priorité au fonctionnement du moteur.
+
+**S-6 Trois niveaux de constat.** SECURITY classe chaque constat :
+
+| Niveau | Définition (Kris) | Effet |
+|---|---|---|
+| **Critique** | risque concret de destruction, d'altération non autorisée des données réelles, de divulgation de secrets ou d'accès illégitime aux comptes | traitement indispensable ; **seul niveau qui peut bloquer** une mise en service |
+| **À corriger** | risque identifié nécessitant une amélioration | inscrit au `BACKLOG.md` avec une recommandation proportionnée ; ne bloque pas |
+| **Durcissement** | optimisation de la sécurité | traité à la stabilisation, avant l'ouverture élargie ; ne bloque pas |
+
+- Un « Critique » nomme l'objet menacé, qui peut agir, par quel chemin dans la chaîne réelle, et la **correction minimale**. Une possibilité théorique, une imperfection ou un risque non établi n'est pas critique à lui seul.
+- SECURITY accompagne le développement ; elle ne pilote pas la feuille de route. **ZEUS arbitre** l'ordre, le calendrier et le traitement des constats non critiques. Un désaccord sur le caractère critique va à Kris.
+- Les **incidents historiques de FanZone** sont traités à part des développements d'ENGINE. Ils gardent leur propre niveau et leur urgence ; ils ne bloquent ENGINE que si sa chaîne les aggrave concrètement.
+- Une mise en service ne rouvre pas un cycle général d'analyse ou de qualification.
+- **Inchangés** : protections essentielles ; contrôles automatiques et conduite après un refus, sans contournement ; accord de Kris et avis de SECURITY pour la production et le sensible ; qualification d'un candidat produit ; conditions posées par Kris lui-même (dont D-376) ; refus déjà opposés par un outil.
+- Les blocages écrits avant ce jour ne tombent pas en silence : chacun est reclassé selon cette grille lorsqu'il touche la mise en service en cours.
+
+## 9. Autonomie opérationnelle (Kris, 04/12/2026, D-505) : doctrine permanente
+
+**Développer. Tester. Déployer. Expérimenter. Améliorer.**
+
+- La Factory développe, teste, déploie, diagnostique, corrige et revient en arrière **dans le périmètre et les accès accordés**. Kris teste NILS en golfeur et remonte ses observations ; les bancs soutiennent cette boucle.
+- Kris est sollicité seulement pour : une décision stratégique ; une orientation fonctionnelle ; un arbitrage architectural majeur ; un accès ou une autorisation qu'il est seul habilité à accorder ; un risque Critique (§8) ou une opération irréversible.
+- Aucune procédure remise à Kris ne lui fait exécuter une opération technique courante. S'il manque un accès, la Factory présente **une seule proposition consolidée d'évolution durable**, pas une suite d'autorisations ponctuelles.
+- Environnement visé : NILS ENGINE permanent, indépendant du chat actuel, accessible au compte de Kris, sans mise en service ni remise en état à chaque usage.
+- Inchangés : protection du chat actuel, des secrets et des données de production contre les modifications non autorisées ; contrôles automatiques, sans contournement ; toute évolution de permissions est explicite.
+- **Ce paragraphe fixe la méthode ; il n'accorde à lui seul aucun accès.** Les accès sont ceux de la proposition `preparation\AUTONOMIE\PROPOSITION.md`, accordés par Kris le 04/12/2026 (D-507) ; ils ne valent qu'après un avis de SECURITY sans constat Critique, l'installation unique par Kris et leur application constatée.

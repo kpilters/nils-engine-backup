@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "_note": "Liste des fichiers SQL que pg_alpha.ps1 (operation executer) accepte d'envoyer, par empreinte sha256 des octets exacts. LUE SUR refs/heads/main, jamais dans la copie de travail. Champs : sha256, nom, cible (EOS ou FANZONE), type (migration, retour ou controle), retour_sha256 (requis si type=migration), porte (booleen optionnel, admis UNIQUEMENT si cible=FANZONE et type in migration|retour, CONTRAT_ALPHA v2 §2.1.1). Vide a la livraison.",
+  "fichiers": []
+}

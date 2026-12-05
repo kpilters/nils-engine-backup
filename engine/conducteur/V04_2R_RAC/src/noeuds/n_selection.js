@@ -10,6 +10,9 @@ if (D.d.selection_v04 === true) {
   const r = __req('./selection_v04.js').corrigerSelection(items[0].json);
   if (r.corrections.length) sortie = [{ json: r.json }];
 }
+if (D.d.comprehension_v04 === true) {
+  try { const r = __req('./comprehension_v04.js').comprendre(sortie[0].json); if (r.json !== sortie[0].json) sortie = [{ json: r.json }]; } catch (e) { /* comprehension_indisponible : aucun appel ajouté */ }
+}
 if (D.d.debrief_v04 === true) {
   try {
     const DB = __req('./debrief_v04.js');
@@ -22,4 +25,11 @@ try {
   const r = RAC.selectionner(sortie[0].json, RAC.MODES);
   if (r.json !== sortie[0].json) sortie = [{ json: r.json }];
 } catch (e) { /* raccord indisponible : entrée rendue inchangée */ }
+if (D.d.qualification === true && a.v04 && a.v04.qualification) {
+  try {
+    const RAC = __req('./raccord_v04.js');
+    const r = RAC.selectionnerJev(sortie[0].json, a.v04.qualification);
+    if (r.json !== sortie[0].json) sortie = [{ json: r.json }];
+  } catch (e) { /* qualification JEV indisponible : repli code déterministe */ }
+}
 return sortie;

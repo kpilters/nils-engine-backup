@@ -1,0 +1,283 @@
+{
+  "name": "NILS — Passerelle de consultation (FanZone + EOS) v1.1 + M10",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "base"
+            },
+            {
+              "name": "compte"
+            },
+            {
+              "name": "fonction"
+            },
+            {
+              "name": "args",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "name": "Entrée",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Contrôle de l'entrée de la Passerelle (aucune donnée métier ici : la base décide de tout).\nconst e = $input.first().json;\n// NILS (M10) : base, fonction et compte ne sont admis qu'en texte ; un tableau, un nombre ou un objet n'est jamais converti.\nconst texteSeul = v => typeof v === 'string' ? v : '';\nconst base = texteSeul(e.base).toLowerCase();\nconst fonction = texteSeul(e.fonction);\nconst identite = texteSeul(e.compte);\n// NILS (M10) : arguments absents, nuls, vides ou illisibles : refus, jamais remplacés par {} (« {} » explicite reste admis).\nlet args = e.args;\nif (typeof args === 'string') { try { args = JSON.parse(args); } catch (err) { args = null; } }\nconst erreur = (code) => [{ json: { erreur: code, base, fonction } }];\nif (!['fanzone', 'eos'].includes(base)) return erreur('base_inconnue');\nif (!/^[a-z][a-z0-9_]{2,39}$/.test(fonction)) return erreur('fonction_invalide');   // v1.1 (M9) : chiffres admis (tour1_tour2)\nif (args === null || typeof args !== 'object' || Array.isArray(args)) return erreur('arguments_invalides');\n// v1.1 : le vecteur « emb » de conseil_contenus (1 536 nombres, ~20 à 35 000 caractères) est contrôlé à part ;\n// tous les autres arguments restent plafonnés à 8 000 caractères.\nlet emb = null;\nif (base === 'eos' && fonction === 'conseil_contenus' && args.emb !== undefined && args.emb !== null) {\n  const v = typeof args.emb === 'string' ? (() => { try { return JSON.parse(args.emb); } catch (err) { return null; } })() : args.emb;\n  if (!Array.isArray(v) || v.length < 8 || v.length > 4096 || !v.every(x => typeof x === 'number' && Number.isFinite(x))) return erreur('emb_invalide');\n  emb = v;\n}\nconst reste = Object.assign({}, args); if (emb) delete reste.emb;   // emb n'échappe au plafond que pour conseil_contenus, et validé\nif (JSON.stringify(reste).length > 8000) return erreur('arguments_trop_longs');\nif (emb) args = Object.assign(reste, { emb: '[' + emb.join(',') + ']' });   // format texte accepté par ::vector\nconst texte = JSON.stringify(args);\nif (base === 'fanzone' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(identite)) return erreur('compte_invalide');\nif (base === 'eos' && !/^[A-Za-z0-9_.@:-]{1,80}$/.test(identite)) return erreur('membre_invalide');\nreturn [{ json: { base, fonction, identite, args: texte, t0: Date.now() } }];\n"
+      },
+      "name": "Contrôler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.erreur }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "refus"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.base }}",
+                    "rightValue": "fanzone",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "fanzone"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.base }}",
+                    "rightValue": "eos",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "eos"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Aiguiller",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $input.first().json;\nreturn [{ json: { ok: false, base: c.base || null, fonction: c.fonction || null, mode: null, resultat: null, erreur: c.erreur, message: null, duree_ms: 0 } }];\n"
+      },
+      "name": "Refus",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select nils_consultation.consulter($1::uuid, $2::text, $3::jsonb) as r",
+        "options": {
+          "queryReplacement": "={{ [$json.identite, $json.fonction, $json.args] }}"
+        }
+      },
+      "name": "Consulter FanZone",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        900,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "A_RENSEIGNER",
+          "name": "FanZone — nils_passerelle"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select nils_consultation.consulter($1::text, $2::text, $3::jsonb) as r",
+        "options": {
+          "queryReplacement": "={{ [$json.identite, $json.fonction, $json.args] }}"
+        }
+      },
+      "name": "Consulter EOS",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        900,
+        480
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "A_RENSEIGNER",
+          "name": "EOS — nils_engine"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sortie normalisée : { ok, base, fonction, mode, resultat, erreur, message, duree_ms }\nconst c = $('Contrôler').first().json;\nconst brut = $input.first().json;\nlet r = brut.r !== undefined ? brut.r : brut;\nif (typeof r === 'string') { try { r = JSON.parse(r); } catch (err) { r = { ok: false, erreur: 'reponse_illisible' }; } }\nif (brut.error || brut.message && !brut.r) r = { ok: false, erreur: 'base_indisponible', message: String(brut.error || brut.message).slice(0, 300) };\n// NILS (M10) : « r » nul, « null » en texte ou non objet : retour normalisé, jamais une exception.\nif (r === null || typeof r !== 'object' || Array.isArray(r)) r = { ok: false, erreur: 'reponse_illisible' };\nreturn [{ json: {\n  ok: r.ok === true, base: c.base, fonction: c.fonction, mode: r.mode || null,\n  resultat: r.ok === true ? r.resultat : null,\n  erreur: r.ok === true ? null : (r.erreur || 'inconnue'), message: r.message || null,\n  duree_ms: Date.now() - (c.t0 || Date.now())\n} }];\n"
+      },
+      "name": "Sortie",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        390
+      ]
+    }
+  ],
+  "connections": {
+    "Entrée": {
+      "main": [
+        [
+          {
+            "node": "Contrôler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contrôler": {
+      "main": [
+        [
+          {
+            "node": "Aiguiller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aiguiller": {
+      "main": [
+        [
+          {
+            "node": "Refus",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Consulter FanZone",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Consulter EOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consulter FanZone": {
+      "main": [
+        [
+          {
+            "node": "Sortie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consulter EOS": {
+      "main": [
+        [
+          {
+            "node": "Sortie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "A_RENSEIGNER_ids_ENGINE",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "availableInMCP": false
+  },
+  "active": false
+}

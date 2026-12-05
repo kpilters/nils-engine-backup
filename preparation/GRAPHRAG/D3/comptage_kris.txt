@@ -1,0 +1,365 @@
+﻿{
+ "seuil": 8,
+ "total": {
+  "questions": 34,
+  "options": 81,
+  "options_8_mots_ou_plus": 3,
+  "questions_avec_option_longue": 2,
+  "questions_a_plus_de_six_options": 0,
+  "libelles_8_mots_ou_plus": 28,
+  "symptomes": 41,
+  "symptomes_dont_la_question_d_entree_a_une_option_longue": 2
+ },
+ "entrees_citees": [
+  {
+   "symptome": "PUT-00",
+   "question_entree": "Q-PUT-OU"
+  },
+  {
+   "symptome": "PUT-03",
+   "question_entree": "Q-PUT-COTE"
+  },
+  {
+   "symptome": "PJ-00",
+   "question_entree": "Q-PJ-OU"
+  }
+ ],
+ "symptomes_a_option_longue_des_l_entree": [
+  {
+   "symptome": "PJ-06",
+   "question_entree": "Q-PJ-PENTE"
+  },
+  {
+   "symptome": "PJ-11",
+   "question_entree": "Q-PJ-SABLE-VOL"
+  }
+ ],
+ "questions_avec_option_longue": [
+  {
+   "question_id": "Q-PJ-PENTE",
+   "options": 2,
+   "options_8_mots_ou_plus": 1,
+   "dont_avec_cause": 1,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-SABLE-VOL",
+   "options": 3,
+   "options_8_mots_ou_plus": 2,
+   "dont_avec_cause": 2,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  }
+ ],
+ "questions": [
+  {
+   "question_id": "Q-PJ-CONTACT",
+   "options": 3,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-ENJEU",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-FW",
+   "options": 3,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-LEVER",
+   "options": 3,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": false
+  },
+  {
+   "question_id": "Q-PJ-LIE",
+   "options": 4,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": false
+  },
+  {
+   "question_id": "Q-PJ-OBSTACLE",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-OU",
+   "options": 3,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-PENTE",
+   "options": 2,
+   "options_8_mots_ou_plus": 1,
+   "dont_avec_cause": 1,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-PORTER",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": false
+  },
+  {
+   "question_id": "Q-PJ-PRACTICE",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": false
+  },
+  {
+   "question_id": "Q-PJ-PREMIERE",
+   "options": 3,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-RALENTIS",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-REBOND",
+   "options": 3,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-ROULE-LEVE",
+   "options": 3,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": false
+  },
+  {
+   "question_id": "Q-PJ-ROULER",
+   "options": 3,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-SABLE-QTE",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-SABLE-SORT",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-SABLE-VOL",
+   "options": 3,
+   "options_8_mots_ou_plus": 2,
+   "dont_avec_cause": 2,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-SENS",
+   "options": 3,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-SERRE",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-SOCKET",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-SPIN",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PJ-VISIBLE",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": false
+  },
+  {
+   "question_id": "Q-PUT-ARRIVEE",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PUT-COTE",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PUT-DEPART",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PUT-DISTANCE",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PUT-ECART",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PUT-ENJEU",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PUT-OU",
+   "options": 3,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PUT-PENTEVIT",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PUT-PREMIER",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PUT-REGLAGE",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  },
+  {
+   "question_id": "Q-PUT-SENS",
+   "options": 2,
+   "options_8_mots_ou_plus": 0,
+   "dont_avec_cause": 0,
+   "dont_sans_cause": 0,
+   "plus_de_six_options": false,
+   "libelle_8_mots_ou_plus": true
+  }
+ ]
+}

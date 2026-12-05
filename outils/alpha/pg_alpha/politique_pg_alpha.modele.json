@@ -1,0 +1,25 @@
+{
+  "psql_chemin": "C:\\Program Files\\PostgreSQL\\17\\bin\\psql.exe",
+  "services": {
+    "EOS": {
+      "service": "alpha_eos",
+      "role": "nils_deploiement_eos"
+    },
+    "FANZONE": {
+      "service": "alpha_fanzone",
+      "role": "nils_deploiement_fz"
+    }
+  },
+  "delais": {
+    "statement_timeout_s": 30,
+    "lock_timeout_s": 5,
+    "idle_in_transaction_s": 30,
+    "executer_statement_timeout_s": 120
+  },
+  "plafond_sortie": {
+    "lignes": 500,
+    "octets": 65536
+  },
+  "tls_degrade": false,
+  "dossier_journal": "C:\\NILS\\journaux\\alpha_pg"
+}

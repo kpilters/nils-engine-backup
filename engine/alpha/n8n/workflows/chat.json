@@ -1,0 +1,922 @@
+{
+  "name": "NILS ENGINE — Chat",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {
+          "responseMode": "lastNode"
+        },
+        "authentication": "n8nUserAuth",
+        "initialMessages": "Bonjour ! Je suis NILS ENGINE (Alpha). Comment puis-je t’aider pour ton golf aujourd’hui ?"
+      },
+      "id": "int-d7-1",
+      "name": "Conversation",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        300
+      ],
+      "webhookId": "A_RENSEIGNER_WEBHOOK_CHAT"
+    },
+    {
+      "parameters": {
+        "jsCode": "// INT-D7 — Paramètres pilote : constantes serveur, identité, session conversationnelle et message, avant toute lecture.\n// L'identité vient des SEULES constantes ci-dessous : jamais du message, de la session de conversation ni d'un modèle.\n// AV-IDENTITE (D-483) : le compte et la fiche du Product Owner, saisis par lui seul. L'authentification est la session n8n (entrée jamais publiée).\nconst CONFIG = {\n  compte_pilote: 'A_RENSEIGNER_COMPTE_PILOTE',   // uuid du compte du Product Owner (le même que dans la copie Calendrier)\n  fiche_pilote: null,                            // uuid de la fiche rendue par la porte « identite » ; null : aucune fiche inscrite, et le conducteur n'autorise AUCUNE donnée (INT-X1)\n  modele_filtres: 'gpt-6.2-sol',                 // INT-X1 : modèle de lecture des filtres (« modele » de la copie Calendrier) ; son tarif est lu avec les autres\n  modele_filtres_rendu: null,                    // AV-GARDES O-B (D-468) : nom EXACT rendu par le fournisseur s'il diffère ; sa ligne de tarif doit exister. null : aucun\n  go_ref: 'ALPHA-PERMANENT',                     // référence du GO de Kris, reprise dans la garde de budget\n  enveloppe_usd: 5,                           // dépense totale admise sur les tours conservés ; null : refus\n  plafond_tour_usd: 0.25,                        // plafond d'un tour ; null : refus\n  budget_ms: 45000,                              // CC-1/CC-2 §3 : 1 à 45 000\n  drapeaux: {},                                  // v04 : { v: 2, drapeaux: {} }\n  historique_reponses: false,                    // K3 : réponses vidées dans l'historique transmis au conducteur\n};\n// ---- module d état repris tel quel (engine/passerelle/etat/adaptateur_etat.js) : début ----\nconst ETAT = (() => { const module = { exports: {} };\n// NILS — INT-V11 : état conversationnel UNIQUE sur la migration 03 de CORE (non appliquée) : tables engine.orch_etat et engine.orch_tours,\n// fonctions engine.tour_reserver, tour_tenter, tour_valider, tour_liberer, tour_abandonner, tour_inscrire_fiche (réponses inchangées).\n// Remplace le repli INT-D4 : engine.etat, engine.sessions, engine.journal et engine.traces ne sont ni lus ni écrits ici.\n// Module CommonJS sans dépendance ni réseau. Les fonctions « preparer* » et « interpreter* » sont pures ; la base est exécutée par l'appelant.\n'use strict';\nconst VERSION_ETAT = 'nils.passerelle.etat@2-tours';\nconst BAIL_S = 75;                 // valeurs par défaut de la migration 03\nconst ATTENTE_MAX_S = 90;\nconst HISTORIQUE_MAX = 6;\nconst RETENTION_MAX_JOURS = 30;    // K4\n\n// Requêtes paramétrées. Jamais exécutées sur une base à ce jour. « lire » ne fait que lire ; toute écriture passe par les fonctions de 03.\nconst REQUETES = Object.freeze({\n  lire: `select coalesce((select version from engine.orch_etat where session_id = $1), 0) as version,\n  coalesce((select jsonb_agg(to_jsonb(h) order by h.id) from (\n    select id, message, reponse, domaine, ui_type from engine.orch_tours\n     where session_id = $1 and membre_id = $2 and statut = 'termine' order by id desc limit $3::int) h), '[]'::jsonb) as historique,\n  coalesce((select sum((a->>'cout_usd')::numeric) from engine.orch_tours t\n     cross join lateral jsonb_array_elements(case when jsonb_typeof(t.appels) = 'array' then t.appels else '[]'::jsonb end) a\n     where t.membre_id = $2), 0) as depense_usd,\n  exists (select 1 from engine.orch_tours t where t.session_id = $1 and t.membre_id = $2 and t.appels @> '[{\"cout_inconnu\": true}]'::jsonb) as cout_inconnu`,\n  reserver: 'select engine.tour_reserver($1, $2, $3, $4, $5::int, $6::int) as r',\n  tenter: 'select engine.tour_tenter($1, $2::bigint, $3::int, $4::int) as r',\n  valider: 'select engine.tour_valider($1, $2::bigint, $3::uuid, $4::jsonb, $5, $6::jsonb) as r',\n  liberer: 'select engine.tour_liberer($1, $2::bigint, $3::uuid) as r',\n  abandonner: 'select engine.tour_abandonner($1, $2::bigint) as r',\n  inscrire_fiche: 'select engine.tour_inscrire_fiche($1, $2::bigint, $3, $4) as r',\n  purger: 'select engine.purger($1::int) as r',\n});\n\nconst MESSAGES = Object.freeze({\n  occupe: 'Un message précédent est encore en cours de traitement : celui-ci n’a pas été traité.',\n  doublon_en_cours: 'Ce message est déjà en cours de traitement.',\n  tour_perime: 'Ce tour a expiré ou a été remplacé : cette réponse n’a pas été enregistrée.',\n  ecriture_incertaine: 'L’enregistrement de cette réponse n’a pas pu être confirmé.',\n  non_enregistre: 'Cette réponse n’a pas été enregistrée.',\n  non_traite: 'Ce message n’a pas pu être traité.',\n});\n\nconst isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);\nconst copie = v => JSON.parse(JSON.stringify(v));\nconst RE_MEMBRE = /^[A-Za-z0-9_.@:-]{1,80}$/;   // même forme que la Passerelle pour un membre EOS\nconst RE_SESSION = /^[A-Za-z0-9._:-]{8,80}$/;\nconst RE_CLE = /^[A-Za-z0-9._:-]{1,100}$/;\nconst RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst RE_UUID_G = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;\nconst RE_CODE = /^[A-Za-z0-9_.:@-]{1,60}$/;\n\nconst requete = (nom, params) => ({ requete: { nom, sql: REQUETES[nom], params }, refus: null });\nconst refus = motif => ({ requete: null, refus: motif });\n\n// contexte : { membre, session_id, masques? } ; « membre » est une constante serveur, jamais tirée du message ni d'un modèle.\n// « masques » : autres valeurs d'identité (l'alias) à ne jamais écrire dans un texte conservé.\nfunction defautContexte(c) {\n  if (!isObj(c) || typeof c.membre !== 'string' || !RE_MEMBRE.test(c.membre)) return 'membre_invalide';\n  if (typeof c.session_id !== 'string' || !RE_SESSION.test(c.session_id)) return 'session_invalide';\n  // Session conversationnelle distincte de la session d'identité (INT-CONV §6, CC-1/CC-2 §3).\n  const identites = [c.membre, ...(Array.isArray(c.masques) ? c.masques : [])].filter(v => typeof v === 'string' && v !== '');\n  if (/^fz-/i.test(c.session_id) || identites.some(v => c.session_id.toLowerCase().includes(v.toLowerCase()))) return 'session_porte_identite';\n  return null;\n}\n\nconst echapper = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nfunction sansIdentite(texte, contexte) {\n  let t = texte;\n  for (const v of [...(Array.isArray(contexte.masques) ? contexte.masques : []), contexte.membre]) {\n    if (typeof v === 'string' && v !== '') t = t.replace(new RegExp(echapper(v), 'gi'), '[identifiant]');\n  }\n  return t;\n}\n// K3 : textes conservés (message, réponse) sans identité ni identifiant.\nconst texteConserve = (v, contexte) => sansIdentite(v, contexte).replace(RE_UUID_G, '[identifiant]');\n// INT-X1 : delta sans identité, SAUF les deux emplacements où le conducteur écrit la fiche scellée et la relit au tour suivant (étanchéité) :\n// « fiche » d'un élément et « valeur » du fait « fiche_active ». Gardés seulement s'ils valent la constante serveur contexte.fiche ;\n// masqués, l'état entier était écarté au tour suivant (« etancheite:etat_autre_fiche »). Partout ailleurs la fiche reste masquée.\nfunction deltaSansIdentite(delta, contexte) {\n  const masque = JSON.parse(sansIdentite(JSON.stringify(delta), contexte));\n  const fiche = typeof contexte.fiche === 'string' && RE_UUID.test(contexte.fiche) ? contexte.fiche.toLowerCase() : null;\n  const estLaFiche = v => fiche !== null && typeof v === 'string' && v.toLowerCase() === fiche;\n  delta.forEach((op, i) => {\n    if (estLaFiche(op.fiche)) masque[i].fiche = fiche;\n    if (op.op === 'fait' && op.cle === 'fiche_active' && estLaFiche(op.valeur)) masque[i].valeur = fiche;\n  });\n  return masque;\n}\n\n// Clé d'idempotence : même message pour la même version d'état = même tour. Après validation la version change.\nfunction cleMessage(version, message) {\n  const h = graine => { let x = graine >>> 0; for (let i = 0; i < message.length; i++) { x ^= message.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x.toString(16).padStart(8, '0'); };\n  return 'v' + version + '-' + message.length + '-' + h(2166136261) + h(3735928559);\n}\n\nconst lignesUtiles = lignes => Array.isArray(lignes) ? lignes.filter(x => isObj(x) && Object.keys(x).length) : null;\nfunction json(v) { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return undefined; } }\n// Rendu d'une fonction de 03 : une ligne { r: jsonb }. Toute autre forme (erreur de nœud comprise) : null.\nfunction retourFonction(lignes) {\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return null;\n  const r = json(l[0].r);\n  return isObj(r) && typeof r.resultat === 'string' ? r : null;\n}\nconst entier = v => Number.isInteger(v) && v >= 0;\nconst tourId = v => Number.isInteger(v) && v > 0;\n\nfunction preparerLecture(contexte) {\n  const d = defautContexte(contexte);\n  return d ? refus(d) : requete('lire', [contexte.session_id, contexte.membre, HISTORIQUE_MAX]);\n}\nfunction interpreterLecture(lignes) {\n  const non = { ok: false, motif: 'lecture_impossible', lecture: null };\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return non;\n  const version = Number(l[0].version), depense = Number(l[0].depense_usd), historique = json(l[0].historique);\n  if (l[0].version === null || l[0].version === undefined || !entier(version) || !Array.isArray(historique) || !historique.every(isObj)\n    || l[0].depense_usd === null || l[0].depense_usd === undefined || !Number.isFinite(depense) || depense < 0 || typeof l[0].cout_inconnu !== 'boolean') return non;\n  return { ok: true, motif: null, lecture: { version, historique: copie(historique), depense_usd: depense, cout_inconnu: l[0].cout_inconnu } };\n}\n// Historique au format du conducteur (CC-1/CC-2 §3). Réponses VIDÉES sauf ouverture explicite (K3 : un texte validé peut porter des contacts).\nfunction historiqueConducteur(rangs, avecReponses) {\n  return (Array.isArray(rangs) ? rangs : []).filter(isObj).slice(-HISTORIQUE_MAX).map(h => ({\n    message: String(h.message || ''), reponse: avecReponses === true ? String(h.reponse || '').slice(0, 1500) : '',\n    type_reponse: h.ui_type || null, registre: h.domaine || null, tour_id: Number(h.id) || null }));\n}\n\nfunction preparerReservation(contexte, demande) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(demande) || typeof demande.message !== 'string' || demande.message.trim() === '' || demande.message.length > 3000) return refus('message_invalide');\n  if (typeof demande.client_msg_id !== 'string' || !RE_CLE.test(demande.client_msg_id)) return refus('client_msg_id_invalide');\n  return requete('reserver', [contexte.session_id, contexte.membre, demande.client_msg_id, texteConserve(demande.message, contexte), BAIL_S, ATTENTE_MAX_S]);\n}\n// Vaut pour tour_reserver et tour_tenter.\nfunction interpreterReservation(lignes) {\n  const r = retourFonction(lignes);\n  const illisible = { etape: 'illisible' };\n  if (!r) return illisible;\n  switch (r.resultat) {\n    case 'reserve':\n      if (!tourId(r.tour_id) || typeof r.jeton !== 'string' || !RE_UUID.test(r.jeton) || !entier(r.version) || !isObj(r.session)) return illisible;\n      return { etape: 'reserve', tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session) };\n    case 'en_attente': return tourId(r.tour_id) ? { etape: 'en_attente', tour_id: r.tour_id, devant: r.devant } : illisible;\n    case 'doublon_termine': return { etape: 'doublon_termine', tour_id: r.tour_id, reponse: typeof r.reponse === 'string' ? r.reponse : null };\n    case 'doublon_en_cours': return { etape: 'doublon_en_cours', tour_id: r.tour_id };\n    default: return { etape: 'sans_suite', resultat: RE_CODE.test(r.resultat) ? r.resultat : 'inconnu' };\n  }\n}\n\nfunction surTour(nom, contexte, tour_id, suite) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  return requete(nom, [contexte.session_id, tour_id, ...(suite || [])]);\n}\nconst preparerTentative = (contexte, tour_id) => surTour('tenter', contexte, tour_id, [BAIL_S, ATTENTE_MAX_S]);\nconst preparerAbandon = (contexte, tour_id) => surTour('abandonner', contexte, tour_id);\nfunction preparerLiberation(contexte, reservation) {\n  if (!isObj(reservation) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  return surTour('liberer', contexte, reservation.tour_id, [reservation.jeton]);\n}\n// fiche : fiche scellée côté serveur (constante), jamais tirée du message.\nfunction preparerInscriptionFiche(contexte, tour_id, fiche) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  if (typeof fiche !== 'string' || !RE_UUID.test(fiche)) return refus('fiche_invalide');\n  return requete('inscrire_fiche', [contexte.session_id, tour_id, contexte.membre, fiche.toLowerCase()]);\n}\n\n// Journal du tour (tour_valider, p_journal) : codes courts et mesures seulement. Ni « lecture », ni « plan », ni texte, ni identité.\nfunction journalReduit(j) {\n  const o = isObj(j) ? j : {};\n  const code = v => typeof v === 'string' && RE_CODE.test(v) && !RE_UUID.test(v) ? v : undefined;\n  const r = {};\n  for (const k of ['methode', 'domaine', 'ui_type', 'moteur']) if (code(o[k])) r[k] = o[k];\n  if (entier(o.duree_ms) && o.duree_ms < 2147483647) r.duree_ms = o.duree_ms;\n  if (Array.isArray(o.appels)) r.appels = o.appels.filter(isObj).slice(0, 40).map(a => {\n    const x = {};\n    for (const k of ['type', 'capacite', 'statut']) if (code(a[k])) x[k] = a[k];\n    for (const k of ['duree_ms', 'appels_llm', 'cout_usd']) if (typeof a[k] === 'number' && Number.isFinite(a[k]) && a[k] >= 0) x[k] = a[k];\n    if (a.cout_inconnu === true) x.cout_inconnu = true;\n    return x;\n  });\n  return r;\n}\n// resultat : { delta, reponse, journal? }. Le delta est validé et fusionné par la base (engine.session_fusionner).\nfunction preparerValidation(contexte, reservation, resultat) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(reservation) || !tourId(reservation.tour_id) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  if (!isObj(resultat) || typeof resultat.reponse !== 'string') return refus('resultat_invalide');\n  const delta = resultat.delta === undefined || resultat.delta === null ? [] : resultat.delta;\n  if (!Array.isArray(delta) || !delta.every(op => isObj(op) && typeof op.op === 'string')) return refus('delta_invalide');\n  let texte;\n  try { texte = JSON.stringify(deltaSansIdentite(delta, contexte)); } catch (e) { return refus('delta_invalide'); }\n  return requete('valider', [contexte.session_id, reservation.tour_id, reservation.jeton, texte, texteConserve(resultat.reponse, contexte), JSON.stringify(journalReduit(resultat.journal))]);\n}\n\nconst nonApplique = (motif, message) => ({ applique: false, version: null, motif, message_joueur: message || MESSAGES.non_enregistre, rejouer: false });\nfunction interpreterValidation(lignes, reservation) {\n  const r = retourFonction(lignes);\n  if (!r || !isObj(reservation) || r.tour_id !== reservation.tour_id) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  if (r.resultat === 'perime') return nonApplique('tour_perime', MESSAGES.tour_perime);\n  if (r.resultat !== 'valide' || !entier(r.version)) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  return { applique: true, version: r.version, motif: null, message_joueur: null, rejouer: false };\n}\n// « libere », « abandonne », « inscrite », « sans_effet », « refuse » ; null si la réponse est illisible.\nfunction interpreterGeste(lignes) { const r = retourFonction(lignes); return r ? r.resultat : null; }\n\nfunction preparerPurge(jours = RETENTION_MAX_JOURS) {\n  if (!Number.isInteger(jours) || jours < 1 || jours > RETENTION_MAX_JOURS) return refus('duree_hors_limite');\n  return requete('purger', [jours]);\n}\n\n// Un tour complet. depot.executer(requete) -> lignes. appeler({ tour_id, jeton, version, session, historique, message }) -> resultat\n// ({ delta, reponse, journal }) : reçoit une copie, jamais le dépôt. Un seul appel : ni rejeu de l'appel, ni rejeu d'une écriture.\nasync function traiterTour({ depot, contexte, message, appeler, attendre, essais = 1, fiche, avecReponses }) {\n  const sans = (motif, texte, extra) => ({ ...nonApplique(motif, texte || MESSAGES.non_traite), appele: false, resultat: null, ...(extra || {}) });\n  const jouer = async r => { if (r.refus) return null; try { return await depot.executer(r.requete); } catch (e) { return null; } };\n  const p = preparerLecture(contexte);\n  if (p.refus) return sans(p.refus);\n  const l = interpreterLecture(await jouer(p));\n  if (!l.ok) return sans(l.motif);\n  if (typeof message !== 'string') return sans('message_invalide');\n  const res = preparerReservation(contexte, { message, client_msg_id: cleMessage(l.lecture.version, message) });\n  if (res.refus) return sans(res.refus);\n  let r = interpreterReservation(await jouer(res));\n  for (let i = 0; r.etape === 'en_attente' && i < essais; i++) {\n    if (attendre) await attendre();\n    r = interpreterReservation(await jouer(preparerTentative(contexte, r.tour_id)));\n  }\n  if (r.etape === 'en_attente') { await jouer(preparerAbandon(contexte, r.tour_id)); return sans('occupe', MESSAGES.occupe); }\n  if (r.etape === 'doublon_en_cours') return sans('doublon_en_cours', MESSAGES.doublon_en_cours);\n  if (r.etape === 'doublon_termine') return sans('doublon_termine', null, { message_joueur: null, reponse_anterieure: r.reponse });\n  if (r.etape !== 'reserve') return sans('reservation_impossible');\n  const liberer = async () => interpreterGeste(await jouer(preparerLiberation(contexte, r)));\n  if (fiche !== undefined && fiche !== null) {\n    const f = preparerInscriptionFiche(contexte, r.tour_id, fiche);\n    const g = f.refus ? null : interpreterGeste(await jouer(f));\n    if (g !== 'inscrite' && g !== 'sans_effet') return sans('fiche_non_inscrite', null, { liberation: await liberer() });\n  }\n  let resultat;\n  try {\n    resultat = await appeler({ tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session), historique: historiqueConducteur(l.lecture.historique, avecReponses), message });\n  } catch (e) { return { ...sans('appel_en_echec'), appele: true, liberation: await liberer() }; }\n  const v = preparerValidation(contexte, r, resultat);\n  if (v.refus) return { ...sans(v.refus), appele: true, resultat, liberation: await liberer() };\n  // Écriture non confirmée : ni rejeu ni libération (l'état est inconnu) ; le bail expire de lui-même.\n  return { ...interpreterValidation(await jouer(v), r), appele: true, resultat };\n}\n\nmodule.exports = { VERSION_ETAT, BAIL_S, ATTENTE_MAX_S, HISTORIQUE_MAX, RETENTION_MAX_JOURS, REQUETES, MESSAGES, cleMessage, texteConserve,\n  preparerLecture, interpreterLecture, historiqueConducteur, preparerReservation, interpreterReservation, preparerTentative, preparerAbandon, preparerLiberation,\n  preparerInscriptionFiche, journalReduit, preparerValidation, interpreterValidation, interpreterGeste, preparerPurge, traiterTour };\nreturn module.exports; })();\n// ---- module d état : fin ----\nconst e = $input.first().json || {};\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst non = (motif, texte) => [{ json: { pret: false, fin: { motif, texte: texte || ETAT.MESSAGES.non_traite } } }];\nconst compte = String(CONFIG.compte_pilote).toLowerCase();\nif (!UUID.test(compte)) return non('identite:compte_pilote_non_renseigne');\nconst fiche = CONFIG.fiche_pilote === null ? null : String(CONFIG.fiche_pilote).toLowerCase();\nif (fiche !== null && !UUID.test(fiche)) return non('identite:fiche_invalide');\nif (!/^[A-Za-z0-9_.-]{3,80}$/.test(String(CONFIG.go_ref)) || String(CONFIG.go_ref).startsWith('A_RENSEIGNER')) return non('go_non_renseigne');\nconst positif = n => typeof n === 'number' && Number.isFinite(n) && n > 0;\nif (!positif(CONFIG.enveloppe_usd) || !positif(CONFIG.plafond_tour_usd) || CONFIG.plafond_tour_usd > CONFIG.enveloppe_usd) return non('enveloppe_non_renseignee');\n// INT-X1 : la garde budgétaire gelée du conducteur refuse toute rédaction au-delà de 5 $ d'enveloppe ; refus ici, avant toute dépense.\nif (CONFIG.enveloppe_usd > 5) return non('enveloppe_superieure_a_la_garde');\nif (!Number.isInteger(CONFIG.budget_ms) || CONFIG.budget_ms < 1 || CONFIG.budget_ms > 45000) return non('budget_invalide');\nconst message = typeof e.chatInput === 'string' ? e.chatInput.trim() : '';\nif (message === '' || message.length > 3000) return non('message_invalide', 'Message vide ou trop long (3000 caractères au plus).');\nconst conv = typeof e.sessionId === 'string' ? e.sessionId.replace(/[^A-Za-z0-9._-]/g, '') : '';\nif (conv.length < 4) return non('session_conversation_absente');\n// membre : forme dérivée par le conducteur en contexte pilote (PROFILS_TEST_RECETTE R-4).\nconst membre = 'pilote-' + compte.slice(0, 8);\nconst identite = { mode: 'compte_pilote', compte, session_fanzone: 'fz-' + compte, joueur_id: fiche, membre_eos: membre, verifiee_par: 'entree_pilote:session_n8n+constante_serveur' };\nconst contexte = { membre, session_id: ('eng-' + conv).slice(0, 80), masques: fiche ? [compte, fiche] : [compte], ...(fiche ? { fiche } : {}) };\nconst sonde = ETAT.preparerLecture(contexte);\nif (sonde.refus) return non(sonde.refus);\nreturn [{ json: { pret: true, message, contexte, identite, fiche,\n  reglages: { go_ref: CONFIG.go_ref, enveloppe_usd: CONFIG.enveloppe_usd, plafond_tour_usd: CONFIG.plafond_tour_usd, budget_ms: CONFIG.budget_ms,\n    drapeaux: CONFIG.drapeaux, historique_reponses: CONFIG.historique_reponses === true, modele_filtres: CONFIG.modele_filtres,\n    modele_filtres_rendu: CONFIG.modele_filtres_rendu } } }];"
+      },
+      "id": "int-d7-2",
+      "name": "Paramètres pilote",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "int-d7-3-c",
+              "leftValue": "={{ $json.pret === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "int-d7-3",
+      "name": "Réglages prêts ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select distinct on (motif) motif, entree, sortie, cache_lecture, cache_ecriture from engine.tarifs_modeles where motif in ('gpt-6.2-sol', $1) order by motif, depuis desc nulls last;",
+        "options": {
+          "queryReplacement": "={{ [$json.reglages.modele_filtres_rendu || 'gpt-6.2-sol'] }}"
+        }
+      },
+      "id": "int-d7-4",
+      "name": "Lire tarifs (lecture seule)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        880,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "A_RENSEIGNER_ID_IDENTIFIANT_ENGINE",
+          "name": "A_RENSEIGNER_IDENTIFIANT_EOS_nils_engine"
+        }
+      },
+      "executeOnce": true,
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// INT-D7 — Tarif lu par le nœud repris de l'appelant de démonstration. Tarif absent ou illisible : aucun appel, rien de réservé.\n// ---- module d état repris tel quel (engine/passerelle/etat/adaptateur_etat.js) : début ----\nconst ETAT = (() => { const module = { exports: {} };\n// NILS — INT-V11 : état conversationnel UNIQUE sur la migration 03 de CORE (non appliquée) : tables engine.orch_etat et engine.orch_tours,\n// fonctions engine.tour_reserver, tour_tenter, tour_valider, tour_liberer, tour_abandonner, tour_inscrire_fiche (réponses inchangées).\n// Remplace le repli INT-D4 : engine.etat, engine.sessions, engine.journal et engine.traces ne sont ni lus ni écrits ici.\n// Module CommonJS sans dépendance ni réseau. Les fonctions « preparer* » et « interpreter* » sont pures ; la base est exécutée par l'appelant.\n'use strict';\nconst VERSION_ETAT = 'nils.passerelle.etat@2-tours';\nconst BAIL_S = 75;                 // valeurs par défaut de la migration 03\nconst ATTENTE_MAX_S = 90;\nconst HISTORIQUE_MAX = 6;\nconst RETENTION_MAX_JOURS = 30;    // K4\n\n// Requêtes paramétrées. Jamais exécutées sur une base à ce jour. « lire » ne fait que lire ; toute écriture passe par les fonctions de 03.\nconst REQUETES = Object.freeze({\n  lire: `select coalesce((select version from engine.orch_etat where session_id = $1), 0) as version,\n  coalesce((select jsonb_agg(to_jsonb(h) order by h.id) from (\n    select id, message, reponse, domaine, ui_type from engine.orch_tours\n     where session_id = $1 and membre_id = $2 and statut = 'termine' order by id desc limit $3::int) h), '[]'::jsonb) as historique,\n  coalesce((select sum((a->>'cout_usd')::numeric) from engine.orch_tours t\n     cross join lateral jsonb_array_elements(case when jsonb_typeof(t.appels) = 'array' then t.appels else '[]'::jsonb end) a\n     where t.membre_id = $2), 0) as depense_usd,\n  exists (select 1 from engine.orch_tours t where t.session_id = $1 and t.membre_id = $2 and t.appels @> '[{\"cout_inconnu\": true}]'::jsonb) as cout_inconnu`,\n  reserver: 'select engine.tour_reserver($1, $2, $3, $4, $5::int, $6::int) as r',\n  tenter: 'select engine.tour_tenter($1, $2::bigint, $3::int, $4::int) as r',\n  valider: 'select engine.tour_valider($1, $2::bigint, $3::uuid, $4::jsonb, $5, $6::jsonb) as r',\n  liberer: 'select engine.tour_liberer($1, $2::bigint, $3::uuid) as r',\n  abandonner: 'select engine.tour_abandonner($1, $2::bigint) as r',\n  inscrire_fiche: 'select engine.tour_inscrire_fiche($1, $2::bigint, $3, $4) as r',\n  purger: 'select engine.purger($1::int) as r',\n});\n\nconst MESSAGES = Object.freeze({\n  occupe: 'Un message précédent est encore en cours de traitement : celui-ci n’a pas été traité.',\n  doublon_en_cours: 'Ce message est déjà en cours de traitement.',\n  tour_perime: 'Ce tour a expiré ou a été remplacé : cette réponse n’a pas été enregistrée.',\n  ecriture_incertaine: 'L’enregistrement de cette réponse n’a pas pu être confirmé.',\n  non_enregistre: 'Cette réponse n’a pas été enregistrée.',\n  non_traite: 'Ce message n’a pas pu être traité.',\n});\n\nconst isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);\nconst copie = v => JSON.parse(JSON.stringify(v));\nconst RE_MEMBRE = /^[A-Za-z0-9_.@:-]{1,80}$/;   // même forme que la Passerelle pour un membre EOS\nconst RE_SESSION = /^[A-Za-z0-9._:-]{8,80}$/;\nconst RE_CLE = /^[A-Za-z0-9._:-]{1,100}$/;\nconst RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst RE_UUID_G = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;\nconst RE_CODE = /^[A-Za-z0-9_.:@-]{1,60}$/;\n\nconst requete = (nom, params) => ({ requete: { nom, sql: REQUETES[nom], params }, refus: null });\nconst refus = motif => ({ requete: null, refus: motif });\n\n// contexte : { membre, session_id, masques? } ; « membre » est une constante serveur, jamais tirée du message ni d'un modèle.\n// « masques » : autres valeurs d'identité (l'alias) à ne jamais écrire dans un texte conservé.\nfunction defautContexte(c) {\n  if (!isObj(c) || typeof c.membre !== 'string' || !RE_MEMBRE.test(c.membre)) return 'membre_invalide';\n  if (typeof c.session_id !== 'string' || !RE_SESSION.test(c.session_id)) return 'session_invalide';\n  // Session conversationnelle distincte de la session d'identité (INT-CONV §6, CC-1/CC-2 §3).\n  const identites = [c.membre, ...(Array.isArray(c.masques) ? c.masques : [])].filter(v => typeof v === 'string' && v !== '');\n  if (/^fz-/i.test(c.session_id) || identites.some(v => c.session_id.toLowerCase().includes(v.toLowerCase()))) return 'session_porte_identite';\n  return null;\n}\n\nconst echapper = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nfunction sansIdentite(texte, contexte) {\n  let t = texte;\n  for (const v of [...(Array.isArray(contexte.masques) ? contexte.masques : []), contexte.membre]) {\n    if (typeof v === 'string' && v !== '') t = t.replace(new RegExp(echapper(v), 'gi'), '[identifiant]');\n  }\n  return t;\n}\n// K3 : textes conservés (message, réponse) sans identité ni identifiant.\nconst texteConserve = (v, contexte) => sansIdentite(v, contexte).replace(RE_UUID_G, '[identifiant]');\n// INT-X1 : delta sans identité, SAUF les deux emplacements où le conducteur écrit la fiche scellée et la relit au tour suivant (étanchéité) :\n// « fiche » d'un élément et « valeur » du fait « fiche_active ». Gardés seulement s'ils valent la constante serveur contexte.fiche ;\n// masqués, l'état entier était écarté au tour suivant (« etancheite:etat_autre_fiche »). Partout ailleurs la fiche reste masquée.\nfunction deltaSansIdentite(delta, contexte) {\n  const masque = JSON.parse(sansIdentite(JSON.stringify(delta), contexte));\n  const fiche = typeof contexte.fiche === 'string' && RE_UUID.test(contexte.fiche) ? contexte.fiche.toLowerCase() : null;\n  const estLaFiche = v => fiche !== null && typeof v === 'string' && v.toLowerCase() === fiche;\n  delta.forEach((op, i) => {\n    if (estLaFiche(op.fiche)) masque[i].fiche = fiche;\n    if (op.op === 'fait' && op.cle === 'fiche_active' && estLaFiche(op.valeur)) masque[i].valeur = fiche;\n  });\n  return masque;\n}\n\n// Clé d'idempotence : même message pour la même version d'état = même tour. Après validation la version change.\nfunction cleMessage(version, message) {\n  const h = graine => { let x = graine >>> 0; for (let i = 0; i < message.length; i++) { x ^= message.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x.toString(16).padStart(8, '0'); };\n  return 'v' + version + '-' + message.length + '-' + h(2166136261) + h(3735928559);\n}\n\nconst lignesUtiles = lignes => Array.isArray(lignes) ? lignes.filter(x => isObj(x) && Object.keys(x).length) : null;\nfunction json(v) { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return undefined; } }\n// Rendu d'une fonction de 03 : une ligne { r: jsonb }. Toute autre forme (erreur de nœud comprise) : null.\nfunction retourFonction(lignes) {\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return null;\n  const r = json(l[0].r);\n  return isObj(r) && typeof r.resultat === 'string' ? r : null;\n}\nconst entier = v => Number.isInteger(v) && v >= 0;\nconst tourId = v => Number.isInteger(v) && v > 0;\n\nfunction preparerLecture(contexte) {\n  const d = defautContexte(contexte);\n  return d ? refus(d) : requete('lire', [contexte.session_id, contexte.membre, HISTORIQUE_MAX]);\n}\nfunction interpreterLecture(lignes) {\n  const non = { ok: false, motif: 'lecture_impossible', lecture: null };\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return non;\n  const version = Number(l[0].version), depense = Number(l[0].depense_usd), historique = json(l[0].historique);\n  if (l[0].version === null || l[0].version === undefined || !entier(version) || !Array.isArray(historique) || !historique.every(isObj)\n    || l[0].depense_usd === null || l[0].depense_usd === undefined || !Number.isFinite(depense) || depense < 0 || typeof l[0].cout_inconnu !== 'boolean') return non;\n  return { ok: true, motif: null, lecture: { version, historique: copie(historique), depense_usd: depense, cout_inconnu: l[0].cout_inconnu } };\n}\n// Historique au format du conducteur (CC-1/CC-2 §3). Réponses VIDÉES sauf ouverture explicite (K3 : un texte validé peut porter des contacts).\nfunction historiqueConducteur(rangs, avecReponses) {\n  return (Array.isArray(rangs) ? rangs : []).filter(isObj).slice(-HISTORIQUE_MAX).map(h => ({\n    message: String(h.message || ''), reponse: avecReponses === true ? String(h.reponse || '').slice(0, 1500) : '',\n    type_reponse: h.ui_type || null, registre: h.domaine || null, tour_id: Number(h.id) || null }));\n}\n\nfunction preparerReservation(contexte, demande) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(demande) || typeof demande.message !== 'string' || demande.message.trim() === '' || demande.message.length > 3000) return refus('message_invalide');\n  if (typeof demande.client_msg_id !== 'string' || !RE_CLE.test(demande.client_msg_id)) return refus('client_msg_id_invalide');\n  return requete('reserver', [contexte.session_id, contexte.membre, demande.client_msg_id, texteConserve(demande.message, contexte), BAIL_S, ATTENTE_MAX_S]);\n}\n// Vaut pour tour_reserver et tour_tenter.\nfunction interpreterReservation(lignes) {\n  const r = retourFonction(lignes);\n  const illisible = { etape: 'illisible' };\n  if (!r) return illisible;\n  switch (r.resultat) {\n    case 'reserve':\n      if (!tourId(r.tour_id) || typeof r.jeton !== 'string' || !RE_UUID.test(r.jeton) || !entier(r.version) || !isObj(r.session)) return illisible;\n      return { etape: 'reserve', tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session) };\n    case 'en_attente': return tourId(r.tour_id) ? { etape: 'en_attente', tour_id: r.tour_id, devant: r.devant } : illisible;\n    case 'doublon_termine': return { etape: 'doublon_termine', tour_id: r.tour_id, reponse: typeof r.reponse === 'string' ? r.reponse : null };\n    case 'doublon_en_cours': return { etape: 'doublon_en_cours', tour_id: r.tour_id };\n    default: return { etape: 'sans_suite', resultat: RE_CODE.test(r.resultat) ? r.resultat : 'inconnu' };\n  }\n}\n\nfunction surTour(nom, contexte, tour_id, suite) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  return requete(nom, [contexte.session_id, tour_id, ...(suite || [])]);\n}\nconst preparerTentative = (contexte, tour_id) => surTour('tenter', contexte, tour_id, [BAIL_S, ATTENTE_MAX_S]);\nconst preparerAbandon = (contexte, tour_id) => surTour('abandonner', contexte, tour_id);\nfunction preparerLiberation(contexte, reservation) {\n  if (!isObj(reservation) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  return surTour('liberer', contexte, reservation.tour_id, [reservation.jeton]);\n}\n// fiche : fiche scellée côté serveur (constante), jamais tirée du message.\nfunction preparerInscriptionFiche(contexte, tour_id, fiche) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  if (typeof fiche !== 'string' || !RE_UUID.test(fiche)) return refus('fiche_invalide');\n  return requete('inscrire_fiche', [contexte.session_id, tour_id, contexte.membre, fiche.toLowerCase()]);\n}\n\n// Journal du tour (tour_valider, p_journal) : codes courts et mesures seulement. Ni « lecture », ni « plan », ni texte, ni identité.\nfunction journalReduit(j) {\n  const o = isObj(j) ? j : {};\n  const code = v => typeof v === 'string' && RE_CODE.test(v) && !RE_UUID.test(v) ? v : undefined;\n  const r = {};\n  for (const k of ['methode', 'domaine', 'ui_type', 'moteur']) if (code(o[k])) r[k] = o[k];\n  if (entier(o.duree_ms) && o.duree_ms < 2147483647) r.duree_ms = o.duree_ms;\n  if (Array.isArray(o.appels)) r.appels = o.appels.filter(isObj).slice(0, 40).map(a => {\n    const x = {};\n    for (const k of ['type', 'capacite', 'statut']) if (code(a[k])) x[k] = a[k];\n    for (const k of ['duree_ms', 'appels_llm', 'cout_usd']) if (typeof a[k] === 'number' && Number.isFinite(a[k]) && a[k] >= 0) x[k] = a[k];\n    if (a.cout_inconnu === true) x.cout_inconnu = true;\n    return x;\n  });\n  return r;\n}\n// resultat : { delta, reponse, journal? }. Le delta est validé et fusionné par la base (engine.session_fusionner).\nfunction preparerValidation(contexte, reservation, resultat) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(reservation) || !tourId(reservation.tour_id) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  if (!isObj(resultat) || typeof resultat.reponse !== 'string') return refus('resultat_invalide');\n  const delta = resultat.delta === undefined || resultat.delta === null ? [] : resultat.delta;\n  if (!Array.isArray(delta) || !delta.every(op => isObj(op) && typeof op.op === 'string')) return refus('delta_invalide');\n  let texte;\n  try { texte = JSON.stringify(deltaSansIdentite(delta, contexte)); } catch (e) { return refus('delta_invalide'); }\n  return requete('valider', [contexte.session_id, reservation.tour_id, reservation.jeton, texte, texteConserve(resultat.reponse, contexte), JSON.stringify(journalReduit(resultat.journal))]);\n}\n\nconst nonApplique = (motif, message) => ({ applique: false, version: null, motif, message_joueur: message || MESSAGES.non_enregistre, rejouer: false });\nfunction interpreterValidation(lignes, reservation) {\n  const r = retourFonction(lignes);\n  if (!r || !isObj(reservation) || r.tour_id !== reservation.tour_id) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  if (r.resultat === 'perime') return nonApplique('tour_perime', MESSAGES.tour_perime);\n  if (r.resultat !== 'valide' || !entier(r.version)) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  return { applique: true, version: r.version, motif: null, message_joueur: null, rejouer: false };\n}\n// « libere », « abandonne », « inscrite », « sans_effet », « refuse » ; null si la réponse est illisible.\nfunction interpreterGeste(lignes) { const r = retourFonction(lignes); return r ? r.resultat : null; }\n\nfunction preparerPurge(jours = RETENTION_MAX_JOURS) {\n  if (!Number.isInteger(jours) || jours < 1 || jours > RETENTION_MAX_JOURS) return refus('duree_hors_limite');\n  return requete('purger', [jours]);\n}\n\n// Un tour complet. depot.executer(requete) -> lignes. appeler({ tour_id, jeton, version, session, historique, message }) -> resultat\n// ({ delta, reponse, journal }) : reçoit une copie, jamais le dépôt. Un seul appel : ni rejeu de l'appel, ni rejeu d'une écriture.\nasync function traiterTour({ depot, contexte, message, appeler, attendre, essais = 1, fiche, avecReponses }) {\n  const sans = (motif, texte, extra) => ({ ...nonApplique(motif, texte || MESSAGES.non_traite), appele: false, resultat: null, ...(extra || {}) });\n  const jouer = async r => { if (r.refus) return null; try { return await depot.executer(r.requete); } catch (e) { return null; } };\n  const p = preparerLecture(contexte);\n  if (p.refus) return sans(p.refus);\n  const l = interpreterLecture(await jouer(p));\n  if (!l.ok) return sans(l.motif);\n  if (typeof message !== 'string') return sans('message_invalide');\n  const res = preparerReservation(contexte, { message, client_msg_id: cleMessage(l.lecture.version, message) });\n  if (res.refus) return sans(res.refus);\n  let r = interpreterReservation(await jouer(res));\n  for (let i = 0; r.etape === 'en_attente' && i < essais; i++) {\n    if (attendre) await attendre();\n    r = interpreterReservation(await jouer(preparerTentative(contexte, r.tour_id)));\n  }\n  if (r.etape === 'en_attente') { await jouer(preparerAbandon(contexte, r.tour_id)); return sans('occupe', MESSAGES.occupe); }\n  if (r.etape === 'doublon_en_cours') return sans('doublon_en_cours', MESSAGES.doublon_en_cours);\n  if (r.etape === 'doublon_termine') return sans('doublon_termine', null, { message_joueur: null, reponse_anterieure: r.reponse });\n  if (r.etape !== 'reserve') return sans('reservation_impossible');\n  const liberer = async () => interpreterGeste(await jouer(preparerLiberation(contexte, r)));\n  if (fiche !== undefined && fiche !== null) {\n    const f = preparerInscriptionFiche(contexte, r.tour_id, fiche);\n    const g = f.refus ? null : interpreterGeste(await jouer(f));\n    if (g !== 'inscrite' && g !== 'sans_effet') return sans('fiche_non_inscrite', null, { liberation: await liberer() });\n  }\n  let resultat;\n  try {\n    resultat = await appeler({ tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session), historique: historiqueConducteur(l.lecture.historique, avecReponses), message });\n  } catch (e) { return { ...sans('appel_en_echec'), appele: true, liberation: await liberer() }; }\n  const v = preparerValidation(contexte, r, resultat);\n  if (v.refus) return { ...sans(v.refus), appele: true, resultat, liberation: await liberer() };\n  // Écriture non confirmée : ni rejeu ni libération (l'état est inconnu) ; le bail expire de lui-même.\n  return { ...interpreterValidation(await jouer(v), r), appele: true, resultat };\n}\n\nmodule.exports = { VERSION_ETAT, BAIL_S, ATTENTE_MAX_S, HISTORIQUE_MAX, RETENTION_MAX_JOURS, REQUETES, MESSAGES, cleMessage, texteConserve,\n  preparerLecture, interpreterLecture, historiqueConducteur, preparerReservation, interpreterReservation, preparerTentative, preparerAbandon, preparerLiberation,\n  preparerInscriptionFiche, journalReduit, preparerValidation, interpreterValidation, interpreterGeste, preparerPurge, traiterTour };\nreturn module.exports; })();\n// ---- module d état : fin ----\nconst p = $('Paramètres pilote').first().json;\nconst t = $input.all().map(i => i.json).find(r => r && r.motif === 'gpt-6.2-sol');\nconst n = v => (v === null || v === undefined || v === '' ? NaN : Number(v));\nif (!t || !(n(t.entree) > 0) || !(n(t.sortie) > 0) || !(n(t.cache_lecture) >= 0) || !(n(t.cache_ecriture) > 0)) {\n  return [{ json: { pret: false, fin: { motif: 'tarif_absent', texte: ETAT.MESSAGES.non_traite } } }];\n}\nconst tarif = { entree: n(t.entree), sortie: n(t.sortie), cache_lu: n(t.cache_lecture), cache_ecrit: n(t.cache_ecriture) };\n// INT-COR : plancher CERTAIN de la réservation « pire cas » de la garde gelée avant une rédaction (appel prévu + reprise possible) :\n// (2 x N x TIN + SORTIE x TIN + 2 x SORTIE x tarif de sortie) / 1e6, TIN = max(entrée, cache écrit), SORTIE = 4000 (imposé par la garde).\n// N (taille estimée de la requête, > 0) et le coût de la lecture des filtres ne sont pas connus ici : plancher pris à N = 0, sans les filtres.\n// Au plancher ou en dessous, aucune rédaction ne peut passer : refus avant toute réservation et tout appel payant. Au-dessus : NON garanti.\nconst SORTIE_GARDE = 4000;\nconst plancher = (SORTIE_GARDE * Math.max(tarif.entree, tarif.cache_ecrit) + 2 * SORTIE_GARDE * tarif.sortie) / 1e6;\nif (!(p.reglages.plafond_tour_usd > plancher)) {\n  return [{ json: { pret: false, fin: { motif: 'plafond_tour_sous_la_reservation', texte: ETAT.MESSAGES.non_traite } } }];\n}\n// INT-X1 (INT-D3) : tarif des appels de modèle indirects, indexé par l'identifiant exact du modèle. Absent ou illisible : rien n'est ajouté,\n// et « Appels » refuse l'appel du Calendrier (tarif_indirect_absent) avant toute dépense. Aucun tarif n'est supposé.\n// AV-GARDES O-B : le nom exact rendu par le fournisseur, s'il est déclaré, est tarifé par SA ligne ; aucune correspondance par préfixe, aucun tarif recopié.\nconst tarifs_indirects = {};\nfor (const nom of [p.reglages.modele_filtres, p.reglages.modele_filtres_rendu].filter(v => typeof v === 'string' && v !== '')) {\n  const ti = $input.all().map(i => i.json).find(r => r && r.motif === nom);\n  if (ti && n(ti.entree) > 0 && n(ti.sortie) > 0) tarifs_indirects[nom] = { entree: n(ti.entree), sortie: n(ti.sortie) };\n}\nreturn [{ json: { pret: true, tarif, tarifs_indirects, requete: ETAT.preparerLecture(p.contexte).requete } }];"
+      },
+      "id": "int-d7-5",
+      "name": "Préparer la lecture",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "int-d7-6-c",
+              "leftValue": "={{ $json.pret === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "int-d7-6",
+      "name": "Tarif lu ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select coalesce((select version from engine.orch_etat where session_id = $1), 0) as version,\n  coalesce((select jsonb_agg(to_jsonb(h) order by h.id) from (\n    select id, message, reponse, domaine, ui_type from engine.orch_tours\n     where session_id = $1 and membre_id = $2 and statut = 'termine' order by id desc limit $3::int) h), '[]'::jsonb) as historique,\n  coalesce((select sum((a->>'cout_usd')::numeric) from engine.orch_tours t\n     cross join lateral jsonb_array_elements(case when jsonb_typeof(t.appels) = 'array' then t.appels else '[]'::jsonb end) a\n     where t.membre_id = $2), 0) as depense_usd,\n  exists (select 1 from engine.orch_tours t where t.session_id = $1 and t.membre_id = $2 and t.appels @> '[{\"cout_inconnu\": true}]'::jsonb) as cout_inconnu",
+        "options": {
+          "queryReplacement": "={{ $json.requete.params }}"
+        }
+      },
+      "id": "int-d7-7",
+      "name": "Lire l'état",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1540,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "A_RENSEIGNER_ID_IDENTIFIANT_ENGINE",
+          "name": "A_RENSEIGNER_IDENTIFIANT_EOS_nils_engine"
+        }
+      },
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// INT-D7 — État lu (version, historique, dépense) : garde de budget, puis réservation du tour (engine.tour_reserver).\n// ---- module d état repris tel quel (engine/passerelle/etat/adaptateur_etat.js) : début ----\nconst ETAT = (() => { const module = { exports: {} };\n// NILS — INT-V11 : état conversationnel UNIQUE sur la migration 03 de CORE (non appliquée) : tables engine.orch_etat et engine.orch_tours,\n// fonctions engine.tour_reserver, tour_tenter, tour_valider, tour_liberer, tour_abandonner, tour_inscrire_fiche (réponses inchangées).\n// Remplace le repli INT-D4 : engine.etat, engine.sessions, engine.journal et engine.traces ne sont ni lus ni écrits ici.\n// Module CommonJS sans dépendance ni réseau. Les fonctions « preparer* » et « interpreter* » sont pures ; la base est exécutée par l'appelant.\n'use strict';\nconst VERSION_ETAT = 'nils.passerelle.etat@2-tours';\nconst BAIL_S = 75;                 // valeurs par défaut de la migration 03\nconst ATTENTE_MAX_S = 90;\nconst HISTORIQUE_MAX = 6;\nconst RETENTION_MAX_JOURS = 30;    // K4\n\n// Requêtes paramétrées. Jamais exécutées sur une base à ce jour. « lire » ne fait que lire ; toute écriture passe par les fonctions de 03.\nconst REQUETES = Object.freeze({\n  lire: `select coalesce((select version from engine.orch_etat where session_id = $1), 0) as version,\n  coalesce((select jsonb_agg(to_jsonb(h) order by h.id) from (\n    select id, message, reponse, domaine, ui_type from engine.orch_tours\n     where session_id = $1 and membre_id = $2 and statut = 'termine' order by id desc limit $3::int) h), '[]'::jsonb) as historique,\n  coalesce((select sum((a->>'cout_usd')::numeric) from engine.orch_tours t\n     cross join lateral jsonb_array_elements(case when jsonb_typeof(t.appels) = 'array' then t.appels else '[]'::jsonb end) a\n     where t.membre_id = $2), 0) as depense_usd,\n  exists (select 1 from engine.orch_tours t where t.session_id = $1 and t.membre_id = $2 and t.appels @> '[{\"cout_inconnu\": true}]'::jsonb) as cout_inconnu`,\n  reserver: 'select engine.tour_reserver($1, $2, $3, $4, $5::int, $6::int) as r',\n  tenter: 'select engine.tour_tenter($1, $2::bigint, $3::int, $4::int) as r',\n  valider: 'select engine.tour_valider($1, $2::bigint, $3::uuid, $4::jsonb, $5, $6::jsonb) as r',\n  liberer: 'select engine.tour_liberer($1, $2::bigint, $3::uuid) as r',\n  abandonner: 'select engine.tour_abandonner($1, $2::bigint) as r',\n  inscrire_fiche: 'select engine.tour_inscrire_fiche($1, $2::bigint, $3, $4) as r',\n  purger: 'select engine.purger($1::int) as r',\n});\n\nconst MESSAGES = Object.freeze({\n  occupe: 'Un message précédent est encore en cours de traitement : celui-ci n’a pas été traité.',\n  doublon_en_cours: 'Ce message est déjà en cours de traitement.',\n  tour_perime: 'Ce tour a expiré ou a été remplacé : cette réponse n’a pas été enregistrée.',\n  ecriture_incertaine: 'L’enregistrement de cette réponse n’a pas pu être confirmé.',\n  non_enregistre: 'Cette réponse n’a pas été enregistrée.',\n  non_traite: 'Ce message n’a pas pu être traité.',\n});\n\nconst isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);\nconst copie = v => JSON.parse(JSON.stringify(v));\nconst RE_MEMBRE = /^[A-Za-z0-9_.@:-]{1,80}$/;   // même forme que la Passerelle pour un membre EOS\nconst RE_SESSION = /^[A-Za-z0-9._:-]{8,80}$/;\nconst RE_CLE = /^[A-Za-z0-9._:-]{1,100}$/;\nconst RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst RE_UUID_G = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;\nconst RE_CODE = /^[A-Za-z0-9_.:@-]{1,60}$/;\n\nconst requete = (nom, params) => ({ requete: { nom, sql: REQUETES[nom], params }, refus: null });\nconst refus = motif => ({ requete: null, refus: motif });\n\n// contexte : { membre, session_id, masques? } ; « membre » est une constante serveur, jamais tirée du message ni d'un modèle.\n// « masques » : autres valeurs d'identité (l'alias) à ne jamais écrire dans un texte conservé.\nfunction defautContexte(c) {\n  if (!isObj(c) || typeof c.membre !== 'string' || !RE_MEMBRE.test(c.membre)) return 'membre_invalide';\n  if (typeof c.session_id !== 'string' || !RE_SESSION.test(c.session_id)) return 'session_invalide';\n  // Session conversationnelle distincte de la session d'identité (INT-CONV §6, CC-1/CC-2 §3).\n  const identites = [c.membre, ...(Array.isArray(c.masques) ? c.masques : [])].filter(v => typeof v === 'string' && v !== '');\n  if (/^fz-/i.test(c.session_id) || identites.some(v => c.session_id.toLowerCase().includes(v.toLowerCase()))) return 'session_porte_identite';\n  return null;\n}\n\nconst echapper = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nfunction sansIdentite(texte, contexte) {\n  let t = texte;\n  for (const v of [...(Array.isArray(contexte.masques) ? contexte.masques : []), contexte.membre]) {\n    if (typeof v === 'string' && v !== '') t = t.replace(new RegExp(echapper(v), 'gi'), '[identifiant]');\n  }\n  return t;\n}\n// K3 : textes conservés (message, réponse) sans identité ni identifiant.\nconst texteConserve = (v, contexte) => sansIdentite(v, contexte).replace(RE_UUID_G, '[identifiant]');\n// INT-X1 : delta sans identité, SAUF les deux emplacements où le conducteur écrit la fiche scellée et la relit au tour suivant (étanchéité) :\n// « fiche » d'un élément et « valeur » du fait « fiche_active ». Gardés seulement s'ils valent la constante serveur contexte.fiche ;\n// masqués, l'état entier était écarté au tour suivant (« etancheite:etat_autre_fiche »). Partout ailleurs la fiche reste masquée.\nfunction deltaSansIdentite(delta, contexte) {\n  const masque = JSON.parse(sansIdentite(JSON.stringify(delta), contexte));\n  const fiche = typeof contexte.fiche === 'string' && RE_UUID.test(contexte.fiche) ? contexte.fiche.toLowerCase() : null;\n  const estLaFiche = v => fiche !== null && typeof v === 'string' && v.toLowerCase() === fiche;\n  delta.forEach((op, i) => {\n    if (estLaFiche(op.fiche)) masque[i].fiche = fiche;\n    if (op.op === 'fait' && op.cle === 'fiche_active' && estLaFiche(op.valeur)) masque[i].valeur = fiche;\n  });\n  return masque;\n}\n\n// Clé d'idempotence : même message pour la même version d'état = même tour. Après validation la version change.\nfunction cleMessage(version, message) {\n  const h = graine => { let x = graine >>> 0; for (let i = 0; i < message.length; i++) { x ^= message.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x.toString(16).padStart(8, '0'); };\n  return 'v' + version + '-' + message.length + '-' + h(2166136261) + h(3735928559);\n}\n\nconst lignesUtiles = lignes => Array.isArray(lignes) ? lignes.filter(x => isObj(x) && Object.keys(x).length) : null;\nfunction json(v) { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return undefined; } }\n// Rendu d'une fonction de 03 : une ligne { r: jsonb }. Toute autre forme (erreur de nœud comprise) : null.\nfunction retourFonction(lignes) {\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return null;\n  const r = json(l[0].r);\n  return isObj(r) && typeof r.resultat === 'string' ? r : null;\n}\nconst entier = v => Number.isInteger(v) && v >= 0;\nconst tourId = v => Number.isInteger(v) && v > 0;\n\nfunction preparerLecture(contexte) {\n  const d = defautContexte(contexte);\n  return d ? refus(d) : requete('lire', [contexte.session_id, contexte.membre, HISTORIQUE_MAX]);\n}\nfunction interpreterLecture(lignes) {\n  const non = { ok: false, motif: 'lecture_impossible', lecture: null };\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return non;\n  const version = Number(l[0].version), depense = Number(l[0].depense_usd), historique = json(l[0].historique);\n  if (l[0].version === null || l[0].version === undefined || !entier(version) || !Array.isArray(historique) || !historique.every(isObj)\n    || l[0].depense_usd === null || l[0].depense_usd === undefined || !Number.isFinite(depense) || depense < 0 || typeof l[0].cout_inconnu !== 'boolean') return non;\n  return { ok: true, motif: null, lecture: { version, historique: copie(historique), depense_usd: depense, cout_inconnu: l[0].cout_inconnu } };\n}\n// Historique au format du conducteur (CC-1/CC-2 §3). Réponses VIDÉES sauf ouverture explicite (K3 : un texte validé peut porter des contacts).\nfunction historiqueConducteur(rangs, avecReponses) {\n  return (Array.isArray(rangs) ? rangs : []).filter(isObj).slice(-HISTORIQUE_MAX).map(h => ({\n    message: String(h.message || ''), reponse: avecReponses === true ? String(h.reponse || '').slice(0, 1500) : '',\n    type_reponse: h.ui_type || null, registre: h.domaine || null, tour_id: Number(h.id) || null }));\n}\n\nfunction preparerReservation(contexte, demande) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(demande) || typeof demande.message !== 'string' || demande.message.trim() === '' || demande.message.length > 3000) return refus('message_invalide');\n  if (typeof demande.client_msg_id !== 'string' || !RE_CLE.test(demande.client_msg_id)) return refus('client_msg_id_invalide');\n  return requete('reserver', [contexte.session_id, contexte.membre, demande.client_msg_id, texteConserve(demande.message, contexte), BAIL_S, ATTENTE_MAX_S]);\n}\n// Vaut pour tour_reserver et tour_tenter.\nfunction interpreterReservation(lignes) {\n  const r = retourFonction(lignes);\n  const illisible = { etape: 'illisible' };\n  if (!r) return illisible;\n  switch (r.resultat) {\n    case 'reserve':\n      if (!tourId(r.tour_id) || typeof r.jeton !== 'string' || !RE_UUID.test(r.jeton) || !entier(r.version) || !isObj(r.session)) return illisible;\n      return { etape: 'reserve', tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session) };\n    case 'en_attente': return tourId(r.tour_id) ? { etape: 'en_attente', tour_id: r.tour_id, devant: r.devant } : illisible;\n    case 'doublon_termine': return { etape: 'doublon_termine', tour_id: r.tour_id, reponse: typeof r.reponse === 'string' ? r.reponse : null };\n    case 'doublon_en_cours': return { etape: 'doublon_en_cours', tour_id: r.tour_id };\n    default: return { etape: 'sans_suite', resultat: RE_CODE.test(r.resultat) ? r.resultat : 'inconnu' };\n  }\n}\n\nfunction surTour(nom, contexte, tour_id, suite) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  return requete(nom, [contexte.session_id, tour_id, ...(suite || [])]);\n}\nconst preparerTentative = (contexte, tour_id) => surTour('tenter', contexte, tour_id, [BAIL_S, ATTENTE_MAX_S]);\nconst preparerAbandon = (contexte, tour_id) => surTour('abandonner', contexte, tour_id);\nfunction preparerLiberation(contexte, reservation) {\n  if (!isObj(reservation) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  return surTour('liberer', contexte, reservation.tour_id, [reservation.jeton]);\n}\n// fiche : fiche scellée côté serveur (constante), jamais tirée du message.\nfunction preparerInscriptionFiche(contexte, tour_id, fiche) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  if (typeof fiche !== 'string' || !RE_UUID.test(fiche)) return refus('fiche_invalide');\n  return requete('inscrire_fiche', [contexte.session_id, tour_id, contexte.membre, fiche.toLowerCase()]);\n}\n\n// Journal du tour (tour_valider, p_journal) : codes courts et mesures seulement. Ni « lecture », ni « plan », ni texte, ni identité.\nfunction journalReduit(j) {\n  const o = isObj(j) ? j : {};\n  const code = v => typeof v === 'string' && RE_CODE.test(v) && !RE_UUID.test(v) ? v : undefined;\n  const r = {};\n  for (const k of ['methode', 'domaine', 'ui_type', 'moteur']) if (code(o[k])) r[k] = o[k];\n  if (entier(o.duree_ms) && o.duree_ms < 2147483647) r.duree_ms = o.duree_ms;\n  if (Array.isArray(o.appels)) r.appels = o.appels.filter(isObj).slice(0, 40).map(a => {\n    const x = {};\n    for (const k of ['type', 'capacite', 'statut']) if (code(a[k])) x[k] = a[k];\n    for (const k of ['duree_ms', 'appels_llm', 'cout_usd']) if (typeof a[k] === 'number' && Number.isFinite(a[k]) && a[k] >= 0) x[k] = a[k];\n    if (a.cout_inconnu === true) x.cout_inconnu = true;\n    return x;\n  });\n  return r;\n}\n// resultat : { delta, reponse, journal? }. Le delta est validé et fusionné par la base (engine.session_fusionner).\nfunction preparerValidation(contexte, reservation, resultat) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(reservation) || !tourId(reservation.tour_id) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  if (!isObj(resultat) || typeof resultat.reponse !== 'string') return refus('resultat_invalide');\n  const delta = resultat.delta === undefined || resultat.delta === null ? [] : resultat.delta;\n  if (!Array.isArray(delta) || !delta.every(op => isObj(op) && typeof op.op === 'string')) return refus('delta_invalide');\n  let texte;\n  try { texte = JSON.stringify(deltaSansIdentite(delta, contexte)); } catch (e) { return refus('delta_invalide'); }\n  return requete('valider', [contexte.session_id, reservation.tour_id, reservation.jeton, texte, texteConserve(resultat.reponse, contexte), JSON.stringify(journalReduit(resultat.journal))]);\n}\n\nconst nonApplique = (motif, message) => ({ applique: false, version: null, motif, message_joueur: message || MESSAGES.non_enregistre, rejouer: false });\nfunction interpreterValidation(lignes, reservation) {\n  const r = retourFonction(lignes);\n  if (!r || !isObj(reservation) || r.tour_id !== reservation.tour_id) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  if (r.resultat === 'perime') return nonApplique('tour_perime', MESSAGES.tour_perime);\n  if (r.resultat !== 'valide' || !entier(r.version)) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  return { applique: true, version: r.version, motif: null, message_joueur: null, rejouer: false };\n}\n// « libere », « abandonne », « inscrite », « sans_effet », « refuse » ; null si la réponse est illisible.\nfunction interpreterGeste(lignes) { const r = retourFonction(lignes); return r ? r.resultat : null; }\n\nfunction preparerPurge(jours = RETENTION_MAX_JOURS) {\n  if (!Number.isInteger(jours) || jours < 1 || jours > RETENTION_MAX_JOURS) return refus('duree_hors_limite');\n  return requete('purger', [jours]);\n}\n\n// Un tour complet. depot.executer(requete) -> lignes. appeler({ tour_id, jeton, version, session, historique, message }) -> resultat\n// ({ delta, reponse, journal }) : reçoit une copie, jamais le dépôt. Un seul appel : ni rejeu de l'appel, ni rejeu d'une écriture.\nasync function traiterTour({ depot, contexte, message, appeler, attendre, essais = 1, fiche, avecReponses }) {\n  const sans = (motif, texte, extra) => ({ ...nonApplique(motif, texte || MESSAGES.non_traite), appele: false, resultat: null, ...(extra || {}) });\n  const jouer = async r => { if (r.refus) return null; try { return await depot.executer(r.requete); } catch (e) { return null; } };\n  const p = preparerLecture(contexte);\n  if (p.refus) return sans(p.refus);\n  const l = interpreterLecture(await jouer(p));\n  if (!l.ok) return sans(l.motif);\n  if (typeof message !== 'string') return sans('message_invalide');\n  const res = preparerReservation(contexte, { message, client_msg_id: cleMessage(l.lecture.version, message) });\n  if (res.refus) return sans(res.refus);\n  let r = interpreterReservation(await jouer(res));\n  for (let i = 0; r.etape === 'en_attente' && i < essais; i++) {\n    if (attendre) await attendre();\n    r = interpreterReservation(await jouer(preparerTentative(contexte, r.tour_id)));\n  }\n  if (r.etape === 'en_attente') { await jouer(preparerAbandon(contexte, r.tour_id)); return sans('occupe', MESSAGES.occupe); }\n  if (r.etape === 'doublon_en_cours') return sans('doublon_en_cours', MESSAGES.doublon_en_cours);\n  if (r.etape === 'doublon_termine') return sans('doublon_termine', null, { message_joueur: null, reponse_anterieure: r.reponse });\n  if (r.etape !== 'reserve') return sans('reservation_impossible');\n  const liberer = async () => interpreterGeste(await jouer(preparerLiberation(contexte, r)));\n  if (fiche !== undefined && fiche !== null) {\n    const f = preparerInscriptionFiche(contexte, r.tour_id, fiche);\n    const g = f.refus ? null : interpreterGeste(await jouer(f));\n    if (g !== 'inscrite' && g !== 'sans_effet') return sans('fiche_non_inscrite', null, { liberation: await liberer() });\n  }\n  let resultat;\n  try {\n    resultat = await appeler({ tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session), historique: historiqueConducteur(l.lecture.historique, avecReponses), message });\n  } catch (e) { return { ...sans('appel_en_echec'), appele: true, liberation: await liberer() }; }\n  const v = preparerValidation(contexte, r, resultat);\n  if (v.refus) return { ...sans(v.refus), appele: true, resultat, liberation: await liberer() };\n  // Écriture non confirmée : ni rejeu ni libération (l'état est inconnu) ; le bail expire de lui-même.\n  return { ...interpreterValidation(await jouer(v), r), appele: true, resultat };\n}\n\nmodule.exports = { VERSION_ETAT, BAIL_S, ATTENTE_MAX_S, HISTORIQUE_MAX, RETENTION_MAX_JOURS, REQUETES, MESSAGES, cleMessage, texteConserve,\n  preparerLecture, interpreterLecture, historiqueConducteur, preparerReservation, interpreterReservation, preparerTentative, preparerAbandon, preparerLiberation,\n  preparerInscriptionFiche, journalReduit, preparerValidation, interpreterValidation, interpreterGeste, preparerPurge, traiterTour };\nreturn module.exports; })();\n// ---- module d état : fin ----\nconst p = $('Paramètres pilote').first().json;\nconst non = (motif, texte) => [{ json: { pret: false, fin: { motif, texte: texte || ETAT.MESSAGES.non_traite } } }];\nconst l = ETAT.interpreterLecture($input.all().map(i => i.json));\nif (!l.ok) return non(l.motif);\nif (l.lecture.cout_inconnu) return non('cout_inconnu', 'Le coût d’un tour précédent n’est pas connu : cette conversation est arrêtée.');\nconst restant = p.reglages.enveloppe_usd - l.lecture.depense_usd;\nif (!(restant > 0.05)) return non('enveloppe_epuisee', 'L’enveloppe de dépense est épuisée.');\nconst client_msg_id = ETAT.cleMessage(l.lecture.version, p.message);\nconst r = ETAT.preparerReservation(p.contexte, { message: p.message, client_msg_id });\nif (r.refus) return non(r.refus);\nreturn [{ json: { pret: true, client_msg_id, restant_usd: restant, plafond_usd: Math.min(p.reglages.plafond_tour_usd, restant),\n  historique: ETAT.historiqueConducteur(l.lecture.historique, p.reglages.historique_reponses), requete: r.requete } }];"
+      },
+      "id": "int-d7-8",
+      "name": "Préparer la réservation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "int-d7-9-c",
+              "leftValue": "={{ $json.pret === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "int-d7-9",
+      "name": "Réserver ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select engine.tour_reserver($1, $2, $3, $4, $5::int, $6::int) as r",
+        "options": {
+          "queryReplacement": "={{ $json.requete.params }}"
+        }
+      },
+      "id": "int-d7-10",
+      "name": "Réserver le tour",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2200,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "A_RENSEIGNER_ID_IDENTIFIANT_ENGINE",
+          "name": "A_RENSEIGNER_IDENTIFIANT_EOS_nils_engine"
+        }
+      },
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// INT-D7 — Réponse de engine.tour_reserver : réservé, en file (abandonné : un message à la fois par ce panneau), doublon, ou refus.\n// ---- module d état repris tel quel (engine/passerelle/etat/adaptateur_etat.js) : début ----\nconst ETAT = (() => { const module = { exports: {} };\n// NILS — INT-V11 : état conversationnel UNIQUE sur la migration 03 de CORE (non appliquée) : tables engine.orch_etat et engine.orch_tours,\n// fonctions engine.tour_reserver, tour_tenter, tour_valider, tour_liberer, tour_abandonner, tour_inscrire_fiche (réponses inchangées).\n// Remplace le repli INT-D4 : engine.etat, engine.sessions, engine.journal et engine.traces ne sont ni lus ni écrits ici.\n// Module CommonJS sans dépendance ni réseau. Les fonctions « preparer* » et « interpreter* » sont pures ; la base est exécutée par l'appelant.\n'use strict';\nconst VERSION_ETAT = 'nils.passerelle.etat@2-tours';\nconst BAIL_S = 75;                 // valeurs par défaut de la migration 03\nconst ATTENTE_MAX_S = 90;\nconst HISTORIQUE_MAX = 6;\nconst RETENTION_MAX_JOURS = 30;    // K4\n\n// Requêtes paramétrées. Jamais exécutées sur une base à ce jour. « lire » ne fait que lire ; toute écriture passe par les fonctions de 03.\nconst REQUETES = Object.freeze({\n  lire: `select coalesce((select version from engine.orch_etat where session_id = $1), 0) as version,\n  coalesce((select jsonb_agg(to_jsonb(h) order by h.id) from (\n    select id, message, reponse, domaine, ui_type from engine.orch_tours\n     where session_id = $1 and membre_id = $2 and statut = 'termine' order by id desc limit $3::int) h), '[]'::jsonb) as historique,\n  coalesce((select sum((a->>'cout_usd')::numeric) from engine.orch_tours t\n     cross join lateral jsonb_array_elements(case when jsonb_typeof(t.appels) = 'array' then t.appels else '[]'::jsonb end) a\n     where t.membre_id = $2), 0) as depense_usd,\n  exists (select 1 from engine.orch_tours t where t.session_id = $1 and t.membre_id = $2 and t.appels @> '[{\"cout_inconnu\": true}]'::jsonb) as cout_inconnu`,\n  reserver: 'select engine.tour_reserver($1, $2, $3, $4, $5::int, $6::int) as r',\n  tenter: 'select engine.tour_tenter($1, $2::bigint, $3::int, $4::int) as r',\n  valider: 'select engine.tour_valider($1, $2::bigint, $3::uuid, $4::jsonb, $5, $6::jsonb) as r',\n  liberer: 'select engine.tour_liberer($1, $2::bigint, $3::uuid) as r',\n  abandonner: 'select engine.tour_abandonner($1, $2::bigint) as r',\n  inscrire_fiche: 'select engine.tour_inscrire_fiche($1, $2::bigint, $3, $4) as r',\n  purger: 'select engine.purger($1::int) as r',\n});\n\nconst MESSAGES = Object.freeze({\n  occupe: 'Un message précédent est encore en cours de traitement : celui-ci n’a pas été traité.',\n  doublon_en_cours: 'Ce message est déjà en cours de traitement.',\n  tour_perime: 'Ce tour a expiré ou a été remplacé : cette réponse n’a pas été enregistrée.',\n  ecriture_incertaine: 'L’enregistrement de cette réponse n’a pas pu être confirmé.',\n  non_enregistre: 'Cette réponse n’a pas été enregistrée.',\n  non_traite: 'Ce message n’a pas pu être traité.',\n});\n\nconst isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);\nconst copie = v => JSON.parse(JSON.stringify(v));\nconst RE_MEMBRE = /^[A-Za-z0-9_.@:-]{1,80}$/;   // même forme que la Passerelle pour un membre EOS\nconst RE_SESSION = /^[A-Za-z0-9._:-]{8,80}$/;\nconst RE_CLE = /^[A-Za-z0-9._:-]{1,100}$/;\nconst RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst RE_UUID_G = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;\nconst RE_CODE = /^[A-Za-z0-9_.:@-]{1,60}$/;\n\nconst requete = (nom, params) => ({ requete: { nom, sql: REQUETES[nom], params }, refus: null });\nconst refus = motif => ({ requete: null, refus: motif });\n\n// contexte : { membre, session_id, masques? } ; « membre » est une constante serveur, jamais tirée du message ni d'un modèle.\n// « masques » : autres valeurs d'identité (l'alias) à ne jamais écrire dans un texte conservé.\nfunction defautContexte(c) {\n  if (!isObj(c) || typeof c.membre !== 'string' || !RE_MEMBRE.test(c.membre)) return 'membre_invalide';\n  if (typeof c.session_id !== 'string' || !RE_SESSION.test(c.session_id)) return 'session_invalide';\n  // Session conversationnelle distincte de la session d'identité (INT-CONV §6, CC-1/CC-2 §3).\n  const identites = [c.membre, ...(Array.isArray(c.masques) ? c.masques : [])].filter(v => typeof v === 'string' && v !== '');\n  if (/^fz-/i.test(c.session_id) || identites.some(v => c.session_id.toLowerCase().includes(v.toLowerCase()))) return 'session_porte_identite';\n  return null;\n}\n\nconst echapper = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nfunction sansIdentite(texte, contexte) {\n  let t = texte;\n  for (const v of [...(Array.isArray(contexte.masques) ? contexte.masques : []), contexte.membre]) {\n    if (typeof v === 'string' && v !== '') t = t.replace(new RegExp(echapper(v), 'gi'), '[identifiant]');\n  }\n  return t;\n}\n// K3 : textes conservés (message, réponse) sans identité ni identifiant.\nconst texteConserve = (v, contexte) => sansIdentite(v, contexte).replace(RE_UUID_G, '[identifiant]');\n// INT-X1 : delta sans identité, SAUF les deux emplacements où le conducteur écrit la fiche scellée et la relit au tour suivant (étanchéité) :\n// « fiche » d'un élément et « valeur » du fait « fiche_active ». Gardés seulement s'ils valent la constante serveur contexte.fiche ;\n// masqués, l'état entier était écarté au tour suivant (« etancheite:etat_autre_fiche »). Partout ailleurs la fiche reste masquée.\nfunction deltaSansIdentite(delta, contexte) {\n  const masque = JSON.parse(sansIdentite(JSON.stringify(delta), contexte));\n  const fiche = typeof contexte.fiche === 'string' && RE_UUID.test(contexte.fiche) ? contexte.fiche.toLowerCase() : null;\n  const estLaFiche = v => fiche !== null && typeof v === 'string' && v.toLowerCase() === fiche;\n  delta.forEach((op, i) => {\n    if (estLaFiche(op.fiche)) masque[i].fiche = fiche;\n    if (op.op === 'fait' && op.cle === 'fiche_active' && estLaFiche(op.valeur)) masque[i].valeur = fiche;\n  });\n  return masque;\n}\n\n// Clé d'idempotence : même message pour la même version d'état = même tour. Après validation la version change.\nfunction cleMessage(version, message) {\n  const h = graine => { let x = graine >>> 0; for (let i = 0; i < message.length; i++) { x ^= message.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x.toString(16).padStart(8, '0'); };\n  return 'v' + version + '-' + message.length + '-' + h(2166136261) + h(3735928559);\n}\n\nconst lignesUtiles = lignes => Array.isArray(lignes) ? lignes.filter(x => isObj(x) && Object.keys(x).length) : null;\nfunction json(v) { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return undefined; } }\n// Rendu d'une fonction de 03 : une ligne { r: jsonb }. Toute autre forme (erreur de nœud comprise) : null.\nfunction retourFonction(lignes) {\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return null;\n  const r = json(l[0].r);\n  return isObj(r) && typeof r.resultat === 'string' ? r : null;\n}\nconst entier = v => Number.isInteger(v) && v >= 0;\nconst tourId = v => Number.isInteger(v) && v > 0;\n\nfunction preparerLecture(contexte) {\n  const d = defautContexte(contexte);\n  return d ? refus(d) : requete('lire', [contexte.session_id, contexte.membre, HISTORIQUE_MAX]);\n}\nfunction interpreterLecture(lignes) {\n  const non = { ok: false, motif: 'lecture_impossible', lecture: null };\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return non;\n  const version = Number(l[0].version), depense = Number(l[0].depense_usd), historique = json(l[0].historique);\n  if (l[0].version === null || l[0].version === undefined || !entier(version) || !Array.isArray(historique) || !historique.every(isObj)\n    || l[0].depense_usd === null || l[0].depense_usd === undefined || !Number.isFinite(depense) || depense < 0 || typeof l[0].cout_inconnu !== 'boolean') return non;\n  return { ok: true, motif: null, lecture: { version, historique: copie(historique), depense_usd: depense, cout_inconnu: l[0].cout_inconnu } };\n}\n// Historique au format du conducteur (CC-1/CC-2 §3). Réponses VIDÉES sauf ouverture explicite (K3 : un texte validé peut porter des contacts).\nfunction historiqueConducteur(rangs, avecReponses) {\n  return (Array.isArray(rangs) ? rangs : []).filter(isObj).slice(-HISTORIQUE_MAX).map(h => ({\n    message: String(h.message || ''), reponse: avecReponses === true ? String(h.reponse || '').slice(0, 1500) : '',\n    type_reponse: h.ui_type || null, registre: h.domaine || null, tour_id: Number(h.id) || null }));\n}\n\nfunction preparerReservation(contexte, demande) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(demande) || typeof demande.message !== 'string' || demande.message.trim() === '' || demande.message.length > 3000) return refus('message_invalide');\n  if (typeof demande.client_msg_id !== 'string' || !RE_CLE.test(demande.client_msg_id)) return refus('client_msg_id_invalide');\n  return requete('reserver', [contexte.session_id, contexte.membre, demande.client_msg_id, texteConserve(demande.message, contexte), BAIL_S, ATTENTE_MAX_S]);\n}\n// Vaut pour tour_reserver et tour_tenter.\nfunction interpreterReservation(lignes) {\n  const r = retourFonction(lignes);\n  const illisible = { etape: 'illisible' };\n  if (!r) return illisible;\n  switch (r.resultat) {\n    case 'reserve':\n      if (!tourId(r.tour_id) || typeof r.jeton !== 'string' || !RE_UUID.test(r.jeton) || !entier(r.version) || !isObj(r.session)) return illisible;\n      return { etape: 'reserve', tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session) };\n    case 'en_attente': return tourId(r.tour_id) ? { etape: 'en_attente', tour_id: r.tour_id, devant: r.devant } : illisible;\n    case 'doublon_termine': return { etape: 'doublon_termine', tour_id: r.tour_id, reponse: typeof r.reponse === 'string' ? r.reponse : null };\n    case 'doublon_en_cours': return { etape: 'doublon_en_cours', tour_id: r.tour_id };\n    default: return { etape: 'sans_suite', resultat: RE_CODE.test(r.resultat) ? r.resultat : 'inconnu' };\n  }\n}\n\nfunction surTour(nom, contexte, tour_id, suite) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  return requete(nom, [contexte.session_id, tour_id, ...(suite || [])]);\n}\nconst preparerTentative = (contexte, tour_id) => surTour('tenter', contexte, tour_id, [BAIL_S, ATTENTE_MAX_S]);\nconst preparerAbandon = (contexte, tour_id) => surTour('abandonner', contexte, tour_id);\nfunction preparerLiberation(contexte, reservation) {\n  if (!isObj(reservation) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  return surTour('liberer', contexte, reservation.tour_id, [reservation.jeton]);\n}\n// fiche : fiche scellée côté serveur (constante), jamais tirée du message.\nfunction preparerInscriptionFiche(contexte, tour_id, fiche) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  if (typeof fiche !== 'string' || !RE_UUID.test(fiche)) return refus('fiche_invalide');\n  return requete('inscrire_fiche', [contexte.session_id, tour_id, contexte.membre, fiche.toLowerCase()]);\n}\n\n// Journal du tour (tour_valider, p_journal) : codes courts et mesures seulement. Ni « lecture », ni « plan », ni texte, ni identité.\nfunction journalReduit(j) {\n  const o = isObj(j) ? j : {};\n  const code = v => typeof v === 'string' && RE_CODE.test(v) && !RE_UUID.test(v) ? v : undefined;\n  const r = {};\n  for (const k of ['methode', 'domaine', 'ui_type', 'moteur']) if (code(o[k])) r[k] = o[k];\n  if (entier(o.duree_ms) && o.duree_ms < 2147483647) r.duree_ms = o.duree_ms;\n  if (Array.isArray(o.appels)) r.appels = o.appels.filter(isObj).slice(0, 40).map(a => {\n    const x = {};\n    for (const k of ['type', 'capacite', 'statut']) if (code(a[k])) x[k] = a[k];\n    for (const k of ['duree_ms', 'appels_llm', 'cout_usd']) if (typeof a[k] === 'number' && Number.isFinite(a[k]) && a[k] >= 0) x[k] = a[k];\n    if (a.cout_inconnu === true) x.cout_inconnu = true;\n    return x;\n  });\n  return r;\n}\n// resultat : { delta, reponse, journal? }. Le delta est validé et fusionné par la base (engine.session_fusionner).\nfunction preparerValidation(contexte, reservation, resultat) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(reservation) || !tourId(reservation.tour_id) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  if (!isObj(resultat) || typeof resultat.reponse !== 'string') return refus('resultat_invalide');\n  const delta = resultat.delta === undefined || resultat.delta === null ? [] : resultat.delta;\n  if (!Array.isArray(delta) || !delta.every(op => isObj(op) && typeof op.op === 'string')) return refus('delta_invalide');\n  let texte;\n  try { texte = JSON.stringify(deltaSansIdentite(delta, contexte)); } catch (e) { return refus('delta_invalide'); }\n  return requete('valider', [contexte.session_id, reservation.tour_id, reservation.jeton, texte, texteConserve(resultat.reponse, contexte), JSON.stringify(journalReduit(resultat.journal))]);\n}\n\nconst nonApplique = (motif, message) => ({ applique: false, version: null, motif, message_joueur: message || MESSAGES.non_enregistre, rejouer: false });\nfunction interpreterValidation(lignes, reservation) {\n  const r = retourFonction(lignes);\n  if (!r || !isObj(reservation) || r.tour_id !== reservation.tour_id) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  if (r.resultat === 'perime') return nonApplique('tour_perime', MESSAGES.tour_perime);\n  if (r.resultat !== 'valide' || !entier(r.version)) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  return { applique: true, version: r.version, motif: null, message_joueur: null, rejouer: false };\n}\n// « libere », « abandonne », « inscrite », « sans_effet », « refuse » ; null si la réponse est illisible.\nfunction interpreterGeste(lignes) { const r = retourFonction(lignes); return r ? r.resultat : null; }\n\nfunction preparerPurge(jours = RETENTION_MAX_JOURS) {\n  if (!Number.isInteger(jours) || jours < 1 || jours > RETENTION_MAX_JOURS) return refus('duree_hors_limite');\n  return requete('purger', [jours]);\n}\n\n// Un tour complet. depot.executer(requete) -> lignes. appeler({ tour_id, jeton, version, session, historique, message }) -> resultat\n// ({ delta, reponse, journal }) : reçoit une copie, jamais le dépôt. Un seul appel : ni rejeu de l'appel, ni rejeu d'une écriture.\nasync function traiterTour({ depot, contexte, message, appeler, attendre, essais = 1, fiche, avecReponses }) {\n  const sans = (motif, texte, extra) => ({ ...nonApplique(motif, texte || MESSAGES.non_traite), appele: false, resultat: null, ...(extra || {}) });\n  const jouer = async r => { if (r.refus) return null; try { return await depot.executer(r.requete); } catch (e) { return null; } };\n  const p = preparerLecture(contexte);\n  if (p.refus) return sans(p.refus);\n  const l = interpreterLecture(await jouer(p));\n  if (!l.ok) return sans(l.motif);\n  if (typeof message !== 'string') return sans('message_invalide');\n  const res = preparerReservation(contexte, { message, client_msg_id: cleMessage(l.lecture.version, message) });\n  if (res.refus) return sans(res.refus);\n  let r = interpreterReservation(await jouer(res));\n  for (let i = 0; r.etape === 'en_attente' && i < essais; i++) {\n    if (attendre) await attendre();\n    r = interpreterReservation(await jouer(preparerTentative(contexte, r.tour_id)));\n  }\n  if (r.etape === 'en_attente') { await jouer(preparerAbandon(contexte, r.tour_id)); return sans('occupe', MESSAGES.occupe); }\n  if (r.etape === 'doublon_en_cours') return sans('doublon_en_cours', MESSAGES.doublon_en_cours);\n  if (r.etape === 'doublon_termine') return sans('doublon_termine', null, { message_joueur: null, reponse_anterieure: r.reponse });\n  if (r.etape !== 'reserve') return sans('reservation_impossible');\n  const liberer = async () => interpreterGeste(await jouer(preparerLiberation(contexte, r)));\n  if (fiche !== undefined && fiche !== null) {\n    const f = preparerInscriptionFiche(contexte, r.tour_id, fiche);\n    const g = f.refus ? null : interpreterGeste(await jouer(f));\n    if (g !== 'inscrite' && g !== 'sans_effet') return sans('fiche_non_inscrite', null, { liberation: await liberer() });\n  }\n  let resultat;\n  try {\n    resultat = await appeler({ tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session), historique: historiqueConducteur(l.lecture.historique, avecReponses), message });\n  } catch (e) { return { ...sans('appel_en_echec'), appele: true, liberation: await liberer() }; }\n  const v = preparerValidation(contexte, r, resultat);\n  if (v.refus) return { ...sans(v.refus), appele: true, resultat, liberation: await liberer() };\n  // Écriture non confirmée : ni rejeu ni libération (l'état est inconnu) ; le bail expire de lui-même.\n  return { ...interpreterValidation(await jouer(v), r), appele: true, resultat };\n}\n\nmodule.exports = { VERSION_ETAT, BAIL_S, ATTENTE_MAX_S, HISTORIQUE_MAX, RETENTION_MAX_JOURS, REQUETES, MESSAGES, cleMessage, texteConserve,\n  preparerLecture, interpreterLecture, historiqueConducteur, preparerReservation, interpreterReservation, preparerTentative, preparerAbandon, preparerLiberation,\n  preparerInscriptionFiche, journalReduit, preparerValidation, interpreterValidation, interpreterGeste, preparerPurge, traiterTour };\nreturn module.exports; })();\n// ---- module d état : fin ----\nconst p = $('Paramètres pilote').first().json;\nconst r = ETAT.interpreterReservation($input.all().map(i => i.json));\nconst sortie = o => [{ json: { reserve: false, abandonner: false, fiche: false, ...o } }];\nconst fin = (motif, texte) => ({ motif, texte: texte || ETAT.MESSAGES.non_traite });\nif (r.etape === 'reserve') {\n  const f = p.fiche ? ETAT.preparerInscriptionFiche(p.contexte, r.tour_id, p.fiche) : null;\n  return sortie({ reserve: true, reservation: r, fiche: !!(f && f.requete), requete: f ? f.requete : null });\n}\nif (r.etape === 'en_attente') return sortie({ abandonner: true, requete: ETAT.preparerAbandon(p.contexte, r.tour_id).requete, fin: fin('occupe', ETAT.MESSAGES.occupe) });\nif (r.etape === 'doublon_en_cours') return sortie({ fin: fin('doublon_en_cours', ETAT.MESSAGES.doublon_en_cours) });\nif (r.etape === 'doublon_termine') return sortie({ fin: fin('doublon_termine', r.reponse) });\nreturn sortie({ fin: fin('reservation_impossible') });"
+      },
+      "id": "int-d7-11",
+      "name": "Lire la réservation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "int-d7-12-c",
+              "leftValue": "={{ $json.reserve === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "int-d7-12",
+      "name": "Réservé ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "int-d7-13-c",
+              "leftValue": "={{ $json.abandonner === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "int-d7-13",
+      "name": "Abandonner ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2860,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select engine.tour_abandonner($1, $2::bigint) as r",
+        "options": {
+          "queryReplacement": "={{ $json.requete.params }}"
+        }
+      },
+      "id": "int-d7-14",
+      "name": "Abandonner le tour",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3080,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "A_RENSEIGNER_ID_IDENTIFIANT_ENGINE",
+          "name": "A_RENSEIGNER_IDENTIFIANT_EOS_nils_engine"
+        }
+      },
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "int-d7-15-c",
+              "leftValue": "={{ $json.fiche === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "int-d7-15",
+      "name": "Fiche à inscrire ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select engine.tour_inscrire_fiche($1, $2::bigint, $3, $4) as r",
+        "options": {
+          "queryReplacement": "={{ $json.requete.params }}"
+        }
+      },
+      "id": "int-d7-16",
+      "name": "Inscrire la fiche",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3520,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "A_RENSEIGNER_ID_IDENTIFIANT_ENGINE",
+          "name": "A_RENSEIGNER_IDENTIFIANT_EOS_nils_engine"
+        }
+      },
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// INT-D7 — Entrée du conducteur (CC-1/CC-2 §3, appel_conducteur@0) : état, version et jeton rendus par la réservation ; identité en constante serveur.\n// Rendu : l'objet d'appel seul (transmis tel quel au conducteur), ou la libération du tour si la fiche n'a pas pu être inscrite.\n// ---- module d état repris tel quel (engine/passerelle/etat/adaptateur_etat.js) : début ----\nconst ETAT = (() => { const module = { exports: {} };\n// NILS — INT-V11 : état conversationnel UNIQUE sur la migration 03 de CORE (non appliquée) : tables engine.orch_etat et engine.orch_tours,\n// fonctions engine.tour_reserver, tour_tenter, tour_valider, tour_liberer, tour_abandonner, tour_inscrire_fiche (réponses inchangées).\n// Remplace le repli INT-D4 : engine.etat, engine.sessions, engine.journal et engine.traces ne sont ni lus ni écrits ici.\n// Module CommonJS sans dépendance ni réseau. Les fonctions « preparer* » et « interpreter* » sont pures ; la base est exécutée par l'appelant.\n'use strict';\nconst VERSION_ETAT = 'nils.passerelle.etat@2-tours';\nconst BAIL_S = 75;                 // valeurs par défaut de la migration 03\nconst ATTENTE_MAX_S = 90;\nconst HISTORIQUE_MAX = 6;\nconst RETENTION_MAX_JOURS = 30;    // K4\n\n// Requêtes paramétrées. Jamais exécutées sur une base à ce jour. « lire » ne fait que lire ; toute écriture passe par les fonctions de 03.\nconst REQUETES = Object.freeze({\n  lire: `select coalesce((select version from engine.orch_etat where session_id = $1), 0) as version,\n  coalesce((select jsonb_agg(to_jsonb(h) order by h.id) from (\n    select id, message, reponse, domaine, ui_type from engine.orch_tours\n     where session_id = $1 and membre_id = $2 and statut = 'termine' order by id desc limit $3::int) h), '[]'::jsonb) as historique,\n  coalesce((select sum((a->>'cout_usd')::numeric) from engine.orch_tours t\n     cross join lateral jsonb_array_elements(case when jsonb_typeof(t.appels) = 'array' then t.appels else '[]'::jsonb end) a\n     where t.membre_id = $2), 0) as depense_usd,\n  exists (select 1 from engine.orch_tours t where t.session_id = $1 and t.membre_id = $2 and t.appels @> '[{\"cout_inconnu\": true}]'::jsonb) as cout_inconnu`,\n  reserver: 'select engine.tour_reserver($1, $2, $3, $4, $5::int, $6::int) as r',\n  tenter: 'select engine.tour_tenter($1, $2::bigint, $3::int, $4::int) as r',\n  valider: 'select engine.tour_valider($1, $2::bigint, $3::uuid, $4::jsonb, $5, $6::jsonb) as r',\n  liberer: 'select engine.tour_liberer($1, $2::bigint, $3::uuid) as r',\n  abandonner: 'select engine.tour_abandonner($1, $2::bigint) as r',\n  inscrire_fiche: 'select engine.tour_inscrire_fiche($1, $2::bigint, $3, $4) as r',\n  purger: 'select engine.purger($1::int) as r',\n});\n\nconst MESSAGES = Object.freeze({\n  occupe: 'Un message précédent est encore en cours de traitement : celui-ci n’a pas été traité.',\n  doublon_en_cours: 'Ce message est déjà en cours de traitement.',\n  tour_perime: 'Ce tour a expiré ou a été remplacé : cette réponse n’a pas été enregistrée.',\n  ecriture_incertaine: 'L’enregistrement de cette réponse n’a pas pu être confirmé.',\n  non_enregistre: 'Cette réponse n’a pas été enregistrée.',\n  non_traite: 'Ce message n’a pas pu être traité.',\n});\n\nconst isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);\nconst copie = v => JSON.parse(JSON.stringify(v));\nconst RE_MEMBRE = /^[A-Za-z0-9_.@:-]{1,80}$/;   // même forme que la Passerelle pour un membre EOS\nconst RE_SESSION = /^[A-Za-z0-9._:-]{8,80}$/;\nconst RE_CLE = /^[A-Za-z0-9._:-]{1,100}$/;\nconst RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst RE_UUID_G = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;\nconst RE_CODE = /^[A-Za-z0-9_.:@-]{1,60}$/;\n\nconst requete = (nom, params) => ({ requete: { nom, sql: REQUETES[nom], params }, refus: null });\nconst refus = motif => ({ requete: null, refus: motif });\n\n// contexte : { membre, session_id, masques? } ; « membre » est une constante serveur, jamais tirée du message ni d'un modèle.\n// « masques » : autres valeurs d'identité (l'alias) à ne jamais écrire dans un texte conservé.\nfunction defautContexte(c) {\n  if (!isObj(c) || typeof c.membre !== 'string' || !RE_MEMBRE.test(c.membre)) return 'membre_invalide';\n  if (typeof c.session_id !== 'string' || !RE_SESSION.test(c.session_id)) return 'session_invalide';\n  // Session conversationnelle distincte de la session d'identité (INT-CONV §6, CC-1/CC-2 §3).\n  const identites = [c.membre, ...(Array.isArray(c.masques) ? c.masques : [])].filter(v => typeof v === 'string' && v !== '');\n  if (/^fz-/i.test(c.session_id) || identites.some(v => c.session_id.toLowerCase().includes(v.toLowerCase()))) return 'session_porte_identite';\n  return null;\n}\n\nconst echapper = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nfunction sansIdentite(texte, contexte) {\n  let t = texte;\n  for (const v of [...(Array.isArray(contexte.masques) ? contexte.masques : []), contexte.membre]) {\n    if (typeof v === 'string' && v !== '') t = t.replace(new RegExp(echapper(v), 'gi'), '[identifiant]');\n  }\n  return t;\n}\n// K3 : textes conservés (message, réponse) sans identité ni identifiant.\nconst texteConserve = (v, contexte) => sansIdentite(v, contexte).replace(RE_UUID_G, '[identifiant]');\n// INT-X1 : delta sans identité, SAUF les deux emplacements où le conducteur écrit la fiche scellée et la relit au tour suivant (étanchéité) :\n// « fiche » d'un élément et « valeur » du fait « fiche_active ». Gardés seulement s'ils valent la constante serveur contexte.fiche ;\n// masqués, l'état entier était écarté au tour suivant (« etancheite:etat_autre_fiche »). Partout ailleurs la fiche reste masquée.\nfunction deltaSansIdentite(delta, contexte) {\n  const masque = JSON.parse(sansIdentite(JSON.stringify(delta), contexte));\n  const fiche = typeof contexte.fiche === 'string' && RE_UUID.test(contexte.fiche) ? contexte.fiche.toLowerCase() : null;\n  const estLaFiche = v => fiche !== null && typeof v === 'string' && v.toLowerCase() === fiche;\n  delta.forEach((op, i) => {\n    if (estLaFiche(op.fiche)) masque[i].fiche = fiche;\n    if (op.op === 'fait' && op.cle === 'fiche_active' && estLaFiche(op.valeur)) masque[i].valeur = fiche;\n  });\n  return masque;\n}\n\n// Clé d'idempotence : même message pour la même version d'état = même tour. Après validation la version change.\nfunction cleMessage(version, message) {\n  const h = graine => { let x = graine >>> 0; for (let i = 0; i < message.length; i++) { x ^= message.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x.toString(16).padStart(8, '0'); };\n  return 'v' + version + '-' + message.length + '-' + h(2166136261) + h(3735928559);\n}\n\nconst lignesUtiles = lignes => Array.isArray(lignes) ? lignes.filter(x => isObj(x) && Object.keys(x).length) : null;\nfunction json(v) { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return undefined; } }\n// Rendu d'une fonction de 03 : une ligne { r: jsonb }. Toute autre forme (erreur de nœud comprise) : null.\nfunction retourFonction(lignes) {\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return null;\n  const r = json(l[0].r);\n  return isObj(r) && typeof r.resultat === 'string' ? r : null;\n}\nconst entier = v => Number.isInteger(v) && v >= 0;\nconst tourId = v => Number.isInteger(v) && v > 0;\n\nfunction preparerLecture(contexte) {\n  const d = defautContexte(contexte);\n  return d ? refus(d) : requete('lire', [contexte.session_id, contexte.membre, HISTORIQUE_MAX]);\n}\nfunction interpreterLecture(lignes) {\n  const non = { ok: false, motif: 'lecture_impossible', lecture: null };\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return non;\n  const version = Number(l[0].version), depense = Number(l[0].depense_usd), historique = json(l[0].historique);\n  if (l[0].version === null || l[0].version === undefined || !entier(version) || !Array.isArray(historique) || !historique.every(isObj)\n    || l[0].depense_usd === null || l[0].depense_usd === undefined || !Number.isFinite(depense) || depense < 0 || typeof l[0].cout_inconnu !== 'boolean') return non;\n  return { ok: true, motif: null, lecture: { version, historique: copie(historique), depense_usd: depense, cout_inconnu: l[0].cout_inconnu } };\n}\n// Historique au format du conducteur (CC-1/CC-2 §3). Réponses VIDÉES sauf ouverture explicite (K3 : un texte validé peut porter des contacts).\nfunction historiqueConducteur(rangs, avecReponses) {\n  return (Array.isArray(rangs) ? rangs : []).filter(isObj).slice(-HISTORIQUE_MAX).map(h => ({\n    message: String(h.message || ''), reponse: avecReponses === true ? String(h.reponse || '').slice(0, 1500) : '',\n    type_reponse: h.ui_type || null, registre: h.domaine || null, tour_id: Number(h.id) || null }));\n}\n\nfunction preparerReservation(contexte, demande) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(demande) || typeof demande.message !== 'string' || demande.message.trim() === '' || demande.message.length > 3000) return refus('message_invalide');\n  if (typeof demande.client_msg_id !== 'string' || !RE_CLE.test(demande.client_msg_id)) return refus('client_msg_id_invalide');\n  return requete('reserver', [contexte.session_id, contexte.membre, demande.client_msg_id, texteConserve(demande.message, contexte), BAIL_S, ATTENTE_MAX_S]);\n}\n// Vaut pour tour_reserver et tour_tenter.\nfunction interpreterReservation(lignes) {\n  const r = retourFonction(lignes);\n  const illisible = { etape: 'illisible' };\n  if (!r) return illisible;\n  switch (r.resultat) {\n    case 'reserve':\n      if (!tourId(r.tour_id) || typeof r.jeton !== 'string' || !RE_UUID.test(r.jeton) || !entier(r.version) || !isObj(r.session)) return illisible;\n      return { etape: 'reserve', tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session) };\n    case 'en_attente': return tourId(r.tour_id) ? { etape: 'en_attente', tour_id: r.tour_id, devant: r.devant } : illisible;\n    case 'doublon_termine': return { etape: 'doublon_termine', tour_id: r.tour_id, reponse: typeof r.reponse === 'string' ? r.reponse : null };\n    case 'doublon_en_cours': return { etape: 'doublon_en_cours', tour_id: r.tour_id };\n    default: return { etape: 'sans_suite', resultat: RE_CODE.test(r.resultat) ? r.resultat : 'inconnu' };\n  }\n}\n\nfunction surTour(nom, contexte, tour_id, suite) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  return requete(nom, [contexte.session_id, tour_id, ...(suite || [])]);\n}\nconst preparerTentative = (contexte, tour_id) => surTour('tenter', contexte, tour_id, [BAIL_S, ATTENTE_MAX_S]);\nconst preparerAbandon = (contexte, tour_id) => surTour('abandonner', contexte, tour_id);\nfunction preparerLiberation(contexte, reservation) {\n  if (!isObj(reservation) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  return surTour('liberer', contexte, reservation.tour_id, [reservation.jeton]);\n}\n// fiche : fiche scellée côté serveur (constante), jamais tirée du message.\nfunction preparerInscriptionFiche(contexte, tour_id, fiche) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  if (typeof fiche !== 'string' || !RE_UUID.test(fiche)) return refus('fiche_invalide');\n  return requete('inscrire_fiche', [contexte.session_id, tour_id, contexte.membre, fiche.toLowerCase()]);\n}\n\n// Journal du tour (tour_valider, p_journal) : codes courts et mesures seulement. Ni « lecture », ni « plan », ni texte, ni identité.\nfunction journalReduit(j) {\n  const o = isObj(j) ? j : {};\n  const code = v => typeof v === 'string' && RE_CODE.test(v) && !RE_UUID.test(v) ? v : undefined;\n  const r = {};\n  for (const k of ['methode', 'domaine', 'ui_type', 'moteur']) if (code(o[k])) r[k] = o[k];\n  if (entier(o.duree_ms) && o.duree_ms < 2147483647) r.duree_ms = o.duree_ms;\n  if (Array.isArray(o.appels)) r.appels = o.appels.filter(isObj).slice(0, 40).map(a => {\n    const x = {};\n    for (const k of ['type', 'capacite', 'statut']) if (code(a[k])) x[k] = a[k];\n    for (const k of ['duree_ms', 'appels_llm', 'cout_usd']) if (typeof a[k] === 'number' && Number.isFinite(a[k]) && a[k] >= 0) x[k] = a[k];\n    if (a.cout_inconnu === true) x.cout_inconnu = true;\n    return x;\n  });\n  return r;\n}\n// resultat : { delta, reponse, journal? }. Le delta est validé et fusionné par la base (engine.session_fusionner).\nfunction preparerValidation(contexte, reservation, resultat) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(reservation) || !tourId(reservation.tour_id) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  if (!isObj(resultat) || typeof resultat.reponse !== 'string') return refus('resultat_invalide');\n  const delta = resultat.delta === undefined || resultat.delta === null ? [] : resultat.delta;\n  if (!Array.isArray(delta) || !delta.every(op => isObj(op) && typeof op.op === 'string')) return refus('delta_invalide');\n  let texte;\n  try { texte = JSON.stringify(deltaSansIdentite(delta, contexte)); } catch (e) { return refus('delta_invalide'); }\n  return requete('valider', [contexte.session_id, reservation.tour_id, reservation.jeton, texte, texteConserve(resultat.reponse, contexte), JSON.stringify(journalReduit(resultat.journal))]);\n}\n\nconst nonApplique = (motif, message) => ({ applique: false, version: null, motif, message_joueur: message || MESSAGES.non_enregistre, rejouer: false });\nfunction interpreterValidation(lignes, reservation) {\n  const r = retourFonction(lignes);\n  if (!r || !isObj(reservation) || r.tour_id !== reservation.tour_id) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  if (r.resultat === 'perime') return nonApplique('tour_perime', MESSAGES.tour_perime);\n  if (r.resultat !== 'valide' || !entier(r.version)) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  return { applique: true, version: r.version, motif: null, message_joueur: null, rejouer: false };\n}\n// « libere », « abandonne », « inscrite », « sans_effet », « refuse » ; null si la réponse est illisible.\nfunction interpreterGeste(lignes) { const r = retourFonction(lignes); return r ? r.resultat : null; }\n\nfunction preparerPurge(jours = RETENTION_MAX_JOURS) {\n  if (!Number.isInteger(jours) || jours < 1 || jours > RETENTION_MAX_JOURS) return refus('duree_hors_limite');\n  return requete('purger', [jours]);\n}\n\n// Un tour complet. depot.executer(requete) -> lignes. appeler({ tour_id, jeton, version, session, historique, message }) -> resultat\n// ({ delta, reponse, journal }) : reçoit une copie, jamais le dépôt. Un seul appel : ni rejeu de l'appel, ni rejeu d'une écriture.\nasync function traiterTour({ depot, contexte, message, appeler, attendre, essais = 1, fiche, avecReponses }) {\n  const sans = (motif, texte, extra) => ({ ...nonApplique(motif, texte || MESSAGES.non_traite), appele: false, resultat: null, ...(extra || {}) });\n  const jouer = async r => { if (r.refus) return null; try { return await depot.executer(r.requete); } catch (e) { return null; } };\n  const p = preparerLecture(contexte);\n  if (p.refus) return sans(p.refus);\n  const l = interpreterLecture(await jouer(p));\n  if (!l.ok) return sans(l.motif);\n  if (typeof message !== 'string') return sans('message_invalide');\n  const res = preparerReservation(contexte, { message, client_msg_id: cleMessage(l.lecture.version, message) });\n  if (res.refus) return sans(res.refus);\n  let r = interpreterReservation(await jouer(res));\n  for (let i = 0; r.etape === 'en_attente' && i < essais; i++) {\n    if (attendre) await attendre();\n    r = interpreterReservation(await jouer(preparerTentative(contexte, r.tour_id)));\n  }\n  if (r.etape === 'en_attente') { await jouer(preparerAbandon(contexte, r.tour_id)); return sans('occupe', MESSAGES.occupe); }\n  if (r.etape === 'doublon_en_cours') return sans('doublon_en_cours', MESSAGES.doublon_en_cours);\n  if (r.etape === 'doublon_termine') return sans('doublon_termine', null, { message_joueur: null, reponse_anterieure: r.reponse });\n  if (r.etape !== 'reserve') return sans('reservation_impossible');\n  const liberer = async () => interpreterGeste(await jouer(preparerLiberation(contexte, r)));\n  if (fiche !== undefined && fiche !== null) {\n    const f = preparerInscriptionFiche(contexte, r.tour_id, fiche);\n    const g = f.refus ? null : interpreterGeste(await jouer(f));\n    if (g !== 'inscrite' && g !== 'sans_effet') return sans('fiche_non_inscrite', null, { liberation: await liberer() });\n  }\n  let resultat;\n  try {\n    resultat = await appeler({ tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session), historique: historiqueConducteur(l.lecture.historique, avecReponses), message });\n  } catch (e) { return { ...sans('appel_en_echec'), appele: true, liberation: await liberer() }; }\n  const v = preparerValidation(contexte, r, resultat);\n  if (v.refus) return { ...sans(v.refus), appele: true, resultat, liberation: await liberer() };\n  // Écriture non confirmée : ni rejeu ni libération (l'état est inconnu) ; le bail expire de lui-même.\n  return { ...interpreterValidation(await jouer(v), r), appele: true, resultat };\n}\n\nmodule.exports = { VERSION_ETAT, BAIL_S, ATTENTE_MAX_S, HISTORIQUE_MAX, RETENTION_MAX_JOURS, REQUETES, MESSAGES, cleMessage, texteConserve,\n  preparerLecture, interpreterLecture, historiqueConducteur, preparerReservation, interpreterReservation, preparerTentative, preparerAbandon, preparerLiberation,\n  preparerInscriptionFiche, journalReduit, preparerValidation, interpreterValidation, interpreterGeste, preparerPurge, traiterTour };\nreturn module.exports; })();\n// ---- module d état : fin ----\nconst p = $('Paramètres pilote').first().json;\nconst prep = $('Préparer la réservation').first().json;\nconst lu = $('Lire la réservation').first().json;\nconst t = $('Préparer la lecture').first().json.tarif;\nconst tarifs_indirects = $('Préparer la lecture').first().json.tarifs_indirects;\nconst r = lu.reservation;\nif (lu.fiche) {\n  const g = ETAT.interpreterGeste($input.all().map(i => i.json));\n  if (g !== 'inscrite' && g !== 'sans_effet') return [{ json: { requete: ETAT.preparerLiberation(p.contexte, r).requete, motif: 'fiche_non_inscrite' } }];\n}\nlet date_ref;\ntry { date_ref = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { date_ref = new Date().toISOString().slice(0, 10); }\nreturn [{ json: { v: 1, session_id: p.contexte.session_id, tour_id: r.tour_id, jeton: r.jeton, version: r.version, client_msg_id: prep.client_msg_id, moteur_cognitif: 'openai',\n  message: p.message, session: r.session, historique: prep.historique, identite: p.identite, chaine: ['orchestrateur'], budget: { ms: p.reglages.budget_ms }, date_ref,\n  // Garde de budget du conducteur gelé : une « passe » vaut ici un tour.\n  garde_budget: { go_ref: p.reglages.go_ref, enveloppe_usd: p.reglages.enveloppe_usd, restant_usd: prep.restant_usd, plafond_passe_usd: prep.plafond_usd, depense_passe_usd: 0,\n    tarif: t, tarifs_indirects, mesure_a: new Date().toISOString(), tarif_embedding_usd_par_million: null },\n  v04: { v: 2, drapeaux: p.reglages.drapeaux } } }];"
+      },
+      "id": "int-d7-17",
+      "name": "Construire l'appel",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "int-d7-18-c",
+              "leftValue": "={{ $json.v === 1 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "int-d7-18",
+      "name": "Appeler ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "A_RENSEIGNER_ID_CONDUCTEUR"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "passThrough"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "int-d7-19",
+      "name": "Conducteur",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        4180,
+        300
+      ],
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// INT-D7 — Sortie du conducteur : validation du delta par la base (engine.tour_valider, jeton) ou libération (engine.tour_liberer).\n// Coût : jetons mesurés x tarif, ventilé par entrée « etape » et « competence » (AV-GARDES §3) ; mesure absente : coût inconnu, consigné (le tour suivant est refusé).\n// ---- module d état repris tel quel (engine/passerelle/etat/adaptateur_etat.js) : début ----\nconst ETAT = (() => { const module = { exports: {} };\n// NILS — INT-V11 : état conversationnel UNIQUE sur la migration 03 de CORE (non appliquée) : tables engine.orch_etat et engine.orch_tours,\n// fonctions engine.tour_reserver, tour_tenter, tour_valider, tour_liberer, tour_abandonner, tour_inscrire_fiche (réponses inchangées).\n// Remplace le repli INT-D4 : engine.etat, engine.sessions, engine.journal et engine.traces ne sont ni lus ni écrits ici.\n// Module CommonJS sans dépendance ni réseau. Les fonctions « preparer* » et « interpreter* » sont pures ; la base est exécutée par l'appelant.\n'use strict';\nconst VERSION_ETAT = 'nils.passerelle.etat@2-tours';\nconst BAIL_S = 75;                 // valeurs par défaut de la migration 03\nconst ATTENTE_MAX_S = 90;\nconst HISTORIQUE_MAX = 6;\nconst RETENTION_MAX_JOURS = 30;    // K4\n\n// Requêtes paramétrées. Jamais exécutées sur une base à ce jour. « lire » ne fait que lire ; toute écriture passe par les fonctions de 03.\nconst REQUETES = Object.freeze({\n  lire: `select coalesce((select version from engine.orch_etat where session_id = $1), 0) as version,\n  coalesce((select jsonb_agg(to_jsonb(h) order by h.id) from (\n    select id, message, reponse, domaine, ui_type from engine.orch_tours\n     where session_id = $1 and membre_id = $2 and statut = 'termine' order by id desc limit $3::int) h), '[]'::jsonb) as historique,\n  coalesce((select sum((a->>'cout_usd')::numeric) from engine.orch_tours t\n     cross join lateral jsonb_array_elements(case when jsonb_typeof(t.appels) = 'array' then t.appels else '[]'::jsonb end) a\n     where t.membre_id = $2), 0) as depense_usd,\n  exists (select 1 from engine.orch_tours t where t.session_id = $1 and t.membre_id = $2 and t.appels @> '[{\"cout_inconnu\": true}]'::jsonb) as cout_inconnu`,\n  reserver: 'select engine.tour_reserver($1, $2, $3, $4, $5::int, $6::int) as r',\n  tenter: 'select engine.tour_tenter($1, $2::bigint, $3::int, $4::int) as r',\n  valider: 'select engine.tour_valider($1, $2::bigint, $3::uuid, $4::jsonb, $5, $6::jsonb) as r',\n  liberer: 'select engine.tour_liberer($1, $2::bigint, $3::uuid) as r',\n  abandonner: 'select engine.tour_abandonner($1, $2::bigint) as r',\n  inscrire_fiche: 'select engine.tour_inscrire_fiche($1, $2::bigint, $3, $4) as r',\n  purger: 'select engine.purger($1::int) as r',\n});\n\nconst MESSAGES = Object.freeze({\n  occupe: 'Un message précédent est encore en cours de traitement : celui-ci n’a pas été traité.',\n  doublon_en_cours: 'Ce message est déjà en cours de traitement.',\n  tour_perime: 'Ce tour a expiré ou a été remplacé : cette réponse n’a pas été enregistrée.',\n  ecriture_incertaine: 'L’enregistrement de cette réponse n’a pas pu être confirmé.',\n  non_enregistre: 'Cette réponse n’a pas été enregistrée.',\n  non_traite: 'Ce message n’a pas pu être traité.',\n});\n\nconst isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);\nconst copie = v => JSON.parse(JSON.stringify(v));\nconst RE_MEMBRE = /^[A-Za-z0-9_.@:-]{1,80}$/;   // même forme que la Passerelle pour un membre EOS\nconst RE_SESSION = /^[A-Za-z0-9._:-]{8,80}$/;\nconst RE_CLE = /^[A-Za-z0-9._:-]{1,100}$/;\nconst RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst RE_UUID_G = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;\nconst RE_CODE = /^[A-Za-z0-9_.:@-]{1,60}$/;\n\nconst requete = (nom, params) => ({ requete: { nom, sql: REQUETES[nom], params }, refus: null });\nconst refus = motif => ({ requete: null, refus: motif });\n\n// contexte : { membre, session_id, masques? } ; « membre » est une constante serveur, jamais tirée du message ni d'un modèle.\n// « masques » : autres valeurs d'identité (l'alias) à ne jamais écrire dans un texte conservé.\nfunction defautContexte(c) {\n  if (!isObj(c) || typeof c.membre !== 'string' || !RE_MEMBRE.test(c.membre)) return 'membre_invalide';\n  if (typeof c.session_id !== 'string' || !RE_SESSION.test(c.session_id)) return 'session_invalide';\n  // Session conversationnelle distincte de la session d'identité (INT-CONV §6, CC-1/CC-2 §3).\n  const identites = [c.membre, ...(Array.isArray(c.masques) ? c.masques : [])].filter(v => typeof v === 'string' && v !== '');\n  if (/^fz-/i.test(c.session_id) || identites.some(v => c.session_id.toLowerCase().includes(v.toLowerCase()))) return 'session_porte_identite';\n  return null;\n}\n\nconst echapper = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nfunction sansIdentite(texte, contexte) {\n  let t = texte;\n  for (const v of [...(Array.isArray(contexte.masques) ? contexte.masques : []), contexte.membre]) {\n    if (typeof v === 'string' && v !== '') t = t.replace(new RegExp(echapper(v), 'gi'), '[identifiant]');\n  }\n  return t;\n}\n// K3 : textes conservés (message, réponse) sans identité ni identifiant.\nconst texteConserve = (v, contexte) => sansIdentite(v, contexte).replace(RE_UUID_G, '[identifiant]');\n// INT-X1 : delta sans identité, SAUF les deux emplacements où le conducteur écrit la fiche scellée et la relit au tour suivant (étanchéité) :\n// « fiche » d'un élément et « valeur » du fait « fiche_active ». Gardés seulement s'ils valent la constante serveur contexte.fiche ;\n// masqués, l'état entier était écarté au tour suivant (« etancheite:etat_autre_fiche »). Partout ailleurs la fiche reste masquée.\nfunction deltaSansIdentite(delta, contexte) {\n  const masque = JSON.parse(sansIdentite(JSON.stringify(delta), contexte));\n  const fiche = typeof contexte.fiche === 'string' && RE_UUID.test(contexte.fiche) ? contexte.fiche.toLowerCase() : null;\n  const estLaFiche = v => fiche !== null && typeof v === 'string' && v.toLowerCase() === fiche;\n  delta.forEach((op, i) => {\n    if (estLaFiche(op.fiche)) masque[i].fiche = fiche;\n    if (op.op === 'fait' && op.cle === 'fiche_active' && estLaFiche(op.valeur)) masque[i].valeur = fiche;\n  });\n  return masque;\n}\n\n// Clé d'idempotence : même message pour la même version d'état = même tour. Après validation la version change.\nfunction cleMessage(version, message) {\n  const h = graine => { let x = graine >>> 0; for (let i = 0; i < message.length; i++) { x ^= message.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x.toString(16).padStart(8, '0'); };\n  return 'v' + version + '-' + message.length + '-' + h(2166136261) + h(3735928559);\n}\n\nconst lignesUtiles = lignes => Array.isArray(lignes) ? lignes.filter(x => isObj(x) && Object.keys(x).length) : null;\nfunction json(v) { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return undefined; } }\n// Rendu d'une fonction de 03 : une ligne { r: jsonb }. Toute autre forme (erreur de nœud comprise) : null.\nfunction retourFonction(lignes) {\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return null;\n  const r = json(l[0].r);\n  return isObj(r) && typeof r.resultat === 'string' ? r : null;\n}\nconst entier = v => Number.isInteger(v) && v >= 0;\nconst tourId = v => Number.isInteger(v) && v > 0;\n\nfunction preparerLecture(contexte) {\n  const d = defautContexte(contexte);\n  return d ? refus(d) : requete('lire', [contexte.session_id, contexte.membre, HISTORIQUE_MAX]);\n}\nfunction interpreterLecture(lignes) {\n  const non = { ok: false, motif: 'lecture_impossible', lecture: null };\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return non;\n  const version = Number(l[0].version), depense = Number(l[0].depense_usd), historique = json(l[0].historique);\n  if (l[0].version === null || l[0].version === undefined || !entier(version) || !Array.isArray(historique) || !historique.every(isObj)\n    || l[0].depense_usd === null || l[0].depense_usd === undefined || !Number.isFinite(depense) || depense < 0 || typeof l[0].cout_inconnu !== 'boolean') return non;\n  return { ok: true, motif: null, lecture: { version, historique: copie(historique), depense_usd: depense, cout_inconnu: l[0].cout_inconnu } };\n}\n// Historique au format du conducteur (CC-1/CC-2 §3). Réponses VIDÉES sauf ouverture explicite (K3 : un texte validé peut porter des contacts).\nfunction historiqueConducteur(rangs, avecReponses) {\n  return (Array.isArray(rangs) ? rangs : []).filter(isObj).slice(-HISTORIQUE_MAX).map(h => ({\n    message: String(h.message || ''), reponse: avecReponses === true ? String(h.reponse || '').slice(0, 1500) : '',\n    type_reponse: h.ui_type || null, registre: h.domaine || null, tour_id: Number(h.id) || null }));\n}\n\nfunction preparerReservation(contexte, demande) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(demande) || typeof demande.message !== 'string' || demande.message.trim() === '' || demande.message.length > 3000) return refus('message_invalide');\n  if (typeof demande.client_msg_id !== 'string' || !RE_CLE.test(demande.client_msg_id)) return refus('client_msg_id_invalide');\n  return requete('reserver', [contexte.session_id, contexte.membre, demande.client_msg_id, texteConserve(demande.message, contexte), BAIL_S, ATTENTE_MAX_S]);\n}\n// Vaut pour tour_reserver et tour_tenter.\nfunction interpreterReservation(lignes) {\n  const r = retourFonction(lignes);\n  const illisible = { etape: 'illisible' };\n  if (!r) return illisible;\n  switch (r.resultat) {\n    case 'reserve':\n      if (!tourId(r.tour_id) || typeof r.jeton !== 'string' || !RE_UUID.test(r.jeton) || !entier(r.version) || !isObj(r.session)) return illisible;\n      return { etape: 'reserve', tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session) };\n    case 'en_attente': return tourId(r.tour_id) ? { etape: 'en_attente', tour_id: r.tour_id, devant: r.devant } : illisible;\n    case 'doublon_termine': return { etape: 'doublon_termine', tour_id: r.tour_id, reponse: typeof r.reponse === 'string' ? r.reponse : null };\n    case 'doublon_en_cours': return { etape: 'doublon_en_cours', tour_id: r.tour_id };\n    default: return { etape: 'sans_suite', resultat: RE_CODE.test(r.resultat) ? r.resultat : 'inconnu' };\n  }\n}\n\nfunction surTour(nom, contexte, tour_id, suite) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  return requete(nom, [contexte.session_id, tour_id, ...(suite || [])]);\n}\nconst preparerTentative = (contexte, tour_id) => surTour('tenter', contexte, tour_id, [BAIL_S, ATTENTE_MAX_S]);\nconst preparerAbandon = (contexte, tour_id) => surTour('abandonner', contexte, tour_id);\nfunction preparerLiberation(contexte, reservation) {\n  if (!isObj(reservation) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  return surTour('liberer', contexte, reservation.tour_id, [reservation.jeton]);\n}\n// fiche : fiche scellée côté serveur (constante), jamais tirée du message.\nfunction preparerInscriptionFiche(contexte, tour_id, fiche) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  if (typeof fiche !== 'string' || !RE_UUID.test(fiche)) return refus('fiche_invalide');\n  return requete('inscrire_fiche', [contexte.session_id, tour_id, contexte.membre, fiche.toLowerCase()]);\n}\n\n// Journal du tour (tour_valider, p_journal) : codes courts et mesures seulement. Ni « lecture », ni « plan », ni texte, ni identité.\nfunction journalReduit(j) {\n  const o = isObj(j) ? j : {};\n  const code = v => typeof v === 'string' && RE_CODE.test(v) && !RE_UUID.test(v) ? v : undefined;\n  const r = {};\n  for (const k of ['methode', 'domaine', 'ui_type', 'moteur']) if (code(o[k])) r[k] = o[k];\n  if (entier(o.duree_ms) && o.duree_ms < 2147483647) r.duree_ms = o.duree_ms;\n  if (Array.isArray(o.appels)) r.appels = o.appels.filter(isObj).slice(0, 40).map(a => {\n    const x = {};\n    for (const k of ['type', 'capacite', 'statut']) if (code(a[k])) x[k] = a[k];\n    for (const k of ['duree_ms', 'appels_llm', 'cout_usd']) if (typeof a[k] === 'number' && Number.isFinite(a[k]) && a[k] >= 0) x[k] = a[k];\n    if (a.cout_inconnu === true) x.cout_inconnu = true;\n    return x;\n  });\n  return r;\n}\n// resultat : { delta, reponse, journal? }. Le delta est validé et fusionné par la base (engine.session_fusionner).\nfunction preparerValidation(contexte, reservation, resultat) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(reservation) || !tourId(reservation.tour_id) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  if (!isObj(resultat) || typeof resultat.reponse !== 'string') return refus('resultat_invalide');\n  const delta = resultat.delta === undefined || resultat.delta === null ? [] : resultat.delta;\n  if (!Array.isArray(delta) || !delta.every(op => isObj(op) && typeof op.op === 'string')) return refus('delta_invalide');\n  let texte;\n  try { texte = JSON.stringify(deltaSansIdentite(delta, contexte)); } catch (e) { return refus('delta_invalide'); }\n  return requete('valider', [contexte.session_id, reservation.tour_id, reservation.jeton, texte, texteConserve(resultat.reponse, contexte), JSON.stringify(journalReduit(resultat.journal))]);\n}\n\nconst nonApplique = (motif, message) => ({ applique: false, version: null, motif, message_joueur: message || MESSAGES.non_enregistre, rejouer: false });\nfunction interpreterValidation(lignes, reservation) {\n  const r = retourFonction(lignes);\n  if (!r || !isObj(reservation) || r.tour_id !== reservation.tour_id) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  if (r.resultat === 'perime') return nonApplique('tour_perime', MESSAGES.tour_perime);\n  if (r.resultat !== 'valide' || !entier(r.version)) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  return { applique: true, version: r.version, motif: null, message_joueur: null, rejouer: false };\n}\n// « libere », « abandonne », « inscrite », « sans_effet », « refuse » ; null si la réponse est illisible.\nfunction interpreterGeste(lignes) { const r = retourFonction(lignes); return r ? r.resultat : null; }\n\nfunction preparerPurge(jours = RETENTION_MAX_JOURS) {\n  if (!Number.isInteger(jours) || jours < 1 || jours > RETENTION_MAX_JOURS) return refus('duree_hors_limite');\n  return requete('purger', [jours]);\n}\n\n// Un tour complet. depot.executer(requete) -> lignes. appeler({ tour_id, jeton, version, session, historique, message }) -> resultat\n// ({ delta, reponse, journal }) : reçoit une copie, jamais le dépôt. Un seul appel : ni rejeu de l'appel, ni rejeu d'une écriture.\nasync function traiterTour({ depot, contexte, message, appeler, attendre, essais = 1, fiche, avecReponses }) {\n  const sans = (motif, texte, extra) => ({ ...nonApplique(motif, texte || MESSAGES.non_traite), appele: false, resultat: null, ...(extra || {}) });\n  const jouer = async r => { if (r.refus) return null; try { return await depot.executer(r.requete); } catch (e) { return null; } };\n  const p = preparerLecture(contexte);\n  if (p.refus) return sans(p.refus);\n  const l = interpreterLecture(await jouer(p));\n  if (!l.ok) return sans(l.motif);\n  if (typeof message !== 'string') return sans('message_invalide');\n  const res = preparerReservation(contexte, { message, client_msg_id: cleMessage(l.lecture.version, message) });\n  if (res.refus) return sans(res.refus);\n  let r = interpreterReservation(await jouer(res));\n  for (let i = 0; r.etape === 'en_attente' && i < essais; i++) {\n    if (attendre) await attendre();\n    r = interpreterReservation(await jouer(preparerTentative(contexte, r.tour_id)));\n  }\n  if (r.etape === 'en_attente') { await jouer(preparerAbandon(contexte, r.tour_id)); return sans('occupe', MESSAGES.occupe); }\n  if (r.etape === 'doublon_en_cours') return sans('doublon_en_cours', MESSAGES.doublon_en_cours);\n  if (r.etape === 'doublon_termine') return sans('doublon_termine', null, { message_joueur: null, reponse_anterieure: r.reponse });\n  if (r.etape !== 'reserve') return sans('reservation_impossible');\n  const liberer = async () => interpreterGeste(await jouer(preparerLiberation(contexte, r)));\n  if (fiche !== undefined && fiche !== null) {\n    const f = preparerInscriptionFiche(contexte, r.tour_id, fiche);\n    const g = f.refus ? null : interpreterGeste(await jouer(f));\n    if (g !== 'inscrite' && g !== 'sans_effet') return sans('fiche_non_inscrite', null, { liberation: await liberer() });\n  }\n  let resultat;\n  try {\n    resultat = await appeler({ tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session), historique: historiqueConducteur(l.lecture.historique, avecReponses), message });\n  } catch (e) { return { ...sans('appel_en_echec'), appele: true, liberation: await liberer() }; }\n  const v = preparerValidation(contexte, r, resultat);\n  if (v.refus) return { ...sans(v.refus), appele: true, resultat, liberation: await liberer() };\n  // Écriture non confirmée : ni rejeu ni libération (l'état est inconnu) ; le bail expire de lui-même.\n  return { ...interpreterValidation(await jouer(v), r), appele: true, resultat };\n}\n\nmodule.exports = { VERSION_ETAT, BAIL_S, ATTENTE_MAX_S, HISTORIQUE_MAX, RETENTION_MAX_JOURS, REQUETES, MESSAGES, cleMessage, texteConserve,\n  preparerLecture, interpreterLecture, historiqueConducteur, preparerReservation, interpreterReservation, preparerTentative, preparerAbandon, preparerLiberation,\n  preparerInscriptionFiche, journalReduit, preparerValidation, interpreterValidation, interpreterGeste, preparerPurge, traiterTour };\nreturn module.exports; })();\n// ---- module d état : fin ----\nconst p = $('Paramètres pilote').first().json;\nconst r = $('Lire la réservation').first().json.reservation;\nconst T = $('Préparer la lecture').first().json.tarif;\nconst TI = $('Préparer la lecture').first().json.tarifs_indirects;\nconst o = $input.first().json || {};\nconst estObjet = v => v !== null && typeof v === 'object' && !Array.isArray(v);\nconst liberer = motif => [{ json: { valider: false, motif, requete: ETAT.preparerLiberation(p.contexte, r).requete } }];\nif (o.error !== undefined) return liberer('erreur_conducteur');\nif (typeof o.statut !== 'string' || o.statut === 'refus' || o.statut === 'appel_invalide' || o.statut === 'erreur') return liberer('conducteur_sans_reponse');\nconst rf = estObjet(o.reponse_fanzone) ? o.reponse_fanzone : {};\nconst reponse = typeof rf.reponse === 'string' && rf.reponse ? rf.reponse : (typeof rf.texte === 'string' ? rf.texte : '');\nif (!reponse) return liberer('reponse_vide');\nconst jr = estObjet(o.journal) ? o.journal : {};\nlet inconnu = !Array.isArray(jr.appels);\nconst appels = [];\nconst positif = v => typeof v === 'number' && Number.isFinite(v) && v > 0;\nconst sansCache = v => v === null || v === undefined || v === 0;\n// AV-GARDES §6.2 : coût d'un appel de compétence aux conditions A-1 à A-5 des gardes (« mesure » tient lieu de « jetons_mesures »,\n// tarifs = ceux fournis au conducteur). Nombre : coût connu (0 sans appel de modèle) ; null : coût inconnu.\nconst coutCompetence = a => {\n  if (/embedding/i.test(String(a.modele || ''))) return null;\n  // erreur d'exécution de la copie : « appels_llm » = 0 sans modèle, alors qu'un appel a pu partir (§4.4).\n  if (String(a.capacite || '').startsWith('calendrier.') && String(a.motif || '').startsWith('cc2_invalide')) return null;\n  if ((a.appels_llm === 0 || a.appels_llm === undefined || a.appels_llm === null) && !a.modele) return 0;\n  const t = estObjet(TI) && typeof a.modele === 'string' && a.modele !== '' && Object.prototype.hasOwnProperty.call(TI, a.modele) ? TI[a.modele] : null;\n  const j = a.jetons;\n  if (a.appels_llm !== 1 || a.modele_source !== 'competence' || a.mesure !== true || !estObjet(t) || !positif(t.entree) || !positif(t.sortie)\n    || !estObjet(j) || !positif(j.entree) || !positif(j.sortie) || !sansCache(j.cache_lecture) || !sansCache(j.cache_ecriture)) return null;\n  return (j.entree * t.entree + j.sortie * t.sortie) / 1e6;\n};\n// E-Z1 (QUAL-INT) : le conducteur marque « mesure » une réponse sans usage, jetons à 0 ; 0 jeton en entrée ou en sortie : coût inconnu, jamais 0.\nconst coutEtape = a => {\n  const j = a.jetons || {};\n  const ok = [j.entree, j.sortie].every(positif) && [j.cache_lecture, j.cache_ecriture].every(v => v === null || v === undefined || (typeof v === 'number' && v >= 0));\n  if (a.mesure !== true || !ok) return null;\n  return (j.entree * T.entree + (j.cache_lecture || 0) * T.cache_lu + (j.cache_ecriture || 0) * T.cache_ecrit + j.sortie * T.sortie) / 1e6;\n};\n// AV-GARDES §3 : chaque coût connu est porté une seule fois, par son entrée (appel et compétence) ; l'entrée « cout » ne porte que le marqueur.\n// Ne vaut que pour un tour validé (un tour libéré n'écrit aucun journal).\nfor (const a of (Array.isArray(jr.appels) ? jr.appels : []).filter(estObjet)) {\n  if (a.type !== 'etape' && a.type !== 'competence') continue;\n  const c = a.type === 'etape' ? coutEtape(a) : coutCompetence(a);\n  if (c === null) inconnu = true;\n  const e = a.type === 'etape' ? { type: 'etape', capacite: a.etape, duree_ms: a.duree_ms } : { type: 'competence', capacite: a.capacite, statut: a.statut, duree_ms: a.duree_ms, appels_llm: a.appels_llm };\n  appels.push(c === null ? e : { ...e, cout_usd: c });\n}\n// « journalReduit » garde 40 entrées, entrée « cout » comprise : au-delà, la somme conservée serait incomplète.\nif (appels.length > 39) inconnu = true;\nappels.unshift({ type: 'cout', cout_usd: 0, ...(inconnu ? { cout_inconnu: true } : {}) });\nconst v = ETAT.preparerValidation(p.contexte, r, { delta: o.delta, reponse,\n  journal: { methode: jr.methode, domaine: (o.traces || {}).registre, ui_type: rf.type, moteur: 'openai', duree_ms: jr.duree_ms, appels } });\nif (v.refus) return liberer(v.refus);\nreturn [{ json: { valider: true, motif: null, reponse, requete: v.requete } }];"
+      },
+      "id": "int-d7-20",
+      "name": "Préparer la clôture",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "int-d7-21-c",
+              "leftValue": "={{ $json.valider === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "int-d7-21",
+      "name": "Valider ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4620,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select engine.tour_valider($1, $2::bigint, $3::uuid, $4::jsonb, $5, $6::jsonb) as r",
+        "options": {
+          "queryReplacement": "={{ $json.requete.params }}"
+        }
+      },
+      "id": "int-d7-22",
+      "name": "Valider le tour",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        4840,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "A_RENSEIGNER_ID_IDENTIFIANT_ENGINE",
+          "name": "A_RENSEIGNER_IDENTIFIANT_EOS_nils_engine"
+        }
+      },
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select engine.tour_liberer($1, $2::bigint, $3::uuid) as r",
+        "options": {
+          "queryReplacement": "={{ $json.requete.params }}"
+        }
+      },
+      "id": "int-d7-23",
+      "name": "Libérer le tour",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5060,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "A_RENSEIGNER_ID_IDENTIFIANT_ENGINE",
+          "name": "A_RENSEIGNER_IDENTIFIANT_EOS_nils_engine"
+        }
+      },
+      "retryOnFail": false,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// INT-D7 — Réponse au panneau de conversation. La réponse n'est servie que si la base a validé le tour ; aucun rejeu.\n// Aucun texte d'erreur de base ni de conducteur n'est recopié.\n// ---- module d état repris tel quel (engine/passerelle/etat/adaptateur_etat.js) : début ----\nconst ETAT = (() => { const module = { exports: {} };\n// NILS — INT-V11 : état conversationnel UNIQUE sur la migration 03 de CORE (non appliquée) : tables engine.orch_etat et engine.orch_tours,\n// fonctions engine.tour_reserver, tour_tenter, tour_valider, tour_liberer, tour_abandonner, tour_inscrire_fiche (réponses inchangées).\n// Remplace le repli INT-D4 : engine.etat, engine.sessions, engine.journal et engine.traces ne sont ni lus ni écrits ici.\n// Module CommonJS sans dépendance ni réseau. Les fonctions « preparer* » et « interpreter* » sont pures ; la base est exécutée par l'appelant.\n'use strict';\nconst VERSION_ETAT = 'nils.passerelle.etat@2-tours';\nconst BAIL_S = 75;                 // valeurs par défaut de la migration 03\nconst ATTENTE_MAX_S = 90;\nconst HISTORIQUE_MAX = 6;\nconst RETENTION_MAX_JOURS = 30;    // K4\n\n// Requêtes paramétrées. Jamais exécutées sur une base à ce jour. « lire » ne fait que lire ; toute écriture passe par les fonctions de 03.\nconst REQUETES = Object.freeze({\n  lire: `select coalesce((select version from engine.orch_etat where session_id = $1), 0) as version,\n  coalesce((select jsonb_agg(to_jsonb(h) order by h.id) from (\n    select id, message, reponse, domaine, ui_type from engine.orch_tours\n     where session_id = $1 and membre_id = $2 and statut = 'termine' order by id desc limit $3::int) h), '[]'::jsonb) as historique,\n  coalesce((select sum((a->>'cout_usd')::numeric) from engine.orch_tours t\n     cross join lateral jsonb_array_elements(case when jsonb_typeof(t.appels) = 'array' then t.appels else '[]'::jsonb end) a\n     where t.membre_id = $2), 0) as depense_usd,\n  exists (select 1 from engine.orch_tours t where t.session_id = $1 and t.membre_id = $2 and t.appels @> '[{\"cout_inconnu\": true}]'::jsonb) as cout_inconnu`,\n  reserver: 'select engine.tour_reserver($1, $2, $3, $4, $5::int, $6::int) as r',\n  tenter: 'select engine.tour_tenter($1, $2::bigint, $3::int, $4::int) as r',\n  valider: 'select engine.tour_valider($1, $2::bigint, $3::uuid, $4::jsonb, $5, $6::jsonb) as r',\n  liberer: 'select engine.tour_liberer($1, $2::bigint, $3::uuid) as r',\n  abandonner: 'select engine.tour_abandonner($1, $2::bigint) as r',\n  inscrire_fiche: 'select engine.tour_inscrire_fiche($1, $2::bigint, $3, $4) as r',\n  purger: 'select engine.purger($1::int) as r',\n});\n\nconst MESSAGES = Object.freeze({\n  occupe: 'Un message précédent est encore en cours de traitement : celui-ci n’a pas été traité.',\n  doublon_en_cours: 'Ce message est déjà en cours de traitement.',\n  tour_perime: 'Ce tour a expiré ou a été remplacé : cette réponse n’a pas été enregistrée.',\n  ecriture_incertaine: 'L’enregistrement de cette réponse n’a pas pu être confirmé.',\n  non_enregistre: 'Cette réponse n’a pas été enregistrée.',\n  non_traite: 'Ce message n’a pas pu être traité.',\n});\n\nconst isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);\nconst copie = v => JSON.parse(JSON.stringify(v));\nconst RE_MEMBRE = /^[A-Za-z0-9_.@:-]{1,80}$/;   // même forme que la Passerelle pour un membre EOS\nconst RE_SESSION = /^[A-Za-z0-9._:-]{8,80}$/;\nconst RE_CLE = /^[A-Za-z0-9._:-]{1,100}$/;\nconst RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst RE_UUID_G = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;\nconst RE_CODE = /^[A-Za-z0-9_.:@-]{1,60}$/;\n\nconst requete = (nom, params) => ({ requete: { nom, sql: REQUETES[nom], params }, refus: null });\nconst refus = motif => ({ requete: null, refus: motif });\n\n// contexte : { membre, session_id, masques? } ; « membre » est une constante serveur, jamais tirée du message ni d'un modèle.\n// « masques » : autres valeurs d'identité (l'alias) à ne jamais écrire dans un texte conservé.\nfunction defautContexte(c) {\n  if (!isObj(c) || typeof c.membre !== 'string' || !RE_MEMBRE.test(c.membre)) return 'membre_invalide';\n  if (typeof c.session_id !== 'string' || !RE_SESSION.test(c.session_id)) return 'session_invalide';\n  // Session conversationnelle distincte de la session d'identité (INT-CONV §6, CC-1/CC-2 §3).\n  const identites = [c.membre, ...(Array.isArray(c.masques) ? c.masques : [])].filter(v => typeof v === 'string' && v !== '');\n  if (/^fz-/i.test(c.session_id) || identites.some(v => c.session_id.toLowerCase().includes(v.toLowerCase()))) return 'session_porte_identite';\n  return null;\n}\n\nconst echapper = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nfunction sansIdentite(texte, contexte) {\n  let t = texte;\n  for (const v of [...(Array.isArray(contexte.masques) ? contexte.masques : []), contexte.membre]) {\n    if (typeof v === 'string' && v !== '') t = t.replace(new RegExp(echapper(v), 'gi'), '[identifiant]');\n  }\n  return t;\n}\n// K3 : textes conservés (message, réponse) sans identité ni identifiant.\nconst texteConserve = (v, contexte) => sansIdentite(v, contexte).replace(RE_UUID_G, '[identifiant]');\n// INT-X1 : delta sans identité, SAUF les deux emplacements où le conducteur écrit la fiche scellée et la relit au tour suivant (étanchéité) :\n// « fiche » d'un élément et « valeur » du fait « fiche_active ». Gardés seulement s'ils valent la constante serveur contexte.fiche ;\n// masqués, l'état entier était écarté au tour suivant (« etancheite:etat_autre_fiche »). Partout ailleurs la fiche reste masquée.\nfunction deltaSansIdentite(delta, contexte) {\n  const masque = JSON.parse(sansIdentite(JSON.stringify(delta), contexte));\n  const fiche = typeof contexte.fiche === 'string' && RE_UUID.test(contexte.fiche) ? contexte.fiche.toLowerCase() : null;\n  const estLaFiche = v => fiche !== null && typeof v === 'string' && v.toLowerCase() === fiche;\n  delta.forEach((op, i) => {\n    if (estLaFiche(op.fiche)) masque[i].fiche = fiche;\n    if (op.op === 'fait' && op.cle === 'fiche_active' && estLaFiche(op.valeur)) masque[i].valeur = fiche;\n  });\n  return masque;\n}\n\n// Clé d'idempotence : même message pour la même version d'état = même tour. Après validation la version change.\nfunction cleMessage(version, message) {\n  const h = graine => { let x = graine >>> 0; for (let i = 0; i < message.length; i++) { x ^= message.charCodeAt(i); x = Math.imul(x, 16777619) >>> 0; } return x.toString(16).padStart(8, '0'); };\n  return 'v' + version + '-' + message.length + '-' + h(2166136261) + h(3735928559);\n}\n\nconst lignesUtiles = lignes => Array.isArray(lignes) ? lignes.filter(x => isObj(x) && Object.keys(x).length) : null;\nfunction json(v) { if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return undefined; } }\n// Rendu d'une fonction de 03 : une ligne { r: jsonb }. Toute autre forme (erreur de nœud comprise) : null.\nfunction retourFonction(lignes) {\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return null;\n  const r = json(l[0].r);\n  return isObj(r) && typeof r.resultat === 'string' ? r : null;\n}\nconst entier = v => Number.isInteger(v) && v >= 0;\nconst tourId = v => Number.isInteger(v) && v > 0;\n\nfunction preparerLecture(contexte) {\n  const d = defautContexte(contexte);\n  return d ? refus(d) : requete('lire', [contexte.session_id, contexte.membre, HISTORIQUE_MAX]);\n}\nfunction interpreterLecture(lignes) {\n  const non = { ok: false, motif: 'lecture_impossible', lecture: null };\n  const l = lignesUtiles(lignes);\n  if (!l || l.length !== 1 || l[0].error !== undefined) return non;\n  const version = Number(l[0].version), depense = Number(l[0].depense_usd), historique = json(l[0].historique);\n  if (l[0].version === null || l[0].version === undefined || !entier(version) || !Array.isArray(historique) || !historique.every(isObj)\n    || l[0].depense_usd === null || l[0].depense_usd === undefined || !Number.isFinite(depense) || depense < 0 || typeof l[0].cout_inconnu !== 'boolean') return non;\n  return { ok: true, motif: null, lecture: { version, historique: copie(historique), depense_usd: depense, cout_inconnu: l[0].cout_inconnu } };\n}\n// Historique au format du conducteur (CC-1/CC-2 §3). Réponses VIDÉES sauf ouverture explicite (K3 : un texte validé peut porter des contacts).\nfunction historiqueConducteur(rangs, avecReponses) {\n  return (Array.isArray(rangs) ? rangs : []).filter(isObj).slice(-HISTORIQUE_MAX).map(h => ({\n    message: String(h.message || ''), reponse: avecReponses === true ? String(h.reponse || '').slice(0, 1500) : '',\n    type_reponse: h.ui_type || null, registre: h.domaine || null, tour_id: Number(h.id) || null }));\n}\n\nfunction preparerReservation(contexte, demande) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(demande) || typeof demande.message !== 'string' || demande.message.trim() === '' || demande.message.length > 3000) return refus('message_invalide');\n  if (typeof demande.client_msg_id !== 'string' || !RE_CLE.test(demande.client_msg_id)) return refus('client_msg_id_invalide');\n  return requete('reserver', [contexte.session_id, contexte.membre, demande.client_msg_id, texteConserve(demande.message, contexte), BAIL_S, ATTENTE_MAX_S]);\n}\n// Vaut pour tour_reserver et tour_tenter.\nfunction interpreterReservation(lignes) {\n  const r = retourFonction(lignes);\n  const illisible = { etape: 'illisible' };\n  if (!r) return illisible;\n  switch (r.resultat) {\n    case 'reserve':\n      if (!tourId(r.tour_id) || typeof r.jeton !== 'string' || !RE_UUID.test(r.jeton) || !entier(r.version) || !isObj(r.session)) return illisible;\n      return { etape: 'reserve', tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session) };\n    case 'en_attente': return tourId(r.tour_id) ? { etape: 'en_attente', tour_id: r.tour_id, devant: r.devant } : illisible;\n    case 'doublon_termine': return { etape: 'doublon_termine', tour_id: r.tour_id, reponse: typeof r.reponse === 'string' ? r.reponse : null };\n    case 'doublon_en_cours': return { etape: 'doublon_en_cours', tour_id: r.tour_id };\n    default: return { etape: 'sans_suite', resultat: RE_CODE.test(r.resultat) ? r.resultat : 'inconnu' };\n  }\n}\n\nfunction surTour(nom, contexte, tour_id, suite) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  return requete(nom, [contexte.session_id, tour_id, ...(suite || [])]);\n}\nconst preparerTentative = (contexte, tour_id) => surTour('tenter', contexte, tour_id, [BAIL_S, ATTENTE_MAX_S]);\nconst preparerAbandon = (contexte, tour_id) => surTour('abandonner', contexte, tour_id);\nfunction preparerLiberation(contexte, reservation) {\n  if (!isObj(reservation) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  return surTour('liberer', contexte, reservation.tour_id, [reservation.jeton]);\n}\n// fiche : fiche scellée côté serveur (constante), jamais tirée du message.\nfunction preparerInscriptionFiche(contexte, tour_id, fiche) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!tourId(tour_id)) return refus('tour_invalide');\n  if (typeof fiche !== 'string' || !RE_UUID.test(fiche)) return refus('fiche_invalide');\n  return requete('inscrire_fiche', [contexte.session_id, tour_id, contexte.membre, fiche.toLowerCase()]);\n}\n\n// Journal du tour (tour_valider, p_journal) : codes courts et mesures seulement. Ni « lecture », ni « plan », ni texte, ni identité.\nfunction journalReduit(j) {\n  const o = isObj(j) ? j : {};\n  const code = v => typeof v === 'string' && RE_CODE.test(v) && !RE_UUID.test(v) ? v : undefined;\n  const r = {};\n  for (const k of ['methode', 'domaine', 'ui_type', 'moteur']) if (code(o[k])) r[k] = o[k];\n  if (entier(o.duree_ms) && o.duree_ms < 2147483647) r.duree_ms = o.duree_ms;\n  if (Array.isArray(o.appels)) r.appels = o.appels.filter(isObj).slice(0, 40).map(a => {\n    const x = {};\n    for (const k of ['type', 'capacite', 'statut']) if (code(a[k])) x[k] = a[k];\n    for (const k of ['duree_ms', 'appels_llm', 'cout_usd']) if (typeof a[k] === 'number' && Number.isFinite(a[k]) && a[k] >= 0) x[k] = a[k];\n    if (a.cout_inconnu === true) x.cout_inconnu = true;\n    return x;\n  });\n  return r;\n}\n// resultat : { delta, reponse, journal? }. Le delta est validé et fusionné par la base (engine.session_fusionner).\nfunction preparerValidation(contexte, reservation, resultat) {\n  const d = defautContexte(contexte);\n  if (d) return refus(d);\n  if (!isObj(reservation) || !tourId(reservation.tour_id) || typeof reservation.jeton !== 'string' || !RE_UUID.test(reservation.jeton)) return refus('reservation_absente');\n  if (!isObj(resultat) || typeof resultat.reponse !== 'string') return refus('resultat_invalide');\n  const delta = resultat.delta === undefined || resultat.delta === null ? [] : resultat.delta;\n  if (!Array.isArray(delta) || !delta.every(op => isObj(op) && typeof op.op === 'string')) return refus('delta_invalide');\n  let texte;\n  try { texte = JSON.stringify(deltaSansIdentite(delta, contexte)); } catch (e) { return refus('delta_invalide'); }\n  return requete('valider', [contexte.session_id, reservation.tour_id, reservation.jeton, texte, texteConserve(resultat.reponse, contexte), JSON.stringify(journalReduit(resultat.journal))]);\n}\n\nconst nonApplique = (motif, message) => ({ applique: false, version: null, motif, message_joueur: message || MESSAGES.non_enregistre, rejouer: false });\nfunction interpreterValidation(lignes, reservation) {\n  const r = retourFonction(lignes);\n  if (!r || !isObj(reservation) || r.tour_id !== reservation.tour_id) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  if (r.resultat === 'perime') return nonApplique('tour_perime', MESSAGES.tour_perime);\n  if (r.resultat !== 'valide' || !entier(r.version)) return nonApplique('ecriture_incertaine', MESSAGES.ecriture_incertaine);\n  return { applique: true, version: r.version, motif: null, message_joueur: null, rejouer: false };\n}\n// « libere », « abandonne », « inscrite », « sans_effet », « refuse » ; null si la réponse est illisible.\nfunction interpreterGeste(lignes) { const r = retourFonction(lignes); return r ? r.resultat : null; }\n\nfunction preparerPurge(jours = RETENTION_MAX_JOURS) {\n  if (!Number.isInteger(jours) || jours < 1 || jours > RETENTION_MAX_JOURS) return refus('duree_hors_limite');\n  return requete('purger', [jours]);\n}\n\n// Un tour complet. depot.executer(requete) -> lignes. appeler({ tour_id, jeton, version, session, historique, message }) -> resultat\n// ({ delta, reponse, journal }) : reçoit une copie, jamais le dépôt. Un seul appel : ni rejeu de l'appel, ni rejeu d'une écriture.\nasync function traiterTour({ depot, contexte, message, appeler, attendre, essais = 1, fiche, avecReponses }) {\n  const sans = (motif, texte, extra) => ({ ...nonApplique(motif, texte || MESSAGES.non_traite), appele: false, resultat: null, ...(extra || {}) });\n  const jouer = async r => { if (r.refus) return null; try { return await depot.executer(r.requete); } catch (e) { return null; } };\n  const p = preparerLecture(contexte);\n  if (p.refus) return sans(p.refus);\n  const l = interpreterLecture(await jouer(p));\n  if (!l.ok) return sans(l.motif);\n  if (typeof message !== 'string') return sans('message_invalide');\n  const res = preparerReservation(contexte, { message, client_msg_id: cleMessage(l.lecture.version, message) });\n  if (res.refus) return sans(res.refus);\n  let r = interpreterReservation(await jouer(res));\n  for (let i = 0; r.etape === 'en_attente' && i < essais; i++) {\n    if (attendre) await attendre();\n    r = interpreterReservation(await jouer(preparerTentative(contexte, r.tour_id)));\n  }\n  if (r.etape === 'en_attente') { await jouer(preparerAbandon(contexte, r.tour_id)); return sans('occupe', MESSAGES.occupe); }\n  if (r.etape === 'doublon_en_cours') return sans('doublon_en_cours', MESSAGES.doublon_en_cours);\n  if (r.etape === 'doublon_termine') return sans('doublon_termine', null, { message_joueur: null, reponse_anterieure: r.reponse });\n  if (r.etape !== 'reserve') return sans('reservation_impossible');\n  const liberer = async () => interpreterGeste(await jouer(preparerLiberation(contexte, r)));\n  if (fiche !== undefined && fiche !== null) {\n    const f = preparerInscriptionFiche(contexte, r.tour_id, fiche);\n    const g = f.refus ? null : interpreterGeste(await jouer(f));\n    if (g !== 'inscrite' && g !== 'sans_effet') return sans('fiche_non_inscrite', null, { liberation: await liberer() });\n  }\n  let resultat;\n  try {\n    resultat = await appeler({ tour_id: r.tour_id, jeton: r.jeton, version: r.version, session: copie(r.session), historique: historiqueConducteur(l.lecture.historique, avecReponses), message });\n  } catch (e) { return { ...sans('appel_en_echec'), appele: true, liberation: await liberer() }; }\n  const v = preparerValidation(contexte, r, resultat);\n  if (v.refus) return { ...sans(v.refus), appele: true, resultat, liberation: await liberer() };\n  // Écriture non confirmée : ni rejeu ni libération (l'état est inconnu) ; le bail expire de lui-même.\n  return { ...interpreterValidation(await jouer(v), r), appele: true, resultat };\n}\n\nmodule.exports = { VERSION_ETAT, BAIL_S, ATTENTE_MAX_S, HISTORIQUE_MAX, RETENTION_MAX_JOURS, REQUETES, MESSAGES, cleMessage, texteConserve,\n  preparerLecture, interpreterLecture, historiqueConducteur, preparerReservation, interpreterReservation, preparerTentative, preparerAbandon, preparerLiberation,\n  preparerInscriptionFiche, journalReduit, preparerValidation, interpreterValidation, interpreterGeste, preparerPurge, traiterTour };\nreturn module.exports; })();\n// ---- module d état : fin ----\nconst lire = nom => { try { return $(nom).all().map(i => i.json); } catch (e) { return null; } };\nconst rendre = (texte, motif, applique) => [{ json: { output: texte, nils: { motif, applique } } }];\nconst validation = lire('Valider le tour');\nif (validation) {\n  const v = ETAT.interpreterValidation(validation, $('Lire la réservation').first().json.reservation);\n  return v.applique ? rendre($('Préparer la clôture').first().json.reponse, null, true) : rendre(v.message_joueur, v.motif, false);\n}\nif (lire('Libérer le tour')) {\n  const c = lire('Préparer la clôture') || lire('Construire l\\'appel');\n  return rendre(ETAT.MESSAGES.non_traite, (c && c[0].motif) || 'tour_libere', false);\n}\nif (lire('Abandonner le tour')) return rendre(ETAT.MESSAGES.occupe, 'occupe', false);\nconst fin = ($input.first().json || {}).fin || {};\nreturn rendre(fin.texte || ETAT.MESSAGES.non_traite, fin.motif || 'non_traite', false);"
+      },
+      "id": "int-d7-24",
+      "name": "Répondre",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        300
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Conversation": {
+      "main": [
+        [
+          {
+            "node": "Paramètres pilote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paramètres pilote": {
+      "main": [
+        [
+          {
+            "node": "Réglages prêts ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réglages prêts ?": {
+      "main": [
+        [
+          {
+            "node": "Lire tarifs (lecture seule)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Répondre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire tarifs (lecture seule)": {
+      "main": [
+        [
+          {
+            "node": "Préparer la lecture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer la lecture": {
+      "main": [
+        [
+          {
+            "node": "Tarif lu ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tarif lu ?": {
+      "main": [
+        [
+          {
+            "node": "Lire l'état",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Répondre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire l'état": {
+      "main": [
+        [
+          {
+            "node": "Préparer la réservation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer la réservation": {
+      "main": [
+        [
+          {
+            "node": "Réserver ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réserver ?": {
+      "main": [
+        [
+          {
+            "node": "Réserver le tour",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Répondre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réserver le tour": {
+      "main": [
+        [
+          {
+            "node": "Lire la réservation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire la réservation": {
+      "main": [
+        [
+          {
+            "node": "Réservé ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réservé ?": {
+      "main": [
+        [
+          {
+            "node": "Fiche à inscrire ?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Abandonner ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abandonner ?": {
+      "main": [
+        [
+          {
+            "node": "Abandonner le tour",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Répondre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abandonner le tour": {
+      "main": [
+        [
+          {
+            "node": "Répondre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fiche à inscrire ?": {
+      "main": [
+        [
+          {
+            "node": "Inscrire la fiche",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Construire l'appel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inscrire la fiche": {
+      "main": [
+        [
+          {
+            "node": "Construire l'appel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construire l'appel": {
+      "main": [
+        [
+          {
+            "node": "Appeler ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appeler ?": {
+      "main": [
+        [
+          {
+            "node": "Conducteur",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Libérer le tour",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conducteur": {
+      "main": [
+        [
+          {
+            "node": "Préparer la clôture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer la clôture": {
+      "main": [
+        [
+          {
+            "node": "Valider ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider ?": {
+      "main": [
+        [
+          {
+            "node": "Valider le tour",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Libérer le tour",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valider le tour": {
+      "main": [
+        [
+          {
+            "node": "Répondre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Libérer le tour": {
+      "main": [
+        [
+          {
+            "node": "Répondre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 120,
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveExecutionProgress": false,
+    "callerPolicy": "none",
+    "availableInMCP": false
+  },
+  "nodeGroups": []
+}

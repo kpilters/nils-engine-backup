@@ -1,0 +1,10 @@
+# CODES_ADMIS_ALPHA.txt — Modules/noeuds autorisés par E15 sur instance dédiée NILS ENGINE
+# Vérifié hors ligne. Aucun conducteur candidat ouvert ici.
+NILS ENGINE — Passerelle
+NILS ENGINE — Calendrier
+NILS ENGINE — Appels
+NILS ENGINE — Conducteur
+NILS ENGINE — Chat
+NILS ENGINE — Banc conversation
+NILS ENGINE — Banc refus
+NILS ENGINE — Purge

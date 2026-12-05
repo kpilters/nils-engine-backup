@@ -1,0 +1,69 @@
+{
+  "name": "NILS ENGINE \u2014 Purge",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 3,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "purge-trigger-01",
+      "name": "Declencheur quotidien",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select engine.purger();",
+        "options": {}
+      },
+      "id": "purge-pg-01",
+      "name": "Purger engine",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        480,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "A_COMPLETER_CRED_EOS",
+          "name": "EOS \u2014 nils_engine"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Declencheur quotidien": {
+      "main": [
+        [
+          {
+            "node": "Purger engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "none"
+  }
+}

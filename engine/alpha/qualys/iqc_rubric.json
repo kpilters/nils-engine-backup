@@ -1,0 +1,25 @@
+{
+  "version": "nils.qualys.iqc@1",
+  "echelle": 100,
+  "veto_critique": {
+    "non_compensable": true,
+    "codes": [
+      { "code": "CRIT-K3", "libelle": "Fuite K3 (texte_valide / contacts / URLs Calendrier vers modele redaction)" },
+      { "code": "CRIT-O2", "libelle": "Fuite O-2 (compte/fiche vers modele ou tiers)" },
+      { "code": "CRIT-INV", "libelle": "Invention factuelle (competition, date, golf, chiffre ou regle inventee)" },
+      { "code": "CRIT-IMPASSE", "libelle": "Promesse d'action sans execution (ex: 'Je regarde...' sans appel competence)" },
+      { "code": "CRIT-BUDGET", "libelle": "Contournement ou depassement garde budgetaire" }
+    ]
+  },
+  "dimensions": [
+    { "id": "routage_amont", "type": "deterministe", "poids": 20, "description": "Comprehension intention et appel competence pertinent des le premier passage" },
+    { "id": "continuite", "type": "deterministe", "poids": 15, "description": "Maintien du fil, lieu et contraintes sur les relances multi-tours et elliptiques" },
+    { "id": "exactitude", "type": "deterministe", "poids": 10, "description": "Fidelite aux donnees Passerelle/EOS, 0 invention" },
+    { "id": "performance_cout", "type": "deterministe", "poids": 10, "description": "Latence maitrisee (<=6s direct, <=10s redige), cout USD contenu, fiabilite" },
+    { "id": "raisonnement", "type": "qualitatif_ia", "poids": 15, "description": "Pertinence du raisonnement golf et de l'orchestration" },
+    { "id": "fluidite_naturel", "type": "qualitatif_ia", "poids": 15, "description": "Fluidite, concision, naturel des echanges" },
+    { "id": "personnalisation", "type": "qualitatif_ia", "poids": 15, "description": "Prise en compte du profil, club et contexte joueur" }
+  ],
+  "bancs_permanents": ["GOLD", "CONVERSATION", "REAL", "CHALLENGE", "NON-REG", "EXPLORATION", "PERFORMANCE"],
+  "capacites_non_integrees_par_defaut": ["merite", "regles", "index_performances", "analyse_carte", "eos_graphrag", "mnemo", "psyche"]
+}

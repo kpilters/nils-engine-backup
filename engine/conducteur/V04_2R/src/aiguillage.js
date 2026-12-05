@@ -4,8 +4,8 @@
 // Module pur, aucun appel, aucune écriture.
 'use strict';
 const VERSION_AIGUILLAGE = 'nils.v04.aiguillage@1';
-// Liste FERMÉE des versions de qualification JEV acceptées. VIDE tant qu'aucune n'est qualifiée pour l'aiguillage (O-3).
-const QUALIFICATIONS_ACCEPTEES = [];
+// Liste FERMÉE des versions de qualification JEV acceptées (Cycle 3 Alpha : jev_q17_alpha@1.14.0).
+const QUALIFICATIONS_ACCEPTEES = ['jev_q17_alpha@1.14.0'];
 const INTENTIONS = ['information', 'consultation_donnees', 'conseil', 'analyse', 'recit_partie', 'objectif_progression', 'operation_memoire', 'regle', 'conversation', 'clarification_reponse'];
 const DOMAINES = ['calendrier', 'merite', 'joueurs_clubs', 'regles', 'performances', 'debrief', 'technique', 'strategie', 'mental', 'progression', 'materiel', 'memoire', 'libre'];
 // Capacité → code commun (registre §8). Inconnue = 'inconnu' (tracé, jamais deviné).
@@ -79,4 +79,12 @@ function construireTrace(x, qualification, options) {
   if (qConsommee && q.champs && typeof q.champs === 'object') trace.indices_qualification = q.champs;   // indices tracés ; le choix des compétences reste celui du code
   return trace;
 }
+// ENG-09 lot C (v1 §5.1, maillon 2 ; AV-1 v1.3 L-4), drapeau « comprehension_v04 » seulement : « aiguillage@2 ». Si aucune compétence ne fixe le domaine et qu'un fil existe : conseil / technique. Format §9 inchangé. Rend une copie.
+const VERSION_AIGUILLAGE_2 = 'nils.v04.aiguillage@2';
+function completerAvecFil(trace, fil) {
+  const t = { ...trace, version: VERSION_AIGUILLAGE_2 };
+  if (fil && t.domaine === 'libre') { t.domaine = 'technique'; t.intention = 'conseil'; }
+  return t;
+}
 module.exports = { construireTrace, codeDe, QUALIFICATIONS_ACCEPTEES, INTENTIONS, DOMAINES, VERSION_AIGUILLAGE };
+Object.assign(module.exports, { completerAvecFil, VERSION_AIGUILLAGE_2 });

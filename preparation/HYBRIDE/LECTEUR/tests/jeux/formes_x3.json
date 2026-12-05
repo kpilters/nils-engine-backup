@@ -1,0 +1,18 @@
+{
+  "F0": { "appels_json": { "resultats": [ { "capacite": "eos.consulter", "competence": "eos", "cc2": { "statut": "ok", "resultat": { "passages": [ { "texte": "texte invente a" }, { "texte": "texte invente b" } ] } } } ] }, "delta": [ { "op": "question", "cle": "eos_diagnostic" } ], "passages_utilises": [ 1 ],
+    "attendu": { "etats": [ "ok" ], "muet": false, "passages": 2, "utilises": 1, "delta_eos": true } },
+  "F1": { "appels_json": { "resultats": [ { "capacite": "eos.consulter", "competence": "eos", "cc2": { "statut": "erreur", "resultat": null } } ] }, "delta": [], "passages_utilises": [],
+    "attendu": { "etats": [ "erreur" ], "muet": false, "passages": 0, "utilises": 0, "delta_eos": false } },
+  "F2": { "appels_json": { "resultats": [ { "capacite": "eos.consulter", "competence": "eos", "cc2": { "statut": "vide", "resultat": { "passages": [] } } } ] }, "delta": [], "passages_utilises": [],
+    "attendu": { "etats": [ "vide" ], "muet": false, "passages": 0, "utilises": 0, "delta_eos": false } },
+  "F3": { "appels_json": { "resultats": [ { "capacite": "eos.consulter", "competence": "eos", "cc2": { "statut": "refus" } } ] }, "delta": [], "passages_utilises": [],
+    "attendu": { "etats": [ "refus" ], "muet": false, "passages": 0, "utilises": 0, "delta_eos": false } },
+  "F4": { "appels_json": { "resultats": [ { "capacite": "eos.consulter", "competence": "eos", "cc2": { "statut": "indisponible" } } ] }, "delta": [], "passages_utilises": [],
+    "attendu": { "etats": [ "indisponible" ], "muet": false, "passages": 0, "utilises": 0, "delta_eos": false } },
+  "F5": { "appels_json": { "error": { "message": "erreur inventee du sous-workflow" } }, "delta": [], "passages_utilises": [], "appels_en_erreur": true,
+    "attendu": { "etats": [], "muet": true, "passages": "non_etabli", "utilises": 0, "delta_eos": false } },
+  "F6": { "appels_json": { "resultats": [ { "capacite": "data.dossier", "competence": "data", "cc2": { "statut": "ok" } } ] }, "delta": [], "passages_utilises": [],
+    "attendu": { "etats": [], "muet": true, "passages": 0, "utilises": 0, "delta_eos": false } },
+  "F7": { "aucun_item": true, "delta": [], "passages_utilises": [],
+    "attendu": { "etats": [], "muet": true, "passages": "non_etabli", "utilises": 0, "delta_eos": false } }
+}

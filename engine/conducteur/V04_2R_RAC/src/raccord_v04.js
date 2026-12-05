@@ -87,8 +87,8 @@ const M = '(?:competitions|competes|compets|tournois|epreuves|calendriers|grands
 const MOIS = '(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)';
 const DEPT = '(?:0[1-9]|[1-8][0-9]|9[0-5]|2a|2b|97[1-6])';
 const F1 = new RegExp(' (?:quels|quelles) (?:sont )?(?:(?:les|mes|des) )?(?:autres )?(?:(?:prochains|prochaines) )?' + M + ' ');
-const F2A = new RegExp(' (?:y a t il|est ce qu il y a) des ' + M + ' ');
-const F2B = new RegExp(' il y a des ' + M + ' ');   // avec « ? » seulement
+const F2A = new RegExp(' (?:y a t il|est ce qu il y a|reste (?:t )?il) des ' + M + ' ');
+const F2B = new RegExp(' (?:il y a|il reste) des ' + M + ' ');   // avec « ? » seulement
 const F3 = new RegExp(' (?:mes|les) (?:prochains|prochaines|futurs|futures) ' + M + ' ');
 const F4 = new RegExp(' (?:quand sont|quand ont lieu) (?:mes|les) ' + M + ' ');
 const F5 = new RegExp(' (?:liste|donne moi|montre moi|trouve moi|cherche moi|affiche) (?:la liste )?(?:des|les|mes) ' + M + ' ');
@@ -118,13 +118,32 @@ function pluriel(x) {
   return avecAppels(x, n, appels);
 }
 
-// ---- §2 et §3 : suite elliptique ----
+// ---- §2 et §3 : suite elliptique (Cycle 2 : horizons temporels, filtres jour de semaine, propagation K3-safe du message joueur précédent) ----
 // E-10 (RAC-A1d §5) : « au golf (de|d) <1 à 4 mots> », aucun de ces mots n'étant dans la liste exclue
 const MOT_GOLF = '(?!(?:et|mais|ou|mon|ma|mes|je|j|tu|comment)(?![a-z0-9]))[a-z0-9]+';
-const F_LIEU = '(?:dans le ' + DEPT + '|dans le departement ' + DEPT + '|au golf (?:de|d) ' + MOT_GOLF + '(?: ' + MOT_GOLF + '){0,3})';
-const F_PERIODE = '(?:en ' + MOIS + '|ce mois ci|le mois prochain|la semaine prochaine|le week end prochain)';
+const F_LIEU = '(?:dans le ' + DEPT + '|dans le departement ' + DEPT + '|au (?:golf|gold) (?:de|d) ' + MOT_GOLF + '(?: ' + MOT_GOLF + '){0,3})';
+const F_PERIODE_BASE = '(?:en ' + MOIS + '|ce mois ci|le mois prochain|la semaine prochaine|le week end prochain)';
+const F_HORIZON = '(?:(?:d ?ici|di ?ci|jusqu a|jusqu au|avant) (?:la )?(?:fin (?:de |du |d )?(?:semaine|mois|annee|' + MOIS + ')|' + MOIS + '|le week end|dimanche|samedi)|(?:en )?fin (?:de semaine|de mois|d annee)|cette semaine|ce week end|cette annee|l annee prochaine|le mois d apres|les prochains jours|les prochaines semaines|les prochains mois)';
+const JOURS_SEM = '(?:lundis?|mardis?|mercredis?|jeudis?|vendredis?|samedis?|dimanches?)';
+const F_JOUR = '(?:(?:uniquement|seulement|juste|plutot) )?(?:(?:le|les|en|un) )?(?:' + JOURS_SEM + '|week ends?|en semaine)(?: (?:uniquement|seulement|matin|apres midi))?';
+const F_PERIODE = '(?:' + F_PERIODE_BASE + '|' + F_HORIZON + '|' + F_JOUR + ')';
 const RE_ELLIPSE = new RegExp('^(?:(?:et sinon|et|sinon) )?(?:aussi )?(?:' + F_LIEU + '|' + F_PERIODE + ')(?: (?:' + F_LIEU + '|' + F_PERIODE + '))*(?: \\?)?$');
 const RE_PERIODE = new RegExp('(?:^| )' + F_PERIODE + '(?= |$)');
+// Cycle 2 (K3-safe) : récupère le seul message joueur précédent (jamais h.reponse / texte_valide / contact / URL) pour ancrer une relance elliptique.
+function messagePrecedentCal(x) {
+  const h = liste(x.historique);
+  for (let i = h.length - 1; i >= 0; i--) {
+    const m = h[i] && typeof h[i].message === 'string' ? h[i].message.trim() : '';
+    if (!m) continue;
+    const nm = normaliser(m).trim();
+    if (!RE_ELLIPSE.test(nm) && !RE_BOUTON.test(nm)) return m.slice(0, 300);
+  }
+  for (let i = h.length - 1; i >= 0; i--) {
+    const m = h[i] && typeof h[i].message === 'string' ? h[i].message.trim() : '';
+    if (m) return m.slice(0, 300);
+  }
+  return null;
+}
 function relance(x) {
   const L = x.lecture_code.L || {}, msg = x.message, n = normaliser(msg), s = n.trim();
   if (x.appels.length) return null;
@@ -141,7 +160,9 @@ function relance(x) {
 }
 // un seul « calendrier.rechercher » ; sujet courant GARDÉ : aucune opération « fermer_sujet » ni « sujet »
 function rechercherSujetGarde(x, n, sujet, justification) {
-  const appels = [{ competence: 'calendrier', capacite: 'calendrier.rechercher', parametres: { message: x.message }, justification }];
+  const prev = messagePrecedentCal(x);
+  const message = prev ? x.message + '\n(Contexte précédent du joueur : ' + prev + ')' : x.message;
+  const appels = [{ competence: 'calendrier', capacite: 'calendrier.rechercher', parametres: { message }, justification }];
   const r = recalculer(x, n, appels);
   return { ...x, appels, ops_code: x.ops_code.filter(z => !estSujet(z)), sujet_id: sujet.id, lecture_code: { ...x.lecture_code, registre: r.registre, theme: 'calendrier', demande_simple: r.demandeSimple } };
 }
@@ -186,8 +207,46 @@ function selectionner(x, modes) {
       const r = f(y);
       if (r) { y = r; regles.push(cle); }
     }
+    if (actif(modes, 'pluriel_calendrier') && aCompetence(y, 'calendrier') && !String((y.lecture_code || {}).theme || '').includes('calendrier')) {
+      y = avecAppels(y, normaliser(y.message), y.appels);
+    }
     return { json: y, regles };
   } catch (e) { return { json: x, regles: [], erreur: true }; }
+}
+
+// ---- Cycle 3 : consommation du signal JEV (jev_q17_alpha@1.14.0), uniquement sous drapeau qualification=true ----
+// K3-safe : en mode suite, ne propage jamais h.reponse (seul messagePrecedentCal sur h.message).
+function selectionnerJev(x, qualification) {
+  try {
+    if (!lisible(x)) return { json: x, applique: false };
+    if (!isObj(qualification) || qualification.qualifie !== true) return { json: x, applique: false };
+    if (qualification.contrat !== 'jev_q17_alpha' || qualification.version !== '1.14.0') return { json: x, applique: false };
+    if (aCompetence(x, 'calendrier') || x.appels.length >= 3 || refusCeTour(x) || refusVise(x, 'calendrier')) return { json: x, applique: false };
+    const ans = isObj(qualification.answers) ? qualification.answers : null;
+    if (!ans) return { json: x, applique: false };
+    const noul = isObj(ans.besoin_calendrier) && typeof ans.besoin_calendrier.noul === 'number' ? ans.besoin_calendrier.noul : 0;
+    const themeChoice = isObj(ans.theme) ? ans.theme.choice : null;
+    const filChoice = isObj(ans.fil) ? ans.fil.choice : null;
+    const declenche = noul >= 0.70 || (themeChoice === 'competitions' && filChoice === 'suite' && noul >= 0.50);
+    if (!declenche) return { json: x, applique: false };
+    const n = normaliser(x.message);
+    const estSuite = filChoice === 'suite';
+    const prev = estSuite ? messagePrecedentCal(x) : null;
+    const message = prev ? x.message + '\n(Contexte précédent du joueur : ' + prev + ')' : x.message;
+    const justification = 'jev : jev_q17_alpha@1.14.0 (besoin_calendrier=' + noul.toFixed(2) + (estSuite ? ', suite' : '') + ')';
+    const sujet = (x.session || {}).sujet;
+    if (estSuite && !x.appels.length && sujet && sujet.id != null && String(sujet.theme || '').split('+').includes('calendrier')) {
+      const appels = [{ competence: 'calendrier', capacite: 'calendrier.rechercher', parametres: { message }, justification }];
+      const r = recalculer(x, n, appels);
+      return {
+        json: { ...x, appels, ops_code: x.ops_code.filter(z => !estSujet(z)), sujet_id: sujet.id, lecture_code: { ...x.lecture_code, registre: r.registre, theme: 'calendrier', demande_simple: r.demandeSimple } },
+        applique: true
+      };
+    }
+    const appel = { competence: 'calendrier', capacite: 'calendrier.rechercher', parametres: { message }, justification };
+    const appels = [appel, ...x.appels];
+    return { json: avecAppels(x, n, appels), applique: true };
+  } catch (e) { return { json: x, applique: false, erreur: true }; }
 }
 
 // ---- RAC-A1b §5 : droit de restitution du « texte_valide » (défaut fermé, sans constante ni drapeau) ----
@@ -395,6 +454,6 @@ function preparer(j, ctx, modes) {
   return y;
 }
 
-module.exports = { VERSION_RACCORD, MODES, PHRASE_MERITE, PHRASE_CALENDRIER, PHRASE_NOMBRE, normaliser, recalculer, formePluriel, formeSoi, selectionner, garder, restituer, repliMerite, preparer, nonServables,
+module.exports = { VERSION_RACCORD, MODES, PHRASE_MERITE, PHRASE_CALENDRIER, PHRASE_NOMBRE, normaliser, recalculer, formePluriel, formeSoi, selectionner, selectionnerJev, garder, restituer, repliMerite, preparer, nonServables,
   RECOPIES: { RE_OBJ, RE_TECHNIQUE, RE_BESOINS_DATA, SUJET_EXPLICITE_A, SUJET_EXPLICITE_B },
   RECOPIES_VALIDER: { RE_DOULEUR } };

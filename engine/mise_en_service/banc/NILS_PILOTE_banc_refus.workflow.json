@@ -1,0 +1,383 @@
+{
+  "name": "NILS PILOTE — Banc de refus de la Passerelle (INT-FICHE)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "int-fiche-refus-1",
+      "name": "Lancer à la main",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Essai 1 : entrée de la Passerelle avec un compte INVENTÉ. Attendu : fonction_non_ouverte.\nreturn [{ json: { base: 'fanzone', compte: '00000000-0000-4000-8000-000000000bad', fonction: 'fonction_inconnue', args: {} } }];"
+      },
+      "id": "int-fiche-refus-2",
+      "name": "Essai 1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "A_RENSEIGNER_ID_PASSERELLE",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "base": "={{ $json.base }}",
+            "compte": "={{ $json.compte }}",
+            "fonction": "={{ $json.fonction }}",
+            "args": "={{ $json.args }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "base",
+              "displayName": "base",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "compte",
+              "displayName": "compte",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fonction",
+              "displayName": "fonction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "args",
+              "displayName": "args",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "int-fiche-refus-3",
+      "name": "Appel 1",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Essai 2 : entrée de la Passerelle avec un compte INVENTÉ. Attendu : fonction_non_ouverte.\nreturn [{ json: { base: 'fanzone', compte: '00000000-0000-4000-8000-000000000bad', fonction: 'requete', args: {} } }];"
+      },
+      "id": "int-fiche-refus-4",
+      "name": "Essai 2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "A_RENSEIGNER_ID_PASSERELLE",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "base": "={{ $json.base }}",
+            "compte": "={{ $json.compte }}",
+            "fonction": "={{ $json.fonction }}",
+            "args": "={{ $json.args }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "base",
+              "displayName": "base",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "compte",
+              "displayName": "compte",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fonction",
+              "displayName": "fonction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "args",
+              "displayName": "args",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "int-fiche-refus-5",
+      "name": "Appel 2",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Essai 3 : entrée de la Passerelle avec un compte INVENTÉ. Attendu : compte_non_autorise.\nreturn [{ json: { base: 'fanzone', compte: '00000000-0000-4000-8000-000000000bad', fonction: 'calendrier', args: {} } }];"
+      },
+      "id": "int-fiche-refus-6",
+      "name": "Essai 3",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "A_RENSEIGNER_ID_PASSERELLE",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "base": "={{ $json.base }}",
+            "compte": "={{ $json.compte }}",
+            "fonction": "={{ $json.fonction }}",
+            "args": "={{ $json.args }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "base",
+              "displayName": "base",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "compte",
+              "displayName": "compte",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fonction",
+              "displayName": "fonction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "args",
+              "displayName": "args",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "int-fiche-refus-7",
+      "name": "Appel 3",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Verdict des essais de refus. Aucune donnée métier n'est attendue : tout « ok: true » est un écart.\nconst CONFIG = {\n  banc_inscrit: false, // false : 1er lancement, banc ABSENT des appelants de la Passerelle ; true : 2e lancement, banc inscrit\n};\nconst ESSAIS = [{\"nom\":\"Essai 1\",\"fonction\":\"fonction_inconnue\",\"attendu\":\"fonction_non_ouverte\"},{\"nom\":\"Essai 2\",\"fonction\":\"requete\",\"attendu\":\"fonction_non_ouverte\"},{\"nom\":\"Essai 3\",\"fonction\":\"calendrier\",\"attendu\":\"compte_non_autorise\"}];\nconst lignes = ESSAIS.map(e => {\n  const l = $('Appel ' + e.nom.slice(-1)).all().map(i => i.json);\n  const r = l.length === 1 ? l[0] : {};\n  const repondu = typeof r.ok === 'boolean';\n  const message = r.error === undefined ? null : String(typeof r.error === 'string' ? r.error : JSON.stringify(r.error)).slice(0, 300);\n  if (CONFIG.banc_inscrit !== true) {\n    return { essai: e.nom + ' (appelant non listé)', attendu: 'refus par n8n, aucune réponse de la Passerelle',\n      obtenu: repondu ? 'la Passerelle a répondu : ' + (r.erreur || 'ok') : (message || 'aucun retour'), conforme: !repondu && message !== null };\n  }\n  return { essai: e.nom + ' : ' + e.fonction, attendu: e.attendu, obtenu: repondu ? (r.ok ? 'ok (ÉCART)' : r.erreur) : (message || 'aucun retour'),\n    conforme: repondu && r.ok === false && r.erreur === e.attendu && (r.resultat === null || r.resultat === undefined) };\n});\nconst tous = lignes.every(x => x.conforme);\nconst bilan = !tous ? 'ÉCART : arrêt' : CONFIG.banc_inscrit === true ? 'essais 1 à 3 conformes'\n  : 'refus constatés : LIRE le message, il doit viser le droit d’appel ; le 2e lancement le confirme';\nreturn [...lignes, { bilan, conforme: tous }].map(json => ({ json }));"
+      },
+      "id": "int-fiche-refus-8",
+      "name": "Verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Lancer à la main": {
+      "main": [
+        [
+          {
+            "node": "Essai 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Essai 1": {
+      "main": [
+        [
+          {
+            "node": "Appel 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appel 1": {
+      "main": [
+        [
+          {
+            "node": "Essai 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Essai 2": {
+      "main": [
+        [
+          {
+            "node": "Appel 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appel 2": {
+      "main": [
+        [
+          {
+            "node": "Essai 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Essai 3": {
+      "main": [
+        [
+          {
+            "node": "Appel 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appel 3": {
+      "main": [
+        [
+          {
+            "node": "Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 60,
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false,
+    "callerPolicy": "none",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}

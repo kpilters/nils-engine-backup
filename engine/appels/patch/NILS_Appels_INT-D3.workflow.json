@@ -1,0 +1,331 @@
+{
+  "name": "NILS — Appels v0.1.13-mem (RECETTE E1)",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "noeud-1",
+      "name": "Appels du conducteur",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// NILS — Appels, version suivante (INT-D3) · Préparer les appels (contrat CC-1)\n// Cette version : SEULE la cible Calendrier est ouverte (copie adaptée à la Passerelle). Data, EOS, mémoire, débrief coupés (D-458) ; recherche, règles, Mérite : cibles nulles.\n// CC-1 du Calendrier (RAC-A1c §2) : session_id = identite.session_fanzone ; parametres = { message } ; historique réduit aux questions, marquées domaine 'calendrier'.\n// La session conversationnelle n'entre pas dans ce CC-1, y compris par « requete_id ».\n// Appel de modèle indirect (lecture des filtres) : garde_budget.tarifs_indirects[MODELE_FILTRES] = { entree, sortie } requis ; absent = refus, aucun appel.\nconst ID_COPIE_CALENDRIER = 'A_RENSEIGNER_ID_COPIE_CALENDRIER';   // saisi à l'écran : identifiant de la copie Calendrier importée\nconst MODELE_FILTRES = 'A_RENSEIGNER_MODELE_OPENAI';              // saisi à l'écran : même valeur que « modele » dans « Contrôle serveur » de la copie\n\n// ---- module inséré par l'assembleur depuis engine\\conducteur\\V04_2R_RAC\\src\\cc1_calendrier.js (inchangé) ----\nconst VERSION_CC1_CALENDRIER = 'nils.v04.cc1_calendrier@1';\nconst HISTORIQUE_MAX = 6;\nconst isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);\nconst refus = motif => ({ cc1: null, refus: { statut: 'refus', motif } });\n\n// requete : demande transmise à « Appels » ({ identite, historique_calendrier, … }) ; appel : l'appel Calendrier choisi ({ parametres: { message } }).\n// Rendu : { cc1, refus: null } ou { cc1: null, refus: { statut: 'refus', motif } }. Refus : AUCUN appel.\nfunction construireCC1Calendrier(requete, appel) {\n  try {\n    const id = requete.identite;\n    if (!isObj(id) || id.data_autorisee !== true || typeof id.session_fanzone !== 'string' || id.session_fanzone === '') return refus('identite_non_prouvee');\n    const h = Array.isArray(requete.historique_calendrier) ? requete.historique_calendrier.slice(-HISTORIQUE_MAX) : [];\n    return { cc1: {\n      session_id: id.session_fanzone,\n      joueur: { joueur_id: id.joueur_id ?? null },\n      parametres: { message: appel.parametres.message },\n      contexte: { historique_calendrier: JSON.parse(JSON.stringify(h)) }\n    }, refus: null };\n  } catch (e) { return refus('construction_impossible'); }\n}\n// ---- fin du module ----\n\nconst renseigne = v => typeof v === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{1,80}$/.test(v) && !v.startsWith('A_RENSEIGNER');\nconst idCalendrier = renseigne(ID_COPIE_CALENDRIER) ? ID_COPIE_CALENDRIER : null;\nconst c = $input.first().json;\nconst WF = { calendrier: idCalendrier, data: null, eos: null, recherche: null, debrief: null, regles: null, merite: null };\nconst RECETTE_IDS = idCalendrier ? [idCalendrier] : [];\nconst ECRIVENT = ['regles', 'merite'];\nconst PERSONNELLES = ['data', 'calendrier', 'recherche', 'debrief'];\nconst id = c.identite || {};\nconst banc = Array.isArray(c.chaine) && c.chaine[0] === 'banc';\nconst sim = banc && c.simulation ? c.simulation : {};\nconst chaine = [...(c.chaine || []), 'conducteur'];\nconst fxDe = a => banc && sim.fixtures && sim.fixtures[a.capacite] ? sim.fixtures[a.capacite] : null;\nconst tourFixture = c.tour_fixture === true || (c.appels || []).some(a => PERSONNELLES.includes(a.competence) && fxDe(a));\nconst questions = h => (Array.isArray(h) ? h : []).filter(e => e && typeof e.question === 'string' && e.question !== '')\n  .map(e => ({ quand: e.quand, question: e.question, reponse: '', domaine: 'calendrier' }));\nconst tarifConnu = () => {\n  const t = (((c.garde_budget || {}).tarifs_indirects) || {})[MODELE_FILTRES];\n  return !!t && ['entree', 'sortie'].every(k => typeof t[k] === 'number' && Number.isFinite(t[k]) && t[k] > 0);\n};\nreturn (c.appels || []).map((a, i) => {\n  const calendrier = a.competence === 'calendrier';\n  const fx = fxDe(a);\n  const personnelle = PERSONNELLES.includes(a.competence);\n  // Aucune fixture n'est servie par cette version : l'enveloppe qui les recevait (EOS) est coupée.\n  const wf = fx ? null : (WF[a.competence] || null);\n  const ecrit_prod = ECRIVENT.includes(a.competence) && !WF[a.competence];\n  const non_isole = !wf || !RECETTE_IDS.includes(wf);\n  let bloque = ecrit_prod ? 'ecriture_prod_non_isolee' : (non_isole ? 'non_isole_en_recette' : (personnelle && tourFixture ? 'melange_fixture_reel' : null));\n  let cc1 = null;\n  if (calendrier && !bloque) {\n    const r = construireCC1Calendrier({ identite: id, historique_calendrier: questions(c.historique_calendrier) },\n      { parametres: { message: String((a.parametres || {}).message || '') } });\n    if (r.refus) bloque = r.refus.motif;\n    else if (!renseigne(MODELE_FILTRES)) bloque = 'modele_filtres_non_renseigne';\n    else if (!tarifConnu()) bloque = 'tarif_indirect_absent';\n    else {\n      cc1 = { v: 1, requete_id: 'appels:' + Number(c.t0 || 0) + ':' + (i + 1) + (c.tour ? ':' + c.tour : ''), capacite: a.capacite, but: a.justification || null,\n        chaine, profondeur: 1, sujet_id: c.sujet_id ?? null, budget: { ms: 8000, appels_llm_max: 1 }, ...r.cc1 };\n      if (banc && ['indisponible', 'delai'].includes(sim.calendrier)) cc1.simulation = sim.calendrier;\n    }\n  }\n  return { json: { n: i + 1, competence: a.competence, capacite: a.capacite, justification: a.justification || null, complement: !!a.complement, workflow_id: wf, cc1, fixture_cc2: null, eos_fiches: false,\n    t0: c.t0, budget_ms: c.budget_ms, budget_appel_ms: Number(((sim.budget_appel_ms || {})[a.competence])) || ({ calendrier: 12000, data: 8000, eos: 12000, recherche: 8000, debrief: 8000, regles: 20000, merite: 12000 })[a.competence],\n    cc2_invalide: banc && sim.cc2_invalide === a.competence,\n    personnelle, bloque, ecrit_prod, sceau: id.data_autorisee && id.sceau ? { joueur_id: String(id.sceau.joueur_id).toLowerCase(), compte: String(id.compte || '').toLowerCase() } : null,\n    alterer_identite: banc && Array.isArray(sim.identite_alteree) && sim.identite_alteree.includes(a.capacite + (a.complement ? ':complement' : '')) } };\n});\n"
+      },
+      "id": "noeud-2",
+      "name": "Préparer les appels",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// v0.1.13-mem (E1) : le résultat de la lecture mémoire est rendu à part (champ « memoire »), jamais dans « resultats » : les nœuds du conducteur qui lisent « resultats » restent inchangés.\nconst tous = $input.all().map(i => i.json).filter(x => x && x.capacite).sort((a, b) => a.n - b.n);\nconst memoire = tous.find(x => x.competence === 'memoire') || null;\nconst items = tous.filter(x => x.competence !== 'memoire');\nreturn [{ json: { resultats: items, n: items.length, memoire } }];\n"
+      },
+      "id": "noeud-3",
+      "name": "Résultats",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Budget de temps du tour : un appel n'est pas lancé si le budget total est épuisé (marge de 4 s gardée pour la rédaction).\n// Un appel bloqué (étanchéité T7, garde d'écriture ou compétence non isolée en recette) n'est pas lancé non plus.\nconst j = $input.first().json;\nconst ecoule = Date.now() - Number(j.t0 || Date.now());\nreturn [{ json: { ...j, ecoule_avant_ms: ecoule, sauter: !!j.bloque || ecoule > Number(j.budget_ms || 25000) - 4000 } }];\n"
+      },
+      "id": "noeud-4",
+      "name": "Temps restant",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.sauter === true }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "noeud-5",
+      "name": "Budget épuisé ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Appel non lancé : budget épuisé (indisponible), étanchéité T7 (refus), garde d'écriture (refus) ou compétence non isolée en recette (indisponible, jamais de repli vers la production).\nconst j = $input.first().json;\nconst motif = j.bloque || 'budget_du_tour_epuise';\nconst statut = j.bloque === 'non_isole_en_recette' ? 'indisponible' : (j.bloque ? 'refus' : 'indisponible');\nreturn [{ json: { n: j.n, competence: j.competence, capacite: j.capacite, justification: j.justification, complement: j.complement, duree_ms: 0,\n  cc2: { v: 1, capacite: j.capacite, statut, resultat: null, limites: [], manques: [motif], conclusions_interdites: ['toute affirmation tirée de cette capacité'], conclusions_autorisees: [] },\n  motif, identite_controle: j.bloque ? 'bloque' : null, personnelle: !!j.personnelle, fixture_personnelle: false, modele: null, modele_source: null, jetons: null, jetons_mesures: false, appels_llm: 0 } }];\n"
+      },
+      "id": "noeud-6",
+      "name": "Sauté",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "noeud-7",
+      "name": "Un appel à la fois",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $input.first().json.cc1 }];"
+      },
+      "id": "noeud-8",
+      "name": "CC-1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Temps restant').first().json.workflow_id }}"
+        },
+        "workflowInputs": {
+          "mappingMode": "passThrough"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "noeud-9",
+      "name": "Compétence",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1344,
+        336
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lire la réponse d'une compétence : contrat CC-2 vérifié ; une sortie invalide n'est jamais transmise à la rédaction.\n// v0.1.12 : eos.rechercher (enveloppe fiches) — chaque fiche est revérifiée contre le manifeste GI v1.1 (fiche_id, sha256, integrite) ; un écart = statut erreur, aucune fiche transmise.\n//   Les fiches sont converties en passages numérotés (<= 1 080 caractères chacun, lecture tronquée à 1 200 côté conducteur), id = code, liberté reformulable_sens_garde.\n//   ne_pas_citer = codes des fiches (jamais nommés dans la réponse). Aucune réponse attendue ni critère d'évaluation n'est ajouté.\n// Étanchéité T7 : une donnée personnelle dont l'identité ne correspond pas au sceau du tour est ÉCARTÉE :\n//   DATA, Recherche, Débrief : trace.identite.joueur_id = sceau.joueur_id et trace.identite.verifiee = true ;\n//   Calendrier : resultat.filtres.membre = compte du sceau (quand il est rendu).\nconst MANIF = {}; // A_CONSERVER_MANIFESTE_EOS : ligne retirée du fichier dérivé (identifiants) ; à l'écran, le nœud n'est pas touché\nconst j = $('Temps restant').first().json;\nlet r = $input.first().json || {};\nconst duree = Date.now() - Number(j.t0) - Number(j.ecoule_avant_ms || 0);\nif (j.fixture_cc2) r = { ...j.fixture_cc2, capacite: j.capacite, fixture: true };\nif (j.cc2_invalide) r = { ...r, statut: 'parfait', resultat: 'texte libre non structuré', conclusions_interdites: 'aucune' };\nconst STATUTS = ['ok', 'partiel', 'vide', 'indisponible', 'refus', 'erreur'];\nconst erreurs = [];\nif (r.error || (r.message && !r.statut)) erreurs.push('erreur_execution: ' + String(r.error && (r.error.message || r.error) || r.message).slice(0, 160));\nelse {\n  if (Number(r.v) !== 1) erreurs.push('v');\n  if (!STATUTS.includes(r.statut)) erreurs.push('statut');\n  if (!('resultat' in r)) erreurs.push('resultat');\n  if (!Array.isArray(r.conclusions_interdites)) erreurs.push('conclusions_interdites');\n  if (r.limites !== undefined && !Array.isArray(r.limites)) erreurs.push('limites');\n  if (r.resultat !== null && r.resultat !== undefined && typeof r.resultat !== 'object') erreurs.push('resultat_non_structure');\n}\nconst invalide = erreurs.length > 0;\nconst delai = !invalide && duree > Number(j.budget_appel_ms || 12000);\n// v0.1.12 : fiches EOS -> passages (revérification contre le manifeste)\nlet ficheErr = null, fichesVues = [];\nif (j.eos_fiches && !invalide && !delai && ['ok', 'partiel'].includes(r.statut)) {\n  const fl = Array.isArray((r.resultat || {}).fiches) ? r.resultat.fiches : [];\n  const conforme = fl.length > 0 && fl.every(f => f && MANIF[f.code] && f.fiche_id === MANIF[f.code][0] && f.sha256 === MANIF[f.code][1] && f.integrite === 'conforme' && typeof f.texte === 'string' && f.texte.length > 0);\n  if (!conforme) ficheErr = 'fiche_non_conforme_au_manifeste';\n  else {\n    const passages = [];\n    for (const f of fl) {\n      let s = '[' + f.code + ' · ' + String(f.titre || '') + '] ' + f.texte;\n      let suite = false;\n      while (s.length > 1080) {\n        let cut = s.lastIndexOf(' ', 1080);\n        if (cut < 700) cut = 1080;\n        passages.push({ texte: s.slice(0, cut), source: 'fiche_eos', id: f.code, fiche_id: f.fiche_id, liberte: 'reformulable_sens_garde' });\n        s = '(suite ' + f.code + ') ' + s.slice(cut).trim();\n        suite = true;\n      }\n      passages.push({ texte: s, source: 'fiche_eos', id: f.code, fiche_id: f.fiche_id, liberte: 'reformulable_sens_garde' });\n    }\n    fichesVues = fl.map(f => f.code);\n    r = { ...r, resultat: { passages, fiches_recues: fichesVues }, ne_pas_citer: fichesVues };\n  }\n}\nconst IDENTITE_FICHE = ['data', 'recherche', 'debrief'];\nlet identite_controle = j.personnelle ? 'non_controle' : 'non_personnelle';\nlet incoherent = false;\nif (!invalide && !delai && !r.fixture && j.personnelle && ['ok', 'partiel', 'vide'].includes(r.statut)) {\n  if (IDENTITE_FICHE.includes(j.competence)) {\n    const it = (r.trace || {}).identite || null;\n    let jid = it && it.joueur_id ? String(it.joueur_id).toLowerCase() : null;\n    if (j.alterer_identite) jid = '00000000-0000-4000-8000-0000000000aa';\n    incoherent = !j.sceau || !it || it.verifiee !== true || jid !== j.sceau.joueur_id;\n  } else if (j.competence === 'calendrier') {\n    let membre = ((r.resultat || {}).filtres || {}).membre;\n    if (j.alterer_identite) membre = '00000000-0000-4000-8000-0000000000aa';\n    incoherent = membre != null && (!j.sceau || String(membre).toLowerCase() !== j.sceau.compte);\n  }\n  identite_controle = incoherent ? 'incoherente' : 'ok';\n}\nif (r.fixture) identite_controle = 'fixture';\nconst ECARTE = m => ({ v: 1, capacite: j.capacite, statut: 'refus', resultat: null, limites: [], manques: [m], conclusions_interdites: ['toute affirmation tirée de cette capacité'], conclusions_autorisees: [] });\nconst cc2 = invalide ? { v: 1, capacite: j.capacite, statut: r.error || r.message ? 'indisponible' : 'erreur', resultat: null, limites: [], manques: [r.error || r.message ? 'competence_indisponible' : 'cc2_invalide'], conclusions_interdites: ['toute affirmation tirée de cette capacité'], conclusions_autorisees: [] }\n  : delai ? { v: 1, capacite: j.capacite, statut: 'indisponible', resultat: null, limites: [], manques: ['delai_depasse'], conclusions_interdites: ['toute affirmation tirée de cette capacité'], conclusions_autorisees: [] }\n  : ficheErr ? { v: 1, capacite: j.capacite, statut: 'erreur', resultat: null, limites: [], manques: [ficheErr], conclusions_interdites: ['toute affirmation tirée de cette capacité'], conclusions_autorisees: [] }\n  : incoherent ? ECARTE('identite_incoherente')\n  : r;\nconst tr = (r && r.trace) || {};\nconst MODELE_DECLARE = { calendrier: 'claude-haiku-5-5', regles: 'claude-sonnet-5-5' };\nconst llm = Number(tr.appels_llm || 0);\nconst modele = tr.modele || (llm > 0 ? MODELE_DECLARE[j.competence] || null : null);\nconst jetons = (tr.tokens_in != null || tr.tokens_out != null) ? { entree: tr.tokens_in ?? null, cache_lecture: null, cache_ecriture: null, sortie: tr.tokens_out ?? null } : null;\nreturn [{ json: { n: j.n, competence: j.competence, capacite: j.capacite, justification: j.justification, complement: j.complement, duree_ms: duree, cc2,\n  motif: invalide ? 'cc2_invalide:' + erreurs.join(',') : delai ? 'delai_depasse:' + duree + 'ms>' + j.budget_appel_ms : ficheErr ? ficheErr : incoherent ? 'identite_incoherente' : null,\n  identite_controle, personnelle: !!j.personnelle, fixture_personnelle: !!(r.fixture && j.personnelle),\n  modele, modele_source: tr.modele ? 'competence' : (modele ? 'declare' : null), jetons, jetons_mesures: !!jetons && !r.fixture, appels_llm: r.fixture ? 0 : llm,\n  eos_fiches: j.eos_fiches ? { codes_transmis: fichesVues, integrite_revérifiée: !ficheErr } : null,\n  embedding_paye: !!(tr.embedding_paye && !r.fixture), embedding_tokens_connus: !!(tr.embedding_paye && tr.tokens_in != null) } }];\n"
+      },
+      "id": "noeud-10",
+      "name": "Lire la réponse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## NILS — Appels, version suivante (INT-D3)\nSeule cible ouverte : la copie Calendrier (Passerelle). Data, EOS, mémoire, débrief coupés (D-458). Recherche, règles, Mérite : cibles nulles. Aucune exécution conservée.",
+        "color": 4
+      },
+      "id": "noeud-11",
+      "name": "Sticky Note e2adae01",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// NILS — Appels, version suivante (INT-D3) · Cible mémoire (E1) : accès mémoire COUPÉ dans cette version (D-458).\n// Aucune enveloppe, aucun CC-1, aucune lecture de l'état authentifié. Tout appel « memoire » sort « indisponible » par « Sauté ».\n// Les autres appels passent inchangés.\nreturn $input.all().map(it => {\n  const j = it.json;\n  if (j.competence !== 'memoire') return it;\n  return { json: { ...j, workflow_id: null, cc1: null, bloque: 'non_isole_en_recette', personnelle: false, eos_fiches: false, ecrit_prod: false, sceau: null, fixture_cc2: null } };\n});\n"
+      },
+      "id": "noeud-12",
+      "name": "Cible mémoire (E1)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        144
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Appels du conducteur": {
+      "main": [
+        [
+          {
+            "node": "Préparer les appels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Temps restant": {
+      "main": [
+        [
+          {
+            "node": "Budget épuisé ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Budget épuisé ?": {
+      "main": [
+        [
+          {
+            "node": "Sauté",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CC-1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sauté": {
+      "main": [
+        [
+          {
+            "node": "Un appel à la fois",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un appel à la fois": {
+      "main": [
+        [
+          {
+            "node": "Résultats",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Temps restant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CC-1": {
+      "main": [
+        [
+          {
+            "node": "Compétence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compétence": {
+      "main": [
+        [
+          {
+            "node": "Lire la réponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire la réponse": {
+      "main": [
+        [
+          {
+            "node": "Un appel à la fois",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer les appels": {
+      "main": [
+        [
+          {
+            "node": "Cible mémoire (E1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cible mémoire (E1)": {
+      "main": [
+        [
+          {
+            "node": "Un appel à la fois",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "callerPolicy": "workflowsFromAList",
+    "callerIds": "A_CONSERVER_APPELANTS_EXISTANTS,A_RENSEIGNER_ID_CONDUCTEUR_RAC"
+  }
+}
