@@ -1,129 +1,148 @@
-// NILS ENGINE — P4.2 / D-M7 : Mécanisme générique d'oubli (session, préférences, historique transmis, delta)
-// Module pur, réutilisable (tests hors ligne + injection Conducteur RAC), indépendant de MNÉMO (protège aussi le Chat réel).
+// NILS ENGINE — P4.2 / D-M7 v2 : Mécanisme d'oubli fondé sur la compréhension d'intention (Option A, 0 modif JEV)
+// - Zéro liste de tournures regex pour qualifier l'oubli (l'intention est comprise par le modèle de rédaction).
+// - Coupure complète de l'historique antérieur à un oubli confirmé (historique + DERNIERS ÉCHANGES).
+// - Purge universelle de toute clé via { op: 'supprimer', cle } (natif engine.session_fusionner)
+//   + retrait chirurgical conservant les autres valeurs sur les clés multi-valeurs.
+// - Confirmation obligatoire sur demande large/totale ou ambiguë (oubli_doute -> 0 suppression, 0 écriture).
+// - Fallback sans rien annoncer comme oublié en cas d'échec de rédaction.
 
-export const JOURS_SEMAINE = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-
-export function normaliserTexteOubli(s) {
-  return String(s || '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[’']/g, ' ')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
+export const PHRASE_REPLI_NEUTRE =
+  'Je n’ai pas réussi à traiter cette demande pour le moment, rien n’a été modifié. Tu peux me la reformuler simplement.';
 
 /**
- * Détecte de façon générique une demande explicite d'oubli / effacement / non-rétention adressée à NILS,
- * sans faux positifs sur les phrases de jeu (« j'ai oublié mon wedge », « j'oublie de tourner », « sans oublier »).
+ * Extrait la coupure d'oubli active depuis session.decisions (dernier marqueur oubli_session).
  */
-export function estDemandeOubli(message) {
-  const raw = String(message || '');
-  const n = ' ' + normaliserTexteOubli(raw) + ' ';
-  if (!n.trim()) return false;
-  // Exclusions explicites d'usages non-oubli (auto-constat du joueur ou locution « sans oublier »)
-  if (/ (j ai oublie|j oublie|tu as oublie|sans oublier|ne pas oublier|n oublie pas|n oubliez pas) /.test(n)) {
-    // Sauf si une autre injonction explicite d'effacement/oubli est présente dans le même message
-    if (!/ (efface[zr]?|supprime[zr]?|retire[zr]? de ta memoire|ne retiens plus|ne garde plus|ne mentionne plus|ne tiens plus compte) /.test(n)) {
-      return false;
-    }
-  }
-  const RE_OUBLI = new RegExp(
-    ' (' +
-      'oublie(?:z)?(?: que| ca| cela| tout| ce| le| la| les| mon| ma| mes| nos| notre| cette)?' +
-      '|peux tu oublier|pourrais tu oublier|merci d oublier|je veux que tu oublies|je voudrais que tu oublies|stp oublie' +
-      '|efface(?:z)?(?: que| ca| cela| tout| ce| le| la| les| mon| ma| mes| de ta memoire)?' +
-      '|supprime(?:z)?(?: que| ca| cela| tout| ce| le| la| les| mon| ma| mes| de ta memoire)?' +
-      '|retire(?:z)? (?:de ta memoire|de mes preferences|de ton suivi|ce que j)' +
-      '|ne (?:retiens?|garde(?:z)?|tiens?|tenez|mentionne(?:z)?|parle(?:z)?|rappelle(?:z)?|prends?|prenez) (?:plus|pas) (?:compte|en compte|que|de|du|de la|des|mon|ma|mes|ce|ca|cela)' +
-      '|ne (?:retiens?|garde(?:z)?) (?:plus|pas)' +
-    ') '
-  );
-  return RE_OUBLI.test(n);
-}
-
-/**
- * Expurge les tours d'oubli précédents dans l'historique transmis (Chat réel `engine.orch_tours` ou Banc).
- */
-export function filtrerHistoriqueOubli(historique) {
-  if (!Array.isArray(historique)) return [];
-  return historique.map(h => {
-    if (!h || typeof h !== 'object') return h;
-    if (estDemandeOubli(h.message)) {
-      return {
-        ...h,
-        message: '[demande d’oubli traitée]',
-        reponse: h.reponse ? 'D’accord, c’est noté.' : ''
-      };
-    }
-    return h;
-  });
-}
-
-/**
- * Défense en profondeur sur le prompt rédigé avant appel OpenAI :
- * masque dans DERNIERS ÉCHANGES toute ligne « Golfeur : <demande d'oubli> » résiduelle.
- */
-export function nettoyerPromptOubli(content) {
-  const txt = String(content || '');
-  if (!txt) return txt;
-  return txt
-    .split('\n')
-    .map(line => {
-      const m = line.match(/^(\s*Golfeur\s*:\s*)(.+)$/);
-      if (m && estDemandeOubli(m[2])) {
-        return m[1] + '[demande d’oubli traitée]';
-      }
-      return line;
-    })
-    .join('\n');
-}
-
-/**
- * Calcule les opérations de purge de préférences existantes en session lorsque la demande d'oubli
- * cible explicitement des jours déjà stockés dans disponibilites / indisponibilites / habitudes_entrainement.
- */
-export function calculerPurgesPreferencesSession(message, session) {
-  if (!estDemandeOubli(message)) return [];
-  const n = ' ' + normaliserTexteOubli(message) + ' ';
-  const joursCibles = JOURS_SEMAINE.filter(j => n.includes(' ' + j + ' '));
-  if (!joursCibles.length) return [];
-  const prefs = Array.isArray(session && session.preferences) ? session.preferences : [];
-  const purges = [];
-  for (const p of prefs) {
-    if (!p || !['disponibilites', 'indisponibilites', 'habitudes_entrainement'].includes(p.cle)) continue;
-    const vals = Array.isArray(p.valeur) ? p.valeur : [];
-    const restants = vals.filter(v => !joursCibles.includes(normaliserTexteOubli(v)));
-    if (restants.length !== vals.length) {
-      purges.push({ op: 'preference', cle: p.cle, valeur: restants, _purge_oubli: true });
-    }
-  }
-  return purges;
-}
-
-/**
- * Nettoie le delta final d'un tour d'oubli :
- * - interdit toute écriture de fait (hors fiche_active), preference (hors purge explicite), corriger, sujet, question, conseil ;
- * - ajoute les purges de préférences session ciblées si présentes.
- */
-export function purgerDeltaOubli(delta, message, session) {
-  if (!estDemandeOubli(message)) return delta;
-  const src = Array.isArray(delta) ? delta : [];
-  const purges = calculerPurgesPreferencesSession(message, session);
-  const out = [];
-  for (const d of src) {
+export function lireCoupureOubli(session) {
+  const decs = Array.isArray(session && session.decisions) ? session.decisions : [];
+  let maxTour = null;
+  let maxNb = 0;
+  for (const d of decs) {
     if (!d || typeof d !== 'object') continue;
-    if (d.op === 'fait' && d.cle === 'fiche_active') {
-      out.push(d);
-    } else if (d.op === 'decision' && d.cle === 'oubli_session') {
-      out.push(d);
+    if (d.cle === 'oubli_session' || (typeof d.id === 'string' && d.id.startsWith('oubli:c:'))) {
+      if (d.tour_coupure != null && Number.isFinite(Number(d.tour_coupure))) {
+        const t = Number(d.tour_coupure);
+        if (maxTour === null || t > maxTour) maxTour = t;
+      }
+      if (d.nb_echanges_coupes != null && Number.isFinite(Number(d.nb_echanges_coupes))) {
+        const nb = Number(d.nb_echanges_coupes);
+        if (nb > maxNb) maxNb = nb;
+      }
     }
   }
-  for (const p of purges) {
-    const clean = { op: p.op, cle: p.cle, valeur: p.valeur };
-    const fiche = out.find(o => o.fiche)?.fiche;
-    if (fiche) clean.fiche = fiche;
-    out.push(clean);
+  return maxTour !== null || maxNb > 0 ? { tour_coupure: maxTour, nb_echanges_coupes: maxNb } : null;
+}
+
+/**
+ * Coupe tous les échanges antérieurs ou égaux à la dernière demande d'oubli confirmée.
+ * - Si les entrées d'historique portent tour_id (Chat réel engine.orch_tours), filtre h.tour_id > tour_coupure.
+ * - Sinon (Banc synthétique), coupe les nb_echanges_coupes premiers échanges.
+ */
+export function couperHistoriqueApresOubli(historique, session) {
+  if (!Array.isArray(historique) || !historique.length) return [];
+  const coupure = lireCoupureOubli(session);
+  if (!coupure) return historique;
+  const avecTourId = historique.some(h => h && h.tour_id != null);
+  if (avecTourId && coupure.tour_coupure !== null) {
+    return historique.filter(h => h && h.tour_id != null && Number(h.tour_id) > coupure.tour_coupure);
   }
-  return out;
+  if (coupure.nb_echanges_coupes > 0) {
+    return historique.slice(coupure.nb_echanges_coupes);
+  }
+  return [];
+}
+
+/**
+ * Défense en profondeur sur le prompt (DERNIERS ÉCHANGES) :
+ * si une coupure d'oubli est active, remplace le bloc DERNIERS ÉCHANGES par les seuls échanges post-oubli.
+ */
+export function appliquerCoupurePrompt(content, historiqueBrut, session) {
+  const txt = String(content || '');
+  const coupure = lireCoupureOubli(session);
+  if (!coupure || !txt) return txt;
+  const apres = couperHistoriqueApresOubli(historiqueBrut, session);
+  const blocRemplacement = apres.length
+    ? 'DERNIERS ÉCHANGES :\n' + apres.slice(-8).map(h => `Golfeur : ${h.message}\nNILS : ${h.reponse || ''}`).join('\n\n')
+    : 'DERNIERS ÉCHANGES : aucun (historique antérieur écarté après oubli)';
+  return txt.replace(/DERNIERS ÉCHANGES :[\s\S]*?(?=\n\nRÉSULTATS DES COMPÉTENCES DE CE TOUR :)/, blocRemplacement);
+}
+
+/**
+ * Applique la décision d'oubli comprise par le modèle (oubli_doute / oubli_session) sur l'enveloppe finale de sortie.
+ * - Échec rédaction (statut !== 'ok') : ne rien annoncer comme oublié, aucune écriture, pas de citation du message.
+ * - oubli_doute : confirmation obligatoire, aucune suppression ni écriture (hors fiche_active).
+ * - oubli_session : purge universelle via { op: 'supprimer', cle } + mises à jour partielles chirurgicales
+ *   + décision de coupure historique + suppression de toute écriture personnelle parasite (ops_code inclus).
+ */
+export function appliquerGardeOubliSortie(res, cs) {
+  if (!res || typeof res !== 'object') return res;
+  const delta = Array.isArray(res.delta) ? res.delta : [];
+  const fiche = (delta.find(d => d && d.fiche) || {}).fiche || null;
+  const ficheOp = delta.find(d => d && d.op === 'fait' && d.cle === 'fiche_active') || null;
+
+  // Ajustement #4 : si la rédaction échoue, ne rien annoncer comme oublié et ne pas citer le message
+  if (res.statut !== 'ok') {
+    const fz = res.reponse_fanzone ? { ...res.reponse_fanzone } : { type: 'sans_reponse', reponse: PHRASE_REPLI_NEUTRE };
+    if (typeof fz.reponse === 'string' && /«/.test(fz.reponse)) {
+      fz.reponse = PHRASE_REPLI_NEUTRE;
+    }
+    return { ...res, reponse_fanzone: fz, delta: ficheOp ? [ficheOp] : [] };
+  }
+
+  const decDoute = delta.find(d => d && d.op === 'decision' && d.cle === 'oubli_doute');
+  const decConfirme = delta.find(d => d && d.op === 'decision' && d.cle === 'oubli_session');
+
+  // Ajustement #3 : doute ou demande large/totale -> confirmation obligatoire, 0 suppression, 0 écriture
+  if (decDoute && !decConfirme) {
+    return { ...res, delta: ficheOp ? [ficheOp] : [] };
+  }
+
+  // Aucune intention d'oubli -> 100 % inchangé (phrases de jeu négatives préservées)
+  if (!decConfirme) return res;
+
+  // Oubli confirmé : purge universelle + retrait partiel + coupure historique + 0 écriture parasite
+  const outDelta = [];
+  if (ficheOp) outDelta.push(ficheOp);
+
+  const payload = decConfirme.valeur && typeof decConfirme.valeur === 'object' ? decConfirme.valeur : {};
+  const session = (cs && cs.session) || {};
+  const prefKeys = new Set((Array.isArray(session.preferences) ? session.preferences : []).map(p => p && p.cle).filter(Boolean));
+
+  // 1. Suppressions entières via op: 'supprimer' (natif engine.session_fusionner)
+  const aSupprimer = Array.isArray(payload.supprimer) ? payload.supprimer : [];
+  const clesSupprimees = new Set();
+  for (const rawCle of aSupprimer) {
+    const cle = String(rawCle || '').trim();
+    if (!cle || cle === 'fiche_active' || !/^[a-z0-9_]{2,40}$/.test(cle) || clesSupprimees.has(cle)) continue;
+    clesSupprimees.add(cle);
+    const op = { op: 'supprimer', cle };
+    if (fiche) op.fiche = fiche;
+    outDelta.push(op);
+  }
+
+  // 2. Mises à jour partielles chirurgicales (clé multi-valeurs : conserver les autres valeurs)
+  const maj = Array.isArray(payload.mettre_a_jour) ? payload.mettre_a_jour : [];
+  for (const m of maj) {
+    if (!m || typeof m !== 'object') continue;
+    const cle = String(m.cle || '').trim();
+    if (!cle || cle === 'fiche_active' || !/^[a-z0-9_]{2,40}$/.test(cle) || clesSupprimees.has(cle)) continue;
+    const opType = prefKeys.has(cle) ? 'preference' : 'fait';
+    const op = { op: opType, cle, valeur: m.valeur };
+    if (fiche) op.fiche = fiche;
+    outDelta.push(op);
+  }
+
+  // 3. Marqueur de coupure complète de l'historique antérieur (Ajustement #1)
+  const nbCoupes = (Array.isArray(cs && cs.historique) ? cs.historique.length : 0) + 1;
+  const coupureOp = {
+    op: 'decision',
+    id: 'oubli:c:' + String(res.tour_id ?? Date.now()),
+    cle: 'oubli_session',
+    tour_coupure: res.tour_id ?? null,
+    nb_echanges_coupes: nbCoupes,
+    texte: 'information écartée pour cet échange'
+  };
+  if (fiche) coupureOp.fiche = fiche;
+  outDelta.push(coupureOp);
+
+  return { ...res, delta: outDelta };
 }
