@@ -227,6 +227,110 @@ export function buildEnrichirMnemoP42_DM2() {
   return base.replace(anchor, compositeAndK3Block);
 }
 
+export function buildEnrichirMnemoP42_DM1() {
+  const base = buildEnrichirMnemoP42_DM2();
+  const anchor = 'req.messages[0].content = content;';
+  const clarifBlock = [
+    '// 5. P4.2 / D-M1 : parachute conversationnel de clarification (Niveau 3) en cas d’incertitude persistante JEV',
+    'try {',
+    "  const a = $('Appel du conducteur').first().json || {};",
+    '  const qual = (a.v04 && a.v04.qualification) || a.qualification || null;',
+    '  const ans = qual && qual.ok && qual.answers ? qual.answers : null;',
+    "  const estMultiNet = !!(ans && ans.demande && ans.demande.choice === 'multiples' && Number(ans.demande.confidence ?? 0) >= 0.75);",
+    '  const incertain = !!(ans && ans.theme && !estMultiNet && (',
+    '    Number(ans.theme.confidence ?? 0) < 0.75 ||',
+    '    (ans.demande && Number(ans.demande.confidence ?? 0) < 0.75) ||',
+    "    (ans.demande && ans.demande.choice === 'sans_demande_explicite')",
+    '  ));',
+    '  if (incertain) {',
+    "    content = content + '\\n\\nPARACHUTE DE CLARIFICATION (Niveau 3 — incertitude sémantique) : la demande du joueur comporte une ambiguïté ou reste ouverte. Si elle est trop vague pour répondre avec pertinence sans deviner, pose UNE question de clarification courte et ciblée (2 à 3 pistes concrètes, ex. secteur de jeu, contexte ou objectif) au lieu de donner un conseil générique. Si le contexte des échanges précédents suffit déjà à comprendre clairement ce qu’il attend, réponds directement sans question inutile.';",
+    '  }',
+    '} catch (e) {}',
+    anchor
+  ].join('\n');
+  return base.replace(anchor, clarifBlock);
+}
+
+export function buildGardeOubliDeltaP42_DM1() {
+  const base = buildGardeOubliDeltaP42_DM7v2();
+  const anchor = 'const delta = Array.isArray(res.delta) ? res.delta : [];';
+  const compositeBlock = [
+    '// 0. P4.2 / D-M2 + fix redaction_complement : préserver la réponse rédigée (empêcher l’écrasement par raccord:restitution_gabarit en redaction ET redaction_complement)',
+    'let resEff = res;',
+    'try {',
+    "  const motifs = (resEff.journal && Array.isArray(resEff.journal.motifs)) ? resEff.journal.motifs : [];",
+    "  const methode = (resEff.journal && resEff.journal.methode) || '';",
+    "  if (motifs.includes('raccord:restitution_gabarit') && methode !== 'calendrier_direct') {",
+    '    let v2 = null, v1 = null;',
+    "    try { v2 = $('Contrôle du conducteur').first(0, 1).json; } catch (e) {}",
+    "    try { v1 = $('Contrôle du conducteur').first(0, 0).json; } catch (e) {}",
+    '    const v = (v2 && v2.reponse) ? v2 : v1;',
+    "    if (v && v.decision === 'repondu' && typeof v.reponse === 'string' && v.reponse.trim()) {",
+    "      const gabaritRaw = (resEff.reponse_fanzone && typeof resEff.reponse_fanzone.reponse === 'string') ? resEff.reponse_fanzone.reponse.trim() : '';",
+    "      const gabarit = gabaritRaw.replace(/\\n*Une autre recherche \\? Dis-moi une date, une r[eé]gion ou un golf\\.?\\s*$/i, '').trim();",
+    "      const composite = gabarit ? (gabarit + '\\n\\n---\\n\\n' + v.reponse.trim()) : v.reponse.trim();",
+    '      resEff = {',
+    '        ...resEff,',
+    '        reponse_fanzone: { ...(resEff.reponse_fanzone || {}), reponse: composite },',
+    "        journal: { ...(resEff.journal || {}), motifs: [...motifs, 'p42:composite_preservee'] }",
+    '      };',
+    '    }',
+    '  }',
+    '} catch (e) {}',
+    'const delta = Array.isArray(resEff.delta) ? resEff.delta : [];'
+  ].join('\n');
+  return base
+    .replace(anchor, compositeBlock)
+    .replaceAll('res.statut', 'resEff.statut')
+    .replaceAll('res.reponse_fanzone', 'resEff.reponse_fanzone')
+    .replaceAll('res.tour_id', 'resEff.tour_id')
+    .replaceAll('...res,', '...resEff,')
+    .replace('if (!decConfirme) return items;', 'if (!decConfirme) return [{ json: resEff }];');
+}
+
+export function buildHierarchieSemantiqueSnippetP42_DM1() {
+  return [
+    '// P4.2 / D-M1 : hiérarchie sémantique post-sélection (seuil provisoire 0.75) + filet lexical secondaire',
+    'try {',
+    '  const qual = (a.v04 && a.v04.qualification) || a.qualification || null;',
+    '  const ans = qual && qual.ok && qual.answers ? qual.answers : null;',
+    '  if (ans && ans.theme && Number(ans.theme.confidence ?? 0) >= 0.75 && sortie && sortie[0] && sortie[0].json) {',
+    '    const cur = sortie[0].json;',
+    '    const theme = ans.theme.choice;',
+    '    const besCal = Number((ans.besoin_calendrier && ans.besoin_calendrier.noul) ?? 0);',
+    '    const dem = ans.demande || null;',
+    '    let appels = Array.isArray(cur.appels) ? [...cur.appels] : [];',
+    '    let mod = false;',
+    "    if (theme !== 'competitions' && besCal < 0.30 && appels.some(ap => ap && ap.competence === 'calendrier')) {",
+    "      appels = appels.filter(ap => !(ap && ap.competence === 'calendrier'));",
+    '      mod = true;',
+    '    }',
+    "    if (theme === 'competitions' && dem && dem.choice === 'factuelle_unique' && Number(dem.confidence ?? 0) >= 0.75 && appels.some(ap => ap && ap.competence === 'calendrier') && appels.length > 1) {",
+    "      appels = appels.filter(ap => ap && ap.competence === 'calendrier');",
+    '      mod = true;',
+    '    }',
+    '    if (mod) {',
+    "      const lc = cur.lecture_code ? { ...cur.lecture_code, demande_simple: (appels.length === 1 && appels[0].competence === 'calendrier'), registre: appels.length ? cur.lecture_code.registre : 'conseil' } : cur.lecture_code;",
+    '      sortie = [{ json: { ...cur, appels, lecture_code: lc } }];',
+    '    }',
+    '  }',
+    '} catch (e) {}'
+  ].join('\n');
+}
+
+export function patchComprendreEtSelectionnerP42_DM1(jsCode) {
+  let out = String(jsCode || '');
+  // 1. Compatibilité ascendante jev_q17_alpha + jev_q18_alpha dans selectionnerJev
+  out = out.replace(
+    "if (qualification.contrat !== 'jev_q17_alpha' || qualification.version !== '1.14.0') return { json: x, applique: false };",
+    "if (!((qualification.contrat === 'jev_q17_alpha' && qualification.version === '1.14.0') || (qualification.contrat === 'jev_q18_alpha' && qualification.version === '1.15.0'))) return { json: x, applique: false };"
+  );
+  // 2. Insérer la hiérarchie sémantique D-M1 juste avant le return sortie final
+  const idx = out.lastIndexOf('return sortie;');
+  if (idx === -1) throw new Error('Anchor return sortie; introuvable dans Comprendre et sélectionner');
+  return out.slice(0, idx) + buildHierarchieSemantiqueSnippetP42_DM1() + '\nreturn sortie;' + out.slice(idx + 'return sortie;'.length);
+}
+
 export function applyP42OverlayRac_DM7v2(wfBase) {
   const wf = applyLot1OverlayRac(wfBase);
   const byName = Object.fromEntries(wf.nodes.map(n => [n.name, n]));
@@ -250,5 +354,14 @@ export function applyP42OverlayRac_DM2(wfBase) {
   byName['Choisir la voie'].parameters.jsonOutput = buildChoisirLaVoieP42_DM2();
   byName['Enrichir MNÉMO'].parameters.jsCode = buildEnrichirMnemoP42_DM2();
   byName['Garde oubli delta'].parameters.jsCode = buildGardeOubliDeltaP42_DM2();
+  return wf;
+}
+
+export function applyP42OverlayRac_DM1(wfBase) {
+  const wf = applyP42OverlayRac_DM2(wfBase);
+  const byName = Object.fromEntries(wf.nodes.map(n => [n.name, n]));
+  byName['Comprendre et sélectionner'].parameters.jsCode = patchComprendreEtSelectionnerP42_DM1(byName['Comprendre et sélectionner'].parameters.jsCode);
+  byName['Enrichir MNÉMO'].parameters.jsCode = buildEnrichirMnemoP42_DM1();
+  byName['Garde oubli delta'].parameters.jsCode = buildGardeOubliDeltaP42_DM1();
   return wf;
 }
