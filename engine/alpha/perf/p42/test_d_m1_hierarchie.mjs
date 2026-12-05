@@ -59,7 +59,7 @@ assert.equal(r4.filtre_motif, 'repli_lexical_sans_jev');
 // 5. Demande ambiguë ou sans demande explicite -> parachute clarification (Niveau 3) activé
 assert.equal(detecterIncertitudeJev({ ok: true, answers: { theme: { choice: 'jeu', confidence: 0.62 }, demande: { choice: 'conseil_ou_jugement', confidence: 0.80 } } }), true);
 assert.equal(detecterIncertitudeJev({ ok: true, answers: { theme: { choice: 'jeu', confidence: 0.95 }, demande: { choice: 'conseil_ou_jugement', confidence: 0.60 } } }), true);
-assert.equal(detecterIncertitudeJev({ ok: true, answers: { theme: { choice: 'jeu', confidence: 0.95 }, demande: { choice: 'sans_demande_explicite', confidence: 0.92 } } }), true);
+assert.equal(detecterIncertitudeJev({ ok: true, answers: { theme: { choice: 'jeu', confidence: 0.95 }, demande: { choice: 'aucune', confidence: 0.92 } } }), true);
 
 // 6. Vérification syntaxique des 3 blocs générés pour D-M1 + redaction_complement
 for (const [nm, src] of [

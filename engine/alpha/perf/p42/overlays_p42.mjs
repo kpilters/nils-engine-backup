@@ -240,7 +240,7 @@ export function buildEnrichirMnemoP42_DM1() {
     '  const incertain = !!(ans && ans.theme && !estMultiNet && (',
     '    Number(ans.theme.confidence ?? 0) < 0.75 ||',
     '    (ans.demande && Number(ans.demande.confidence ?? 0) < 0.75) ||',
-    "    (ans.demande && ans.demande.choice === 'sans_demande_explicite')",
+    "    (ans.demande && ans.demande.choice === 'aucune')",
     '  ));',
     '  if (incertain) {',
     "    content = content + '\\n\\nPARACHUTE DE CLARIFICATION (Niveau 3 — incertitude sémantique) : la demande du joueur comporte une ambiguïté ou reste ouverte. Si elle est trop vague pour répondre avec pertinence sans deviner, pose UNE question de clarification courte et ciblée (2 à 3 pistes concrètes, ex. secteur de jeu, contexte ou objectif) au lieu de donner un conseil générique. Si le contexte des échanges précédents suffit déjà à comprendre clairement ce qu’il attend, réponds directement sans question inutile.';",
@@ -323,7 +323,7 @@ export function patchComprendreEtSelectionnerP42_DM1(jsCode) {
   // 1. Compatibilité ascendante jev_q17_alpha + jev_q18_alpha dans selectionnerJev
   out = out.replace(
     "if (qualification.contrat !== 'jev_q17_alpha' || qualification.version !== '1.14.0') return { json: x, applique: false };",
-    "if (!((qualification.contrat === 'jev_q17_alpha' && qualification.version === '1.14.0') || (qualification.contrat === 'jev_q18_alpha' && qualification.version === '1.15.0'))) return { json: x, applique: false };"
+    "if (!((qualification.contrat === 'jev_q17_alpha' || qualification.contrat === 'jev_q18_alpha') && qualification.version === '1.14.0')) return { json: x, applique: false };"
   );
   // 2. Insérer la hiérarchie sémantique D-M1 juste avant le return sortie final
   const idx = out.lastIndexOf('return sortie;');

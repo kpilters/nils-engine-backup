@@ -60,6 +60,6 @@ export function detecterIncertitudeJev(qualification) {
   }
   if (Number(ans.theme.confidence ?? 0) < SEUIL_CONFIANCE_PROVISOIRE) return true;
   if (ans.demande && Number(ans.demande.confidence ?? 0) < SEUIL_CONFIANCE_PROVISOIRE) return true;
-  if (ans.demande && ans.demande.choice === 'sans_demande_explicite') return true;
+  if (ans.demande && ans.demande.choice === 'aucune') return true;
   return false;
 }
