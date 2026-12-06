@@ -4,12 +4,13 @@
  * Genere les 3 candidats de workflows n8n hors ligne sans aucune publication :
  *   1. NILS ENGINE — EOS Fiches (Lot 2A)     : nouveau workflow inactif (0 LLM, zero identite)
  *   2. Passerelle (TQj1bKR4fn6kao6t)         : ajout de l'appelant EOS Fiches dans callerIds
- *   3. Appels (o0MVV1XOixXN3S18)             : ouverture eos.rechercher uniquement + controle integrite SHA-256 serveur
+ *   3. Appels (o0MVV1XOixXN3S18)             : ouverture eos.rechercher uniquement + controle schema strict
  *
  * Regles strictes :
  *   - eos.consulter (kg_consulter) reste FERME ('non_isole_en_recette')
  *   - Zero identite joueur transmise (ni compte, ni joueur_id, ni session_id)
- *   - Empreinte SHA-256 pure JS (sans dependance crypto/Buffer) alignee sur PostgreSQL sha256(convert_to(..., 'UTF8'))
+ *   - Porte de pertinence : score_mots >= 1 obligatoire (0 fiche si aucun mot-cle pertinent, meme secteur fourni)
+ *   - Zero SHA-256 : controle par role lecture seule + statut='valide' + schema strict + anti-UUID
  *   - Codes de fiches toujours places dans ne_pas_citer
  */
 
@@ -26,86 +27,76 @@ export const SECTEURS_EOS = Object.freeze([
   'strategie',
 ]);
 
+export const MOTS_VIDES_EOS = Object.freeze([
+  'les','des','une','pour','dans','avec','sans','sur','par','est','sont','que','qui',
+  'quoi','comment','pourquoi','quand','quel','quelle','quels','quelles','mon','mes',
+  'ton','tes','son','ses','nos','vos','leur','leurs','mais','donc','plus','moins',
+  'tres','très','tout','tous','toute','toutes','fait','faire','etre','être','avoir',
+  'peux','peut','veut','veux','faut','doit','dois','suis','ete','été','cette','cet',
+  'cela','ca','ça','comme','aussi','alors','bien','mal','trop','peu','assez','toujours',
+  'jamais','souvent','parfois','beaucoup','vraiment','juste','apres','après','avant',
+  'pendant','depuis','entre','vers','chez','contre','sous','dont','ou','où',
+  'golf','golfeur','balle','balles','coup','coups','jeu','jouer','joue','partie',
+  'parcours','trou','trous','club','clubs','conseil','conseils','question','aide',
+  'aider','probleme','problème','problemes','problèmes','ameliorer','améliorer',
+  'travailler','travail','corps','main','mains','tete','tête','fois','jour','jours',
+]);
+
 export const PASSERELLE_WORKFLOW_ID = 'TQj1bKR4fn6kao6t';
 export const APPELS_WORKFLOW_ID = 'o0MVV1XOixXN3S18';
 export const DEFAULT_EOS_FICHES_PLACEHOLDER = 'A_RENSEIGNER_ID_EOS_FICHES';
 export const EOS_MEMBRE_TECHNIQUE = 'pilote-eos-ro';
 
 /**
- * Pure-JS UTF-8 SHA-256 (identique a PostgreSQL encode(sha256(convert_to(s, 'UTF8')), 'hex')).
- * Utilisable dans les noeuds Code n8n sans require('crypto') ni Buffer.
+ * Miroir JS de la porte de pertinence SQL (01_nils_consultation_eos_lot2a_NON_APPLIQUEE.sql)
+ * utilise uniquement par les tests hors ligne pour verifier :
+ *   - filtrage mots vides,
+ *   - correspondance par mot entier (jamais sous-chaine),
+ *   - score_mots >= 1 obligatoire meme si secteur fourni.
  */
-export function sha256Pure(msg) {
-  const utf8 = [];
-  const str = String(msg ?? '');
-  for (let i = 0; i < str.length; i++) {
-    let c = str.charCodeAt(i);
-    if (c < 0x80) utf8.push(c);
-    else if (c < 0x800) utf8.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
-    else if ((c & 0xfc00) === 0xd800 && i + 1 < str.length && (str.charCodeAt(i + 1) & 0xfc00) === 0xdc00) {
-      c = 0x10000 + ((c & 0x3ff) << 10) + (str.charCodeAt(++i) & 0x3ff);
-      utf8.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
-    } else utf8.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+export function simulerPortePertinenceSql(fiches, args = {}) {
+  const stopSet = new Set(MOTS_VIDES_EOS);
+  const secteur = args.secteur ? String(args.secteur).trim().toLowerCase() : null;
+  if (secteur && !SECTEURS_EOS.includes(secteur)) {
+    return { ok: false, erreur: 'secteur_non_autorise', resultat: null };
   }
-  const K = [
-    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
-  ];
-  const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-  const bitLen = utf8.length * 8;
-  utf8.push(0x80);
-  while (utf8.length % 64 !== 56) utf8.push(0);
-  const hi = Math.floor(bitLen / 0x100000000);
-  const lo = bitLen >>> 0;
-  utf8.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255, (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
-  const w = new Array(64);
-  for (let off = 0; off < utf8.length; off += 64) {
-    for (let i = 0; i < 16; i++) {
-      w[i] = ((utf8[off + i * 4] << 24) | (utf8[off + i * 4 + 1] << 16) | (utf8[off + i * 4 + 2] << 8) | utf8[off + i * 4 + 3]) >>> 0;
-    }
-    for (let i = 16; i < 64; i++) {
-      const s0 = (((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3)) >>> 0;
-      const s1 = (((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10)) >>> 0;
-      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
-    }
-    let [a, b, c, d, e, f, g, h] = H;
-    for (let i = 0; i < 64; i++) {
-      const S1 = (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) >>> 0;
-      const ch = ((e & f) ^ (~e & g)) >>> 0;
-      const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
-      const S0 = (((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) >>> 0;
-      const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
-      const t2 = (S0 + maj) >>> 0;
-      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
-    }
-    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
-    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  const limite = Math.min(Math.max(Number(args.limite) || 3, 1), 3);
+
+  let mots = [];
+  if (Array.isArray(args.mots)) {
+    mots = [...new Set(
+      args.mots
+        .map(v => String(v).trim().toLowerCase())
+        .filter(v => /^[a-z0-9àâäéèêëîïôöùûüç]{3,30}$/.test(v) && !stopSet.has(v))
+    )].slice(0, 8);
+  } else {
+    const q = String(args.question || '').slice(0, 300).toLowerCase();
+    const matches = q.match(/[a-z0-9àâäéèêëîïôöùûüç]{3,30}/g) || [];
+    mots = [...new Set(matches.filter(m => !stopSet.has(m)))].slice(0, 8);
   }
-  return H.map(x => x.toString(16).padStart(8, '0')).join('');
-}
 
-/**
- * Calcule l'empreinte canonique d'une fiche conseil_fiches (alignee sur SQL 01_nils_consultation_eos_lot2a).
- */
-export function empreinteFicheEos(f) {
-  return sha256Pure(
-    [
-      String(f.code ?? ''),
-      String(f.version ?? ''),
-      String(f.statut ?? ''),
-      String(f.dit ?? ''),
-      String(f.a_ne_pas_conclure ?? ''),
-    ].join('|')
-  );
-}
+  if (mots.length === 0) {
+    return { ok: true, mode: 'L', resultat: { fiches: [], total: 0, secteur } };
+  }
 
-const SHA256_PURE_SOURCE = sha256Pure.toString().replace(/^export\s+/, '');
+  const scored = fiches
+    .filter(cf => cf.statut === 'valide' && SECTEURS_EOS.includes(cf.secteur) && (!secteur || cf.secteur === secteur))
+    .map(cf => {
+      const text = [cf.dit || '', (cf.leviers || []).join(' '), cf.levier_decrit || ''].join(' ').toLowerCase();
+      const tokens = new Set(text.split(/[^a-z0-9àâäéèêëîïôöùûüç]+/).filter(Boolean));
+      let score = 0;
+      for (const kw of mots) {
+        const sing = kw.length >= 4 && kw.endsWith('s') ? kw.slice(0, -1) : null;
+        if (tokens.has(kw) || (sing && tokens.has(sing)) || tokens.has(kw + 's')) score++;
+      }
+      return { ...cf, score_mots: score };
+    })
+    .filter(cf => cf.score_mots >= 1)
+    .sort((a, b) => b.score_mots - a.score_mots || (a.ordre ?? 9999) - (b.ordre ?? 9999) || a.code.localeCompare(b.code))
+    .slice(0, limite);
+
+  return { ok: true, mode: 'L', resultat: { fiches: scored, total: scored.length, secteur } };
+}
 
 /**
  * Code du noeud 'Préparer requête EOS' dans le workflow NILS ENGINE — EOS Fiches (Lot 2A).
@@ -170,12 +161,12 @@ return [{
 
 /**
  * Code du noeud 'Formater CC-2' dans le workflow NILS ENGINE — EOS Fiches (Lot 2A).
+ * Controle strict du schema retour : statut='valide', 10 secteurs, score_mots >= 1, <= 3 fiches, anti-UUID.
  */
 export function getCodeFormaterCc2Eos() {
-  return `// NILS ENGINE — EOS Fiches (Lot 2A restreint) · Formater CC-2 + verification integrite SHA-256
+  return `// NILS ENGINE — EOS Fiches (Lot 2A restreint) · Formater CC-2 + controle schema strict
 const SECTEURS = ${JSON.stringify(SECTEURS_EOS)};
 const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-${SHA256_PURE_SOURCE}
 
 const req = $('Préparer requête EOS').first().json || {};
 const capacite = (req._meta && req._meta.capacite) || 'eos.rechercher';
@@ -224,7 +215,7 @@ if (brutes.length > 3) {
       statut: 'erreur',
       resultat: null,
       limites: ['lot_2a_conseil_fiches_seul'],
-      manques: ['integrite_plafond_fiches_depasse'],
+      manques: ['schema_plafond_fiches_depasse'],
       conclusions_interdites: ['toute affirmation tirée de cette capacité'],
       conclusions_autorisees: [],
       trace: { appels_llm: 0, source: 'eos_fiches_lot2a', nb_fiches: brutes.length }
@@ -235,26 +226,22 @@ if (brutes.length > 3) {
 const fiches = [];
 for (const f of brutes) {
   if (!f || typeof f !== 'object') {
-    return [{ json: { v: 1, capacite, statut: 'erreur', resultat: null, limites: [], manques: ['integrite_fiche_eos_invalide'], conclusions_interdites: ['toute affirmation tirée de cette capacité'], conclusions_autorisees: [], trace: { appels_llm: 0, source: 'eos_fiches_lot2a' } } }];
+    return [{ json: { v: 1, capacite, statut: 'erreur', resultat: null, limites: [], manques: ['schema_fiche_eos_invalide'], conclusions_interdites: ['toute affirmation tirée de cette capacité'], conclusions_autorisees: [], trace: { appels_llm: 0, source: 'eos_fiches_lot2a' } } }];
   }
   const code = String(f.code || '');
   const secteur = String(f.secteur || '');
   const version = Number(f.version);
   const statut = String(f.statut || '');
+  const scoreMots = Number(f.score_mots);
   const dit = String(f.dit || '');
   const aNePasConclure = String(f.a_ne_pas_conclure || '');
-  const shaRecu = String(f.sha256 || '');
-
-  const canon = [code, String(version), statut, dit, aNePasConclure].join('|');
-  const shaAttendu = sha256Pure(canon);
 
   const valide =
     /^[A-Z0-9_-]{2,40}$/.test(code) &&
     SECTEURS.includes(secteur) &&
     Number.isInteger(version) && version >= 1 &&
     statut === 'valide' &&
-    /^[0-9a-f]{64}$/.test(shaRecu) &&
-    shaRecu === shaAttendu &&
+    Number.isInteger(scoreMots) && scoreMots >= 1 &&
     !UUID_RE.test(JSON.stringify(f));
 
   if (!valide) {
@@ -265,7 +252,7 @@ for (const f of brutes) {
         statut: 'erreur',
         resultat: null,
         limites: ['lot_2a_conseil_fiches_seul'],
-        manques: ['integrite_fiche_eos_invalide'],
+        manques: ['schema_fiche_eos_invalide'],
         conclusions_interdites: ['toute affirmation tirée de cette capacité'],
         conclusions_autorisees: [],
         trace: { appels_llm: 0, source: 'eos_fiches_lot2a', code_rejete: code || null }
@@ -286,11 +273,9 @@ for (const f of brutes) {
     secteur,
     version,
     statut,
+    score_mots: scoreMots,
     titre: secteur,
-    dit,
-    a_ne_pas_conclure: aNePasConclure,
     texte,
-    sha256: shaRecu,
     integrite: 'conforme'
   });
 }
@@ -416,8 +401,9 @@ export function patchPasserelleLot2a(passerelleWf, eosFichesId = DEFAULT_EOS_FIC
  * Patche Appels (o0MVV1XOixXN3S18) pour Lot 2A restreint :
  *   1. 'Préparer les appels' : ouvre WF.eos UNIQUEMENT pour capacite === 'eos.rechercher'
  *      (eos.consulter reste bloque 'non_isole_en_recette'), zero identite dans CC-1, eos_fiches: true.
- *   2. 'Lire la réponse' : remplace MANIF = {} par verification SHA-256 pure JS + statut='valide'
- *      + 10 secteurs + zero UUID + decoupage passages <= 1 080 car. + ne_pas_citer.
+ *   2. 'Lire la réponse' : remplace MANIF = {} par controle strict du schema retour
+ *      (statut='valide', 10 secteurs, score_mots >= 1, <= 3 fiches, anti-UUID) + decoupage
+ *      passages <= 1 080 car. + ne_pas_citer.
  */
 export function patchAppelsLot2a(appelsWf, eosFichesId = DEFAULT_EOS_FICHES_PLACEHOLDER) {
   const wf = JSON.parse(JSON.stringify(appelsWf));
@@ -489,7 +475,7 @@ export function patchAppelsLot2a(appelsWf, eosFichesId = DEFAULT_EOS_FICHES_PLAC
   if (!lire.includes(anchorManif)) throw new Error('Ancre MANIF introuvable dans Lire la réponse');
   lire = lire.replace(
     anchorManif,
-    `// Lot 2A restreint : verification d'integrite SHA-256 serveur (sans manifeste UUID en dur)\nconst SECTEURS_EOS = ${JSON.stringify(SECTEURS_EOS)};\nconst UUID_EOS_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;\n${SHA256_PURE_SOURCE}`
+    `// Lot 2A restreint : controle strict du schema retour (statut='valide', 10 secteurs, score_mots>=1, anti-UUID ; sans SHA-256)\nconst SECTEURS_EOS = ${JSON.stringify(SECTEURS_EOS)};\nconst UUID_EOS_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;`
   );
 
   const anchorCheck =
@@ -503,13 +489,12 @@ export function patchAppelsLot2a(appelsWf, eosFichesId = DEFAULT_EOS_FICHES_PLAC
       "    if (typeof f.code !== 'string' || !/^[A-Z0-9_-]{2,40}$/.test(f.code)) return false;",
       "    if (f.statut !== 'valide' || !SECTEURS_EOS.includes(f.secteur)) return false;",
       '    if (!Number.isInteger(Number(f.version)) || Number(f.version) < 1) return false;',
+      '    if (!Number.isInteger(Number(f.score_mots)) || Number(f.score_mots) < 1) return false;',
       "    if (f.integrite !== 'conforme' || typeof f.texte !== 'string' || f.texte.length === 0) return false;",
-      "    if (typeof f.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(f.sha256)) return false;",
       '    if (UUID_EOS_RE.test(JSON.stringify(f))) return false;',
-      "    const attendu = sha256Pure([f.code, String(f.version), f.statut, String(f.dit || ''), String(f.a_ne_pas_conclure || '')].join('|'));",
-      '    return f.sha256 === attendu;',
+      '    return true;',
       '  });',
-      "  if (!conforme) ficheErr = 'fiche_non_conforme_integrite_lot2a';",
+      "  if (!conforme) ficheErr = 'fiche_non_conforme_schema_lot2a';",
     ].join('\n')
   );
 
