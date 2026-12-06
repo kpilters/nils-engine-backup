@@ -1,0 +1,37 @@
+{
+  "lot": "2A_restreint_conseil_fiches_seul",
+  "statut": "HORS_LIGNE_NON_PUBLIE",
+  "eos_fiches_id_cible": "A_RENSEIGNER_ID_EOS_FICHES",
+  "reference_figee": "sprint1_ref_2026-12-06 (0b0ccef)",
+  "retours_arriere": {
+    "passerelle_TQj1bKR4fn6kao6t": "4d14030e-b033-4437-b252-81b239dc4c85",
+    "appels_o0MVV1XOixXN3S18": "6c551bba-571f-46b2-8c11-2e3b84997890",
+    "sql_eos": "engine/alpha/eos_lot2a/sql/01b_nils_consultation_eos_lot2a_RETOUR.sql"
+  },
+  "fichiers": {
+    "eos_fiches_lot2a.json": {
+      "octets": 13988,
+      "sha256": "3d7bd9bcbf1a08cd6f9d5fe0659693c041b789bd3e7e0dfbce83bbca94103d90"
+    },
+    "passerelle_lot2a.json": {
+      "octets": 10195,
+      "sha256": "f45ded5649b75cc03d7894ec3c89be0dbca5fb87b254a990efcc0919f49cfab6"
+    },
+    "appels_lot2a.json": {
+      "octets": 28717,
+      "sha256": "a4dda3181fdbf2a50d2e244de1fe7f0b8c0febbb18cfe89dfc0a9d47b2c378e8"
+    },
+    "01_nils_consultation_eos_lot2a_NON_APPLIQUEE.sql": {
+      "octets": 10126,
+      "sha256": "e191d4fba40e72071ea73d9d30e6f5bdc80497ce2ba8c058972a78f488b36a35"
+    },
+    "01b_nils_consultation_eos_lot2a_RETOUR.sql": {
+      "octets": 619,
+      "sha256": "789946d1731605c0d3d3ae0bb598708d25962533dfb0320d2deb4b0e712129eb"
+    },
+    "02_test_refus_eos_lot2a.sql": {
+      "octets": 3147,
+      "sha256": "3eb45afa9d6d3c45732124ff490c2f340d7815d36050bfc4eb46338e386c9626"
+    }
+  }
+}
