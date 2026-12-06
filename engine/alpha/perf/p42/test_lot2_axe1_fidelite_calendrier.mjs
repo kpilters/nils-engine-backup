@@ -109,21 +109,55 @@ let pass = 0;
   pass++;
 }
 
-// 3. V2-098 : fédéral vide + "places disponibles" -> signalé dans Non filtré par le calendrier
+// 3. V2-098 / Q-A1-2 : fédéral vide + "Grand Prix" + "places disponibles" -> places_disponibles signalé, PAS de faux positif tarif !
 {
   const out = runSortie({
-    message: 'Je cherche un Grand Prix en août dans les Alpes-Maritimes où il reste encore des places disponibles.',
-    filtres: { perimetre: 'federal', periode: 'mois:8', familles: ['grand_prix'], lieu: 'dans les Alpes-Maritimes' },
+    message: 'Y a-t-il un Grand Prix en décembre en Corse où il reste encore des places disponibles ?',
+    filtres: { perimetre: 'federal', periode: 'mois:12', familles: ['grand_prix'], lieu: 'en Corse' },
     retour: {
       _raccord: { ok: true, statut: 'ok', source: { type: 'passerelle', nom: 'calendrier' }, trace: {} },
       perimetre: 'federal',
       statut: 'aucune',
-      lieu: { statut: 'ok', libelle: 'dans le 06 (Alpes-Maritimes)' }
+      lieu: { statut: 'ok', libelle: 'Corse' }
     }
   });
   assert.ok(!out.manques.includes('bloc_non_lu'));
   assert.ok(out.resultat.criteres_appliques.filtres_non_appliques.includes('places_disponibles'));
+  assert.ok(!out.resultat.criteres_appliques.filtres_non_appliques.includes('tarif'), 'Grand Prix ne doit PAS déclencher tarif');
   assert.ok(out.texte_valide.texte.includes('places disponibles'));
+  assert.ok(!out.texte_valide.texte.includes('tarif / green-fee'));
+  pass++;
+}
+
+// 3b. Contre-exemple : "Grand Prix" + "prix du green-fee" -> tarif DOIT rester détecté
+{
+  const out = runSortie({
+    message: 'Quel est le prix du green-fee pour les Grands Prix en Bretagne ?',
+    filtres: { perimetre: 'federal', familles: ['grand_prix'], lieu: 'en Bretagne' },
+    retour: {
+      _raccord: { ok: true, statut: 'ok', source: { type: 'passerelle', nom: 'calendrier' }, trace: {} },
+      perimetre: 'federal',
+      statut: 'aucune',
+      lieu: { statut: 'ok', libelle: 'Bretagne' }
+    }
+  });
+  assert.ok(out.resultat.criteres_appliques.filtres_non_appliques.includes('tarif'), 'prix du green-fee doit rester détecté');
+  pass++;
+}
+
+// 3c. Contre-exemple : "Grand Prix" + "moins de 50 €" -> tarif DOIT rester détecté
+{
+  const out = runSortie({
+    message: 'Trouve-moi un Grand Prix à moins de 50 € en Occitanie.',
+    filtres: { perimetre: 'federal', familles: ['grand_prix'], lieu: 'en Occitanie' },
+    retour: {
+      _raccord: { ok: true, statut: 'ok', source: { type: 'passerelle', nom: 'calendrier' }, trace: {} },
+      perimetre: 'federal',
+      statut: 'aucune',
+      lieu: { statut: 'ok', libelle: 'Occitanie' }
+    }
+  });
+  assert.ok(out.resultat.criteres_appliques.filtres_non_appliques.includes('tarif'), 'moins de 50 € doit rester détecté');
   pass++;
 }
 
@@ -199,4 +233,4 @@ let pass = 0;
   pass++;
 }
 
-console.log(`TEST_LOT2_AXE1_ALL_PASS: ${pass}/7 assertions OK`);
+console.log(`TEST_LOT2_AXE1_ALL_PASS: ${pass}/9 assertions OK`);
