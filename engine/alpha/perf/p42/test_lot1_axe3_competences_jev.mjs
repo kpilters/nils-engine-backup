@@ -162,7 +162,20 @@ let pass = 0;
   pass++;
 }
 
-// 8. Parachute conservé : sans JEV (qualification=null), pluriel_calendrier fonctionne toujours
+// 8. Contre-exemple MOA : message mixte humeur + demande réelle ("ras-le-bol de mes putts, montre-moi mes stats") -> data DOIT rester appelé
+{
+  const xMixte = baseX(
+    'Ras-le-bol de mes putts, montre-moi mes stats.',
+    [{ competence: 'data', capacite: 'data.ou_je_perds', parametres: {}, justification: 'message : stats' }]
+  );
+  const out = runCS(xMixte, q('humeur', 0.82, 'factuelle_unique', 0.88, 0.02));
+  assert.deepEqual(out.appels.map(a => a.competence), ['data'], 'Mixte humeur + demande réelle: data doit rester appelé');
+  assert.equal(out.jev_politique_competences.toutes_interdites, false);
+  assert.deepEqual(out.jev_politique_competences.competences_interdites, ['calendrier']);
+  pass++;
+}
+
+// 9. Parachute conservé : sans JEV (qualification=null), pluriel_calendrier fonctionne toujours
 {
   const xSansJev = baseX('Quelles compétitions en octobre ?');
   const out = runCS(xSansJev, null);
@@ -170,4 +183,4 @@ let pass = 0;
   pass++;
 }
 
-console.log(`TEST_LOT1_AXE3_ALL_PASS: ${pass}/8 assertions OK`);
+console.log(`TEST_LOT1_AXE3_ALL_PASS: ${pass}/9 assertions OK`);
