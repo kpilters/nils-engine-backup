@@ -30,6 +30,7 @@ export function patchComprendreEtSelectionnerAxe2(jsCode) {
     'const RE_NON_LIEU = "(?:compet\\\\w*|tournois?|epreuves?|scramble|stableford|stroke|match|greensome|foursome|chapman|simple|equipes?|semaine|week|tout|tous|toutes|deux|trois|quatre|cinq|duo|solo|heure|heures|golf|practice|club house|general|particulier|priorite|detail|resume|bref)";',
     'const RE_LIEU_EXPLICITE = new RegExp(" (?:dans (?:le|la|les|l) |en |pres de |autour de |region |departement )(?!" + RE_NON_LIEU + "\\\\b)[a-z0-9]{2,}| (?:mon club|mon departement|toute la france) ");',
     'const RE_PERIODE_EXPLICITE = / (?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|ce week end|week end prochain|semaine prochaine|cette semaine|ce mois|mois prochain|aujourd hui|demain|du \\d|202\\d) /;',
+    'const RE_MARQUEUR_REPRISE = / (?:revenons|revenir|tout a l heure|dont on parlait|precedent|precedente|precedentes|uniquement|seulement|plutot|juste|aussi|sinon|finalement|meme mois|meme periode|meme lieu|pareil) |^(?:et |en |les |pour revenir )/;',
     'function _lireCoupureOubliLocal(session) {',
     '  const decs = Array.isArray(session && session.decisions) ? session.decisions : [];',
     '  let maxTour = null, maxNb = 0;',
@@ -113,8 +114,9 @@ export function patchComprendreEtSelectionnerAxe2(jsCode) {
 
   const jevRepl = [
     "    const estSuite = filChoice === 'suite';",
-    "    const estIncomplet = themeChoice === 'competitions' && estMessageIncompletPourTheme('calendrier', x.message);",
-    "    const doitReprendre = estSuite || estIncomplet;",
+    "    const normMsgJev = ' ' + normaliser(x.message).trim() + ' ';",
+    "    const estRepriseExplicite = themeChoice === 'competitions' && estMessageIncompletPourTheme('calendrier', x.message) && RE_MARQUEUR_REPRISE.test(normMsgJev);",
+    "    const doitReprendre = estSuite || estRepriseExplicite;",
     "    const refCal = doitReprendre ? retrouverReferentThematique(x, 'calendrier', { estSuite }) : { statut: 'aucun', message: null, candidats: [] };",
     "    if (refCal.statut === 'ambigu') {",
     "      const clarif = { theme: 'calendrier', motif: 'referents_multiples', candidats_count: refCal.candidats.length, question: 'Tu fais référence à laquelle de tes recherches précédentes ? Précise-moi le lieu et la période que tu veux reprendre.' };",

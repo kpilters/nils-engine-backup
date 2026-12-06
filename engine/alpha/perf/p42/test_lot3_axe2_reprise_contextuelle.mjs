@@ -154,4 +154,17 @@ let pass = 0;
   pass++;
 }
 
-console.log(`TEST_LOT3_AXE2_ALL_PASS: ${pass}/7 assertions OK`);
+// 8. Contre-exemple MOA 2(b) : demande Calendrier autonome sans lieu ni période avec un seul référent ancien -> ne doit PAS le reprendre à tort
+{
+  const hist = [
+    { tour_id: 1, message: 'Y a-t-il des compétitions dans le Var en octobre ?' },
+    { tour_id: 2, message: 'Combien de temps pour chercher une balle perdue ?' }
+  ];
+  const out = runCS(baseX('Quelles compétitions sont prévues prochainement ?', hist), qCal('nouveau', 0.85, 0.94));
+  assert.equal(out.appels.length, 1);
+  assert.ok(!out.appels[0].parametres.message.includes('Var'), 'Demande autonome sans lieu ni période ne doit PAS reprendre T1 à tort');
+  assert.ok(!out.appels[0].parametres.message.includes('Contexte précédent'));
+  pass++;
+}
+
+console.log(`TEST_LOT3_AXE2_ALL_PASS: ${pass}/8 assertions OK`);

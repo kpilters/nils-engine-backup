@@ -55,13 +55,7 @@ writeAndCheck(calOrig, [
   ['Sortie (CC-2)', patchSortieCC2Axe1, ['$', '$input']]
 ], path.join(outDir, 'calendrier_lot2_axe1.json'), 'LOT2_CAL_AXE1');
 
-// 3. Lot 3 (Axe 2) seul sur RAC 0e529d14 (qualifiable/réversible seul)
-writeAndCheck(racOrig, [
-  ['Comprendre et sélectionner', patchComprendreEtSelectionnerAxe2, ['$input', '$']],
-  ['Enrichir MNÉMO', patchEnrichirMnemoAxe1Et2, ['$input', '$']]
-], path.join(outDir, 'rac_lot3_axe2_seul.json'), 'LOT3_RAC_AXE2_SEUL');
-
-// 4. RAC combiné Lot 1 + Lot 3 (pour déploiement final après validation)
+// 3. RAC combiné Lot 1 + Lot 3 (pour phase 2 après qualification Lot 1 + Lot 2 — jamais rac_lot3_axe2_seul après Lot 1)
 writeAndCheck(racOrig, [
   ['Comprendre et sélectionner', c => patchComprendreEtSelectionnerAxe2(patchComprendreEtSelectionnerAxe3(c)), ['$input', '$']],
   ['Complément ?', patchComplementAxe3, ['$input', '$', '$runIndex']],
