@@ -120,6 +120,20 @@ assert.ok(emPrompt.includes('INTERDICTION STRICTE'));
 assert.equal(emPrompt.includes('Isabella'), false, 'K3 violation: nom de club transmis au rédacteur');
 assert.equal(emPrompt.includes('Massu'), false, 'K3 violation: nom de compétition transmis au rédacteur');
 
+// 3b. Test fallback sans criteres_appliques -> aucune inférence non vérifiée (portee=non_precisee, perimetre=non_precise)
+const emFallbackRes = emFn(
+  { all: () => [{ json: { requete_anthropic: { messages: [{ role: 'user', content: 'BASE PROMPT' }] } } }] },
+  (name) => {
+    if (name === 'Comprendre et sélectionner') return { first: () => ({ json: { session: {}, historique: [] } }) };
+    if (name === 'Appel du conducteur') return { first: () => ({ json: { v04: { qualification: null } } }) };
+    if (name === 'Choisir la voie') return { first: () => ({ json: { voie: 'redaction', resultats: [{ competence: 'calendrier', cc2: { resultat: { total: 93, blocs: [{ chemin: 'club', fenetre: { du: '2026-12-05', au: '2027-01-04' } }], donnees: {} } } }] } }) };
+    throw new Error('Unexpected lookup: ' + name);
+  }
+)[0].json;
+const emFbPrompt = emFallbackRes.requete_anthropic.messages[0].content;
+assert.ok(emFbPrompt.includes('périmètre=non_precise') && emFbPrompt.includes('portée=non_precisee'), 'Fallback doit utiliser non_precise / non_precisee');
+assert.equal(emFbPrompt.includes('club_par_defaut'), false, 'Fallback ne doit jamais inférer club_par_defaut');
+
 // --- 4. Test Garde oubli delta (A2 : complément refusé -> jamais le brouillon) ---
 const godCode = buildGardeOubliDeltaLotA();
 const godFn = new Function('$input', '$', godCode);
