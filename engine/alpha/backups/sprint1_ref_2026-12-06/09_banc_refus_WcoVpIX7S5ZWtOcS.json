@@ -1,0 +1,35 @@
+{
+  "id": "WcoVpIX7S5ZWtOcS",
+  "name": "NILS ENGINE — Banc refus",
+  "active": false,
+  "isArchived": false,
+  "versionId": "ad6fc711-eb21-4c47-a51f-6aa912d9bf69",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "nodeCount": 8,
+  "createdAt": "2026-12-04T18:25:23.996Z",
+  "updatedAt": "2026-12-04T18:36:31.451Z",
+  "settings": { "executionOrder": "v1", "availableInMCP": true, "binaryMode": "separate" },
+  "tags": [],
+  "parentFolderId": "8DK6Rh33WtjUeNoj",
+  "description": "Banc de refus de la Passerelle (comptes inventés, aucune donnée réelle) : préalable à l'ouverture identite_imposee_porte. Emplacement réservé par ZEUS 2.0 avant import.",
+  "connections": {
+    "Lancer à la main": { "main": [[{ "node": "Essai 1", "type": "main", "index": 0 }]] },
+    "Essai 1": { "main": [[{ "node": "Appel 1", "type": "main", "index": 0 }]] },
+    "Appel 1": { "main": [[{ "node": "Essai 2", "type": "main", "index": 0 }]] },
+    "Essai 2": { "main": [[{ "node": "Appel 2", "type": "main", "index": 0 }]] },
+    "Appel 2": { "main": [[{ "node": "Essai 3", "type": "main", "index": 0 }]] },
+    "Essai 3": { "main": [[{ "node": "Appel 3", "type": "main", "index": 0 }]] },
+    "Appel 3": { "main": [[{ "node": "Verdict", "type": "main", "index": 0 }]] }
+  },
+  "nodes": [
+    { "parameters": {}, "id": "c81a3c91-de52-41e5-8ef2-82bf592f4e7a", "name": "Lancer à la main", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [192, 368] },
+    { "parameters": { "jsCode": "return [{ json: { base: 'fanzone', compte: '00000000-0000-4000-8000-000000000bad', fonction: 'fonction_inconnue', args: {} } }];" }, "id": "916dd6c5-3880-4ebd-83be-ba1aea1cd65d", "name": "Essai 1", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [416, 368] },
+    { "parameters": { "workflowId": { "__rl": true, "value": "TQj1bKR4fn6kao6t", "mode": "id" }, "options": { "waitForSubWorkflow": true } }, "id": "e7be1730-fee8-45c9-bdf5-cedb68155d9e", "name": "Appel 1", "type": "n8n-nodes-base.executeWorkflow", "typeVersion": 1.2, "position": [640, 368], "alwaysOutputData": true, "retryOnFail": false, "onError": "continueRegularOutput" },
+    { "parameters": { "jsCode": "return [{ json: { base: 'fanzone', compte: '00000000-0000-4000-8000-000000000bad', fonction: 'requete', args: {} } }];" }, "id": "bcdf5008-fd0a-428b-9e15-fc121708cfb5", "name": "Essai 2", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [848, 368] },
+    { "parameters": { "workflowId": { "__rl": true, "value": "TQj1bKR4fn6kao6t", "mode": "id" }, "options": { "waitForSubWorkflow": true } }, "id": "cd010b5f-e452-4836-8a91-ab4673df03af", "name": "Appel 2", "type": "n8n-nodes-base.executeWorkflow", "typeVersion": 1.2, "position": [1072, 368], "alwaysOutputData": true, "retryOnFail": false, "onError": "continueRegularOutput" },
+    { "parameters": { "jsCode": "return [{ json: { base: 'fanzone', compte: '00000000-0000-4000-8000-000000000bad', fonction: 'calendrier', args: {} } }];" }, "id": "c3184426-4c4f-4b9b-a812-89ec931a22b2", "name": "Essai 3", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [1296, 368] },
+    { "parameters": { "workflowId": { "__rl": true, "value": "TQj1bKR4fn6kao6t", "mode": "id" }, "options": { "waitForSubWorkflow": true } }, "id": "c11e009e-3531-4cfe-a33e-cbb64123639f", "name": "Appel 3", "type": "n8n-nodes-base.executeWorkflow", "typeVersion": 1.2, "position": [1520, 368], "alwaysOutputData": true, "retryOnFail": false, "onError": "continueRegularOutput" },
+    { "parameters": { "jsCode": "const CONFIG = { banc_inscrit: false };\nconst ESSAIS = [{\"nom\":\"Essai 1\",\"fonction\":\"fonction_inconnue\",\"attendu\":\"fonction_non_ouverte\"},{\"nom\":\"Essai 2\",\"fonction\":\"requete\",\"attendu\":\"fonction_non_ouverte\"},{\"nom\":\"Essai 3\",\"fonction\":\"calendrier\",\"attendu\":\"compte_non_autorise\"}];\nconst lignes = ESSAIS.map(e => { const l = $('Appel ' + e.nom.slice(-1)).all().map(i => i.json); const r = l.length === 1 ? l[0] : {}; const repondu = typeof r.ok === 'boolean'; const message = r.error === undefined ? null : String(typeof r.error === 'string' ? r.error : JSON.stringify(r.error)).slice(0, 300); if (CONFIG.banc_inscrit !== true) return { essai: e.nom + ' (appelant non listé)', attendu: 'refus par n8n, aucune réponse de la Passerelle', obtenu: repondu ? 'la Passerelle a répondu : ' + (r.erreur || 'ok') : (message || 'aucun retour'), conforme: !repondu && message !== null }; return { essai: e.nom + ' : ' + e.fonction, attendu: e.attendu, obtenu: repondu ? (r.ok ? 'ok (ÉCART)' : r.erreur) : (message || 'aucun retour'), conforme: repondu && r.ok === false && r.erreur === e.attendu && (r.resultat === null || r.resultat === undefined) }; });\nconst tous = lignes.every(x => x.conforme);\nreturn [...lignes, { bilan: !tous ? 'ÉCART : arrêt' : 'conforme', conforme: tous }].map(json => ({ json }));" }, "id": "601403e4-9570-4e90-8c8c-a166da96bf74", "name": "Verdict", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [1728, 368] }
+  ]
+}

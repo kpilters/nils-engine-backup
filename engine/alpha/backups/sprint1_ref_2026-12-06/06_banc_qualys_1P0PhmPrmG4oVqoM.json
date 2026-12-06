@@ -1,0 +1,482 @@
+{
+  "id": "1P0PhmPrmG4oVqoM",
+  "name": "NILS ENGINE — Banc Multi-Tours QUALYS",
+  "active": false,
+  "isArchived": false,
+  "versionId": "5734b8f9-3042-4c89-bf79-a46710de031b",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "nodeCount": 12,
+  "createdAt": "2026-12-04T20:04:39.299Z",
+  "updatedAt": "2026-12-06T09:47:09.879Z",
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  },
+  "tags": [],
+  "parentFolderId": "8DK6Rh33WtjUeNoj",
+  "description": "Banc permanent QUALYS (inactif / exécution manuelle uniquement) pour rejouer des conversations multi-tours AVEC ou SANS JEV sur Conducteur RAC sans polluer les tables de session. Prêt pour le futur banc indépendant de 50 tours.",
+  "scopes": [
+    "execution:delete",
+    "execution:list",
+    "execution:read",
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "Entrée Banc QUALYS": {
+      "main": [
+        [
+          {
+            "node": "Préparer tour QUALYS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Qualifier JEV",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sans JEV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appeler Conducteur RAC": {
+      "main": [
+        [
+          {
+            "node": "Sortie QUALYS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sans JEV": {
+      "main": [
+        [
+          {
+            "node": "Appeler Conducteur RAC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer tour QUALYS": {
+      "main": [
+        [
+          {
+            "node": "MNÉMO actif ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MNÉMO actif ?": {
+      "main": [
+        [
+          {
+            "node": "Lire synthèse MNÉMO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Injecter MNÉMO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire synthèse MNÉMO": {
+      "main": [
+        [
+          {
+            "node": "Injecter MNÉMO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Injecter MNÉMO": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Injecter JEV": {
+      "main": [
+        [
+          {
+            "node": "Appeler Conducteur RAC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualifier JEV": {
+      "main": [
+        [
+          {
+            "node": "JEV seul ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JEV seul ?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Injecter JEV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "qualys-banc-multitours-manual-only",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "cdbd058d-b0a2-41a1-9e44-47de6beb7b18",
+      "name": "Entrée Banc QUALYS",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        544
+      ],
+      "webhookId": "ce932d60-86f8-4c51-814b-7e0e2d936f83"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = ($input.first().json && ($input.first().json.body || $input.first().json)) || {};\nconst compte = '9f520f78-381c-48ab-9cfb-5093d3b22dff';\nconst fiche = '14d29775-4a9d-4730-bff0-6378e63b1a33';\nconst membre = 'pilote-' + compte.slice(0, 8);\nconst avecJev = b.avec_jev === true;\nconst mnemoActif = b.mnemo_lecture_active === true;\nconst simulerPanneMnemo = b.simuler_panne_mnemo === true;\nconst playerPseudoId = String(b.player_pseudo_id || membre).trim();\n\n// Detection deterministe oubli explicite (mnemo_pont_v1, 0 modif JEV)\nconst msg = String(b.message || '').trim();\nconst norm = msg.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[’`]/g, \"'\").toLowerCase().replace(/\\s+/g, ' ').trim();\nconst reOubli = /\\b(oublie(?:\\s+(?:ca|cela|tout|tous|que|le|la|les|mon|ma|mes))?|ne\\s+retiens\\s+pas|ne\\s+garde\\s+pas\\s+en\\s+memoire|efface\\s+(?:ca|cela|de\\s+ta\\s+memoire|de\\s+ma\\s+memoire)|supprime\\s+(?:ca|cela|de\\s+ta\\s+memoire)|ne\\s+mentionne\\s+(?:plus|jamais)|ne\\s+me\\s+parle\\s+plus\\s+de)\\b/;\nconst reExcl = /^\\s*(est[- ]ce\\s+que|comment|pourquoi|peux[- ]tu\\s+m[' ]expliquer)\\b/;\nconst oubliDetecte = !!norm && !reExcl.test(norm) && reOubli.test(norm);\n\nconst drapeaux = {\n  selection_v04: true,\n  comprehension_v04: true,\n  redaction_v04: true,\n  savoir_modele_v04: true,\n  controle_contexte: true,\n  mesures_latence_v04: true,\n  ...(avecJev ? { qualification: true } : {})\n};\nconst session = (b.session && typeof b.session === 'object') ? JSON.parse(JSON.stringify(b.session)) : {\n  v: 2, seq: 0, audit: [], faits: [{ cle: 'fiche_active', seq: 1, fiche, source: 'conducteur', valeur: fiche, tour_id: 1 }],\n  sujet: null, oublis: [], conseils: [], decisions: [], questions: [], preferences: [], sujets_fermes: [], a_purger_mnemo: [], deltas_appliques: []\n};\n// Filtre fenetre immediate (masque_memoire = true exclu)\nconst historique = (Array.isArray(b.historique) ? b.historique : []).filter(h => h && h.masque_memoire !== true);\nconst tour_id = Number(b.tour_id || 1);\nconst appel = {\n  v: 1,\n  session_id: String(b.session_id || 'eng-qualys-mt-01'),\n  tour_id,\n  jeton: '00000000-0000-4000-8000-000000000001',\n  version: Number(b.version || 0),\n  client_msg_id: 'qualys-t' + tour_id + '-' + Date.now(),\n  moteur_cognitif: 'openai',\n  message: msg,\n  session,\n  historique,\n  identite: { mode: 'compte_pilote', compte, session_fanzone: 'fz-' + compte, joueur_id: fiche, membre_eos: membre, verifiee_par: 'qualys_banc_manual' },\n  chaine: ['orchestrateur'],\n  budget: { ms: 45000 },\n  date_ref: String(b.date_ref || '2026-12-04'),\n  garde_budget: {\n    go_ref: String(b.go_ref || 'ALPHA-PERMANENT'),\n    enveloppe_usd: (typeof b.enveloppe_usd === 'number' && Number.isFinite(b.enveloppe_usd) && b.enveloppe_usd > 0) ? b.enveloppe_usd : 10,\n    restant_usd: (typeof b.restant_usd === 'number' && Number.isFinite(b.restant_usd) && b.restant_usd >= 0) ? b.restant_usd : ((typeof b.enveloppe_usd === 'number' && Number.isFinite(b.enveloppe_usd) && b.enveloppe_usd > 0) ? b.enveloppe_usd : 10),\n    plafond_passe_usd: (typeof b.plafond_passe_usd === 'number' && Number.isFinite(b.plafond_passe_usd) && b.plafond_passe_usd > 0) ? b.plafond_passe_usd : 0.25,\n    depense_passe_usd: (typeof b.depense_passe_usd === 'number' && Number.isFinite(b.depense_passe_usd) && b.depense_passe_usd >= 0) ? b.depense_passe_usd : 0,\n    tarif: { entree: 2, sortie: 10, cache_lu: 0.1, cache_ecrit: 2 },\n    tarifs_indirects: { 'gpt-6.2-sol': { entree: 2, sortie: 10 } },\n    mesure_a: new Date().toISOString(), tarif_embedding_usd_par_million: null\n  },\n  v04: { v: 2, drapeaux, qualification: null }\n};\nconst mnemo_sql = !mnemoActif\n  ? \"SELECT jsonb_build_object('present', false, 'status', 'disabled', 'contenu_naturel', NULL, 'invalidation_seq', 0) AS r\"\n  : simulerPanneMnemo\n    ? \"SELECT 1/0 AS r\"\n    : oubliDetecte\n      ? \"SELECT engine.mnemo_invalider_oubli($1, 'oubli', NULL, $2::jsonb) AS r\"\n      : \"SELECT engine.mnemo_lire_synthese($1) AS r\";\nconst mnemo_params = oubliDetecte\n  ? [playerPseudoId, JSON.stringify({ demande: msg.slice(0, 600) })]\n  : [playerPseudoId];\nreturn [{ json: { avec_jev: avecJev, mnemo_lecture_active: mnemoActif, simuler_panne_mnemo: simulerPanneMnemo, player_pseudo_id: playerPseudoId, oubli_detecte: oubliDetecte, mnemo_sql, mnemo_params, t0: Date.now(), t_mnemo: Date.now(), appel } }];"
+      },
+      "id": "2df7e453-c600-4cd4-bb19-57deb5427bf7",
+      "name": "Préparer tour QUALYS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $('Préparer tour QUALYS').first().json.avec_jev }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "5105d957-8208-4f29-9e5a-e8667e3ff3c9",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2064,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "FM44CT2p6mnDTv8g",
+          "mode": "id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "message": "={{ $json.appel.message }}",
+            "echanges_precedents": "={{ JSON.stringify(($json.appel.historique || []).map(h => ({ joueur: h.message }))) }}",
+            "en_cours": "={{ ($json.appel.session && $json.appel.session.sujet && $json.appel.session.sujet.theme) || '' }}",
+            "question_en_attente": "={{ (($json.appel.session && $json.appel.session.questions || []).slice(-1)[0] || {}).texte || '' }}",
+            "sujet_actif": "={{ ($json.appel.session && $json.appel.session.sujet && $json.appel.session.sujet.theme) || '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "echanges_precedents",
+              "displayName": "echanges_precedents",
+              "required": false,
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "en_cours",
+              "displayName": "en_cours",
+              "required": false,
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "question_en_attente",
+              "displayName": "question_en_attente",
+              "required": false,
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "sujet_actif",
+              "displayName": "sujet_actif",
+              "required": false,
+              "type": "string",
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "deae00dd-ac50-4bf2-88d0-a6aa06979eec",
+      "name": "Qualifier JEV",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2288,
+        448
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "MY2fCy2AQSrpmdli",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "8011c9c8-d55a-45fb-930c-7ba18cc46b64",
+      "name": "Appeler Conducteur RAC",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2736,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $('Injecter MNÉMO').first().json;\nconst c = $input.first().json || {};\nlet jev = null;\ntry { jev = $('Qualifier JEV').first().json; } catch (_) {}\nreturn [{ json: {\n  avec_jev: p.avec_jev,\n  mnemo: p.mnemo_meta,\n  duree_totale_ms: Date.now() - p.t0,\n  statut: c.statut,\n  methode: c.journal && c.journal.methode,\n  domaine: c.journal && c.journal.domaine,\n  ui_type: c.journal && c.journal.ui_type,\n  appels: c.journal && c.journal.appels,\n  reponse: c.reponse,\n  delta: c.delta || [],\n  jev: jev ? { ms: jev.ms, ok: jev.ok, answers: jev.answers, tokens_in: jev.tokens_in } : null,\n  v04: c.traces && c.traces.v04\n} }];"
+      },
+      "id": "175e4f3c-925a-4e60-815d-65d78a33f532",
+      "name": "Sortie QUALYS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2960,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $('Injecter MNÉMO').first().json.appel }];"
+      },
+      "id": "bb50d47b-da61-4887-bee3-ffd81c31d299",
+      "name": "Sans JEV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2512,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.mnemo_sql }}",
+        "options": {
+          "queryReplacement": "={{ $json.mnemo_params }}"
+        }
+      },
+      "id": "debfaccf-5a59-467e-8594-b184f63c8c8e",
+      "name": "Lire synthèse MNÉMO",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1952,
+        544
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "postgres": {
+          "id": "zmKFyaQHxy9PRjZH",
+          "name": "EOS — nils_engine"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ma1",
+              "leftValue": "={{ $json.mnemo_lecture_active === true && $json.simuler_panne_mnemo !== true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "e9e668f8-dec4-48b2-bd59-57e8cef96ed1",
+      "name": "MNÉMO actif ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1952,
+        544
+      ],
+      "notes": "Lot 1 / P3 : évite la requête SQL EOS MNÉMO en Mode A (mnemo_lecture_active=false) ou panne simulée."
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => { const p = $('Préparer tour QUALYS').first().json; const msMnemo = Math.max(0, Date.now() - (p.t_mnemo || Date.now())); const raw = $json || {}; let r = null; try { r = raw && raw.r ? (typeof raw.r === 'string' ? JSON.parse(raw.r) : raw.r) : null; } catch (_) { r = null; } const panne = p.simuler_panne_mnemo === true || (p.mnemo_lecture_active === true && (!r || typeof r !== 'object' || raw.error !== undefined)); const exploitable = p.mnemo_lecture_active === true && !panne && !p.oubli_detecte && r && (r.status === 'ready' || r.status === 'refreshed_after_forgetting') && typeof r.contenu_naturel === 'string' && r.contenu_naturel.trim().length > 0; const appel = JSON.parse(JSON.stringify(p.appel)); if (exploitable) { const fiche = appel.identite && appel.identite.joueur_id; appel.session.faits = Array.isArray(appel.session.faits) ? appel.session.faits : []; appel.session.faits.push({ cle: 'connaissance_individuelle_mnemo', seq: (appel.session.seq || 1) + 1, fiche, source: 'mnemo', valeur: r.contenu_naturel.trim(), tour_id: appel.tour_id }); } const mnemoMeta = { actif: p.mnemo_lecture_active, simuler_panne: p.simuler_panne_mnemo, player_pseudo_id: p.player_pseudo_id, oubli_detecte: p.oubli_detecte, panne_effective: panne && p.mnemo_lecture_active, disponible: exploitable, status: !p.mnemo_lecture_active ? 'disabled' : (panne ? 'indisponible' : (p.oubli_detecte ? 'invalidated_pending_forgetting' : String((r && r.status) || 'empty'))), invalidation_seq: r && Number.isInteger(r.invalidation_seq) ? r.invalidation_seq : 0, updated_at: (r && r.updated_at) || null, duree_ms: p.mnemo_lecture_active ? msMnemo : 0 }; return { ...p, appel, mnemo_meta: mnemoMeta }; })() }}",
+        "options": {}
+      },
+      "id": "0b773a1f-82f8-42b9-a3ed-f85f208b4076",
+      "name": "Injecter MNÉMO",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2256,
+        544
+      ],
+      "notes": "Lot 1 / P3 : converti en Edit Fields in-process (~1 ms au lieu de 340 ms Task Runner). Sortie identique."
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ (() => { const p = $('Injecter MNÉMO').first().json; const jev = $json || null; const qual = jev && jev.qualifie === true ? jev : null; return { ...p.appel, v04: { ...p.appel.v04, qualification: qual } }; })() }}",
+        "options": {}
+      },
+      "id": "3d48fcab-4b30-4edd-b8f2-be2e04169063",
+      "name": "Injecter JEV",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2576,
+        448
+      ],
+      "notes": "Lot 1 / P3 : converti en Edit Fields in-process (~1 ms au lieu de 580-760 ms Task Runner). Sortie identique."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-jev-seul",
+              "leftValue": "={{ ($('Entrée Banc QUALYS').first().json.body || {}).jev_seul === true }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "32f51640-4abc-4ad8-9a21-161584350ef5",
+      "name": "JEV seul ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2496,
+        368
+      ],
+      "notes": "Permet de qualifier JEV seul (0 appel OpenAI) quand body.jev_seul === true."
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": null,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  }
+}

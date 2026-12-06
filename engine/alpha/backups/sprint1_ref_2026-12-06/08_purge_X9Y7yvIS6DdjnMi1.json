@@ -1,0 +1,21 @@
+{
+  "id": "X9Y7yvIS6DdjnMi1",
+  "name": "NILS ENGINE — Purge",
+  "active": true,
+  "isArchived": false,
+  "versionId": "dee738e6-4438-4dd3-b07f-4d9006b570c0",
+  "activeVersionId": "dee738e6-4438-4dd3-b07f-4d9006b570c0",
+  "triggerCount": 1,
+  "nodeCount": 2,
+  "createdAt": "2026-12-04T18:27:06.260Z",
+  "updatedAt": "2026-12-04T18:27:12.836Z",
+  "settings": { "executionOrder": "v1", "availableInMCP": true, "timezone": "Europe/Paris", "saveDataErrorExecution": "all", "saveDataSuccessExecution": "all", "callerPolicy": "none" },
+  "tags": [],
+  "parentFolderId": "8DK6Rh33WtjUeNoj",
+  "description": "Purge quotidienne (03:17) des tours, états, journaux et traces ENGINE de plus de 30 jours dans EOS (engine.purger, rôle nils_engine). Exigée par D-507 : conservation limitée à 30 jours.",
+  "connections": { "Chaque nuit 03:17": { "main": [[{ "node": "Purger engine (30 jours)", "type": "main", "index": 0 }]] } },
+  "nodes": [
+    { "id": "261c0bc7-f901-4053-b984-79315f28ca40", "name": "Chaque nuit 03:17", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.4, "position": [0, 0], "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "17 3 * * *" }] } } },
+    { "id": "ac5f6a95-f38e-4721-99f5-8207fed25313", "name": "Purger engine (30 jours)", "type": "n8n-nodes-base.postgres", "typeVersion": 2.8, "position": [224, 0], "parameters": { "operation": "executeQuery", "query": "select engine.purger();" }, "credentials": { "postgres": { "id": "zmKFyaQHxy9PRjZH", "name": "EOS — nils_engine" } } }
+  ]
+}

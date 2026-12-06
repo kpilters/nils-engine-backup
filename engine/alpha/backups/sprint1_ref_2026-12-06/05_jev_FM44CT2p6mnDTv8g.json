@@ -1,0 +1,85 @@
+{
+  "id": "FM44CT2p6mnDTv8g",
+  "name": "NILS ENGINE — JEV Qualification",
+  "active": true,
+  "isArchived": false,
+  "versionId": "d0b8f2ae-49ae-470b-aadb-f3ef25263454",
+  "activeVersionId": "d0b8f2ae-49ae-470b-aadb-f3ef25263454",
+  "triggerCount": 0,
+  "nodeCount": 4,
+  "createdAt": "2026-12-04T19:26:08.663Z",
+  "updatedAt": "2026-12-05T11:37:39.097Z",
+  "settings": { "executionOrder": "v1", "availableInMCP": true },
+  "tags": [
+    { "id": "5ajLCsAaTfOwsYw1", "name": "subworkflow" },
+    { "id": "JLI3y9kkBBU8dxtH", "name": "jev" },
+    { "id": "MU6m9lalhdOYer6V", "name": "nils-engine" }
+  ],
+  "parentFolderId": "8DK6Rh33WtjUeNoj",
+  "description": "Sous-workflow stateless de qualification NLU JEV (jev-1.14.0, SystemOne) pour NILS ENGINE : évalue theme, fil, besoin_calendrier et bascule avant le conducteur, avec fallback propre sans erreur.",
+  "connections": {
+    "Entrée JEV": { "main": [[{ "node": "Préparer appel JEV", "type": "main", "index": 0 }]] },
+    "Préparer appel JEV": { "main": [[{ "node": "Appel JEV (SystemOne)", "type": "main", "index": 0 }]] },
+    "Appel JEV (SystemOne)": { "main": [[{ "node": "Formater qualification", "type": "main", "index": 0 }]] }
+  },
+  "nodes": [
+    {
+      "id": "bc55093c-b2f1-41c2-847b-ac7d74eb8b2f",
+      "name": "Entrée JEV",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 0],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            { "name": "message", "type": "string" },
+            { "name": "echanges_precedents", "type": "string" },
+            { "name": "en_cours", "type": "string" },
+            { "name": "question_en_attente", "type": "string" },
+            { "name": "sujet_actif", "type": "string" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "45df75ab-4b32-480b-8bf8-f81b4e953246",
+      "name": "Préparer appel JEV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [224, 0],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const e = $input.first().json || {};\nconst msg = String(e.message || '').trim();\nif (!msg) return [{ json: { skip: true, t0: Date.now(), erreur: 'message_vide' } }];\nlet prec = e.echanges_precedents;\nif (typeof prec === 'string' && prec.trim().startsWith('[')) {\n  try { prec = JSON.parse(prec); } catch (_) {}\n}\nconst state = {\n  message: msg,\n  theme_choisi: 'aucun',\n  echanges_precedents: Array.isArray(prec) && prec.length ? prec : (typeof prec === 'string' && prec.trim() ? prec.trim() : 'aucun échange avant ce message'),\n  en_cours: String(e.en_cours || '').trim() || 'aucun (premier message de la conversation)',\n  question_en_attente: String(e.question_en_attente || '').trim() || 'aucune'\n};\nif (String(e.sujet_actif || '').trim()) state.sujet_actif = String(e.sujet_actif).trim();\nconst questions = {\n  theme: {\n    type: 'choice',\n    instructions: \"Quelle partie de NILS doit répondre au dernier message du golfeur message, compte tenu de echanges_precedents ? NILS est un compagnon de golf pour golfeurs amateurs français.\",\n    criteria: {\n      jeu: \"Progresser au golf, technique, stratégie, mental, entraînement, matériel, préparer une compétition.\",\n      competitions: \"Compétitions à venir (dates, lieux, liste, inscription, calendrier, tournoi, épreuve, GP, coupe, open) ou résultats d'une compétition passée.\",\n      saison: \"Bilan, tendance ou chiffres sur la saison.\",\n      merite: \"Mérite national FFGolf, classement fédéral amateur.\",\n      regles: \"Règles officielles du golf uniquement.\",\n      humeur: \"Salut, merci, au revoir, bavardage sans demande golf.\",\n      navigation: \"Utilisation de l'application NILS.\",\n      hors_golf: \"Rien à voir avec le golf ni l'application.\"\n    }\n  },\n  fil: {\n    type: 'choice',\n    instructions: \"Où se place message dans la conversation ? Regarde en_cours, question_en_attente et echanges_precedents. Juge d'après le sens, pas d'après la forme.\",\n    criteria: {\n      reponse: \"Il donne l'information que NILS vient de lui demander.\",\n      aparte: \"Question à côté sans quitter le sujet en cours.\",\n      suite: \"Il continue l'échange : relance elliptique (et d'ici la fin d'année ?, uniquement les dimanches, et en décembre ?, alors ?), précision ou question de suivi.\",\n      nouveau: \"Il ouvre un autre sujet ou c'est le premier message de la conversation.\",\n      cloture: \"Il clôt ou décline sans rien demander de plus.\"\n    }\n  },\n  besoin_calendrier: {\n    type: 'noul',\n    instructions: \"Dans message (compte tenu de echanges_precedents et en_cours), le golfeur demande ou affine une recherche de compétitions à venir (dates, lieux, club, département, jours de semaine, inscriptions, relance sur le calendrier).\"\n  },\n  bascule: {\n    type: 'choice',\n    instructions: \"Quand message ne prolonge pas exactement en_cours, de quelle nature est le changement ?\",\n    criteria: {\n      aucune: \"Même sujet ou premier message.\",\n      secteur: \"Même demande, autre secteur du jeu.\",\n      besoin: \"Même sujet, autre type de besoin.\",\n      competence: \"Autre source ou compétence (calendrier, règles, Mérite...).\",\n      rupture: \"Sujet sans rapport avec ce qui précède.\"\n    }\n  },\n  demande: {\n    type: 'choice',\n    instructions: \"Compte tenu de echanges_precedents et en_cours, quelle est la structure intentionnelle de message, indépendamment du nombre de thèmes évoqués ? Distingue l'attente réelle du golfeur des éléments de contexte qu'il mentionne.\",\n    criteria: {\n      aucune: \"Aucune demande explicite : salutation, remerciement, clôture, ressenti ou partage d'état sans attente d'information ni d'aide.\",\n      factuelle_unique: \"Une seule attente factuelle simple qui vise uniquement une information objective à consulter ou filtrer, sans conseil, avis, comparaison ni seconde attente.\",\n      conseil_ou_jugement: \"Une seule attente qui appelle un avis, une orientation, une comparaison, une explication, une méthode ou une aide à la décision.\",\n      multiples: \"Plusieurs attentes distinctes dans le même message, qu'elles portent sur un seul thème ou sur plusieurs.\"\n    }\n  }\n};\nreturn [{ json: { skip: false, t0: Date.now(), corps: { model: 'jev-1.14.0', state, questions } } }];"
+      }
+    },
+    {
+      "id": "034cb00c-64cc-41de-8153-4b1a7f9264fc",
+      "name": "Appel JEV (SystemOne)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [448, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.typesafe.ai/v1/systemone",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corps) }}",
+        "options": { "timeout": 6000, "response": { "response": { "neverError": true, "responseFormat": "json" } } }
+      },
+      "credentials": { "httpHeaderAuth": { "id": "6hXOgDuaxRiQAvCw", "name": "Header JEV" } }
+    },
+    {
+      "id": "5483f4ca-55f8-4bf9-b904-7319b8935798",
+      "name": "Formater qualification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [672, 0],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const prep = $('Préparer appel JEV').first().json || {};\nconst ms = Math.max(0, Date.now() - (prep.t0 || Date.now()));\nconst r = $input.first().json || {};\nconst ok = !!(r && r.answers && typeof r.answers === 'object');\nreturn [{\n  json: {\n    contrat: 'jev_q18_alpha',\n    version: '1.14.0',\n    qualifie: ok,\n    ok,\n    ms,\n    answers: ok ? r.answers : null,\n    tokens_in: r?.usage?.input_tokens ?? null,\n    erreur: ok ? null : String(r?.error?.message || r?.message || JSON.stringify(r)).slice(0, 240)\n  }\n}];"
+      }
+    }
+  ]
+}
