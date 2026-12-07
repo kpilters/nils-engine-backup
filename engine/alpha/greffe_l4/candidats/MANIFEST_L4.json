@@ -1,0 +1,72 @@
+{
+  "lot": "L4_etape1_greffe_competitions_hors_ligne",
+  "statut": "HORS_LIGNE_NON_PUBLIE",
+  "reference_figee": "sprint1_ref_2026-12-06 (0b0ccef)",
+  "drapeaux_export": {
+    "MOTEUR_PARTAGE": false,
+    "POSITION_AUTORISEE": false
+  },
+  "retours_arriere": {
+    "calendrier_YruyAHdECJrL0ir5": "e7244917-de18-4779-be74-62b167bc94da",
+    "conducteur_rac_MY2fCy2AQSrpmdli": "60c116d2-7d3e-462d-b081-4c74e1defae5"
+  },
+  "chiffrage_chemins": {
+    "hypotheses": {
+      "repartition_couches_moteur": {
+        "regles_seules": 0.35,
+        "jev": 0.25,
+        "llm_gemini_flash_lite": 0.4
+      },
+      "latence_ms_par_appel_moteur": {
+        "p50": 450,
+        "p90": 1900,
+        "pire_cas_llm": 4200
+      },
+      "cout_usd_par_appel_moteur": {
+        "regles": 0,
+        "jev": 0.0001,
+        "llm_flash_lite": 0.0003,
+        "moyen_pondere": 0.000145
+      },
+      "repli_openai_actuel": {
+        "p50_ms": 1400,
+        "p90_ms": 2800,
+        "cout_usd_moyen": 0.0025
+      }
+    },
+    "chemins_suite_multi_tours": {
+      "chemin_1_nominal_avec_calendrier_precedent": {
+        "nb_appels_moteur": 1,
+        "latence_p50_ms": 450,
+        "latence_p90_ms": 1900,
+        "pire_cas_ms": 4200,
+        "risque_timeout_5s": "tres_faible (< 2 %)",
+        "cout_usd_par_suite": 0.000145
+      },
+      "chemin_2_degrade_sans_calendrier_precedent": {
+        "nb_appels_moteur": 2,
+        "latence_p50_ms": 900,
+        "latence_p90_ms": 3800,
+        "pire_cas_ms": 8400,
+        "risque_timeout_5s": "eleve (~15-25 % sur phrases couche 3 -> repli OpenAI)",
+        "cout_usd_par_suite": 0.00029,
+        "cout_si_repli_openai_declenche": 0.00279
+      },
+      "gain_phase_1_calendrier_precedent": {
+        "latence_p50_gagnee_ms": 450,
+        "latence_p90_gagnee_ms": 1900,
+        "reduction_cout_suite": "-50 % hors repli, jusqu a -95 % en evitant le repli OpenAI"
+      }
+    }
+  },
+  "fichiers": {
+    "calendrier_l4_candidat.json": {
+      "octets": 203273,
+      "sha256": "3f2cc9831383d4441a06b9ae62ebc47686ec4c46b9572f5a722ea88632e3347e"
+    },
+    "rac_l4_candidat.json": {
+      "octets": 966776,
+      "sha256": "babce2ce606fab15666bb3cbad40fc1cb35cdaf42b6c69b3f330f0ba63fcd3f8"
+    }
+  }
+}
