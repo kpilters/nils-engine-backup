@@ -366,13 +366,17 @@ test('Condition 1c (Oubli cible sans rapport) : "oublie mon jour prefere" preser
   assert.equal(sessionApres.faits.some(f => f.cle === 'calendrier_precedent'), true);
 });
 
-test('Chiffrage latence et cout des deux chemins disponible et coherent', () => {
+test('Chiffrage latence et cout des deux chemins + option couche 1 seule disponible et coherent', () => {
   const ch = chiffrerCheminsL4();
   assert.equal(ch.chemins_suite_multi_tours.chemin_1_nominal_avec_calendrier_precedent.nb_appels_moteur, 1);
-  assert.equal(ch.chemins_suite_multi_tours.chemin_2_degrade_sans_calendrier_precedent.nb_appels_moteur, 2);
+  assert.equal(ch.chemins_suite_multi_tours.chemin_2_degrade_actuel_double_appel.nb_appels_moteur, 2);
   assert.ok(
     ch.chemins_suite_multi_tours.chemin_1_nominal_avec_calendrier_precedent.latence_p90_ms <
-    ch.chemins_suite_multi_tours.chemin_2_degrade_sans_calendrier_precedent.latence_p90_ms
+    ch.chemins_suite_multi_tours.option_proposition_degrade_couche_1_seule.latence_p90_ms
+  );
+  assert.ok(
+    ch.chemins_suite_multi_tours.option_proposition_degrade_couche_1_seule.latence_p90_ms <
+    ch.chemins_suite_multi_tours.chemin_2_degrade_actuel_double_appel.latence_p90_ms
   );
 });
 

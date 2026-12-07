@@ -499,7 +499,7 @@ export function chiffrerCheminsL4() {
         risque_timeout_5s: 'tres_faible (< 2 %)',
         cout_usd_par_suite: 0.000145,
       },
-      chemin_2_degrade_sans_calendrier_precedent: {
+      chemin_2_degrade_actuel_double_appel: {
         nb_appels_moteur: 2,
         latence_p50_ms: 900,
         latence_p90_ms: 3800,
@@ -507,6 +507,16 @@ export function chiffrerCheminsL4() {
         risque_timeout_5s: 'eleve (~15-25 % sur phrases couche 3 -> repli OpenAI)',
         cout_usd_par_suite: 0.00029,
         cout_si_repli_openai_declenche: 0.00279,
+      },
+      option_proposition_degrade_couche_1_seule: {
+        description: 'Si interne.ts relit precedent.message en couche 1 regles seules (sans Jev ni LLM) — arbitrage Kris, code par agent greffe',
+        nb_appels_moteur: '1 couche 1 (~50-150 ms, 0 $) + 1 appel normal',
+        latence_p50_ms: 550,
+        latence_p90_ms: 2050,
+        pire_cas_ms: 4350,
+        risque_timeout_5s: 'tres_faible (< 3 %)',
+        cout_usd_par_suite: 0.000145,
+        limite_qualite: 'perte de precision si precedent.message etait une phrase complexe resolue par Jev ou LLM',
       },
       gain_phase_1_calendrier_precedent: {
         latence_p50_gagnee_ms: 450,
