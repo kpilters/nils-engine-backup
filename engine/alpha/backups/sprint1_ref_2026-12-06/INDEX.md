@@ -37,3 +37,9 @@ Export complet des 9 workflows NILS ENGINE capturés en lecture seule après cl�
   3. **EOS Fiches** (`JqIpFI3U1VUKSAih`) : désactivé (`active: false`, non supprimé).
   4. **Base EOS** (`fidzgixyhabykqrpqjvs`) : script `01b_nils_consultation_eos_lot2a_RETOUR.sql` (`DROP SCHEMA IF EXISTS nils_consultation CASCADE;`) exécuté avec GO explicite de Kris (`schema_nils_consultation`: `1 → 0`, `schema_engine`: `1 → 1`, `public.conseil_fiches`: `166 → 166` lignes intactes).
 - **Artéfacts conservés dans le dépôt pour reprise éventuelle** : `engine/alpha/eos_lot2a/` (SQL `01`, `01b`, `02`, candidats, protocole aveugle) et rapports ZEUS/NIC.
+
+## 4. Sauvegarde hors site R1
+- **Date** : `2026-12-07`
+- **Dépôt GitHub de sauvegarde** : `https://github.com/kpilters/nils-engine-backup` (remote `backup`, à maintenir **Private** ; inclut `nils-engine` complet, `zeus-lab-expertise/` et `LISEZMOI.md`).
+- **Branches L1/L2 Compétitions** : poussées sur `kpilters/NILS-V2` (`feat/l1-extraction-comprendre`, `feat/l2-route-interne` @ `8bd1bc8`).
+- **Scan secrets préalable** : `0` secret réel (`559` commits `nils-engine`, `18` fichiers `zeus-lab/expertise`, `133` Ko diff L1/L2).
